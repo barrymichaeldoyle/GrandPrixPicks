@@ -52,9 +52,9 @@ Workspace package names:
 
 ### Mobile (`apps/mobile`)
 
-- Expo SDK ~57 + React Native 0.86
+- Expo SDK ~58 + React Native 0.88
 - React Navigation (native-stack + bottom-tabs)
-- `@clerk/clerk-expo` for auth
+- `@clerk/expo` for auth
 - `react-native-mmkv` for storage, `react-native-nitro-modules`
 - `expo-notifications`, `expo-apple-authentication`, `expo-haptics`, `expo-secure-store`
 - Available Expo skills: `expo-dev-client`, `expo-deployment`, `expo-module`, `building-native-ui`, `expo-tailwind-setup`, `expo-cicd-workflows`, `upgrading-expo`, `use-dom`, `native-data-fetching`, `expo-api-routes`

@@ -10,21 +10,28 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-const PARTICLE_COUNT = 80;
-const DURATION_MS = 2500;
+const PARTICLE_COUNT = 90;
+const DURATION_MS = 3200;
+/** How far above the top edge a piece starts, so none pops into view. */
+const START_ABOVE = 24;
 const palette = ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42'];
 
 type Particle = {
   color: string;
-  horizontalVelocity: number;
-  verticalVelocity: number;
+  /** Start column, as a fraction of the window width. */
+  x: number;
+  /** Fractions of the whole run: when the piece drops, and how long it falls. */
+  delay: number;
+  fall: number;
+  /** How far down the window it gets before it has faded out. */
+  reach: number;
+  drift: number;
   size: number;
   rotation: number;
   wobble: number;
 };
 
-// A repeatable spread keeps each render stable while retaining the varied look
-// of canvas-confetti's default particles.
+// A repeatable spread keeps each render stable while still looking scattered.
 function pseudoRandom(index: number, salt: number) {
   const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
   return value - Math.floor(value);
@@ -32,19 +39,17 @@ function pseudoRandom(index: number, salt: number) {
 
 const particles: Particle[] = Array.from(
   { length: PARTICLE_COUNT },
-  (_, index) => {
-    const angle = ((60 + pseudoRandom(index, 1) * 60) * Math.PI) / 180;
-    const velocity = 0.72 + pseudoRandom(index, 2) * 0.55;
-
-    return {
-      color: palette[index % palette.length],
-      horizontalVelocity: Math.cos(angle) * velocity,
-      verticalVelocity: Math.sin(angle) * velocity,
-      size: 0.7 + pseudoRandom(index, 3) * 0.55,
-      rotation: (pseudoRandom(index, 4) > 0.5 ? 1 : -1) * 720,
-      wobble: pseudoRandom(index, 5) * Math.PI * 2,
-    };
-  },
+  (_, index) => ({
+    color: palette[index % palette.length],
+    x: pseudoRandom(index, 1),
+    delay: pseudoRandom(index, 2) * 0.35,
+    fall: 0.5 + pseudoRandom(index, 6) * 0.15,
+    reach: 0.7 + pseudoRandom(index, 7) * 0.4,
+    drift: (pseudoRandom(index, 8) - 0.5) * 0.18,
+    size: 0.7 + pseudoRandom(index, 3) * 0.55,
+    rotation: (pseudoRandom(index, 4) > 0.5 ? 1 : -1) * 720,
+    wobble: pseudoRandom(index, 5) * Math.PI * 2,
+  }),
 );
 
 function ConfettiParticle({
@@ -59,21 +64,19 @@ function ConfettiParticle({
   height: number;
 }) {
   const style = useAnimatedStyle(() => {
-    const time = progress.value;
-    const distance = width * 0.47;
-    const rise = height * 0.38;
-    const gravity = height * 0.78 * time * time;
-    const wobble = Math.sin(time * Math.PI * 7 + particle.wobble) * 8 * time;
+    const time = Math.min(
+      1,
+      Math.max(0, (progress.value - particle.delay) / particle.fall),
+    );
+    // Starts at a fall, then picks up a little speed.
+    const fallen = time * (0.65 + 0.35 * time);
+    const wobble = Math.sin(time * Math.PI * 6 + particle.wobble) * 14;
 
     return {
-      opacity: interpolate(time, [0, 0.82, 1], [1, 1, 0]),
+      opacity: interpolate(time, [0, 0.02, 0.75, 1], [0, 1, 1, 0]),
       transform: [
-        {
-          translateX: particle.horizontalVelocity * distance * time + wobble,
-        },
-        {
-          translateY: -particle.verticalVelocity * rise * time + gravity,
-        },
+        { translateX: particle.drift * width * time + wobble },
+        { translateY: (height * particle.reach + START_ABOVE) * fallen },
         { rotate: `${particle.rotation * time}deg` },
         {
           scaleY: Math.max(
@@ -90,8 +93,8 @@ function ConfettiParticle({
       style={[
         {
           position: 'absolute',
-          top: height * 0.7,
-          left: width / 2,
+          top: -START_ABOVE,
+          left: width * particle.x,
           width: 7 * particle.size,
           height: 10 * particle.size,
           borderRadius: 1,
@@ -116,7 +119,7 @@ export function PickConfetti({ nonce }: { nonce: number }) {
       progress.value = 0;
       progress.value = withTiming(1, {
         duration: DURATION_MS,
-        easing: Easing.out(Easing.cubic),
+        easing: Easing.linear,
       });
     });
     return () => {

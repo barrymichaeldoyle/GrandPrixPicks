@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/news-sweep-2026-11-29-pm.json",
+  "startAt": "2026-11-29T16:30:00Z",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["hankook-f1-tyre-tender-bid"],
+      "text": "Hankook is putting together a bid to replace Pirelli as F1's tyre supplier from 2029. Bridgestone is expected to bid as well, with the tender opening next year.",
+      "link": "https://www.autosport.com/f1/news/hankook-poised-to-enter-race-for-f1-tyre-supply-contract/10878399/",
+      "expiresAt": "2026-12-01T06:00:00Z"
+    }
+  ]
+}

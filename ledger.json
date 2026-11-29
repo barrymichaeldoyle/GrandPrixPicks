@@ -1940,6 +1940,25 @@
       "expiresAt": "2026-11-29T14:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b0afc64c2294c5dfcdba6db"
+    },
+    {
+      "id": "37076205eee3d89da304617799f5d9c578923cfd7a2c8e8deb8442de63f6c644",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "qatar-2026",
+          "key": "camara-qatar-grid-penalty-impeding",
+          "revision": "1f1f44c8df73181d110c03bf1dc473804e6f8f1a33e1af4ed0013dd303aec584"
+        }
+      ],
+      "text": "Camara drops three places for impeding Bortoleto and starts the Qatar GP 18th, not 15th. Hulkenberg and both Williams each move up one.",
+      "link": "https://grandprixpicks.com/f1-2026-qatar-grand-prix-predictions?story=camara-qatar-grid-penalty-impeding",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=qatar-2026&story=camara-qatar-grid-penalty-impeding&v=1f1f44c8df73",
+      "dueAt": "2026-11-29T07:30:00.000Z",
+      "expiresAt": "2026-11-29T14:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

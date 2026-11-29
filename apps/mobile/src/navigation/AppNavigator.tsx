@@ -22,6 +22,7 @@ import { FeedScreen } from '../screens/feed/FeedScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
+import { TAB_BAR_HEIGHT } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { colors } from '../theme/tokens';
 import { PendingPickSubmitter } from '../components/PendingPickSubmitter';
@@ -176,7 +177,7 @@ function TabsNavigator() {
           backgroundColor: 'transparent',
           borderTopWidth: 0,
           elevation: 0,
-          height: 76,
+          height: TAB_BAR_HEIGHT,
           paddingBottom: 6,
           paddingTop: 6,
         },

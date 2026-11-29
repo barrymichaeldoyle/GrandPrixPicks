@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "copyright": "2026 Barry Michael Doyle Software Solutions (Pty) Ltd",
     "categories": ["SPORTS", "ENTERTAINMENT"],
     "info": {
@@ -12,7 +12,7 @@
         "keywords": [
           "f1,formula 1,racing,motorsport,prediction,predictor,fantasy,qualifying,sprint,pickem,tipping,game"
         ],
-        "releaseNotes": "Grand Prix Picks now runs on iPad and iPhone Duo. On a wide screen your picks sit beside the feed, a player's profile opens beside the leaderboard, and a race's schedule sits beside its results.",
+        "releaseNotes": "Confetti now falls from the top of the screen when you save picks.\n\nFixes:\n- First picks made as a session locks now save for the sessions still open.\n- The Saved message no longer covers the tab bar.\n- Home shows a message when there is no race to predict.\n- The Cancel button on the display name editor is readable.",
         "marketingUrl": "https://grandprixpicks.com",
         "supportUrl": "https://grandprixpicks.com/support",
         "privacyPolicyUrl": "https://grandprixpicks.com/privacy",

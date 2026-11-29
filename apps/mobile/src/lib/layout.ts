@@ -24,6 +24,12 @@ const EXPANDED_MIN_WIDTH = 840;
  */
 export const READABLE_MAX_WIDTH = 640;
 
+/**
+ * The bottom tab bar's fixed height, home indicator included. Shared so
+ * anything pinned above the bar (the toast) clears it by the same number.
+ */
+export const TAB_BAR_HEIGHT = 76;
+
 /** The supporting column beside the main one in the two-column layout. */
 export const RAIL_WIDTH = 360;
 

@@ -84,6 +84,18 @@ No wagering, no entry fees, no prizes.
 Grand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trade marks of Formula One Licensing B.V.
 ```
 
+## What's New (version 1.1.1)
+
+```
+Confetti now falls from the top of the screen when you save picks.
+
+Fixes:
+- First picks made as a session locks now save for the sessions still open.
+- The Saved message no longer covers the tab bar.
+- Home shows a message when there is no race to predict.
+- The Cancel button on the display name editor is readable.
+```
+
 ## What's New (version 1.1.0)
 
 ```

@@ -47,6 +47,7 @@ import {
 } from './H2HSection';
 import { PageHeader, CascadeBanner, SessionTabs } from './PicksChrome';
 import {
+  NoUpcomingRaceCard,
   NoUpcomingRaceState,
   NotAvailableState,
   PickEditorModal,
@@ -82,7 +83,7 @@ export function PicksConnectedScreen({
   }
 
   if (weekend === null) {
-    return embedded ? null : <NoUpcomingRaceState />;
+    return embedded ? <NoUpcomingRaceCard /> : <NoUpcomingRaceState />;
   }
 
   return (
@@ -432,6 +433,16 @@ function PredictForRace({
     });
   }
 
+  // A first save goes to every session still open, so it is only shut out
+  // once the whole weekend has locked. Checking the session on screen instead
+  // turned the button to "Session locked" as qualifying started, with the race
+  // still open.
+  const openSessions = sessionLockState.filter((s) => !s.isLocked);
+  const weekendIsLocked = openSessions.length === 0;
+  const nextOpenLockAt = openSessions[0]?.lockAt ?? selectedLockAt;
+  const top5Cascade = !hasAnyTop5;
+  const h2hCascade = !hasAnyH2H;
+
   function closeEmbeddedPicker() {
     setEmbeddedPicker(null);
     setEmbeddedH2HMatchupId(undefined);
@@ -521,16 +532,18 @@ function PredictForRace({
             onClose={closeEmbeddedPicker}
           >
             <Top5Editor
-              cascadeMode={!hasAnyTop5}
+              cascadeMode={top5Cascade}
               drivers={drivers}
               existingPicks={predictionsBySession[selectedSession] ?? []}
               onCancel={closeEmbeddedPicker}
               onDraggingChange={setEmbeddedDragging}
               onSubmit={saveTop5}
               race={race}
-              selectedLockAt={selectedLockAt}
+              selectedLockAt={top5Cascade ? nextOpenLockAt : selectedLockAt}
               selectedSession={selectedSession}
-              sessionIsLocked={selectedSessionIsLocked}
+              sessionIsLocked={
+                top5Cascade ? weekendIsLocked : selectedSessionIsLocked
+              }
             />
           </PickEditorModal>
         ) : null}
@@ -542,7 +555,7 @@ function PredictForRace({
           >
             <H2HEditor
               topFivePositions={topFivePositions}
-              cascadeMode={!hasAnyH2H}
+              cascadeMode={h2hCascade}
               // Saved picks only, as the full-screen editor and the Top 5
               // editor get. The editor restores the device draft itself;
               // handing it the draft here as "saved" made Discard reset to
@@ -553,7 +566,9 @@ function PredictForRace({
               onSubmit={saveH2H}
               race={race}
               selectedSession={selectedSession}
-              sessionIsLocked={selectedSessionIsLocked}
+              sessionIsLocked={
+                h2hCascade ? weekendIsLocked : selectedSessionIsLocked
+              }
               visibleMatchupId={embeddedH2HMatchupId}
             />
           </PickEditorModal>

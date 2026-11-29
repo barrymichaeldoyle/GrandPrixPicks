@@ -3,7 +3,7 @@
     "name": "Grand Prix Picks",
     "slug": "grand-prix-picks",
     "scheme": "grandprixpicks",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "platforms": ["ios", "android"],
     "plugins": [

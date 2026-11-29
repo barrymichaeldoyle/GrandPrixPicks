@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from 'react';
 import { PickConfetti } from '../components/ui/PickConfetti';
 import type { ToastState } from '../components/ui/Toast';
 import { Toast } from '../components/ui/Toast';
+import { TAB_BAR_HEIGHT } from '../lib/layout';
 
 type ToastVariant = 'success' | 'error' | 'info';
 
@@ -42,7 +43,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <PickConfetti nonce={confetti} />
-      <Toast state={toast} onDismiss={() => setToast(null)} />
+      <Toast
+        bottomOffset={TAB_BAR_HEIGHT}
+        state={toast}
+        onDismiss={() => setToast(null)}
+      />
     </ToastContext.Provider>
   );
 }

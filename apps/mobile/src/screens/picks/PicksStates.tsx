@@ -24,6 +24,20 @@ export function NoUpcomingRaceState() {
   );
 }
 
+/** The same message in the weekend card's place on Home. */
+export function NoUpcomingRaceCard() {
+  return (
+    <View className="mx-4 mt-3 border border-border bg-surface px-4 py-4">
+      <Text className="text-foreground text-center text-sm font-semibold">
+        No race to predict
+      </Text>
+      <Text className="text-muted mt-1 text-center text-sm leading-5">
+        Picks open when the next race is on the calendar.
+      </Text>
+    </View>
+  );
+}
+
 export function NotAvailableState() {
   return (
     <View className="flex-1 bg-page py-12">

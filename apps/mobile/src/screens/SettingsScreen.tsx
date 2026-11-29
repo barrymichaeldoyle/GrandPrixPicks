@@ -381,7 +381,7 @@ export function SettingsScreen() {
                 }}
                 className="items-center rounded-md border border-border px-3 py-2"
               >
-                <Text className="text-[13px] font-bold text-text-on-accent">
+                <Text className="text-foreground text-[13px] font-bold">
                   Cancel
                 </Text>
               </Pressable>

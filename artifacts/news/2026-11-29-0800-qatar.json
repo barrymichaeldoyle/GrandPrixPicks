@@ -1,0 +1,33 @@
+[
+  {
+    "raceSlug": "qatar-2026",
+    "key": "camara-qatar-grid-penalty-impeding",
+    "headline": "Camara takes a three-place grid penalty for impeding Bortoleto",
+    "body": "The stewards found Camara unnecessarily impeded Bortoleto at turn 16 on an in lap in qualifying. He drops from 15th to 18th on the Qatar grid, which promotes Hulkenberg and both Williams drivers a place each. It moves his race start and leaves the qualifying classification untouched.",
+    "affectsSessions": ["race"],
+    "driverCodes": ["CAM"],
+    "topic": "penalty",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/11/28/camara-handed-three-place-grid-drop-for-impeding-bortoleto/",
+    "sourcePublishedAt": "2026-11-28T20:08:51+00:00"
+  },
+  {
+    "raceSlug": "qatar-2026",
+    "key": "qatar-starting-grid",
+    "headline": "The Qatar grid is set",
+    "body": "Russell starts from pole alongside Antonelli, with Norris and Piastri on row two. Camara drops from 15th to 18th after a three-place penalty.",
+    "affectsSessions": ["race"],
+    "topic": "grid",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/11/28/2026-qatar-grand-prix-grid/",
+    "sourcePublishedAt": "2026-11-28T20:10:00+00:00",
+    "startingGrid": [
+      {"position":1,"code":"RUS"},{"position":2,"code":"ANT"},{"position":3,"code":"NOR"},{"position":4,"code":"PIA"},
+      {"position":5,"code":"HAD"},{"position":6,"code":"VER"},{"position":7,"code":"LEC"},{"position":8,"code":"LIN"},
+      {"position":9,"code":"HAM"},{"position":10,"code":"LAW"},{"position":11,"code":"BEA"},{"position":12,"code":"GAS"},
+      {"position":13,"code":"BOR"},{"position":14,"code":"COL"},{"position":15,"code":"HUL"},{"position":16,"code":"SAI"},
+      {"position":17,"code":"ALB"},{"position":18,"code":"CAM","note":"3-place penalty","newsKey":"camara-qatar-grid-penalty-impeding"},
+      {"position":19,"code":"ALO"},{"position":20,"code":"STR"},{"position":21,"code":"BOT"},{"position":22,"code":"PER"}
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "stroll-back-injury-abu-dhabi-doubt",
+    "category": "general",
+    "affectsSessions": [],
+    "headline": "Stroll is in doubt for Abu Dhabi with a back injury",
+    "body": "Stroll retired from the Qatar Grand Prix with a back spasm and says Abu Dhabi \"might be difficult\", though he doesn't think it is serious. Aston Martin's Mike Krack says the team will take it day by day, with reserve Jak Crawford ready if Stroll can't drive.",
+    "driverCodes": ["STR"],
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/doubts-around-strolls-fitness-for-f1-season-finale/",
+    "sourcePublishedAt": "2026-11-29T21:44:31Z"
+  },
+  {
+    "raceSlug": "qatar-2026",
+    "key": "wolff-enough-racing-russell-antonelli-qatar",
+    "category": "general",
+    "affectsSessions": [],
+    "headline": "Wolff told Russell and Antonelli to stop racing in Qatar",
+    "body": "Toto Wolff radioed \"enough racing\" after Antonelli ran off the track trying to pass Russell at turn four. Mercedes had agreed that morning to let them race. Russell had floor damage from debris, and Antonelli finished half a minute ahead.",
+    "driverCodes": ["RUS", "ANT"],
+    "topic": "team",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/11/29/wolff-explains-why-he-told-russell-and-antonelli-to-stop-racing-each-other/",
+    "sourcePublishedAt": "2026-11-29T19:04:33+00:00"
+  },
+  {
+    "global": true,
+    "key": "audi-tsunoda-monza-appeal-dismissed",
+    "headline": "Audi loses its appeal over Tsunoda's Monza restart",
+    "body": "The FIA International Court of Appeal dismissed Audi's challenge to the stewards' decision on Yuki Tsunoda's Italian Grand Prix restart. Tsunoda keeps tenth, and Bortoleto does not gain a point. The full reasoning will be released later.",
+    "topic": "penalty",
+    "team": "Audi",
+    "sourceName": "Autosport",
+    "sourceUrl": "https://www.autosport.com/f1/news/audi-appeal-against-yuki-tsunoda-dismissed-heres-why/10878359/",
+    "sourcePublishedAt": "2026-11-27T17:58:05Z"
+  }
+]

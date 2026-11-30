@@ -1,0 +1,37 @@
+[
+  {
+    "raceSlug": "qatar-2026",
+    "key": "hamilton-leclerc-qatar-pre-race-agreement",
+    "headline": "Leclerc questions Ferrari's pre-race agreement after Hamilton's lap-one pass",
+    "body": "Leclerc asked on the radio whether what Ferrari agreed before the race still applied after Hamilton passed him on lap one. He later said he was happy with the plan but not with the rest. Vasseur called the race the perfect execution of the team's talks after Las Vegas, and Hamilton said Leclerc went off at Turn 1 and he was not supposed to back off.",
+    "affectsSessions": [],
+    "category": "general",
+    "driverCodes": ["LEC", "HAM"],
+    "team": "Ferrari",
+    "topic": "team",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/leclerc-hints-hamilton-broke-secretive-new-ferrari-racing-rules/",
+    "sourcePublishedAt": "2026-11-30T07:07:09Z"
+  },
+  {
+    "global": true,
+    "key": "wolff-cadillac-shareholder-sale-criticism",
+    "headline": "Wolff criticises Cadillac shareholders over sale reports",
+    "body": "Toto Wolff told the New York Times he has little sympathy for shareholders selling out after one-and-a-half years with a team that hasn't scored a point. He called it \"flipping the entry\" and hopes General Motors would take a full works entry if the stake is sold. TWG Motorsports CEO Dan Towriss said in Las Vegas that the ownership question does not do much at the team.",
+    "team": "Cadillac",
+    "topic": "team",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/11/30/spotlight-wolff-criticises-all-show-no-substance-cadillac-shareholders-over-sale-reports/",
+    "sourcePublishedAt": "2026-11-30T11:41:10Z"
+  },
+  {
+    "global": true,
+    "key": "wolff-approves-antonelli-verstappen-nordschleife",
+    "headline": "Wolff is fine with Antonelli racing the Nordschleife alongside Verstappen",
+    "body": "Asked in Qatar whether it was too soon, Wolff said that if Antonelli wants to race with Verstappen at the Nordschleife he can do it. The 24 Hours is scheduled for 27-30 May 2027, and Antonelli would first need a Nordschleife permit.",
+    "topic": "driver",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/toto-wolff-gives-kimi-antonelli-green-light-to-race-nordschleife-with-max-verstappen/10879367/",
+    "sourcePublishedAt": "2026-11-30T12:46:58Z"
+  }
+]

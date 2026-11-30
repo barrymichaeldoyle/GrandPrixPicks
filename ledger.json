@@ -1979,6 +1979,24 @@
       "expiresAt": "2026-12-01T06:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b0c4dcdfdca5b4894e1a0f2"
+    },
+    {
+      "id": "56dd180cd43282f477662a413f210395ba1389290839f599478644f23f07d794",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "wolff-approves-antonelli-verstappen-nordschleife",
+          "revision": "021b0f866ac48a884ffef81959f488899568d1a015d12bf973e2a16a3ac2f207"
+        }
+      ],
+      "text": "Antonelli wants to share a car with Verstappen at the Nordschleife. Wolff: \"If Kimi wants to race with Max on the Nordschleife, he can do that.\"",
+      "link": "https://www.motorsport.com/f1/news/toto-wolff-gives-kimi-antonelli-green-light-to-race-nordschleife-with-max-verstappen/10879367/",
+      "dueAt": "2026-11-30T16:30:00.000Z",
+      "expiresAt": "2026-12-01T08:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

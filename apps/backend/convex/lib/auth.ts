@@ -98,6 +98,45 @@ export async function getViewer(ctx: QueryCtx): Promise<Doc<'users'> | null> {
   });
 }
 
+/**
+ * The same context, answering as a Clerk identity our own web server has
+ * already verified.
+ *
+ * For the one server-keyed read in `home.getDashboardPageDataForServer`. Every
+ * viewer-scoped loader resolves its player through `ctx.auth`, so replacing
+ * that one method runs them unchanged, and the payload cannot drift from what
+ * the same player gets with a token. Never call this with an identity that
+ * came from a client: the caller must have proved it holds the server key
+ * first.
+ */
+export function withServerVerifiedIdentity(
+  ctx: QueryCtx,
+  identity: { issuer: string; subject: string },
+): QueryCtx {
+  return {
+    ...ctx,
+    auth: {
+      getUserIdentity: async () => ({
+        tokenIdentifier: `${identity.issuer}|${identity.subject}`,
+        issuer: identity.issuer,
+        subject: identity.subject,
+      }),
+    },
+  };
+}
+
+/** Compares two secrets without stopping at the first differing character. */
+export function secretsMatch(given: string, expected: string): boolean {
+  if (given.length !== expected.length) {
+    return false;
+  }
+  let difference = 0;
+  for (let index = 0; index < given.length; index += 1) {
+    difference |= given.charCodeAt(index) ^ expected.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
 export async function getOrCreateViewer(
   ctx: MutationCtx,
   regional?: { timezone?: string; locale?: string },

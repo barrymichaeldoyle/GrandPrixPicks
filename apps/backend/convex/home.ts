@@ -7,7 +7,11 @@ import type { QueryCtx } from './_generated/server';
 import { query } from './_generated/server';
 import { getPersonalizedFeedPageData } from './feed';
 import { loadMatchupsForSeason, loadMyH2HPredictionsForRace } from './h2h';
-import { getViewer } from './lib/auth';
+import {
+  getViewer,
+  secretsMatch,
+  withServerVerifiedIdentity,
+} from './lib/auth';
 import {
   calendarRaces,
   isSyntheticRaceSlug,
@@ -840,41 +844,82 @@ export const getRaceRecap = query({
  * produces — the caller treats both as "nothing to seed" and falls back to
  * client fetching.
  */
+async function loadDashboardPageData(ctx: QueryCtx) {
+  const viewer = await getViewer(ctx);
+  if (!viewer) {
+    return null;
+  }
+
+  const [me, weekend, recap, rails] = await Promise.all([
+    loadMe(ctx),
+    loadCurrentWeekend(ctx),
+    loadRaceRecap(ctx),
+    loadDashboardRails(ctx, viewer),
+  ]);
+
+  // Between-seasons, or any moment with no open weekend: there is no raceId
+  // to ask the pick queries about, and no card for them to fill in.
+  if (!weekend) {
+    return {
+      me,
+      weekend: null,
+      recap,
+      predictions: null,
+      h2h: null,
+      practice: null,
+      ...rails,
+    };
+  }
+
+  const [predictions, h2h, practice] = await Promise.all([
+    loadMyWeekendPredictions(ctx, { raceId: weekend.race._id }),
+    loadMyH2HPredictionsForRace(ctx, { raceId: weekend.race._id }),
+    loadPracticeResultsForRace(ctx, weekend.race._id),
+  ]);
+
+  return { me, weekend, recap, predictions, h2h, practice, ...rails };
+}
+
 export const getDashboardPageData = query({
   args: {},
-  handler: async (ctx) => {
-    const viewer = await getViewer(ctx);
-    if (!viewer) {
-      return null;
+  handler: async (ctx) => await loadDashboardPageData(ctx),
+});
+
+/**
+ * The same payload, for our own web server on behalf of a player whose
+ * `__session` cookie has expired.
+ *
+ * Convex rejects an expired token, so a cold page load (nearly every one on a
+ * phone) used to wait for the web server to mint a new token at Clerk before
+ * it could ask for anything: 0.9 s at the median, half the server's time on
+ * that render (`dashboard_ssr_timed`, read 2026-12-01). The cookie's signature
+ * still proves who the player is, so the web server verifies it and asks here
+ * with a key only it and this deployment hold.
+ *
+ * This takes an identity as an argument, which nothing else public may do. It
+ * is safe only because of the key: without `DASHBOARD_SSR_KEY` set, or with
+ * the wrong one, it throws before reading anything. What it gives up against a
+ * token is revocation: a session ended at Clerk can still have this one page
+ * rendered for it until the web server's grace runs out
+ * (`TRUSTED_STALE_SESSION_MS` in `apps/web/server/lib/auth.ts`). It is a read
+ * of the player's own dashboard and nothing here writes.
+ */
+export const getDashboardPageDataForServer = query({
+  args: {
+    serverKey: v.string(),
+    issuer: v.string(),
+    subject: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const expected = process.env.DASHBOARD_SSR_KEY;
+    if (!expected || !secretsMatch(args.serverKey, expected)) {
+      throw new Error('Unauthorized server caller');
     }
-
-    const [me, weekend, recap, rails] = await Promise.all([
-      loadMe(ctx),
-      loadCurrentWeekend(ctx),
-      loadRaceRecap(ctx),
-      loadDashboardRails(ctx, viewer),
-    ]);
-
-    // Between-seasons, or any moment with no open weekend: there is no raceId
-    // to ask the pick queries about, and no card for them to fill in.
-    if (!weekend) {
-      return {
-        me,
-        weekend: null,
-        recap,
-        predictions: null,
-        h2h: null,
-        practice: null,
-        ...rails,
-      };
-    }
-
-    const [predictions, h2h, practice] = await Promise.all([
-      loadMyWeekendPredictions(ctx, { raceId: weekend.race._id }),
-      loadMyH2HPredictionsForRace(ctx, { raceId: weekend.race._id }),
-      loadPracticeResultsForRace(ctx, weekend.race._id),
-    ]);
-
-    return { me, weekend, recap, predictions, h2h, practice, ...rails };
+    return await loadDashboardPageData(
+      withServerVerifiedIdentity(ctx, {
+        issuer: args.issuer,
+        subject: args.subject,
+      }),
+    );
   },
 });

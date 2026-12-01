@@ -177,6 +177,14 @@ async function getClerkSessionToken(request: Request): Promise<string | null> {
  * session ended before then fails the mint below anyway.
  */
 const STALE_SESSION_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * How long after it expires a session token is taken at its word for one
+ * read, with no call to Clerk at all (`getDashboardViewerCredential`). Far
+ * shorter than the grace above because nothing checks that the session still
+ * exists: a session revoked at Clerk can have its own dashboard rendered until
+ * this runs out. Older than this, the mint below asks Clerk as before.
+ */
+const TRUSTED_STALE_SESSION_MS = 24 * 60 * 60 * 1000;
 /** A token this close to expiry would expire on the way to Convex. */
 const EXPIRY_MARGIN_MS = 10_000;
 
@@ -311,16 +319,25 @@ export async function getFreshClerkSessionToken(
   return mintSessionToken(token, onFailure);
 }
 
-async function mintSessionToken(
-  expiredToken: string,
-  onFailure?: (reason: string) => void,
-): Promise<string | null> {
-  function logMintFailure(stage: string, error?: unknown) {
+type MintFailureLog = (stage: string, error?: unknown) => void;
+
+function mintFailureLog(onFailure?: (reason: string) => void): MintFailureLog {
+  return (stage, error) => {
     const reason = describeMintFailure(stage, error);
     console.warn('[auth] session token mint failed', reason);
     onFailure?.(reason);
-  }
+  };
+}
 
+/**
+ * The claims of an expired session token whose signature still checks out, or
+ * null. Expiry is the only thing tolerated, and only for
+ * `STALE_SESSION_GRACE_MS`.
+ */
+async function verifyStaleSessionToken(
+  expiredToken: string,
+  logMintFailure: MintFailureLog,
+) {
   const secretKey = process.env.CLERK_SECRET_KEY;
   if (!secretKey) {
     logMintFailure('no_secret_key');
@@ -339,16 +356,16 @@ async function mintSessionToken(
     });
   }
   const kid = decodeJwtHeaderKid(expiredToken);
-  let payload: Awaited<ReturnType<typeof verify>>;
   try {
     if (!jwtKey && !allowRemoteVerify(kid)) {
       logMintFailure('remote_verify_budget');
       return null;
     }
-    payload = await verify(jwtKey);
+    const payload = await verify(jwtKey);
     if (!jwtKey) {
       rememberVerifiedKid(kid);
     }
+    return payload;
   } catch (error) {
     if (!jwtKey) {
       logMintFailure('verify', error);
@@ -361,14 +378,20 @@ async function mintSessionToken(
       return null;
     }
     try {
-      payload = await verify(undefined);
+      const payload = await verify(undefined);
       rememberVerifiedKid(kid);
+      return payload;
     } catch (retryError) {
       logMintFailure('verify', retryError);
       return null;
     }
   }
-  const sid: unknown = payload.sid;
+}
+
+async function mintForSession(
+  sid: unknown,
+  logMintFailure: MintFailureLog,
+): Promise<string | null> {
   if (typeof sid !== 'string' || !sid) {
     logMintFailure('no_sid');
     return null;
@@ -384,6 +407,101 @@ async function mintSessionToken(
     logMintFailure('get_token', error);
     return null;
   }
+}
+
+async function mintSessionToken(
+  expiredToken: string,
+  onFailure?: (reason: string) => void,
+): Promise<string | null> {
+  const logMintFailure = mintFailureLog(onFailure);
+  const payload = await verifyStaleSessionToken(expiredToken, logMintFailure);
+  if (!payload) {
+    return null;
+  }
+  return mintForSession(payload.sid, logMintFailure);
+}
+
+/**
+ * How the dashboard's server render may ask Convex for this viewer's data.
+ *
+ * - `token`: a session token Convex accepts as it is.
+ * - `verified`: the cookie's token has expired, but recently, and its
+ *   signature holds. The caller reads with the server key instead
+ *   (`home.getDashboardPageDataForServer`), and can call `mint` for a real
+ *   token if that read fails.
+ */
+export type DashboardViewerCredential =
+  | { kind: 'token'; token: string }
+  | {
+      kind: 'verified';
+      issuer: string;
+      subject: string;
+      mint: () => Promise<string | null>;
+    };
+
+/**
+ * `getFreshClerkSessionToken` without the call to Clerk, where that is safe.
+ *
+ * The mint was the slowest stage of a signed-in render: on every one of 26
+ * loads read on 2026-12-01 the cookie had expired, and minting took 0.9 s at
+ * the median, half the server's time. The expired token already says who the
+ * player is and its signature proves Clerk wrote it, so within
+ * `TRUSTED_STALE_SESSION_MS` of its expiry that is enough to read the
+ * player's own dashboard.
+ *
+ * Only when the server key is configured. Without `DASHBOARD_SSR_KEY` this is
+ * exactly `getFreshClerkSessionToken`.
+ */
+export async function getDashboardViewerCredential(
+  request: Request,
+  onFailure?: (reason: string) => void,
+  onMint?: () => void,
+): Promise<DashboardViewerCredential | null> {
+  const token = await getClerkSessionToken(request);
+  if (!token) {
+    onFailure?.('no_cookie');
+    return null;
+  }
+  const expiresAt = sessionTokenExpiresAt(token);
+  if (expiresAt === null) {
+    onFailure?.('unreadable_cookie');
+    return null;
+  }
+  if (expiresAt - Date.now() > EXPIRY_MARGIN_MS) {
+    return { kind: 'token', token };
+  }
+
+  const logMintFailure = mintFailureLog(onFailure);
+  const payload = await verifyStaleSessionToken(token, logMintFailure);
+  if (!payload) {
+    return null;
+  }
+  async function mint() {
+    onMint?.();
+    return mintForSession(payload?.sid, logMintFailure);
+  }
+
+  // `exp` is read again from the verified claims, not from the unverified
+  // decode above, before it decides anything.
+  const verifiedExpiresAt =
+    typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  const recentlyExpired =
+    verifiedExpiresAt !== null &&
+    Date.now() - verifiedExpiresAt <= TRUSTED_STALE_SESSION_MS;
+  const { iss, sub } = payload;
+  if (
+    process.env.DASHBOARD_SSR_KEY &&
+    recentlyExpired &&
+    typeof iss === 'string' &&
+    iss &&
+    typeof sub === 'string' &&
+    sub
+  ) {
+    return { kind: 'verified', issuer: iss, subject: sub, mint };
+  }
+
+  const minted = await mint();
+  return minted ? { kind: 'token', token: minted } : null;
 }
 
 /**

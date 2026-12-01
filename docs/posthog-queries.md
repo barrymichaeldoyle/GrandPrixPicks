@@ -72,6 +72,13 @@ the cookie's token was stale and Clerk issued a new one), `dashboard_ms`,
 `weather_ms`, `total_ms`, plus `home_query_ms` (the public query the render
 also waits on), `ttfb_ms` (the browser's wait for the HTML, network
 included) and `miss`. Read it against `$web_vitals` LCP for signed-in `/`.
+`trusted` (since 2026-12-01) is true when the token was stale and the read
+went out under `DASHBOARD_SSR_KEY` with no mint; `trusted` and `minted` both
+true means that read failed and the mint ran inside `dashboard_ms`. Before
+then every load minted: `token_ms` p50 893, `total_ms` p50 1696, `ttfb_ms`
+p50 2276 (26 loads), all from a worker running in Johannesburg, because
+Smart Placement was not on (`/wrangler.toml`). Events before 2026-12-01 can
+repeat within a session with identical values, so dedupe on them.
 
 Short visits are under-counted. Analytics loads after `load` plus an idle
 window, then asks `/api/consent-region` which side of the GDPR line the

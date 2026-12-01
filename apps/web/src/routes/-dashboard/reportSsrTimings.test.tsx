@@ -20,6 +20,7 @@ const TIMINGS: NonNullable<Timings> = {
   sessionMs: 1,
   tokenMs: 420,
   minted: true,
+  trusted: false,
   dashboardMs: 300,
   weatherMs: 120,
   totalMs: 730,
@@ -61,6 +62,16 @@ describe('useReportSsrTimings', () => {
         miss: null,
       }),
     );
+  });
+
+  it('does not report the same loader data again after a remount', () => {
+    const cached = { ...TIMINGS };
+    act(() => root.render(<Probe timings={cached} />));
+    act(() => root.unmount());
+    root = createRoot(container);
+    act(() => root.render(<Probe timings={cached} />));
+
+    expect(analytics.capture).toHaveBeenCalledTimes(1);
   });
 
   it('sends nothing without timings (signed out, or a client navigation)', () => {

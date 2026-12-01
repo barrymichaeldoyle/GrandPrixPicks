@@ -6,3 +6,16 @@ pages_build_output_dir = "apps/web/dist"
 # (CLERK_JWT_KEY, CLERK_SECRET_KEY, etc.). Without this, Clerk middleware
 # cannot see them and may throw HTTPError -> 500.
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
+
+# Run the SSR worker near Convex instead of near the visitor. A render makes
+# several Convex reads, and from a far edge each one is a ~300ms trip to the
+# US: on 2026-12-01 a query Convex ran in 50ms took 970ms to come back to a
+# worker in Johannesburg. The edge cache still answers at the visitor's
+# location; only uncached requests move.
+#
+# This is the file Pages reads (the build root is the repo root). The setting
+# lived only in apps/web/wrangler.toml from October to December 2026 and so
+# never applied to a normal deploy. Confirm with the `cf-placement` response
+# header on an uncached request: absent means placement is off.
+[placement]
+mode = "smart"

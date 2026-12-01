@@ -144,3 +144,135 @@ describe('getFreshClerkSessionToken', () => {
     expect(clerk.verifyToken).not.toHaveBeenCalled();
   });
 });
+
+describe('getDashboardViewerCredential', () => {
+  const ISSUER = 'https://clerk.grandprixpicks.com';
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+    vi.stubEnv('CLERK_SECRET_KEY', 'sk_test_fresh');
+    vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', '');
+    vi.stubEnv('DASHBOARD_SSR_KEY', 'server-key');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  function expiredFor(secondsAgo: number) {
+    const claims = {
+      sid: 'sess_1',
+      sub: 'user_1',
+      iss: ISSUER,
+      exp: Date.now() / 1000 - secondsAgo,
+    };
+    clerk.verifyToken.mockResolvedValue(claims);
+    return jwtWith(claims);
+  }
+
+  it('hands back a live cookie token without verifying anything', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    const live = jwtWith({ sid: 'sess_1', exp: Date.now() / 1000 + 50 });
+
+    expect(await getDashboardViewerCredential(requestWith(live))).toEqual({
+      kind: 'token',
+      token: live,
+    });
+    expect(clerk.verifyToken).not.toHaveBeenCalled();
+  });
+
+  it('vouches for a recently expired token without calling Clerk', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    const onMint = vi.fn();
+
+    const credential = await getDashboardViewerCredential(
+      requestWith(expiredFor(3600)),
+      undefined,
+      onMint,
+    );
+
+    expect(credential).toMatchObject({
+      kind: 'verified',
+      issuer: ISSUER,
+      subject: 'user_1',
+    });
+    expect(clerk.getToken).not.toHaveBeenCalled();
+    expect(onMint).not.toHaveBeenCalled();
+  });
+
+  it('can still mint when the server-keyed read fails', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    clerk.getToken.mockResolvedValue({ jwt: 'fresh.jwt.value' });
+    const onMint = vi.fn();
+
+    const credential = await getDashboardViewerCredential(
+      requestWith(expiredFor(3600)),
+      undefined,
+      onMint,
+    );
+    if (credential?.kind !== 'verified') {
+      throw new Error('expected a verified credential');
+    }
+
+    expect(await credential.mint()).toBe('fresh.jwt.value');
+    expect(clerk.getToken).toHaveBeenCalledWith('sess_1');
+    expect(onMint).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks Clerk once the token expired more than a day ago', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    clerk.getToken.mockResolvedValue({ jwt: 'fresh.jwt.value' });
+
+    expect(
+      await getDashboardViewerCredential(
+        requestWith(expiredFor(24 * 60 * 60 + 60)),
+      ),
+    ).toEqual({ kind: 'token', token: 'fresh.jwt.value' });
+    expect(clerk.getToken).toHaveBeenCalledWith('sess_1');
+  });
+
+  it('mints as before while no server key is configured', async () => {
+    vi.stubEnv('DASHBOARD_SSR_KEY', '');
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    clerk.getToken.mockResolvedValue({ jwt: 'fresh.jwt.value' });
+
+    expect(
+      await getDashboardViewerCredential(requestWith(expiredFor(3600))),
+    ).toEqual({ kind: 'token', token: 'fresh.jwt.value' });
+  });
+
+  it('never vouches for a token whose signature fails', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    const forged = jwtWith({
+      sid: 'sess_victim',
+      sub: 'user_victim',
+      iss: ISSUER,
+      exp: Date.now() / 1000 - 60,
+    });
+    clerk.verifyToken.mockRejectedValue(new Error('signature invalid'));
+
+    expect(await getDashboardViewerCredential(requestWith(forged))).toBeNull();
+    expect(clerk.getToken).not.toHaveBeenCalled();
+  });
+
+  it('takes the expiry from the verified claims, not the cookie as sent', async () => {
+    const { getDashboardViewerCredential } = await import('../lib/auth');
+    clerk.getToken.mockResolvedValue({ jwt: 'fresh.jwt.value' });
+    const cookie = jwtWith({ sid: 'sess_1', exp: Date.now() / 1000 - 60 });
+    clerk.verifyToken.mockResolvedValue({
+      sid: 'sess_1',
+      sub: 'user_1',
+      iss: ISSUER,
+      exp: Date.now() / 1000 - 3 * 24 * 60 * 60,
+    });
+
+    expect(await getDashboardViewerCredential(requestWith(cookie))).toEqual({
+      kind: 'token',
+      token: 'fresh.jwt.value',
+    });
+  });
+});

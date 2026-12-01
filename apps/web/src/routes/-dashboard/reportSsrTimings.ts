@@ -13,16 +13,25 @@ type HomeSsrTimings = DashboardSsrTimings & {
  * check. `ttfb_ms` is the browser's own wait for the HTML, which includes the
  * network the server timings cannot see.
  */
+/**
+ * Loader data already reported. The router keeps a visited route's loader
+ * data for a while, so a player who leaves the dashboard and comes back
+ * mounts this again with the same object, and the ref below starts over: 4 of
+ * 30 events read on 2026-12-01 were such repeats, with identical values.
+ */
+const reportedTimings = new WeakSet<object>();
+
 export function useReportSsrTimings(
   timings: HomeSsrTimings | null,
   miss: string | null,
 ) {
   const reported = useRef(false);
   useEffect(() => {
-    if (!timings || reported.current) {
+    if (!timings || reported.current || reportedTimings.has(timings)) {
       return;
     }
     reported.current = true;
+    reportedTimings.add(timings);
     const navigation = performance.getEntriesByType('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined;
@@ -30,6 +39,7 @@ export function useReportSsrTimings(
       session_ms: timings.sessionMs,
       token_ms: timings.tokenMs,
       minted: timings.minted,
+      trusted: timings.trusted,
       dashboard_ms: timings.dashboardMs,
       weather_ms: timings.weatherMs,
       total_ms: timings.totalMs,

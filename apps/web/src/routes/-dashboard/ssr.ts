@@ -5,8 +5,9 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 
 import { bucketWeatherNow } from '@/lib/weatherNow';
+import type { DashboardViewerCredential } from '../../../server/lib/auth';
 import {
-  getFreshClerkSessionToken,
+  getDashboardViewerCredential,
   isClerkSessionPresent,
 } from '../../../server/lib/auth';
 
@@ -69,6 +70,12 @@ export type DashboardSsrTimings = {
   tokenMs: number | null;
   /** The cookie's token was stale, so `tokenMs` includes a mint at Clerk. */
   minted: boolean;
+  /**
+   * The cookie's token was stale and the read went out under the server key
+   * instead of a minted token. Both this and `minted` are true when that read
+   * failed and the mint ran after all.
+   */
+  trusted: boolean;
   dashboardMs: number | null;
   weatherMs: number | null;
   totalMs: number;
@@ -98,6 +105,7 @@ export const fetchDashboardSsrData = createServerFn({ method: 'GET' }).handler(
       sessionMs: 0,
       tokenMs: null,
       minted: false,
+      trusted: false,
       dashboardMs: null,
       weatherMs: null,
       totalMs: 0,
@@ -119,15 +127,15 @@ export const fetchDashboardSsrData = createServerFn({ method: 'GET' }).handler(
       if (!signedIn) {
         return { data: null, miss: 'signed_out', timings: null };
       }
-      const token = await timed(
-        getFreshClerkSessionToken(request, reportSsrMiss, () => {
+      const credential = await timed(
+        getDashboardViewerCredential(request, reportSsrMiss, () => {
           timings.minted = true;
         }),
         (ms) => {
           timings.tokenMs = ms;
         },
       );
-      if (!token) {
+      if (!credential) {
         miss ??= 'no_token';
         return finish(null);
       }
@@ -138,19 +146,56 @@ export const fetchDashboardSsrData = createServerFn({ method: 'GET' }).handler(
         return finish(null);
       }
 
-      const client = new ConvexHttpClient(convexUrl);
-      client.setAuth(token);
+      // Public, so it never waits on the viewer's identity.
       const weatherNow = bucketWeatherNow(Date.now());
+      const weatherRead = timed(
+        new ConvexHttpClient(convexUrl).query(api.weather.getUpcoming, {
+          now: weatherNow,
+        }),
+        (ms) => {
+          timings.weatherMs = ms;
+        },
+      );
+      // Awaited below; this only stops a dashboard failure that returns first
+      // from leaving the weather's own rejection unhandled.
+      weatherRead.catch(() => {});
+
+      function readWithToken(token: string) {
+        const client = new ConvexHttpClient(convexUrl);
+        client.setAuth(token);
+        return client.query(api.home.getDashboardPageData, {});
+      }
+      async function readDashboard(credential: DashboardViewerCredential) {
+        if (credential.kind === 'token') {
+          return readWithToken(credential.token);
+        }
+        timings.trusted = true;
+        try {
+          return await new ConvexHttpClient(convexUrl).query(
+            api.home.getDashboardPageDataForServer,
+            {
+              serverKey: process.env.DASHBOARD_SSR_KEY ?? '',
+              issuer: credential.issuer,
+              subject: credential.subject,
+            },
+          );
+        } catch (error) {
+          // The key on this side and Convex's disagree, or that function is
+          // not deployed. The mint is slower and still correct.
+          console.warn(
+            '[dashboard-ssr] server-keyed read failed, minting',
+            error instanceof Error ? error.name : 'unknown',
+          );
+          const minted = await credential.mint();
+          return minted ? readWithToken(minted) : null;
+        }
+      }
+
       const [dashboard, weather] = await Promise.all([
-        timed(client.query(api.home.getDashboardPageData, {}), (ms) => {
+        timed(readDashboard(credential), (ms) => {
           timings.dashboardMs = ms;
         }),
-        timed(
-          client.query(api.weather.getUpcoming, { now: weatherNow }),
-          (ms) => {
-            timings.weatherMs = ms;
-          },
-        ),
+        weatherRead,
       ]);
       if (!dashboard) {
         miss = 'no_dashboard';

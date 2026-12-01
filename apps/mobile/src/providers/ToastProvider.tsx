@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from 'react';
 import { PickConfetti } from '../components/ui/PickConfetti';
 import type { ToastState } from '../components/ui/Toast';
 import { Toast } from '../components/ui/Toast';
-import { TAB_BAR_HEIGHT } from '../lib/layout';
+import { announce } from '../lib/announce';
 
 type ToastVariant = 'success' | 'error' | 'info';
 
@@ -27,6 +27,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   function showToast(message: string, variant: ToastVariant) {
     setToast({ message, variant, nonce: Date.now() });
+    // Here rather than in `Toast`: an open editor mounts a second copy of it,
+    // and the message would be read twice.
+    announce(message);
   }
   function celebratePicks() {
     setConfetti((n) => n + 1);
@@ -43,11 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <PickConfetti nonce={confetti} />
-      <Toast
-        bottomOffset={TAB_BAR_HEIGHT}
-        state={toast}
-        onDismiss={() => setToast(null)}
-      />
+      <Toast aboveTabBar state={toast} onDismiss={() => setToast(null)} />
     </ToastContext.Provider>
   );
 }

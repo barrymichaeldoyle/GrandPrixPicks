@@ -1,4 +1,3 @@
-import { Ionicons } from '../../components/ui/Ionicons';
 import {
   analyticsEvents,
   analyticsFailureReason,
@@ -12,15 +11,8 @@ import * as Haptics from 'expo-haptics';
 // Manual memo on purpose: mobile has no React Compiler (see weekendSessions).
 // oxlint-disable-next-line no-restricted-imports
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView } from 'react-native-gesture-handler';
-import { RaceRecapCard } from '../../components/home/RaceRecapCard';
 import { WeekendPicksCard } from '../../components/home/WeekendPicksCard';
 import { SignedOutPicksNotice } from '../../components/picks/SignedOutPicksNotice';
-import {
-  competitiveSessions,
-  PracticeResultsSheet,
-} from '../../components/races/practice-results-sheet';
-import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { useOfferPushAfterFirstSave } from '../../hooks/useOfferPushAfterFirstSave';
 import { useRequestReviewAfterScoredWeekend } from '../../hooks/useRequestReviewAfterScoredWeekend';
 import { api } from '../../integrations/convex/api';
@@ -37,23 +29,10 @@ import { useNowAtBoundaries } from '../../lib/useNow';
 import { useSignInSheet } from '../../lib/useSignInSheet';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { useToast } from '../../providers/ToastProvider';
-import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
-import {
-  H2HEditor,
-  h2hEditorTitle,
-  H2HSection,
-  toTopFivePositions,
-} from './H2HSection';
-import { PageHeader, CascadeBanner, SessionTabs } from './PicksChrome';
-import {
-  NoUpcomingRaceCard,
-  NoUpcomingRaceState,
-  NotAvailableState,
-  PickEditorModal,
-} from './PicksStates';
-import { WeekendPointsStrip, ScoredSessionSection } from './ScoredSections';
-import { Top5Section, Top5Editor } from './Top5Section';
+import { View } from '../../tw';
+import { H2HEditor, h2hEditorTitle, toTopFivePositions } from './H2HSection';
+import { NoUpcomingRaceCard, PickEditorModal } from './PicksStates';
+import { Top5Editor } from './Top5Section';
 import {
   CASCADE_DRAFT_SESSION,
   getSessionLockAt,
@@ -63,32 +42,23 @@ import {
 } from './picksShared';
 import { OfflineSaveError } from '../../lib/userFacingError';
 
-export function PicksConnectedScreen({
-  embedded = false,
-}: {
-  embedded?: boolean;
-}) {
+export function PicksConnectedScreen() {
   const { convexEnabled } = useMobileConfig();
   const weekend = useQuery(
     api.races.getCurrentWeekend,
     convexEnabled ? {} : 'skip',
   );
 
-  if (!convexEnabled) {
-    return embedded ? null : <NotAvailableState />;
-  }
-
-  if (weekend === undefined) {
-    return embedded ? null : <LoadingScreen />;
+  if (!convexEnabled || weekend === undefined) {
+    return null;
   }
 
   if (weekend === null) {
-    return embedded ? <NoUpcomingRaceCard /> : <NoUpcomingRaceState />;
+    return <NoUpcomingRaceCard />;
   }
 
   return (
     <PredictForRace
-      embedded={embedded}
       capabilities={weekend.sessions as SessionCapability[]}
       race={weekend.race}
     />
@@ -96,11 +66,9 @@ export function PicksConnectedScreen({
 }
 
 function PredictForRace({
-  embedded,
   race,
   capabilities,
 }: {
-  embedded: boolean;
   race: RaceDoc;
   capabilities: SessionCapability[];
 }) {
@@ -140,13 +108,6 @@ function PredictForRace({
   const h2hPredictions = useQuery(api.h2h.myH2HPredictionsForRace, {
     raceId: race._id,
   });
-  const practiceResults = useQuery(
-    api.practiceResults.getPracticeResultsForRace,
-    { raceId: race._id },
-  );
-  const [resultsSheetVisible, setResultsSheetVisible] = useState(false);
-  const [viewedFormGuide, setViewedFormGuide] = useState(false);
-  const [listScrollEnabled, setListScrollEnabled] = useState(true);
   const [embeddedPicker, setEmbeddedPicker] = useState<'top5' | 'h2h' | null>(
     null,
   );
@@ -154,6 +115,11 @@ function PredictForRace({
     string | undefined
   >();
   const [embeddedDragging, setEmbeddedDragging] = useState(false);
+  // A first Top 5 save goes straight on to the team-mate picks
+  // (docs/mobile-mvp.md, Top 5 editor). The reminders offer is an alert, so
+  // it waits until that flow closes rather than landing on top of it.
+  const continueToH2HRef = useRef(false);
+  const pushOfferPendingRef = useRef(false);
 
   const submitPrediction = useMutation(api.predictions.submitPrediction);
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
@@ -183,24 +149,9 @@ function PredictForRace({
     openSignIn();
   }
 
-  // Result data only subscribes once something has been published.
-  const anyResult = capabilities.some((c) => c.hasResult);
   const weekendFullyScored =
     capabilities.length > 0 && capabilities.every((c) => c.hasResult);
   useRequestReviewAfterScoredWeekend(weekendFullyScored);
-  const myScoresBySession = useQuery(
-    api.results.getMyScoresForRace,
-    anyResult ? { raceId: race._id } : 'skip',
-  );
-  const actualTop5BySession = useQuery(
-    api.results.getEnrichedTop5BySession,
-    anyResult ? { raceId: race._id } : 'skip',
-  );
-  const myH2HWeekend = useQuery(
-    api.h2h.getMyH2HWeekendScore,
-    anyResult ? { raceId: race._id } : 'skip',
-  );
-
   // Server capabilities are the authority on writability; the device clock
   // only advances the locked state between query refreshes (a Convex query
   // re-runs on data changes, not on the passage of time).
@@ -247,8 +198,7 @@ function PredictForRace({
   //
   // Never while an editor is open: switching under it swapped the picks on
   // screen and the Save button's session without a word. The move waits for
-  // the editor to close. The full picks screen keeps its editors inside the
-  // sections, out of sight of this screen, so it does not move at all.
+  // the editor to close.
   const selectedIsLockedNow = Boolean(
     sessionLockState.find((s) => s.session === selectedSession)?.isLocked,
   );
@@ -256,7 +206,7 @@ function PredictForRace({
     session: selectedSession,
     locked: selectedIsLockedNow,
   });
-  const canMoveSelection = embedded && embeddedPicker === null;
+  const canMoveSelection = embeddedPicker === null;
   useEffect(() => {
     if (!canMoveSelection) {
       return;
@@ -274,66 +224,13 @@ function PredictForRace({
     }
   }, [canMoveSelection, nextOpenSession, selectedIsLockedNow, selectedSession]);
 
-  const selectedCapability = capabilities.find(
-    (c) => c.sessionType === selectedSession,
-  );
-  const selectedHasResult = Boolean(selectedCapability?.hasResult);
-  const myH2HScoreForSession = useQuery(
-    api.h2h.getMyH2HScoreForRace,
-    selectedHasResult
-      ? { raceId: race._id, sessionType: selectedSession }
-      : 'skip',
-  );
-
-  /*
-   * The full classification for whichever quali/sprint tabs the results
-   * sheet can show, not just the top five `actualTop5BySession` carries for
-   * the rest of the screen. That query exists for the scored-session summary
-   * above the picks, which only ever needs a top five; the sheet is a form
-   * guide and truncating a 22-driver field to five there is the mobile-only
-   * gap web's own quali/sprint tab doesn't have. Lazy, like web's modal: no
-   * reason to hold three more subscriptions open before the sheet is opened.
-   */
-  const visibleCompetitiveSessions = competitiveSessions(
-    selectedSession,
-    Boolean(race.hasSprint),
-  );
-  const sprintQualiResult = useQuery(
-    api.results.getResultForRace,
-    resultsSheetVisible && visibleCompetitiveSessions.includes('sprint_quali')
-      ? { raceId: race._id, sessionType: 'sprint_quali' }
-      : 'skip',
-  );
-  const sprintResult = useQuery(
-    api.results.getResultForRace,
-    resultsSheetVisible && visibleCompetitiveSessions.includes('sprint')
-      ? { raceId: race._id, sessionType: 'sprint' }
-      : 'skip',
-  );
-  const qualiResult = useQuery(
-    api.results.getResultForRace,
-    resultsSheetVisible && visibleCompetitiveSessions.includes('quali')
-      ? { raceId: race._id, sessionType: 'quali' }
-      : 'skip',
-  );
-  const sheetCompetitive: Partial<
-    Record<
-      SessionType,
-      Array<{ position: number; code: string; displayName: string }>
-    >
-  > = {
-    sprint_quali: sprintQualiResult?.enrichedClassification,
-    sprint: sprintResult?.enrichedClassification,
-    quali: qualiResult?.enrichedClassification,
-  };
-
   if (
     driversQuery === undefined ||
     matchupsQuery === undefined ||
     weekendPredictions === undefined ||
     h2hPredictions === undefined
   ) {
-    return embedded ? null : <LoadingScreen />;
+    return null;
   }
 
   const drivers = driversQuery;
@@ -385,12 +282,16 @@ function PredictForRace({
     captureAnalyticsEvent(analyticsEvents.predictionSaved, {
       prediction_type: 'top5',
       scope,
-      viewed_form_guide: viewedFormGuide,
       open_sessions: sessionLockState.filter((s) => !s.isLocked).length,
       locked_sessions: sessionLockState.filter((s) => s.isLocked).length,
     });
     if (isFirstSave) {
-      void maybeOfferPush();
+      if (!hasAnyH2H && matchups.length > 0) {
+        continueToH2HRef.current = true;
+        pushOfferPendingRef.current = true;
+      } else {
+        void maybeOfferPush();
+      }
     }
   }
 
@@ -427,7 +328,6 @@ function PredictForRace({
     captureAnalyticsEvent(analyticsEvents.predictionSaved, {
       prediction_type: 'h2h',
       scope,
-      viewed_form_guide: viewedFormGuide,
       open_sessions: sessionLockState.filter((s) => !s.isLocked).length,
       locked_sessions: sessionLockState.filter((s) => s.isLocked).length,
     });
@@ -446,280 +346,145 @@ function PredictForRace({
   function closeEmbeddedPicker() {
     setEmbeddedPicker(null);
     setEmbeddedH2HMatchupId(undefined);
+    if (pushOfferPendingRef.current) {
+      pushOfferPendingRef.current = false;
+      void maybeOfferPush();
+    }
+  }
+
+  /** The Top 5 editor closing itself after a save, not the player's Close. */
+  function finishTop5Editor() {
+    if (!continueToH2HRef.current) {
+      closeEmbeddedPicker();
+      return;
+    }
+    continueToH2HRef.current = false;
+    setEmbeddedH2HMatchupId(undefined);
+    setEmbeddedPicker('h2h');
   }
 
   const topFivePositions = toTopFivePositions(
     predictionsBySession[selectedSession] ?? [],
   );
 
-  if (embedded) {
-    // Server picks first; the device draft is only ever non-empty signed out.
-    const sessionTop5 =
-      predictionsBySession[selectedSession] ?? guestDraft.top5;
-    const sessionH2H =
-      h2hPredictions?.[selectedSession] ?? guestDraft.h2hByMatchup;
-    const guestHasDraft =
-      !isSignedIn &&
-      (guestDraft.top5.length > 0 ||
-        Object.keys(guestDraft.h2hByMatchup).length > 0);
-    const h2hComplete =
-      matchups.length > 0 &&
-      matchups.every((matchup) => sessionH2H[matchup._id]);
+  // Server picks first; the device draft is only ever non-empty signed out.
+  const sessionTop5 = predictionsBySession[selectedSession] ?? guestDraft.top5;
+  const sessionH2H =
+    h2hPredictions?.[selectedSession] ?? guestDraft.h2hByMatchup;
+  const guestHasDraft =
+    !isSignedIn &&
+    (guestDraft.top5.length > 0 ||
+      Object.keys(guestDraft.h2hByMatchup).length > 0);
+  const h2hComplete =
+    matchups.length > 0 && matchups.every((matchup) => sessionH2H[matchup._id]);
 
-    return (
-      <View>
-        <WeekendPicksCard
-          drivers={drivers}
-          h2h={sessionH2H}
-          hasAnyTop5={hasAnyTop5}
-          matchups={matchups}
-          onEditTop5={() => setEmbeddedPicker('top5')}
-          onFinishH2H={() => {
-            setEmbeddedH2HMatchupId(undefined);
-            setEmbeddedPicker('h2h');
-          }}
-          onMakePicks={() => setEmbeddedPicker('top5')}
-          onSelectH2H={(index) => {
-            setEmbeddedH2HMatchupId(
-              h2hComplete ? matchups[index]?._id : undefined,
-            );
-            setEmbeddedPicker('h2h');
-          }}
-          onSelectSession={(session) => {
-            void Haptics.selectionAsync();
-            setSelectedSession(session);
-          }}
-          notice={
-            guestHasDraft && !selectedSessionIsLocked ? (
-              <SignedOutPicksNotice
-                lockLabel={
-                  selectedLockAt
-                    ? formatDateTime(new Date(selectedLockAt).toISOString())
-                    : undefined
-                }
-                onSignIn={openSignIn}
-              />
-            ) : null
-          }
-          race={race}
-          selectedSession={selectedSession}
-          sessions={capabilities.map((session) => {
-            const lock = sessionLockState.find(
-              (entry) => entry.session === session.sessionType,
-            );
-            // Same rule as `sessionLockState`: no account is not a closed
-            // session. Without this a guest's open weekend read "This
-            // session locked before you picked for it", which is why the
-            // card used to be hidden from them altogether.
-            const openToGuest = session.denialReason === 'sign_in';
-            return {
-              sessionType: session.sessionType,
-              lockAt: session.lockAt,
-              isLocked: lock?.isLocked ?? session.isLocked,
-              hasResult: session.hasResult,
-              // The server's answer was right when the query ran; the
-              // device clock catches the lock that landed since.
-              canCreate: (session.canCreate || openToGuest) && !lock?.isLocked,
-              canEdit: (session.canEdit || openToGuest) && !lock?.isLocked,
-            };
-          })}
-          top5={sessionTop5}
-        />
-        {embeddedPicker === 'top5' ? (
-          <PickEditorModal
-            scrollEnabled={!embeddedDragging}
-            title="Your Top 5"
-            onClose={closeEmbeddedPicker}
-          >
-            <Top5Editor
-              cascadeMode={top5Cascade}
-              drivers={drivers}
-              existingPicks={predictionsBySession[selectedSession] ?? []}
-              onCancel={closeEmbeddedPicker}
-              onDraggingChange={setEmbeddedDragging}
-              onSubmit={saveTop5}
-              race={race}
-              selectedLockAt={top5Cascade ? nextOpenLockAt : selectedLockAt}
-              selectedSession={selectedSession}
-              sessionIsLocked={
-                top5Cascade ? weekendIsLocked : selectedSessionIsLocked
-              }
-            />
-          </PickEditorModal>
-        ) : null}
-        {embeddedPicker === 'h2h' ? (
-          <PickEditorModal
-            fillBody={embeddedH2HMatchupId !== undefined}
-            {...h2hEditorTitle(matchups, embeddedH2HMatchupId, selectedSession)}
-            onClose={closeEmbeddedPicker}
-          >
-            <H2HEditor
-              topFivePositions={topFivePositions}
-              cascadeMode={h2hCascade}
-              // Saved picks only, as the full-screen editor and the Top 5
-              // editor get. The editor restores the device draft itself;
-              // handing it the draft here as "saved" made Discard reset to
-              // the draft it had just deleted.
-              existingPicks={h2hPredictions?.[selectedSession] ?? {}}
-              matchups={matchups}
-              onCancel={closeEmbeddedPicker}
-              onSubmit={saveH2H}
-              race={race}
-              selectedSession={selectedSession}
-              sessionIsLocked={
-                h2hCascade ? weekendIsLocked : selectedSessionIsLocked
-              }
-              visibleMatchupId={embeddedH2HMatchupId}
-            />
-          </PickEditorModal>
-        ) : null}
-      </View>
-    );
-  }
-
-  const Container = embedded ? View : ScrollView;
   return (
-    <View className={embedded ? 'mb-6 bg-page' : 'flex-1 bg-page'}>
-      <Container
-        contentContainerStyle={{
-          gap: 18,
-          paddingBottom: 40,
-          paddingHorizontal: embedded ? 0 : 16,
-          paddingTop: 12,
+    <View>
+      <WeekendPicksCard
+        drivers={drivers}
+        h2h={sessionH2H}
+        hasAnyTop5={hasAnyTop5}
+        matchups={matchups}
+        onEditTop5={() => setEmbeddedPicker('top5')}
+        onFinishH2H={() => {
+          setEmbeddedH2HMatchupId(undefined);
+          setEmbeddedPicker('h2h');
         }}
-        scrollEnabled={listScrollEnabled}
-        showsVerticalScrollIndicator={false}
-        style={embedded ? { gap: 18 } : { flex: 1 }}
-      >
-        {/* Above the picker, for the eight hours after a race starts. This
-            screen advances to the next round the moment results publish, which
-            is the moment a player most wants the one that just finished. It
-            renders nothing outside that window. */}
-        {embedded ? null : <RaceRecapCard />}
-
-        {embedded ? null : (
-          <PageHeader race={race} selectedSession={selectedSession} />
-        )}
-
-        {(practiceResults?.length ?? 0) > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            className="flex-row items-center justify-center gap-2 rounded-lg border border-border bg-surface py-3 active:bg-surface-elevated"
-            onPress={() => {
-              captureAnalyticsEvent('session_results_button_pressed', {
-                race_slug: race.slug,
-                platform: 'mobile',
-              });
-              setResultsSheetVisible(true);
-              setViewedFormGuide(true);
-            }}
-          >
-            <Ionicons color={colors.accent} name="stats-chart" size={15} />
-            <Text className="text-foreground text-sm font-bold">
-              View Session Results
-            </Text>
-          </Pressable>
-        ) : null}
-
-        {anyResult ? (
-          <WeekendPointsStrip
-            h2hTotal={myH2HWeekend?.totalPoints ?? 0}
-            isFinal={weekendFullyScored}
-            race={race}
-            scoresBySession={myScoresBySession ?? null}
-          />
-        ) : null}
-
-        {(hasAnyTop5 || anyResult) && weekendSessions.length > 1 ? (
-          <SessionTabs
-            sessions={weekendSessions}
-            selected={selectedSession}
-            lockState={sessionLockState}
-            predictionsBySession={predictionsBySession}
-            onSelect={(s) => {
-              void Haptics.selectionAsync();
-              setSelectedSession(s);
-            }}
-          />
-        ) : null}
-
-        {selectedHasResult ? (
-          <ScoredSessionSection
-            actual={actualTop5BySession?.[selectedSession] ?? []}
-            h2hPicks={h2hPredictions?.[selectedSession] ?? {}}
-            h2hScore={myH2HScoreForSession ?? null}
-            matchups={matchups}
-            myScore={myScoresBySession?.[selectedSession] ?? null}
-            session={selectedSession}
-          />
-        ) : (
-          <>
-            {/* Only while the session can still be saved to. On a locked
-                session the notice named a deadline that had already passed
-                ("before this session locks on 13 Aug 2026 at 09:19", read on
-                the 13th at 10:51), which is the one thing this notice exists
-                to get right. There is nothing to save here either way. */}
-            {!isSignedIn && !selectedSessionIsLocked ? (
-              <SignedOutPicksNotice
-                lockLabel={
-                  selectedLockAt
-                    ? formatDateTime(new Date(selectedLockAt).toISOString())
-                    : undefined
-                }
-                onSignIn={openSignIn}
-              />
-            ) : null}
-
-            {!hasAnyTop5 ? (
-              <CascadeBanner hasSprint={Boolean(race.hasSprint)} />
-            ) : null}
-
-            <Top5Section
-              race={race}
-              drivers={drivers}
-              selectedSession={selectedSession}
-              selectedLockAt={selectedLockAt}
-              cascadeMode={!hasAnyTop5}
-              existingPicks={predictionsBySession[selectedSession] ?? []}
-              onDraggingChange={(dragging) => setListScrollEnabled(!dragging)}
-              sessionIsLocked={selectedSessionIsLocked}
-              onSubmit={saveTop5}
+        onMakePicks={() => setEmbeddedPicker('top5')}
+        onSelectH2H={(index) => {
+          setEmbeddedH2HMatchupId(
+            h2hComplete ? matchups[index]?._id : undefined,
+          );
+          setEmbeddedPicker('h2h');
+        }}
+        onSelectSession={(session) => {
+          void Haptics.selectionAsync();
+          setSelectedSession(session);
+        }}
+        notice={
+          guestHasDraft && !selectedSessionIsLocked ? (
+            <SignedOutPicksNotice
+              lockLabel={
+                selectedLockAt
+                  ? formatDateTime(new Date(selectedLockAt).toISOString())
+                  : undefined
+              }
+              onSignIn={openSignIn}
             />
-
-            {hasAnyTop5 || matchups.length === 0 ? (
-              matchups.length === 0 ? null : (
-                <H2HSection
-                  cascadeMode={!hasAnyH2H}
-                  existingPicks={h2hPredictions?.[selectedSession] ?? {}}
-                  matchups={matchups}
-                  race={race}
-                  selectedSession={selectedSession}
-                  sessionIsLocked={selectedSessionIsLocked}
-                  topFivePositions={topFivePositions}
-                  onSubmit={saveH2H}
-                />
-              )
-            ) : (
-              <Text className="text-muted pt-1 text-xs">
-                Save your Top 5 first. Teammate picks open after that.
-              </Text>
-            )}
-          </>
-        )}
-      </Container>
-      <PracticeResultsSheet
-        competitive={sheetCompetitive}
-        hasSprint={Boolean(race.hasSprint)}
-        onClose={() => setResultsSheetVisible(false)}
-        practice={practiceResults ?? []}
-        predictionSession={selectedSession}
-        raceSlug={race.slug}
-        visible={resultsSheetVisible}
+          ) : null
+        }
+        race={race}
+        selectedSession={selectedSession}
+        sessions={capabilities.map((session) => {
+          const lock = sessionLockState.find(
+            (entry) => entry.session === session.sessionType,
+          );
+          // Same rule as `sessionLockState`: no account is not a closed
+          // session. Without this a guest's open weekend read "This
+          // session locked before you picked for it", which is why the
+          // card used to be hidden from them altogether.
+          const openToGuest = session.denialReason === 'sign_in';
+          return {
+            sessionType: session.sessionType,
+            lockAt: session.lockAt,
+            isLocked: lock?.isLocked ?? session.isLocked,
+            hasResult: session.hasResult,
+            // The server's answer was right when the query ran; the
+            // device clock catches the lock that landed since.
+            canCreate: (session.canCreate || openToGuest) && !lock?.isLocked,
+            canEdit: (session.canEdit || openToGuest) && !lock?.isLocked,
+          };
+        })}
+        top5={sessionTop5}
       />
+      {embeddedPicker === 'top5' ? (
+        <PickEditorModal
+          scrollEnabled={!embeddedDragging}
+          title="Your Top 5"
+          onClose={closeEmbeddedPicker}
+        >
+          <Top5Editor
+            cascadeMode={top5Cascade}
+            drivers={drivers}
+            existingPicks={predictionsBySession[selectedSession] ?? []}
+            onCancel={finishTop5Editor}
+            onDraggingChange={setEmbeddedDragging}
+            onSubmit={saveTop5}
+            race={race}
+            selectedLockAt={top5Cascade ? nextOpenLockAt : selectedLockAt}
+            selectedSession={selectedSession}
+            sessionIsLocked={
+              top5Cascade ? weekendIsLocked : selectedSessionIsLocked
+            }
+          />
+        </PickEditorModal>
+      ) : null}
+      {embeddedPicker === 'h2h' ? (
+        <PickEditorModal
+          fillBody={embeddedH2HMatchupId !== undefined}
+          {...h2hEditorTitle(matchups, embeddedH2HMatchupId, selectedSession)}
+          onClose={closeEmbeddedPicker}
+        >
+          <H2HEditor
+            topFivePositions={topFivePositions}
+            cascadeMode={h2hCascade}
+            // Saved picks only, as the full-screen editor and the Top 5
+            // editor get. The editor restores the device draft itself;
+            // handing it the draft here as "saved" made Discard reset to
+            // the draft it had just deleted.
+            existingPicks={h2hPredictions?.[selectedSession] ?? {}}
+            matchups={matchups}
+            onCancel={closeEmbeddedPicker}
+            onSubmit={saveH2H}
+            race={race}
+            selectedSession={selectedSession}
+            sessionIsLocked={
+              h2hCascade ? weekendIsLocked : selectedSessionIsLocked
+            }
+            visibleMatchupId={embeddedH2HMatchupId}
+          />
+        </PickEditorModal>
+      ) : null}
     </View>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────
-// Scored session — predicted vs actual + points (plan §2 result state)
-// ─────────────────────────────────────────────────────────────────────────

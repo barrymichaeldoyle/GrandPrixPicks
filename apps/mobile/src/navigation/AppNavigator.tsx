@@ -9,7 +9,10 @@ import { HeaderBackground } from '../components/ui/HeaderBackground';
 import { useQuery } from '../integrations/convex/query';
 import { api } from '../integrations/convex/api';
 import { useMobileConfig } from '../providers/mobile-config';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { FeedEventDetailScreen } from '../screens/FeedEventDetailScreen';
 import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 import { MoreScreen } from '../screens/MoreScreen';
@@ -22,7 +25,7 @@ import { FeedScreen } from '../screens/feed/FeedScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
-import { TAB_BAR_HEIGHT } from '../lib/layout';
+import { tabBarHeight } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { colors } from '../theme/tokens';
 import { PendingPickSubmitter } from '../components/PendingPickSubmitter';
@@ -88,11 +91,6 @@ function HomeStackNavigator() {
         name="RaceDetail"
         options={RACE_DETAIL_OPTIONS}
       />
-      <HomeStack.Screen
-        component={NotificationsScreen}
-        name="Notifications"
-        options={{ title: 'Notifications' }}
-      />
     </HomeStack.Navigator>
   );
 }
@@ -147,6 +145,7 @@ function MoreStackNavigator() {
 }
 
 function TabsNavigator() {
+  const insets = useSafeAreaInsets();
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
   const unread = useQuery(
@@ -177,7 +176,7 @@ function TabsNavigator() {
           backgroundColor: 'transparent',
           borderTopWidth: 0,
           elevation: 0,
-          height: TAB_BAR_HEIGHT,
+          height: tabBarHeight(insets.bottom),
           paddingBottom: 6,
           paddingTop: 6,
         },

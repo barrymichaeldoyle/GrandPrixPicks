@@ -19,6 +19,7 @@ import {
   getTeamColor,
   getTeamFill,
 } from '../../lib/teamColors';
+import { useAnnounceOnIOS } from '../../lib/announce';
 import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
 import { AnimatedView, Pressable, Text, View } from '../../tw';
@@ -87,6 +88,7 @@ export function H2HDuelQuestion({
   disabled?: boolean;
 }) {
   const isTakeover = variant === 'takeover';
+  useAnnounceOnIOS(typeof status === 'string' ? status : null);
 
   function renderPanel(driver: H2HDuelDriver) {
     return (

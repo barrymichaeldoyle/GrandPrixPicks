@@ -1,12 +1,24 @@
-import { useRef } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { useState } from 'react';
+import type {
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+} from 'react-native';
 import {
+  useAnimatedReaction,
+  useAnimatedRef,
   useAnimatedStyle,
+  useScrollOffset,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnUI } from 'react-native-worklets';
 
-import { nextHideOffset, snapHideOffset } from '../lib/hideOnScroll';
+import {
+  nextHideOffset,
+  SHOW_AT_TOP_Y,
+  snapHideOffset,
+} from '../lib/hideOnScroll';
 
 const SNAP_MS = 160;
 
@@ -25,34 +37,69 @@ const SNAP_MS = 160;
  * finger and the rows stuttered. Sliding the whole sheet (bar + list, drawn
  * one bar taller than the screen) costs nothing on the UI thread and the list
  * never learns the bar moved.
+ *
+ * The tracking runs on the UI thread too. It used to be a JS `onScroll`, so
+ * the bar followed the finger only as fast as the JS thread was free, and that
+ * thread is busiest exactly when a feed page or a board is arriving. The
+ * scroll offset is read through the list's ref (`useScrollOffset`), which is
+ * why `scrollProps` carries a `ref`; only the rare events (the finger lifting,
+ * a size change) still go through JS.
  */
 export function useHideOnScroll() {
-  const hiddenPx = useSharedValue(0);
-  const lastY = useRef(0);
-  const offset = useRef(0);
-
-  function apply(next: number, snap: boolean) {
-    offset.current = next;
-    // Reanimated shared values are mutated by assignment; that is the API.
-    // oxlint-disable-next-line react/immutability
-    hiddenPx.value = snap ? withTiming(next, { duration: SNAP_MS }) : next;
-  }
-
-  function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    const y = Math.max(0, contentOffset.y);
-    const dy = y - lastY.current;
-    lastY.current = y;
-    const maxY = Math.max(0, contentSize.height - layoutMeasurement.height);
-    apply(nextHideOffset({ y, dy, current: offset.current, maxY }), y <= 8);
-  }
-
-  function onScrollEndDrag(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    // Momentum will keep scrolling; snap once it actually stops, or the snap
-    // fights the next onScroll ticks.
-    if (Math.abs(event.nativeEvent.velocity?.y ?? 0) < 0.2) {
-      apply(snapHideOffset(offset.current), true);
+  // Any scrollable: the screens use a FlatList, a ScrollView and web's.
+  // oxlint-disable-next-line typescript/no-explicit-any
+  const listRef = useAnimatedRef<any>();
+  // The list is not always there: Home holds it back until its first paint,
+  // and the two-column layout never attaches one. Reanimated warns about a
+  // ref with nothing on it, so it only hears about this one once it has.
+  const [attached, setAttached] = useState(false);
+  const [attachList] = useState(() => (node: unknown) => {
+    listRef(node);
+    if (node) {
+      setAttached(true);
     }
+  });
+  const scrollY = useScrollOffset(attached ? listRef : null);
+  /** How much of the bar is hidden on screen, mid-animation included. */
+  const hiddenPx = useSharedValue(0);
+  /** Where the bar is headed: what the next delta is applied to. */
+  const target = useSharedValue(0);
+  const contentHeight = useSharedValue(0);
+  const viewportHeight = useSharedValue(0);
+
+  useAnimatedReaction(
+    () => scrollY.value,
+    (rawY, previousRawY) => {
+      const y = Math.max(0, rawY);
+      const dy = y - Math.max(0, previousRawY ?? 0);
+      const measured = contentHeight.value > 0 && viewportHeight.value > 0;
+      const next = nextHideOffset({
+        y,
+        dy,
+        current: target.value,
+        maxY: measured
+          ? Math.max(0, contentHeight.value - viewportHeight.value)
+          : undefined,
+      });
+      if (y <= SHOW_AT_TOP_Y) {
+        // Back at the top: ease the bar in once, not once per frame.
+        if (target.value !== next) {
+          hiddenPx.value = withTiming(next, { duration: SNAP_MS });
+        }
+      } else {
+        hiddenPx.value = next;
+      }
+      target.value = next;
+    },
+  );
+
+  function settle(to?: number) {
+    scheduleOnUI(() => {
+      'worklet';
+      const next = to ?? snapHideOffset(target.value);
+      target.value = next;
+      hiddenPx.value = withTiming(next, { duration: SNAP_MS });
+    });
   }
 
   const sheetStyle = useAnimatedStyle(() => ({
@@ -62,10 +109,22 @@ export function useHideOnScroll() {
   return {
     sheetStyle,
     scrollProps: {
-      onMomentumScrollEnd: () => apply(snapHideOffset(offset.current), true),
-      onScroll,
-      onScrollEndDrag,
-      onScrollToTop: () => apply(0, true),
+      ref: attachList,
+      onContentSizeChange: (_width: number, height: number) => {
+        contentHeight.value = height;
+      },
+      onLayout: (event: LayoutChangeEvent) => {
+        viewportHeight.value = event.nativeEvent.layout.height;
+      },
+      onMomentumScrollEnd: () => settle(),
+      onScrollEndDrag: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        // Momentum will keep scrolling; snap once it actually stops, or the
+        // snap fights the scroll that is still coming.
+        if (Math.abs(event.nativeEvent.velocity?.y ?? 0) < 0.2) {
+          settle();
+        }
+      },
+      onScrollToTop: () => settle(0),
       scrollEventThrottle: 16 as const,
     },
   };

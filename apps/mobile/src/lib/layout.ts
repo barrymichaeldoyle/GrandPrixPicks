@@ -24,11 +24,21 @@ const EXPANDED_MIN_WIDTH = 840;
  */
 export const READABLE_MAX_WIDTH = 640;
 
+const TAB_BAR_ITEMS_HEIGHT = 42;
+const TAB_BAR_MIN_BOTTOM = 14;
+
 /**
- * The bottom tab bar's fixed height, home indicator included. Shared so
- * anything pinned above the bar (the toast) clears it by the same number.
+ * The bottom tab bar's height for a given bottom safe-area inset, home
+ * indicator included. Shared so anything pinned above the bar (the toast)
+ * clears it by the same number.
+ *
+ * 76pt on a Face ID iPhone (34pt inset), which is what the bar was fixed at.
+ * Fixed, it was also 76pt on a phone with a home button and no inset, where
+ * 20pt of that was empty bar.
  */
-export const TAB_BAR_HEIGHT = 76;
+export function tabBarHeight(bottomInset: number): number {
+  return TAB_BAR_ITEMS_HEIGHT + Math.max(bottomInset, TAB_BAR_MIN_BOTTOM);
+}
 
 /** The supporting column beside the main one in the two-column layout. */
 export const RAIL_WIDTH = 360;

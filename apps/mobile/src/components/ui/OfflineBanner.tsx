@@ -2,6 +2,7 @@ import { Ionicons } from './Ionicons';
 import { useConvexConnectionState } from 'convex/react';
 import { useEffect, useState } from 'react';
 
+import { useAnnounceOnIOS } from '../../lib/announce';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 
@@ -9,6 +10,8 @@ import { Text, View } from '../../tw';
  * Long enough that a tunnel or a lift does not flash a banner at someone who
  * never noticed. Matches the web's delay.
  */
+const OFFLINE_MESSAGE =
+  'No connection. Picks will not save until you are back online.';
 const OFFLINE_DELAY_MS = 3000;
 
 /**
@@ -59,6 +62,8 @@ export function OfflineBanner() {
     return () => clearTimeout(timer);
   }, [delayMs, isOffline]);
 
+  useAnnounceOnIOS(visible ? OFFLINE_MESSAGE : null);
+
   if (!visible) {
     return null;
   }
@@ -71,7 +76,7 @@ export function OfflineBanner() {
     >
       <Ionicons color={colors.textMuted} name="cloud-offline" size={14} />
       <Text className="text-muted text-xs font-semibold">
-        No connection. Picks will not save until you are back online.
+        {OFFLINE_MESSAGE}
       </Text>
     </View>
   );

@@ -1,6 +1,7 @@
 import { Ionicons } from '../ui/Ionicons';
 import { useState } from 'react';
 
+import { timezoneOffsetLabel } from '../../lib/timezoneOffset';
 import { colors } from '../../theme/tokens';
 import { FlatList, Modal, Pressable, Text, TextInput, View } from '../../tw';
 
@@ -41,18 +42,6 @@ const COMMON_TIMEZONES = [
   'Africa/Cairo',
 ];
 
-function getOffset(tz: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: tz,
-      timeZoneName: 'shortOffset',
-    }).formatToParts(new Date());
-    return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
-  } catch {
-    return '';
-  }
-}
-
 type TimezonePickerModalProps = {
   visible: boolean;
   currentValue?: string;
@@ -74,7 +63,7 @@ export function TimezonePickerModal({
     : COMMON_TIMEZONES.filter(
         (tz) =>
           tz.toLowerCase().includes(q) ||
-          getOffset(tz).toLowerCase().includes(q),
+          timezoneOffsetLabel(tz).toLowerCase().includes(q),
       );
 
   return (
@@ -138,6 +127,12 @@ export function TimezonePickerModal({
         <FlatList
           data={filtered}
           keyExtractor={(tz) => tz}
+          // The list is searched with the keyboard up: a tap picks the row
+          // rather than only dismissing the keyboard, a drag puts it away, and
+          // the last results scroll clear of it.
+          automaticallyAdjustKeyboardInsets
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => {
             const isSelected = item === currentValue;
             return (
@@ -156,7 +151,7 @@ export function TimezonePickerModal({
                     {item.replace(/_/g, ' ')}
                   </Text>
                   <Text className="text-muted text-xs font-semibold">
-                    {getOffset(item)}
+                    {timezoneOffsetLabel(item)}
                   </Text>
                 </View>
                 {isSelected ? (

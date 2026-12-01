@@ -42,7 +42,7 @@ const LABELS: Record<ResultTab, string> = {
   quali: 'Quali',
 };
 
-export function competitiveSessions(
+function competitiveSessions(
   predictionSession: SessionType,
   hasSprint: boolean,
 ): Array<'sprint_quali' | 'sprint' | 'quali'> {

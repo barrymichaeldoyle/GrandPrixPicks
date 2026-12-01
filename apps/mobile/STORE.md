@@ -94,6 +94,10 @@ Fixes:
 - The Saved message no longer covers the tab bar.
 - Home shows a message when there is no race to predict.
 - The Cancel button on the display name editor is readable.
+- After your first Top 5, the app goes straight to your team-mate picks.
+- The move and remove buttons in the Top 5 editor are bigger.
+- The timezone list shows each zone's offset, and picks a zone with one tap.
+- VoiceOver reads out saves, errors and lost connection.
 ```
 
 ## What's New (version 1.1.0)

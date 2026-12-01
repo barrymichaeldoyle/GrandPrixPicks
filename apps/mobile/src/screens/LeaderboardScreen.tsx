@@ -40,7 +40,6 @@ import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
 import { isRaceSelectableForLeaderboard } from '@grandprixpicks/shared/sessions';
 
 type TimeScope = 'weekend' | 'season';
-type GameMode = 'combined' | 'top5' | 'h2h';
 type Scope = 'global' | 'following';
 
 type Entry = {
@@ -52,9 +51,6 @@ type Entry = {
   points: number;
   raceCount?: number;
   isViewer?: boolean;
-  // h2h
-  correctPicks?: number;
-  totalPicks?: number;
 };
 
 type SeasonResult = {
@@ -93,15 +89,10 @@ const SCOPE_OPTIONS = [
   { value: 'following', label: 'Following' },
 ] as const;
 
-function modeSubline(entry: Entry, mode: GameMode): string | null {
-  // Combined deliberately has no subline of its own, so it falls through to
-  // the weekend count below. It used to split the total back into "x Top 5 ·
-  // y H2H", which is the one thing a combined board is for not doing: the web
-  // leaderboard shows a single total against a race count, and this is the
-  // same board.
-  if (mode === 'h2h') {
-    return `${entry.correctPicks ?? 0}/${entry.totalPicks ?? 0} correct`;
-  }
+function entrySubline(entry: Entry): string | null {
+  // One total against a count of weekends, as web's leaderboard shows it. It
+  // used to split the total back into "x Top 5 · y H2H", which is the one
+  // thing a combined board is for not doing.
   if (entry.raceCount) {
     return `${entry.raceCount} ${entry.raceCount === 1 ? 'weekend' : 'weekends'}`;
   }
@@ -118,7 +109,6 @@ export function LeaderboardScreen() {
   const route =
     useRoute<RouteProp<LeaderboardStackParamList, 'LeaderboardMain'>>();
   const [timeChoice, setTimeChoice] = useState<TimeScope | null>(null);
-  const mode: GameMode = 'combined';
   const roundScroll = useRef<ScrollViewInstance>(null);
   const roundPositions = useRef<Record<string, number>>({});
   const isSignedIn = useIsSignedIn();
@@ -182,19 +172,19 @@ export function LeaderboardScreen() {
   const timeScope: TimeScope =
     timeChoice ?? (weekendHasScores ? 'weekend' : 'season');
 
-  function isActive(t: TimeScope, m: GameMode, s: Scope) {
-    return convexEnabled && timeScope === t && mode === m && scope === s;
+  function isActive(t: TimeScope, s: Scope) {
+    return convexEnabled && timeScope === t && scope === s;
   }
 
   // Season boards (one live subscription per view; the rest are skipped)
   const seasonCombinedGlobal = useQuery(
     api.leaderboards.getCombinedSeasonLeaderboard,
-    isActive('season', 'combined', 'global') ? { limit: PAGE_SIZE } : 'skip',
+    isActive('season', 'global') ? { limit: PAGE_SIZE } : 'skip',
   ) as SeasonResult | undefined;
 
   const seasonCombinedFollowing = useQuery(
     api.leaderboards.getFriendsCombinedLeaderboard,
-    isActive('season', 'combined', 'following') ? { limit: PAGE_SIZE } : 'skip',
+    isActive('season', 'following') ? { limit: PAGE_SIZE } : 'skip',
   ) as SeasonResult | undefined;
 
   // Weekend boards — `friendsOnly` narrows to followed players
@@ -207,13 +197,11 @@ export function LeaderboardScreen() {
       : null;
   const weekendCombined = useQuery(
     api.leaderboards.getCombinedRaceLeaderboard,
-    timeScope === 'weekend' && mode === 'combined' && weekendArgs
-      ? weekendArgs
-      : 'skip',
+    timeScope === 'weekend' && weekendArgs ? weekendArgs : 'skip',
   ) as WeekendResult | undefined;
 
   // Season pagination — extra pages fetched imperatively and appended.
-  const viewKey = `${timeScope}:${scope}:${mode}:${selectedRaceId ?? ''}`;
+  const viewKey = `${timeScope}:${scope}:${selectedRaceId ?? ''}`;
   const [extraEntries, setExtraEntries] = useState<Entry[]>([]);
   const [pagedOffset, setPagedOffset] = useState(PAGE_SIZE);
   const [pagedHasMore, setPagedHasMore] = useState<boolean | null>(null);
@@ -471,7 +459,6 @@ export function LeaderboardScreen() {
         podium.length === 0 && !isBoardLoading ? (
           <BoardEmptyState
             defaultRace={defaultRace ?? null}
-            mode={mode}
             scope={scope}
             selectedRace={selectedRace}
             timeScope={timeScope}
@@ -510,7 +497,6 @@ export function LeaderboardScreen() {
                 <PodiumRow
                   entry={entry}
                   key={String(entry.userId)}
-                  mode={mode}
                   onPress={() => handleRowPress(entry.username)}
                   selected={entry.username === selectedUsername}
                 />
@@ -522,7 +508,6 @@ export function LeaderboardScreen() {
                   </Text>
                   <BoardRow
                     entry={viewerEntry}
-                    mode={mode}
                     onPress={() => handleRowPress(viewerEntry.username)}
                     selected={viewerEntry.username === selectedUsername}
                   />
@@ -548,7 +533,6 @@ export function LeaderboardScreen() {
       renderItem={({ item }) => (
         <BoardRow
           entry={item}
-          mode={mode}
           onPress={() => handleRowPress(item.username)}
           selected={item.username === selectedUsername}
         />
@@ -584,20 +568,16 @@ export function LeaderboardScreen() {
 function BoardEmptyState({
   timeScope,
   scope,
-  mode,
   defaultRace,
   selectedRace,
   weekend,
 }: {
   timeScope: TimeScope;
   scope: Scope;
-  mode: GameMode;
   defaultRace: RaceLite | null;
   selectedRace: RaceLite | null;
   weekend: WeekendResult | undefined;
 }) {
-  const icon = mode === 'h2h' ? 'flash-outline' : 'trophy-outline';
-
   if (timeScope === 'weekend') {
     if (!defaultRace) {
       return (
@@ -637,7 +617,7 @@ function BoardEmptyState({
             ? 'No predictions were submitted for this weekend.'
             : 'Scores will appear once race results are published.'
         }
-        icon={icon}
+        icon="trophy-outline"
         title="No scores yet"
       />
     );
@@ -655,7 +635,7 @@ function BoardEmptyState({
   return (
     <EmptyState
       body="Standings will appear after the first race results."
-      icon={icon}
+      icon="trophy-outline"
       title="No scores yet"
     />
   );
@@ -663,12 +643,10 @@ function BoardEmptyState({
 
 function PodiumRow({
   entry,
-  mode,
   onPress,
   selected = false,
 }: {
   entry: Entry;
-  mode: GameMode;
   onPress?: () => void;
   /** The player open in the detail column, in two columns. */
   selected?: boolean;
@@ -685,7 +663,7 @@ function PodiumRow({
         : colors.podiumBronze;
   const iconName = entry.rank === 1 ? 'trophy' : 'medal';
   const ordinal = ['1st', '2nd', '3rd'][entry.rank - 1] ?? `#${entry.rank}`;
-  const subline = modeSubline(entry, mode);
+  const subline = entrySubline(entry);
 
   return (
     <Pressable
@@ -756,17 +734,15 @@ function PodiumRow({
 
 function BoardRow({
   entry,
-  mode,
   onPress,
   selected = false,
 }: {
   entry: Entry;
-  mode: GameMode;
   onPress?: () => void;
   /** The player open in the detail column, in two columns. */
   selected?: boolean;
 }) {
-  const subline = modeSubline(entry, mode);
+  const subline = entrySubline(entry);
   return (
     <Pressable
       accessibilityLabel={leaderboardRowLabel({

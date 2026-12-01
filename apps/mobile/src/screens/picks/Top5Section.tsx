@@ -1,4 +1,3 @@
-import { Ionicons } from '../../components/ui/Ionicons';
 import {
   SESSION_LABELS,
   SESSION_LABELS_SHORT,
@@ -6,22 +5,14 @@ import {
 } from '@grandprixpicks/shared/sessions';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import {
-  DraggableTop5,
-  ROW_HEIGHT,
-} from '../../components/predict/DraggableTop5';
-import { Numeral } from '../../components/ui/Numeral';
+import { DraggableTop5 } from '../../components/predict/DraggableTop5';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { loadConnectedDraft, patchConnectedDraft } from '../../lib/picksDrafts';
-import { displayTeamName, getTeamFill } from '../../lib/teamColors';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import { useToast } from '../../providers/ToastProvider';
-import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { SectionHeader, EditToggle } from './PicksChrome';
-import { PickEditorModal } from './PicksStates';
 import {
   MAX_TOP5,
   CASCADE_DRAFT_SESSION,
@@ -29,89 +20,6 @@ import {
   type DriverDoc,
 } from './picksShared';
 import { userFacingMessage } from '../../lib/userFacingError';
-
-/* The Top 5 section: editor, read-only view and the section that switches between them. */
-
-export function Top5Section({
-  race,
-  drivers,
-  selectedSession,
-  selectedLockAt,
-  cascadeMode,
-  existingPicks,
-  sessionIsLocked,
-  onDraggingChange,
-  onSubmit,
-}: {
-  race: RaceDoc;
-  drivers: Array<DriverDoc>;
-  selectedSession: SessionType;
-  selectedLockAt: number | undefined;
-  cascadeMode: boolean;
-  existingPicks: ReadonlyArray<string>;
-  sessionIsLocked: boolean;
-  onDraggingChange?: (dragging: boolean) => void;
-  onSubmit: (
-    picks: string[],
-    sessionType: SessionType | undefined,
-  ) => Promise<void>;
-}) {
-  const [dragging, setDragging] = useState(false);
-  const [editing, setEditing] = useState(false);
-
-  useEffect(() => {
-    // Session/cascade identity defines a fresh local editing state.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setEditing(false);
-  }, [cascadeMode, selectedSession]);
-
-  const showEditToggle = !sessionIsLocked;
-
-  return (
-    <View className="gap-2">
-      <SectionHeader
-        title="Top 5"
-        action={
-          showEditToggle ? (
-            <EditToggle
-              label={cascadeMode ? 'Make picks' : 'Edit'}
-              editing={editing}
-              onToggle={() => setEditing((v) => !v)}
-            />
-          ) : null
-        }
-      />
-      <Top5Readonly
-        drivers={drivers}
-        picks={existingPicks}
-        sessionLocked={sessionIsLocked}
-      />
-      {editing ? (
-        <PickEditorModal
-          scrollEnabled={!dragging}
-          title="Top 5"
-          onClose={() => setEditing(false)}
-        >
-          <Top5Editor
-            race={race}
-            drivers={drivers}
-            selectedSession={selectedSession}
-            selectedLockAt={selectedLockAt}
-            cascadeMode={cascadeMode}
-            existingPicks={existingPicks}
-            sessionIsLocked={sessionIsLocked}
-            onCancel={() => setEditing(false)}
-            onDraggingChange={(value) => {
-              setDragging(value);
-              onDraggingChange?.(value);
-            }}
-            onSubmit={onSubmit}
-          />
-        </PickEditorModal>
-      ) : null}
-    </View>
-  );
-}
 
 export function Top5Editor({
   race,
@@ -333,109 +241,6 @@ export function Top5Editor({
         onDraggingChange={onDraggingChange}
         picks={shownPicks}
       />
-    </View>
-  );
-}
-
-function Top5Readonly({
-  drivers,
-  picks,
-  sessionLocked,
-}: {
-  drivers: Array<DriverDoc>;
-  picks: ReadonlyArray<string>;
-  sessionLocked: boolean;
-}) {
-  const driverById = new Map(drivers.map((d) => [d._id as string, d]));
-
-  if (picks.length === 0) {
-    return (
-      <Text className="text-muted py-2 text-xs">
-        No picks saved for this session yet.
-      </Text>
-    );
-  }
-
-  return (
-    <View className="overflow-hidden rounded-xl border border-border bg-surface">
-      <View className="flex-row">
-        <View className="border-r border-border bg-surface-muted">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <View
-              className="w-10 items-center justify-center border-b border-border last:border-b-0"
-              key={n}
-              style={{ height: ROW_HEIGHT }}
-            >
-              <Numeral tone="accent" variant="small">
-                {`P${n}`}
-              </Numeral>
-            </View>
-          ))}
-        </View>
-        <View className="min-w-0 flex-1">
-          {picks.map((id, index) => {
-            const driver = driverById.get(id);
-            // A saved pick wears its team, as in the editor (see
-            // docs/design-display-register.md, "Picked drivers").
-            const { fill, ink } = getTeamFill(driver?.team);
-            return (
-              <View
-                className="flex-row items-stretch border-b border-border last:border-b-0"
-                style={{ height: ROW_HEIGHT }}
-                key={`${id}-${index}`}
-              >
-                <View
-                  className="w-12 shrink-0 items-center justify-center gap-0.5"
-                  style={{ backgroundColor: fill }}
-                >
-                  {driver?.number != null ? (
-                    <Numeral style={{ color: ink }} variant="small">
-                      {driver.number}
-                    </Numeral>
-                  ) : null}
-                  <Numeral
-                    style={{ color: ink, opacity: 0.75 }}
-                    variant="small"
-                  >
-                    {driver?.code ?? '???'}
-                  </Numeral>
-                </View>
-                <View className="min-w-0 flex-1 justify-center gap-0.5 px-2.5">
-                  <Text
-                    className="text-foreground text-[13px] font-medium"
-                    numberOfLines={1}
-                  >
-                    {driver?.displayName ?? 'Unknown driver'}
-                  </Text>
-                  {driver?.team ? (
-                    <Text className="text-muted text-xs" numberOfLines={1}>
-                      {displayTeamName(driver.team)}
-                    </Text>
-                  ) : null}
-                </View>
-                {sessionLocked ? (
-                  <View className="justify-center pr-3">
-                    <Ionicons
-                      color={colors.textMuted}
-                      name="lock-closed-outline"
-                      size={12}
-                    />
-                  </View>
-                ) : null}
-              </View>
-            );
-          })}
-          {Array.from({ length: Math.max(0, 5 - picks.length) }).map((_, i) => (
-            <View
-              className="justify-center border-b border-dashed border-border bg-surface px-3 last:border-b-0"
-              key={`empty-${i}`}
-              style={{ height: ROW_HEIGHT }}
-            >
-              <Text className="text-muted text-sm">Select a driver</Text>
-            </View>
-          ))}
-        </View>
-      </View>
     </View>
   );
 }

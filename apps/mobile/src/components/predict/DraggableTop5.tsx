@@ -54,7 +54,16 @@ type DraggableTop5Props = {
 const MAX_PICKS = 5;
 /** Slot height, shared with the P1–P5 rail so the two columns line up. `h-14` is
  * not the same thing: NativeWind's rem is 14px, so it renders 49pt. */
-export const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 56;
+
+/*
+ * The row's controls fill its height. They were 21pt squares stacked with no
+ * gap, half Apple's 44pt minimum and easy to miss: up and down now split the
+ * row between them and Remove takes all of it.
+ */
+const MOVE_BUTTON = { height: ROW_HEIGHT / 2, width: 36 } as const;
+const MOVE_HIT_SLOP = { left: 6 } as const;
+const REMOVE_BUTTON = { height: ROW_HEIGHT, width: 44 } as const;
 /** Same spring the web picker uses for layout (`stiffness: 350, damping: 30`). */
 const SPRING = { damping: 30, mass: 1, stiffness: 350 };
 /** Matches web `@dnd-kit` PointerSensor `activationConstraint.distance`. */
@@ -267,7 +276,12 @@ function PickedRow({
       collapsable={false}
       style={[{ height: ROW_HEIGHT }, animatedStyle]}
     >
-      <View className="h-14 flex-row items-stretch border-b border-border bg-surface-muted">
+      {/* A number, not `h-14`: a rem is 14px here, so that class is 49pt and
+          left the row 7pt short of the rail cell beside it. */}
+      <View
+        className="flex-row items-stretch border-b border-border bg-surface-muted"
+        style={{ height: ROW_HEIGHT }}
+      >
         {disabled || count <= 1 ? (
           <View className="min-w-0 flex-1 flex-row items-stretch">
             {handle}
@@ -294,16 +308,17 @@ function PickedRow({
           </GestureDetector>
         )}
         {!disabled ? (
-          <View className="flex-row items-center gap-0.5 border-l border-border px-1.5">
+          <View className="flex-row items-stretch border-l border-border">
             <View>
               <Pressable
                 accessibilityLabel={`Move ${item.driver.displayName} up`}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: index === 0 }}
-                className="h-6 w-6 items-center justify-center"
+                className="items-center justify-end pb-0.5"
                 disabled={index === 0}
+                hitSlop={MOVE_HIT_SLOP}
                 onPress={onMoveUp}
-                style={{ opacity: index === 0 ? 0.3 : 1 }}
+                style={{ ...MOVE_BUTTON, opacity: index === 0 ? 0.3 : 1 }}
               >
                 <Ionicons color={colors.accent} name="chevron-up" size={14} />
               </Pressable>
@@ -311,10 +326,14 @@ function PickedRow({
                 accessibilityLabel={`Move ${item.driver.displayName} down`}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: index >= count - 1 }}
-                className="h-6 w-6 items-center justify-center"
+                className="items-center justify-start pt-0.5"
                 disabled={index >= count - 1}
+                hitSlop={MOVE_HIT_SLOP}
                 onPress={onMoveDown}
-                style={{ opacity: index >= count - 1 ? 0.3 : 1 }}
+                style={{
+                  ...MOVE_BUTTON,
+                  opacity: index >= count - 1 ? 0.3 : 1,
+                }}
               >
                 <Ionicons color={colors.accent} name="chevron-down" size={14} />
               </Pressable>
@@ -322,8 +341,9 @@ function PickedRow({
             <Pressable
               accessibilityLabel={`Remove ${item.driver.displayName} from your picks`}
               accessibilityRole="button"
-              className="h-6 w-6 items-center justify-center"
+              className="items-center justify-center"
               onPress={onRemove}
+              style={REMOVE_BUTTON}
             >
               <Ionicons color={colors.error} name="close" size={16} />
             </Pressable>

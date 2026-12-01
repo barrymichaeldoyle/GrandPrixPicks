@@ -5,7 +5,6 @@ export type HomeStackParamList = {
   FeedEventDetail: { feedEventId: string };
   PublicProfile: { username: string };
   RaceDetail: { raceSlug: string };
-  Notifications: undefined;
 };
 
 export type LeaderboardStackParamList = {

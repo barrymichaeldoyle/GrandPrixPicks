@@ -2,7 +2,7 @@ import { AppState } from 'react-native';
 import { useUser } from '@clerk/expo';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef } from 'react';
-import { useMutation } from 'convex/react';
+import { useConvexAuth, useMutation } from 'convex/react';
 import { useQuery } from '../integrations/convex/query';
 
 import { api } from '../integrations/convex/api';
@@ -53,6 +53,10 @@ export function NotificationsProvider() {
 
 function ClerkAwareNotifications() {
   const { isSignedIn, user } = useUser();
+  // Clerk knows about a sign-in before Convex has the token. Registering in
+  // that gap sent `saveExpoPushToken` unauthenticated on every sign-in: a
+  // server error, then a retry a second later.
+  const { isAuthenticated: convexAuthenticated } = useConvexAuth();
   const saveToken = useMutation(api.push.saveExpoPushToken);
   const deleteToken = useMutation(api.push.deleteExpoPushToken);
   const releaseToken = useMutation(api.push.releaseExpoPushToken);
@@ -101,7 +105,7 @@ function ClerkAwareNotifications() {
 
   // Refresh on account/permission changes. Cache only successful persistence.
   useEffect(() => {
-    if (!isSignedIn || !user?.id) {
+    if (!isSignedIn || !user?.id || !convexAuthenticated) {
       return;
     }
     let cancelled = false;
@@ -160,7 +164,7 @@ function ClerkAwareNotifications() {
       appState.remove();
       rotation.remove();
     };
-  }, [isSignedIn, user?.id, saveToken, deleteToken]);
+  }, [isSignedIn, user?.id, convexAuthenticated, saveToken, deleteToken]);
 
   // Notification taps: warm-state listener + the response that may have
   // cold-started the app. pushRouting buffers until the navigator is ready.

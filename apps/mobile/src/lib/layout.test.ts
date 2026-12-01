@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutClassForWidth } from './layout';
+import { layoutClassForWidth, tabBarHeight } from './layout';
 
 describe('layoutClassForWidth', () => {
   it('keeps every phone compact, including the largest', () => {
@@ -18,5 +18,19 @@ describe('layoutClassForWidth', () => {
     expect(layoutClassForWidth(840)).toBe('expanded');
     expect(layoutClassForWidth(1032)).toBe('expanded');
     expect(layoutClassForWidth(1376)).toBe('expanded');
+  });
+});
+
+describe('tabBarHeight', () => {
+  it('is the 76pt the bar was fixed at on a Face ID iPhone', () => {
+    expect(tabBarHeight(34)).toBe(76);
+  });
+
+  it('does not keep the home indicator space on a phone without one', () => {
+    expect(tabBarHeight(0)).toBe(56);
+  });
+
+  it('follows a smaller inset, as on an iPad', () => {
+    expect(tabBarHeight(20)).toBe(62);
   });
 });

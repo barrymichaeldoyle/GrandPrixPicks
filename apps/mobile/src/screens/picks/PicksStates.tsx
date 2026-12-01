@@ -5,24 +5,9 @@ import {
   GestureHandlerRootView,
   ScrollView,
 } from 'react-native-gesture-handler';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { ModalToast } from '../../providers/ToastProvider';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-
-/* Empty states and the modal that hosts a pick editor. */
-
-export function NoUpcomingRaceState() {
-  return (
-    <View className="flex-1 bg-page py-12">
-      <EmptyState
-        body="There's no race open for predictions right now. Check back when the next round's picks unlock."
-        icon="flag-outline"
-        title="No race to predict"
-      />
-    </View>
-  );
-}
 
 /** The same message in the weekend card's place on Home. */
 export function NoUpcomingRaceCard() {
@@ -34,18 +19,6 @@ export function NoUpcomingRaceCard() {
       <Text className="text-muted mt-1 text-center text-sm leading-5">
         Picks open when the next race is on the calendar.
       </Text>
-    </View>
-  );
-}
-
-export function NotAvailableState() {
-  return (
-    <View className="flex-1 bg-page py-12">
-      <EmptyState
-        body="Picks can’t load without a connection. Reconnect to make your picks."
-        icon="cloud-offline-outline"
-        title="Predictions unavailable"
-      />
     </View>
   );
 }

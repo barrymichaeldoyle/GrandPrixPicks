@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { useAnnounceOnIOS } from '../../lib/announce';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
 import { H2HPicksBar } from '../picks/H2HPicksBar';
@@ -80,6 +81,15 @@ export function H2HDuelPicker({
   const previousAskedIndex = [...askedIndexes]
     .reverse()
     .find((index) => index < activeIndex);
+
+  const collapsed = complete && editingIndex === null;
+  const progressLabel = collapsed
+    ? 'All team-mate picks made'
+    : askedPosition === -1
+      ? 'Set from your Top 5'
+      : `Team-mate pick ${askedPosition + 1} of ${askedIndexes.length}`;
+  // A pick moves on to the next duel by itself; say where it landed.
+  useAnnounceOnIOS(matchup ? progressLabel : null);
 
   useEffect(
     () => () => {
@@ -172,8 +182,6 @@ export function H2HDuelPicker({
     return null;
   }
 
-  const collapsed = complete && editingIndex === null;
-
   return (
     <View>
       <View className={collapsed ? '' : 'mb-4'}>
@@ -185,13 +193,7 @@ export function H2HDuelPicker({
             {collapsed ? (
               <Ionicons color={colors.accent} name="checkmark" size={14} />
             ) : null}
-            <Text className={LABEL}>
-              {collapsed
-                ? 'All team-mate picks made'
-                : askedPosition === -1
-                  ? 'Set from your Top 5'
-                  : `Team-mate pick ${askedPosition + 1} of ${askedIndexes.length}`}
-            </Text>
+            <Text className={LABEL}>{progressLabel}</Text>
           </View>
           {collapsed ? (
             <Text className="text-muted text-xs">Tap one to change it</Text>

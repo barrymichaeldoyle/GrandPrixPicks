@@ -527,7 +527,7 @@ const WeekendSection = memo(function WeekendSection({
       {/* Signed in or not. A guest drafts on the device and the card shows
           the draft; it replaced a countdown-only hero that gave a visitor
           nothing to do until they had signed in. */}
-      <PicksConnectedScreen embedded />
+      <PicksConnectedScreen />
       {/* Ranked by mutual followers and shared leagues, matching web's
           dashboard rail card — always visible for a signed-in player, not
           just over an empty feed, the way the old leaderboard-rank version

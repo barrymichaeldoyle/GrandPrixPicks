@@ -15,23 +15,16 @@ import {
   type H2HDuelMatchup,
 } from '../../components/predict/H2HDuelQuestion';
 import { H2HMatchupGrid } from '../../components/predict/H2HMatchupGrid';
-import { Numeral } from '../../components/ui/Numeral';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { useAutoSaveOnFirstComplete } from '../../hooks/useAutoSaveOnFirstComplete';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { loadConnectedDraft, patchConnectedDraft } from '../../lib/picksDrafts';
-import {
-  displayTeamName,
-  getTeamColor,
-  getTeamFill,
-} from '../../lib/teamColors';
+import { displayTeamName } from '../../lib/teamColors';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import { useToast } from '../../providers/ToastProvider';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { SectionHeader, EditToggle } from './PicksChrome';
-import { PickEditorModal } from './PicksStates';
 import {
   CASCADE_DRAFT_SESSION,
   H2H_AUTO_SAVE_DELAY_MS,
@@ -65,92 +58,6 @@ export function h2hEditorTitle(
         subtitle: `${SESSION_LABELS[session]} only`,
       }
     : { title: 'Team-mate picks' };
-}
-
-export function H2HSection({
-  race,
-  matchups,
-  selectedSession,
-  cascadeMode,
-  existingPicks,
-  sessionIsLocked,
-  topFivePositions,
-  onSubmit,
-}: {
-  race: RaceDoc;
-  matchups: ReadonlyArray<Matchup>;
-  selectedSession: SessionType;
-  cascadeMode: boolean;
-  existingPicks: Record<string, string>;
-  sessionIsLocked: boolean;
-  topFivePositions: Record<string, number>;
-  onSubmit: (
-    picks: Record<string, string>,
-    sessionType: SessionType | undefined,
-  ) => Promise<void>;
-}) {
-  const [editingMatchup, setEditingMatchup] = useState<string | undefined>();
-  const [editing, setEditing] = useState(false);
-
-  useEffect(() => {
-    // Session/cascade identity defines a fresh local editing state.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setEditing(false);
-  }, [cascadeMode, selectedSession]);
-
-  const showEditToggle = !sessionIsLocked;
-
-  return (
-    <View className="gap-2">
-      <SectionHeader
-        title="Head to Head"
-        action={
-          showEditToggle ? (
-            <EditToggle
-              label={cascadeMode ? 'Make picks' : 'Edit'}
-              editing={editing}
-              onToggle={() => {
-                setEditingMatchup(undefined);
-                setEditing((v) => !v);
-              }}
-            />
-          ) : null
-        }
-      />
-      <H2HReadonly
-        matchups={matchups}
-        selections={existingPicks}
-        onEdit={
-          !cascadeMode && !sessionIsLocked
-            ? (id) => {
-                setEditingMatchup(id);
-                setEditing(true);
-              }
-            : undefined
-        }
-      />
-      {editing ? (
-        <PickEditorModal
-          fillBody={editingMatchup !== undefined}
-          {...h2hEditorTitle(matchups, editingMatchup, selectedSession)}
-          onClose={() => setEditing(false)}
-        >
-          <H2HEditor
-            topFivePositions={topFivePositions}
-            visibleMatchupId={editingMatchup}
-            cascadeMode={cascadeMode}
-            existingPicks={existingPicks}
-            matchups={matchups}
-            onCancel={() => setEditing(false)}
-            onSubmit={onSubmit}
-            race={race}
-            selectedSession={selectedSession}
-            sessionIsLocked={sessionIsLocked}
-          />
-        </PickEditorModal>
-      ) : null}
-    </View>
-  );
 }
 
 export function H2HEditor({
@@ -519,72 +426,6 @@ export function H2HEditor({
           }}
         />
       )}
-    </View>
-  );
-}
-
-export function H2HReadonly({
-  matchups,
-  selections,
-  onEdit,
-}: {
-  matchups: ReadonlyArray<Matchup>;
-  selections: Record<string, string>;
-  onEdit?: (id: string) => void;
-}) {
-  if (matchups.length === 0) {
-    return null;
-  }
-  if (Object.keys(selections).length === 0) {
-    return (
-      <Text className="text-muted py-2 text-xs">
-        No H2H picks saved for this session.
-      </Text>
-    );
-  }
-  return (
-    <View className="flex-row flex-wrap gap-2">
-      {matchups.map((matchup) => {
-        const winner = [matchup.driver1, matchup.driver2].find(
-          (driver) => driver._id === selections[matchup._id],
-        );
-        // A called duel wears the team's colour as a fill, as on web; an
-        // uncalled one keeps the thin team edge.
-        const teamFill = winner ? getTeamFill(matchup.team) : null;
-        return (
-          <Pressable
-            key={matchup._id}
-            accessibilityRole={onEdit ? 'button' : undefined}
-            accessibilityLabel={`${displayTeamName(matchup.team)}: ${winner?.code ?? 'No pick'}${onEdit ? ', edit pick' : ''}`}
-            disabled={!onEdit}
-            onPress={() => onEdit?.(matchup._id)}
-            className={`min-h-12 flex-row items-center justify-between gap-2 px-3 py-2 ${
-              teamFill ? '' : 'bg-surface'
-            }`}
-            style={{
-              flexBasis: '47%',
-              flexGrow: 1,
-              borderBottomWidth: 2,
-              borderBottomColor: teamFill?.fill ?? getTeamColor(matchup.team),
-              ...(teamFill ? { backgroundColor: teamFill.fill } : null),
-            }}
-          >
-            <Text
-              className={`flex-1 text-xs ${teamFill ? 'opacity-75' : 'text-muted'}`}
-              numberOfLines={1}
-              style={teamFill ? { color: teamFill.ink } : undefined}
-            >
-              {displayTeamName(matchup.team)}
-            </Text>
-            <Numeral
-              style={teamFill ? { color: teamFill.ink } : undefined}
-              variant="small"
-            >
-              {winner?.code ?? '—'}
-            </Numeral>
-          </Pressable>
-        );
-      })}
     </View>
   );
 }

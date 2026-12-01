@@ -9,6 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tabBarHeight } from '../../lib/layout';
 import { colors } from '../../theme/tokens';
 import { AnimatedView, Text, View } from '../../tw';
 
@@ -28,11 +29,11 @@ type ToastProps = {
   /** Called after the toast animates out so the parent can clear `state`. */
   onDismiss?: () => void;
   /**
-   * Height of whatever is pinned to the bottom of this window, safe area
-   * included. The root toast passes the tab bar's height: resting on the safe
-   * area alone put every "Saved" message on top of the tab icons.
+   * Sit above the tab bar. The root toast does: resting on the safe area
+   * alone put every "Saved" message on top of the tab icons. A toast inside
+   * an editor's own window has no bar under it.
    */
-  bottomOffset?: number;
+  aboveTabBar?: boolean;
 };
 
 const VARIANT_STYLES: Record<
@@ -80,7 +81,7 @@ export function Toast({
   state,
   durationMs = 2200,
   onDismiss,
-  bottomOffset,
+  aboveTabBar = false,
 }: ToastProps) {
   const insets = useSafeAreaInsets();
   const translate = useSharedValue(120);
@@ -123,7 +124,10 @@ export function Toast({
       className="absolute inset-x-4 bottom-0"
       // Nothing here is tappable, so a tap goes to whatever is underneath.
       pointerEvents="none"
-      style={{ paddingBottom: (bottomOffset ?? insets.bottom) + 12 }}
+      style={{
+        paddingBottom:
+          (aboveTabBar ? tabBarHeight(insets.bottom) : insets.bottom) + 12,
+      }}
     >
       <AnimatedView
         className={`flex-row items-center gap-2.5 rounded-lg border px-3.5 py-2.5 ${variant.className}`}

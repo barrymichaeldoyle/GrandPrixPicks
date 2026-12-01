@@ -346,6 +346,9 @@ export function SettingsScreen() {
       className="flex-1 bg-page"
       contentContainerClassName="gap-[26px] px-4 pb-8 pt-3"
       contentContainerStyle={READABLE_COLUMN}
+      // Save and Cancel sit beside the display name field. Without this the
+      // first tap on either only put the keyboard away.
+      keyboardShouldPersistTaps="handled"
     >
       <View className="mb-1 gap-1">
         <Text className="text-xs font-medium text-accent">Settings</Text>

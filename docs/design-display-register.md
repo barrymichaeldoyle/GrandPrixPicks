@@ -60,8 +60,7 @@ card (`H2HDuelQuestion`) and the called cell in the team-mate bar
 the five a player chose stand out. Chartreuse still marks the active cell.
 
 The mobile app follows the same rule (since 2026-11-18): `DraggableTop5`,
-`TopFivePicksBar`, `H2HPicksBar`, `H2HDuelQuestion`, and the saved rows in
-`Top5Section` and `H2HSection`, through `getTeamFill` in
+`TopFivePicksBar`, `H2HPicksBar` and `H2HDuelQuestion`, through `getTeamFill` in
 `apps/mobile/src/lib/teamColors.ts`. The contrast maths is shared:
 `packages/shared/src/teamFill.ts`.
 

@@ -2,6 +2,7 @@ import { useAuth, useClerk } from '@clerk/react';
 import { useEffect, useRef } from 'react';
 
 import { publishClerk, type HeadlessClerk } from '@/lib/emailCodeAuth';
+import { reportSignInOpened, reportSignInTimeout } from '@/lib/signInFunnel';
 
 import { AppClerkProvider } from './provider';
 import { signInOptions } from './signInOptions';
@@ -24,11 +25,14 @@ export function ClerkSignInOverlay({
   open,
   onOpened,
   onSignedIn,
+  onNoSession,
 }: {
   open: boolean;
   /** The modal is on screen. Releases the trigger's pending state. */
   onOpened: () => void;
   onSignedIn: () => void;
+  /** Clerk has loaded and holds no session for this browser. */
+  onNoSession: () => void;
 }) {
   return (
     <AppClerkProvider darkMode={true}>
@@ -36,6 +40,7 @@ export function ClerkSignInOverlay({
         open={open}
         onOpened={onOpened}
         onSignedIn={onSignedIn}
+        onNoSession={onNoSession}
       />
     </AppClerkProvider>
   );
@@ -45,10 +50,12 @@ function SignInModalController({
   open,
   onOpened,
   onSignedIn,
+  onNoSession,
 }: {
   open: boolean;
   onOpened: () => void;
   onSignedIn: () => void;
+  onNoSession: () => void;
 }) {
   const clerk = useClerk();
   const { isLoaded, isSignedIn } = useAuth();
@@ -76,8 +83,12 @@ function SignInModalController({
       settled = true;
       onOpened();
     }
+    // The same three events `ClerkHeaderUser` sends. Without them the modal
+    // was unmeasured on exactly the pages signed-out visitors use: this
+    // overlay is the only way it opens on the landing page and the write-ups.
     function releaseWhenModalExists() {
-      if (document.querySelector('.cl-modalBackdrop')) {
+      if (!settled && document.querySelector('.cl-modalBackdrop')) {
+        reportSignInOpened(() => Boolean(clerk.user));
         release();
       }
     }
@@ -88,7 +99,12 @@ function SignInModalController({
     releaseWhenModalExists();
     // Never strand the trigger in its pending state if Clerk fails to build a
     // modal. A normal second click can retry after this safety release.
-    const timeout = window.setTimeout(release, 4_500);
+    const timeout = window.setTimeout(() => {
+      if (!settled) {
+        reportSignInTimeout();
+      }
+      release();
+    }, 4_500);
 
     return () => {
       observer.disconnect();
@@ -101,6 +117,16 @@ function SignInModalController({
       onSignedIn();
     }
   }, [isSignedIn, onSignedIn]);
+
+  // Once per mount: a sign-in that follows turns `isSignedIn` true, and a
+  // later sign-out is reported by the authenticated runtime, not from here.
+  const reportedNoSessionRef = useRef(false);
+  useEffect(() => {
+    if (isLoaded && isSignedIn === false && !reportedNoSessionRef.current) {
+      reportedNoSessionRef.current = true;
+      onNoSession();
+    }
+  }, [isLoaded, isSignedIn, onNoSession]);
 
   return null;
 }

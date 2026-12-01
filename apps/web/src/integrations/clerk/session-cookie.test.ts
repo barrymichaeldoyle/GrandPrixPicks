@@ -7,6 +7,7 @@ import {
 import {
   expireForeignClerkSessionCookies,
   hasClerkSessionCookie,
+  isClerkSessionCookieAbsent,
 } from './session-cookie';
 
 const THIS_INSTANCE = '__client_uat_ghhmdBz_';
@@ -102,6 +103,32 @@ describe('hasClerkSessionCookie', () => {
 
       expect(hasClerkSessionCookie(), cookie).toBe(prePaint);
     }
+  });
+});
+
+describe('isClerkSessionCookieAbsent', () => {
+  function absent(cookie: string) {
+    withCookies(cookie, THIS_INSTANCE);
+    return isClerkSessionCookieAbsent();
+  }
+
+  it('is true when WebKit has dropped the cookie altogether', () => {
+    expect(absent('gpp_returning=1; other=2')).toBe(true);
+  });
+
+  // A `0` is a player who signed out here. Looking for a session would only
+  // load Clerk to be told there is none.
+  it('is false after a sign-out, which leaves a zero behind', () => {
+    expect(absent(`${THIS_INSTANCE}=0`)).toBe(false);
+    expect(absent('__client_uat=0')).toBe(false);
+  });
+
+  it('is false while a session cookie is live', () => {
+    expect(absent(`${THIS_INSTANCE}=${LIVE}`)).toBe(false);
+  });
+
+  it('does not count another instance’s leftover cookie', () => {
+    expect(absent(`${OTHER_INSTANCE}=${LIVE}`)).toBe(true);
   });
 });
 

@@ -70,6 +70,24 @@ export function hasClerkSessionCookie(): boolean {
 }
 
 /**
+ * No `__client_uat` for this instance at all: neither a live timestamp nor
+ * the `0` a sign-out leaves. That is the state WebKit's seven-day limit on
+ * script-written cookies produces, and the only one in which
+ * `lib/returningPlayerHint.ts` is worth acting on. A `0` means the player
+ * signed out here, and looking for a session would find none.
+ */
+export function isClerkSessionCookieAbsent(): boolean {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+  const sessionCookieName = publishedSessionCookieName();
+  return !document.cookie.split(';').some((entry) => {
+    const name = entry.split('=')[0]?.trim();
+    return name === '__client_uat' || name === sessionCookieName;
+  });
+}
+
+/**
  * Delete `__client_uat` cookies that belong to a Clerk instance this app no
  * longer uses.
  *

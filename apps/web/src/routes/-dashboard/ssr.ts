@@ -76,6 +76,12 @@ export type DashboardSsrTimings = {
    * failed and the mint ran after all.
    */
   trusted: boolean;
+  /**
+   * Seconds since the cookie's token expired, null when it was still live.
+   * Says why a stale token was minted for and not trusted: older than the
+   * grace in `server/lib/auth.ts`, or (when it is younger) no server key.
+   */
+  staleSeconds: number | null;
   dashboardMs: number | null;
   weatherMs: number | null;
   totalMs: number;
@@ -106,6 +112,7 @@ export const fetchDashboardSsrData = createServerFn({ method: 'GET' }).handler(
       tokenMs: null,
       minted: false,
       trusted: false,
+      staleSeconds: null,
       dashboardMs: null,
       weatherMs: null,
       totalMs: 0,
@@ -128,9 +135,16 @@ export const fetchDashboardSsrData = createServerFn({ method: 'GET' }).handler(
         return { data: null, miss: 'signed_out', timings: null };
       }
       const credential = await timed(
-        getDashboardViewerCredential(request, reportSsrMiss, () => {
-          timings.minted = true;
-        }),
+        getDashboardViewerCredential(
+          request,
+          reportSsrMiss,
+          () => {
+            timings.minted = true;
+          },
+          (expiredForMs) => {
+            timings.staleSeconds = Math.round(expiredForMs / 1000);
+          },
+        ),
         (ms) => {
           timings.tokenMs = ms;
         },

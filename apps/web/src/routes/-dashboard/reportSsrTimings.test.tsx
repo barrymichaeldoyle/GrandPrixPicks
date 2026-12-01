@@ -21,6 +21,7 @@ const TIMINGS: NonNullable<Timings> = {
   tokenMs: 420,
   minted: true,
   trusted: false,
+  staleSeconds: 3600,
   dashboardMs: 300,
   weatherMs: 120,
   totalMs: 730,

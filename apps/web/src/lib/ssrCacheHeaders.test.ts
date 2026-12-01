@@ -57,6 +57,11 @@ describe('applySsrCacheControl', () => {
   // visitor. Nothing else in this file is allowed to regress that.
   it('never marks a signed-in document publicly cacheable', async () => {
     mocks.isClerkSessionPresent.mockResolvedValue(true);
+    mocks.getRequest.mockReturnValue(
+      new Request('https://grandprixpicks.com/', {
+        headers: { cookie: '__client_uat=1787312231; gpp_returning=1' },
+      }),
+    );
 
     await applySsrCacheControl(TIER);
 
@@ -69,6 +74,39 @@ describe('applySsrCacheControl', () => {
       'no-store',
     );
     expect(mocks.setResponseHeader).toHaveBeenCalledTimes(2);
+  });
+
+  // WebKit drops Clerk's script-written cookie after a week away; this one
+  // is what tells the landing page to go and look for the session.
+  it('marks a signed-in browser as a returning player, once', async () => {
+    mocks.isClerkSessionPresent.mockResolvedValue(true);
+    mocks.getRequest.mockReturnValue(
+      new Request('https://grandprixpicks.com/', {
+        headers: { cookie: '__client_uat=1787312231' },
+      }),
+    );
+
+    await applySsrCacheControl(TIER);
+
+    expect(mocks.setResponseHeader).toHaveBeenCalledWith(
+      'Set-Cookie',
+      'gpp_returning=1; Path=/; Max-Age=34560000; Secure; SameSite=Lax',
+    );
+  });
+
+  // A Set-Cookie on a document Cloudflare may store would be handed to every
+  // visitor after the first.
+  it('never sets a cookie on a signed-out document', async () => {
+    mocks.isClerkSessionPresent.mockResolvedValue(false);
+    mocks.getRequest.mockReturnValue(
+      new Request('https://grandprixpicks.com/'),
+    );
+
+    await applySsrCacheControl(TIER);
+
+    for (const [name] of mocks.setResponseHeader.mock.calls) {
+      expect(name).not.toBe('Set-Cookie');
+    }
   });
 
   it('sends no directive at all when there is no request context', async () => {

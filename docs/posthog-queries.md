@@ -28,8 +28,13 @@ AND NOT (person.properties.email = 'barrydoyle18@gmail.com'
       OR properties.$host ILIKE 'localhost%')
 ```
 
-This does not catch Barry browsing signed out on a device that never signed
-in.
+This does not catch Barry browsing signed out: with person-on-events, an
+event carries the email only once that browser has been identified. His main
+desktop person is `113692d4-ac34-5d86-a840-7fd7d105d2c1`, so also add
+`AND toString(person_id) != '113692d4-ac34-5d86-a840-7fd7d105d2c1'` when a
+funnel is small enough for one session to move it (on 2026-11-17 his was the
+only landing session that reached the duels). A device that never signed in
+is still not caught.
 
 ## Event names
 
@@ -50,7 +55,9 @@ carries it too.
 Sign-in is measured from the request to the modal since 2026-11-18:
 `signin_modal_opened` (`wait_ms` from the request, `path`),
 `signin_modal_timeout` (never appeared within 4.5s) and `signin_modal_closed`
-(`open_ms`, `signed_in`). A close with `signed_in: false` is a visitor who saw
+(`open_ms`, `signed_in`). Until 2026-12-01 these were sent only from routes
+that mount Clerk from the first paint, so the landing page and the write-ups
+(`ClerkSignInOverlay`) reported nothing: read no zero from before that date. A close with `signed_in: false` is a visitor who saw
 the modal and left it (`apps/web/src/lib/signInFunnel.ts`). The calendar offer
 reports `calendar_subscribe_clicked` (`provider`, `surface`) and
 `calendar_subscribe_dismissed`. The footer's app links (`Footer`) report
@@ -64,6 +71,9 @@ header's Sign in button. The dialog reports `email_save_opened` (`path`),
 (`step`, `reason`, `needs_modal`), `email_save_completed` (`flow`),
 `email_save_other_way` (went to the modal) and `email_save_closed` (`step`).
 A new player's first username is `username_chosen` (`surface`).
+Checked on production on 2026-12-01: `email_save_opened`, `email_save_failed`
+and `email_save_code_sent` all arrive, so a zero for one of them is a real
+zero. To that date no visitor had submitted an email in the dialog.
 
 A server-rendered signed-in dashboard reports `dashboard_ssr_timed` once,
 from the client (since 2026-11-24, `useReportSsrTimings`). Stage milliseconds
@@ -74,7 +84,10 @@ also waits on), `ttfb_ms` (the browser's wait for the HTML, network
 included) and `miss`. Read it against `$web_vitals` LCP for signed-in `/`.
 `trusted` (since 2026-12-01) is true when the token was stale and the read
 went out under `DASHBOARD_SSR_KEY` with no mint; `trusted` and `minted` both
-true means that read failed and the mint ran inside `dashboard_ms`. Before
+true means that read failed and the mint ran inside `dashboard_ms`. `stale_s`
+is how many seconds ago the cookie's token expired (null when live): a mint
+with `stale_s` over 86400 is the 24-hour grace doing its job, a mint under it
+means the key is missing on the web server. Before
 then every load minted: `token_ms` p50 893, `total_ms` p50 1696, `ttfb_ms`
 p50 2276 (26 loads), all from a worker running in Johannesburg, because
 Smart Placement was not on (`/wrangler.toml`). Events before 2026-12-01 can

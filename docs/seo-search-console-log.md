@@ -334,12 +334,12 @@ Read from the PostHog GSC sync (impressions and position; its clicks column
 under-counts, so clicks below are floors). 28 days to 21 November, last 7 days
 shown separately.
 
-| Page                                         | Impr (7d / prior 21d) | Position (7d / prior 21d) |
-| -------------------------------------------- | --------------------- | ------------------------- |
-| `/f1-team-mate-battles`                      | 58 / 443              | 7.1 / 7.4                 |
-| `/f1-2026-las-vegas-grand-prix-predictions`  | 5 / 11                | 63.4 / 23.1               |
-| `/f1-2026-qatar-grand-prix-predictions`      | 2 / 1                 | 9.5 / 33.0                |
-| `/f1-2026-abu-dhabi-grand-prix-predictions`  | 0 / 4                 | - / 11.8                  |
+| Page                                        | Impr (7d / prior 21d) | Position (7d / prior 21d) |
+| ------------------------------------------- | --------------------- | ------------------------- |
+| `/f1-team-mate-battles`                     | 58 / 443              | 7.1 / 7.4                 |
+| `/f1-2026-las-vegas-grand-prix-predictions` | 5 / 11                | 63.4 / 23.1               |
+| `/f1-2026-qatar-grand-prix-predictions`     | 2 / 1                 | 9.5 / 33.0                |
+| `/f1-2026-abu-dhabi-grand-prix-predictions` | 0 / 4                 | - / 11.8                  |
 
 - Las Vegas is indexed now (it collects impressions) but never ranked: about
   position 23 in early November and 63 in race week, on only four queries

@@ -456,6 +456,8 @@ export async function getDashboardViewerCredential(
   request: Request,
   onFailure?: (reason: string) => void,
   onMint?: () => void,
+  /** Told how long ago a stale cookie token expired, in milliseconds. */
+  onStale?: (expiredForMs: number) => void,
 ): Promise<DashboardViewerCredential | null> {
   const token = await getClerkSessionToken(request);
   if (!token) {
@@ -485,6 +487,9 @@ export async function getDashboardViewerCredential(
   // decode above, before it decides anything.
   const verifiedExpiresAt =
     typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  if (verifiedExpiresAt !== null) {
+    onStale?.(Date.now() - verifiedExpiresAt);
+  }
   const recentlyExpired =
     verifiedExpiresAt !== null &&
     Date.now() - verifiedExpiresAt <= TRUSTED_STALE_SESSION_MS;

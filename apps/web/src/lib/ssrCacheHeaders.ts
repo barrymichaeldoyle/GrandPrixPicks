@@ -1,6 +1,10 @@
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server';
 
 import { isClerkSessionPresent } from '../../server/lib/auth';
+import {
+  RETURNING_PLAYER_COOKIE,
+  returningPlayerSetCookie,
+} from './returningPlayerHint';
 
 /**
  * Sets `Cache-Control` on an SSR document that is identical for every
@@ -55,14 +59,26 @@ export async function applySsrCacheControl({
     return;
   }
   let signedIn = true;
+  let sessionSeen = false;
   try {
     signedIn = await isClerkSessionPresent(request);
+    sessionSeen = signedIn;
   } catch {
     // Fail closed: an unreadable cookie is treated as signed in.
   }
   if (signedIn) {
     setResponseHeader('Cache-Control', 'private, no-store');
     setResponseHeader('Cloudflare-CDN-Cache-Control', 'no-store');
+    // Only on a document no shared cache may store, and only for a session
+    // the cookie actually showed. See `returningPlayerHint.ts`.
+    if (
+      sessionSeen &&
+      !(request.headers.get('cookie') ?? '').includes(
+        `${RETURNING_PLAYER_COOKIE}=`,
+      )
+    ) {
+      setResponseHeader('Set-Cookie', returningPlayerSetCookie());
+    }
     return;
   }
   setResponseHeader('Cache-Control', 'public, max-age=0');

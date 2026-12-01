@@ -53,6 +53,7 @@ import {
 import {
   expireForeignClerkSessionCookies,
   hasClerkSessionCookie,
+  isClerkSessionCookieAbsent,
 } from '@/integrations/clerk/session-cookie';
 import { useSsrViewerDataMissing } from '@/integrations/clerk/ssr-viewer-data';
 import { useLoadingPhrase } from '@/lib/loadingPhrases';
@@ -69,6 +70,10 @@ import TanStackQueryDevtools from '@/integrations/tanstack-query/devtools';
 import { clerkFrontendApiOrigin } from '@/lib/clerkOrigin';
 import { deferUntilAfterLoad } from '@/lib/deferUntilAfterLoad';
 import { captureAnalyticsEvent } from '@/lib/analytics';
+import {
+  clearReturningPlayerHint,
+  hasReturningPlayerHint,
+} from '@/lib/returningPlayerHint';
 import { markSignInRequested } from '@/lib/signInFunnel';
 import { useInAppView } from '@/hooks/useInAppView';
 import { isBareRoute } from '@/lib/bareRoutes';
@@ -702,6 +707,44 @@ function AppRuntimeBoundary({
     setRuntimeWarm(true);
   }
 
+  /**
+   * A session this page does not know about, on a route that renders without
+   * Clerk and so would never find out.
+   *
+   * Two ways to be here. Clerk's cookie says signed in but this document was
+   * rendered signed out and the app is on the anonymous runtime: a player whose
+   * session Clerk restored on another route and who then navigated to one of
+   * these. Or there is no Clerk cookie at all but the server has seen this
+   * browser signed in before (`lib/returningPlayerHint.ts`): load Clerk beside
+   * the page and let it report what it finds. Nothing opens; a session
+   * arrives through `onSignedIn`, exactly as one from the modal does.
+   *
+   * Runs on arrival and again whenever the app drops back to the anonymous
+   * runtime. A Clerk redirect in progress is left to the arrival effect above.
+   */
+  useEffect(() => {
+    if (clerkRequired) {
+      return;
+    }
+    const midClerkRedirect = Array.from(
+      new URLSearchParams(window.location.search).keys(),
+    ).some((key) => key.startsWith('__clerk'));
+    if (midClerkRedirect) {
+      return;
+    }
+    if (hasClerkSessionCookie()) {
+      // Browser cookie state is an external signal, read once per transition.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setReturningFromClerk(true);
+      return;
+    }
+    if (hasReturningPlayerHint() && isClerkSessionCookieAbsent()) {
+      warmSignIn();
+    }
+    // `warmSignIn` only calls stable setters and a module-level preload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clerkRequired, pathname]);
+
   function requestSignIn() {
     markSignInRequested();
     void preloadClerkRuntime();
@@ -784,6 +827,7 @@ function AppRuntimeBoundary({
     warmSignIn,
     signInOpened,
     signedOut: () => {
+      clearReturningPlayerHint();
       signedOutRef.current = true;
       if (router.state.status === 'idle') {
         resetAfterSignOut();
@@ -830,6 +874,7 @@ function AppRuntimeBoundary({
                   open={signInOpen}
                   onOpened={signInOpened}
                   onSignedIn={() => setSignedInViaModal(true)}
+                  onNoSession={clearReturningPlayerHint}
                 />
               </Suspense>
             ) : null}

@@ -40,6 +40,7 @@ export function useReportSsrTimings(
       token_ms: timings.tokenMs,
       minted: timings.minted,
       trusted: timings.trusted,
+      stale_s: timings.staleSeconds,
       dashboard_ms: timings.dashboardMs,
       weather_ms: timings.weatherMs,
       total_ms: timings.totalMs,

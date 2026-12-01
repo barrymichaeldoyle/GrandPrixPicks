@@ -1998,6 +1998,25 @@
       "expiresAt": "2026-12-01T08:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b0d9f8b6eebcab1d1d13e2f"
+    },
+    {
+      "id": "ee1fab376eb8f96a56f874dea9bdad8f7f9268554b213c04816626261bf02fa7",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "qatar-2026",
+          "key": "qatar-start-marshal-on-grid-fia-review",
+          "revision": "7b82855aeb251f538c60879402cdf56287e539db0ac8c71709d65ca5aae9f1ed"
+        }
+      ],
+      "text": "A marshal was still on the grid, beside Camara's Haas in 18th, when the Qatar Grand Prix started. The FIA saw it during the procedure, had no time to step in, and has now reinforced its start procedures with the circuit.",
+      "link": "https://grandprixpicks.com/f1-2026-qatar-grand-prix-predictions?story=qatar-start-marshal-on-grid-fia-review",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=qatar-2026&story=qatar-start-marshal-on-grid-fia-review&v=7b82855aeb25",
+      "dueAt": "2026-12-01T16:30:00.000Z",
+      "expiresAt": "2026-12-03T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

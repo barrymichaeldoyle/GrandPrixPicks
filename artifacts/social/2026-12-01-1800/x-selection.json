@@ -1,0 +1,13 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/2026-12-01-1800.json",
+  "startAt": "2026-12-01T18:30:00+02:00",
+  "intervalMinutes": 25,
+  "posts": [{
+    "keys": ["qatar-start-marshal-on-grid-fia-review"],
+    "text": "A marshal was still on the grid, beside Camara's Haas in 18th, when the Qatar Grand Prix started. The FIA saw it during the procedure, had no time to step in, and has now reinforced its start procedures with the circuit.",
+    "link": "https://grandprixpicks.com/f1-2026-qatar-grand-prix-predictions?story=qatar-start-marshal-on-grid-fia-review",
+    "expiresAt": "2026-12-03T12:00:00Z"
+  }]
+}

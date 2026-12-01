@@ -16,6 +16,19 @@ export const siteConfig = {
     name: 'Barry Michael Doyle',
     url: 'https://barrymichaeldoyle.com',
   },
+  apps: {
+    // Verified against the App Store lookup API on 2026-12-01: this ID is the
+    // live listing for bundle `com.barrymichaeldoyle.grandprixpicks`, the same
+    // `ascAppId` EAS submits to (`apps/mobile/eas.json`).
+    ios: {
+      appStoreId: '6810265048',
+      url: 'https://apps.apple.com/app/grand-prix-picks/id6810265048',
+    },
+    // No store listing yet: the Android build is a beta handed out on Discord.
+    android: {
+      betaUrl: 'https://discord.com/invite/c7YHSNE4Te',
+    },
+  },
   social: {
     x: {
       handle: '@GrandPrixPicks',

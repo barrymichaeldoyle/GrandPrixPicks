@@ -53,7 +53,9 @@ Sign-in is measured from the request to the modal since 2026-11-18:
 (`open_ms`, `signed_in`). A close with `signed_in: false` is a visitor who saw
 the modal and left it (`apps/web/src/lib/signInFunnel.ts`). The calendar offer
 reports `calendar_subscribe_clicked` (`provider`, `surface`) and
-`calendar_subscribe_dismissed`.
+`calendar_subscribe_dismissed`. The footer's app links (`Footer`) report
+`app_link_clicked` (`platform`: `ios` or `android`, `surface`: `footer`) since
+2026-12-01. Taps on Safari's own Smart App Banner are not visible to us.
 
 Since 2026-11-19 a pick save on a Clerk-free route opens the email-and-code
 dialog instead of the modal, so the modal events above come mostly from the

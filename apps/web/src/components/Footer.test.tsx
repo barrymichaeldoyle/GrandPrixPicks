@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { footerPrimaryLink } from '@/lib/navigation';
 import { footerWeekendPreview } from '@/lib/raceWriteups';
+import { siteConfig } from '@/lib/site';
 
 import { Footer } from './Footer';
 
@@ -71,5 +72,17 @@ describe('Footer weekend preview', () => {
     expect(link, 'missing hub fallback').not.toBeNull();
     expect(link!.textContent).toContain(footerPrimaryLink.label);
     expect(html.querySelector('[data-flag]')).toBeNull();
+  });
+
+  it('links the App Store listing and the Android beta', () => {
+    const html = render();
+    const ios = html.querySelector('a[href*="apps.apple.com"]');
+    const android = html.querySelector(
+      `a[href="${siteConfig.apps.android.betaUrl}"]:not([aria-label])`,
+    );
+
+    expect(ios?.getAttribute('href')).toBe(siteConfig.apps.ios.url);
+    expect(ios?.textContent).toBe('iPhone and iPad app');
+    expect(android?.textContent).toBe('Android beta on Discord');
   });
 });

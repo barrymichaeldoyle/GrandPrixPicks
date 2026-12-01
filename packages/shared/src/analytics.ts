@@ -12,6 +12,7 @@ export const analyticsEventNames = [
   'admin_results_published',
   'admin_results_shared_x',
   'admin_social_card_downloaded',
+  'app_link_clicked',
   'auth_completed',
   'auth_failed',
   'auth_started',

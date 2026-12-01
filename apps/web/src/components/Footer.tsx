@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Smartphone } from 'lucide-react';
 import { useState } from 'react';
 
 import {
@@ -8,6 +9,7 @@ import {
   footerPrimaryLink,
   footerSupportLinks,
 } from '@/lib/navigation';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 import { footerWeekendPreview } from '@/lib/raceWriteups';
 import { siteConfig } from '@/lib/site';
 import { AnalyticsCookiesButton } from './AnalyticsCookiesButton';
@@ -114,6 +116,19 @@ const socialLinks = [
   },
 ] as const;
 
+const appLinks = [
+  {
+    platform: 'ios',
+    href: siteConfig.apps.ios.url,
+    label: 'iPhone and iPad app',
+  },
+  {
+    platform: 'android',
+    href: siteConfig.apps.android.betaUrl,
+    label: 'Android beta on Discord',
+  },
+] as const;
+
 const socialLinkClass =
   'inline-flex min-h-6 items-center gap-1 rounded-sm text-text-muted transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none pointer-coarse:min-h-11';
 
@@ -208,6 +223,29 @@ export function Footer({
                   >
                     {link.icon}
                     <span>{link.label}</span>
+                  </a>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 pointer-coarse:gap-x-5">
+                <Smartphone
+                  className="h-4 w-4 text-text-muted"
+                  aria-hidden="true"
+                />
+                {appLinks.map((link) => (
+                  <a
+                    key={link.platform}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={socialLinkClass}
+                    onClick={() =>
+                      captureAnalyticsEvent('app_link_clicked', {
+                        platform: link.platform,
+                        surface: 'footer',
+                      })
+                    }
+                  >
+                    {link.label}
                   </a>
                 ))}
               </div>

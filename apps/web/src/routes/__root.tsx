@@ -203,7 +203,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   search: { middlewares: [retainSearchParams(['app'])] },
   // `loaderData` is undefined while the root loader is still in flight, which
   // is the signed-out shape anyway: the cheaper hint is the safe default.
-  head: ({ loaderData }: { loaderData?: RootLoaderData }) => ({
+  head: ({
+    loaderData,
+    match,
+  }: {
+    loaderData?: RootLoaderData;
+    match: { search: { app?: 1 } };
+  }) => ({
     meta: [
       { charSet: 'utf-8' },
       {
@@ -216,6 +222,17 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-title', content: 'GP Picks' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black' },
+      // Smart App Banner: Safari on iPhone and iPad draws its own "View in App
+      // Store" / "Open" strip above the page. Safari ignores it everywhere
+      // else. Left out of the in-app view, which is already inside the app.
+      ...(match.search.app === 1
+        ? []
+        : [
+            {
+              name: 'apple-itunes-app',
+              content: `app-id=${siteConfig.apps.ios.appStoreId}`,
+            },
+          ]),
       {
         name: 'impact-site-verification',
         value: 'ca925316-4b05-4163-b426-9c17e386389a',

@@ -121,6 +121,7 @@ export const analyticsEventNames = [
   'screen_viewed',
   'season_recap_shared',
   'season_recap_shared_x',
+  'season_reminder_joined',
   'session_results_button_pressed',
   'session_results_expanded',
   'session_results_modal_opened',

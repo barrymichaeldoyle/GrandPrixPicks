@@ -1,0 +1,111 @@
+import { api } from '@convex-generated/api';
+import { useMutation } from 'convex/react';
+import { ConvexError } from 'convex/values';
+import type { SubmitEvent } from 'react';
+import { useId, useState } from 'react';
+
+import { Button } from '@/components/Button/Button';
+import { captureAnalyticsEvent } from '@/lib/analytics';
+
+const FAILED = 'Your email wasn’t saved. Try again.';
+
+/**
+ * "Email me when picks open", in `OffSeasonHero`.
+ *
+ * Between seasons there is no picker, so this is the only thing a visitor who
+ * would have played can do. No account: the address is all it needs, and
+ * `seasonReminders.join` is rate-limited for that reason. It gets one email,
+ * sent by hand when the first race is open (`docs/season-rollover.md`).
+ */
+export function OffSeasonReminder({ season }: { season: number }) {
+  const join = useMutation(api.seasonReminders.join);
+  const inputId = useId();
+  const errorId = useId();
+  /** The address that joined, for the confirmation line. */
+  const [joinedEmail, setJoinedEmail] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Read from the form on submit, not held in state: an address the browser
+  // autofills, or one typed before the page hydrates, fires no change event.
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(
+      new FormData(event.currentTarget).get('email') ?? '',
+    ).trim();
+    if (!email || isSubmitting) {
+      return;
+    }
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      await join({ email });
+      captureAnalyticsEvent('season_reminder_joined', { season });
+      setJoinedEmail(email);
+    } catch (err) {
+      // An expected refusal carries its own sentence; anything else is ours.
+      setError(
+        err instanceof ConvexError && typeof err.data === 'string'
+          ? err.data
+          : FAILED,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  if (joinedEmail !== null) {
+    return (
+      <p
+        className="mt-7 text-text"
+        aria-live="polite"
+        data-testid="season-reminder-joined"
+      >
+        We’ll email <span className="break-all">{joinedEmail}</span> when{' '}
+        {season} picks open.
+      </p>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={(event) => void handleSubmit(event)}
+      className="mt-7 max-w-md"
+      data-testid="season-reminder-form"
+    >
+      <label htmlFor={inputId} className="block text-sm text-text-muted">
+        Get one email when {season} picks open
+      </label>
+      <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+        <input
+          id={inputId}
+          type="email"
+          name="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          maxLength={254}
+          placeholder="you@example.com"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className="min-h-11 w-full min-w-0 rounded-sm border border-border bg-page px-3 text-base text-text placeholder:text-text-muted/60 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+        />
+        <Button
+          type="submit"
+          size="md"
+          className="shrink-0"
+          loading={isSubmitting}
+        >
+          Email me
+        </Button>
+      </div>
+      {error ? (
+        <p id={errorId} className="mt-2 text-sm text-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+}

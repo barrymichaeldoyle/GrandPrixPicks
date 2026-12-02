@@ -1455,6 +1455,22 @@ export default defineSchema({
     translatedAt: v.number(),
   }).index('by_news_language', ['newsId', 'language']),
 
+  /**
+   * Visitors who asked, between seasons, for one email when picks open for
+   * the next one (`seasonReminders.ts`, the landing page's `OffSeasonHero`).
+   */
+  seasonReminders: defineTable({
+    /** Lower-cased, so one address joins once per season. */
+    email: v.string(),
+    /** The season they are waiting for. */
+    season: v.number(),
+    createdAt: v.number(),
+    /** When the one email was handed to the mail provider. */
+    sentAt: v.optional(v.number()),
+  })
+    .index('by_season_and_email', ['season', 'email'])
+    .index('by_season_and_sentAt', ['season', 'sentAt']),
+
   /** People who asked to hear when the news API opens to subscribers. */
   newsApiWaitlist: defineTable({
     /** Lower-cased, so one address joins once. */

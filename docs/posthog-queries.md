@@ -71,6 +71,9 @@ header's Sign in button. The dialog reports `email_save_opened` (`path`),
 (`step`, `reason`, `needs_modal`), `email_save_completed` (`flow`),
 `email_save_other_way` (went to the modal) and `email_save_closed` (`step`).
 A new player's first username is `username_chosen` (`surface`).
+Between seasons the landing hero takes an address for one email when picks
+open: `season_reminder_joined` (`season`), since 2026-12-02. The list itself
+is `scripts/gpp.mjs run seasonReminders:list '{"season":2027}' --prod`.
 The signed-out save buttons said "Sign in to save your picks" until
 2026-12-02 and "Save your picks" from then, with "Free with an email. Scored
 after each session." beside them (`GUEST_SAVE_NOTE` in `SubmitRow`). Baseline

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 
+import { OffSeasonReminder } from './OffSeasonReminder';
 import { Button } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -135,8 +136,17 @@ export function OffSeasonHero({
             </div>
           ) : null}
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild size="md" rightIcon={ArrowRight}>
+          {/* The one thing to do here between seasons, so it takes the
+              primary button and the two links below step down to secondary. */}
+          <OffSeasonReminder season={nextSeason} />
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button
+              asChild
+              size="md"
+              variant="secondary"
+              rightIcon={ArrowRight}
+            >
               <Link
                 to="/f1-2027-calendar"
                 onClick={() =>

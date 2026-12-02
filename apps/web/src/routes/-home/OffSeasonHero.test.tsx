@@ -29,6 +29,9 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('@/lib/analytics', () => ({ captureAnalyticsEvent: () => {} }));
 
+const join = vi.fn(async (_args: { email: string }) => null);
+vi.mock('convex/react', () => ({ useMutation: () => join }));
+
 const now = Date.UTC(2026, 11, 14, 12);
 
 describe('nextOpener', () => {
@@ -84,6 +87,28 @@ describe('OffSeasonHero', () => {
     expect(
       container.querySelector('a[href="/f1-2027-calendar"]'),
     ).not.toBeNull();
+  });
+
+  it('takes an address for one email when picks open', async () => {
+    act(() => root.render(<OffSeasonHero now={now} podium={null} />));
+    const form = container.querySelector<HTMLFormElement>(
+      '[data-testid="season-reminder-form"]',
+    );
+    expect(form?.textContent).toContain('Get one email when 2027 picks open');
+    const input = form?.querySelector<HTMLInputElement>('input[name="email"]');
+    if (!form || !input) {
+      throw new Error('no reminder form');
+    }
+    input.value = 'fan@example.com';
+    await act(async () => {
+      form.dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+    });
+    expect(join).toHaveBeenCalledWith({ email: 'fan@example.com' });
+    expect(container.textContent).toContain(
+      'We’ll email fan@example.com when 2027 picks open.',
+    );
   });
 
   it('leaves the standings out when there are none', () => {

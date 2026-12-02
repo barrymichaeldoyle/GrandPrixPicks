@@ -2018,6 +2018,24 @@
       "expiresAt": "2026-12-03T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b0ef0d35ee9a26708c8343f"
+    },
+    {
+      "id": "951cc279b2f76173fb45064ae3ae0707412a9a058dab44ef5780f76b5a868abb",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "verstappen-daytona-24-2027-considering",
+          "revision": "02b3a8f008b31f6943c419de65874d6e2dc26e347fb27cede0fccdcd47e7c451"
+        }
+      ],
+      "text": "Verstappen will race the Daytona 24 Hours on 28 to 31 January.\n\nHe drives a Mercedes-AMG GT3 in GTD Pro with Gounon and Juncadella, run by Lone Star Racing rather than Winward.",
+      "link": "https://www.motorsport.com/imsa/news/max-verstappen-confirms-daytona-24-hours-entry-with-surprise-mercedes-team/10879908/",
+      "dueAt": "2026-12-02T16:30:00.000Z",
+      "expiresAt": "2026-12-04T06:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

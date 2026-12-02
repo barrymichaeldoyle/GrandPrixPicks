@@ -6,6 +6,7 @@ import {
   coversRound,
   currentPairings,
   driverStintsForSeason,
+  LINEUP_SEASON,
   pairingsForRound,
   roundsWithSeatMoves,
   seatMovesForRound,
@@ -274,7 +275,7 @@ describe('seat moves', () => {
   // hands at the same boundary and one of them is filled by the driver who
   // left the other.
   it('describes the round 12 change as two seat moves', () => {
-    const moves = seatMovesForRound(12);
+    const moves = seatMovesForRound(12, LINEUP_SEASON);
 
     expect(moves).toHaveLength(2);
     expect(moves).toContainEqual({
@@ -293,13 +294,13 @@ describe('seat moves', () => {
   // Verstappen as "in" would double the size of the announcement and say
   // nothing.
   it('leaves out the driver who held his seat', () => {
-    const moves = seatMovesForRound(12);
+    const moves = seatMovesForRound(12, LINEUP_SEASON);
     expect(moves.some((move) => move.inDriverCode === 'VER')).toBe(false);
     expect(moves.some((move) => move.inDriverCode === 'LIN')).toBe(false);
   });
 
   it("describes Hadjar's round 15 return as two seat moves", () => {
-    const moves = seatMovesForRound(15);
+    const moves = seatMovesForRound(15, LINEUP_SEASON);
 
     expect(moves).toHaveLength(2);
     expect(moves).toContainEqual({
@@ -315,9 +316,11 @@ describe('seat moves', () => {
   });
 
   it('reports nothing for a round where the grid did not change', () => {
-    expect(seatMovesForRound(2)).toEqual([]);
-    expect(seatMovesForRound(11)).toEqual([]);
-    expect(seatMovesForRound(13)).toEqual([]);
+    expect(seatMovesForRound(2, LINEUP_SEASON)).toEqual([]);
+    // Rounds repeat: the same round of another season announces nothing.
+    expect(seatMovesForRound(12, LINEUP_SEASON + 1)).toEqual([]);
+    expect(seatMovesForRound(11, LINEUP_SEASON)).toEqual([]);
+    expect(seatMovesForRound(13, LINEUP_SEASON)).toEqual([]);
   });
 
   it('finds the rounds that have a change', () => {
@@ -328,7 +331,7 @@ describe('seat moves', () => {
   // this is the property that keeps the two from ever disagreeing.
   it('names drivers who are really in those seats that round', () => {
     for (const round of roundsWithSeatMoves()) {
-      for (const move of seatMovesForRound(round)) {
+      for (const move of seatMovesForRound(round, LINEUP_SEASON)) {
         const pairing = pairingsForRound(round).find(
           (candidate) => candidate.team === move.team,
         );

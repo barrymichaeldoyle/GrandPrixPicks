@@ -359,7 +359,7 @@ export const writeLineupChangeFeedEvent = internalMutation({
     note: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const moves = seatMovesForRound(args.round);
+    const moves = seatMovesForRound(args.round, args.season);
     if (moves.length === 0) {
       return { status: 'no_change' as const };
     }

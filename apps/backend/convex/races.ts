@@ -21,6 +21,7 @@ import { deriveSessionCapability } from './lib/weekendCapabilities';
 import {
   calendarRaces,
   loadCurrentLockedRace,
+  loadLastStartedRace,
   loadNextUpcomingRace,
 } from './lib/calendarRaces';
 import { getCurrentSeason } from './lib/season';
@@ -342,8 +343,13 @@ export const getPredictionOpenAt = query({
 export const getWeekendLeaderboardRace = query({
   args: { season: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const season = args.season ?? 2026;
     const now = Date.now();
+    const season = args.season ?? (await getCurrentSeason(ctx));
+    // With no season asked for, a season that has not raced yet (next year's
+    // calendar, seeded over the winter) has no weekend to show: the board is
+    // still the last weekend anyone raced.
+    const lastRaced =
+      args.season === undefined ? await loadLastStartedRace(ctx, now) : null;
 
     const races = await ctx.db
       .query('races')
@@ -354,7 +360,7 @@ export const getWeekendLeaderboardRace = query({
       .sort((a, b) => a.round - b.round);
 
     if (seasonRaces.length === 0) {
-      return null;
+      return lastRaced;
     }
 
     // Find the next/current non-finished race
@@ -377,7 +383,7 @@ export const getWeekendLeaderboardRace = query({
       return finishedRaces[finishedRaces.length - 1];
     }
 
-    return currentRace ?? null;
+    return lastRaced ?? currentRace ?? null;
   },
 });
 

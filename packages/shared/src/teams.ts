@@ -63,6 +63,14 @@ export type TeammatePairing = {
   toRound?: number;
 };
 
+/**
+ * The season `TEAMMATE_PAIRINGS_2026` describes. Rounds repeat every year, so
+ * anything that turns a round into a lineup fact has to know it is asking
+ * about this season: round 20 of another year is not the Haas swap. The next
+ * season's grid gets its own list (`docs/season-rollover.md`).
+ */
+export const LINEUP_SEASON = 2026;
+
 export const TEAMMATE_PAIRINGS_2026: ReadonlyArray<TeammatePairing> = [
   { team: 'McLaren', driver1Code: 'NOR', driver2Code: 'PIA', fromRound: 1 },
   { team: 'Ferrari', driver1Code: 'LEC', driver2Code: 'HAM', fromRound: 1 },
@@ -331,8 +339,16 @@ export type SeatMove = {
  * A driver who holds their seat across the boundary is not a move and is left
  * out, so a change that swaps one seat reports one move rather than a pair of
  * identical-looking rows.
+ *
+ * `season` is required because rounds repeat: only `LINEUP_SEASON` has moves
+ * declared here, and any other season has none.
  */
-export function seatMovesForRound(round: number): SeatMove[] {
+export function seatMovesForRound(round: number, season: number): SeatMove[] {
+  // A round number alone would announce this season's swaps again at the
+  // same round of every later one.
+  if (season !== LINEUP_SEASON) {
+    return [];
+  }
   const opening = TEAMMATE_PAIRINGS_2026.filter(
     (pairing) => pairing.fromRound === round,
   );

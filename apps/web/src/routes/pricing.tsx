@@ -1,3 +1,4 @@
+import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { api } from '@convex-generated/api';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useConvexAuth } from 'convex/react';
@@ -51,7 +52,7 @@ function PricingPage() {
   const { isAuthenticated } = useConvexAuth();
   const hasPass = useQuery(
     api.users.hasSeasonPassForSeason,
-    isAuthenticated ? { season: 2026 } : 'skip',
+    isAuthenticated ? { season: SEASON_PASS_SEASON } : 'skip',
   );
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
@@ -79,7 +80,7 @@ function PricingPage() {
     setCheckoutError(null);
     setIsStartingCheckout(true);
     captureAnalyticsEvent('checkout_started', {
-      season: 2026,
+      season: SEASON_PASS_SEASON,
       source: 'pricing',
       signed_in: isSignedIn,
     });
@@ -90,7 +91,7 @@ function PricingPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ season: 2026 }),
+        body: JSON.stringify({ season: SEASON_PASS_SEASON }),
       });
 
       const payload = (await response.json()) as {
@@ -104,13 +105,13 @@ function PricingPage() {
 
       const checkoutUrl = new URL(payload.checkoutUrl, window.location.origin);
       captureAnalyticsEvent('checkout_redirected', {
-        season: 2026,
+        season: SEASON_PASS_SEASON,
         source: 'pricing',
       });
       window.location.assign(checkoutUrl.toString());
     } catch (error) {
       captureAnalyticsEvent('checkout_start_failed', {
-        season: 2026,
+        season: SEASON_PASS_SEASON,
         source: 'pricing',
         signed_in: isSignedIn,
       });
@@ -172,10 +173,10 @@ function PricingPage() {
 
         <section className="reveal-up rounded-2xl border border-border bg-surface/95 p-6 sm:p-8">
           <h2 className="mb-1 text-xl font-semibold text-text">
-            Season Pass 2026
+            Season Pass {SEASON_PASS_SEASON}
           </h2>
           <p className="mb-6 text-sm text-text-muted">
-            One purchase for the full 2026 F1 season
+            One purchase for the full {SEASON_PASS_SEASON} F1 season
           </p>
 
           <div className="mb-6 flex items-baseline gap-2">
@@ -207,7 +208,9 @@ function PricingPage() {
                 className="mt-0.5 h-4 w-4 shrink-0 text-text-muted"
                 aria-hidden
               />
-              <span>One-time payment for the entire 2026 season</span>
+              <span>
+                One-time payment for the entire {SEASON_PASS_SEASON} season
+              </span>
             </li>
           </ul>
 
@@ -217,7 +220,7 @@ function PricingPage() {
                 className="h-4 w-4 shrink-0 text-success"
                 aria-hidden
               />
-              You have the 2026 Season Pass.
+              You have the {SEASON_PASS_SEASON} Season Pass.
             </p>
           ) : isSignedIn ? (
             <Button
@@ -230,7 +233,7 @@ function PricingPage() {
               loading={isStartingCheckout}
               aria-disabled={isStartingCheckout}
             >
-              Get 2026 Season Pass
+              Get {SEASON_PASS_SEASON} Season Pass
             </Button>
           ) : (
             <Button
@@ -298,8 +301,8 @@ function PricingPage() {
           </FaqItem>
           <FaqItem question="Is this a subscription?">
             <p className="text-sm text-text-muted">
-              No subscription. It is a one-time purchase for the full 2026
-              season.
+              No subscription. It is a one-time purchase for the full{' '}
+              {SEASON_PASS_SEASON} season.
             </p>
           </FaqItem>
         </FaqSection>

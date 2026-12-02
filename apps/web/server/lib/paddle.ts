@@ -1,3 +1,4 @@
+import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { api } from '@convex-generated/api';
 import { ConvexHttpClient } from 'convex/browser';
 
@@ -44,14 +45,15 @@ type PaddleCompletedTransactionEvent = {
 
 const PADDLE_API_BASE = 'https://api.paddle.com';
 const PADDLE_VERSION = '1';
-const DEFAULT_SEASON = 2026;
 /**
- * The seasons a pass is on sale for. Billing is pinned to 2026 and there is
- * one price. The checkout route and the webhook both hold to this: Paddle.js
+ * The seasons a pass is on sale for: `SEASON_PASS_SEASON`, and there is one
+ * price. The checkout route and the webhook both hold to this: Paddle.js
  * can open a checkout from the browser with any custom data, so a season
- * checked only at our checkout route sold a 2031 pass at the 2026 price.
+ * checked only at our checkout route sold a 2031 pass at that price.
  */
-export const SELLABLE_SEASONS: ReadonlySet<number> = new Set([2026]);
+export const SELLABLE_SEASONS: ReadonlySet<number> = new Set([
+  SEASON_PASS_SEASON,
+]);
 
 export function getPaddleConfig() {
   const apiKey = process.env.PADDLE_API_KEY;
@@ -168,7 +170,7 @@ export async function createPaddleSeasonCheckout(params: {
 
   const season = Number.isInteger(params.season)
     ? (params.season as number)
-    : DEFAULT_SEASON;
+    : SEASON_PASS_SEASON;
 
   const response = await fetch(`${config.apiBase}/transactions`, {
     method: 'POST',

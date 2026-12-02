@@ -281,6 +281,15 @@ const CIRCUITS = {
     latitude: 37.227,
     longitude: -8.6267,
   },
+  'istanbul-park': {
+    slug: 'istanbul-park',
+    name: 'Istanbul Park',
+    locality: 'Tuzla',
+    country: 'Türkiye',
+    timeZone: 'Europe/Istanbul',
+    latitude: 40.9517,
+    longitude: 29.405,
+  },
 } as const satisfies Record<string, Circuit>;
 
 export type CircuitSlug = keyof typeof CIRCUITS;
@@ -338,6 +347,9 @@ const CIRCUIT_BY_RACE_PREFIX: Record<string, CircuitSlug> = {
   'abu-dhabi': 'yas-marina',
   uae: 'yas-marina',
   portugal: 'portimao',
+  turkiye: 'istanbul-park',
+  turkey: 'istanbul-park',
+  turkish: 'istanbul-park',
 };
 
 /** Every circuit, ordered by name. */

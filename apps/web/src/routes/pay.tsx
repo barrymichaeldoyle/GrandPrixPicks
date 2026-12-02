@@ -1,3 +1,4 @@
+import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -52,7 +53,6 @@ export const Route = createFileRoute('/pay')({
 
 const PADDLE_JS_URL = 'https://cdn.paddle.com/paddle/v2/paddle.js';
 const SCRIPT_ID = 'paddle-js-sdk';
-const DEFAULT_SEASON = 2026;
 const paddleClientToken = import.meta.env.VITE_PADDLE_CLIENT_TOKEN as
   | string
   | undefined;
@@ -165,7 +165,7 @@ function PayPage() {
           eventCallback: (event) => {
             if (event.name === 'checkout.loaded') {
               captureAnalyticsEvent('checkout_loaded', {
-                season: DEFAULT_SEASON,
+                season: SEASON_PASS_SEASON,
                 paddle_environment: environment,
               });
               setStatusMessage('Checkout ready.');
@@ -173,19 +173,19 @@ function PayPage() {
 
             if (event.name === 'checkout.completed') {
               captureAnalyticsEvent('checkout_ui_completed', {
-                season: DEFAULT_SEASON,
+                season: SEASON_PASS_SEASON,
                 paddle_environment: environment,
               });
               completedRef.current = true;
               setStatusMessage('Payment complete. Redirecting...');
               window.location.assign(
-                `/settings?purchase=success&season=${DEFAULT_SEASON}`,
+                `/settings?purchase=success&season=${SEASON_PASS_SEASON}`,
               );
             }
 
             if (event.name === 'checkout.closed' && !completedRef.current) {
               captureAnalyticsEvent('checkout_closed', {
-                season: DEFAULT_SEASON,
+                season: SEASON_PASS_SEASON,
                 paddle_environment: environment,
               });
               window.location.assign('/pricing?checkout=cancelled');
@@ -208,7 +208,7 @@ function PayPage() {
           discountCode: discountCode ?? undefined,
         });
         captureAnalyticsEvent('checkout_opened', {
-          season: DEFAULT_SEASON,
+          season: SEASON_PASS_SEASON,
           paddle_environment: environment,
           has_discount_code: Boolean(discountCode),
         });

@@ -1,3 +1,4 @@
+import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { api } from '@convex-generated/api';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
@@ -48,7 +49,6 @@ export const Route = createFileRoute('/settings')({
     }),
 });
 
-const SEASON_PASS_SEASON = 2026;
 const USERNAME_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
 const SETTINGS_NAV = [
   { href: '#profile', label: 'Profile' },
@@ -66,7 +66,7 @@ function SettingsPage() {
   const search = Route.useSearch();
 
   const me = useQuery(api.users.me, isSignedIn ? {} : 'skip');
-  const hasSeasonPassFor2026 = useQuery(
+  const hasCurrentSeasonPass = useQuery(
     api.users.hasSeasonPassForSeason,
     isSignedIn ? { season: SEASON_PASS_SEASON } : 'skip',
   );
@@ -81,7 +81,7 @@ function SettingsPage() {
   );
   const hasPassForSuccessBanner =
     purchaseSeason === SEASON_PASS_SEASON
-      ? hasSeasonPassFor2026
+      ? hasCurrentSeasonPass
       : hasSeasonPassForPurchase;
 
   const updateNotifications = useMutation(api.users.updateNotificationSettings);
@@ -256,10 +256,10 @@ function SettingsPage() {
           <div className="min-w-0 space-y-4">
             <ProfileSection user={me} {...profileForm} />
 
-            {hasSeasonPassFor2026 === true ? (
+            {hasCurrentSeasonPass === true ? (
               <SeasonPassSection
                 season={SEASON_PASS_SEASON}
-                hasSeasonPass={hasSeasonPassFor2026}
+                hasSeasonPass={hasCurrentSeasonPass}
               />
             ) : null}
 

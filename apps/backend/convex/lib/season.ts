@@ -1,5 +1,9 @@
 import type { QueryCtx } from '../_generated/server';
-import { loadLatestCalendarRace, loadNextUpcomingRace } from './calendarRaces';
+import {
+  loadLastStartedRace,
+  loadLatestCalendarRace,
+  loadNextUpcomingRace,
+} from './calendarRaces';
 
 /**
  * Only reachable with no races in the database at all, which in practice means
@@ -31,6 +35,23 @@ export async function getCurrentSeason(
 
   const latestRace = await loadLatestCalendarRace(ctx);
   return latestRace?.season ?? FALLBACK_SEASON;
+}
+
+/**
+ * The season that raced most recently: the one whose results, standings and
+ * recap are the latest that exist.
+ *
+ * It differs from `getCurrentSeason` between the day next year's calendar is
+ * seeded and its first race. Through that stretch the app is pointed at the
+ * new season for picks, but everything that reports what has happened (the
+ * championship table, the last weekend's board, the season recap) still
+ * belongs to the old one. Null before any race has started.
+ */
+export async function getLastRacedSeason(
+  ctx: Pick<QueryCtx, 'db'>,
+  now: number,
+): Promise<number | null> {
+  return (await loadLastStartedRace(ctx, now))?.season ?? null;
 }
 
 /**

@@ -51,6 +51,19 @@ export async function loadLatestCalendarRace(
   return calendarRaces(latest)[0] ?? null;
 }
 
+/** The calendar race that started most recently, whatever its season. */
+export async function loadLastStartedRace(
+  ctx: DbCtx,
+  now: number,
+): Promise<Doc<'races'> | null> {
+  const started = await ctx.db
+    .query('races')
+    .withIndex('by_raceStartAt', (q) => q.lte('raceStartAt', now))
+    .order('desc')
+    .take(40);
+  return calendarRaces(started)[0] ?? null;
+}
+
 /**
  * Players predict the next real calendar race. Scenario fixtures are still
  * writable when someone opens them on purpose (admin apply / e2e), so those

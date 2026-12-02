@@ -114,6 +114,29 @@ describe('seasonWrapUp.announceIfDue', () => {
     );
   });
 
+  it('still goes out when next season is already on the calendar', async () => {
+    const { t } = await seedSeason({
+      finalPublishedAgo: SEASON_RECAP_GRACE_MS + 60_000,
+    });
+    await t.run(async (ctx) => {
+      const opener = Date.now() + 90 * DAY;
+      await ctx.db.insert('races', {
+        season: SEASON + 1,
+        round: 1,
+        name: 'Opening Grand Prix',
+        slug: 'opening-2027',
+        status: 'upcoming',
+        raceStartAt: opener,
+        predictionLockAt: opener,
+        createdAt: 0,
+        updatedAt: 0,
+      });
+    });
+    expect(await t.mutation(internal.seasonWrapUp.announceIfDue, {})).toBe(
+      SEASON,
+    );
+  });
+
   it('tells every scored player once, by bell and email', async () => {
     const { t, users, round2 } = await seedSeason({
       finalPublishedAgo: SEASON_RECAP_GRACE_MS + 60_000,

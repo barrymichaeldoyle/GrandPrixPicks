@@ -7,7 +7,7 @@ import { internalMutation, internalQuery, mutation } from './_generated/server';
 import { getViewer, requireAdmin } from './lib/auth';
 import { calendarRaces } from './lib/calendarRaces';
 import { wantsPushResults } from './lib/notificationChannels';
-import { getCurrentSeason } from './lib/season';
+import { getCurrentSeason, getLastRacedSeason } from './lib/season';
 import { addUserPushTargets, dispatchPushTargets } from './push';
 
 /**
@@ -68,7 +68,14 @@ export async function findDueSeasonWrapUp(
   ctx: Pick<QueryCtx, 'db'>,
   now: number,
 ): Promise<DueWrapUp | null> {
-  const season = await getCurrentSeason(ctx);
+  // Not `getCurrentSeason`: that answers with the next race still to lock, so
+  // seeding next year's calendar inside the grace period would point this at
+  // a season with every round still to run, and the recap for the one just
+  // finished would never go out.
+  const season = await getLastRacedSeason(ctx, now);
+  if (season === null) {
+    return null;
+  }
   const races = calendarRaces(
     await ctx.db
       .query('races')
@@ -231,8 +238,10 @@ export const inspect = internalQuery({
     recipients: v.number(),
   }),
   handler: async (ctx) => {
-    const season = await getCurrentSeason(ctx);
-    const due = await findDueSeasonWrapUp(ctx, Date.now());
+    const now = Date.now();
+    const season =
+      (await getLastRacedSeason(ctx, now)) ?? (await getCurrentSeason(ctx));
+    const due = await findDueSeasonWrapUp(ctx, now);
     const campaign = await ctx.db
       .query('notificationCampaigns')
       .withIndex('by_key', (q) => q.eq('key', seasonRecapCampaignKey(season)))

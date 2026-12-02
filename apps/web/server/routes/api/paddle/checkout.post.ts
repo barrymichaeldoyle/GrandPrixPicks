@@ -1,3 +1,4 @@
+import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { getAuthenticatedClerkIdentity } from '../../../lib/auth';
 import {
   createPaddleSeasonCheckout,
@@ -5,7 +6,6 @@ import {
 } from '../../../lib/paddle';
 import { captureServerException, startServerSpan } from '../../../lib/sentry';
 
-const DEFAULT_SEASON = 2026;
 const JSON_HEADERS = { 'content-type': 'application/json' } as const;
 
 type RouteEvent = {
@@ -46,7 +46,7 @@ export default async function handler(event: RouteEvent) {
   } catch {
     body = null;
   }
-  const season = body?.season ?? DEFAULT_SEASON;
+  const season = body?.season ?? SEASON_PASS_SEASON;
 
   if (typeof season !== 'number' || !SELLABLE_SEASONS.has(season)) {
     return new Response(JSON.stringify({ error: 'Invalid season' }), {

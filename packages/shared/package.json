@@ -43,6 +43,7 @@
     "./sessions": "./src/sessions.ts",
     "./sessionTiming": "./src/sessionTiming.ts",
     "./syntheticRaces": "./src/syntheticRaces.ts",
+    "./seasonPass": "./src/seasonPass.ts",
     "./share": "./src/share.ts",
     "./teamFill": "./src/teamFill.ts",
     "./teamCode": "./src/teamCode.ts",

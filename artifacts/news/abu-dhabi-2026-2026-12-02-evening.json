@@ -1,0 +1,36 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "abu-dhabi-weather-forecast-dry-warm",
+    "headline": "Abu Dhabi forecast is dry all weekend, with a 44°C track on race day",
+    "body": "Friday has a 20% chance of rain as a trough passes in the morning, with air temperatures of 23 to 28°C. Qualifying and the race are forecast dry, and the track is expected to reach about 43°C on Saturday and 44°C on Sunday.",
+    "category": "general",
+    "affectsSessions": [],
+    "topic": "weather",
+    "sourceName": "Formula 1",
+    "sourceUrl": "https://www.formula1.com/en/latest/article/what-is-the-weather-forecast-for-the-2026-abu-dhabi-grand-prix.7qCffDhaIvrG4aZCJekQOT",
+    "sourcePublishedAt": "2026-12-02T10:48:28Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "abu-dhabi-post-season-test-line-ups",
+    "headline": "Cadillac leaves Herta out of the Abu Dhabi test line-up",
+    "body": "Cadillac will run Felipe Drugovich as its rookie and Zhou Guanyu on 2027 prototype tyres in the one-day test on the Tuesday after the race. Colton Herta was eligible and is not in the line-up, and The Race understands he is still weighing a reserve role. Verstappen skips the test, so Hadjar has a full day in the Red Bull alongside Ayumu Iwasa.",
+    "category": "general",
+    "affectsSessions": [],
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/abu-dhabi-f1-test-line-up/",
+    "sourcePublishedAt": "2026-12-02T13:36:16Z"
+  },
+  {
+    "global": true,
+    "key": "verstappen-daytona-24-2027-considering",
+    "headline": "Verstappen will race the 2027 Daytona 24 Hours in a Lone Star Mercedes",
+    "body": "Verstappen will drive a Mercedes-AMG GT3 in the GTD Pro class on 28 to 31 January 2027, with Jules Gounon and Daniel Juncadella. Lone Star Racing runs the car, not Winward Racing, the team Verstappen Racing used at the Nürburgring.",
+    "topic": "driver",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/imsa/news/max-verstappen-confirms-daytona-24-hours-entry-with-surprise-mercedes-team/10879908/",
+    "sourcePublishedAt": "2026-12-02T15:04:51Z"
+  }
+]

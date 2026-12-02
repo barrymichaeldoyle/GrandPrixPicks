@@ -199,9 +199,7 @@ describe('PredictionForm try-before-signup', () => {
     });
 
     // Signed-out: the button invites sign-in rather than saving directly.
-    expect(submitButton(container)?.textContent).toContain(
-      'Sign in to save your picks',
-    );
+    expect(submitButton(container)?.textContent).toContain('Save your picks');
 
     // Clicking opens the Clerk modal, records the pending intent, and does NOT
     // call the mutation yet.

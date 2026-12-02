@@ -10,6 +10,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { LandingTopFivePicker } from './LandingTopFivePicker';
 import { Button } from '@/components/Button/Button';
+import { GUEST_SAVE_NOTE } from '@/components/PredictionForm/SubmitRow';
 import type { H2HMatchup } from '@/components/H2HMatchupGrid';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { TopFivePicksBar } from '@/components/TopFivePicksBar';
@@ -548,7 +549,7 @@ export function LandingPicks({
               {...warmHandlers}
               data-testid="h2h-step-save-top5"
             >
-              Sign in to save your Top 5
+              Save your Top 5
             </Button>
           ) : null}
           {entryListNote ? (
@@ -803,11 +804,9 @@ function PredictionCardSaveWall({
         onClick={onLockIn}
         {...warmHandlers}
       >
-        Sign in to save your picks
+        Save your picks
       </Button>
-      <p className="text-sm text-text-muted">
-        Scored after each session. Your picks are kept when you sign in.
-      </p>
+      <p className="text-sm text-text-muted">{GUEST_SAVE_NOTE}</p>
     </div>
   );
 }

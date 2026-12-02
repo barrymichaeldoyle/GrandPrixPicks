@@ -74,10 +74,8 @@ function orderTopFiveFirst(keys: string[]) {
  * pending, because that pair has to reach the server in order and only this
  * loop can guarantee it. See the comment on its auto-submit effect.
  *
- * Deliberately silent: no confetti, no toast. The picks were already promised
- * ("Your picks are kept when you sign in"), so their arrival is the expected
- * outcome
- * rather than an event, and the surface the visitor lands on shows them.
+ * Deliberately silent: no confetti, no toast. The visitor pressed "Save your
+ * picks", so their arrival is the expected outcome rather than an event, and the surface the visitor lands on shows them.
  */
 export function PendingPickSubmitter() {
   const { isAuthenticated } = useConvexAuth();

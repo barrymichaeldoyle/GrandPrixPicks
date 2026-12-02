@@ -143,8 +143,8 @@ function TopFiveHandoff({
         {/* Stacked and full width: this sits in the narrow "Your picks"
             column, where two buttons side by side broke "team-mate" across
             lines. Until the Top 5 is complete the save button says what it
-            is waiting for, the same as the race page's. A greyed "Sign in to
-            save your picks" read as a wall in front of an unfinished form. */}
+            is waiting for, the same as the race page's. A greyed save
+            button read as a wall in front of an unfinished form. */}
         <div className="flex w-full flex-col gap-3">
           <Button
             variant="primary"
@@ -154,7 +154,7 @@ function TopFiveHandoff({
             onClick={onSave}
             data-testid="top5-save"
           >
-            {complete ? 'Sign in to save your picks' : pickMoreLabel(picksLeft)}
+            {complete ? 'Save your picks' : pickMoreLabel(picksLeft)}
           </Button>
           {complete ? (
             <Button
@@ -178,8 +178,8 @@ function TopFiveHandoff({
           visitor's own tap is not a layout shift. */}
       {complete ? (
         <p className="mt-3 text-sm text-text-muted">
-          Scored after each session, up to 25 points. Your picks are kept when
-          you sign in. Team-mate picks are optional.
+          Free with an email. Scored after each session, up to 25 points.
+          Team-mate picks are optional.
         </p>
       ) : null}
     </>

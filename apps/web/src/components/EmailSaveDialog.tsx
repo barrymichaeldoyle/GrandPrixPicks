@@ -179,6 +179,9 @@ export function EmailSaveDialog({
 
         {step === 'email' ? (
           <form onSubmit={(event) => void sendCode(event)} noValidate>
+            <p className="mt-1 text-sm text-text-muted">
+              No password. We email you a 6-digit code.
+            </p>
             <label className="mt-4 block text-sm text-text-muted">
               Email
               <input

@@ -30,7 +30,7 @@ describe('SubmitRow', () => {
   });
 
   it('asks a signed-out player to sign in once the Top 5 is full', () => {
-    expect(label(0)).toBe('Sign in to save your picks');
+    expect(label(0)).toBe('Save your picks');
     expect(label(0, true)).toBe('Save Predictions');
   });
 });

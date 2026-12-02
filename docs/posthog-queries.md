@@ -71,6 +71,12 @@ header's Sign in button. The dialog reports `email_save_opened` (`path`),
 (`step`, `reason`, `needs_modal`), `email_save_completed` (`flow`),
 `email_save_other_way` (went to the modal) and `email_save_closed` (`step`).
 A new player's first username is `username_chosen` (`surface`).
+The signed-out save buttons said "Sign in to save your picks" until
+2026-12-02 and "Save your picks" from then, with "Free with an email. Scored
+after each session." beside them (`GUEST_SAVE_NOTE` in `SubmitRow`). Baseline
+for the 30 days before: about 40 signed-out visitors finished a Top 5, about
+7 pressed save (5 of 16 on the landing page, which already had a reason line,
+against 4 of 30 on the write-ups and hub, which had none), none signed up.
 Checked on production on 2026-12-01: `email_save_opened`, `email_save_failed`
 and `email_save_code_sent` all arrive, so a zero for one of them is a real
 zero. To that date no visitor had submitted an email in the dialog.

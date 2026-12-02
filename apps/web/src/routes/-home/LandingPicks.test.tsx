@@ -223,7 +223,7 @@ describe('LandingPicks linear journey', () => {
       button(container, 'Continue to team-mate picks')?.click();
     });
 
-    const save = button(container, 'Sign in to save your Top 5');
+    const save = button(container, 'Save your Top 5');
     expect(save).toBeDefined();
     act(() => save?.click());
     expect(hasPendingSubmit(getWebTop5DraftStorageKey(RACE_ID))).toBe(true);
@@ -259,12 +259,12 @@ describe('LandingPicks linear journey', () => {
     });
 
     expect(container.textContent).toContain('Your prediction is ready.');
-    expect(container.textContent).toContain('Sign in to save your picks');
+    expect(container.textContent).toContain('Save your picks');
     // The ask is worded once, on the button, not also as a line of prose.
     expect(
       container
         .querySelector('[data-testid="h2h-save-wall"]')
-        ?.textContent?.match(/Sign in to save/g),
+        ?.textContent?.match(/Save your (picks|Top 5)/g),
     ).toHaveLength(1);
     expect(container.textContent).not.toContain('Save my picks');
     expect(container.textContent).not.toContain('I have an account');

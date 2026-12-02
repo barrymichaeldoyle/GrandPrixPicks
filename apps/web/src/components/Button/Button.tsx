@@ -115,7 +115,7 @@ function Button({
   const effectiveVariant = saved ? 'saved' : variant;
   const isDisabled = disabled || loading || saved;
   // A button that is only busy stays focusable. `disabled` on a focused
-  // button drops keyboard focus to <body>, so pressing "Sign in to save your picks"
+  // button drops keyboard focus to <body>, so pressing a signed-out "Save your picks"
   // lost the reader's place for the seconds Clerk took to load. Busy is
   // `aria-disabled` plus a swallowed click instead.
   const busyOnly = loading && !disabled && !saved;

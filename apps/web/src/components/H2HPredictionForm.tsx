@@ -597,7 +597,7 @@ export function H2HPredictionForm({
     children: isUnchangedFromSaved
       ? 'Saved'
       : !isAuthenticated
-        ? 'Sign in to save H2H picks'
+        ? 'Save H2H picks'
         : existingPicks && Object.keys(existingPicks).length > 0
           ? 'Save H2H Changes'
           : 'Save H2H Predictions',

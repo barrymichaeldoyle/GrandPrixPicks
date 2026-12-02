@@ -160,7 +160,7 @@ describe('H2HPredictionForm try-before-signup', () => {
     const saveButton = container.querySelector<HTMLButtonElement>(
       '[data-testid="h2h-submit-button"]',
     );
-    expect(saveButton?.textContent).toContain('Sign in to save H2H picks');
+    expect(saveButton?.textContent).toContain('Save H2H picks');
 
     act(() => saveButton?.click());
     expect(saveIntentSpy).toHaveBeenCalledTimes(1);

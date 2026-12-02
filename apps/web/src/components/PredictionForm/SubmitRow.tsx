@@ -20,7 +20,7 @@ export function SubmitRow({
   saved: boolean;
   /**
    * Slots still empty. While any are, the button names what it is waiting
-   * for: a greyed "Sign in to save your picks" on an empty form read as a
+   * for: a greyed save button on an empty form read as a
    * sign-in wall in front of a picker nobody had touched yet.
    */
   picksLeft: number;
@@ -54,13 +54,25 @@ export function SubmitRow({
         ) : picksLeft > 0 ? (
           pickMoreLabel(picksLeft)
         ) : !isAuthenticated ? (
-          'Sign in to save your picks'
+          // Not "Sign in to save": most visitors here have no account, and
+          // in the 30 days to 2026-12-02 about 40 finished a Top 5 and 7
+          // pressed that. The line below says what pressing it costs.
+          'Save your picks'
         ) : isEdit ? (
           'Save Changes'
         ) : (
           'Save Predictions'
         )}
       </Button>
+
+      {!isAuthenticated && picksLeft === 0 && !saved && (
+        <p
+          className="w-full text-center text-sm text-text-muted"
+          data-testid="guest-save-note"
+        >
+          {GUEST_SAVE_NOTE}
+        </p>
+      )}
 
       {showSuccess && (
         <span className="text-sm text-success" aria-live="polite">
@@ -80,6 +92,9 @@ export function SubmitRow({
     </div>
   );
 }
+
+/** What a signed-out visitor is told beside a save button. */
+export const GUEST_SAVE_NOTE = 'Free with an email. Scored after each session.';
 
 export function pickMoreLabel(picksLeft: number): string {
   if (picksLeft >= 5) {

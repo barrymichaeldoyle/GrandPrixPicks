@@ -1,0 +1,29 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "stroll-back-injury-abu-dhabi-doubt",
+    "headline": "Stroll says his back is better but sits out Abu Dhabi FP1",
+    "body": "Stroll says his back feels much better after the Qatar spasm and he expects to race in Abu Dhabi. He will skip FP1 on purpose to limit the strain, with Stoffel Vandoorne in his car. Jak Crawford drives Fernando Alonso's car in FP1, as Alonso arrives late. Crawford stays on standby if Stroll is not fit.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["STR", "ALO"],
+    "topic": "driver",
+    "sourceName": "Formula 1",
+    "sourceUrl": "https://www.formula1.com/en/latest/article/stroll-confident-that-hell-be-fit-as-aston-martin-run-reserves-in-abu-dhabi-fp1.3ObsIm2uSrERjAEkdaN0NV",
+    "sourcePublishedAt": "2026-12-03T12:27:26Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "mercedes-abu-dhabi-split-aero-macarena-wing",
+    "headline": "Mercedes splits its aero between Russell and Antonelli in Abu Dhabi",
+    "body": "Russell keeps the latest Sepang package and tries a Macarena-style rear wing in practice only, with reserve Fred Vesti driving in FP1. Antonelli runs the Sepang floor with the older sidepods and engine cover. The experimental wing will not run in qualifying or the race.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["RUS", "ANT"],
+    "topic": "technical",
+    "team": "Mercedes",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/mercedes-to-debut-macarena-wing-in-abu-dhabi-as-part-of-2027-experiment/",
+    "sourcePublishedAt": "2026-12-03T11:12:22Z"
+  }
+]

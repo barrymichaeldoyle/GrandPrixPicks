@@ -2055,7 +2055,7 @@
       "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=mercedes-abu-dhabi-split-aero-macarena-wing&v=7e0cb7218c22",
       "dueAt": "2026-12-03T18:00:00.000Z",
       "expiresAt": "2026-12-04T09:00:00.000Z",
-      "status": "creating",
+      "status": "scheduled",
       "bufferPostId": "6b1193ed5e5ebff5ecfeddc8"
     }
   ]

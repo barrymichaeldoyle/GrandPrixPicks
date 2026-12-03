@@ -2037,6 +2037,25 @@
       "expiresAt": "2026-12-04T06:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b104275f76f7f8c83476eeb"
+    },
+    {
+      "id": "2afdb23e62cceb1a3e9d2190e261ad82692509fc8701df5bc1d67f80006363b2",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "mercedes-abu-dhabi-split-aero-macarena-wing",
+          "revision": "7e0cb7218c22d690e978269150c081b5e6578d05c4edcafa80a5abc0b398c7af"
+        }
+      ],
+      "text": "Mercedes has both titles, so Abu Dhabi is a 2027 test. Russell tries a Macarena-style rear wing in practice, Antonelli runs the Sepang floor with the older sidepods.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=mercedes-abu-dhabi-split-aero-macarena-wing",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=mercedes-abu-dhabi-split-aero-macarena-wing&v=7e0cb7218c22",
+      "dueAt": "2026-12-03T18:00:00.000Z",
+      "expiresAt": "2026-12-04T09:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

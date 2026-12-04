@@ -126,6 +126,16 @@ export function RaceDetailScreen({ route }: Props) {
                     session={sessionType}
                     totalPoints={myScore?.points}
                   />
+                  <Pressable
+                    accessibilityRole="button"
+                    className="pt-3 pb-1 active:opacity-70"
+                    hitSlop={8}
+                    onPress={() => setResultsSheet(sessionType)}
+                  >
+                    <Text className="text-xs font-semibold text-accent">
+                      View full results
+                    </Text>
+                  </Pressable>
                 </View>
               );
             })}
@@ -172,17 +182,20 @@ export function RaceDetailScreen({ route }: Props) {
               </View>
             ))}
           </View>
-          {raceDoc ? (
-            <PracticeResultsSheet
-              initialSession={resultsSheet ?? undefined}
-              onClose={() => setResultsSheet(null)}
-              raceId={raceDoc._id}
-              raceName={race.name}
-              raceSlug={race.slug}
-              visible={resultsSheet !== null}
-            />
-          ) : null}
         </View>
+      ) : null}
+
+      {/* One sheet for the Results cards and the Practice block: it is not
+          inside either, so a weekend with no practice data still has it. */}
+      {raceDoc ? (
+        <PracticeResultsSheet
+          initialSession={resultsSheet ?? undefined}
+          onClose={() => setResultsSheet(null)}
+          raceId={raceDoc._id}
+          raceName={race.name}
+          raceSlug={race.slug}
+          visible={resultsSheet !== null}
+        />
       ) : null}
     </>
   );

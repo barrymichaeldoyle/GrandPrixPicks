@@ -482,6 +482,46 @@ export const myWeekendPredictions = query({
 });
 
 /**
+ * The viewer's Top 5 for each session of a weekend as driver codes, in slot
+ * order. Null for a guest, and per session where nothing was picked.
+ *
+ * For a surface that marks the viewer's picks on a classification it did not
+ * build from the roster. A practice row is keyed by OpenF1's car number and a
+ * three-letter code, not a driver id, so {@link myWeekendPredictions} alone
+ * would need the round's whole roster fetched beside it just to translate.
+ */
+export const myWeekendPickCodes = query({
+  args: { raceId: v.id('races') },
+  handler: async (ctx, args) => {
+    const weekend = await loadMyWeekendPredictions(ctx, args);
+    if (!weekend) {
+      return null;
+    }
+    const codeById = new Map<Id<'drivers'>, string | null>();
+    for (const picks of Object.values(weekend.predictions)) {
+      for (const driverId of picks ?? []) {
+        if (!codeById.has(driverId)) {
+          codeById.set(driverId, (await ctx.db.get(driverId))?.code ?? null);
+        }
+      }
+    }
+    // A slot keeps its place even if its driver is gone: slot 3 is still
+    // slot 3.
+    function codes(picks: Array<Id<'drivers'>> | null) {
+      return picks
+        ? picks.map((driverId) => codeById.get(driverId) ?? null)
+        : null;
+    }
+    return {
+      quali: codes(weekend.predictions.quali),
+      sprint_quali: codes(weekend.predictions.sprint_quali),
+      sprint: codes(weekend.predictions.sprint),
+      race: codes(weekend.predictions.race),
+    };
+  },
+});
+
+/**
  * Submit prediction for a specific session, or cascade to all sessions.
  *
  * - If sessionType is provided: only update that specific session

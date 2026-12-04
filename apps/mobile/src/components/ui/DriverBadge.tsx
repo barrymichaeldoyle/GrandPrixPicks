@@ -1,6 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import { getTeamColor } from '../../lib/teamColors';
+import { getTeamColor, getTeamFill } from '../../lib/teamColors';
 import { useDriverCard } from '../../providers/DriverCardProvider';
 import { useTypography } from '../../theme/typography';
 import { Pressable, Text, View } from '../../tw';
@@ -34,6 +34,7 @@ export function DriverBadge({
   size = 'sm',
   fill = 'elevated',
   interactive = true,
+  picked = false,
   style,
 }: {
   code: string;
@@ -50,37 +51,49 @@ export function DriverBadge({
    * and on iOS a tap from inside the results sheet did not bring it up.
    */
   interactive?: boolean;
+  /**
+   * A driver the player has picked wears their team's colour as a fill
+   * (docs/design-display-register.md, "Picked drivers"), in place of the bar.
+   */
+  picked?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { numeralFontFamily } = useTypography();
   const { showDriver } = useDriverCard();
   const driver = { code, team, number, displayName, nationality };
 
+  const teamFill = picked ? getTeamFill(team) : null;
   const className = `relative flex-row items-center justify-center overflow-hidden rounded-sm ${
     size === 'md' ? 'h-8 min-w-11 pr-2.5 pl-3' : 'h-6 min-w-9 pr-1.5 pl-2'
   } ${
-    fill === 'sunken'
-      ? 'bg-surface-sunken'
-      : 'border border-border bg-surface-elevated'
+    teamFill
+      ? ''
+      : fill === 'sunken'
+        ? 'bg-surface-sunken'
+        : 'border border-border bg-surface-elevated'
   }`;
+  const chipStyle = teamFill
+    ? [{ backgroundColor: teamFill.fill }, style]
+    : style;
+  const ink = teamFill ? { color: teamFill.ink } : null;
+  const numeral = numeralFontFamily ? { fontFamily: numeralFontFamily } : null;
 
   const chip = (
     <>
-      <View
-        className="absolute top-0 bottom-0 left-0 w-[3px]"
-        style={{ backgroundColor: getTeamColor(team) }}
-      />
+      {teamFill ? null : (
+        <View
+          className="absolute top-0 bottom-0 left-0 w-[3px]"
+          style={{ backgroundColor: getTeamColor(team) }}
+        />
+      )}
       {showNumber && number != null ? (
-        <Text
-          className="text-foreground mr-1 text-xs"
-          style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}
-        >
+        <Text className="text-foreground mr-1 text-xs" style={[numeral, ink]}>
           {number}
         </Text>
       ) : null}
       <Text
         className="text-foreground text-xs font-medium tracking-wide uppercase"
-        style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}
+        style={[numeral, ink]}
       >
         {code}
       </Text>
@@ -91,7 +104,7 @@ export function DriverBadge({
   // stays a plain chip rather than lifting a finger and showing nothing.
   if (!interactive || !hasDriverDetail(driver)) {
     return (
-      <View className={className} style={style}>
+      <View className={className} style={chipStyle}>
         {chip}
       </View>
     );
@@ -104,7 +117,7 @@ export function DriverBadge({
       accessibilityRole="button"
       className={className}
       onPress={() => showDriver(driver)}
-      style={style}
+      style={chipStyle}
     >
       {chip}
     </Pressable>

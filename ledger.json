@@ -2057,6 +2057,25 @@
       "expiresAt": "2026-12-04T09:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b1193ed5e5ebff5ecfeddc8"
+    },
+    {
+      "id": "753c848a15e136d63bd880156775e657fd731c05f116b94052785b84d0b28080",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "stroll-gasly-fp2-reprimands-abu-dhabi",
+          "revision": "53149408799e9b8cd00fa7482aca9c1fb313cca2c1f47672ac5078e187454627"
+        }
+      ],
+      "text": "A throttle problem and an accidental pit lane limiter left Stroll crawling on the racing line as Piastri closed at speed. Piastri went across the grass. Stroll and Gasly both get reprimands.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=stroll-gasly-fp2-reprimands-abu-dhabi",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=stroll-gasly-fp2-reprimands-abu-dhabi&v=53149408799e",
+      "dueAt": "2026-12-04T16:16:00.000Z",
+      "expiresAt": "2026-12-05T10:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

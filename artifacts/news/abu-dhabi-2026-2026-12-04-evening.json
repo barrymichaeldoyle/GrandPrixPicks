@@ -1,0 +1,28 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "stroll-gasly-fp2-reprimands-abu-dhabi",
+    "headline": "Stroll and Gasly reprimanded for impeding in Abu Dhabi practice",
+    "body": "Stroll was reprimanded for slowing on the racing line and forcing Piastri onto the grass after a throttle problem and an accidental pit lane limiter activation. Gasly was reprimanded for impeding Hulkenberg at turn five. The stewards raised both from a warning to a driving reprimand because of the evasive action needed.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["STR", "GAS"],
+    "topic": "penalty",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/12/04/stroll-reprimanded-for-impeding-piastri-after-accidentally-triggering-pit-lane-speed-limiter/",
+    "sourcePublishedAt": "2026-12-04T15:14:49Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "herta-not-cadillac-2027-reserve",
+    "headline": "Herta will not be Cadillac's reserve driver in 2027",
+    "body": "Cadillac has confirmed Colton Herta turned down the reserve role for next season and his plans are still to be decided. Team principal Marcin Budkowski said the link is \"not severed\". Cadillac keeps Sergio Perez and Valtteri Bottas for 2027, and Zhou Guanyu and Felipe Drugovich take the Tuesday tyre test.",
+    "category": "general",
+    "affectsSessions": [],
+    "topic": "driver",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/colton-herta-will-not-be-cadillac-reserve-driver-in-f1-2027/10880116/",
+    "sourcePublishedAt": "2026-12-03T12:59:15Z",
+    "notDuplicateOf": ["abu-dhabi-post-season-test-line-ups"]
+  }
+]

@@ -12,7 +12,7 @@
         "keywords": [
           "f1,formula 1,racing,motorsport,prediction,predictor,fantasy,qualifying,sprint,pickem,tipping,game"
         ],
-        "releaseNotes": "Confetti now falls from the top of the screen when you save picks.\n\nFixes:\n- First picks made as a session locks now save for the sessions still open.\n- The Saved message no longer covers the tab bar.\n- Home shows a message when there is no race to predict.\n- The Cancel button on the display name editor is readable.\n- After your first Top 5, the app goes straight to your team-mate picks.\n- The move and remove buttons in the Top 5 editor are bigger.\n- The timezone list shows each zone's offset, and picks a zone with one tap.\n- VoiceOver reads out saves, errors and lost connection.",
+        "releaseNotes": "Session results now show the full field for practice, qualifying, the sprint and the race, with team colours, gaps to the leader and your own picks marked.\n\nConfetti now falls from the top of the screen when you save picks.\n\nFixes:\n- First picks made as a session locks now save for the sessions still open.\n- The Saved message no longer covers the tab bar.\n- Home shows a message when there is no race to predict.\n- The Cancel button on the display name editor is readable.\n- After your first Top 5, the app goes straight to your team-mate picks.\n- The move and remove buttons in the Top 5 editor are bigger.\n- The timezone list shows each zone's offset, and picks a zone with one tap.\n- VoiceOver reads out saves, errors and lost connection.",
         "marketingUrl": "https://grandprixpicks.com",
         "supportUrl": "https://grandprixpicks.com/support",
         "privacyPolicyUrl": "https://grandprixpicks.com/privacy",

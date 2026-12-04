@@ -87,6 +87,8 @@ Grand Prix Picks is unofficial and is not associated in any way with the Formula
 ## What's New (version 1.1.1)
 
 ```
+Session results now show the full field for practice, qualifying, the sprint and the race, with team colours, gaps to the leader and your own picks marked.
+
 Confetti now falls from the top of the screen when you save picks.
 
 Fixes:

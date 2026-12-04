@@ -33,6 +33,7 @@ export function DriverBadge({
   showNumber = false,
   size = 'sm',
   fill = 'elevated',
+  interactive = true,
   style,
 }: {
   code: string;
@@ -44,6 +45,11 @@ export function DriverBadge({
   showNumber?: boolean;
   size?: 'sm' | 'md';
   fill?: 'elevated' | 'sunken';
+  /**
+   * `false` inside another modal. The driver card is a modal at the app root,
+   * and on iOS a tap from inside the results sheet did not bring it up.
+   */
+  interactive?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { numeralFontFamily } = useTypography();
@@ -83,7 +89,7 @@ export function DriverBadge({
 
   // Web opens the same card on hover. A chip that knows nothing but its code
   // stays a plain chip rather than lifting a finger and showing nothing.
-  if (!hasDriverDetail(driver)) {
+  if (!interactive || !hasDriverDetail(driver)) {
     return (
       <View className={className} style={style}>
         {chip}

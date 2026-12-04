@@ -1,39 +1,40 @@
 import {
+  formatPracticeLap,
+  PRACTICE_SESSION_LABELS,
+  practiceGapOrLap,
   resultsTabOnOpen,
   type RememberedResultsTab,
 } from '@grandprixpicks/shared/practice';
-import type { SessionType } from '@grandprixpicks/shared/sessions';
-import { Ionicons } from '../ui/Ionicons';
+import { SESSION_LABELS } from '@grandprixpicks/shared/sessions';
+import {
+  fastestPerPart,
+  formatGap,
+  lastQualifyingPart,
+} from '@grandprixpicks/shared/sessionTiming';
 import { useEffect, useState } from 'react';
+import type { TextStyle } from 'react-native';
 
+import { api, type ConvexId } from '../../integrations/convex/api';
+import { useQuery } from '../../integrations/convex/query';
 import { captureAnalyticsEvent } from '../../lib/analytics';
+import { displayTeamName } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
+import { useTypography } from '../../theme/typography';
 import { Modal, Pressable, ScrollView, Text, View } from '../../tw';
+import { DriverBadge } from '../ui/DriverBadge';
+import { FlagImage } from '../ui/FlagImage';
+import { Ionicons } from '../ui/Ionicons';
+import { SegmentedTabs } from '../ui/SegmentedTabs';
 
 type PracticeSession = 'fp1' | 'fp2' | 'fp3';
-type ResultTab = PracticeSession | 'sprint_quali' | 'sprint' | 'quali';
+type CompetitiveSession = 'sprint_quali' | 'sprint' | 'quali';
+export type ResultTab = PracticeSession | CompetitiveSession;
 
-export type PracticeResult = {
-  sessionType: PracticeSession;
-  entries: Array<{
-    driverNumber: number;
-    code: string;
-    displayName: string;
-    position: number;
-    bestLapSeconds?: number;
-    gapToLeaderSeconds?: number;
-    lapCount?: number;
-    isReserve: boolean;
-  }>;
-};
+/** Weekend order on both shapes: a sprint weekend has FP1 only. */
+const PRACTICE_TABS = ['fp1', 'fp2', 'fp3'] as const;
+const COMPETITIVE_TABS = ['sprint_quali', 'sprint', 'quali'] as const;
 
-type CompetitiveEntry = {
-  position: number;
-  code: string;
-  displayName: string;
-};
-
-const LABELS: Record<ResultTab, string> = {
+const TAB_LABELS: Record<ResultTab, string> = {
   fp1: 'FP1',
   fp2: 'FP2',
   fp3: 'FP3',
@@ -42,59 +43,93 @@ const LABELS: Record<ResultTab, string> = {
   quali: 'Quali',
 };
 
-function competitiveSessions(
-  predictionSession: SessionType,
-  hasSprint: boolean,
-): Array<'sprint_quali' | 'sprint' | 'quali'> {
-  if (!hasSprint) {
-    return predictionSession === 'race' ? ['quali'] : [];
-  }
-  if (predictionSession === 'sprint') {
-    return ['sprint_quali'];
-  }
-  if (predictionSession === 'quali') {
-    return ['sprint_quali', 'sprint'];
-  }
-  if (predictionSession === 'race') {
-    return ['sprint_quali', 'sprint', 'quali'];
-  }
-  return [];
+/** Uppercase, as a status reads next to a lap time: DNF, not dnf. */
+const STATUS_LABELS: Record<string, string> = {
+  dnf: 'DNF',
+  dns: 'DNS',
+  dsq: 'DSQ',
+  nc: 'NC',
+};
+
+function isPractice(tab: ResultTab): tab is PracticeSession {
+  return tab === 'fp1' || tab === 'fp2' || tab === 'fp3';
 }
 
-function lap(seconds?: number) {
-  if (seconds === undefined) {
-    return '—';
-  }
-  return `${Math.floor(seconds / 60)}:${(seconds % 60)
-    .toFixed(3)
-    .padStart(6, '0')}`;
+/** One driver's line, whichever kind of session it came from. */
+type Row = {
+  key: string;
+  position: number;
+  code: string;
+  displayName: string;
+  team: string | null;
+  number?: number | null;
+  isReserve: boolean;
+  /** Under the name: the team, then what the session adds to it. */
+  detail: string;
+  /** The figure a reader compares down the column: the gap, or a status. */
+  figure: string;
+  /** The driver's own lap, under a gap. */
+  lap?: string;
+};
+
+function joinDetail(parts: Array<string | null | undefined>): string {
+  return parts.filter(Boolean).join(' · ');
 }
 
+/**
+ * The weekend's timing sheets: every published practice session, then sprint
+ * qualifying, the sprint and qualifying, one tab each.
+ *
+ * It fetches for itself, as web's `PracticeResultsModal` does. It used to take
+ * its rows as props, and when the picks screen that passed the sprint and
+ * qualifying rows was removed, the one caller left passed none: those tabs
+ * stayed in the code and could never appear.
+ */
 export function PracticeResultsSheet({
   visible,
   onClose,
-  practice,
-  competitive,
-  predictionSession,
-  hasSprint,
+  raceId,
   raceSlug,
+  raceName,
+  initialSession,
 }: {
   visible: boolean;
   onClose: () => void;
-  practice: PracticeResult[];
-  competitive: Partial<Record<SessionType, CompetitiveEntry[]>>;
-  predictionSession: SessionType;
-  hasSprint: boolean;
+  raceId: ConvexId<'races'>;
   raceSlug: string;
+  raceName?: string;
+  /**
+   * The session the sheet was opened from. It opens there every time; the
+   * other tabs are a tap away.
+   */
+  initialSession?: ResultTab;
 }) {
-  const practiceTabs = (['fp1', 'fp2', 'fp3'] as const).filter((type) =>
-    practice.some((result) => result.sessionType === type),
+  const practice = useQuery(
+    api.practiceResults.getPracticeResultsForRace,
+    visible ? { raceId } : 'skip',
   );
-  const competitionTabs = competitiveSessions(
-    predictionSession,
-    hasSprint,
-  ).filter((type) => (competitive[type]?.length ?? 0) > 0);
-  const tabs: ResultTab[] = [...practiceTabs, ...competitionTabs];
+  // A session that never ran, or has no result yet, answers null: there is no
+  // need to know the weekend's shape before asking.
+  const sprintQuali = useQuery(
+    api.results.getResultForRace,
+    visible ? { raceId, sessionType: 'sprint_quali' } : 'skip',
+  );
+  const sprint = useQuery(
+    api.results.getResultForRace,
+    visible ? { raceId, sessionType: 'sprint' } : 'skip',
+  );
+  const quali = useQuery(
+    api.results.getResultForRace,
+    visible ? { raceId, sessionType: 'quali' } : 'skip',
+  );
+  const competitive = { sprint_quali: sprintQuali, sprint, quali };
+
+  const tabs: ResultTab[] = [
+    ...PRACTICE_TABS.filter((type) =>
+      practice?.some((result) => result.sessionType === type),
+    ),
+    ...COMPETITIVE_TABS.filter((type) => competitive[type]),
+  ];
   const [remembered, setRemembered] =
     useState<RememberedResultsTab<ResultTab> | null>(null);
   const [selected, setSelected] = useState<ResultTab | undefined>();
@@ -104,36 +139,91 @@ export function PracticeResultsSheet({
   if (visible !== wasVisible) {
     setWasVisible(visible);
     if (visible) {
-      setSelected(resultsTabOnOpen(tabs, remembered));
+      setSelected(initialSession ?? resultsTabOnOpen(tabs, remembered));
     }
   }
+  // `selected` may name a tab whose rows are still on their way; it is kept,
+  // so the sheet settles on it rather than on whichever query answered first.
   const active =
-    selected && tabs.includes(selected) ? selected : (tabs.at(-1) ?? 'fp1');
+    selected && tabs.includes(selected) ? selected : (tabs.at(-1) ?? selected);
 
   useEffect(() => {
     if (visible) {
       captureAnalyticsEvent('session_results_modal_opened', {
         race_slug: raceSlug,
-        prediction_session: predictionSession,
         platform: 'mobile',
       });
     }
-  }, [predictionSession, raceSlug, visible]);
+  }, [raceSlug, visible]);
 
-  const practiceResult = practice.find(
-    (result) => result.sessionType === active,
-  );
-  const competitionResult =
-    active === 'fp1' || active === 'fp2' || active === 'fp3'
-      ? undefined
-      : competitive[active];
-  const entries: Array<
-    CompetitiveEntry & {
-      bestLapSeconds?: number;
-      lapCount?: number;
-      isReserve?: boolean;
-    }
-  > = practiceResult?.entries ?? competitionResult ?? [];
+  const { numeralFontFamily } = useTypography();
+  const mono: TextStyle = {
+    fontVariant: ['tabular-nums'],
+    ...(numeralFontFamily ? { fontFamily: numeralFontFamily } : null),
+  };
+
+  let rows: Row[] = [];
+  if (active && isPractice(active)) {
+    const result = practice?.find((item) => item.sessionType === active);
+    rows = (result?.entries ?? []).map((entry) => ({
+      key: `${active}-${entry.driverNumber}`,
+      position: entry.position,
+      code: entry.code,
+      displayName: entry.displayName,
+      team: entry.team,
+      number: entry.driverNumber,
+      isReserve: entry.isReserve,
+      detail: joinDetail([
+        displayTeamName(entry.team),
+        entry.lapCount === undefined ? null : `${entry.lapCount} laps`,
+      ]),
+      // The gap leads: it is the figure that says how far off the pace a
+      // driver is. Their own lap sits under it; the leader has only the lap.
+      figure: practiceGapOrLap(entry),
+      lap:
+        entry.position === 1
+          ? undefined
+          : formatPracticeLap(entry.bestLapSeconds),
+    }));
+  } else if (active) {
+    const classification = competitive[active]?.enrichedClassification ?? [];
+    const partBest = fastestPerPart(classification);
+    rows = classification.map((entry) => {
+      // Qualifying measures a driver against the fastest lap of the part they
+      // went out in, so the part is named beside the team: `+0.214` in Q2 and
+      // `+0.214` in Q3 are not the same distance from pole.
+      const part = lastQualifyingPart(entry);
+      const ownLap = part === null ? null : entry.qualifyingSeconds?.[part];
+      return {
+        key: `${active}-${entry.driverId}`,
+        position: entry.position,
+        code: entry.code,
+        displayName: entry.displayName,
+        team: entry.team,
+        number: entry.number,
+        isReserve: false,
+        detail: joinDetail([
+          displayTeamName(entry.team),
+          part === null ? null : `Q${part + 1}`,
+        ]),
+        figure: entry.status
+          ? (STATUS_LABELS[entry.status] ?? entry.status.toUpperCase())
+          : formatGap(entry, partBest),
+        lap:
+          entry.position === 1 || !ownLap || entry.status
+            ? undefined
+            : formatPracticeLap(ownLap),
+      };
+    });
+  }
+
+  const title = active
+    ? `${
+        isPractice(active)
+          ? PRACTICE_SESSION_LABELS[active]
+          : SESSION_LABELS[active]
+      } results`
+    : 'Session results';
 
   return (
     <Modal
@@ -144,11 +234,16 @@ export function PracticeResultsSheet({
     >
       <View className="flex-1 bg-page">
         <View className="flex-row items-center justify-between border-b border-border px-4 py-4">
-          <View>
-            <Text className="text-muted text-xs font-medium">Form guide</Text>
-            <Text className="text-foreground text-xl font-bold">
-              Session Results
-            </Text>
+          <View className="flex-1 gap-1">
+            {raceName ? (
+              <View className="flex-row items-center gap-2">
+                <FlagImage raceSlug={raceSlug} />
+                <Text className="text-muted text-xs font-medium">
+                  {raceName}
+                </Text>
+              </View>
+            ) : null}
+            <Text className="text-foreground text-xl font-bold">{title}</Text>
           </View>
           <Pressable
             accessibilityLabel="Close session results"
@@ -159,22 +254,11 @@ export function PracticeResultsSheet({
             <Ionicons color={colors.text} name="close" size={26} />
           </Pressable>
         </View>
-        <ScrollView
-          accessibilityRole="tablist"
-          horizontal
-          className="max-h-14 border-b border-border"
-          contentContainerClassName="gap-2 px-4 py-2"
-          showsHorizontalScrollIndicator={false}
-        >
-          {tabs.map((tab) => (
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === active }}
-              className={`rounded-full px-4 py-2 ${
-                tab === active ? 'bg-button-accent' : 'bg-surface'
-              }`}
-              key={tab}
-              onPress={() => {
+        {/* One session has nothing to switch to, and the title names it. */}
+        {active && tabs.length > 1 ? (
+          <View className="border-b border-border px-4 py-3">
+            <SegmentedTabs
+              onChange={(tab) => {
                 setSelected(tab);
                 setRemembered({ tab, latest: tabs.at(-1) ?? tab });
                 captureAnalyticsEvent('session_results_tab_selected', {
@@ -182,56 +266,72 @@ export function PracticeResultsSheet({
                   platform: 'mobile',
                 });
               }}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  tab === active ? 'text-text-on-accent' : 'text-foreground'
-                }`}
-              >
-                {LABELS[tab]}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+              options={tabs.map((tab) => ({
+                value: tab,
+                label: TAB_LABELS[tab],
+              }))}
+              value={active}
+            />
+          </View>
+        ) : null}
         <ScrollView
           className="flex-1"
           contentContainerClassName="px-4 pb-10"
           contentInsetAdjustmentBehavior="automatic"
         >
-          {entries.map((entry, index) => (
-            <View key={`${active}-${entry.code}`}>
+          {rows.map((row, index) => (
+            <View key={row.key}>
               {index > 0 ? <View className="h-px bg-border" /> : null}
               <View className="flex-row items-center gap-3 py-3">
-                <Text className="text-muted w-8 text-xs font-extrabold">
-                  P{entry.position}
+                <Text
+                  className="text-muted w-7 text-xs font-semibold"
+                  style={mono}
+                >
+                  P{row.position}
                 </Text>
+                {/* The same chip as the feed card and the race screen: the code
+                    on a sunken fill with the team's 3px bar. */}
+                <DriverBadge
+                  code={row.code}
+                  fill="sunken"
+                  interactive={false}
+                  number={row.number}
+                  size="md"
+                  team={row.team}
+                />
                 <View className="flex-1">
                   <View className="flex-row items-center gap-1.5">
-                    <Text className="text-foreground text-sm font-extrabold">
-                      {entry.code}
+                    <Text
+                      className="text-foreground flex-shrink text-sm"
+                      numberOfLines={1}
+                    >
+                      {row.displayName}
                     </Text>
-                    {entry.isReserve ? (
-                      <Text className="text-xs font-bold text-accent">
-                        RESERVE
+                    {row.isReserve ? (
+                      <Text className="text-xs font-semibold text-accent">
+                        Reserve
                       </Text>
                     ) : null}
                   </View>
-                  <Text className="text-muted text-xs">
-                    {entry.displayName}
-                  </Text>
+                  {row.detail ? (
+                    <Text className="text-muted text-xs" numberOfLines={1}>
+                      {row.detail}
+                    </Text>
+                  ) : null}
                 </View>
-                {practiceResult ? (
-                  <View className="items-end">
-                    <Text className="text-foreground text-xs font-bold">
-                      {lap(entry.bestLapSeconds)}
+                <View className="items-end">
+                  <Text
+                    className="text-foreground text-sm font-semibold"
+                    style={mono}
+                  >
+                    {row.figure}
+                  </Text>
+                  {row.lap ? (
+                    <Text className="text-muted text-xs" style={mono}>
+                      {row.lap}
                     </Text>
-                    <Text className="text-muted text-xs">
-                      {entry.lapCount === undefined
-                        ? '—'
-                        : `${entry.lapCount} laps`}
-                    </Text>
-                  </View>
-                ) : null}
+                  ) : null}
+                </View>
               </View>
             </View>
           ))}

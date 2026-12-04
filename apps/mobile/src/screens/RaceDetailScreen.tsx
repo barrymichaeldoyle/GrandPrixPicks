@@ -9,6 +9,10 @@ import { useState } from 'react';
 import { useQuery } from '../integrations/convex/query';
 
 import { CompactPracticeRow } from '../components/races/CompactPracticeRow';
+import {
+  PracticeResultsSheet,
+  type ResultTab,
+} from '../components/races/practice-results-sheet';
 import { RaceDetailHero } from '../components/races/RaceDetailHero';
 import { SessionResultsCard } from '../components/races/SessionResultsCard';
 import { CountdownText } from '../components/ui/CountdownText';
@@ -46,7 +50,7 @@ export function RaceDetailScreen({ route }: Props) {
   const { races, isLoading: racesLoading } = useRaceWeekends();
   const { formatRaceDate } = useUserDateFormat();
   const rootNav = useNavigation<NavigationProp<RootTabParamList>>();
-  const [expandedPractice, setExpandedPractice] = useState<string[]>([]);
+  const [resultsSheet, setResultsSheet] = useState<ResultTab | null>(null);
   const twoColumns = useLayoutClass() === 'expanded';
 
   const raceIndex = races.findIndex(
@@ -145,38 +149,39 @@ export function RaceDetailScreen({ route }: Props) {
                     : result.sessionType}
                 </Text>
                 <View className="px-3">
-                  {(expandedPractice.includes(result.sessionType)
-                    ? result.entries
-                    : result.entries.slice(0, PRACTICE_PREVIEW_ROWS)
-                  ).map((entry, index) => (
-                    <View key={entry.driverNumber}>
-                      {index > 0 ? <View className="h-px bg-border" /> : null}
-                      <CompactPracticeRow entry={entry} fill="elevated" />
-                    </View>
-                  ))}
+                  {result.entries
+                    .slice(0, PRACTICE_PREVIEW_ROWS)
+                    .map((entry, index) => (
+                      <View key={entry.driverNumber}>
+                        {index > 0 ? <View className="h-px bg-border" /> : null}
+                        <CompactPracticeRow entry={entry} fill="elevated" />
+                      </View>
+                    ))}
                 </View>
                 {result.entries.length > PRACTICE_PREVIEW_ROWS ? (
                   <Pressable
                     accessibilityRole="button"
                     className="border-t border-border px-3 py-2.5 active:opacity-70"
-                    onPress={() =>
-                      setExpandedPractice((open) =>
-                        open.includes(result.sessionType)
-                          ? open.filter((s) => s !== result.sessionType)
-                          : [...open, result.sessionType],
-                      )
-                    }
+                    onPress={() => setResultsSheet(result.sessionType)}
                   >
                     <Text className="text-xs font-semibold text-accent">
-                      {expandedPractice.includes(result.sessionType)
-                        ? 'Show top 5'
-                        : `Show all ${result.entries.length}`}
+                      View full results
                     </Text>
                   </Pressable>
                 ) : null}
               </View>
             ))}
           </View>
+          {raceDoc ? (
+            <PracticeResultsSheet
+              initialSession={resultsSheet ?? undefined}
+              onClose={() => setResultsSheet(null)}
+              raceId={raceDoc._id}
+              raceName={race.name}
+              raceSlug={race.slug}
+              visible={resultsSheet !== null}
+            />
+          ) : null}
         </View>
       ) : null}
     </>

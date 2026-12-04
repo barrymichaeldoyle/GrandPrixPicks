@@ -60,15 +60,16 @@ export function PracticePublishedCard({ event }: { event: FeedEvent }) {
                 the card. */}
             <Text className="text-muted text-sm">View full results</Text>
           </Pressable>
-          <PracticeResultsSheet
-            competitive={{}}
-            hasSprint={false}
-            onClose={() => setOpen(false)}
-            practice={[result]}
-            predictionSession="quali"
-            raceSlug={event.raceSlug ?? ''}
-            visible={open}
-          />
+          {event.raceId ? (
+            <PracticeResultsSheet
+              initialSession={result.sessionType}
+              onClose={() => setOpen(false)}
+              raceId={event.raceId}
+              raceName={event.raceName}
+              raceSlug={event.raceSlug ?? ''}
+              visible={open}
+            />
+          ) : null}
         </>
       ) : (
         <Text className="text-muted text-sm">

@@ -11,7 +11,12 @@ import {
 } from './_generated/server';
 import { discoverSessions, fetchJson } from './openF1Results';
 import { getViewer } from './lib/auth';
-import { driverNumbersForRound, loadStintsForSeason } from './lib/lineups';
+import {
+  driverNumbersForRound,
+  loadStintsForSeason,
+  teamForRound,
+  type Stint,
+} from './lib/lineups';
 import { insertFeedEvent } from './lib/feedSort';
 import { loadRacesInSessionWindow } from './lib/sessionWindows';
 
@@ -754,14 +759,27 @@ export async function loadPracticeResultsForRace(
   // and Câmara's from 20, and a reserve's FP1 run in an earlier round belongs
   // to neither race seat.
   const race = await ctx.db.get(raceId);
+  const stints = race
+    ? await loadStintsForSeason(ctx, race.season)
+    : new Map<string, Stint[]>();
   const numberToDriver = race
-    ? driverNumbersForRound(
-        drivers,
-        await loadStintsForSeason(ctx, race.season),
-        race.round,
-      )
+    ? driverNumbersForRound(drivers, stints, race.round)
     : new Map<number, Id<'drivers'>>();
   const canonicalNumbers = new Set(numberToDriver.keys());
+  // The roster's team name, not OpenF1's. A stored row carries OpenF1's
+  // "Haas F1 Team" where the roster and the colour tokens say "Haas", so both
+  // Haas drivers were drawn in the unknown-team grey on every practice sheet.
+  const rosterTeams = new Map<number, string>();
+  if (race) {
+    for (const [number, driverId] of numberToDriver) {
+      const team =
+        teamForRound(stints, driverId, race.round) ??
+        drivers.find((driver) => driver._id === driverId)?.team;
+      if (team) {
+        rosterTeams.set(number, team);
+      }
+    }
+  }
   const nameById = new Map(
     drivers.map((driver) => [driver._id, driver.displayName]),
   );
@@ -776,6 +794,15 @@ export async function loadPracticeResultsForRace(
   );
   return results.map((result) => {
     const video = videos.find((video) => video.kind === result.sessionType);
+    // A reserve is on no roster, so their team is read off the race driver
+    // OpenF1 gave the same team name to in this session.
+    const rosterTeamByFeedName = new Map<string, string>();
+    for (const entry of result.entries) {
+      const team = rosterTeams.get(entry.driverNumber);
+      if (entry.team && team) {
+        rosterTeamByFeedName.set(entry.team, team);
+      }
+    }
     return {
       ...(video ? { highlightsVideoId: video.videoId } : {}),
       sessionType: result.sessionType,
@@ -785,7 +812,11 @@ export async function loadPracticeResultsForRace(
         displayName:
           rosterNames.get(entry.driverNumber) ??
           readableOpenF1Name(entry.displayName),
-        team: entry.team ?? null,
+        team:
+          rosterTeams.get(entry.driverNumber) ??
+          (entry.team ? rosterTeamByFeedName.get(entry.team) : undefined) ??
+          entry.team ??
+          null,
         isReserve: !canonicalNumbers.has(entry.driverNumber),
       })),
     };

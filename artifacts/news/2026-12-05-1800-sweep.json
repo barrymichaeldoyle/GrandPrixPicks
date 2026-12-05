@@ -1,0 +1,21 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "abu-dhabi-starting-grid",
+    "headline": "Hadjar starts the Abu Dhabi Grand Prix from his first pole",
+    "body": "Hadjar leads Antonelli, Russell and Verstappen away on the front two rows, with Piastri fifth and Hamilton sixth. Norris starts seventh. No penalties are confirmed to change the grid.",
+    "affectsSessions": ["race"],
+    "topic": "grid",
+    "sourceName": "Crash",
+    "sourceUrl": "https://www.crash.net/f1/results/1112081/1/f1-abu-dhabi-grand-prix-full-starting-grid-after-qualifying",
+    "sourcePublishedAt": "2026-12-05T15:09:21+00:00",
+    "startingGrid": [
+      {"position":1,"code":"HAD"},{"position":2,"code":"ANT"},{"position":3,"code":"RUS"},{"position":4,"code":"VER"},
+      {"position":5,"code":"PIA"},{"position":6,"code":"HAM"},{"position":7,"code":"NOR"},{"position":8,"code":"LEC"},
+      {"position":9,"code":"LIN"},{"position":10,"code":"LAW"},{"position":11,"code":"GAS"},{"position":12,"code":"HUL"},
+      {"position":13,"code":"COL"},{"position":14,"code":"BEA"},{"position":15,"code":"SAI"},{"position":16,"code":"BOR"},
+      {"position":17,"code":"ALB"},{"position":18,"code":"CAM"},{"position":19,"code":"ALO"},{"position":20,"code":"STR"},
+      {"position":21,"code":"BOT"},{"position":22,"code":"PER"}
+    ]
+  }
+]

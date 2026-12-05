@@ -64,10 +64,9 @@ export type TeammatePairing = {
 };
 
 /**
- * The season `TEAMMATE_PAIRINGS_2026` describes. Rounds repeat every year, so
- * anything that turns a round into a lineup fact has to know it is asking
- * about this season: round 20 of another year is not the Haas swap. The next
- * season's grid gets its own list (`docs/season-rollover.md`).
+ * The season the grid is in: the one `currentPairings` answers for, and the
+ * one the seeders write when not told otherwise. Moved by hand when the next
+ * season's list is declared and seeded (`docs/season-rollover.md`).
  */
 export const LINEUP_SEASON = 2026;
 
@@ -161,6 +160,35 @@ export const TEAMMATE_PAIRINGS_2026: ReadonlyArray<TeammatePairing> = [
 ];
 
 /**
+ * Every declared grid, by season. Rounds repeat every year, so anything that
+ * turns a round into a lineup fact has to say which season it is asking
+ * about: round 20 of another year is not the Haas swap. A new season is a new
+ * list added here.
+ */
+const PAIRINGS_BY_SEASON: Readonly<
+  Record<number, ReadonlyArray<TeammatePairing>>
+> = {
+  2026: TEAMMATE_PAIRINGS_2026,
+};
+
+/** The seasons with a declared grid, oldest first. */
+export function declaredLineupSeasons(): number[] {
+  return Object.keys(PAIRINGS_BY_SEASON)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * A season's whole pairing list, retired pairings included. Empty for a
+ * season with no declared grid.
+ */
+export function pairingsForSeason(
+  season: number,
+): ReadonlyArray<TeammatePairing> {
+  return PAIRINGS_BY_SEASON[season] ?? [];
+}
+
+/**
  * A round below 1 is not a position in the calendar. Test-scenario races use
  * negative rounds as sentinels to sort themselves clear of the real season, so
  * the only sensible lineup for one is the current grid — answering "nobody was
@@ -186,9 +214,12 @@ export function coversRound(
   );
 }
 
-/** The pairings racing in a given round. */
-export function pairingsForRound(round: number): TeammatePairing[] {
-  return TEAMMATE_PAIRINGS_2026.filter((pairing) =>
+/** The pairings racing in a given round of a season. */
+export function pairingsForRound(
+  round: number,
+  season: number,
+): TeammatePairing[] {
+  return pairingsForSeason(season).filter((pairing) =>
     coversRound(pairing, round),
   );
 }
@@ -201,7 +232,7 @@ export function pairingsForRound(round: number): TeammatePairing[] {
  * `pairingsForRound` with that race's round instead.
  */
 export function currentPairings(): TeammatePairing[] {
-  return TEAMMATE_PAIRINGS_2026.filter(
+  return pairingsForSeason(LINEUP_SEASON).filter(
     (pairing) => pairing.toRound === undefined,
   );
 }
@@ -256,7 +287,7 @@ export type DriverTeamStint = {
 };
 
 /**
- * Every driver's team stints for the season, derived from the pairings above.
+ * Every driver's team stints for a season, derived from its pairings.
  *
  * Derived rather than declared so the grid cannot contradict itself: a pairing
  * already says which two drivers were in a team's cars over which rounds, and
@@ -267,10 +298,10 @@ export type DriverTeamStint = {
  * Verstappen reads as a single unbroken Red Bull run rather than one stint per
  * team-mate he has had.
  */
-export function driverStintsForSeason(): DriverTeamStint[] {
+export function driverStintsForSeason(season: number): DriverTeamStint[] {
   const byDriver = new Map<string, DriverTeamStint[]>();
 
-  for (const pairing of TEAMMATE_PAIRINGS_2026) {
+  for (const pairing of pairingsForSeason(season)) {
     for (const driverCode of [pairing.driver1Code, pairing.driver2Code]) {
       const stint: DriverTeamStint = {
         driverCode,
@@ -330,7 +361,7 @@ export type SeatMove = {
 /**
  * The seat moves that take effect at `round`, derived from the pairing list.
  *
- * A change is visible in `TEAMMATE_PAIRINGS_2026` as a pairing ending at
+ * A change is visible in a season's pairing list as a pairing ending at
  * `round - 1` and another for the same team beginning at `round`, so the moves
  * are already in the declaration and do not need declaring twice. Diffing them
  * here means the announcement can never disagree with the grid it announces:
@@ -340,22 +371,16 @@ export type SeatMove = {
  * out, so a change that swaps one seat reports one move rather than a pair of
  * identical-looking rows.
  *
- * `season` is required because rounds repeat: only `LINEUP_SEASON` has moves
- * declared here, and any other season has none.
+ * `season` is required because rounds repeat: a round number alone would
+ * announce one season's swaps again at the same round of every later one.
  */
 export function seatMovesForRound(round: number, season: number): SeatMove[] {
-  // A round number alone would announce this season's swaps again at the
-  // same round of every later one.
-  if (season !== LINEUP_SEASON) {
-    return [];
-  }
-  const opening = TEAMMATE_PAIRINGS_2026.filter(
-    (pairing) => pairing.fromRound === round,
-  );
+  const pairings = pairingsForSeason(season);
+  const opening = pairings.filter((pairing) => pairing.fromRound === round);
   const moves: SeatMove[] = [];
 
   for (const pairing of opening) {
-    const closing = TEAMMATE_PAIRINGS_2026.find(
+    const closing = pairings.find(
       (candidate) =>
         candidate.team === pairing.team && candidate.toRound === round - 1,
     );
@@ -383,10 +408,10 @@ export function seatMovesForRound(round: number, season: number): SeatMove[] {
   return moves;
 }
 
-/** Every round at which the declared lineup changes hands. */
-export function roundsWithSeatMoves(): number[] {
+/** Every round of a season at which the declared lineup changes hands. */
+export function roundsWithSeatMoves(season: number): number[] {
   const rounds = new Set<number>();
-  for (const pairing of TEAMMATE_PAIRINGS_2026) {
+  for (const pairing of pairingsForSeason(season)) {
     if (pairing.fromRound > 1) {
       rounds.add(pairing.fromRound);
     }

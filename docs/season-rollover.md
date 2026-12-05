@@ -26,25 +26,30 @@ file that owns it, so a change there knows to update this.
    `season_recap:<old season>`. It is sent by a cron three hours after the
    final race's result is published. Seeding early no longer stops it, but
    check before anything else changes.
-2. **Session times.** `F1_RACES_2026` in `apps/backend/convex/seed.ts` is the
-   shape to copy: every session of every round as a UTC timestamp. The
-   calendar in `calendar2027.ts` has race dates only, so this waits on F1
-   publishing session times.
+2. **Session times.** Add the season's list beside `F1_RACES_2026` in
+   `apps/backend/convex/seed.ts` and register it in `RACE_CALENDARS`: every
+   session of every round as a UTC timestamp, every slug ending in the
+   season. The calendar in `calendar2027.ts` has race dates only, so this
+   waits on F1 publishing session times (not out as of 2026-12-05).
 3. **The grid.** Declare the new season's pairings beside
-   `TEAMMATE_PAIRINGS_2026` in `packages/shared/src/teams.ts`. Round-scoped
-   helpers there (`pairingsForRound`, `currentPairings`,
-   `driverStintsForSeason`, `roundsWithSeatMoves`) read the 2026 list and
-   need a season before a second list exists. `seatMovesForRound` already
-   takes one, and `LINEUP_SEASON` is the season the list describes.
-   `seed.ts` writes `season: 2026` on races, stints and matchups; the new
-   seeders need their own season.
+   `TEAMMATE_PAIRINGS_2026` in `packages/shared/src/teams.ts` and register
+   them in `PAIRINGS_BY_SEASON`. Add any new driver to `F1_DRIVERS_2026` in
+   `seed.ts` (the roster is not season-scoped). The helpers
+   (`pairingsForRound`, `driverStintsForSeason`, `roundsWithSeatMoves`,
+   `seatMovesForRound`) all take the season. `currentPairings` and the
+   seeders' default follow `LINEUP_SEASON`, which moves on the day picks
+   open.
 4. **Circuits.** Every round of `calendar2027.ts` resolves to a circuit and a
    flag (`calendar2027.test.ts`). A new venue needs an entry in
    `packages/shared/src/circuits.ts` and `raceCountries.ts`.
 
 ## On the day picks open
 
-1. Seed races, drivers, stints and matchups for the new season, on dev first.
+1. Seed the new season, on dev first: `seed:seedRaces '{"season":2027}'`,
+   then `seed:applyLineup '{"season":2027}'` (roster, stints, matchups).
+   Each refuses a season with nothing declared instead of writing nothing.
+   Then move `LINEUP_SEASON` to the new season so the defaults and
+   `currentPairings` follow.
 2. **Season Pass.** Create the new season's price in Paddle, set
    `PADDLE_SEASON_PASS_PRICE_ID`, and move `SEASON_PASS_SEASON`
    (`packages/shared/src/seasonPass.ts`) to the new season. The pricing page,
@@ -64,6 +69,10 @@ file that owns it, so a change there knows to update this.
 
 ## Known gaps
 
-- Selling stops nowhere on its own: between the last race and the day the
-  constant moves, `/pricing` still sells the finished season's pass.
+- Between the last race and the day `SEASON_PASS_SEASON` moves, no pass is
+  on sale. `billing.isSeasonPassOnSale` is false once a season's final race
+  has started, so `/pricing` says the season has finished and the checkout
+  route (`server/routes/api/paddle/checkout.post.ts`) refuses. Selling next
+  season's pass earlier means doing step 2 above earlier: the query answers
+  true as soon as that season has a race seeded.
 - `calendar2027.ts` and the `/f1-2027-calendar` page are named for one season.

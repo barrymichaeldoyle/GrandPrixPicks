@@ -5,13 +5,30 @@ import {
   compareDriversByTeam,
   coversRound,
   currentPairings,
+  declaredLineupSeasons,
   driverStintsForSeason,
-  LINEUP_SEASON,
   pairingsForRound,
+  pairingsForSeason,
   roundsWithSeatMoves,
   seatMovesForRound,
   teamStandingsIndex,
 } from './teams';
+
+/** The season whose swaps these tests name. It does not move at rollover. */
+const SEASON_2026 = 2026;
+
+describe('pairingsForSeason', () => {
+  it('answers for every declared season and for no other', () => {
+    expect(declaredLineupSeasons()).toContain(SEASON_2026);
+    expect(pairingsForSeason(SEASON_2026)).toBe(TEAMMATE_PAIRINGS_2026);
+
+    const undeclared = Math.max(...declaredLineupSeasons()) + 1;
+    expect(pairingsForSeason(undeclared)).toEqual([]);
+    expect(pairingsForRound(1, undeclared)).toEqual([]);
+    expect(driverStintsForSeason(undeclared)).toEqual([]);
+    expect(roundsWithSeatMoves(undeclared)).toEqual([]);
+  });
+});
 
 describe('teamStandingsIndex', () => {
   it('ranks teams by last season, not by name', () => {
@@ -91,7 +108,7 @@ describe('compareDriversByTeam', () => {
 
 describe('round-scoped pairings', () => {
   const teamFor = (round: number, code: string) =>
-    pairingsForRound(round).find(
+    pairingsForRound(round, SEASON_2026).find(
       (pairing) => pairing.driver1Code === code || pairing.driver2Code === code,
     )?.team ?? null;
 
@@ -106,7 +123,7 @@ describe('round-scoped pairings', () => {
     // to stay unique after the last round too, since a sentinel round resolves
     // to the current grid.
     for (let round = 1; round <= 30; round++) {
-      const pairings = pairingsForRound(round);
+      const pairings = pairingsForRound(round, SEASON_2026);
       const teams = pairings.map((pairing) => pairing.team);
       expect(
         new Set(teams).size,
@@ -147,10 +164,10 @@ describe('round-scoped pairings', () => {
   it('keeps the pairings on each side of the swap as separate records', () => {
     // The point of round-scoping: round 11 must still read as
     // Verstappen-vs-Hadjar rather than being relabelled by a later change.
-    const before = pairingsForRound(11).find(
+    const before = pairingsForRound(11, SEASON_2026).find(
       (pairing) => pairing.team === 'Red Bull Racing',
     );
-    const after = pairingsForRound(12).find(
+    const after = pairingsForRound(12, SEASON_2026).find(
       (pairing) => pairing.team === 'Red Bull Racing',
     );
     expect(before?.driver2Code).toBe('HAD');
@@ -160,7 +177,9 @@ describe('round-scoped pairings', () => {
 
 describe('driverStintsForSeason', () => {
   const stintsFor = (code: string) =>
-    driverStintsForSeason().filter((stint) => stint.driverCode === code);
+    driverStintsForSeason(SEASON_2026).filter(
+      (stint) => stint.driverCode === code,
+    );
 
   it('merges a driver who only changed team-mates into one unbroken stint', () => {
     // Verstappen appears in two pairings (with Hadjar, then with Lawson) but
@@ -217,7 +236,9 @@ describe('driverStintsForSeason', () => {
   });
 
   it('gives every driver on the grid at least one stint', () => {
-    const codes = new Set(driverStintsForSeason().map((s) => s.driverCode));
+    const codes = new Set(
+      driverStintsForSeason(SEASON_2026).map((s) => s.driverCode),
+    );
     for (const pairing of TEAMMATE_PAIRINGS_2026) {
       expect(codes.has(pairing.driver1Code)).toBe(true);
       expect(codes.has(pairing.driver2Code)).toBe(true);
@@ -275,7 +296,7 @@ describe('seat moves', () => {
   // hands at the same boundary and one of them is filled by the driver who
   // left the other.
   it('describes the round 12 change as two seat moves', () => {
-    const moves = seatMovesForRound(12, LINEUP_SEASON);
+    const moves = seatMovesForRound(12, SEASON_2026);
 
     expect(moves).toHaveLength(2);
     expect(moves).toContainEqual({
@@ -294,13 +315,13 @@ describe('seat moves', () => {
   // Verstappen as "in" would double the size of the announcement and say
   // nothing.
   it('leaves out the driver who held his seat', () => {
-    const moves = seatMovesForRound(12, LINEUP_SEASON);
+    const moves = seatMovesForRound(12, SEASON_2026);
     expect(moves.some((move) => move.inDriverCode === 'VER')).toBe(false);
     expect(moves.some((move) => move.inDriverCode === 'LIN')).toBe(false);
   });
 
   it("describes Hadjar's round 15 return as two seat moves", () => {
-    const moves = seatMovesForRound(15, LINEUP_SEASON);
+    const moves = seatMovesForRound(15, SEASON_2026);
 
     expect(moves).toHaveLength(2);
     expect(moves).toContainEqual({
@@ -316,23 +337,23 @@ describe('seat moves', () => {
   });
 
   it('reports nothing for a round where the grid did not change', () => {
-    expect(seatMovesForRound(2, LINEUP_SEASON)).toEqual([]);
+    expect(seatMovesForRound(2, SEASON_2026)).toEqual([]);
     // Rounds repeat: the same round of another season announces nothing.
-    expect(seatMovesForRound(12, LINEUP_SEASON + 1)).toEqual([]);
-    expect(seatMovesForRound(11, LINEUP_SEASON)).toEqual([]);
-    expect(seatMovesForRound(13, LINEUP_SEASON)).toEqual([]);
+    expect(seatMovesForRound(12, SEASON_2026 + 1)).toEqual([]);
+    expect(seatMovesForRound(11, SEASON_2026)).toEqual([]);
+    expect(seatMovesForRound(13, SEASON_2026)).toEqual([]);
   });
 
   it('finds the rounds that have a change', () => {
-    expect(roundsWithSeatMoves()).toEqual([12, 15, 19, 20]);
+    expect(roundsWithSeatMoves(SEASON_2026)).toEqual([12, 15, 19, 20]);
   });
 
   // The announcement is derived from the same list the grid is built from, so
   // this is the property that keeps the two from ever disagreeing.
   it('names drivers who are really in those seats that round', () => {
-    for (const round of roundsWithSeatMoves()) {
-      for (const move of seatMovesForRound(round, LINEUP_SEASON)) {
-        const pairing = pairingsForRound(round).find(
+    for (const round of roundsWithSeatMoves(SEASON_2026)) {
+      for (const move of seatMovesForRound(round, SEASON_2026)) {
+        const pairing = pairingsForRound(round, SEASON_2026).find(
           (candidate) => candidate.team === move.team,
         );
         expect(

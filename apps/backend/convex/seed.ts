@@ -1,8 +1,10 @@
 import {
   coversRound,
+  declaredLineupSeasons,
   driverStintsForSeason,
+  LINEUP_SEASON,
+  pairingsForSeason,
   roundsWithSeatMoves,
-  TEAMMATE_PAIRINGS_2026,
 } from '@grandprixpicks/shared/teams';
 import { v } from 'convex/values';
 
@@ -323,7 +325,7 @@ export const seedDrivers = internalMutation({
 // Standard weekend: Fri practice, Sat quali, Sun race
 // Sprint weekend: Fri sprint quali, Sat sprint + quali, Sun race
 // Times are approximate based on typical F1 scheduling
-export const F1_RACES_2026: Array<{
+export type RaceSeed = {
   round: number;
   name: string;
   hashtag: string;
@@ -337,7 +339,9 @@ export const F1_RACES_2026: Array<{
   sprintQualiDate?: string;
   sprintDate?: string;
   cancelled?: boolean;
-}> = [
+};
+
+export const F1_RACES_2026: Array<RaceSeed> = [
   {
     round: 1,
     name: 'Australian Grand Prix',
@@ -611,15 +615,45 @@ export const F1_RACES_2026: Array<{
   },
 ];
 
+/**
+ * Every seedable calendar, by season. A new season is a new list added here:
+ * the same shape, every session of every round as a UTC timestamp, and every
+ * slug ending in the season (`seed.seasons.test.ts` holds it to that, because
+ * a slug copied from last year would overwrite last year's race).
+ */
+export const RACE_CALENDARS: Readonly<Record<number, Array<RaceSeed>>> = {
+  2026: F1_RACES_2026,
+};
+
+/**
+ * The season a seeder writes when not told one, and its refusal to write a
+ * season nothing has been declared for. A seeder that found no data used to
+ * be a silent no-op; for a new season that reads as "done".
+ */
+function seedSeason(season: number | undefined, declared: number[]): number {
+  const resolved = season ?? LINEUP_SEASON;
+  if (!declared.includes(resolved)) {
+    throw new Error(
+      `Nothing is declared for ${resolved}. Declared: ${declared.join(', ')}. See docs/season-rollover.md.`,
+    );
+  }
+  return resolved;
+}
+
 export const seedRaces = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { season: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const season = seedSeason(
+      args.season,
+      Object.keys(RACE_CALENDARS).map(Number),
+    );
+    const calendar = RACE_CALENDARS[season];
     const now = Date.now();
     let created = 0;
     let updated = 0;
     const skipped = 0;
 
-    for (const race of F1_RACES_2026) {
+    for (const race of calendar) {
       const raceStartAt = new Date(race.raceDate).getTime();
       const qualiStartAt = new Date(race.qualiDate).getTime();
       const fp1StartAt = new Date(race.fp1Date).getTime();
@@ -687,7 +721,7 @@ export const seedRaces = internalMutation({
       }
 
       const raceId = await ctx.db.insert('races', {
-        season: 2026,
+        season,
         round: race.round,
         name: race.name,
         hashtag: race.hashtag,
@@ -717,7 +751,7 @@ export const seedRaces = internalMutation({
       created++;
     }
 
-    return { created, updated, skipped, total: F1_RACES_2026.length };
+    return { season, created, updated, skipped, total: calendar.length };
   },
 });
 
@@ -730,8 +764,9 @@ export const seedRaces = internalMutation({
  * Nothing is deleted, because a stint that has already been raced is history.
  */
 export const seedDriverTeamStints = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { season: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const season = seedSeason(args.season, declaredLineupSeasons());
     const now = Date.now();
     let created = 0;
     let updated = 0;
@@ -740,7 +775,7 @@ export const seedDriverTeamStints = internalMutation({
     const drivers = await ctx.db.query('drivers').collect();
     const driverByCode = new Map(drivers.map((d) => [d.code, d]));
 
-    for (const stint of driverStintsForSeason()) {
+    for (const stint of driverStintsForSeason(season)) {
       const driver = driverByCode.get(stint.driverCode);
       if (!driver) {
         missing.push(stint.driverCode);
@@ -750,7 +785,7 @@ export const seedDriverTeamStints = internalMutation({
       const existing = await ctx.db
         .query('driverTeamStints')
         .withIndex('by_driver_season', (q) =>
-          q.eq('driverId', driver._id).eq('season', 2026),
+          q.eq('driverId', driver._id).eq('season', season),
         )
         .collect();
 
@@ -771,7 +806,7 @@ export const seedDriverTeamStints = internalMutation({
 
       await ctx.db.insert('driverTeamStints', {
         driverId: driver._id,
-        season: 2026,
+        season,
         team: stint.team,
         fromRound: stint.fromRound,
         toRound: stint.toRound,
@@ -781,7 +816,7 @@ export const seedDriverTeamStints = internalMutation({
       created++;
     }
 
-    return { created, updated, missing };
+    return { season, created, updated, missing };
   },
 });
 
@@ -798,8 +833,10 @@ export const seedDriverTeamStints = internalMutation({
  * swap is expressed as a new `fromRound` and leaves the old row alone.
  */
 export const seedH2HMatchups = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { season: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const season = seedSeason(args.season, declaredLineupSeasons());
+    const pairings = pairingsForSeason(season);
     const now = Date.now();
     let created = 0;
     let updated = 0;
@@ -809,7 +846,7 @@ export const seedH2HMatchups = internalMutation({
     const drivers = await ctx.db.query('drivers').collect();
     const driverByCode = new Map(drivers.map((d) => [d.code, d]));
 
-    for (const matchup of TEAMMATE_PAIRINGS_2026) {
+    for (const matchup of pairings) {
       const driver1 = driverByCode.get(matchup.driver1Code);
       const driver2 = driverByCode.get(matchup.driver2Code);
 
@@ -824,7 +861,7 @@ export const seedH2HMatchups = internalMutation({
       const existingForTeam = await ctx.db
         .query('h2hMatchups')
         .withIndex('by_season_team', (q) =>
-          q.eq('season', 2026).eq('team', matchup.team),
+          q.eq('season', season).eq('team', matchup.team),
         )
         .collect();
 
@@ -856,7 +893,7 @@ export const seedH2HMatchups = internalMutation({
       }
 
       await ctx.db.insert('h2hMatchups', {
-        season: 2026,
+        season,
         team: matchup.team,
         driver1Id: driver1._id,
         driver2Id: driver2._id,
@@ -868,7 +905,7 @@ export const seedH2HMatchups = internalMutation({
       created++;
     }
 
-    return { created, updated, skipped, total: TEAMMATE_PAIRINGS_2026.length };
+    return { season, created, updated, skipped, total: pairings.length };
   },
 });
 
@@ -999,12 +1036,13 @@ export const migrateOrphanedH2HPicks = internalMutation({
 });
 
 /**
- * Apply the declared 2026 lineup to a deployment: roster, team stints and
+ * Apply a season's declared lineup to a deployment: roster, team stints and
  * round-scoped team-mate matchups, in that order (stints and matchups both
  * resolve drivers by code, so the roster has to exist first).
  *
- * This is the whole procedure for a mid-season driver change. Edit
- * `TEAMMATE_PAIRINGS_2026` — close the outgoing pairing with a `toRound`, add
+ * This is the whole procedure for a mid-season driver change. Edit the
+ * season's pairing list (`TEAMMATE_PAIRINGS_2026`): close the outgoing
+ * pairing with a `toRound`, add
  * the incoming one with a `fromRound` — add any new driver to
  * `F1_DRIVERS_2026`, then run this. Every step is idempotent, so re-running is
  * safe and running it on a deployment that is already correct is a no-op.
@@ -1014,15 +1052,22 @@ export const migrateOrphanedH2HPicks = internalMutation({
  *   scripts/gpp.mjs run --prod seed:applyLineup --apply   # prod
  */
 export const applyLineup = internalAction({
-  args: {},
+  args: { season: v.optional(v.number()) },
   // Annotated because each step's result type is inferred from this module,
   // which would otherwise make the action's own type circular.
   handler: async (
     ctx,
+    args,
   ): Promise<{
     drivers: { created: number; updated: number; total: number };
-    stints: { created: number; updated: number; missing: string[] };
+    stints: {
+      season: number;
+      created: number;
+      updated: number;
+      missing: string[];
+    };
     matchups: {
+      season: number;
       created: number;
       updated: number;
       skipped: number;
@@ -1031,11 +1076,13 @@ export const applyLineup = internalAction({
     announced: Array<{ round: number; status: string }>;
   }> => {
     const drivers = await ctx.runMutation(internal.seed.seedDrivers, {});
-    const stints = await ctx.runMutation(
-      internal.seed.seedDriverTeamStints,
-      {},
-    );
-    const matchups = await ctx.runMutation(internal.seed.seedH2HMatchups, {});
+    const season = seedSeason(args.season, declaredLineupSeasons());
+    const stints = await ctx.runMutation(internal.seed.seedDriverTeamStints, {
+      season,
+    });
+    const matchups = await ctx.runMutation(internal.seed.seedH2HMatchups, {
+      season,
+    });
 
     // Announcing is part of applying, not a follow-up step someone has to
     // remember. A swap that has reached the grid but not the feed is the worst
@@ -1043,10 +1090,11 @@ export const applyLineup = internalAction({
     // why. Each write is idempotent per round, so re-running applyLineup (which
     // happens on every reseed) re-announces nothing.
     const announced: Array<{ round: number; status: string }> = [];
-    for (const round of roundsWithSeatMoves()) {
+    const notes = LINEUP_CHANGE_NOTES[season] ?? {};
+    for (const round of roundsWithSeatMoves(season)) {
       const result = await ctx.runMutation(
         internal.feed.writeLineupChangeFeedEvent,
-        { season: 2026, round, note: LINEUP_CHANGE_NOTES[round] },
+        { season, round, note: notes[round] },
       );
       announced.push({ round, status: result.status });
     }
@@ -1059,16 +1107,21 @@ export const applyLineup = internalAction({
  * The part of a lineup change that cannot be derived: why it happened, and
  * what is expected next.
  *
- * Keyed by the round the change takes effect. The seats themselves come from
- * `TEAMMATE_PAIRINGS_2026`, so this holds only what the pairing list has no way
- * of knowing. Leaving a round out is fine: the announcement still names the
+ * Keyed by season, then by the round the change takes effect. The seats
+ * themselves come from the season's pairing list, so this holds only what
+ * that list has no way of knowing. Leaving a round out is fine: the announcement still names the
  * moves, it just does not explain them.
  */
-const LINEUP_CHANGE_NOTES: Record<number, string | undefined> = {
-  12: HADJAR_DUTCH_GP_LINEUP_NOTE,
-  15: 'Isack Hadjar has recovered from his wrist injury and returns alongside Max Verstappen at Red Bull. Liam Lawson goes back to Racing Bulls next to Arvid Lindblad, and Yuki Tsunoda returns to reserve duty.',
-  19: 'Haas has dropped Esteban Ocon for the rest of the Mexico City weekend. Reserve driver Ryo Hirakawa takes his seat alongside Oliver Bearman for qualifying and the race. Haas has not said whether Ocon returns for the remaining rounds.',
-  20: 'Haas has confirmed Esteban Ocon will not race for the team again this season. Rafael Câmara makes his F1 debut in São Paulo alongside Oliver Bearman. Haas has not yet named its driver for Las Vegas, Qatar and Abu Dhabi.',
+const LINEUP_CHANGE_NOTES: Record<
+  number,
+  Record<number, string | undefined> | undefined
+> = {
+  2026: {
+    12: HADJAR_DUTCH_GP_LINEUP_NOTE,
+    15: 'Isack Hadjar has recovered from his wrist injury and returns alongside Max Verstappen at Red Bull. Liam Lawson goes back to Racing Bulls next to Arvid Lindblad, and Yuki Tsunoda returns to reserve duty.',
+    19: 'Haas has dropped Esteban Ocon for the rest of the Mexico City weekend. Reserve driver Ryo Hirakawa takes his seat alongside Oliver Bearman for qualifying and the race. Haas has not said whether Ocon returns for the remaining rounds.',
+    20: 'Haas has confirmed Esteban Ocon will not race for the team again this season. Rafael Câmara makes his F1 debut in São Paulo alongside Oliver Bearman. Haas has not yet named its driver for Las Vegas, Qatar and Abu Dhabi.',
+  },
 };
 
 /**
@@ -1831,7 +1884,7 @@ export const seedLockedPicksVisibilityScenario = internalMutation({
       .withIndex('by_season', (q) => q.eq('season', 2026))
       .collect();
     if (matchups.length === 0) {
-      await ctx.runMutation(internal.seed.seedH2HMatchups);
+      await ctx.runMutation(internal.seed.seedH2HMatchups, {});
       matchups = await ctx.db
         .query('h2hMatchups')
         .withIndex('by_season', (q) => q.eq('season', 2026))
@@ -3587,7 +3640,7 @@ export const reseedDevForUpcomingPredictionBanner = internalAction({
     );
 
     await ctx.runMutation(internal.seed.seedDrivers);
-    await ctx.runMutation(internal.seed.seedH2HMatchups);
+    await ctx.runMutation(internal.seed.seedH2HMatchups, {});
 
     const scenario: {
       raceId: Id<'races'>;
@@ -3652,7 +3705,7 @@ export const reseedDevForPostJapanMiamiGap = internalAction({
     );
 
     await ctx.runMutation(internal.seed.seedDrivers);
-    await ctx.runMutation(internal.seed.seedH2HMatchups);
+    await ctx.runMutation(internal.seed.seedH2HMatchups, {});
 
     const scenario: {
       japanRaceId: Id<'races'>;
@@ -5099,7 +5152,7 @@ export const seedLeaderboardScenario = internalAction({
 
     // Phase 4: Ensure drivers and H2H matchups exist
     await ctx.runMutation(internal.seed.seedDrivers);
-    await ctx.runMutation(internal.seed.seedH2HMatchups);
+    await ctx.runMutation(internal.seed.seedH2HMatchups, {});
 
     // Phase 5: Seed the leaderboard data
     const seedResult: {
@@ -5216,7 +5269,7 @@ export const reseedDevThroughMonaco = internalAction({
 
     // Phase 4: Ensure drivers and H2H matchups exist
     await ctx.runMutation(internal.seed.seedDrivers);
-    await ctx.runMutation(internal.seed.seedH2HMatchups);
+    await ctx.runMutation(internal.seed.seedH2HMatchups, {});
 
     // Phase 5: Finish rounds 1–6 with top-5 results, scores, and standings
     const seedResult: {
@@ -6506,7 +6559,7 @@ export const reseedDevForFeed = internalAction({
 
     // Phase 4: Ensure drivers + H2H matchups exist
     await ctx.runMutation(internal.seed.seedDrivers);
-    await ctx.runMutation(internal.seed.seedH2HMatchups);
+    await ctx.runMutation(internal.seed.seedH2HMatchups, {});
 
     // Phase 5: Build the feed scenario
     const scenarioResult: {

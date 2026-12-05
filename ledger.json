@@ -2095,7 +2095,7 @@
       "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=abu-dhabi-starting-grid&v=21cfdfaa23fd",
       "dueAt": "2026-12-05T16:30:00.000Z",
       "expiresAt": "2026-12-06T12:30:00.000Z",
-      "status": "creating",
+      "status": "scheduled",
       "bufferPostId": "6b14369f2a341611cd71b3c6"
     }
   ]

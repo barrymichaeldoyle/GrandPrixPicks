@@ -30,6 +30,13 @@ interface FollowButtonProps {
    * cost the player's name its last ten letters.
    */
   iconOnlyOnPhone?: boolean;
+  /**
+   * Below `sm` the icon and the reserved width go and the word stays. For a
+   * feed row, which shares its line with a name, a duel score and a total:
+   * the word is what says the row's player is someone you could follow, and
+   * the 88px the full button holds cost a 320px phone the name entirely.
+   */
+  labelOnlyOnPhone?: boolean;
 }
 
 export function FollowButton({
@@ -38,6 +45,7 @@ export function FollowButton({
   isFollowing: isFollowingProp,
   compact = false,
   iconOnlyOnPhone = false,
+  labelOnlyOnPhone = false,
 }: FollowButtonProps) {
   const { isAuthenticated } = useConvexAuth();
   const queriedIsFollowing = useQuery(
@@ -99,12 +107,16 @@ export function FollowButton({
     compact
       ? 'inline-flex min-w-[5.5rem] items-center justify-start gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors'
       : 'inline-flex min-w-[7rem] items-center justify-start gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors'
-  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:p-1.5' : ''}`;
+  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:p-1.5' : ''}${
+    labelOnlyOnPhone ? ' max-sm:min-w-0' : ''
+  }`;
   const labelClass = iconOnlyOnPhone ? 'flex-1 max-sm:sr-only' : 'flex-1';
   const iconClass = compact ? 'h-3 w-3' : 'h-3.5 w-3.5';
-  const iconWrapClass = compact
-    ? 'relative flex h-3 w-3 shrink-0 items-center justify-center'
-    : 'relative flex h-3.5 w-3.5 shrink-0 items-center justify-center';
+  const iconWrapClass = `${
+    compact
+      ? 'relative flex h-3 w-3 shrink-0 items-center justify-center'
+      : 'relative flex h-3.5 w-3.5 shrink-0 items-center justify-center'
+  }${labelOnlyOnPhone ? ' max-sm:hidden' : ''}`;
 
   if (following) {
     return (
@@ -162,7 +174,7 @@ export function FollowButton({
       className={`${buttonClass} border border-accent/30 bg-accent-muted/35 text-accent-hover hover:bg-accent-muted/50`}
     >
       <span
-        className={`flex shrink-0 items-center justify-center ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
+        className={`flex shrink-0 items-center justify-center ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}${labelOnlyOnPhone ? ' max-sm:hidden' : ''}`}
       >
         <UserPlus className={iconClass} />
       </span>

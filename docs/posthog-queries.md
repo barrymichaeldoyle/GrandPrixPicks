@@ -102,6 +102,26 @@ p50 2276 (26 loads), all from a worker running in Johannesburg, because
 Smart Placement was not on (`/wrangler.toml`). Events before 2026-12-01 can
 repeat within a session with identical values, so dedupe on them.
 
+The web dashboard's activity stream (`FeedContent`) reports since 2026-12-05.
+`feed_loaded` fires once per dashboard visit when the stream's first page
+arrives; `feed_viewed` fires once when the stream is on screen, which on a
+phone needs a scroll past the picks card. Both carry `events` (rows on the
+first page), `from_others` (rows by another player) and `following` (how many
+people the viewer follows). `feed_viewed` over `feed_loaded` is the share of
+visits that reached the stream. `feed_paginated` (`page`) is Load more.
+`follow_offer_viewed` fires once when a list of people to follow is on
+screen, with `surface` (`feed_stream`, `feed_empty_state` or
+`suggested_follows` for the rail's `SuggestedFollowsCard`), `kind` (`league`,
+`nearby` or `top`) and `offered`. `surface` is the same value as `source` on
+`user_followed`, so follows divide by views. A follow from a session board row
+(web and mobile) has `source: feed_row` and no offer event: the row is the
+offer, so divide it by `feed_viewed` with `from_others` above zero. Mobile sends `feed_loaded` with
+the same three counts (builds made after 2026-12-05; earlier ones, `events` only)
+and no `feed_viewed`: its feed is its own tab, so loading it is viewing it. Baseline before these events, from scroll depth over the 60 days
+to 2026-12-05: signed-in phone visits to `/` had a median scroll of zero and a
+median stay of 7 seconds (838 visits, 10 players), and 2 of 8 active web
+players had followed anyone.
+
 Short visits are under-counted. Analytics loads after `load` plus an idle
 window, then asks `/api/consent-region` which side of the GDPR line the
 visitor is on, so a visitor who leaves within about a second or two of load

@@ -33,6 +33,7 @@ import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
 import { AnimatedView, Image, Pressable, Text, View } from '../../tw';
 import { Avatar } from '../ui/Avatar';
+import { FollowButton } from '../ui/FollowButton';
 import type { FeedEvent } from './FeedEventCard';
 import { H2HPicksDialog } from './H2HPicksDialog';
 import { eventTotalPoints, formatRelativeTime } from './helpers';
@@ -383,10 +384,17 @@ function SessionLeaderboardRow({
   isViewer,
   teamOrder,
   live,
+  isFollowing,
 }: {
   event: FeedEvent;
   isViewer: boolean;
   teamOrder?: readonly string[];
+  /**
+   * Whether the viewer follows this row's player; `undefined` until that is
+   * known. The feed is topped up with nearby players the viewer does not
+   * follow (web's `SessionGroup` has the same button for the same reason).
+   */
+  isFollowing?: boolean;
   /**
    * This player's score against the running order, while the session is still
    * on track. It stands in for the published numbers the row normally reads
@@ -397,6 +405,12 @@ function SessionLeaderboardRow({
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
   const { numeralFontFamily } = useTypography();
   const [h2hOpen, setH2hOpen] = useState(false);
+  // Latched for the life of the row, so the button stays to say "Following"
+  // after the tap instead of vanishing from under the thumb.
+  const [offersFollow, setOffersFollow] = useState(false);
+  if (!offersFollow && !isViewer && isFollowing === false) {
+    setOffersFollow(true);
+  }
   // A locked set of picks has nothing to total yet: no "+0" beside it.
   const scored = live !== undefined || event.points !== undefined;
   const total = live ? live.total : eventTotalPoints(event);
@@ -451,6 +465,14 @@ function SessionLeaderboardRow({
               {name}
             </Text>
           </Pressable>
+          {offersFollow && event.userId ? (
+            <FollowButton
+              compact
+              followeeId={event.userId}
+              isFollowing={isFollowing}
+              source="feed_row"
+            />
+          ) : null}
           {canOpenH2h ? (
             <Pressable
               accessibilityLabel={h2hLabel}
@@ -548,11 +570,19 @@ export function SessionGroupCard({
   session,
   events,
   viewerId,
+  followedIds,
 }: {
   session: SessionHeader;
   events: FeedEvent[];
   viewerId?: ConvexId<'users'>;
+  /** Everyone the viewer follows, for the Follow button on the other rows. */
+  followedIds?: ReadonlySet<string>;
 }) {
+  function followStateFor(event: FeedEvent) {
+    return followedIds && event.userId
+      ? followedIds.has(event.userId)
+      : undefined;
+  }
   const isScored =
     session.top5.length > 0 &&
     events.every((e) => e.type === 'score_published' && e.points !== undefined);
@@ -612,6 +642,7 @@ export function SessionGroupCard({
             <Animated.View key={event._id} layout={REORDER}>
               <SessionLeaderboardRow
                 event={event}
+                isFollowing={followStateFor(event)}
                 isViewer={isViewer(event)}
                 live={live.playerFor(event)}
                 teamOrder={teamOrder}
@@ -636,6 +667,7 @@ export function SessionGroupCard({
         {events.map((event) => (
           <SessionLeaderboardRow
             event={event}
+            isFollowing={followStateFor(event)}
             isViewer={isViewer(event)}
             key={event._id}
             teamOrder={teamOrder}
@@ -661,6 +693,7 @@ export function SessionGroupCard({
       {ranked.map((event) => (
         <SessionLeaderboardRow
           event={event}
+          isFollowing={followStateFor(event)}
           isViewer={isViewer(event)}
           key={event._id}
           teamOrder={teamOrder}

@@ -2,16 +2,19 @@ import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import type { FunctionReturnType } from 'convex/server';
 import { Link } from '@tanstack/react-router';
+import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { useStickyValue } from '@/hooks/useStickyValue';
 import { useQuery } from '@/integrations/convex/query';
 import { Gauge, Trophy } from 'lucide-react';
-import { Fragment, type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button/Button';
 import { FeedItem } from '@/components/FeedItem/FeedItem';
 import { NewsGroup } from '@/components/FeedItem/NewsGroup';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 import { feedNewsAnchorId, scrollToFeedNews } from '@/lib/feedNewsAnchor';
+import { countFromOthers } from './followSuggestions';
 import {
   compareFeedOrder,
   groupFeedEvents,
@@ -60,6 +63,7 @@ function FollowSuggestions({
   listLabel,
   children,
   footer,
+  offer,
 }: {
   title: string;
   message: string;
@@ -67,10 +71,26 @@ function FollowSuggestions({
   listLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /**
+   * Analytics: which offer this is, reported once when it is on screen
+   * (`follow_offer_viewed`). `surface` matches the `source` its Follow
+   * buttons send with `user_followed`, so the two divide.
+   */
+  offer: {
+    surface: 'feed_stream' | 'feed_empty_state';
+    kind: 'league' | 'nearby' | 'top';
+    offered: number;
+  };
 }) {
+  const seenRef = useSeenOnce(() => {
+    captureAnalyticsEvent('follow_offer_viewed', offer);
+  });
   return (
     <InsetBlock>
-      <section className="overflow-hidden rounded-sm border border-border bg-surface">
+      <section
+        ref={seenRef}
+        className="overflow-hidden rounded-sm border border-border bg-surface"
+      >
         <div className="px-4 py-4 sm:px-5">
           <h2 className="text-base font-semibold text-text">{title}</h2>
           <p className="mt-1 text-sm text-text-muted">{message}</p>
@@ -340,10 +360,60 @@ export function FeedContent({
   const hasMore =
     (lastLoadedPage?.hasMore ?? false) && activePagesCount <= MAX_EXTRA_PAGES;
 
+  /*
+   * What the stream holds for this player, for the two events below. Read
+   * from the live first page, never the server's seed: the seed is a
+   * truncated slice, and its counts would understate the feed.
+   *
+   * `from_others` is the number that matters. A player who follows nobody
+   * gets their own scores and the site's news, so the stream can be full and
+   * still have no other person in it.
+   */
+  const feedEventCount = livePage0?.events.length;
+  const feedFromOthers =
+    livePage0 && me ? countFromOthers(livePage0.events, me._id) : undefined;
+  // For the Follow button on the rows of players the stream added on its own.
+  const followedIdSet = followedIds ? new Set<string>(followedIds) : undefined;
+  const followingCount = followedIds?.length;
+
+  /*
+   * `feed_loaded` is the stream arriving, which on the dashboard is every
+   * visit. `feed_viewed` is the stream on screen: on a phone it starts below
+   * the picks card, and the median dashboard visit there never scrolled
+   * (December 2026), so only this one says anyone looked.
+   */
+  const [feedSeen, setFeedSeen] = useState(false);
+  const feedSeenRef = useSeenOnce(() => setFeedSeen(true));
+  const feedLoadedSent = useRef(false);
+  const feedViewedSent = useRef(false);
+  useEffect(() => {
+    if (
+      feedEventCount === undefined ||
+      feedFromOthers === undefined ||
+      followingCount === undefined
+    ) {
+      return;
+    }
+    const properties = {
+      events: feedEventCount,
+      from_others: feedFromOthers,
+      following: followingCount,
+    };
+    if (!feedLoadedSent.current) {
+      feedLoadedSent.current = true;
+      captureAnalyticsEvent('feed_loaded', properties);
+    }
+    if (feedSeen && !feedViewedSent.current) {
+      feedViewedSent.current = true;
+      captureAnalyticsEvent('feed_viewed', properties);
+    }
+  }, [feedEventCount, feedFromOthers, followingCount, feedSeen]);
+
   function handleLoadMore() {
     if (!lastLoadedPage?.nextCursor) {
       return;
     }
+    captureAnalyticsEvent('feed_paginated', { page: activePagesCount + 1 });
     setExtraPageCount((count) => Math.min(MAX_EXTRA_PAGES, count + 1));
   }
 
@@ -360,7 +430,10 @@ export function FeedContent({
           .map((block) => (
             <Fragment key={blockKey(block)}>{block.node}</Fragment>
           ))}
-        {body}
+        {/* The stream itself, apart from the blocks slotted around it: what
+            `feed_viewed` watches. A plain wrapper, so the body is still one
+            child of the column. */}
+        <div ref={feedSeenRef}>{body}</div>
       </>
     );
   }
@@ -415,6 +488,11 @@ export function FeedContent({
         <FollowSuggestions
           title="Start with people in your leagues"
           message="Follow a few league-mates to see their scores and activity here."
+          offer={{
+            surface: 'feed_empty_state',
+            kind: 'league',
+            offered: suggestedLeagueMembers.length,
+          }}
         >
           {suggestedLeagueMembers.map((user) => (
             <SuggestionRow
@@ -463,6 +541,11 @@ export function FeedContent({
           message={message}
           listLabel={toFollow.listLabel}
           footer={leaderboardLink}
+          offer={{
+            surface: 'feed_empty_state',
+            kind: toFollow.kind,
+            offered: toFollow.rows.length,
+          }}
         >
           {toFollow.rows.map((row) => (
             <SuggestionRow key={row.userId} {...row} />
@@ -554,16 +637,20 @@ export function FeedContent({
   const startsWeekend = weekendStarts(groups);
 
   /*
-   * A player who follows nobody has a stream of their own results and the
-   * site's news, and nothing in it from another person. The offer to follow
-   * used to live only in the empty state, so it vanished the moment their
-   * first session scored and never came back: 26 of 43 scored players had
-   * never seen it (November 2026). It sits under the first group, where the
-   * eye lands after the headline result, until they follow anyone.
+   * A player who follows nobody normally still has other people in their
+   * stream: the backend tops it up with the players around them on the season
+   * board, and those rows carry their own Follow button (`SessionGroup`).
+   * This block is for when that found nobody, and the stream is their own
+   * results and the site's news. It sits under the first group, where the eye
+   * lands after the headline result. The offer used to live only in the empty
+   * state, so it vanished the moment their first session scored: 26 of 43
+   * scored players had never seen it (November 2026).
    */
   const followsNobodyBlock =
     (followedIds?.length ?? 0) === 0 &&
     followedIds !== undefined &&
+    me != null &&
+    countFromOthers(mergedEvents, me._id) === 0 &&
     toFollow !== null &&
     toFollow.rows.length > 0 ? (
       <FollowSuggestions
@@ -572,6 +659,11 @@ export function FeedContent({
         }
         message="Follow players to see their picks and results here."
         listLabel={toFollow.listLabel}
+        offer={{
+          surface: 'feed_stream',
+          kind: toFollow.kind,
+          offered: toFollow.rows.length,
+        }}
       >
         {toFollow.rows.map((row) => (
           <SuggestionRow key={row.userId} {...row} source="feed_stream" />
@@ -616,6 +708,7 @@ export function FeedContent({
               session={session}
               events={group.events}
               viewerId={me?._id}
+              followedIds={followedIdSet}
             />
             {slotted.get(group.key) ?? null}
             {afterFirst}

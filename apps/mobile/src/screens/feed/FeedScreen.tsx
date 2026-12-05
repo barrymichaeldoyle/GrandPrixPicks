@@ -191,15 +191,47 @@ export function FeedScreen() {
       : 'skip',
   );
 
+  // For the Follow button on rows of players the feed added on its own: it is
+  // topped up with the players near the viewer on the season board.
+  const followedIdList = useQuery(
+    api.follows.getViewerFollowedIds,
+    convexEnabled && isSignedIn ? {} : 'skip',
+  );
+
+  /*
+   * Once per mount, with the same three counts web sends: `from_others` is
+   * the one that says whether the feed had another person in it. A guest's
+   * feed is null and they follow nobody, so theirs go out as zeros without
+   * waiting on queries that are skipped for them.
+   */
   const feedLoadedRef = useRef(false);
+  const feedEventCount =
+    page0 === undefined ? undefined : (page0?.events.length ?? 0);
+  const myId = me?._id;
+  const feedFromOthers = !isSignedIn
+    ? 0
+    : page0 && myId
+      ? page0.events.filter(
+          (event) => event.userId !== undefined && event.userId !== myId,
+        ).length
+      : undefined;
+  const followingCount = isSignedIn ? followedIdList?.length : 0;
   useEffect(() => {
-    if (page0 !== undefined && !feedLoadedRef.current) {
-      feedLoadedRef.current = true;
-      captureAnalyticsEvent('feed_loaded', {
-        events: page0?.events.length ?? 0,
-      });
+    if (
+      feedLoadedRef.current ||
+      feedEventCount === undefined ||
+      feedFromOthers === undefined ||
+      followingCount === undefined
+    ) {
+      return;
     }
-  }, [page0]);
+    feedLoadedRef.current = true;
+    captureAnalyticsEvent('feed_loaded', {
+      events: feedEventCount,
+      from_others: feedFromOthers,
+      following: followingCount,
+    });
+  }, [feedEventCount, feedFromOthers, followingCount]);
 
   const allPageData = [page0, page1, page2, page3, page4];
   const activePagesCount = 1 + extraPageCount;
@@ -350,10 +382,15 @@ export function FeedScreen() {
   }, [loadedPages]);
 
   const viewerId = me?._id as ConvexId<'users'> | undefined;
+  const followedIds = useMemo(
+    () => (followedIdList ? new Set<string>(followedIdList) : undefined),
+    [followedIdList],
+  );
   const renderItem = useCallback(
     ({ index, item }: { index: number; item: FeedGroup<FeedEvent> }) => (
       <FeedRow
         first={index === 0}
+        followedIds={followedIds}
         item={item}
         onOpen={openEvent}
         session={item.kind === 'session' ? allSessions[item.key] : undefined}
@@ -361,7 +398,7 @@ export function FeedScreen() {
         viewerId={viewerId}
       />
     ),
-    [allSessions, openEvent, startsWeekend, viewerId],
+    [allSessions, followedIds, openEvent, startsWeekend, viewerId],
   );
 
   const discoveryPending =
@@ -590,8 +627,10 @@ const FeedRow = memo(function FeedRow({
   session,
   split,
   viewerId,
+  followedIds,
 }: {
   first: boolean;
+  followedIds: ReadonlySet<string> | undefined;
   item: FeedGroup<FeedEvent>;
   onOpen: (event: FeedEvent) => void;
   session: SessionHeader | undefined;
@@ -614,6 +653,7 @@ const FeedRow = memo(function FeedRow({
             top5: [],
           }
         }
+        followedIds={followedIds}
         viewerId={viewerId}
       />
     );

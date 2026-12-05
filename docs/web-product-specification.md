@@ -564,8 +564,15 @@ Rules:
 
 ### 11.2 Personalized feed
 
-The feed requires authentication and combines relevant activity from followed
-players and shared leagues. Feed events include implemented event types such as:
+The feed requires authentication and shows the viewer, the players they
+follow, and the site's own posts (news, practice, lineup changes). A viewer who
+follows fewer than ten players has the difference made up with the players
+nearest them on the season board who have played recently
+(`getPersonalizedFeedUserIds` in `apps/backend/convex/feed.ts`), so the session
+board shows other players' picks from the first visit. Those players' rows
+carry a Follow button (`SessionGroup` on web, `SessionGroupCard` on mobile),
+and each follow takes one of their places. A league's own feed is separate and
+shows its members. Feed events include implemented event types such as:
 
 - a session locking with picks now revealable;
 - a score/result being published;

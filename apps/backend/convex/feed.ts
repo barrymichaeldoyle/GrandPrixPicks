@@ -10,6 +10,11 @@ import type {
 } from './_generated/server';
 import { internalMutation, query } from './_generated/server';
 import { getViewer, requireViewer } from './lib/auth';
+import { pickNearbyRows } from './follows';
+import {
+  getDefaultLeaderboardSeason,
+  loadCombinedSeasonRows,
+} from './leaderboards';
 import { getHiddenUserIds } from './moderation';
 import {
   feedSortFor,
@@ -100,7 +105,77 @@ export function isSessionLockedAt(
   return lockAt != null && now >= lockAt;
 }
 
-async function getPersonalizedFeedUserIds(ctx: DbCtx, viewerId: Id<'users'>) {
+/**
+ * How many other players the stream shows before the viewer has followed that
+ * many themselves.
+ *
+ * The session board is the part of the feed players come for: everyone's Top
+ * 5 under the result. Scoped to follows alone it showed one row, the viewer's
+ * own, to most of them: in December 2026 the season leader followed nobody,
+ * as did 6 of the 8 players active on web. So the board is topped up with the
+ * players around the viewer on the season board, the same people
+ * `follows.getPlayersNearYou` offers, and each follow replaces one of them.
+ */
+const FEED_MIN_OTHER_PLAYERS = 10;
+
+/**
+ * How far back "playing now" looks, in feed events. A neighbour on the board
+ * who stopped playing in March has nothing to put in the stream, and would
+ * take the place of someone who has.
+ */
+const FEED_ACTIVE_PLAYER_SCAN = 200;
+
+/**
+ * Who fills the stream for a viewer short of {@link FEED_MIN_OTHER_PLAYERS}:
+ * the nearest rows either side of them on the season board, among the players
+ * with recent activity.
+ *
+ * Read from the top of the feed whatever page is being asked for, so every
+ * page of one visit is about the same people.
+ */
+async function loadNearbyActivePlayerIds(
+  ctx: QueryCtx,
+  viewerId: Id<'users'>,
+  alreadyShown: ReadonlySet<Id<'users'>>,
+  limit: number,
+): Promise<Array<Id<'users'>>> {
+  const [hidden, season, recentEvents] = await Promise.all([
+    getHiddenUserIds(ctx, viewerId),
+    getDefaultLeaderboardSeason(ctx),
+    ctx.db
+      .query('feedEvents')
+      .withIndex('by_feed_sort')
+      .order('desc')
+      .take(FEED_ACTIVE_PLAYER_SCAN),
+  ]);
+  const active = new Set<Id<'users'>>();
+  for (const event of recentEvents) {
+    if (event.userId !== undefined) {
+      active.add(event.userId);
+    }
+  }
+  if (active.size === 0) {
+    return [];
+  }
+
+  const ranked = await loadCombinedSeasonRows(ctx, { season });
+  const viewerIndex = ranked.findIndex((row) => row.userId === viewerId);
+  return pickNearbyRows(
+    ranked,
+    viewerIndex,
+    (row) =>
+      active.has(row.userId) &&
+      !alreadyShown.has(row.userId) &&
+      !hidden.has(row.userId) &&
+      row.username !== undefined,
+    limit,
+  ).map((row) => row.userId);
+}
+
+async function getPersonalizedFeedUserIds(
+  ctx: QueryCtx,
+  viewerId: Id<'users'>,
+) {
   const userIds = new Set<Id<'users'>>();
   userIds.add(viewerId);
 
@@ -108,6 +183,18 @@ async function getPersonalizedFeedUserIds(ctx: DbCtx, viewerId: Id<'users'>) {
     .query('follows')
     .withIndex('by_follower', (q) => q.eq('followerId', viewerId))) {
     userIds.add(follow.followeeId);
+  }
+
+  const missing = FEED_MIN_OTHER_PLAYERS - (userIds.size - 1);
+  if (missing > 0) {
+    for (const userId of await loadNearbyActivePlayerIds(
+      ctx,
+      viewerId,
+      userIds,
+      missing,
+    )) {
+      userIds.add(userId);
+    }
   }
 
   return userIds;
@@ -1196,7 +1283,7 @@ export const getUserFeed = query({
 });
 
 export async function getPersonalizedFeedPageData(
-  ctx: DbCtx,
+  ctx: QueryCtx,
   viewer: Doc<'users'>,
   paginationCursor: string | null,
 ) {
@@ -1228,7 +1315,9 @@ export async function getPersonalizedFeedPageData(
 }
 
 /**
- * Personalized home feed: events from the viewer + people they follow.
+ * Personalized home feed: events from the viewer + people they follow, topped
+ * up with the players near them on the season board until they follow
+ * {@link FEED_MIN_OTHER_PLAYERS} people.
  * Sorted by most recent first. Includes session headers for score_published events.
  * Pass `paginationCursor` from the previous page to load more results.
  */

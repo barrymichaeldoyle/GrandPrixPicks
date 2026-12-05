@@ -7,11 +7,27 @@ type FeedPage = NonNullable<
 >;
 
 /**
+ * How many of a page's rows are another player's. A stream can be full of the
+ * viewer's own scores and the site's news and still have nobody else in it.
+ */
+export function countFromOthers(
+  events: readonly { userId?: string }[],
+  viewerId: string,
+): number {
+  return events.filter(
+    (event) => event.userId !== undefined && event.userId !== viewerId,
+  ).length;
+}
+
+/**
  * Whether the activity stream is currently offering people to follow.
  *
  * The dashboard has two surfaces for the same people: the rail's "Players to
  * follow" card, and the stream, which offers them in its empty state and, for a
- * player who follows nobody, as a block after the first group. Both read the
+ * player who follows nobody and has nobody else in their stream, as a block
+ * after the first group. (The stream is topped up with nearby players, whose
+ * rows carry their own Follow button, so that block is the fallback for when
+ * there was nobody nearby to add.) Both read the
  * same queries, so they used to collide: the identical list twice on one
  * screen, in two card shapes, with a pair of Follow buttons each. The rail card
  * stands down whenever this is true; see `SuggestedFollowsCard` at its call
@@ -30,6 +46,7 @@ export function useFeedOffersFollows(initialPage?: FeedPage | null): boolean {
     limit: 3,
   });
   const followedIds = useQuery(api.follows.getViewerFollowedIds, {});
+  const me = useQuery(api.users.me, {});
   const nearYou = useQuery(api.follows.getPlayersNearYou, { limit: 5 });
   const topPlayers = useQuery(api.leaderboards.getCombinedSeasonLeaderboard, {
     limit: 6,
@@ -49,5 +66,13 @@ export function useFeedOffersFollows(initialPage?: FeedPage | null): boolean {
   if (feedIsEmpty && (suggested?.length ?? 0) > 0) {
     return true;
   }
-  return followsNobody && hasPeopleToOffer;
+  if (!followsNobody || !hasPeopleToOffer) {
+    return false;
+  }
+  // Until `me` answers nobody can be told apart from the viewer, and the
+  // stream holds the block back for the same reason.
+  return (
+    feedIsEmpty ||
+    (me != null && countFromOthers(page0?.events ?? [], me._id) === 0)
+  );
 }

@@ -294,8 +294,22 @@ export const LineupChangeNewEntry: Story = {
   },
 };
 
-export const GroupedSession: Story = {
-  render: () => {
+/**
+ * `offersFollows` is the personalized feed, which is topped up with players
+ * the viewer does not follow: their rows carry a Follow button.
+ */
+function GroupedSessionExample({
+  offersFollows = false,
+  longNames = false,
+}: {
+  offersFollows?: boolean;
+  /**
+   * The identity line at its fullest: a long name beside the Follow button,
+   * the duel score and the total. The name gives way, never the controls.
+   */
+  longNames?: boolean;
+}) {
+  {
     const session = {
       raceName: 'Miami Grand Prix',
       sessionType: 'race',
@@ -398,14 +412,16 @@ export const GroupedSession: Story = {
       makeFeedEvent({
         _id: fakeId<'feedEvents'>('feed-group-2'),
         userId: fakeId<'users'>('user-oliver'),
-        username: 'oliver',
-        displayName: 'Oliver Kane',
+        username: longNames ? 'oliver_kane_the_second' : 'oliver',
+        displayName: longNames
+          ? 'Oliver Bartholomew Kane-Featherstonehaugh'
+          : 'Oliver Kane',
         avatarUrl: 'https://i.pravatar.cc/80?img=18',
         points: 21,
         h2hScore: {
-          correctPicks: 2,
-          totalPicks: 2,
-          points: 2,
+          correctPicks: longNames ? 11 : 2,
+          totalPicks: longNames ? 11 : 2,
+          points: longNames ? 11 : 2,
         },
         createdAt: NOW - 39 * MINUTE,
       }),
@@ -426,8 +442,10 @@ export const GroupedSession: Story = {
       makeFeedEvent({
         _id: fakeId<'feedEvents'>('feed-group-3'),
         userId: fakeId<'users'>('user-noah'),
-        username: 'noah',
-        displayName: 'Noah Evans',
+        username: longNames ? 'averyveryverylongusernamewithnospaces' : 'noah',
+        displayName: longNames
+          ? 'averyveryverylongusernamewithnospaces'
+          : 'Noah Evans',
         avatarUrl: 'https://i.pravatar.cc/80?img=20',
         points: 9,
         h2hScore: null,
@@ -436,9 +454,30 @@ export const GroupedSession: Story = {
     ];
 
     return (
-      <SessionGroup session={session} events={events} viewerId={viewer._id} />
+      <SessionGroup
+        session={session}
+        events={events}
+        viewerId={viewer._id}
+        followedIds={
+          offersFollows
+            ? new Set(longNames ? [] : [events[1]?.userId ?? ''])
+            : undefined
+        }
+      />
     );
-  },
+  }
+}
+
+export const GroupedSession: Story = {
+  render: () => <GroupedSessionExample />,
+};
+
+export const GroupedSessionWithNearbyPlayers: Story = {
+  render: () => <GroupedSessionExample offersFollows />,
+};
+
+export const GroupedSessionLongNames: Story = {
+  render: () => <GroupedSessionExample offersFollows longNames />,
 };
 
 export const FeedStates: Story = {

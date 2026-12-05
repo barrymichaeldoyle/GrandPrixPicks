@@ -7,6 +7,8 @@ import { reasonText } from '@grandprixpicks/shared/follows';
 
 import { Avatar } from '@/components/Avatar';
 import { FollowButton } from '@/components/FollowButton';
+import { useSeenOnce } from '@/hooks/useSeenOnce';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 
 export type Suggestion = NonNullable<
   ReturnType<
@@ -109,13 +111,25 @@ export function SuggestedFollowsCard() {
     setPinned(liveRows);
   }
   const rows = pinned ?? liveRows;
+  const seenRef = useSeenOnce(() => {
+    // `surface` is the `source` this card's Follow buttons send, so views
+    // and follows divide.
+    captureAnalyticsEvent('follow_offer_viewed', {
+      surface: 'suggested_follows',
+      kind: rows?.[0]?.mutuals ? 'league' : 'nearby',
+      offered: rows?.length ?? 0,
+    });
+  });
 
   if (!rows || rows.length === 0) {
     return null;
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div
+      ref={seenRef}
+      className="rounded-lg border border-border bg-surface p-4"
+    >
       <div className="mb-3 flex items-center gap-2">
         <UserPlus className="h-4 w-4 text-accent" aria-hidden />
         <h2 className="text-xs font-medium text-text-muted">

@@ -168,7 +168,9 @@ Do not hide locked sessions. They establish continuity and explain why only late
 
 ### 5. Feed
 
-- Authenticated personalized feed contains the viewer and people they follow.
+- Authenticated personalized feed contains the viewer and people they follow,
+  topped up to ten other players with those nearest the viewer on the season
+  board. Rows of players the viewer does not follow carry a Follow button.
 - Support cursor-based load more/infinite loading and pull to refresh.
 - Group `session_locked` and `score_published` events by race and session.
 - Render locked Top 5 picks, scored Top 5 breakdown, H2H summary, and streak milestones.

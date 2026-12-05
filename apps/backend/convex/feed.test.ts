@@ -328,7 +328,12 @@ describe('getPersonalizedFeedPageData', () => {
       updatedAt: 0,
     };
     const ctx = makePersonalizedFeedCtx({
-      followees: [{ followeeId: userId('followed') }],
+      // Ten follows, so the stream is not topped up with nearby players:
+      // that path has its own test in `feed.audience.test.ts`.
+      followees: [
+        'followed',
+        ...Array.from({ length: 9 }, (_, index) => `f${index + 2}`),
+      ].map((id) => ({ followeeId: userId(id) })),
       events: [
         makeEvent('event-1', 'followed', 300),
         makeEvent('event-2', 'other', 200),

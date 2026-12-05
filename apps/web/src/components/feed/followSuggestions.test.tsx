@@ -22,6 +22,7 @@ vi.mock('@convex-generated/api', () => ({
     leaderboards: {
       getCombinedSeasonLeaderboard: 'getCombinedSeasonLeaderboard',
     },
+    users: { me: 'me' },
   },
 }));
 
@@ -53,6 +54,7 @@ function answerWith({
     getViewerFollowedIds: followed,
     getPlayersNearYou: nearYou,
     getCombinedSeasonLeaderboard: top,
+    me: { _id: 'me' },
   };
   mockedUseQuery.mockImplementation(
     ((query: string) => answers[query]) as unknown as typeof useQuery,
@@ -107,11 +109,11 @@ describe('useFeedOffersFollows', () => {
     expect(render()).toBe('false');
   });
 
-  // The stream's block under the first group for a player who follows nobody:
-  // the rail stands down for that one too, whatever the feed holds.
+  // The stream's block under the first group, for a player who follows nobody
+  // and has nobody else in their stream: the rail stands down for that one too.
   it('is true for a player who follows nobody once the board has neighbours', () => {
     answerWith({
-      feed: page([{ _id: 'event_1' }]),
+      feed: page([{ _id: 'event_1', userId: 'me' }, { _id: 'news_1' }]),
       suggested: [],
       followed: [],
       nearYou: someone,
@@ -127,6 +129,18 @@ describe('useFeedOffersFollows', () => {
       top: { entries: [{ userId: 'user_2', isViewer: false }] },
     });
     expect(render()).toBe('true');
+  });
+
+  // The stream was topped up with a nearby player, whose row has its own
+  // Follow button, so the block is not there and the rail card returns.
+  it('is false for a player who follows nobody once another player is in the stream', () => {
+    answerWith({
+      feed: page([{ _id: 'event_1', userId: 'user_1' }]),
+      suggested: [],
+      followed: [],
+      nearYou: someone,
+    });
+    expect(render()).toBe('false');
   });
 
   it('is false for a player who follows nobody when the board is only them', () => {

@@ -4,6 +4,7 @@ import type { Id } from '@convex-generated/dataModel';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
 import { Avatar } from '../Avatar';
+import { FollowButton } from '../FollowButton';
 import { RaceFlag } from '../RaceFlag';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import {
@@ -138,10 +139,20 @@ function SessionLeaderboardRow({
   isViewer,
   isLast,
   live,
+  isFollowing,
 }: {
   event: FeedEvent;
   isViewer: boolean;
   isLast: boolean;
+  /**
+   * Whether the viewer follows this row's player. `undefined` where the host
+   * does not offer follows (a league's feed, a single event's page).
+   *
+   * The personalized feed is topped up with players the viewer does not
+   * follow (`getPersonalizedFeedUserIds`), and this is how one of them
+   * becomes a fixture: the button is on the row whose picks made the case.
+   */
+  isFollowing?: boolean;
   /**
    * This player's score against the running order, when the session is still
    * out on track. It stands in for the published numbers the row normally
@@ -151,6 +162,13 @@ function SessionLeaderboardRow({
   live?: LivePlayer;
 }) {
   const [h2hOpen, setH2hOpen] = useState(false);
+  // Latched for the life of the row. The button has to outlive the follow it
+  // causes: dropped the moment `isFollowing` turned true, it vanished from
+  // under the thumb, which reads as the tap doing something else.
+  const [offersFollow, setOffersFollow] = useState(false);
+  if (!offersFollow && !isViewer && isFollowing === false) {
+    setOffersFollow(true);
+  }
   // Subscribed here rather than inside the dialog: the order has to be in hand
   // before the dialog opens, or its placeholder rows sort by last season and
   // reshuffle when the picks land.
@@ -190,16 +208,32 @@ function SessionLeaderboardRow({
             />
           </Link>
           <p className="flex min-w-0 flex-1 items-baseline gap-x-1.5 text-sm leading-snug">
-            <UserLink
-              username={event.username}
-              displayName={event.displayName}
-            />
+            {/* One line, cut with an ellipsis: the line also holds the Follow
+                button, the duel score and the total, and a long name used to
+                wrap to four lines underneath them. The padding keeps the
+                link's 24px hit area inside the clip. The handle shrinks away
+                first, so the name keeps what room there is. */}
+            <span className="-my-1 min-w-0 truncate py-1">
+              <UserLink
+                username={event.username}
+                displayName={event.displayName}
+              />
+            </span>
             {event.username && (
-              <span className="hidden truncate text-xs text-text-muted sm:inline">
+              <span className="hidden shrink-[99] truncate text-xs text-text-muted sm:inline">
                 @{event.username}
               </span>
             )}
           </p>
+          {offersFollow && event.userId ? (
+            <FollowButton
+              followeeId={event.userId}
+              isFollowing={isFollowing}
+              source="feed_row"
+              compact
+              labelOnlyOnPhone
+            />
+          ) : null}
           {(live ?? event.h2hScore) && event.raceId && event.sessionType && (
             <button
               type="button"
@@ -265,11 +299,23 @@ export function SessionGroup({
   session,
   events,
   viewerId,
+  followedIds,
 }: {
   session: SessionHeader;
   events: FeedEvent[];
   viewerId?: Id<'users'>;
+  /**
+   * Everyone the viewer follows, when this host offers follows on its rows.
+   * See `SessionLeaderboardRow`'s `isFollowing`.
+   */
+  followedIds?: ReadonlySet<string>;
 }) {
+  function followStateFor(event: FeedEvent) {
+    return followedIds && event.userId
+      ? followedIds.has(event.userId)
+      : undefined;
+  }
+
   const isScored =
     session.top5.length > 0 &&
     events.every((e) => e.type === 'score_published' && e.points !== undefined);
@@ -343,6 +389,7 @@ export function SessionGroup({
                 live={live.playerFor(event)}
                 isViewer={!!viewerId && event.userId === viewerId}
                 isLast={false}
+                isFollowing={followStateFor(event)}
               />
             ))}
           </div>
@@ -395,6 +442,7 @@ export function SessionGroup({
           event={event}
           isViewer={!!viewerId && event.userId === viewerId}
           isLast={i === ranked.length - 1}
+          isFollowing={followStateFor(event)}
         />
       ))}
     </div>

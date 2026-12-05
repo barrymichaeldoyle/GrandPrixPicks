@@ -2077,6 +2077,25 @@
       "expiresAt": "2026-12-05T10:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b12e533aff190f1c33b36c3"
+    },
+    {
+      "id": "29ddcf94fd5c1072b7cac2275bcf49ed55fbb1af652c88697bd1d37dde001ebe",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "abu-dhabi-starting-grid",
+          "revision": "21cfdfaa23fd9602b68654ac3e1f63a7cca500580efbf4d8ff5da29fefa859c9"
+        }
+      ],
+      "text": "Isack Hadjar starts the Abu Dhabi Grand Prix from his first pole, with Antonelli, Russell and Verstappen behind him. No penalties change the grid.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=abu-dhabi-starting-grid",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=abu-dhabi-starting-grid&v=21cfdfaa23fd",
+      "dueAt": "2026-12-05T16:30:00.000Z",
+      "expiresAt": "2026-12-06T12:30:00.000Z",
+      "status": "creating"
     }
   ]
 }

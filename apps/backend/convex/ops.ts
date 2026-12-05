@@ -60,26 +60,36 @@ export const raceState = internalQuery({
 
     const sessions = [];
     for (const sessionType of getSessionsForWeekend(Boolean(race.hasSprint))) {
+      // Pickers are players who picked. Rows written from default picks at
+      // the lock are counted apart (`docs/season-picks.md`).
       let top5 = 0;
-      for await (const _ of ctx.db
+      let top5Defaults = 0;
+      for await (const prediction of ctx.db
         .query('predictions')
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', race._id).eq('sessionType', sessionType),
         )) {
-        top5 += 1;
-        if (top5 >= COUNT_CAP) {
+        if (prediction.source === 'default') {
+          top5Defaults += 1;
+        } else {
+          top5 += 1;
+        }
+        if (top5 + top5Defaults >= COUNT_CAP) {
           break;
         }
       }
 
       const h2hUsers = new Set<string>();
+      const h2hDefaultUsers = new Set<string>();
       for await (const pick of ctx.db
         .query('h2hPredictions')
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', race._id).eq('sessionType', sessionType),
         )) {
-        h2hUsers.add(pick.userId);
-        if (h2hUsers.size >= COUNT_CAP) {
+        (pick.source === 'default' ? h2hDefaultUsers : h2hUsers).add(
+          pick.userId,
+        );
+        if (h2hUsers.size + h2hDefaultUsers.size >= COUNT_CAP) {
           break;
         }
       }
@@ -110,6 +120,8 @@ export const raceState = internalQuery({
         lockAt: getSessionLockAt(race, sessionType) ?? null,
         top5Pickers: top5,
         h2hPickers: h2hUsers.size,
+        top5FromDefaults: top5Defaults,
+        h2hFromDefaults: h2hDefaultUsers.size,
         result: result
           ? {
               publishedAt: result.publishedAt,

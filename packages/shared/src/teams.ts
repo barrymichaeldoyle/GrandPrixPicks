@@ -160,15 +160,58 @@ export const TEAMMATE_PAIRINGS_2026: ReadonlyArray<TeammatePairing> = [
 ];
 
 /**
+ * The 2027 grid, declared on 5 December 2026 for season picks
+ * (`docs/season-picks.md`), which need the grid months before the calendar's
+ * session times exist. Every seat matches `apps/web/src/lib/lineUp2027.ts`:
+ * the same eleven pairings the 2026 season finished with.
+ *
+ * Declared is not seeded. Nothing writes these to the database until
+ * `seed:applyLineup '{"season":2027}'` is run on the day picks open, and
+ * `LINEUP_SEASON` stays on 2026 until then (`docs/season-rollover.md`).
+ */
+export const TEAMMATE_PAIRINGS_2027: ReadonlyArray<TeammatePairing> = [
+  { team: 'McLaren', driver1Code: 'NOR', driver2Code: 'PIA', fromRound: 1 },
+  { team: 'Ferrari', driver1Code: 'LEC', driver2Code: 'HAM', fromRound: 1 },
+  {
+    team: 'Red Bull Racing',
+    driver1Code: 'VER',
+    driver2Code: 'HAD',
+    fromRound: 1,
+  },
+  { team: 'Mercedes', driver1Code: 'RUS', driver2Code: 'ANT', fromRound: 1 },
+  {
+    team: 'Aston Martin',
+    driver1Code: 'ALO',
+    driver2Code: 'STR',
+    fromRound: 1,
+  },
+  { team: 'Alpine', driver1Code: 'GAS', driver2Code: 'COL', fromRound: 1 },
+  { team: 'Williams', driver1Code: 'ALB', driver2Code: 'SAI', fromRound: 1 },
+  {
+    team: 'Racing Bulls',
+    driver1Code: 'LAW',
+    driver2Code: 'LIN',
+    fromRound: 1,
+  },
+  { team: 'Audi', driver1Code: 'HUL', driver2Code: 'BOR', fromRound: 1 },
+  { team: 'Haas', driver1Code: 'CAM', driver2Code: 'BEA', fromRound: 1 },
+  { team: 'Cadillac', driver1Code: 'BOT', driver2Code: 'PER', fromRound: 1 },
+];
+
+/**
  * Every declared grid, by season. Rounds repeat every year, so anything that
  * turns a round into a lineup fact has to say which season it is asking
  * about: round 20 of another year is not the Haas swap. A new season is a new
  * list added here.
+ *
+ * Declaring a season here writes nothing: the seeders default to
+ * `LINEUP_SEASON` and write another season only when it is named.
  */
 const PAIRINGS_BY_SEASON: Readonly<
   Record<number, ReadonlyArray<TeammatePairing>>
 > = {
   2026: TEAMMATE_PAIRINGS_2026,
+  2027: TEAMMATE_PAIRINGS_2027,
 };
 
 /** The seasons with a declared grid, oldest first. */

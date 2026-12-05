@@ -294,6 +294,10 @@ export const writeFeedEventsForSessionLock = internalMutation({
       .withIndex('by_race_session', (q) =>
         q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
       )) {
+      // A pick written from default picks is not one the player locked in.
+      if (prediction.source === 'default') {
+        continue;
+      }
       const user = await ctx.db.get(prediction.userId);
       if (!user) {
         continue;
@@ -1537,6 +1541,10 @@ export const backfillSessionLockFeedEvents = internalMutation({
       .withIndex('by_race_session', (q) =>
         q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
       )) {
+      // A pick written from default picks is not one the player locked in.
+      if (prediction.source === 'default') {
+        continue;
+      }
       const user = await ctx.db.get(prediction.userId);
       if (!user) {
         continue;

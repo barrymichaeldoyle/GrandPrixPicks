@@ -145,6 +145,15 @@ describe('seasonRecap.getSeasonRecap', () => {
     expect(recap!.roundsFinished).toBe(2);
     expect(recap!.seasonComplete).toBe(false);
 
+    // The headline is the season board: 14 Top 5 + 7 H2H.
+    expect(recap!.combined).toEqual({
+      points: 21,
+      top5Points: 14,
+      h2hPoints: 7,
+      rank: 1,
+      players: 2,
+      weekendsScored: 2,
+    });
     expect(recap!.topFive).toEqual({
       points: 14,
       rank: 1,
@@ -200,9 +209,158 @@ describe('seasonRecap.getSeasonRecap', () => {
       username: 'me',
     });
     expect(recap!.seasonComplete).toBe(true);
+    expect(recap!.combined).toMatchObject({
+      points: 0,
+      rank: null,
+      players: 0,
+      weekendsScored: 0,
+    });
     expect(recap!.topFive.points).toBe(0);
     expect(recap!.h2h).toBeNull();
     expect(recap!.mostBacked).toBeNull();
     expect(recap!.bestWeekend).toBeNull();
+  });
+
+  it('ranks the player exactly where the combined season leaderboard does, ties included', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      const ver = await addDriver(ctx, 'VER', 'Red Bull Racing');
+      const r1 = await addRace(ctx, 1, 'finished');
+      const r2 = await addRace(ctx, 2, 'finished');
+      function pick(points: number) {
+        return [
+          { driverId: ver, predictedPosition: 1, actualPosition: 1, points },
+        ];
+      }
+      async function h2hScore(
+        userId: Id<'users'>,
+        raceId: Id<'races'>,
+        points: number,
+      ) {
+        await ctx.db.insert('h2hScores', {
+          userId,
+          raceId,
+          sessionType: 'race',
+          points,
+          correctPicks: points,
+          totalPicks: 11,
+          createdAt: 0,
+          updatedAt: 0,
+        });
+      }
+      async function standings(
+        userId: Id<'users'>,
+        top5: number | null,
+        h2h: number | null,
+      ) {
+        // Standings carry the name the board prints.
+        const username = (await ctx.db.get(userId))!.username;
+        if (top5 !== null) {
+          await ctx.db.insert('seasonStandings', {
+            userId,
+            season: 2026,
+            totalPoints: top5,
+            raceCount: 2,
+            username,
+            updatedAt: 0,
+          });
+        }
+        if (h2h !== null) {
+          await ctx.db.insert('h2hSeasonStandings', {
+            userId,
+            season: 2026,
+            totalPoints: h2h,
+            raceCount: 2,
+            correctPicks: h2h,
+            totalPicks: 22,
+            username,
+            updatedAt: 0,
+          });
+        }
+      }
+
+      // leader: 40 Top 5 only. P1.
+      const leader = await addUser(ctx, 'leader');
+      await addScore(ctx, leader, r1, 'race', pick(20));
+      await addScore(ctx, leader, r2, 'race', pick(20));
+      await standings(leader, 40, null);
+      // both: 20 Top 5 + 10 H2H = 30, level with "topfive". Its best Top 5
+      // weekend is round 1, but round 2 is its best once duels count.
+      const both = await addUser(ctx, 'both');
+      await addScore(ctx, both, r1, 'race', pick(12));
+      await addScore(ctx, both, r2, 'race', pick(8));
+      await h2hScore(both, r1, 1);
+      await h2hScore(both, r2, 9);
+      await standings(both, 20, 10);
+      // topfive: 30 Top 5, no duels. Tied P2 with "both".
+      const topfive = await addUser(ctx, 'topfive');
+      await addScore(ctx, topfive, r1, 'race', pick(30));
+      await standings(topfive, 30, null);
+      // duels: 12 H2H, never a Top 5. P4.
+      const duels = await addUser(ctx, 'duels');
+      await h2hScore(duels, r1, 6);
+      await h2hScore(duels, r2, 6);
+      await standings(duels, null, 12);
+    });
+
+    const board = await t.query(api.leaderboards.getCombinedSeasonLeaderboard, {
+      season: 2026,
+      limit: 50,
+    });
+    expect(board.entries.map((entry) => [entry.username, entry.rank])).toEqual(
+      expect.arrayContaining([
+        ['leader', 1],
+        ['both', 2],
+        ['topfive', 2],
+        ['duels', 4],
+      ]),
+    );
+
+    for (const entry of board.entries) {
+      const recap = await t.query(api.seasonRecap.getSeasonRecap, {
+        username: entry.username,
+        season: 2026,
+      });
+      expect(recap!.combined).toMatchObject({
+        points: entry.points,
+        rank: entry.rank,
+        players: board.totalCount,
+      });
+    }
+
+    const both = await t.query(api.seasonRecap.getSeasonRecap, {
+      username: 'both',
+      season: 2026,
+    });
+    // Best weekend and best session on the same terms: Top 5 plus H2H.
+    expect(both!.bestWeekend).toMatchObject({
+      round: 2,
+      points: 17,
+      top5Points: 8,
+      h2hPoints: 9,
+      // 17 behind the leader's 20, ahead of "duels" on 6.
+      rank: 2,
+      players: 3,
+    });
+    expect(both!.bestSession).toMatchObject({ round: 2, points: 17 });
+
+    // A player who only made duel picks still has a season.
+    const duels = await t.query(api.seasonRecap.getSeasonRecap, {
+      username: 'duels',
+      season: 2026,
+    });
+    expect(duels!.combined).toMatchObject({
+      points: 12,
+      top5Points: 0,
+      h2hPoints: 12,
+      rank: 4,
+      weekendsScored: 2,
+    });
+    expect(duels!.topFive.weekendsScored).toBe(0);
+    expect(duels!.bestWeekend).toMatchObject({ round: 1, points: 6 });
+    expect(duels!.weekends.map((w) => [w.round, w.points])).toEqual([
+      [1, 6],
+      [2, 6],
+    ]);
   });
 });

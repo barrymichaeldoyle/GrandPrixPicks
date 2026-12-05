@@ -37,8 +37,10 @@ export function buildPicksSharePageUrl({
 }
 
 /**
- * A player's season in one post. Rank is left out when the player has not been
- * scored yet, so the line never reads "P— of 0".
+ * A player's season in one post. Points, rank and best weekend are the season
+ * board's (Top 5 plus H2H), as the recap page leads with them. Rank is left
+ * out when the player has not been scored yet, so the line never reads "P— of
+ * 0".
  */
 export function buildSeasonRecapShareText({
   season,

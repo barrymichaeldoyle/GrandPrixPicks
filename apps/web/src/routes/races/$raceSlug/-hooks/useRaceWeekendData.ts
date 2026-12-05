@@ -12,6 +12,7 @@ import {
   useMyH2HScoresBySession,
 } from '@/hooks/useMyH2HScoresBySession';
 import type { SessionType } from '@/lib/sessions';
+import { getRaceSessionLockAt } from '@/lib/raceSessions';
 import { getSessionsForWeekend } from '@/lib/sessions';
 import { useNow } from '@/lib/testing/now';
 
@@ -193,13 +194,38 @@ export function useRaceWeekendData({
         (weekendPredictions === undefined || h2hPredictions === undefined))),
   );
 
-  const hasPredictions = Boolean(
-    weekendPredictions?.predictions &&
-    Object.values(weekendPredictions.predictions).some((p) => p !== null),
-  );
-  const hasH2HPredictions = h2hPredictions
-    ? Object.values(h2hPredictions).some((p) => p !== null)
+  /*
+   * Picks a session's lock wrote from the player's default picks
+   * (`docs/season-picks.md`) are scored like any pick, but they are not the
+   * player having picked. `hasPredictions` and `hasH2HPredictions` answer
+   * "have they picked" and leave them out; `hasAnyPicks` keeps them, for the
+   * weekend's score. Default rows only exist in locked sessions, so the duel
+   * half is only asked about once one has locked.
+   */
+  const anySessionLocked = race
+    ? weekendSessions.some((session) => {
+        // 0 is "no lock time", not locked since 1970.
+        const lockAt = getRaceSessionLockAt(race, session);
+        return lockAt > 0 && now >= lockAt;
+      })
     : false;
+  const defaultApplied = useQuery(
+    api.defaultPicks.getMyDefaultAppliedForRace,
+    race && isSignedIn && anySessionLocked ? { raceId: race._id } : 'skip',
+  );
+  const defaultTop5Sessions: readonly string[] =
+    weekendPredictions?.defaultSessions ?? [];
+  const defaultH2HSessions: readonly string[] = defaultApplied?.h2h ?? [];
+  const top5Entries = Object.entries(weekendPredictions?.predictions ?? {});
+  const hasAnyPicks = top5Entries.some(([, picks]) => picks !== null);
+  const hasPredictions = top5Entries.some(
+    ([session, picks]) =>
+      picks !== null && !defaultTop5Sessions.includes(session),
+  );
+  const hasH2HPredictions = Object.entries(h2hPredictions ?? {}).some(
+    ([session, picks]) =>
+      picks !== null && !defaultH2HSessions.includes(session),
+  );
   const hasPublishedResults = (availableSessions?.length ?? 0) > 0;
   const publishedSessionSet = new Set(availableSessions ?? []);
   const top5PointsBySession = toPointsBySession(scores);
@@ -284,6 +310,7 @@ export function useRaceWeekendData({
     isViewerPredictionDataLoading,
     hasPredictions,
     hasH2HPredictions,
+    hasAnyPicks,
     hasPublishedResults,
     publishedSessionSet,
     h2hPointsBySession,

@@ -1,0 +1,208 @@
+# Season picks and default picks
+
+Two features for the 2027 season, built on 2026-12-05. Both are **unannounced**
+until January 2027: the backend exists and is tested, but no page, email,
+push, bell or feed event mentions them or is triggered by them until a player
+has a 2027 default (the default picks lines in the weekend emails and on the
+dashboard), and nothing about 2026 behaves differently.
+
+Product terms: **season picks** is the pre-season prediction; **default picks**
+is a player's standing pick for any session they do not pick themselves.
+
+## Season picks
+
+Module: `apps/backend/convex/seasonPicks.ts`. Table: `seasonPicks` (one row
+per player per season, index `by_user_season`).
+
+- **What a player picks.** A Top 5 of the drivers' championship (five distinct
+  drivers from the season's round-1 grid, P1 first), and for each team which
+  driver finishes ahead of their team-mate. Teams can be left out. The grid is
+  the season's declared pairings in `packages/shared/src/teams.ts`
+  (`TEAMMATE_PAIRINGS_2027`), resolved against the roster by driver code
+  (`lib/seasonPicks.ts` `loadDeclaredPairings`), not `h2hMatchups`: season
+  picks open before the season is seeded. The team-mate each pick is made
+  against is filled in by the server.
+- **The lock.** `SEASON_PICKS_LOCK_AT` in `packages/shared/src/seasonPicks.ts`,
+  keyed by season. 2027 locks at 2027-02-24T00:00:00Z, the start of
+  pre-season testing in Bahrain. Before it a player can save and edit
+  (`saveMySeasonPicks`); from it on the mutation refuses, for good. A season
+  missing from the map has no season picks.
+- **Privacy.** Before the lock nobody but the owner can read a player's
+  season picks: `getUserSeasonPicks` returns `isHidden: true` and no picks
+  (not even whether any exist), and the board returns no entries and no
+  count. Gated on the lock, never on results, as consensus is. Blocked users
+  are hidden from each other.
+- **Scoring.** Its own board (`getSeasonPicksBoard`), never added to the
+  weekly season leaderboard. The Top 5 is scored with `scoreTopFive` (the
+  weekly rules: 5 exact, 3 one place out, 1 in the top five) against the whole
+  drivers' championship order from `f1Standings.loadChampionship`, so a pick
+  one place out earns 3 even when that driver is sixth. Each team-mate pick is
+  1 point when the picked driver is above that team-mate in the table, with
+  the table's own tie rules (points, countback, name). Max 25 + 11.
+  - Scores are **null** while the season has no published championship
+    session (`hasResults: false`). From the first result they are "as it
+    stands"; `isFinal` turns true when every non-cancelled race of the season
+    is scored. Equal points share a rank.
+  - **Derived on read, not stored.** One read is the season's rows, their
+    users and one pass over the season's results. Storing scores would mean
+    rescoring every row on every publish and amendment for a board read far
+    less often. The board is capped at 2000 rows.
+
+## Default picks
+
+Module: `apps/backend/convex/defaultPicks.ts`. Table: `defaultPicks` (one row
+per player per season: `topFive`, `duels`, `source`).
+
+The whole mechanism is gated on `DEFAULT_PICKS_FIRST_SEASON` (2027) in
+`packages/shared/src/seasonPicks.ts`. For an earlier season nothing creates a
+default and no lock applies one (`defaultPicks.test.ts`, "2026 is untouched").
+
+### How a default is made
+
+1. **From season picks** (`source: 'season_picks'`). Saving season picks
+   creates the default as a copy. While season picks are still editable the
+   default **mirrors** them: each save replaces any default that was made
+   automatically (`season_picks` or `first_weekend`). Once the player edits
+   the default directly it is `manual` and season picks stop touching it.
+   Editing the default never changes season picks.
+2. **From the first weekend** (`source: 'first_weekend'`). With no default, the
+   first Top 5 the player saves in the season (`predictions.submitPrediction`)
+   becomes it. Its duels come from the first duel picks they save
+   (`h2h.submitH2HPredictions`), taken from that one save. After that, later
+   weekends never change it: a one-off punt must not become the standing pick.
+   `randomizePredictions` does not create a default: a random draw is not a
+   pick the player chose.
+3. **Edited** (`source: 'manual'`) with `updateMyDefaultPicks`, at any time.
+   Validated against the season's declared grid in any round. Only sessions
+   that lock after the edit use it.
+
+Each duel is stored as `{ team, driverId, teammateId }`: the team-mate at the
+time of choosing is what lets the pick follow a seat.
+
+### Applied at the lock
+
+`inAppNotifications.notifyUsersSessionLocked`, the per-session lock job
+scheduled by `scheduleSessionLockNotifications`, schedules
+`defaultPicks.applyDefaultPicksForSession` once the session's lock has passed
+(also when the job runs past its 15-minute bell window). For every default in
+the race's season, batched 50 players per transaction:
+
+- **Top 5.** A player with any Top 5 row for the session is skipped.
+  Otherwise the default is inserted into `predictions` with
+  `source: 'default'`, exactly as saved, including a driver who is not on that
+  round's grid (never drop a saved pick; that slot scores 0).
+- **Duels.** A player with any duel row for the session is skipped (a partial
+  set of their own is left as it is). Otherwise each of the round's
+  `h2hMatchups` gets the default for its team (`lib/seasonPicks.ts`
+  `resolveDuelDefault`): the picked driver if they are in the duel; if they
+  have gone and their team-mate is still there, whoever took their seat
+  (`lib/lineups.ts` `successorPick`, as `seed:migrateOrphanedH2HPicks` does);
+  if both seats changed, the duel is left unpicked.
+
+Rows are never written before a lock, so an open session never reads as
+picked. Re-running finds the rows it wrote and does nothing. It sends no
+notification. To run it by hand after a missed lock job:
+`npx convex run defaultPicks:applyDefaultPicksForSession '{"raceId":"…","sessionType":"quali"}'`.
+
+### Marked, scored, and kept out of counts
+
+`predictions.source` and `h2hPredictions.source` are `'default'` on rows
+written this way and absent on every pick a player saved.
+
+**Scored and counted on leaderboards** like any pick: scoring
+(`results.ts`), live scoring (`liveScoring.ts`), standings, weekend boards,
+results push and the results email all treat them as picks.
+
+**Kept out of** everything that says a player picked:
+
+- Consensus and its entrant count (`consensus.sessionConsensus`, so also the
+  consensus social posts).
+- `session_locked` feed events (`feed.writeFeedEventsForSessionLock`,
+  `feed.backfillSessionLockFeedEvents`) and the session-locked bell and push
+  (`inAppNotifications.notifyUsersSessionLocked`).
+- League members' "has picked" flags (`leagues.ts` member list).
+- The ops weekend view's picker counts (`ops.raceState` reports
+  `top5FromDefaults` / `h2hFromDefaults` separately).
+- Reminder and nudge eligibility (`lib/ownPicks.ts`, used by
+  `lib/notificationEligibility.hasStartedWeekend`, the signup nudge in
+  `notifications.ts` and `notificationEmails.ts`, and the lapsed-player lead).
+- The duel gate "Submit your top 5 predictions first" and the first duel
+  save's cascade to every open session (`h2h.submitH2HPredictions`).
+
+**Exposed for the UI**:
+
+- `defaultPicks.getMyDefaultAppliedForRace` → `{ top5, h2h }` session lists.
+- `predictions.myWeekendPredictions` → `defaultSessions` (also in the
+  dashboard SSR payload, which reuses it).
+- `predictions.myPredictionHistory` and `getUserPredictionHistory` →
+  `isDefault` per session.
+
+**Said in the messages**, only when a default applies; for everyone else
+nothing changes (`notificationEmails.defaultPicks.test.ts`,
+`emails/notificationEmailRender.test.tsx`):
+
+- The weekend results email (`ResultsEmailShell` `notice`): payload
+  `defaultPicks: { sessions, wholeWeekend, settingsUrl }`. Under the intro:
+  "Your default picks were used this weekend." when every session of the
+  weekend used them, else "Your default picks were used for Qualifying." (the
+  sessions named), then the link "Change your default picks" to
+  `/settings#default-picks` (`DefaultPicksSection`). A session counts when
+  either its Top 5 or its duels came from the default.
+- The pick reminder (`PredictionReminderEmail` `defaultPicksLine`): payload
+  `hasDefaultPicks: true` when the season takes defaults and the reader has a
+  full default Top 5. Under the deadline: "Your default picks will be used for
+  any session you don't pick." The mail's button is still the way to pick.
+- The dashboard's locked-session line (`DashboardPicksSummary`): "Your default
+  picks were used. Points land once the results are published." instead of
+  "Locked in. …" when either half of the session came from the default.
+- The results push ("Your session score is ready.") and the results bell
+  ("Qualifying results are in") make no claim about who picked, so they are
+  the same for everyone.
+
+## API
+
+| Function                                  | Args                                                  | Returns                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `seasonPicks.getMySeasonPicks`            | `season?`                                             | `{ season, lockAt, isLocked, picks }` or null                                                   |
+| `seasonPicks.saveMySeasonPicks`           | `season?, topFive, teammatePicks: {team, driverId}[]` | `{ season, updatedAt }`                                                                         |
+| `seasonPicks.getUserSeasonPicks`          | `userId, season?`                                     | `{ season, lockAt, isLocked, isHidden, picks }` or null                                         |
+| `seasonPicks.getSeasonPicksBoard`         | `season?`                                             | `{ season, lockAt, isLocked, hasResults, isFinal, roundsScored, roundsTotal, entries }` or null |
+| `defaultPicks.getMyDefaultPicks`          | `season?`                                             | `{ season, appliesInSeason, defaultPicks }` or null                                             |
+| `defaultPicks.updateMyDefaultPicks`       | `season?, topFive, duels: {team, driverId}[]`         | `{ season, updatedAt }`                                                                         |
+| `defaultPicks.getMyDefaultAppliedForRace` | `raceId`                                              | `{ top5, h2h }` or null                                                                         |
+
+With no `season`, season picks use the earliest season still open, else the
+latest one (`defaultSeasonPicksSeason`); default picks use the calendar's
+season, never earlier than `DEFAULT_PICKS_FIRST_SEASON`.
+
+## Web surfaces
+
+All behind `SEASON_PICKS_ANNOUNCED` (`packages/shared/src/seasonPicks.ts`,
+false until the January 2027 announcement), read in components through
+`useSeasonPicksAnnounced` (`apps/web/src/lib/seasonPicksFlag.tsx`):
+
+- `DashboardSeasonPicksCard`: make, edit and review season picks on the
+  dashboard. It leads while picks are open.
+- `SeasonPicksContent`: the board, as the "Season picks" view of
+  `/leaderboard`, from the lock onwards.
+- `DefaultPicksSection`: the default picks editor in `/settings`.
+
+Not behind the flag, because it shows nothing until a default row exists:
+`DefaultPicksLabel` marks a pick written from the default, the default picks
+lines in the results and reminder emails and on the dashboard ("Said in the
+messages" above), and
+`getCurrentWeekend`'s `hasTop5` / `hasH2H` and the web's `ownPicks` helpers
+count only picks the player made.
+
+## Still to do
+
+- The announcement email, and flipping `SEASON_PICKS_ANNOUNCED` with it. On
+  that day the 2027 lineup must be applied (`seed:applyLineup` for 2027), or
+  the pickers have no grid to show.
+- Mobile: the season picks card, the board, the default picks editor, the
+  label, and reading the marker for "has this player picked this weekend".
+- `/settings#default-picks` renders only once `SEASON_PICKS_ANNOUNCED` is
+  true, so the results email's link needs the flag flipped before the first
+  2027 lock (it will be: the announcement is in January).
+- Profile stats and the season recap read scores and every prediction, so a
+  weekend played only through default picks counts as a weekend played.

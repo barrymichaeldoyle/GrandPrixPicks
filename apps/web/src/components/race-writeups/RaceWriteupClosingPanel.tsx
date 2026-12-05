@@ -3,6 +3,7 @@ import type { Id } from '@convex-generated/dataModel';
 
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { useQuery } from '@/integrations/convex/query';
+import { ownTop5BySession } from '@/lib/ownPicks';
 import type { RaceWriteupPhase } from '@/lib/raceWriteupPhase';
 
 import { RaceWriteupActions } from './RaceWriteupActions';
@@ -107,7 +108,8 @@ export function RaceWriteupClosingPanel({
     api.predictions.myWeekendPredictions,
     isSignedIn && raceId ? { raceId } : 'skip',
   );
-  const hasPicks = Object.values(weekendPredictions?.predictions ?? {}).some(
+  // Sessions a lock filled from default picks are not the player picking.
+  const hasPicks = Object.values(ownTop5BySession(weekendPredictions)).some(
     (picks) => picks != null,
   );
   const copy = closingCopy(phase, venueName, { isSignedIn, hasPicks });

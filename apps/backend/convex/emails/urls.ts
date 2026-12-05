@@ -62,6 +62,16 @@ export function buildSeasonRecapEmailUrl(params: {
   );
 }
 
+/** The default picks editor in `/settings` (`DefaultPicksSection`). */
+export function buildDefaultPicksEmailUrl(params: {
+  appUrl: string;
+  campaign: string;
+}) {
+  const url = new URL('/settings', params.appUrl);
+  url.hash = 'default-picks';
+  return withCampaign(url, params.campaign);
+}
+
 /**
  * Subscribe links for the pick-lock calendar (web `lib/locksCalendar.ts`,
  * served at `/calendar/picks.ics`). Apple Mail opens `webcal:` as a

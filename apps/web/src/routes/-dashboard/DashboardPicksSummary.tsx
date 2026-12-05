@@ -5,6 +5,7 @@ import { Suspense, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { CalendarSubscribe } from '@/components/CalendarSubscribe';
+import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { H2HDuelFocusModal } from '@/components/H2HDuelFocusModal';
 import { H2HDuelFormGuide } from '@/components/H2HDuelFormGuide';
 import type { H2HMatchup } from '@/components/H2HMatchupGrid';
@@ -62,6 +63,7 @@ export function DashboardPicksSummary({
   picks,
   drivers,
   matchups,
+  defaultApplied,
 }: {
   raceId: Id<'races'>;
   raceSlug: string;
@@ -70,6 +72,8 @@ export function DashboardPicksSummary({
   picks: SessionPicks;
   drivers: Doc<'drivers'>[];
   matchups: H2HMatchup[] | undefined;
+  /** Which half of this session's picks a lock wrote from default picks. */
+  defaultApplied?: { top5: boolean; h2h: boolean };
 }) {
   const [top5OverlayOpen, setTop5OverlayOpen] = useState(false);
   const [h2hOverlayOpen, setH2HOverlayOpen] = useState(false);
@@ -95,7 +99,12 @@ export function DashboardPicksSummary({
   // were already locked when the picks were first submitted.
   const hasCard = top5.length > 0;
 
-  const detail = summaryDetail({ session, editable, hasCard });
+  const detail = summaryDetail({
+    session,
+    editable,
+    hasCard,
+    usedDefaults: Boolean(defaultApplied?.top5 || defaultApplied?.h2h),
+  });
 
   // The share lives on the saved card because that is where a player is when
   // the picks are fresh and the group chat is one tap away. It stays until the
@@ -108,7 +117,11 @@ export function DashboardPicksSummary({
       : [];
   });
   const share =
-    hasCard && !session.hasResult && sharedDrivers.length === 5 ? (
+    hasCard &&
+    !session.hasResult &&
+    // Picks a lock wrote from defaults are not shared as the player's picks.
+    !defaultApplied?.top5 &&
+    sharedDrivers.length === 5 ? (
       <SharePicksButton
         text={buildPicksMessageText({
           raceName,
@@ -187,7 +200,18 @@ export function DashboardPicksSummary({
         <>
           <div>
             <div className={PICKS_LABEL_ROW}>
-              <p className="text-xs font-medium text-text-muted">Your Top 5</p>
+              {/* A default is labelled as one and never called "your" Top 5:
+                  the player did not pick it for this session. */}
+              {defaultApplied?.top5 ? (
+                <p className="flex items-center gap-2 text-xs font-medium text-text-muted">
+                  Top 5
+                  <DefaultPicksLabel />
+                </p>
+              ) : (
+                <p className="text-xs font-medium text-text-muted">
+                  Your Top 5
+                </p>
+              )}
               {share || editable ? (
                 <div className="flex items-center gap-3">
                   {share}
@@ -222,8 +246,9 @@ export function DashboardPicksSummary({
                   the card does not render), so a tick here read as the two
                   halves being graded on different scales. Whether the duels are
                   finished is already the whole point of the hint opposite. */}
-              <p className="text-xs font-medium text-text-muted">
+              <p className="flex items-center gap-2 text-xs font-medium text-text-muted">
                 Team-mate picks
+                {defaultApplied?.h2h ? <DefaultPicksLabel /> : null}
               </p>
               {/* A hint, not a heading: quiet, and on the row it belongs to. */}
               {editable && h2hTotal > 0 ? (
@@ -379,15 +404,20 @@ export function DashboardPicksSummary({
  * session, where the only remaining question is when points arrive, and a
  * scored one, where the bars below are the picks rather than the results and a
  * reader should not have to work that out.
+ *
+ * A locked session the lock filled from default picks says so: "Locked in"
+ * would claim the player picked it. The label beside each half says which.
  */
 function summaryDetail({
   session,
   editable,
   hasCard,
+  usedDefaults,
 }: {
   session: DashboardSessionState;
   editable: boolean;
   hasCard: boolean;
+  usedDefaults: boolean;
 }): string | null {
   if (!hasCard) {
     return editable ? null : 'This session locked before you picked for it.';
@@ -396,7 +426,9 @@ function summaryDetail({
     return null;
   }
   if (!editable) {
-    return 'Locked in. Points land once the results are published.';
+    return usedDefaults
+      ? 'Your default picks were used. Points land once the results are published.'
+      : 'Locked in. Points land once the results are published.';
   }
   return null;
 }

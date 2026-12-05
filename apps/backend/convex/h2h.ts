@@ -5,7 +5,9 @@ import { ConvexError, v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
+import { recordFirstWeekendDuels } from './defaultPicks';
 import { getOrCreateViewer, getViewer, requireViewer } from './lib/auth';
+import { hasOwnTop5ForRace } from './lib/ownPicks';
 import {
   isRaceAcceptingPredictions,
   loadNextUpcomingRace,
@@ -954,14 +956,9 @@ export const submitH2HPredictions = mutation({
       );
     }
 
-    // Gate: user must have main predictions submitted first
-    const mainPrediction = await ctx.db
-      .query('predictions')
-      .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', viewer._id).eq('raceId', args.raceId),
-      )
-      .first();
-    if (!mainPrediction) {
+    // Gate: user must have main predictions submitted first. A Top 5 written
+    // from default picks at a lock is not one the player submitted.
+    if (!(await hasOwnTop5ForRace(ctx, viewer._id, args.raceId))) {
       throw new ConvexError('Submit your top 5 predictions first');
     }
 
@@ -993,7 +990,11 @@ export const submitH2HPredictions = mutation({
         q.eq('userId', viewer._id).eq('raceId', args.raceId),
       )
       .take(MAX_H2H_PREDICTIONS_PER_RACE);
-    const hasExistingPredictionsForRace = existingForRace.length > 0;
+    // Rows written from default picks (only ever in locked sessions) are not
+    // the player's: their first save still seeds every open session.
+    const hasExistingPredictionsForRace = existingForRace.some(
+      (row) => row.source !== 'default',
+    );
 
     const sessionsToUpdate = resolveH2HSessionsToUpdate({
       hasSprint: Boolean(race.hasSprint),
@@ -1060,6 +1061,18 @@ export const submitH2HPredictions = mutation({
     if (updatedCount === 0) {
       throw new ConvexError('All sessions are locked');
     }
+
+    // The first duel picks saved in a season fill a default made from the
+    // first weekend Top 5. A no-op before DEFAULT_PICKS_FIRST_SEASON.
+    await recordFirstWeekendDuels(ctx, {
+      userId: viewer._id,
+      race,
+      picks: picks.map((pick) => ({
+        matchup: matchups[args.picks.indexOf(pick)]!,
+        predictedWinnerId: pick.predictedWinnerId,
+      })),
+      now,
+    });
 
     return { ok: true, updatedCount };
   },

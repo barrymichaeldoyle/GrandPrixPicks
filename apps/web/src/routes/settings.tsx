@@ -11,8 +11,10 @@ import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { trackRegionalPreference } from '@/lib/analytics';
 import { toUserFacingMessage } from '@/lib/userFacingError';
 import { useNow } from '@/lib/testing/now';
+import { useSeasonPicksAnnounced } from '@/lib/seasonPicksFlag';
 
 import { NotificationsSection } from './settings/-components/NotificationsSection';
+import { DefaultPicksSettings } from './settings/-components/DefaultPicksSection';
 import { ProfileSection } from './settings/-components/ProfileSection';
 import { PurchaseSuccessBanner } from './settings/-components/PurchaseSuccessBanner';
 import { RegionalSection } from './settings/-components/RegionalSection';
@@ -55,6 +57,8 @@ const SETTINGS_NAV = [
   { href: '#regional', label: 'Regional' },
   { href: '#notifications', label: 'Notifications' },
 ] as const;
+/** Joins the nav after Profile once season picks are announced. */
+const DEFAULT_PICKS_NAV = { href: '#default-picks', label: 'Default picks' };
 
 const PUSH_SUBSCRIBE_ERROR =
   'Push notifications could not be turned on for this device. Try again.';
@@ -64,6 +68,10 @@ function SettingsPage() {
   const { isSignedIn, isLoaded } = useViewerSession();
   const navigate = useNavigate();
   const search = Route.useSearch();
+  const seasonPicksAnnounced = useSeasonPicksAnnounced();
+  const settingsNav = seasonPicksAnnounced
+    ? [SETTINGS_NAV[0], DEFAULT_PICKS_NAV, ...SETTINGS_NAV.slice(1)]
+    : SETTINGS_NAV;
 
   const me = useQuery(api.users.me, isSignedIn ? {} : 'skip');
   const hasCurrentSeasonPass = useQuery(
@@ -242,7 +250,7 @@ function SettingsPage() {
             // room without hardcoding what the header happens to measure.
             className="sticky top-(--nav-height) z-10 -mx-1 flex gap-1 overflow-x-auto bg-page px-1 py-1 md:top-[calc(var(--nav-height)+2rem)] md:mx-0 md:flex-col md:overflow-visible md:bg-transparent md:p-0"
           >
-            {SETTINGS_NAV.map((item) => (
+            {settingsNav.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -255,6 +263,8 @@ function SettingsPage() {
 
           <div className="min-w-0 space-y-4">
             <ProfileSection user={me} {...profileForm} />
+
+            {seasonPicksAnnounced ? <DefaultPicksSettings /> : null}
 
             {hasCurrentSeasonPass === true ? (
               <SeasonPassSection

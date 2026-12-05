@@ -101,6 +101,10 @@ const payload = v.union(
     lockAt: v.number(),
     sessions: v.array(sessionRow),
     lapsed: v.optional(lapsedLead),
+    // True when the reader has default picks that this weekend's locks would
+    // write for any session they leave unpicked (`defaultPicks.ts`). Absent
+    // otherwise, and the mail is unchanged.
+    hasDefaultPicks: v.optional(v.literal(true)),
   }),
   v.object({
     kind: v.literal('signup'),
@@ -137,6 +141,17 @@ const payload = v.union(
       ),
     ),
     nextRace: v.optional(nextRace),
+    // Present when any of this weekend's scored picks were written from the
+    // reader's default picks (`defaultPicks.ts`); absent otherwise, and the
+    // mail is unchanged. `sessions` are the full labels of the sessions that
+    // used them, in weekend order; `wholeWeekend` is every session of it.
+    defaultPicks: v.optional(
+      v.object({
+        sessions: v.array(v.string()),
+        wholeWeekend: v.boolean(),
+        settingsUrl: v.string(),
+      }),
+    ),
   }),
 );
 
@@ -265,6 +280,34 @@ export function seasonRecapEmailCopy(recap: {
   };
 }
 
+/** "Qualifying", "Sprint and Race", "Sprint Qualifying, Sprint and Race". */
+function listLabels(labels: ReadonlyArray<string>): string {
+  if (labels.length <= 1) {
+    return labels.join('');
+  }
+  return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+}
+
+/**
+ * The results mail's line for a reader whose default picks were scored for
+ * some or all of the weekend. Names the sessions unless it was all of them,
+ * so it stays true when the reader picked some sessions themselves.
+ */
+export function defaultPicksUsedLine(used: {
+  sessions: ReadonlyArray<string>;
+  wholeWeekend: boolean;
+}): string {
+  return used.wholeWeekend || used.sessions.length === 0
+    ? 'Your default picks were used this weekend.'
+    : `Your default picks were used for ${listLabels(used.sessions)}.`;
+}
+
+export const DEFAULT_PICKS_LINK_LABEL = 'Change your default picks';
+
+/** The reminder's line for a reader who has default picks to fall back on. */
+export const REMINDER_DEFAULT_PICKS_LINE =
+  "Your default picks will be used for any session you don't pick.";
+
 /** "Next: Mexican Grand Prix. Picks lock Sat, 31 Oct, 21:00 UTC." */
 export function nextRaceLine(
   next: { name: string; lockAt: number } | null | undefined,
@@ -349,6 +392,9 @@ export const deliver = internalAction({
           ...(lapsed?.headline ? [lapsed.headline, ''] : []),
           ...(lastPlayed ? [lastPlayed, ''] : []),
           `Predictions for the ${args.payload.raceName} lock in ${timeUntilLock}.`,
+          ...(args.payload.hasDefaultPicks
+            ? [REMINDER_DEFAULT_PICKS_LINE]
+            : []),
           '',
           ...sessions.map((s) => `${s.label}: ${s.date}, ${s.time}`),
           ...(lapsed?.writeupUrl ? ['', lapsed.writeupUrl] : []),
@@ -372,6 +418,11 @@ export const deliver = internalAction({
                 : undefined
             }
             lastPlayed={lastPlayed ?? undefined}
+            defaultPicksLine={
+              args.payload.hasDefaultPicks
+                ? REMINDER_DEFAULT_PICKS_LINE
+                : undefined
+            }
           />
         );
       } else if (args.payload.kind === 'season_recap') {
@@ -433,14 +484,24 @@ export const deliver = internalAction({
           />
         );
       } else {
-        const { raceName } = args.payload;
+        const { raceName, defaultPicks } = args.payload;
         const copy = summaryEmailCopy(raceName);
         const next = args.payload.nextRace;
         const helperText = nextRaceLine(next, args.timezone);
+        const notice = defaultPicks
+          ? {
+              text: defaultPicksUsedLine(defaultPicks),
+              linkLabel: DEFAULT_PICKS_LINK_LABEL,
+              url: defaultPicks.settingsUrl,
+            }
+          : undefined;
         subject = copy.subject;
         lines = [
           copy.headline,
           copy.intro,
+          ...(notice
+            ? ['', notice.text, `${notice.linkLabel}: ${notice.url}`]
+            : []),
           ...(helperText ? ['', helperText, next!.raceUrl] : []),
         ];
         body = (
@@ -457,6 +518,7 @@ export const deliver = internalAction({
             secondaryCtaLabel={next ? `Make ${next.name} picks` : undefined}
             secondaryCtaUrl={next?.raceUrl}
             helperText={helperText}
+            notice={notice}
             calendarLinks={buildCalendarLinks('https://grandprixpicks.com')}
             footerText="You're receiving this because you have result notifications enabled."
           />

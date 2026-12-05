@@ -1,3 +1,4 @@
+import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
 import { useQuery } from '@tanstack/react-query';
@@ -413,6 +414,10 @@ function ProfilePage() {
                     const scoredSessionCount = Object.values(
                       weekend.sessions,
                     ).filter((session) => session?.points != null).length;
+                    // Any session a lock filled from default picks.
+                    const usedDefaultPicks = Object.values(
+                      weekend.sessions,
+                    ).some((session) => session?.isDefault === true);
 
                     return (
                       <li
@@ -436,6 +441,9 @@ function ProfilePage() {
                               {scoredSessionCount === 1
                                 ? 'session'
                                 : 'sessions'}
+                              {usedDefaultPicks ? (
+                                <DefaultPicksLabel className="ml-2" />
+                              ) : null}
                             </span>
                           </span>
                           <span className="w-14 shrink-0 text-right">

@@ -135,12 +135,16 @@ export async function sessionConsensus(
     return null;
   }
 
-  const predictions = await ctx.db
-    .query('predictions')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', race._id).eq('sessionType', sessionType),
-    )
-    .take(MAX_PREDICTIONS);
+  // Picks written from default picks at the lock are not the crowd's
+  // choices for this weekend, so they are neither counted nor entrants.
+  const predictions = (
+    await ctx.db
+      .query('predictions')
+      .withIndex('by_race_session', (q) =>
+        q.eq('raceId', race._id).eq('sessionType', sessionType),
+      )
+      .take(MAX_PREDICTIONS)
+  ).filter((prediction) => prediction.source !== 'default');
 
   const entrants = predictions.length;
   if (entrants < MIN_ENTRANTS) {

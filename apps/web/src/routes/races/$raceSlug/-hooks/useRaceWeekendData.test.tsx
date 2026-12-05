@@ -26,6 +26,7 @@ import { useRaceWeekendData } from './useRaceWeekendData';
 const convexAuth = { isLoading: false, isAuthenticated: true };
 let weekendPredictions: unknown = undefined;
 let h2hPredictions: unknown = undefined;
+let defaultApplied: unknown = undefined;
 
 // `vite.config.ts` aliases `@/integrations/convex/query` to `convex/react`
 // under vitest, so both hooks the module tree reaches for live behind this one
@@ -38,6 +39,9 @@ vi.mock('convex/react', () => ({
     }
     if (reference === 'h2h:myH2HPredictionsForRace') {
       return h2hPredictions;
+    }
+    if (reference === 'defaultPicks:getMyDefaultAppliedForRace') {
+      return defaultApplied;
     }
     return undefined;
   },
@@ -60,6 +64,9 @@ vi.mock('@convex-generated/api', () => ({
       myH2HPredictionsForRace: 'h2h:myH2HPredictionsForRace',
     },
     liveScoring: { getActiveSnapshot: 'liveScoring:getActiveSnapshot' },
+    defaultPicks: {
+      getMyDefaultAppliedForRace: 'defaultPicks:getMyDefaultAppliedForRace',
+    },
   },
 }));
 
@@ -174,5 +181,79 @@ describe('useRaceWeekendData / isViewerPredictionDataLoading', () => {
     weekendPredictions = null;
     h2hPredictions = null;
     expect(loadingFor({ isSignedIn: false, isAuthLoaded: true })).toBe(false);
+  });
+});
+
+describe('useRaceWeekendData / default picks are not the player picking', () => {
+  const NOW = 1_756_000_000_000;
+  // Qualifying has locked; the race is still open.
+  const lockedQuali = {
+    ...(race as object),
+    qualiLockAt: NOW - 1,
+    predictionLockAt: NOW + 86_400_000,
+  } as never;
+  const PICKS = ['a', 'b', 'c', 'd', 'e'];
+
+  function statusFor() {
+    let observed: Record<string, boolean> | null = null;
+    function Probe() {
+      const { hasPredictions, hasH2HPredictions, hasAnyPicks } =
+        useRaceWeekendData({
+          race: lockedQuali,
+          isAuthLoaded: true,
+          isSignedIn: true,
+        });
+      useLayoutEffect(() => {
+        observed = { hasPredictions, hasH2HPredictions, hasAnyPicks };
+      });
+      return null;
+    }
+    act(() => {
+      root.render(<Probe />);
+    });
+    return observed;
+  }
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    defaultApplied = undefined;
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('counts picks the player made', () => {
+    weekendPredictions = {
+      predictions: { quali: PICKS, race: PICKS },
+      defaultSessions: [],
+    };
+    h2hPredictions = { quali: { m1: 'a' }, race: { m1: 'a' } };
+    defaultApplied = { top5: [], h2h: [] };
+    expect(statusFor()).toEqual({
+      hasPredictions: true,
+      hasH2HPredictions: true,
+      hasAnyPicks: true,
+    });
+  });
+
+  it('does not count sessions a lock filled from default picks', () => {
+    weekendPredictions = {
+      predictions: { quali: PICKS, race: null },
+      defaultSessions: ['quali'],
+    };
+    h2hPredictions = { quali: { m1: 'a' }, race: null };
+    defaultApplied = { top5: ['quali'], h2h: ['quali'] };
+    expect(statusFor()).toEqual({
+      hasPredictions: false,
+      hasH2HPredictions: false,
+      // Still scored, so the weekend's score shows.
+      hasAnyPicks: true,
+    });
   });
 });

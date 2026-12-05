@@ -5,6 +5,7 @@ import type { MutationCtx } from './_generated/server';
 import { internalMutation, internalQuery, mutation } from './_generated/server';
 import { scheduleSessionLockNotifications } from './inAppNotifications';
 import { getViewer, requireAdmin } from './lib/auth';
+import { hasEverPickedTop5 } from './lib/ownPicks';
 import { calendarRaces, loadNextUpcomingRace } from './lib/calendarRaces';
 import {
   sessionLocks,
@@ -76,12 +77,8 @@ export const sendSignupPredictionNudgeForUser = internalMutation({
       return null;
     }
     const now = Date.now();
-    if (
-      await ctx.db
-        .query('predictions')
-        .withIndex('by_user', (q) => q.eq('userId', user._id))
-        .first()
-    ) {
+    // Only a pick the player made counts as having picked.
+    if (await hasEverPickedTop5(ctx, user._id)) {
       return null;
     }
     const race = await loadNextUpcomingRace(ctx, now);

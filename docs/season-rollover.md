@@ -19,6 +19,36 @@ file that owns it, so a change there knows to update this.
 - **The landing page.** With no upcoming race it shows `OffSeasonHero`, which
   counts down to the opener in `apps/web/src/lib/calendar2027.ts` and takes
   addresses for one email (`seasonReminders.ts`).
+- **The signed-in dashboard.** `DashboardSeasonCard`
+  (`apps/web/src/routes/-dashboard/DashboardSeasonCard.tsx`) takes the picks
+  card's place while `seasonRecap.getMyOffSeasonRecap` returns a season: no
+  race is open for picks (`loadNextUpcomingRace`), and every non-cancelled
+  round of `getLastRacedSeason` is `finished`. A round is only `finished` once
+  its race result is published, so the card cannot appear during the final
+  weekend. Everything on it is from the season board (Top 5 plus H2H, the
+  board `/leaderboard` shows and the one that decides the champion): the
+  champion is its P1, and the viewer's "Rank", "Points" and best weekend are
+  their row on it, as their recap page prints them, with a link to that page
+  and its share buttons. For the eight
+  hours after the final race starts it sits under that race's result in the
+  feed, as the picks card would (`picksFollowFeed`), then leads. Seeding the
+  next season's first race re-runs the query and the picker leads again.
+  The news under it is the dashboard feed (`FeedContent`): `globalNews`
+  stories are authorless `race_news` feed events, which every viewer's feed
+  carries, so there is no separate news list. The card is in the SSR payload
+  (`home.getDashboardPageData`, field `offSeason`).
+- **The season recap.** `seasonRecap.loadSeasonRecap` leads with `combined`:
+  the player's row on the season board, read from the same rows
+  `/leaderboard`'s season view ranks (`leaderboards.loadCombinedSeasonRows`,
+  competition ranking, so players level on points share a place and the next
+  place is skipped). Its weekends, best weekend and best session are Top 5
+  plus H2H points too, the weekend board's measure
+  (`lib/weekendRank.combinedRankWithinRace`). `topFive` and `h2h` are the
+  detail under it. Every place the recap is expressed uses `combined`: the
+  page (`/p/:username/season`), its OG card (`server/routes/og/season.get.ts`),
+  the share text (`buildSeasonRecapShareText`), the dashboard card, and the
+  season-end email (`notificationEmails.ts`, kind `season_recap`). A player
+  who only made duel picks still gets a recap from it.
 
 ## Before seeding the new season
 
@@ -38,7 +68,10 @@ file that owns it, so a change there knows to update this.
    (`pairingsForRound`, `driverStintsForSeason`, `roundsWithSeatMoves`,
    `seatMovesForRound`) all take the season. `currentPairings` and the
    seeders' default follow `LINEUP_SEASON`, which moves on the day picks
-   open.
+   open. **Done for 2027 on 2026-12-05** (`TEAMMATE_PAIRINGS_2027`, all 22
+   drivers already in the roster), because season picks need the grid before
+   the calendar exists. Declared only: nothing is seeded and `LINEUP_SEASON`
+   is still 2026.
 4. **Circuits.** Every round of `calendar2027.ts` resolves to a circuit and a
    flag (`calendar2027.test.ts`). A new venue needs an entry in
    `packages/shared/src/circuits.ts` and `raceCountries.ts`.
@@ -76,3 +109,13 @@ file that owns it, so a change there knows to update this.
   season's pass earlier means doing step 2 above earlier: the query answers
   true as soon as that season has a race seeded.
 - `calendar2027.ts` and the `/f1-2027-calendar` page are named for one season.
+
+## Season picks and default picks
+
+New for 2027 and not yet announced (January 2027): a pre-season prediction of
+the championship, locked at the start of testing, and a per-player default
+pick written into any session a player has not picked when it locks. Both are
+built and inert for 2026. Behaviour, the lock and what stays unannounced:
+[`season-picks.md`](season-picks.md). Each later season needs its own lock
+added to `SEASON_PICKS_LOCK_AT` in `packages/shared/src/seasonPicks.ts`, or it
+has no season picks.

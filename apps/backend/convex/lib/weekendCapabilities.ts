@@ -11,7 +11,10 @@ export type SessionCapability = {
   lockAt: number | null;
   isLocked: boolean;
   hasResult: boolean;
+  /** The viewer saved a Top 5 here. Picks written from their default picks
+   *  at the lock (`source: 'default'`) do not count. */
   hasTop5: boolean;
+  /** As `hasTop5`, for duel picks. */
   hasH2H: boolean;
   /** A first/cascade save may write to this session */
   canCreate: boolean;

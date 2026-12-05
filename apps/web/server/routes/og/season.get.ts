@@ -48,10 +48,11 @@ export default async function handler(event: RouteEvent) {
             by: resolveDisplayName(recap.player),
             season: recap.season,
             seasonComplete: recap.seasonComplete,
-            points: recap.topFive.points,
-            rank: recap.topFive.rank,
-            players: recap.topFive.players,
-            weekendsScored: recap.topFive.weekendsScored,
+            // The season board, Top 5 plus H2H, as the recap page leads.
+            points: recap.combined.points,
+            rank: recap.combined.rank,
+            players: recap.combined.players,
+            weekendsScored: recap.combined.weekendsScored,
             exactPicks: recap.topFive.exactPicks,
             winnerCalls: recap.topFive.winnerCalls,
             bestWeekend: recap.bestWeekend

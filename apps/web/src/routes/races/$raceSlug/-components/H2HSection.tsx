@@ -1,3 +1,4 @@
+import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { api } from '@convex-generated/api';
 import type { Doc } from '@convex-generated/dataModel';
 import { useQuery } from '@/integrations/convex/query';
@@ -125,6 +126,15 @@ export function H2HSection({
   );
   const selectedSessionHasH2H =
     !isLoadingPredictions && h2hPredictions?.[selectedSession] != null;
+  // Duel picks a lock wrote from the player's default picks. Only a locked
+  // session can have them, so an open one never asks.
+  const defaultApplied = useQuery(
+    api.defaultPicks.getMyDefaultAppliedForRace,
+    selectedSessionLocked ? { raceId: race._id } : 'skip',
+  );
+  const selectedSessionIsDefault =
+    selectedSessionHasH2H &&
+    (defaultApplied?.h2h.includes(selectedSession) ?? false);
 
   // H2H picks sharing (this section only renders before the session has
   // published results, so these are always pre-result picks).
@@ -142,7 +152,10 @@ export function H2HSection({
       return null;
     })
     .filter((code): code is string => code != null);
-  const canShareH2HPicks = selectedSessionHasH2H && myH2HPickCodes.length > 0;
+  const canShareH2HPicks =
+    selectedSessionHasH2H &&
+    !selectedSessionIsDefault &&
+    myH2HPickCodes.length > 0;
   const h2hPicksShareText = canShareH2HPicks
     ? buildH2HPicksShareText({
         raceName: race.name,
@@ -212,6 +225,7 @@ export function H2HSection({
               </>
             )}
           </h2>
+          {selectedSessionIsDefault ? <DefaultPicksLabel /> : null}
           {/* Locked shows as the absence of Edit, not as a badge: the
               session line above already says "Locked" once for both halves.
               See `top5HeaderAside`. */}
@@ -245,7 +259,7 @@ export function H2HSection({
       <ErrorBoundary>
         {isLoadingPredictions ? (
           <InlineLoader />
-        ) : hasH2HPredictions ? (
+        ) : hasH2HPredictions || selectedSessionIsDefault ? (
           <>
             <H2HWinnersStrip
               matchups={matchups}

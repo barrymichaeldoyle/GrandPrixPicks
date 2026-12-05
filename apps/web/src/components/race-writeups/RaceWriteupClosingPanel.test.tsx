@@ -36,7 +36,9 @@ vi.mock('@/integrations/clerk/useViewerSession', () => ({
 }));
 
 const predictions = vi.hoisted(() => ({
-  value: undefined as { predictions: Record<string, unknown> } | undefined,
+  value: undefined as
+    | { predictions: Record<string, unknown>; defaultSessions?: string[] }
+    | undefined,
 }));
 vi.mock('@/integrations/convex/query', () => ({
   useQuery: () => predictions.value,
@@ -110,5 +112,17 @@ describe('race write-up closing panel', () => {
     expect(container!.textContent).toContain('Your Baku picks are in');
     expect(container!.textContent).not.toContain('Make your Baku picks');
     expect(container!.textContent).toContain('Review your picks');
+  });
+
+  it('does not count picks a lock wrote from default picks as made', () => {
+    viewerSession.isSignedIn = true;
+    predictions.value = {
+      predictions: { quali: ['a'], race: null },
+      defaultSessions: ['quali'],
+    };
+    render();
+
+    expect(container!.textContent).toContain('Make your Baku picks');
+    expect(container!.textContent).not.toContain('Your Baku picks are in');
   });
 });

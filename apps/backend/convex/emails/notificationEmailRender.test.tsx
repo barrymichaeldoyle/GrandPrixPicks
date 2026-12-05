@@ -3,12 +3,15 @@ import { render } from 'react-email';
 import { describe, expect, it } from 'vitest';
 
 import {
+  DEFAULT_PICKS_LINK_LABEL,
+  defaultPicksUsedLine,
   formatSessionSchedule,
   formatTimeUntil,
   lastPlayedLine,
   nextRaceLine,
   ordinal,
   recapEmailCopy,
+  REMINDER_DEFAULT_PICKS_LINE,
   summaryEmailCopy,
 } from './deliverNotificationEmail';
 import { PredictionReminderEmail } from './PredictionReminderEmail';
@@ -60,6 +63,7 @@ describe('notification email templates', () => {
     expect(html).toContain('Sun, 27 Sep');
     expect(html).toContain('utm_medium=email');
     expect(html).toContain(shared.unsubscribeUrl);
+    expect(html).not.toMatch(/default picks/i);
   });
 
   it('renders the summary without scores, rank or a finishing position', async () => {
@@ -94,6 +98,7 @@ describe('notification email templates', () => {
     expect(text).not.toMatch(/\b\d+\s+points?\b/i);
     expect(text).not.toMatch(/\bP\d+\b/);
     expect(text).not.toContain('Best pick');
+    expect(text).not.toMatch(/default picks/i);
     expect(html).toContain(shared.unsubscribeUrl);
   });
 
@@ -172,6 +177,62 @@ describe('notification email templates', () => {
     expect(html).not.toMatch(/\b\d+\s+points?\b/i);
   });
 
+  it('says default picks were used, with the link to change them, still spoiler-free', async () => {
+    const settingsUrl =
+      'https://grandprixpicks.com/settings?utm_campaign=weekend_summary#default-picks';
+    const html = await render(
+      <ResultsEmailShell
+        {...shared}
+        previewText="Scores are in. Open the site when you've watched the race."
+        headline="Your Azerbaijan Grand Prix results are ready"
+        intro="This email doesn't include any results, so it's safe to open before you've watched."
+        raceName="Azerbaijan Grand Prix"
+        raceUrl="https://grandprixpicks.com/leaderboard?time=weekend&raceId=x"
+        round={17}
+        countryCode="az"
+        primaryCtaLabel="View my results"
+        notice={{
+          text: defaultPicksUsedLine({
+            sessions: ['Qualifying'],
+            wholeWeekend: false,
+          }),
+          linkLabel: DEFAULT_PICKS_LINK_LABEL,
+          url: settingsUrl,
+        }}
+        footerText="You're receiving this because you have result notifications enabled."
+      />,
+    );
+    const text = readableHtml(html);
+    expect(text).toContain('Your default picks were used for Qualifying.');
+    expect(text).toContain('Change your default picks');
+    expect(html).toContain(settingsUrl.replaceAll('&', '&amp;'));
+    // Beside the score's stand-in, ahead of the button that opens it.
+    expect(text.indexOf('Your default picks were used')).toBeLessThan(
+      text.indexOf('View my results'),
+    );
+    expect(text).not.toMatch(/\b\d+\s+points?\b/i);
+  });
+
+  it('tells a reminder reader their default picks will be used', async () => {
+    const html = await render(
+      <PredictionReminderEmail
+        {...shared}
+        raceName="Azerbaijan Grand Prix"
+        raceUrl="https://grandprixpicks.com/races/azerbaijan-2026?utm_medium=email"
+        timeUntilLock="24 hours"
+        round={17}
+        countryCode="az"
+        sessions={[]}
+        defaultPicksLine={REMINDER_DEFAULT_PICKS_LINE}
+      />,
+    );
+    const text = readableHtml(html);
+    expect(text).toContain(
+      "Your default picks will be used for any session you don't pick.",
+    );
+    expect(text).toContain('Submit Your Picks');
+  });
+
   it('renders the signup nudge with an unsubscribe link', async () => {
     const html = await render(
       <SignupNudgeEmail
@@ -182,6 +243,28 @@ describe('notification email templates', () => {
     );
     expect(html).toContain(`background-color:${emailColors.page}`);
     expect(html).toContain(shared.unsubscribeUrl);
+  });
+});
+
+describe('default picks line', () => {
+  it('names the sessions unless it was the whole weekend', () => {
+    expect(
+      defaultPicksUsedLine({ sessions: ['Qualifying'], wholeWeekend: false }),
+    ).toBe('Your default picks were used for Qualifying.');
+    expect(
+      defaultPicksUsedLine({
+        sessions: ['Sprint Qualifying', 'Sprint', 'Race'],
+        wholeWeekend: false,
+      }),
+    ).toBe(
+      'Your default picks were used for Sprint Qualifying, Sprint and Race.',
+    );
+    expect(
+      defaultPicksUsedLine({
+        sessions: ['Qualifying', 'Race'],
+        wholeWeekend: true,
+      }),
+    ).toBe('Your default picks were used this weekend.');
   });
 });
 

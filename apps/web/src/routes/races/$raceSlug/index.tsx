@@ -513,6 +513,7 @@ function RaceDetailPage() {
     isViewerPredictionDataLoading,
     hasPredictions,
     hasH2HPredictions,
+    hasAnyPicks,
     hasPublishedResults,
     publishedSessionSet,
     h2hPointsBySession,
@@ -689,6 +690,7 @@ function RaceDetailPage() {
         weekendStatus={{
           hasPredictions,
           hasH2HPredictions,
+          hasAnyPicks,
           hasPublishedResults,
           allEventsScored,
           pointsSoFar,

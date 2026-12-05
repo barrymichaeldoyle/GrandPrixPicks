@@ -8,8 +8,20 @@ export type ViewerState = {
 
 /** Aggregate prediction/result status for the whole weekend. */
 export type WeekendStatus = {
+  /**
+   * The viewer saved a Top 5 for some session of this weekend. Picks a lock
+   * wrote from their default picks (`docs/season-picks.md`) do not count:
+   * this is "have they picked", which decides the start-picking prompts.
+   */
   hasPredictions: boolean;
+  /** As `hasPredictions`, for duel picks. */
   hasH2HPredictions: boolean;
+  /**
+   * Any Top 5 for this weekend, default picks included: they are scored, so
+   * the weekend's score, recap and session tabs show for them. Defaults to
+   * `hasPredictions`.
+   */
+  hasAnyPicks?: boolean;
   hasPublishedResults: boolean;
   allEventsScored: boolean;
   pointsSoFar: number;

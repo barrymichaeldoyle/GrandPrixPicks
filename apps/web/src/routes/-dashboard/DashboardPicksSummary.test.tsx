@@ -328,4 +328,54 @@ describe('DashboardPicksSummary', () => {
       el.querySelector('[data-testid="summary-finish-h2h"]'),
     ).not.toBeNull();
   });
+
+  describe('default picks', () => {
+    const locked = openSession({
+      isLocked: true,
+      canEdit: false,
+      denialReason: 'session_locked',
+    });
+
+    it('labels nothing for a player without default picks', () => {
+      const el = render({ session: locked });
+      expect(
+        el.querySelector('[data-testid="default-picks-label"]'),
+      ).toBeNull();
+      expect(el.textContent).toContain('Your Top 5');
+      expect(el.textContent).toContain(
+        'Locked in. Points land once the results are published.',
+      );
+      expect(el.textContent).not.toContain('default picks were used');
+    });
+
+    it('labels a Top 5 a lock wrote from defaults and does not call it theirs', () => {
+      const el = render({
+        session: locked,
+        defaultApplied: { top5: true, h2h: false },
+      });
+      const labels = el.querySelectorAll('[data-testid="default-picks-label"]');
+      expect(labels).toHaveLength(1);
+      expect(labels[0]!.textContent).toBe('Default picks');
+      expect(el.textContent).not.toContain('Your Top 5');
+      // Not shared as the player's own picks.
+      expect(el.querySelector('[data-testid="share-picks"]')).toBeNull();
+      // Nor described as locked in by them.
+      expect(el.textContent).toContain(
+        'Your default picks were used. Points land once the results are published.',
+      );
+      expect(el.textContent).not.toContain('Locked in.');
+    });
+
+    it('labels default duel picks on their own', () => {
+      const el = render({
+        session: locked,
+        defaultApplied: { top5: false, h2h: true },
+      });
+      expect(
+        el.querySelectorAll('[data-testid="default-picks-label"]'),
+      ).toHaveLength(1);
+      expect(el.textContent).toContain('Your Top 5');
+      expect(el.textContent).toContain('Your default picks were used.');
+    });
+  });
 });

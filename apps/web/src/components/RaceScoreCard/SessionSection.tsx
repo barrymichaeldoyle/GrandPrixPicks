@@ -1,6 +1,7 @@
 import { Lock, Trophy } from 'lucide-react';
 
 import type { SessionType } from '@/lib/sessions';
+import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { SESSION_LABELS } from '@/lib/sessions';
 import { SessionPicksGrid } from './SessionPicksGrid';
 import { SessionResultsTable } from './SessionResultsTable';
@@ -84,6 +85,7 @@ export function SessionSection({
                 <span className="font-title text-xs font-semibold text-text-muted">
                   Top 5
                 </span>
+                {sessionData.isDefault ? <DefaultPicksLabel /> : null}
               </div>
               {sessionData.points != null ? (
                 <span className="text-xs font-semibold text-accent">
@@ -98,11 +100,16 @@ export function SessionSection({
             />
           </div>
         ) : (
-          <SessionPicksGrid
-            picks={sessionData.picks}
-            breakdown={sessionData.breakdown}
-            compact={false}
-          />
+          <>
+            {sessionData.isDefault ? (
+              <DefaultPicksLabel className="mb-2" />
+            ) : null}
+            <SessionPicksGrid
+              picks={sessionData.picks}
+              breakdown={sessionData.breakdown}
+              compact={false}
+            />
+          </>
         ))}
 
       {/* No picks message */}

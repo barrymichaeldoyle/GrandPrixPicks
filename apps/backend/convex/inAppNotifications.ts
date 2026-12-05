@@ -4,6 +4,7 @@ import {
   NOTIFICATION_TYPES_BY_FILTER,
   type NotificationFilter,
 } from '@grandprixpicks/shared/notifications';
+import { defaultPicksApplyTo } from '@grandprixpicks/shared/seasonPicks';
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 
@@ -518,6 +519,24 @@ export const notifyUsersSessionLocked = internalMutation({
       sprint: race.sprintLockAt,
       race: race.predictionLockAt,
     }[args.sessionType];
+
+    // Default picks go in at the lock, before the 15-minute window below so a
+    // late-running lock job still applies them. Never before the lock, and
+    // never for a season before DEFAULT_PICKS_FIRST_SEASON (nothing is even
+    // scheduled). Idempotent, so a repeated lock job is harmless.
+    if (
+      race.status !== 'cancelled' &&
+      currentLock &&
+      currentLock <= Date.now() &&
+      defaultPicksApplyTo(race.season)
+    ) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.defaultPicks.applyDefaultPicksForSession,
+        { raceId: args.raceId, sessionType: args.sessionType },
+      );
+    }
+
     if (
       race.status === 'cancelled' ||
       !currentLock ||
@@ -551,7 +570,12 @@ export const notifyUsersSessionLocked = internalMutation({
       .withIndex('by_race_session', (q) =>
         q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
       )) {
-      if (existingNotificationUserIds.has(prediction.userId)) {
+      // A pick written from default picks is not one the player locked in:
+      // no bell and no push for it.
+      if (
+        prediction.source === 'default' ||
+        existingNotificationUserIds.has(prediction.userId)
+      ) {
         continue;
       }
 

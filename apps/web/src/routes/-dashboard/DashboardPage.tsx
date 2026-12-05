@@ -22,11 +22,15 @@ import {
 } from '@/integrations/clerk/auth-curtain';
 import { promotedRaceRecap } from '@grandprixpicks/shared/raceRecap';
 import { useIsBefore } from '@/lib/testing/now';
+import { useSeasonPicksAnnounced } from '@/lib/seasonPicksFlag';
 import { bucketWeatherNow } from '@/lib/weatherNow';
+import { WeekendCardSkeleton } from '@/components/WeekendCardSkeleton';
 import { useConvexAuth } from 'convex/react';
 import { useState } from 'react';
 
 import { DashboardPracticeCard } from './DashboardPracticeCard';
+import { DashboardSeasonCard } from './DashboardSeasonCard';
+import { DashboardSeasonPicksCard } from './DashboardSeasonPicksCard';
 import { DashboardStartingGridCard } from './DashboardStartingGridCard';
 import { DashboardWeekendPicks } from './DashboardWeekendPicks';
 import type { DashboardSsrData } from './ssr';
@@ -137,6 +141,43 @@ export function DashboardPage({
      */
     initialDashboard ? initialDashboard.recap : undefined,
   );
+  /*
+   * The finished season, which takes the picks card's place through the off
+   * season: null for the whole of a season, and again from the moment next
+   * season's first race is open for picks. See
+   * `seasonRecap.getMyOffSeasonRecap` for the gate. Waits for auth like the
+   * other viewer reads, and its null is the normal answer, so the seed is
+   * `initialDashboard ? … : undefined` for the reason `recap` gives below.
+   */
+  const offSeason = liveOrSsr(
+    useQuery(
+      api.seasonRecap.getMyOffSeasonRecap,
+      isAuthenticated ? {} : 'skip',
+    ),
+    initialDashboard ? initialDashboard.offSeason : undefined,
+  );
+  /*
+   * Season picks (`docs/season-picks.md`). Nothing is read, and nothing below
+   * changes, until they are announced: both queries skip and the SSR payload
+   * carries null. See `SEASON_PICKS_ANNOUNCED`.
+   */
+  const seasonPicksAnnounced = useSeasonPicksAnnounced();
+  const mySeasonPicks = liveOrSsr(
+    useQuery(
+      api.seasonPicks.getMySeasonPicks,
+      seasonPicksAnnounced && isAuthenticated ? {} : 'skip',
+    ),
+    initialDashboard?.seasonPicks?.mine,
+  );
+  const seasonPicksGrid = liveOrSsr(
+    useQuery(
+      api.seasonPicks.getSeasonPicksGrid,
+      seasonPicksAnnounced && mySeasonPicks
+        ? { season: mySeasonPicks.season, scope: 'season_picks' }
+        : 'skip',
+    ),
+    initialDashboard?.seasonPicks?.grid,
+  );
   const withinResultsWindow = useIsBefore(
     recap?.windowEndsAt,
     recap?.serverNow,
@@ -208,7 +249,17 @@ export function DashboardPage({
     leagues: leagues === undefined,
     weather: weather === undefined,
     recap: recap === undefined,
+    // Only decides anything when there is no weekend to show.
+    offSeason: currentWeekend === null && offSeason === undefined,
     latestResult: !latestResultReady,
+    // Only while announced, so the unannounced gate is the one it always was.
+    ...(seasonPicksAnnounced
+      ? {
+          seasonPicks:
+            mySeasonPicks === undefined ||
+            (mySeasonPicks !== null && seasonPicksGrid === undefined),
+        }
+      : {}),
   };
   useAuthCurtainGate(
     !Object.values(curtainWaiting).some(Boolean),
@@ -230,7 +281,12 @@ export function DashboardPage({
    * player scrolling a finished-looking page with a spinner at the top of it.
    * They wait for the card instead, behind its one loader.
    */
-  const centerReady = weekendPicksReady(currentWeekend);
+  const centerReady =
+    weekendPicksReady(currentWeekend) &&
+    // With no weekend, the season card and the "no prediction window" notice
+    // are both possible; hold the loader until the query that picks between
+    // them has answered, rather than painting one and swapping to the other.
+    (currentWeekend !== null || offSeason !== undefined);
 
   // The rail's "Players to follow" card and the stream's empty state are the
   // same query; only one of them shows it.
@@ -241,27 +297,70 @@ export function DashboardPage({
   // with them showed last race's Top 5 as this race's picks.
   const ssrSeedMatchesWeekend =
     initialDashboard?.weekend?.race._id === currentWeekend?.race._id;
-  const picksCard = (
-    <DashboardWeekendPicks
-      // A new race is a new card: its step, drafts and open picker are all
-      // per race, and without a key they carried over from the last one.
-      // Namespaced: the grid card beside it is keyed by the bare race id.
-      key={`picks-${currentWeekend?.race._id}`}
-      leading={!pickerFollowsFeed}
-      weekend={currentWeekend}
-      weather={weather}
-      initialDrivers={initialDrivers}
-      initialMatchups={initialMatchups}
-      initialPredictions={
-        ssrSeedMatchesWeekend
-          ? (initialDashboard?.predictions ?? null)
-          : undefined
-      }
-      initialH2H={
-        ssrSeedMatchesWeekend ? (initialDashboard?.h2h ?? null) : undefined
-      }
-    />
-  );
+  /*
+   * Through the off season the season card takes the picks card's slot, and
+   * with it the slot's two positions: under the final race's result while the
+   * results-first window holds (`pickerFollowsFeed`), leading the page after.
+   * The news a player comes back for through the winter is the feed below it:
+   * `globalNews` stories are authorless feed events, which every viewer's feed
+   * carries, so a second news list here would print each story twice.
+   */
+  /*
+   * The season picks card. While season picks are open it leads the column,
+   * ahead of the finished season or the weekend: it is the thing a player can
+   * act on, and its lock (before testing) comes before any 2027 session's.
+   * Once locked it is read-only and follows the lead card, and only until the
+   * new season's first weekend: from there its board on `/leaderboard` is
+   * where it lives. Null whenever season picks are unannounced.
+   */
+  const seasonPicksOpen = mySeasonPicks != null && !mySeasonPicks.isLocked;
+  const showSeasonPicks =
+    seasonPicksAnnounced &&
+    mySeasonPicks != null &&
+    seasonPicksGrid !== undefined &&
+    (seasonPicksOpen ||
+      (mySeasonPicks.picks !== null &&
+        (currentWeekend == null ||
+          (currentWeekend.race.season === mySeasonPicks.season &&
+            currentWeekend.race.round <= 1))));
+  const seasonPicksLeads = showSeasonPicks && seasonPicksOpen;
+  const seasonPicksCard =
+    showSeasonPicks && mySeasonPicks && seasonPicksGrid ? (
+      <DashboardSeasonPicksCard
+        seasonPicks={mySeasonPicks}
+        grid={seasonPicksGrid}
+        leading={seasonPicksLeads && !pickerFollowsFeed}
+        serverNow={currentWeekend?.serverNow}
+      />
+    ) : null;
+  const leadCardLeading = !pickerFollowsFeed && !seasonPicksLeads;
+
+  const picksCard =
+    currentWeekend === null && offSeason ? (
+      <DashboardSeasonCard offSeason={offSeason} leading={leadCardLeading} />
+    ) : currentWeekend === null && offSeason === undefined ? (
+      <WeekendCardSkeleton />
+    ) : (
+      <DashboardWeekendPicks
+        // A new race is a new card: its step, drafts and open picker are all
+        // per race, and without a key they carried over from the last one.
+        // Namespaced: the grid card beside it is keyed by the bare race id.
+        key={`picks-${currentWeekend?.race._id}`}
+        leading={leadCardLeading}
+        weekend={currentWeekend}
+        weather={weather}
+        initialDrivers={initialDrivers}
+        initialMatchups={initialMatchups}
+        initialPredictions={
+          ssrSeedMatchesWeekend
+            ? (initialDashboard?.predictions ?? null)
+            : undefined
+        }
+        initialH2H={
+          ssrSeedMatchesWeekend ? (initialDashboard?.h2h ?? null) : undefined
+        }
+      />
+    );
 
   const gridCard = currentWeekend ? (
     <DashboardStartingGridCard
@@ -381,7 +480,9 @@ export function DashboardPage({
             column. */}
         {pickerFollowsFeed && centerReady ? null : (
           <>
+            {seasonPicksLeads ? seasonPicksCard : null}
             {picksCard}
+            {seasonPicksLeads ? null : seasonPicksCard}
             {gridCard}
           </>
         )}
@@ -419,7 +520,9 @@ export function DashboardPage({
                         ),
                         node: (
                           <>
+                            {seasonPicksLeads ? seasonPicksCard : null}
                             {picksCard}
+                            {seasonPicksLeads ? null : seasonPicksCard}
                             {gridCard}
                           </>
                         ),

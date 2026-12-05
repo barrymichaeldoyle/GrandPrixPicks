@@ -2,7 +2,7 @@
 import { convexTest } from 'convex-test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { internal } from './_generated/api';
+import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
 import { SEASON_RECAP_GRACE_MS } from './seasonWrapUp';
@@ -207,6 +207,84 @@ describe('seasonWrapUp.announceIfDue', () => {
     expect((await t.run((ctx) => ctx.db.get(loud._id)))?.status).toBe(
       'accepted',
     );
+    vi.unstubAllEnvs();
+  });
+
+  it('mails the season board figures the recap page leads with', async () => {
+    vi.stubEnv('NOTIFICATION_DELIVERY_ENABLED', 'true');
+    vi.stubEnv('CONVEX_SITE_URL', 'https://test.convex.site');
+    const { t, users, round2 } = await seedSeason({
+      finalPublishedAgo: SEASON_RECAP_GRACE_MS + 60_000,
+    });
+    await t.run(async (ctx) => {
+      // "scorer" leads the Top 5 table (40 to 25), but "noemail" passes them
+      // on the season board once duels count: 25 + 30 against 40 + 7.
+      for (const [name, points] of [
+        ['scorer', 7],
+        ['noemail', 30],
+      ] as const) {
+        await ctx.db.insert('h2hSeasonStandings', {
+          userId: users[name]!,
+          season: SEASON,
+          totalPoints: points,
+          raceCount: 1,
+          correctPicks: points,
+          totalPicks: 44,
+          username: name,
+          updatedAt: 0,
+        });
+      }
+      await ctx.db.insert('scores', {
+        userId: users.scorer!,
+        raceId: round2,
+        sessionType: 'race',
+        points: 40,
+        createdAt: 0,
+        updatedAt: 0,
+      });
+      await ctx.db.insert('h2hScores', {
+        userId: users.scorer!,
+        raceId: round2,
+        sessionType: 'race',
+        points: 7,
+        correctPicks: 7,
+        totalPicks: 11,
+        createdAt: 0,
+        updatedAt: 0,
+      });
+    });
+    await t.mutation(internal.seasonWrapUp.announceIfDue, {});
+    await t.finishAllScheduledFunctions(() => {});
+    const job = (
+      await t.run((ctx) => ctx.db.query('notificationEmails').collect())
+    ).find((e) => e.userId === users.scorer)!;
+    await t.mutation(internal.notificationEmails.send, { id: job._id });
+
+    const deliveries = await t.run((ctx) =>
+      ctx.db.system.query('_scheduled_functions').collect(),
+    );
+    const payload = deliveries
+      .filter((fn) => fn.name.includes('deliverNotificationEmail'))
+      .map((fn) => (fn.args[0] as { payload: { kind: string } }).payload)
+      .find((p) => p.kind === 'season_recap');
+    expect(payload).toMatchObject({
+      kind: 'season_recap',
+      season: SEASON,
+      points: 47,
+      rank: 2,
+      players: 2,
+      weekends: 1,
+    });
+    const recap = await t.query(api.seasonRecap.getSeasonRecap, {
+      username: 'scorer',
+      season: SEASON,
+    });
+    expect(recap!.combined).toMatchObject({
+      points: 47,
+      rank: 2,
+      players: 2,
+      weekendsScored: 1,
+    });
     vi.unstubAllEnvs();
   });
 });

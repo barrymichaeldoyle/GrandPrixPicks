@@ -9,6 +9,7 @@ import { useLocation } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
 
 import { useUpcomingPredictionBannerDismissal } from '@/hooks/useUpcomingPredictionBannerDismissal';
+import { ownTop5BySession } from '@/lib/ownPicks';
 import type { SessionType } from '@/lib/sessions';
 import { useNow } from '@/lib/testing/now';
 import { UpcomingPredictionNudge } from './UpcomingPredictionNudge';
@@ -94,6 +95,8 @@ function useUpcomingPredictionBannerState() {
     api.h2h.myH2HPredictionsForRace,
     isSignedIn && nextRace ? { raceId: nextRace._id } : 'skip',
   );
+  // Sessions a lock filled from default picks are not the player picking.
+  const ownTop5 = ownTop5BySession(weekendPredictions);
   const currentRace =
     nextRace && nextRace.status === 'upcoming' ? nextRace : null;
   const nudgeKind =
@@ -104,9 +107,7 @@ function useUpcomingPredictionBannerState() {
       hasAnyTop5Predictions: (currentRace.hasSprint
         ? SPRINT_SESSIONS
         : STANDARD_SESSIONS
-      ).some(
-        (sessionType) => weekendPredictions?.predictions[sessionType] != null,
-      ),
+      ).some((sessionType) => ownTop5[sessionType] != null),
       hasCompleteH2H: (currentRace.hasSprint
         ? SPRINT_SESSIONS
         : STANDARD_SESSIONS
@@ -165,7 +166,7 @@ function useUpcomingPredictionBannerState() {
         },
       });
   const hasAnyTop5Predictions = relevantSessions.some(
-    (sessionType) => weekendPredictions?.predictions[sessionType] != null,
+    (sessionType) => ownTop5[sessionType] != null,
   );
   const hasCompleteH2H = relevantSessions.every(
     (sessionType) => h2hPredictions?.[sessionType] != null,

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 
 import { primaryButtonStyles } from '@/components/Button/Button';
 import { useQuery } from '@/integrations/convex/query';
+import { ownTop5BySession } from '@/lib/ownPicks';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { useUserDateFormat } from '@/lib/useUserDateFormat';
 
@@ -34,7 +35,7 @@ export function NextRaceCta({ nextRace }: NextRaceCtaProps) {
     raceId: nextRace._id,
   });
   const hasPicksForNextRace = Object.values(
-    nextWeekendPicks?.predictions ?? {},
+    ownTop5BySession(nextWeekendPicks),
   ).some((picks) => (picks?.length ?? 0) > 0);
 
   return (

@@ -361,7 +361,10 @@ export const getLeagueMembers = query({
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', args.raceId!).eq('sessionType', 'race'),
         )) {
-        raceTop5Predictions.add(prediction.userId);
+        // "Has picked" means the member picked, not that a default was used.
+        if (prediction.source !== 'default') {
+          raceTop5Predictions.add(prediction.userId);
+        }
       }
 
       for await (const prediction of ctx.db
@@ -369,7 +372,9 @@ export const getLeagueMembers = query({
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', args.raceId!).eq('sessionType', 'race'),
         )) {
-        raceH2HPredictions.add(prediction.userId);
+        if (prediction.source !== 'default') {
+          raceH2HPredictions.add(prediction.userId);
+        }
       }
     }
 

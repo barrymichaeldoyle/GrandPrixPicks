@@ -70,6 +70,8 @@ export function fromRaceDetail({
   race: Doc<'races'>;
   weekendPredictions: {
     predictions: Record<SessionType, Id<'drivers'>[] | null>;
+    /** Sessions a lock filled from the player's default picks. */
+    defaultSessions?: SessionType[];
   } | null;
   scores: Record<SessionType, SessionScoreData> | null;
   actualTop5BySession: Partial<Record<SessionType, EnrichedTop5Entry[]>> | null;
@@ -174,6 +176,7 @@ export function fromRaceDetail({
       isHidden: false,
       isLocked,
       hasResults,
+      isDefault: weekendPredictions?.defaultSessions?.includes(st) ?? false,
     };
   }
 

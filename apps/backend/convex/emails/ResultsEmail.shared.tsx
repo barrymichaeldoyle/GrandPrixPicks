@@ -32,6 +32,11 @@ export type ResultsEmailShellProps = {
   secondaryCtaLabel?: string;
   secondaryCtaUrl?: string;
   helperText?: string;
+  /**
+   * One line under the intro with a link after it, for a fact about this
+   * reader's weekend (default picks were used). Absent for everyone else.
+   */
+  notice?: { text: string; linkLabel: string; url: string };
   /** Pick-lock calendar subscribe links; see `buildCalendarLinks`. */
   calendarLinks?: { apple: string; google: string };
   footerText: string;
@@ -52,6 +57,7 @@ export function ResultsEmailShell({
   secondaryCtaLabel,
   secondaryCtaUrl,
   helperText,
+  notice,
   calendarLinks,
   footerText,
 }: ResultsEmailShellProps) {
@@ -120,6 +126,14 @@ export function ResultsEmailShell({
 
             <Text style={headlineStyle}>{headline}</Text>
             <Text style={introText}>{intro}</Text>
+            {notice ? (
+              <Text style={introText}>
+                {notice.text}{' '}
+                <Link href={notice.url} style={footerLink}>
+                  {notice.linkLabel}
+                </Link>
+              </Text>
+            ) : null}
 
             <Button className="cta-button" style={button} href={raceUrl}>
               {primaryCtaLabel}

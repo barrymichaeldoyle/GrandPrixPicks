@@ -28,7 +28,13 @@ import {
 
 import { withLoaderSpan } from '@/lib/loaderSpan';
 import { PAGE_SIZE, playerCountFormatter } from './-leaderboard/constants';
-import { SCOPE_OPTIONS, TIME_SCOPE_OPTIONS } from './-leaderboard/options';
+import { SCOPE_OPTIONS, timeScopeOptions } from './-leaderboard/options';
+import { SeasonPicksContent } from './-leaderboard/SeasonPicksContent';
+import { SEASON_PICKS_ANNOUNCED } from '@grandprixpicks/shared/seasonPicks';
+import {
+  seasonPicksBoardVisible,
+  useSeasonPicksAnnounced,
+} from '@/lib/seasonPicksFlag';
 import {
   defaultSessionScope,
   isSessionScope,
@@ -53,7 +59,10 @@ export const Route = createFileRoute('/leaderboard')({
     session?: SessionScope;
   } => {
     const time =
-      search.time === 'weekend' || search.time === 'season'
+      search.time === 'weekend' ||
+      search.time === 'season' ||
+      // Unannounced, the view does not exist and the link means nothing.
+      (search.time === 'season_picks' && SEASON_PICKS_ANNOUNCED)
         ? search.time
         : undefined;
     const scope =
@@ -98,6 +107,13 @@ export const Route = createFileRoute('/leaderboard')({
             )
           : Promise.resolve(null),
       ]);
+      // The season picks board, server-rendered when it is the view asked
+      // for. Never read while season picks are unannounced.
+      if (SEASON_PICKS_ANNOUNCED && deps.time === 'season_picks') {
+        await context.queryClient.ensureQueryData(
+          convexQuery(api.seasonPicks.getSeasonPicksBoard, {}),
+        );
+      }
       return {
         defaultRace,
         allRaces,
@@ -163,9 +179,25 @@ function LeaderboardPage() {
     initialWeekend != null &&
     initialWeekend.status === 'visible' &&
     initialWeekend.entries.length > 0;
+  /*
+   * The season picks board is a third view once season picks are announced
+   * and locked: before the lock nobody's picks are public, so it would be an
+   * empty board. Unannounced, the tab and the view do not exist.
+   */
+  // The clock is read once, on mount, and only once announced: unannounced,
+  // this page does no new work. A lock passing while it is open shows on
+  // reload.
+  const seasonPicksAnnounced = useSeasonPicksAnnounced();
+  const [mountedAt] = useState(() => (seasonPicksAnnounced ? Date.now() : 0));
+  const showSeasonPicks = seasonPicksBoardVisible(
+    seasonPicksAnnounced,
+    mountedAt,
+  );
   const timeScope: TimeScope =
-    search.time ??
-    (search.raceId != null || weekendHasScores ? 'weekend' : 'season');
+    search.time === 'season_picks' && !showSeasonPicks
+      ? 'season'
+      : (search.time ??
+        (search.raceId != null || weekendHasScores ? 'weekend' : 'season'));
   const scope: Scope = search.scope ?? 'global';
 
   const selectableRaces = allRaces
@@ -495,13 +527,13 @@ function LeaderboardPage() {
                       replace: true,
                     })
                   }
-                  options={[...TIME_SCOPE_OPTIONS]}
+                  options={timeScopeOptions(showSeasonPicks)}
                   className="flex gap-1 rounded-lg bg-surface-muted/55 p-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
                   buttonClassName="flex-1 @lg:flex-none @lg:px-4"
                   ariaLabel="Leaderboard time scope"
                 />
 
-                {isSignedIn && (
+                {isSignedIn && timeScope !== 'season_picks' && (
                   <TabSwitch
                     value={scope}
                     onChange={(v) =>
@@ -560,7 +592,12 @@ function LeaderboardPage() {
           {/* Deferred filter state activates this boundary without delaying navigation. */}
           <ViewTransition default="none" update="leaderboard-change">
             <div>
-              {timeScope === 'weekend' ? (
+              {timeScope === 'season_picks' ? (
+                <SeasonPicksContent
+                  key={activeViewKey}
+                  viewerId={viewer?._id}
+                />
+              ) : timeScope === 'weekend' ? (
                 <WeekendContent
                   key={activeViewKey}
                   defaultRace={selectedRace}

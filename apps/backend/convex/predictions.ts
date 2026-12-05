@@ -9,6 +9,7 @@ import {
   isRaceAcceptingPredictions,
   loadNextUpcomingRace,
 } from './lib/calendarRaces';
+import { recordFirstWeekendTopFive } from './defaultPicks';
 import { getRaceLeaderboardForViewer } from './leaderboards';
 
 const sessionTypeValidator = v.union(
@@ -96,6 +97,8 @@ export const myPredictionHistory = query({
             points: number | null;
             breakdown: Array<BreakdownItem> | null;
             submittedAt: number;
+            /** Written at the lock from default picks, not saved by the player. */
+            isDefault: boolean;
           } | null
         > = {
           quali: null,
@@ -116,6 +119,7 @@ export const myPredictionHistory = query({
             points: score?.points ?? null,
             breakdown: score?.breakdown ?? null,
             submittedAt: pred.submittedAt,
+            isDefault: pred.source === 'default',
           };
         }
 
@@ -227,6 +231,8 @@ export async function loadUserPredictionHistory(
             breakdown: Array<BreakdownItem> | null;
             submittedAt: number;
             isHidden: boolean;
+            /** Written at the lock from default picks, not saved by the player. */
+            isDefault: boolean;
           } | null
         > = {
           quali: null,
@@ -250,6 +256,7 @@ export async function loadUserPredictionHistory(
               breakdown: null,
               submittedAt: 0,
               isHidden: true,
+              isDefault: false,
             };
           } else {
             sessions[sessionType] = {
@@ -261,6 +268,7 @@ export async function loadUserPredictionHistory(
               breakdown: score?.breakdown ?? null,
               submittedAt: pred.submittedAt,
               isHidden: false,
+              isDefault: pred.source === 'default',
             };
           }
         }
@@ -465,13 +473,22 @@ export async function loadMyWeekendPredictions(
       race: null,
     };
 
+    const defaultSessions: SessionType[] = [];
     for (const pred of allPredictions) {
       bySession[pred.sessionType] = pred.picks;
+      if (pred.source === 'default') {
+        defaultSessions.push(pred.sessionType);
+      }
     }
 
     return {
       hasSprint: race.hasSprint ?? false,
       predictions: bySession,
+      /**
+       * Sessions whose Top 5 was written at the lock from the viewer's
+       * default picks (`defaultPicks.ts`) rather than saved by them.
+       */
+      defaultSessions,
     };
   }
 }
@@ -623,6 +640,15 @@ export const submitPrediction = mutation({
     if (results.length === 0) {
       throw new ConvexError('All sessions are locked for this race');
     }
+
+    // The first Top 5 saved in a season becomes the default when there is
+    // none. A no-op before DEFAULT_PICKS_FIRST_SEASON and once one exists.
+    await recordFirstWeekendTopFive(ctx, {
+      userId: viewer._id,
+      race,
+      picks: args.picks,
+      now,
+    });
 
     return results[0]; // Return first created/updated prediction ID
   },

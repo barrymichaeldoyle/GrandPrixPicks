@@ -220,7 +220,24 @@ export function DashboardWeekendPicksReady({
     curtainGateName('weekendPicks', curtainWaiting),
   );
 
-  const existingTop5 = firstWeekendTop5(myPredictions?.predictions);
+  /*
+   * Sessions whose picks a lock wrote from the player's default picks
+   * (`docs/season-picks.md`). The Top 5 half comes with the picks; the duel
+   * half is its own read, asked only once a session has locked, because no
+   * default is ever written into an open one.
+   */
+  const defaultTop5Sessions = myPredictions?.defaultSessions ?? [];
+  const defaultApplied = useQuery(
+    api.defaultPicks.getMyDefaultAppliedForRace,
+    weekend.sessions.some((session) => session.isLocked)
+      ? { raceId: weekend.race._id }
+      : 'skip',
+  );
+  // A default is not a pick the player made, so it never seeds their picker.
+  const existingTop5 = firstWeekendTop5(
+    myPredictions?.predictions,
+    defaultTop5Sessions,
+  );
   const existingH2H = firstWeekendH2H(myH2H, action?.sessionType);
 
   const initialStep = resolveInitialStep(action);
@@ -694,6 +711,12 @@ export function DashboardWeekendPicksReady({
             }}
             drivers={drivers}
             matchups={matchups}
+            defaultApplied={{
+              top5: defaultTop5Sessions.includes(activeSession.sessionType),
+              h2h:
+                defaultApplied?.h2h.includes(activeSession.sessionType) ??
+                false,
+            }}
           />
         ) : null}
       </div>
@@ -741,12 +764,13 @@ function resolveInitialStep(
 
 function firstWeekendTop5(
   predictions: Record<string, Id<'drivers'>[] | null> | null | undefined,
+  defaultSessions: readonly string[] = [],
 ): Id<'drivers'>[] | null {
   if (!predictions) {
     return null;
   }
-  for (const picks of Object.values(predictions)) {
-    if (picks && picks.length === 5) {
+  for (const [sessionType, picks] of Object.entries(predictions)) {
+    if (picks && picks.length === 5 && !defaultSessions.includes(sessionType)) {
       return picks;
     }
   }

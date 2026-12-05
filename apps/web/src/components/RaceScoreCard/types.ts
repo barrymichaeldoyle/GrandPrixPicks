@@ -37,6 +37,8 @@ export type SessionCardData = {
   isHidden: boolean; // true = viewing someone else's unlocked picks
   isLocked: boolean; // true = session has started
   hasResults: boolean; // true = results published
+  /** The picks were written at the lock from the player's default picks. */
+  isDefault?: boolean;
 };
 
 type RaceRank = {

@@ -178,6 +178,7 @@ export function RaceEventPage({
     allEventsScored,
     pointsSoFar,
   } = weekendStatus;
+  const hasAnyPicks = weekendStatus.hasAnyPicks ?? hasPredictions;
   const {
     session: top5EditingSession,
     onSessionChange: onTop5EditingSessionChange,
@@ -369,7 +370,7 @@ export function RaceEventPage({
   // Post-race "moment": a celebratory weekend summary, shown once the viewer's
   // own predictions are fully scored. Derived from the already-loaded card
   // data + H2H scores, so it needs no extra query.
-  const showRecap = isSignedIn && hasPredictions && allEventsScored && cardData;
+  const showRecap = isSignedIn && hasAnyPicks && allEventsScored && cardData;
   const recapContent = showRecap ? (
     <ErrorBoundary>
       <WeekendRecap
@@ -483,7 +484,7 @@ export function RaceEventPage({
         sessionTabOptions={sessionTabOptions}
         showSessionTabs={
           schedule.weekendSessions.length > 1 &&
-          (hasPredictions || hasPublishedResults)
+          (hasAnyPicks || hasPublishedResults)
         }
         top5Done={top5SelectedSessionDone}
         h2hDone={h2hSelectedSessionDone}
@@ -621,7 +622,7 @@ export function RaceEventPage({
             {/* When fully scored, the weekend-score share lives in the recap at
                 the top of the page; here it only covers a partially-scored
                 weekend (e.g. quali in, race pending). */}
-            {isSignedIn && hasPredictions && !allEventsScored && (
+            {isSignedIn && hasAnyPicks && !allEventsScored && (
               <div className="mt-5 flex justify-center">
                 <ShareOnXButton
                   text={shareScoreText}

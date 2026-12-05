@@ -13,6 +13,11 @@ import {
 import { raceNewsWriteUpImageValidator } from './lib/raceNewsWriteUpImage';
 import { weatherDayValidator, weatherHourValidator } from './lib/weather';
 import { raceVideoKind } from './lib/raceVideos';
+import {
+  defaultPicksSourceValidator,
+  pickSourceValidator,
+  teammatePickValidator,
+} from './lib/seasonPicksValidators';
 
 const sessionType = v.union(
   v.literal('quali'),
@@ -29,6 +34,9 @@ const sessionType = v.union(
  */
 /** Which half of a creator poll's race weekend a row belongs to. */
 const creatorPollPhase = v.union(v.literal('pre'), v.literal('post'));
+
+const pickSource = pickSourceValidator;
+const teammatePick = teammatePickValidator;
 
 const raceStatus = v.union(
   v.literal('upcoming'),
@@ -302,6 +310,10 @@ export default defineSchema({
     picks: v.array(v.id('drivers')), // length 5
     // Set once when we queue a "Top 5 complete but H2H incomplete" nudge.
     h2hNudgeQueuedAt: v.optional(v.number()),
+    // 'default' when the row was written at the session's lock from the
+    // player's default picks rather than saved by them. Absent on every pick a
+    // player made. See docs/season-picks.md for who reads it.
+    source: v.optional(pickSource),
     submittedAt: v.number(),
     updatedAt: v.number(),
   })
@@ -614,6 +626,8 @@ export default defineSchema({
     sessionType: sessionType,
     matchupId: v.id('h2hMatchups'),
     predictedWinnerId: v.id('drivers'), // must be driver1 or driver2 from matchup
+    // As on `predictions`: 'default' only when written from default picks.
+    source: v.optional(pickSource),
     submittedAt: v.number(),
     updatedAt: v.number(),
   })
@@ -625,6 +639,38 @@ export default defineSchema({
       'matchupId',
     ])
     .index('by_race_session', ['raceId', 'sessionType']),
+
+  // Season picks: one pre-season prediction per player per season, frozen
+  // at the season's lock (`@grandprixpicks/shared/seasonPicks`). Scored on
+  // read against the drivers' championship (`seasonPicks.ts`).
+  seasonPicks: defineTable({
+    userId: v.id('users'),
+    season: v.number(),
+    // Predicted top five of the drivers' championship, P1 first.
+    topFive: v.array(v.id('drivers')),
+    // At most one per team; a team left out is simply not predicted.
+    teammatePicks: v.array(teammatePick),
+    submittedAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user_season', ['userId', 'season'])
+    .index('by_season', ['season']),
+
+  // Default picks: one standing Top 5 and set of duel picks per player per
+  // season, written into any session the player has not picked when it locks
+  // (`defaultPicks.ts`). `source` says how it was made: copied from season
+  // picks, taken from the first weekend picks saved, or edited by the player.
+  defaultPicks: defineTable({
+    userId: v.id('users'),
+    season: v.number(),
+    topFive: v.array(v.id('drivers')),
+    duels: v.array(teammatePick),
+    source: defaultPicksSourceValidator,
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user_season', ['userId', 'season'])
+    .index('by_season', ['season']),
 
   // H2H results per session
   h2hResults: defineTable({

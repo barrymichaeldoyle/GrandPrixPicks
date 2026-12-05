@@ -1,6 +1,7 @@
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { wantsPushPredictionReminders } from './notificationChannels';
+import { hasOwnH2HForRace, hasOwnTop5ForRace } from './ownPicks';
 export type Session = 'quali' | 'sprint_quali' | 'sprint' | 'race';
 export function sessionLocks(
   race: Doc<'races'>,
@@ -82,21 +83,13 @@ export async function hasStartedWeekend(
   userId: Id<'users'>,
   raceId: Id<'races'>,
 ) {
+  // A pick written from default picks at a lock is not the player starting
+  // the weekend, so it must not start the follow-up reminders either.
   const [top5, h2h] = await Promise.all([
-    ctx.db
-      .query('predictions')
-      .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', userId).eq('raceId', raceId),
-      )
-      .first(),
-    ctx.db
-      .query('h2hPredictions')
-      .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', userId).eq('raceId', raceId),
-      )
-      .first(),
+    hasOwnTop5ForRace(ctx, userId, raceId),
+    hasOwnH2HForRace(ctx, userId, raceId),
   ]);
-  return Boolean(top5 ?? h2h);
+  return top5 || h2h;
 }
 
 export async function healthyReminderPush(

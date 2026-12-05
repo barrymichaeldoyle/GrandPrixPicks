@@ -48,8 +48,8 @@ export const Route = createFileRoute('/p/$username/season')({
     return pageMeta({
       title,
       description: recap
-        ? `${recap.topFive.points} points from ${recap.topFive.weekendsScored} ${
-            recap.topFive.weekendsScored === 1 ? 'weekend' : 'weekends'
+        ? `${recap.combined.points} points from ${recap.combined.weekendsScored} ${
+            recap.combined.weekendsScored === 1 ? 'weekend' : 'weekends'
           } of F1 predictions on Grand Prix Picks.`
         : `${name}'s F1 prediction season on Grand Prix Picks.`,
       path: `/p/${params.username}/season`,
@@ -197,15 +197,22 @@ function SeasonRecapPage() {
   }
 
   const name = resolveDisplayName(recap.player);
-  const { topFive, h2h, bestWeekend, bestSession, mostBacked, weekends } =
-    recap;
+  const {
+    combined,
+    topFive,
+    h2h,
+    bestWeekend,
+    bestSession,
+    mostBacked,
+    weekends,
+  } = recap;
   const title = `${name}'s ${recap.season} season${recap.seasonComplete ? '' : ' so far'}`;
   const pageUrl = `${siteConfig.url}/p/${username}/season?season=${recap.season}`;
   const shareText = buildSeasonRecapShareText({
     season: recap.season,
-    points: topFive.points,
-    rank: topFive.rank,
-    players: topFive.players,
+    points: combined.points,
+    rank: combined.rank,
+    players: combined.players,
     bestWeekend,
     seasonComplete: recap.seasonComplete,
     accountHandle: siteConfig.social.x.handle,
@@ -272,17 +279,16 @@ function SeasonRecapPage() {
         </div>
 
         <div className="mb-7 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-4">
-          <Stat value={topFive.points} label="Top 5 points" accent />
+          {/* The season board, as `/leaderboard` ranks it: Top 5 plus H2H. */}
+          <Stat value={combined.points} label="Points" accent />
           <Stat
-            value={topFive.rank === null ? '—' : `P${topFive.rank}`}
+            value={combined.rank === null ? '—' : `P${combined.rank}`}
             label={
-              topFive.rank === null
-                ? 'Top 5 rank'
-                : `Top 5 rank of ${topFive.players}`
+              combined.rank === null ? 'Rank' : `Rank of ${combined.players}`
             }
           />
           <Stat
-            value={topFive.weekendsScored}
+            value={combined.weekendsScored}
             label={`of ${recap.roundsInSeason} weekends`}
           />
           <Stat

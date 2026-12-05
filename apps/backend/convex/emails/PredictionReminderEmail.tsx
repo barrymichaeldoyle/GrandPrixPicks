@@ -45,6 +45,11 @@ export type PredictionReminderProps = {
   };
   /** "Last time out: …", the line that says they are already in this game. */
   lastPlayed?: string;
+  /**
+   * For a reader with default picks: says the lock will use them if they do
+   * not pick. Absent for everyone else.
+   */
+  defaultPicksLine?: string;
 };
 
 export function PredictionReminderEmail({
@@ -74,6 +79,7 @@ export function PredictionReminderEmail({
   countryCode = 'au',
   lead,
   lastPlayed,
+  defaultPicksLine,
 }: PredictionReminderProps) {
   return (
     <Html>
@@ -143,6 +149,9 @@ export function PredictionReminderEmail({
               </strong>
               .
             </Text>
+            {defaultPicksLine ? (
+              <Text style={text}>{defaultPicksLine}</Text>
+            ) : null}
 
             {/* Race info card (like RaceCard) */}
             <Section style={raceCard}>

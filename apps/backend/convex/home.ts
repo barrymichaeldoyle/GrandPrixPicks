@@ -38,6 +38,9 @@ import {
 } from './leaderboards';
 import { assignCompetitionRanks } from './lib/leaderboard';
 import { roundsScored } from './lib/weekendRank';
+import { loadOffSeasonRecap } from './seasonRecap';
+import { loadSeasonPicksCard } from './seasonPicks';
+import { SEASON_PICKS_ANNOUNCED } from '@grandprixpicks/shared/seasonPicks';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 
 const SESSION_ORDER: Array<SessionType> = [
@@ -850,12 +853,21 @@ async function loadDashboardPageData(ctx: QueryCtx) {
     return null;
   }
 
-  const [me, weekend, recap, rails] = await Promise.all([
-    loadMe(ctx),
-    loadCurrentWeekend(ctx),
-    loadRaceRecap(ctx),
-    loadDashboardRails(ctx, viewer),
-  ]);
+  const [me, weekend, recap, offSeason, seasonPicks, rails] = await Promise.all(
+    [
+      loadMe(ctx),
+      loadCurrentWeekend(ctx),
+      loadRaceRecap(ctx),
+      // Null for the whole season; see `seasonRecap.getMyOffSeasonRecap`.
+      loadOffSeasonRecap(ctx, viewer, Date.now()),
+      // Not read at all until season picks are announced, so the flag costs
+      // this read nothing while it is off. See `docs/season-picks.md`.
+      SEASON_PICKS_ANNOUNCED
+        ? loadSeasonPicksCard(ctx, viewer._id, Date.now())
+        : Promise.resolve(null),
+      loadDashboardRails(ctx, viewer),
+    ],
+  );
 
   // Between-seasons, or any moment with no open weekend: there is no raceId
   // to ask the pick queries about, and no card for them to fill in.
@@ -864,6 +876,8 @@ async function loadDashboardPageData(ctx: QueryCtx) {
       me,
       weekend: null,
       recap,
+      offSeason,
+      seasonPicks,
       predictions: null,
       h2h: null,
       practice: null,
@@ -877,7 +891,17 @@ async function loadDashboardPageData(ctx: QueryCtx) {
     loadPracticeResultsForRace(ctx, weekend.race._id),
   ]);
 
-  return { me, weekend, recap, predictions, h2h, practice, ...rails };
+  return {
+    me,
+    weekend,
+    recap,
+    offSeason,
+    seasonPicks,
+    predictions,
+    h2h,
+    practice,
+    ...rails,
+  };
 }
 
 export const getDashboardPageData = query({

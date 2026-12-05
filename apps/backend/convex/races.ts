@@ -281,8 +281,12 @@ export async function loadCurrentWeekend(
             isSignedIn: viewer !== null,
             raceIsSubmittable: isSubmittable,
             hasResult: result !== null,
-            hasTop5: top5 !== null,
-            hasH2H: h2h !== null,
+            // A pick written at the lock from the player's default picks
+            // (`defaultPicks.ts`) is not the player having picked. A session's
+            // rows are either all theirs or all the default's: the default is
+            // only applied to a session with none of their own.
+            hasTop5: top5 !== null && top5.source !== 'default',
+            hasH2H: h2h !== null && h2h.source !== 'default',
           });
         },
       ),

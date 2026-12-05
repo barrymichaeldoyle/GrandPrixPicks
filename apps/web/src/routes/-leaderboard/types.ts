@@ -9,7 +9,8 @@ export type LeaderboardEntry = {
   isViewer?: boolean;
 };
 
-export type TimeScope = 'weekend' | 'season';
+/** `season_picks` only exists once season picks are announced. */
+export type TimeScope = 'weekend' | 'season' | 'season_picks';
 export type Scope = 'global' | 'following';
 
 export type RaceLeaderboardResult =

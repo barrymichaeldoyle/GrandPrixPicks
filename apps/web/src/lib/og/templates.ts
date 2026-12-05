@@ -2946,10 +2946,12 @@ export interface SeasonRecapOgData {
   by: string;
   season: number;
   seasonComplete: boolean;
+  /** Season board figures (Top 5 plus H2H), as `/leaderboard` ranks them. */
   points: number;
   rank: number | null;
   players: number;
   weekendsScored: number;
+  /** Top 5 detail. */
   exactPicks: number;
   winnerCalls: number;
   bestWeekend: { raceName: string; points: number } | null;

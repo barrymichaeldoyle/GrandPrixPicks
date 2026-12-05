@@ -53,6 +53,9 @@ type AccountDeletionSummary = {
   h2hScores: number;
   seasonStandings: number;
   h2hSeasonStandings: number;
+  /** Optional: deletions already running when these shipped carry no count. */
+  seasonPicks?: number;
+  defaultPicks?: number;
   leagueMemberships: number;
   leaguesDeleted: number;
   leaguesReassigned: number;
@@ -85,6 +88,8 @@ const DELETION_STEPS = [
   'h2h_scores',
   'season_standings',
   'h2h_season_standings',
+  'season_picks',
+  'default_picks',
   'cleanup_leagues',
   'delete_user',
 ] as const;
@@ -104,6 +109,8 @@ const accountDeletionSummaryValidator = v.object({
   h2hScores: v.number(),
   seasonStandings: v.number(),
   h2hSeasonStandings: v.number(),
+  seasonPicks: v.optional(v.number()),
+  defaultPicks: v.optional(v.number()),
   leagueMemberships: v.number(),
   leaguesDeleted: v.number(),
   leaguesReassigned: v.number(),
@@ -129,6 +136,8 @@ function emptyDeletionSummary(): AccountDeletionSummary {
     h2hScores: 0,
     seasonStandings: 0,
     h2hSeasonStandings: 0,
+    seasonPicks: 0,
+    defaultPicks: 0,
     leagueMemberships: 0,
     leaguesDeleted: 0,
     leaguesReassigned: 0,
@@ -411,6 +420,32 @@ async function processDeletionStep(
         .withIndex('by_user_season', (q) => q.eq('userId', args.userId))
         .take(DELETION_BATCH_SIZE);
       summary.h2hSeasonStandings += await deleteRows(ctx, rows);
+      return {
+        summary,
+        repeatCurrentStep: rows.length === DELETION_BATCH_SIZE,
+        nextStep: 'season_picks',
+      };
+    }
+    case 'season_picks': {
+      const rows = await ctx.db
+        .query('seasonPicks')
+        .withIndex('by_user_season', (q) => q.eq('userId', args.userId))
+        .take(DELETION_BATCH_SIZE);
+      summary.seasonPicks =
+        (summary.seasonPicks ?? 0) + (await deleteRows(ctx, rows));
+      return {
+        summary,
+        repeatCurrentStep: rows.length === DELETION_BATCH_SIZE,
+        nextStep: 'default_picks',
+      };
+    }
+    case 'default_picks': {
+      const rows = await ctx.db
+        .query('defaultPicks')
+        .withIndex('by_user_season', (q) => q.eq('userId', args.userId))
+        .take(DELETION_BATCH_SIZE);
+      summary.defaultPicks =
+        (summary.defaultPicks ?? 0) + (await deleteRows(ctx, rows));
       return {
         summary,
         repeatCurrentStep: rows.length === DELETION_BATCH_SIZE,

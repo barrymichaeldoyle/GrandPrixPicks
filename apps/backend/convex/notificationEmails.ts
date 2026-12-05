@@ -2,8 +2,14 @@ import { v } from 'convex/values';
 import { vOnEmailEventArgs } from '@convex-dev/resend';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
-import { SESSION_LABELS_FULL } from '@grandprixpicks/shared/sessions';
+import { defaultPicksApplyTo } from '@grandprixpicks/shared/seasonPicks';
+import {
+  getSessionsForWeekend,
+  SESSION_LABELS_FULL,
+} from '@grandprixpicks/shared/sessions';
 import { internal } from './_generated/api';
+import { loadDefaultAppliedSessions, loadDefaultPicks } from './defaultPicks';
+import { hasEverPickedTop5, hasOwnTop5ForRace } from './lib/ownPicks';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { internalMutation, query } from './_generated/server';
@@ -12,6 +18,7 @@ import type {
   LapsedLead,
 } from './emails/deliverNotificationEmail';
 import {
+  buildDefaultPicksEmailUrl,
   buildRaceEmailUrl,
   buildSeasonRecapEmailUrl,
   buildWeekendLeaderboardEmailUrl,
@@ -30,7 +37,7 @@ import {
   wantsEmailResults,
 } from './lib/notificationChannels';
 import { rankWithinRace } from './lib/weekendRank';
-import { streamRankedLeaderboardRows } from './lib/leaderboard';
+import { loadSeasonRecap } from './seasonRecap';
 import { seasonRecapCampaignKey } from './seasonWrapUp';
 import { loadNewsHeadlines } from './raceNews';
 const kind = v.union(
@@ -208,13 +215,11 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       if (!standing || standing.raceCount === 0) {
         return await cancel();
       }
-      const ranked = await streamRankedLeaderboardRows(
-        ctx.db
-          .query('seasonStandings')
-          .withIndex('by_season_points', (q) => q.eq('season', race.season))
-          .order('desc'),
-        { offset: 0, limit: 1, viewerId: user._id },
-      );
+      // The recap page's own figures, so the mail and the page it links to
+      // say the same thing: the season board, Top 5 plus H2H.
+      const { combined } = await loadSeasonRecap(ctx, user, race.season, {
+        rankWeekends: false,
+      });
       payload = {
         kind: 'season_recap',
         season: race.season,
@@ -223,10 +228,10 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           username: user.username,
           campaign: 'season_recap',
         }),
-        points: standing.totalPoints,
-        rank: ranked.viewerRank,
-        players: ranked.totalCount,
-        weekends: standing.raceCount,
+        points: combined.points,
+        rank: combined.rank,
+        players: combined.players,
+        weekends: combined.weekendsScored,
       };
     } else if (job.kind === 'summary') {
       if (!wantsEmailResults(user)) {
@@ -287,6 +292,15 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           nextRace,
         };
       } else {
+        const usedDefault = await loadDefaultAppliedSessions(
+          ctx,
+          user._id,
+          race._id,
+        );
+        // Either half counts: a session whose Top 5 or duels the lock wrote
+        // from the reader's default picks is one the mail has to own up to.
+        const usedSessions = new Set([...usedDefault.top5, ...usedDefault.h2h]);
+        const weekendSessions = getSessionsForWeekend(race.hasSprint === true);
         payload = {
           kind: 'summary',
           raceName: race.name,
@@ -294,6 +308,22 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           round: race.round,
           countryCode,
           nextRace,
+          ...(usedSessions.size > 0
+            ? {
+                defaultPicks: {
+                  sessions: weekendSessions
+                    .filter((session) => usedSessions.has(session))
+                    .map((session) => SESSION_LABELS_FULL[session]),
+                  wholeWeekend: weekendSessions.every((session) =>
+                    usedSessions.has(session),
+                  ),
+                  settingsUrl: buildDefaultPicksEmailUrl({
+                    appUrl,
+                    campaign: 'weekend_summary',
+                  }),
+                },
+              }
+            : {}),
         };
       }
     } else {
@@ -338,10 +368,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           job.kind === 'signup' ? 'signup_nudge' : 'prediction_reminder',
       });
       if (job.kind === 'signup') {
-        const prediction = await ctx.db
-          .query('predictions')
-          .withIndex('by_user', (q) => q.eq('userId', user._id))
-          .first();
+        const prediction = await hasEverPickedTop5(ctx, user._id);
         if (prediction || !first || first.lockAt - now <= 25 * 3600000) {
           return await cancel();
         }
@@ -374,6 +401,9 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
             job.sessionType === undefined
               ? await lapsedLeadFor(ctx, user._id, race, appUrl)
               : undefined,
+          ...((await willApplyDefaultPicks(ctx, user._id, race))
+            ? { hasDefaultPicks: true as const }
+            : {}),
         };
       }
     }
@@ -413,6 +443,24 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
 }
 
 /**
+ * Whether a lock this weekend would write the reader's default Top 5 for a
+ * session they leave unpicked (`defaultPicks.applyDefaultPicksForSession`
+ * writes a Top 5 only from a full one). The reminder is about a missing Top 5,
+ * so a default with duels alone would not answer it.
+ */
+async function willApplyDefaultPicks(
+  ctx: QueryCtx,
+  userId: Id<'users'>,
+  race: Doc<'races'>,
+): Promise<boolean> {
+  if (!defaultPicksApplyTo(race.season)) {
+    return false;
+  }
+  const defaults = await loadDefaultPicks(ctx, userId, race.season);
+  return defaults !== null && defaults.topFive.length === 5;
+}
+
+/**
  * Builds the lapsed lead for someone who has played before and skipped the
  * previous round. Anyone else, including a brand-new account (that is the
  * signup nudge's job) and someone who played last time, gets `undefined` and
@@ -433,12 +481,8 @@ async function lapsedLeadFor(
   if (!previous || previous.status === 'cancelled') {
     return undefined;
   }
-  const playedPrevious = await ctx.db
-    .query('predictions')
-    .withIndex('by_user_race_session', (q) =>
-      q.eq('userId', userId).eq('raceId', previous._id),
-    )
-    .first();
+  // Played means picked: a default written at the lock is not playing.
+  const playedPrevious = await hasOwnTop5ForRace(ctx, userId, previous._id);
   if (playedPrevious) {
     return undefined;
   }
@@ -447,6 +491,9 @@ async function lapsedLeadFor(
   for await (const prediction of ctx.db
     .query('predictions')
     .withIndex('by_user', (q) => q.eq('userId', userId))) {
+    if (prediction.source === 'default') {
+      continue;
+    }
     if (
       !lastPrediction ||
       prediction.submittedAt > lastPrediction.submittedAt

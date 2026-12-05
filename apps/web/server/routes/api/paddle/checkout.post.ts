@@ -1,5 +1,8 @@
 import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
+import { api } from '@convex-generated/api';
+
 import { getAuthenticatedClerkIdentity } from '../../../lib/auth';
+import { getServerConvexClient } from '../../../lib/convex';
 import {
   createPaddleSeasonCheckout,
   SELLABLE_SEASONS,
@@ -53,6 +56,30 @@ export default async function handler(event: RouteEvent) {
       status: 400,
       headers: JSON_HEADERS,
     });
+  }
+
+  // A finished season's pass is not sold. The pricing page hides the button,
+  // but that is only the page: this is the check that holds. If the question
+  // cannot be asked, nothing is sold.
+  try {
+    const onSale = await getServerConvexClient().query(
+      api.billing.isSeasonPassOnSale,
+      { season },
+    );
+    if (!onSale) {
+      return new Response(
+        JSON.stringify({
+          error: `The ${season} Season Pass is no longer on sale.`,
+        }),
+        { status: 409, headers: JSON_HEADERS },
+      );
+    }
+  } catch (error) {
+    captureServerException(error, { name: 'api.paddle.checkout.on_sale' });
+    return new Response(
+      JSON.stringify({ error: 'Checkout couldn’t start. Try again.' }),
+      { status: 500, headers: JSON_HEADERS },
+    );
   }
 
   try {

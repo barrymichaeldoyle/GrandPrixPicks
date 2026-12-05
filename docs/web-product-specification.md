@@ -755,6 +755,10 @@ not to submit sensitive personal information.
 - Current implemented season: 2026.
 - Standard implemented price: USD 19.99.
 - Purchase is one-time for the season, not a recurring subscription.
+- A season's pass is on sale until its final race starts. After that the
+  pricing page (`routes/pricing.tsx`) says the season has finished in place
+  of the buy button, and the checkout endpoint refuses. A player who already
+  holds the pass is still told so.
 - Entitlement unlocks expanded league access only; the prediction game and
   core leaderboards remain free.
 

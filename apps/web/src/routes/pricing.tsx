@@ -54,6 +54,12 @@ function PricingPage() {
     api.users.hasSeasonPassForSeason,
     isAuthenticated ? { season: SEASON_PASS_SEASON } : 'skip',
   );
+  // False once the season's last race has started. Unanswered reads as on
+  // sale, and the checkout route asks again before taking anyone to Paddle.
+  const offSale =
+    useQuery(api.billing.isSeasonPassOnSale, {
+      season: SEASON_PASS_SEASON,
+    }) === false;
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
@@ -222,6 +228,11 @@ function PricingPage() {
               />
               You have the {SEASON_PASS_SEASON} Season Pass.
             </p>
+          ) : offSale ? (
+            <p className="text-sm text-text" data-testid="pass-off-sale">
+              The {SEASON_PASS_SEASON} season has finished, so this pass is no
+              longer on sale.
+            </p>
           ) : isSignedIn ? (
             <Button
               type="button"
@@ -253,12 +264,12 @@ function PricingPage() {
             </Button>
           )}
 
-          {hasPass ? null : (
+          {hasPass || offSale ? null : (
             <p className="mt-3 text-sm text-text-muted">
               Secure checkout via Paddle.
             </p>
           )}
-          {isSignedIn && !hasPass ? (
+          {isSignedIn && !hasPass && !offSale ? (
             <p className="mt-1 text-xs text-text-muted">
               You will be redirected to Paddle to complete payment.
             </p>

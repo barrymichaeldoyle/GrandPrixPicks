@@ -52,26 +52,34 @@ weekend card flag the item on the Race tab and leave Qualifying alone, which is
 
 `raceNews`, keyed by `(raceId, key)`.
 
-| field                     | why                                                             |
-| ------------------------- | --------------------------------------------------------------- |
-| `raceId`                  | Scopes the item to a weekend, so it retires when the race does  |
-| `key`                     | Stable slug, e.g. `antonelli-grid-penalty`. The idempotency key |
-| `headline`, `body`        | One line and one or two sentences on what it means for picks    |
-| `affectsSessions`         | Non-empty for `pick_related`, empty for `general`. The UI hook  |
-| `driverCodes`             | Optional. Colours the card with the first driver's team         |
-| `topic`                   | What the story is about. Set on every new story. See below      |
-| `sourceName`, `sourceUrl` | Attribution, same standard as the write-up pages                |
-| `sourcePublishedAt`       | Optional. When the source published it, shown on the write-up   |
-| `startingGrid`            | Optional. The full sourced grid, on the item that announces it  |
-| `active`                  | Retraction without deletion, so a mistake leaves a trail        |
+| field                     | why                                                              |
+| ------------------------- | ---------------------------------------------------------------- |
+| `raceId`                  | Scopes the item to a weekend, so it retires when the race does   |
+| `key`                     | Stable slug, e.g. `antonelli-grid-penalty`. The idempotency key  |
+| `headline`, `body`        | One line and one or two sentences on what it means for picks     |
+| `affectsSessions`         | Non-empty for `pick_related`, empty for `general`. The UI hook   |
+| `driverCodes`             | Optional. Colours the card when every named driver shares a team |
+| `team`                    | Optional. Colours the card for a one-team story; wins over codes |
+| `topic`                   | What the story is about. Set on every new story. See below       |
+| `sourceName`, `sourceUrl` | Attribution, same standard as the write-up pages                 |
+| `sourcePublishedAt`       | Optional. When the source published it, shown on the write-up    |
+| `startingGrid`            | Optional. The full sourced grid, on the item that announces it   |
+| `active`                  | Retraction without deletion, so a mistake leaves a trail         |
 
-### What `driverCodes` actually does
+### What `driverCodes` and `team` actually do
 
-It sets the card's team colour, taken from the **first** code, on both surfaces
-(`WeekendNewsSection` on the write-up and `RaceNewsItem` in the feed). It does
-not draw driver badges: those were deliberately removed, and the colour is what
-replaced them, so a run of news reads as a Ferrari story then a Williams one
-rather than as grey blocks. Order the codes so the story's team comes first.
+They set the card's team colour, through one shared rule
+(`newsTeam` in `packages/shared/src/newsTeam.ts`), on every surface
+(`WeekendNewsSection` on the write-up, `RaceNewsItem` in the feed, the landing
+hero). `team` wins when set; otherwise the card takes the team every named
+driver drives for; drivers from two teams, or none, leave it neutral. Codes do
+not draw driver badges: those were deliberately removed, and the colour is
+what replaced them, so a run of news reads as a Ferrari story then a Williams
+one rather than as grey blocks.
+
+A one-team story that names no driver on the grid needs `team`, or it stays
+grey. Herta is not in `drivers`, so a story about him and Cadillac carries
+`"team": "Cadillac"`.
 
 Two things that look like bugs and are not:
 

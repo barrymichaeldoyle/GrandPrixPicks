@@ -1,0 +1,45 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "mercedes-friday-pace-deficit-abu-dhabi",
+    "headline": "Mercedes is up to three-quarters of a second off on Friday in Abu Dhabi",
+    "body": "A week after finishing one-two in every track session in Qatar, Mercedes ended Friday behind McLaren and Red Bull, with Russell third in FP2, 0.592s off Norris. Deputy team principal Bradley Lord put the single-lap and long-run deficit at half a second to three-quarters and said something is affecting both cars beyond the spec split. Russell and Antonelli both struggled with understeer and rear-tyre overheating.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["RUS", "ANT"],
+    "team": "Mercedes",
+    "topic": "technical",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/f1-abu-dhabi-gp-mercedes-ferrari-adrift-mclaren-red-bull-practice/",
+    "sourcePublishedAt": "2026-12-04T18:33:22Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "ferrari-exhaust-wing-off-fp1-abu-dhabi",
+    "headline": "Ferrari ran without its exhaust wing in FP1 to test for 2027",
+    "body": "Ferrari took the exhaust wing off both cars for their first stints in FP1 to measure what its 2027 ban costs in downforce and engine performance. Leclerc and Hamilton were then unhappy with the car's feeling for the rest of Friday, and Hamilton was eighth in FP2.",
+    "category": "general",
+    "affectsSessions": [],
+    "team": "Ferrari",
+    "topic": "technical",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/f1-abu-dhabi-gp-mercedes-ferrari-adrift-mclaren-red-bull-practice/",
+    "sourcePublishedAt": "2026-12-04T18:33:22Z",
+    "notDuplicateOf": ["mercedes-friday-pace-deficit-abu-dhabi"]
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "aston-martin-alonso-stroll-skip-test",
+    "headline": "Alonso and Stroll will not drive in the Abu Dhabi post-season test",
+    "body": "Jak Crawford drives the Aston Martin on 2027 Pirelli tyres on the Tuesday after the race, with F2 driver Mari Boya in the rookie car. Perez and Bottas at Cadillac and Verstappen at Red Bull also sit it out.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["ALO", "STR"],
+    "team": "Aston Martin",
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/both-aston-martin-race-drivers-to-skip-abu-dhabi-f1-test/",
+    "sourcePublishedAt": "2026-12-04T10:01:51Z",
+    "notDuplicateOf": ["abu-dhabi-post-season-test-line-ups"]
+  }
+]

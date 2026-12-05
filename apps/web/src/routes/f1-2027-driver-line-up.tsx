@@ -38,18 +38,18 @@ import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAct
 // position 10.8 in October 2026: the bare title did not say what it answers.
 const PAGE_TITLE = 'F1 2027 Driver Line-Up: Confirmed Seats | Grand Prix Picks';
 const PAGE_DESCRIPTION =
-  'Every 2027 F1 seat, team by team. Haas signed Rafael Câmara on 14 October. Confirmed drivers, expected line-ups and announcements still pending.';
+  'Every 2027 F1 seat, team by team. Haas confirmed Oliver Bearman on 26 November 2026, the last of the 22 seats to be settled.';
 
 const FAQS = [
   {
     question: 'Is the 2027 F1 driver line-up confirmed?',
     answer:
-      'Not fully. Haas signed Rafael Câmara on 14 October 2026 to replace Esteban Ocon. Mercedes, Racing Bulls and Bearman’s Haas option still await a formal announcement.',
+      'Yes. Racing Bulls confirmed Liam Lawson and Arvid Lindblad on 12 November 2026, and Haas confirmed Oliver Bearman on 26 November, the last seat outstanding.',
   },
   {
     question: 'Which 2027 F1 seats are still unconfirmed?',
     answer:
-      'Mercedes and Racing Bulls have made no formal announcement. Haas signed Câmara on 14 October. Bearman’s 2027 option is still to be confirmed.',
+      'None. Mercedes is the only team without a press release, but Toto Wolff has said George Russell and Kimi Antonelli stay.',
   },
   {
     question: 'Who will replace Esteban Ocon at Haas?',
@@ -64,7 +64,7 @@ const FAQS = [
   {
     question: 'When will Haas announce its 2027 driver line-up?',
     answer:
-      'Haas announced Rafael Câmara on 14 October 2026, on a multi-year deal. Oliver Bearman’s 2027 option has not been confirmed.',
+      'It has. Haas announced Rafael Câmara on 14 October 2026, on a multi-year deal, and a one-year extension for Oliver Bearman on 26 November.',
   },
   {
     question: 'Is Fernando Alonso racing in 2027?',
@@ -79,7 +79,7 @@ const FAQS = [
   {
     question: 'Are Mercedes keeping George Russell and Kimi Antonelli?',
     answer:
-      'Almost certainly. Mercedes has told PlanetF1 that its line-up stays for 2027, and Toto Wolff said in June that the team does not want to change it, but there has been no formal announcement.',
+      'Yes. Toto Wolff said at the Austrian Grand Prix in June 2026 that the team does not want to change its line-up, and Mercedes has told PlanetF1 it stays for 2027. The team has issued no press release.',
   },
   {
     question: 'How many teams are on the 2027 grid?',
@@ -221,9 +221,9 @@ function F1LineUp2027Page() {
             Last reviewed {LINE_UP_2027_REVIEWED_LABEL}
           </p>
           <p className="gpp-reading-copy mt-4 text-text-muted">
-            {counts.signed} of the {total} seats have been announced for 2027.
-            Another {counts.expected} are expected from reported agreements or
-            contract terms, with formal announcements still pending.
+            {counts.signed === total
+              ? `All ${total} seats are settled for 2027.`
+              : `${counts.signed} of the ${total} seats have been announced for 2027. Another ${counts.expected} are expected from reported agreements or contract terms, with formal announcements still pending.`}
           </p>
         </header>
 

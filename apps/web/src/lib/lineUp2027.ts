@@ -132,8 +132,8 @@ export const LINE_UP_2027: TeamLineUp[] = [
     seats: [
       {
         driver: 'Oliver Bearman',
-        status: 'expected',
-        note: 'Haas holds a one-year option on him for 2027 and is expected to take it. He is reported to have turned down Aston Martin.',
+        status: 'signed',
+        note: 'Signed a one-year extension, announced by Haas on 26 November 2026, the Thursday of the Qatar Grand Prix.',
       },
       {
         driver: 'Rafael Câmara',
@@ -162,13 +162,13 @@ export const LINE_UP_2027: TeamLineUp[] = [
     seats: [
       {
         driver: 'George Russell',
-        status: 'expected',
-        note: 'Mercedes has told PlanetF1 its line-up stays for 2027, but has made no formal announcement.',
+        status: 'signed',
+        note: 'Said in June 2026 that he will "100%" race for Mercedes in 2027. Toto Wolff said at the Austrian Grand Prix that the team does not want to change its line-up.',
       },
       {
         driver: 'Kimi Antonelli',
-        status: 'expected',
-        note: 'Covered by the same statement as Russell, and by the same lack of a formal announcement.',
+        status: 'signed',
+        note: 'Wolff said in Austria that he is "very happy with the two of them", and Mercedes has told PlanetF1 its line-up stays for 2027. The team has issued no press release.',
       },
     ],
   },
@@ -177,13 +177,13 @@ export const LINE_UP_2027: TeamLineUp[] = [
     seats: [
       {
         driver: 'Liam Lawson',
-        status: 'expected',
-        note: 'No 2027 deal announced. The New Zealand Herald reported on 19 September that Red Bull will keep all four of its current drivers.',
+        status: 'signed',
+        note: 'Extended his contract on 12 November 2026, when Racing Bulls confirmed an unchanged line-up.',
       },
       {
         driver: 'Arvid Lindblad',
-        status: 'expected',
-        note: 'No 2027 deal announced. The same report sends Nikola Tsolov, who leads Formula 2, to Super Formula in Japan rather than into this seat.',
+        status: 'signed',
+        note: 'Confirmed in the same announcement, having extended his contract on 12 November 2026.',
       },
     ],
   },

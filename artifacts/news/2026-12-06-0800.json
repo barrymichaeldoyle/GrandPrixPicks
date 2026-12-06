@@ -1,0 +1,25 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "bortoleto-audi-q2-failure-haas-battle",
+    "headline": "Bortoleto's Audi stops in Q2 with a differential problem",
+    "body": "Bortoleto stopped on his first Q2 lap and starts the Abu Dhabi Grand Prix 16th. Audi needs to outscore Haas by three points to take seventh in the constructors' championship. Hulkenberg starts 12th, with Haas's Bearman 13th and Camara 18th.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["BOR"],
+    "topic": "technical",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/gabriel-bortoleto-furious-after-audi-mechanical-in-abu-dhabi-gp-qualifying-as-tension-in-haas-battl/10880802/",
+    "sourcePublishedAt": "2026-12-05T17:11:35Z"
+  },
+  {
+    "global": true,
+    "key": "pirelli-2027-tyre-range-c6-second-intermediate",
+    "headline": "Pirelli adds a sixth slick compound and a second intermediate for 2027",
+    "body": "Pirelli's range grows from seven tyre types to nine. The new C6 is aimed at single-lap performance and will be offered instead of the C5 when it is nominated. The 2027 intermediate gets a new compound and construction, in a normal version and one for exceptionally hot conditions.",
+    "topic": "technical",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/12/05/pirelli-confirms-second-intermediate-tyre-and-six-slick-compounds-for-2027-season/",
+    "sourcePublishedAt": "2026-12-05T10:18:39+00:00"
+  }
+]

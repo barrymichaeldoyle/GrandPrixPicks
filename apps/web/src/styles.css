@@ -765,8 +765,9 @@
    * put three accent CTAs in view at once and pointed two of them at content the
    * reader was already looking at.
    *
-   * Keyed off the hero CTA rather than the route so the between-seasons hero,
-   * which has no picker to scroll to, keeps the header CTA.
+   * Keyed off the hero CTA rather than the route. Between seasons the header
+   * button points at the next season's reminder instead (`Header`), and that
+   * form carries `data-page-cta`, so the landing still shows only one.
    *
    * Write-ups and the predictions hub mark their hero button `data-page-cta`
    * for the same reason: each already leads with a lime action, and the header

@@ -427,7 +427,7 @@ function RootDocument({ children }: PropsWithChildren) {
                     Skip to main content
                   </a>
                   {bare ? null : <NavigationProgress />}
-                  {bare ? null : <Header />}
+                  {bare ? null : <ShellHeader />}
                   {/* Shell chrome like the rest: the app's in-app browser read a
                     false "No internet connection" over the privacy policy. */}
                   {bare ? null : (
@@ -505,6 +505,22 @@ function AppShell({ children }: PropsWithChildren) {
       {children}
     </div>
   );
+}
+
+/**
+ * The header, told whether there is a race to pick. Between seasons there is
+ * none, so its signed-out button points at the next season's reminder instead
+ * of a picker that is not on the page. Same query as the footer, so they share
+ * one subscription.
+ */
+function ShellHeader() {
+  const { weekendRace: initialWeekendRace } = Route.useLoaderData();
+  const { data: liveWeekendRace } = useQuery(
+    routeQuery(api.races.getQuickPickRace, {}),
+  );
+  const race =
+    liveWeekendRace === undefined ? initialWeekendRace : liveWeekendRace;
+  return <Header offSeason={race === null} />;
 }
 
 /**

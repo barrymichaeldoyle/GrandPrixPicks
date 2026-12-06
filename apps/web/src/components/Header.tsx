@@ -7,6 +7,8 @@ import { HeaderUser } from '@/integrations/clerk/header-user.tsx';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { PICKS_ANCHOR, useHasPicksAnchorOnPage } from '@/lib/picksAnchor';
+import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
+import { CURRENT_SEASON } from '@/lib/site';
 import { BrandMark } from './BrandMark.tsx';
 import { CommandPaletteShortcut } from './CommandPalette/CommandPaletteShortcut.tsx';
 import { APP_NAV_TABS, NavTab } from './NavTab.tsx';
@@ -51,7 +53,7 @@ function DesktopNavLink({
   );
 }
 
-export function Header() {
+export function Header({ offSeason = false }: { offSeason?: boolean }) {
   // Auth state is resolved on the server (initialAuth) so the header renders the
   // correct chrome on the first paint and doesn't flash "Sign in" while Clerk's
   // client SDK boots. See {@link useViewerSession}.
@@ -197,12 +199,19 @@ export function Header() {
             {showSignedOutNav ? <PublicNavigation /> : null}
             {showSignedOutNav ? (
               <a
-                href={hasOwnPicker ? `#${PICKS_ANCHOR}` : `/#${PICKS_ANCHOR}`}
+                href={
+                  offSeason
+                    ? `/#${SEASON_REMINDER_ANCHOR}`
+                    : hasOwnPicker
+                      ? `#${PICKS_ANCHOR}`
+                      : `/#${PICKS_ANCHOR}`
+                }
                 className={`${primaryButtonStyles('sm')} gpp-public-header-cta px-2.5 whitespace-nowrap min-[390px]:px-4`}
                 onClick={() => {
                   captureAnalyticsEvent('public_header_cta_clicked', {
                     source_path: window.location.pathname,
                     same_page_picker: hasOwnPicker,
+                    off_season: offSeason,
                   });
                   if (window.location.pathname === '/') {
                     captureAnalyticsEvent('landing_hero_cta_clicked', {
@@ -211,10 +220,21 @@ export function Header() {
                   }
                 }}
               >
-                <span className="min-[390px]:hidden">Make picks</span>
-                <span className="hidden min-[390px]:inline">
-                  Make your picks
-                </span>
+                {offSeason ? (
+                  <>
+                    <span className="min-[390px]:hidden">Remind me</span>
+                    <span className="hidden min-[390px]:inline">
+                      Remind me for {CURRENT_SEASON + 1}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="min-[390px]:hidden">Make picks</span>
+                    <span className="hidden min-[390px]:inline">
+                      Make your picks
+                    </span>
+                  </>
+                )}
                 <span className="hidden min-[390px]:block">
                   <ArrowRight size={14} aria-hidden="true" />
                 </span>

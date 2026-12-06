@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { captureAnalyticsEvent } from '@/lib/analytics';
+import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
 
 const FAILED = 'Your email wasn’t saved. Try again.';
 
@@ -57,9 +58,11 @@ export function OffSeasonReminder({ season }: { season: number }) {
   if (joinedEmail !== null) {
     return (
       <p
+        id={SEASON_REMINDER_ANCHOR}
         className="mt-7 text-text"
         aria-live="polite"
         data-testid="season-reminder-joined"
+        data-page-cta="true"
       >
         We’ll email <span className="break-all">{joinedEmail}</span> when{' '}
         {season} picks open.
@@ -70,8 +73,12 @@ export function OffSeasonReminder({ season }: { season: number }) {
   return (
     <form
       onSubmit={(event) => void handleSubmit(event)}
+      id={SEASON_REMINDER_ANCHOR}
       className="mt-7 max-w-md"
       data-testid="season-reminder-form"
+      // The hero leads with this, so the header's own button, which points
+      // here between seasons, hides while it is on the page.
+      data-page-cta="true"
     >
       <label htmlFor={inputId} className="block text-sm text-text-muted">
         Get one email when {season} picks open

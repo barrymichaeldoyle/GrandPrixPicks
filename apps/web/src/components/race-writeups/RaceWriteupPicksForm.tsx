@@ -245,6 +245,7 @@ export function RaceWriteupPicksForm({
                     sessionType ? setDuelIndex : () => setH2HOverlayOpen(true)
                   }
                   testId="writeup-h2h-bar"
+                  tone="quiet"
                 />
                 {!h2hComplete ? (
                   <div className="mt-3">

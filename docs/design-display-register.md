@@ -51,22 +51,32 @@ settings), with one exception below.
 
 ## Picked drivers (product register, since 2026-11-17)
 
-A driver the player has picked wears their team's colour as a fill, everywhere
-a pick is drawn: the pool card (`DriverPool`), the pick row's number block
-(`PickRows`), the phone summary strip (`MobilePickSummary`), the saved Top 5
-bar (`TopFivePicksBar`), the called duel
-card (`H2HDuelQuestion`) and the called cell in the team-mate bar
-(`H2HPicksBar`). Unpicked drivers keep the 3px bar, so the pool stays quiet and
-the five a player chose stand out. Chartreuse still marks the active cell.
+While a player is picking, a driver they have picked wears their team's
+colour as a fill: the pool card (`DriverPool`), the pick row's number block
+(`PickRows`), the phone summary strip (`MobilePickSummary`), the called duel
+card (`H2HDuelQuestion`) and the called cell in the team-mate bar inside the
+duel picker (`H2HPicksBar`, `tone="fill"`). Unpicked drivers keep the 3px bar,
+so the pool stays quiet and the five a player chose stand out. Chartreuse still
+marks the active cell.
 
-The mobile app follows the same rule (since 2026-11-18): `DraggableTop5`,
+A saved card does not fill (web, since 2026-12-06): the saved Top 5 bar
+(`TopFivePicksBar`) and the team-mate bar on the dashboard, write-up and season
+picks cards (`H2HPicksBar`, `tone="quiet"`) keep every cell on the dark surface
+with the 3px bar and a light code. On a saved card every cell is a pick, so the
+fill said nothing, and sixteen solid liveries in mixed black and white ink were
+the loudest thing on the dashboard. An open battle there is still dashed. A
+filled cell draws no 3px bar: Ferrari and Audi fills are darkened for
+contrast, so the raw-livery bar showed through as a stray stripe.
+
+The mobile app follows the fill rule (since 2026-11-18) and still fills its
+saved bars too: `DraggableTop5`,
 `TopFivePicksBar`, `H2HPicksBar` and `H2HDuelQuestion`, through `getTeamFill` in
 `apps/mobile/src/lib/teamColors.ts`. The contrast maths is shared:
 `packages/shared/src/teamFill.ts`.
 
 An open battle in either app's team-mate bar shows the team's three-letter
 code (`teamCode`, `packages/shared/src/teamCode.ts`), so the bar reads as one
-row of codes: a filled cell is a call, a dashed one is still open.
+row of codes: a solid cell is a call, a dashed one is still open.
 
 Fills go through `teamFillStyle` / `readableTeamFill` in
 `apps/web/src/lib/teamColors.ts` (the latter shared from `packages/shared/src/teamFill.ts`): the ink is whichever of near-black and

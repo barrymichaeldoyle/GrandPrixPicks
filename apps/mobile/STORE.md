@@ -84,6 +84,15 @@ No wagering, no entry fees, no prizes.
 Grand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trade marks of Formula One Licensing B.V.
 ```
 
+## What's New (next version, not yet numbered)
+
+Lines waiting for the release after 1.1.1. Move them into that version's
+section and `store.config.json` when it is numbered.
+
+```
+Your feed now shows the picks of players near you on the season leaderboard, with a Follow button on each.
+```
+
 ## What's New (version 1.1.1)
 
 ```
@@ -205,9 +214,10 @@ file hashes, asset IDs, and placement IDs. The app remains a draft.
 same review account are in `store-screenshots/ipad-13/`. They are 2064 × 2752
 RGB PNGs with no alpha channel, taken on the iPad Pro 13-inch (M5) simulator in
 portrait, which shows the two-column layout. They follow the iPhone set's order
-(Top 5, Home, team-mate pick, season leaderboard, race result). They are not
-uploaded yet: the 1.1.0 version does not exist in App Store Connect until 1.0.0
-clears review. The Home capture scrolls the feed column past the review
+(Top 5, Home, team-mate pick, season leaderboard, race result). They were
+uploaded on 2026-12-05 to the 1.1.1 version's "iPad 13-inch display" set
+(1.1.0 was never released), because App Store Connect refuses to add an iPad
+build for review without them. The Home capture scrolls the feed column past the review
 account's own feed rows, because the account's display name is "Steve Jobs".
 
 For repeat captures:

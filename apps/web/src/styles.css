@@ -1102,6 +1102,13 @@
     border-color: var(--team-fill);
   }
 
+  /* The 3px bar draws the raw livery. Ferrari and Audi fills are darkened
+     for contrast, so on those two cells alone the bar showed through as a
+     stray stripe. A filled cell is already the team colour: no bar. */
+  .gpp-team-fill.gpp-team-bar::before {
+    display: none;
+  }
+
   .gpp-hero-band-team {
     background: var(--band-fill);
     color: var(--band-ink);

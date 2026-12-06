@@ -4,18 +4,17 @@ import type { CSSProperties } from 'react';
 import type { RosterDriver } from '@/lib/roster';
 import { isRacing, resolvePicks } from '@/lib/roster';
 
-import { teamFillStyle } from '@/lib/teamColors';
-
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
 
 /**
  * Five slots on one line, the Top 5 half of a saved prediction card.
  *
- * Same cell height as {@link H2HPicksBar}, and each pick wears its team colour
- * as a fill, as a picked driver does everywhere a pick is drawn
- * (`docs/design-display-register.md`, "Picked drivers"): five slots and eleven
- * battles read as one card, not two unrelated grids. A driver who has lost the
- * seat stays on the thin bar, struck through.
+ * Same cell height as {@link H2HPicksBar} in its `quiet` tone, and the same
+ * dress: dark surface, 3px team bar, light code. This bar only ever draws a
+ * saved card, where all five cells are picks, so a team fill here said nothing
+ * the cell did not already say, and five liveries beside eleven more were the
+ * loudest thing on the page (`docs/design-display-register.md`, "Picked
+ * drivers"). A driver who has lost the seat is struck through.
  */
 export function TopFivePicksBar({
   picks,
@@ -54,30 +53,29 @@ export function TopFivePicksBar({
     >
       {pickedDrivers.map((driver, index) => {
         const racing = isRacing(driver);
-        const cellClassName = `gpp-team-bar flex h-9 w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-sm border pr-1 pl-2 sm:h-7 ${
-          racing ? 'gpp-team-fill' : 'border-border bg-surface-elevated'
-        } ${
+        const cellClassName = `gpp-team-bar flex h-9 w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1 pl-2 sm:h-7 ${
           onEdit
-            ? 'transition-colors hover:brightness-110 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
+            ? 'transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
             : ''
         }`;
         const style = {
           '--team-colour':
             (driver.team && TEAM_COLORS[driver.team]) || FALLBACK_TEAM_COLOR,
-          ...(racing ? teamFillStyle(driver.team) : {}),
         } as CSSProperties;
         const title = racing ? undefined : 'Not racing this round';
 
         const content = (
           <>
             <span
-              className={`gpp-mono text-xs leading-none ${racing ? '' : 'text-accent'}`}
+              className={`gpp-mono text-xs leading-none ${racing ? 'text-text-muted' : 'text-accent'}`}
             >
               P{index + 1}
             </span>
             <span
               className={`gpp-mono truncate text-xs leading-none ${
-                racing ? 'font-semibold' : 'text-text-muted line-through'
+                racing
+                  ? 'font-semibold text-text'
+                  : 'text-text-muted line-through'
               }`}
             >
               {driver.code}

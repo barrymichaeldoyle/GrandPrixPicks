@@ -7,7 +7,9 @@
   "width": 2064,
   "height": 2752,
   "alpha": false,
-  "uploaded": false,
+  "uploaded": true,
+  "uploadedOn": "2026-12-05",
+  "uploadedToVersion": "1.1.1",
   "images": [
     {
       "file": "02-top5.png",

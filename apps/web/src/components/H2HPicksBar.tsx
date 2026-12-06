@@ -32,6 +32,7 @@ export function H2HPicksBar({
   ariaLabel = 'Team-mate picks',
   className = 'mt-2',
   testId = 'h2h-picks-bar',
+  tone = 'fill',
 }: {
   matchups: H2HMatchup[];
   selections: Record<string, H2HDriver['_id'] | undefined>;
@@ -47,6 +48,14 @@ export function H2HPicksBar({
   ariaLabel?: string;
   className?: string;
   testId?: string;
+  /**
+   * `fill` paints a call in its team's colour: inside the picker, where the
+   * fill is what tells a call from an open battle. `quiet` keeps every cell
+   * on the dark surface with the 3px team bar, for a saved card, where every
+   * cell is a call and eleven solid liveries were the loudest thing on the
+   * page (`docs/design-display-register.md`, "Picked drivers").
+   */
+  tone?: 'fill' | 'quiet';
 }) {
   const interactive = onSelectIndex !== undefined;
 
@@ -92,22 +101,28 @@ export function H2HPicksBar({
         // that includes one decided by the Top 5 itself: left unfilled, the
         // five picks a player made first read as the ones still to make. The
         // cell being edited keeps the accent edge.
-        const filled = Boolean(picked) && !isActive;
+        const filled = tone === 'fill' && Boolean(picked) && !isActive;
         const cellStyle = {
           '--team-colour': teamColor,
           ...(filled ? teamFillStyle(matchup.team) : {}),
         } as CSSProperties;
 
-        const cellClassName = `gpp-team-bar flex h-9 min-w-0 items-center justify-center overflow-hidden rounded-sm border pr-1 pl-2 transition-colors sm:h-7 sm:pr-0.5 sm:pl-1.5 ${
+        const cellClassName = `gpp-team-bar flex h-9 min-w-0 items-center justify-center overflow-hidden rounded-sm border transition-colors sm:h-7 ${
+          // Centred in the space right of the team bar, so a cell that still
+          // draws the bar pads its left side by the bar's width.
+          filled ? 'px-1.5 sm:px-1' : 'pr-1 pl-2 sm:pr-0.5 sm:pl-1.5'
+        } ${
           interactive
             ? 'focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
             : ''
         } ${
           isActive
             ? 'border-accent bg-surface-elevated'
-            : picked
+            : filled
               ? 'gpp-team-fill'
-              : `border-dashed border-border bg-page ${interactive ? 'hover:border-border-strong' : ''}`
+              : picked
+                ? `border-border bg-surface-elevated ${interactive ? 'hover:border-border-strong hover:bg-surface-hover' : ''}`
+                : `border-dashed border-border bg-page ${interactive ? 'hover:border-border-strong' : ''}`
         }`;
 
         // Re-keying on the code replays the settle, so a cell visibly takes the
@@ -121,7 +136,9 @@ export function H2HPicksBar({
               picked
                 ? isActive
                   ? 'text-text'
-                  : 'font-semibold'
+                  : filled
+                    ? 'font-semibold'
+                    : 'font-semibold text-text'
                 : 'text-text-muted'
             }`}
           >

@@ -270,6 +270,7 @@ export function DashboardPicksSummary({
                 selections={h2hSelections}
                 onSelectIndex={editable ? setDuelIndex : undefined}
                 testId="summary-h2h-bar"
+                tone="quiet"
               />
             )}
             {editable && matchups && !h2hComplete ? (

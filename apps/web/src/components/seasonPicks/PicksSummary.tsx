@@ -42,6 +42,7 @@ export function PicksSummary({
           matchups={matchups}
           selections={selections}
           ariaLabel="Team-mate picks"
+          tone="quiet"
         />
       </div>
     </div>

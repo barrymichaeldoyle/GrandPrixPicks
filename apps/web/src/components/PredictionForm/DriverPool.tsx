@@ -87,13 +87,6 @@ function DraggableDriverCard({
         } as React.CSSProperties
       }
     >
-      {/* Corner badge, not in the text flow — stacked surnames used to collide
-          with an inline trailing P#. Dark on every team fill. */}
-      {picked ? (
-        <span className="gpp-mono absolute top-1.5 right-1.5 rounded-xs bg-page px-1 py-0.5 text-xs leading-none font-semibold text-text">
-          P{pickedPosition}
-        </span>
-      ) : null}
       {/* Surnames lead; codes remain available for broadcast-familiar fans. */}
       <span className="flex w-full min-w-0 flex-col gap-1">
         {surname ? (
@@ -103,13 +96,24 @@ function DraggableDriverCard({
             {surname}
           </span>
         ) : null}
-        <span
-          className={`gpp-mono text-xs leading-none ${picked ? 'opacity-75' : 'text-text-muted'}`}
-        >
-          {driver.code}
-          {/* The bar says the team to the eye only. */}
-          {driver.team ? (
-            <span className="sr-only">{`, ${displayTeamName(driver.team)}`}</span>
+        {/* The position sits on the code line, not in a corner over the
+            surname: an absolute corner badge covered "Verstappen" on a
+            five-column grid. The code line is three characters, so it always
+            has room. Dark on every team fill. */}
+        <span className="flex items-center justify-between gap-2">
+          <span
+            className={`gpp-mono text-xs leading-none ${picked ? 'opacity-75' : 'text-text-muted'}`}
+          >
+            {driver.code}
+            {/* The bar says the team to the eye only. */}
+            {driver.team ? (
+              <span className="sr-only">{`, ${displayTeamName(driver.team)}`}</span>
+            ) : null}
+          </span>
+          {picked ? (
+            <span className="gpp-mono -my-0.5 shrink-0 rounded-xs bg-page px-1 py-0.5 text-xs leading-none font-semibold text-text">
+              P{pickedPosition}
+            </span>
           ) : null}
         </span>
         {/* `shrink-0` so the marker never eats the surname's width: the name is

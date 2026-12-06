@@ -1,8 +1,6 @@
 {
   "oxc.fmt.configPath": ".oxfmtrc.json",
   "oxc.enable.oxfmt": true,
-  "oxc.path.oxfmt": "C:\\Users\\Barry\\Dev\\GrandPrixPicks\\node_modules\\.bin\\oxfmt.CMD",
-  "oxc.path.node": "C:\\Program Files\\nodejs\\node.exe",
   "javascript.referencesCodeLens.enabled": true,
   "javascript.referencesCodeLens.showOnAllFunctions": true,
   "typescript.referencesCodeLens.enabled": true,

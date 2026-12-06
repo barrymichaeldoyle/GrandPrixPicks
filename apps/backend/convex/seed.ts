@@ -3031,6 +3031,26 @@ export const _clearDevDataBatch = internalMutation({
       return { deleted, done: false };
     }
 
+    // Season picks and default picks belong to a season that is being
+    // rebuilt, and no player-facing mutation deletes them.
+    const seasonPicks = await ctx.db.query('seasonPicks').take(BATCH);
+    for (const doc of seasonPicks) {
+      await ctx.db.delete(doc._id);
+      deleted++;
+    }
+    if (seasonPicks.length === BATCH) {
+      return { deleted, done: false };
+    }
+
+    const defaultPicks = await ctx.db.query('defaultPicks').take(BATCH);
+    for (const doc of defaultPicks) {
+      await ctx.db.delete(doc._id);
+      deleted++;
+    }
+    if (defaultPicks.length === BATCH) {
+      return { deleted, done: false };
+    }
+
     // Fake users last
     const users = await ctx.db.query('users').collect();
     const fakeUsers = users
@@ -4356,7 +4376,16 @@ export const _seedLeaderboardData = internalMutation({
  * Target user gets ~65% accuracy and also gets h2hPredictions created.
  */
 export const _seedH2HLeaderboardData = internalMutation({
-  args: { username: v.string(), raceCount: v.optional(v.number()) },
+  // `offset` and `limit` seed a slice of the finished races, so a whole season
+  // can be written across several calls: one call for 23 rounds is about
+  // 45,000 writes, and a mutation is allowed 16,000. Standings add up across
+  // calls.
+  args: {
+    username: v.string(),
+    raceCount: v.optional(v.number()),
+    offset: v.optional(v.number()),
+    limit: v.optional(v.number()),
+  },
   handler: async (ctx, args) => {
     const now = Date.now();
 
@@ -4382,7 +4411,8 @@ export const _seedH2HLeaderboardData = internalMutation({
     const finishedRaces = [...allRaces]
       .filter((r) => r.round > 0 && r.status === 'finished')
       .sort((a, b) => a.round - b.round)
-      .slice(0, raceCount);
+      .slice(0, raceCount)
+      .slice(args.offset ?? 0, (args.offset ?? 0) + (args.limit ?? raceCount));
     if (finishedRaces.length === 0) {
       throw new Error('No finished races. Run _seedLeaderboardData first.');
     }
@@ -4628,8 +4658,33 @@ export const _seedH2HLeaderboardData = internalMutation({
       }
     }
 
-    // Create h2hSeasonStandings for all fake users
+    userTotals.set(targetUser._id, {
+      username: targetUser.username ?? args.username,
+      displayName: targetUser.displayName,
+      totalPoints: targetPoints,
+      correctPicks: targetCorrect,
+      totalPicks: targetTotal,
+    });
+
+    // One standings row per player, added to when an earlier slice of the
+    // season already wrote it.
     for (const [userId, totals] of userTotals) {
+      const existing = await ctx.db
+        .query('h2hSeasonStandings')
+        .withIndex('by_user_season', (q) =>
+          q.eq('userId', userId).eq('season', 2026),
+        )
+        .unique();
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          totalPoints: existing.totalPoints + totals.totalPoints,
+          raceCount: existing.raceCount + numRaces,
+          correctPicks: existing.correctPicks + totals.correctPicks,
+          totalPicks: existing.totalPicks + totals.totalPicks,
+          updatedAt: now,
+        });
+        continue;
+      }
       await ctx.db.insert('h2hSeasonStandings', {
         userId,
         season: 2026,
@@ -4643,24 +4698,11 @@ export const _seedH2HLeaderboardData = internalMutation({
       });
     }
 
-    // Create h2hSeasonStandings for target user
-    await ctx.db.insert('h2hSeasonStandings', {
-      userId: targetUser._id,
-      season: 2026,
-      totalPoints: targetPoints,
-      raceCount: numRaces,
-      correctPicks: targetCorrect,
-      totalPicks: targetTotal,
-      username: targetUser.username,
-      displayName: targetUser.displayName,
-      updatedAt: now,
-    });
-
     return {
       h2hResultsCreated,
-      h2hScoresCreated: userTotals.size + 1,
+      h2hScoresCreated: userTotals.size,
       h2hPredictionsCreated,
-      h2hStandingsCreated: userTotals.size + 1,
+      h2hStandingsCreated: userTotals.size,
     };
   },
 });
@@ -5228,19 +5270,18 @@ export const seedLeaderboardScenario = internalAction({
  * Rebuild dev into a realistic mid-season state.
  *
  * `raceCount` is how many rounds are scored, counting from round 1. It
- * defaults to matching production: as of August 2026 prod has rounds 1–11
- * finished with the Dutch Grand Prix (round 12) open, and developing against
- * three scored rounds hides everything that only appears with a season behind
- * it — long standings, deep H2H records, a feed with history.
+ * defaults to matching production: since 6 December 2026 prod has all 23
+ * rounds finished, so dev is in the off season too (no race open, the season
+ * card on the dashboard, the season recap complete).
  *
  * Bump this when prod moves on, or pass `raceCount` for a specific state:
- * 0 for a pre-season app, 22 for a title decider.
+ * 0 for a pre-season app, 11 for mid-season, 22 for a title decider.
  */
 export const reseedDevThroughMonaco = internalAction({
   args: { username: v.optional(v.string()), raceCount: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const username = args.username ?? 'barrymichaeldoyle';
-    const RACE_COUNT = args.raceCount ?? 11;
+    const RACE_COUNT = args.raceCount ?? 23;
 
     // Phase 1: Clear all dev data
     let totalDeleted = 0;
@@ -5284,15 +5325,29 @@ export const reseedDevThroughMonaco = internalAction({
     });
 
     // Phase 6: Finish rounds 1–6 head-to-head results, scores, and standings
-    const h2hResult: {
-      h2hResultsCreated: number;
-      h2hScoresCreated: number;
-      h2hPredictionsCreated: number;
-      h2hStandingsCreated: number;
-    } = await ctx.runMutation(internal.seed._seedH2HLeaderboardData, {
-      username,
-      raceCount: RACE_COUNT,
-    });
+    // (three rounds a call: see the write limit on the mutation).
+    const H2H_ROUNDS_PER_CALL = 3;
+    const h2hResult = {
+      h2hResultsCreated: 0,
+      h2hScoresCreated: 0,
+      h2hPredictionsCreated: 0,
+      h2hStandingsCreated: 0,
+    };
+    for (let offset = 0; offset < RACE_COUNT; offset += H2H_ROUNDS_PER_CALL) {
+      const slice: typeof h2hResult = await ctx.runMutation(
+        internal.seed._seedH2HLeaderboardData,
+        {
+          username,
+          raceCount: RACE_COUNT,
+          offset,
+          limit: H2H_ROUNDS_PER_CALL,
+        },
+      );
+      h2hResult.h2hResultsCreated += slice.h2hResultsCreated;
+      h2hResult.h2hPredictionsCreated += slice.h2hPredictionsCreated;
+      h2hResult.h2hScoresCreated = slice.h2hScoresCreated;
+      h2hResult.h2hStandingsCreated = slice.h2hStandingsCreated;
+    }
 
     // Phase 7: Recreate the demo leagues
     const leagueResult: { leaguesCreated: number } = await ctx.runMutation(
@@ -5312,7 +5367,6 @@ export const reseedDevThroughMonaco = internalAction({
       racesReset: raceResult.reset,
       feedEventsCreated: feedResult.created,
       roundsScored: RACE_COUNT,
-      nextOpenRound: RACE_COUNT + 1,
       username,
       leagues: leagueResult.leaguesCreated,
       ...seedResult,

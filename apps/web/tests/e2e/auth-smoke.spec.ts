@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { seedLeagueFixtureForAuthenticatedUser } from './helpers/leagues';
+import { hasRaceOpenForPicks, OFF_SEASON_SKIP_REASON } from './helpers/season';
 import { seedScenarioForAuthenticatedUser } from './helpers/smoke';
 
 test.describe('[auth] smoke', () => {
@@ -17,7 +18,17 @@ test.describe('[auth] smoke', () => {
     // since the weekend card became the page. Asserting on the title keeps the
     // "this is the dashboard" half of the check, and the hero keeps the rest.
     await expect(page).toHaveTitle(/^Dashboard \| /);
-    await expect(page.getByTestId('dashboard-weekend-hero')).toBeVisible();
+    // The weekend hero is the calendar's current race. Scenario races are kept
+    // off the calendar, so between seasons the dashboard has no weekend to
+    // show however the scenario is seeded.
+    if (await hasRaceOpenForPicks()) {
+      await expect(page.getByTestId('dashboard-weekend-hero')).toBeVisible();
+    } else {
+      test.info().annotations.push({
+        type: 'skipped-check',
+        description: `weekend hero. ${OFF_SEASON_SKIP_REASON}`,
+      });
+    }
     await expect(
       page.getByRole('heading', {
         name: "Everyone's a strategist on Sunday. Prove it.",

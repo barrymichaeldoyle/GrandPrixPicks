@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { waitForHydration } from './helpers/hydration';
+import { hasRaceOpenForPicks, OFF_SEASON_SKIP_REASON } from './helpers/season';
 
 /**
  * Every public route must render for a visitor who is not signed in.
@@ -174,6 +175,7 @@ test.describe('[public] signed-out race detail', () => {
     page,
     context,
   }) => {
+    test.skip(!(await hasRaceOpenForPicks()), OFF_SEASON_SKIP_REASON);
     await context.clearCookies();
 
     // Deliberately not seeded. The preview only renders for the race that is

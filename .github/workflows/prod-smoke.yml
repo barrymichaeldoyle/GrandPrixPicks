@@ -35,6 +35,10 @@ jobs:
     env:
       CI: true
       PLAYWRIGHT_BASE_URL: https://grandprixpicks.com
+      # The backend that site reads (public: it is in the client bundle). The
+      # next-race spec asks it whether a race is open, and skips in the off
+      # season instead of failing every half hour until the calendar is seeded.
+      E2E_CONVEX_URL: https://cheery-tern-274.convex.cloud
 
     steps:
       - name: Checkout

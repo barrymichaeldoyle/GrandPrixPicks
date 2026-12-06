@@ -89,9 +89,14 @@ export function H2HPicksBar({
           picked && inferredMatchupIds?.has(matchup._id),
         );
         const teamColor = TEAM_COLORS[matchup.team] ?? FALLBACK_TEAM_COLOR;
+        // The cell's visible text has to be part of its name (WCAG 2.5.3), or
+        // a voice-control user who says what they see reaches nothing. A
+        // picked cell shows the driver's code and an open one the team's, so
+        // the name carries whichever is on screen. As a word of its own, not
+        // in brackets: axe drops bracketed text before it compares.
         const label = `Battle ${index + 1} of ${matchups.length}, ${displayTeamName(
           matchup.team,
-        )}. ${
+        )}${picked ? '' : `, ${teamCode(matchup.team)}`}. ${
           picked
             ? `${picked.code}, ${picked.displayName} picked${inferred ? ' from your Top 5' : ''}`
             : 'Not called yet'

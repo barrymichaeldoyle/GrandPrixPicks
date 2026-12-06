@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { expectHashTargetBelowHeader } from './helpers/hashTarget';
 import { waitForHydration } from './helpers/hydration';
 import { applyScenario } from './helpers/scenarios';
+import { hasRaceOpenForPicks, OFF_SEASON_SKIP_REASON } from './helpers/season';
 
 test.describe('[public] smoke', () => {
   test('uses the public landing experience at the home URL', async ({
@@ -18,6 +19,13 @@ test.describe('[public] smoke', () => {
     await expect(
       header.getByRole('link', { name: 'How it works' }),
     ).toBeVisible();
+    await expect(header.getByTestId('header-sign-in-button')).toBeVisible();
+    await expect(page.getByText('Dashboard', { exact: true })).toHaveCount(0);
+
+    // Everything above holds all year. The call to action and the picker
+    // below need an open race.
+    test.skip(!(await hasRaceOpenForPicks()), OFF_SEASON_SKIP_REASON);
+
     // The landing page owns its own CTA, so the header does not repeat it here
     // — the hero button and then the deadline strip carry the action instead.
     await expect(
@@ -59,7 +67,8 @@ test.describe('[public] smoke', () => {
     // 11 on the grid, never none. The total is read rather than written down,
     // and the check is that the sequence moves on.
     const progress = page.getByTestId('h2h-duel-progress');
-    await expect(progress).toHaveText(/^Team-mate pick 1 of \d+$/);
+    // The team being asked about follows the count ("1 of 8: Red Bull").
+    await expect(progress).toHaveText(/^Team-mate pick 1 of \d+\b/);
     const total = Number(
       (await progress.textContent())?.match(/of (\d+)/)?.[1],
     );
@@ -71,7 +80,9 @@ test.describe('[public] smoke', () => {
       )
       .first()
       .click();
-    await expect(progress).toHaveText(`Team-mate pick 2 of ${total}`);
+    await expect(progress).toHaveText(
+      new RegExp(`^Team-mate pick 2 of ${total}\\b`),
+    );
 
     await page.goto('/how-to-play');
     const guideHeader = page.getByRole('banner');
@@ -92,6 +103,9 @@ test.describe('[public] smoke', () => {
   test('scrolls an in-app cross-route hash link to its target', async ({
     page,
   }) => {
+    // The target is the landing page's picker, which only exists while a race
+    // is open.
+    test.skip(!(await hasRaceOpenForPicks()), OFF_SEASON_SKIP_REASON);
     await page.goto('/how-to-play');
 
     const pickerLink = page.getByRole('link', { name: 'Try the F1 picker' });

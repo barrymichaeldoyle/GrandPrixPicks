@@ -5,6 +5,7 @@ import {
   signInE2EClerkIdentity,
 } from './helpers/clerk';
 import { waitForHydration } from './helpers/hydration';
+import { hasRaceOpenForPicks, OFF_SEASON_SKIP_REASON } from './helpers/season';
 
 /**
  * The conversion path, end to end: a stranger builds a full card signed out,
@@ -66,6 +67,9 @@ async function readPendingKeys(page: Page) {
 
 test.describe('[public] anonymous pick handoff', () => {
   test('saves a card built before sign-in', async ({ page }) => {
+    // The card is built on the landing page, which only has a picker while a
+    // race is open.
+    test.skip(!(await hasRaceOpenForPicks()), OFF_SEASON_SKIP_REASON);
     // Three round trips to Clerk plus a full card of picks.
     test.setTimeout(120_000);
 

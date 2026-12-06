@@ -692,6 +692,8 @@ by a `notificationCampaigns` row. A rescore of the final race can neither send
 it again nor send it early. Players who take results pushes get a push with
 the same copy; players who take results emails get the season recap email.
 `seasonWrapUp:inspect` reports whether it is due and how many it would reach.
+`SEASON_RECAP_HOLD=true` on a deployment stops the cron sending (the admin
+override, `adminAnnounceSeasonRecap`, still sends).
 
 ### 13.2 Web push notifications
 

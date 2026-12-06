@@ -321,9 +321,14 @@ function PublicLandingPage() {
   // footer; the backend still enforces the exact lock instant.
   const now = useNow(60_000, serverNow);
 
+  // A race that has started stays the hero for twelve hours, so the weekend
+  // still leads while it is being run and scored. Not once it is finished with
+  // no race after it: that is the season over, and the off-season hero says
+  // so instead of a race page whose every session reads "Has run".
   const recentRaceIsStillCurrent =
     mostRecentStartedRace != null &&
-    mostRecentStartedRace.raceStartAt > now - TWELVE_HOURS_MS;
+    mostRecentStartedRace.raceStartAt > now - TWELVE_HOURS_MS &&
+    !(nextRace === null && mostRecentStartedRace.status === 'finished');
   const featuredRace =
     nextRace ?? (recentRaceIsStillCurrent ? mostRecentStartedRace : null);
   const publishedSessions = nextRace ? nextRaceResults : recentRaceResults;

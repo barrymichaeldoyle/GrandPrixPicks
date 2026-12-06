@@ -136,11 +136,21 @@ async function startWrapUp(ctx: MutationCtx, due: DueWrapUp): Promise<void> {
   });
 }
 
-/** Hourly cron. Does nothing until the season is complete, then fires once. */
+/**
+ * Hourly cron. Does nothing until the season is complete, then fires once.
+ *
+ * `SEASON_RECAP_HOLD=true` on a deployment stops the cron sending, so the
+ * email can be reviewed first. Release it with `npx convex env remove
+ * SEASON_RECAP_HOLD --prod` (the next hourly tick sends), or send at once with
+ * `adminAnnounceSeasonRecap`, which ignores the hold.
+ */
 export const announceIfDue = internalMutation({
   args: {},
   returns: v.union(v.number(), v.null()),
   handler: async (ctx) => {
+    if (process.env.SEASON_RECAP_HOLD === 'true') {
+      return null;
+    }
     const due = await findDueSeasonWrapUp(ctx, Date.now());
     if (!due) {
       return null;

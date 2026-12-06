@@ -58,7 +58,10 @@ file that owns it, so a change there knows to update this.
 1. **Check the recap went out.** `notificationCampaigns` should hold
    `season_recap:<old season>`. It is sent by a cron three hours after the
    final race's result is published. Seeding early no longer stops it, but
-   check before anything else changes.
+   check before anything else changes. `SEASON_RECAP_HOLD=true` on the
+   deployment stops the cron so the email can be reviewed first: set on prod
+   on 2026-12-06 for the 2026 recap. Remove it with `npx convex env remove
+   SEASON_RECAP_HOLD --prod` and the next hourly tick sends.
 2. **Session times.** Add the season's list beside `F1_RACES_2026` in
    `apps/backend/convex/seed.ts` and register it in `RACE_CALENDARS`: every
    session of every round as a UTC timestamp, every slug ending in the

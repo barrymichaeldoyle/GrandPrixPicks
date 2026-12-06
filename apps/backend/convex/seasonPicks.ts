@@ -1,5 +1,6 @@
 import {
   defaultSeasonPicksSeason,
+  SEASON_PICKS_ANNOUNCED,
   seasonPicksLockAt,
 } from '@grandprixpicks/shared/seasonPicks';
 import { ConvexError, v } from 'convex/values';
@@ -102,6 +103,39 @@ export const getMySeasonPicks = query({
     );
   },
 });
+
+/**
+ * Whether season picks and default picks are announced, and the season they
+ * are about, for a client that cannot read `SEASON_PICKS_ANNOUNCED` itself.
+ *
+ * The mobile app has no over-the-air updates, so a constant compiled into a
+ * binary could only change with an App Store release. It asks here instead:
+ * the backend deploys with the same push that flips the constant. Reads no
+ * table and no viewer, so every client shares one cached answer.
+ *
+ * Unannounced it says only that: no season, no lock.
+ */
+export const getSeasonPicksStatus = query({
+  args: {},
+  returns: v.object({
+    announced: v.boolean(),
+    season: v.union(v.number(), v.null()),
+    lockAt: v.union(v.number(), v.null()),
+    isLocked: v.boolean(),
+  }),
+  handler: async () => seasonPicksStatus(SEASON_PICKS_ANNOUNCED, Date.now()),
+});
+
+/** The body of {@link getSeasonPicksStatus}, with the flag passed in for tests. */
+export function seasonPicksStatus(announced: boolean, now: number) {
+  const target = announced ? resolveSeason(undefined, now) : null;
+  return {
+    announced,
+    season: target?.season ?? null,
+    lockAt: target?.lockAt ?? null,
+    isLocked: target ? now >= target.lockAt : false,
+  };
+}
 
 // ───────────────────────── The grid to pick from ─────────────────────────
 

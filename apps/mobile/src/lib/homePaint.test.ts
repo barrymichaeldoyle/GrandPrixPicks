@@ -16,6 +16,22 @@ const ready = {
 };
 
 describe('homePaintIsPending', () => {
+  it('holds a signed-in Home with no weekend until the off season answers', () => {
+    const signedIn = { ...ready, signedIn: true, me: { _id: 'u' } };
+    expect(homePaintIsPending({ ...signedIn, offSeason: undefined })).toBe(
+      true,
+    );
+    expect(homePaintIsPending({ ...signedIn, offSeason: null })).toBe(false);
+    // Not asked (a weekend is on, or the caller does not read it).
+    expect(homePaintIsPending(signedIn)).toBe(false);
+    expect(
+      homePaintIsPending({
+        ...ready,
+        offSeason: undefined,
+      }),
+    ).toBe(false);
+  });
+
   it('holds while a fresh sign-in still has the signed-out answers', () => {
     expect(
       homePaintIsPending({

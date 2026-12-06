@@ -1,3 +1,4 @@
+import { DefaultPicksSettings } from '../components/settings/DefaultPicksSettings';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
 import { useMutation } from 'convex/react';
@@ -491,6 +492,9 @@ export function SettingsScreen() {
         onSelect={handleTimezoneSelect}
         visible={tzPickerOpen}
       />
+
+      {/* Renders nothing until season picks are announced. */}
+      <DefaultPicksSettings />
 
       {/* Push */}
       <SettingsSection title="Push notifications">

@@ -75,6 +75,17 @@ export function RaceDetailScreen({ route }: Props) {
     api.results.getMyScoresForRace,
     convexEnabled && raceDoc ? { raceId: raceDoc._id } : 'skip',
   );
+  // Sessions whose picks a lock wrote from the viewer's default picks. Only a
+  // locked session can have them, and only a published one shows picks here.
+  const hasPublishedSession = SESSION_ORDER.some(
+    (type) => (actualTop5BySession?.[type]?.length ?? 0) > 0,
+  );
+  const defaultApplied = useQuery(
+    api.defaultPicks.getMyDefaultAppliedForRace,
+    convexEnabled && raceDoc && hasPublishedSession
+      ? { raceId: raceDoc._id }
+      : 'skip',
+  );
   const practiceResults = useQuery(
     api.practiceResults.getPracticeResultsForRace,
     convexEnabled && raceDoc ? { raceId: raceDoc._id } : 'skip',
@@ -122,6 +133,9 @@ export function RaceDetailScreen({ route }: Props) {
                   {i > 0 ? <View className="my-3 h-px bg-border" /> : null}
                   <SessionResultsCard
                     actual={actual}
+                    isDefault={
+                      defaultApplied?.top5.includes(sessionType) ?? false
+                    }
                     pickBreakdown={myScore?.enrichedBreakdown}
                     session={sessionType}
                     totalPoints={myScore?.points}

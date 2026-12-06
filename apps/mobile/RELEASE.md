@@ -80,6 +80,57 @@ App Store listing fields are kept in `store.config.json`. Validate them with
 `eas metadata:lint`; after the first binary reaches App Store Connect, publish
 them with `eas metadata:push`.
 
+## Over-the-air updates
+
+`expo-updates` is installed, so a JavaScript-only change can reach installed
+apps without a store build. It first works for builds made **after** the one
+that added it: 1.1.1 and earlier have no update client in them.
+
+```sh
+pnpm --filter @grandprixpicks/mobile ota:production --message "Fix the duel sheet title"
+pnpm --filter @grandprixpicks/mobile ota:sourcemaps
+```
+
+The first publishes the bundle to the `production` channel (`eas.json` gives
+the `preview` and `production` build profiles a channel each; `ota:preview`
+publishes to the other). The second uploads its source maps to Sentry from
+`dist/`, which `eas update` leaves behind. They are matched by debug ID, not
+by release, so one upload covers every build the update reaches. It needs
+`SENTRY_AUTH_TOKEN` readable outside EAS's servers: a variable stored with
+`secret` visibility is not, so store it as `sensitive`, or put it in
+`.env.local` and run `npx @sentry/expo-upload-sourcemaps dist` directly.
+
+**When it applies.** The app checks on launch, downloads in the background and
+runs the new bundle on the next cold start, so a fix lands one launch late.
+Anything that has to change for everyone at once belongs on the backend
+instead, which is why mobile reads `seasonPicks.getSeasonPicksStatus` rather
+than a constant in the bundle.
+
+**Which builds get it.** `runtimeVersion` in `app.json` uses the `fingerprint`
+policy: a hash of everything that shapes the native app (config, plugins,
+native dependencies, `eas.json`). An update is delivered only to builds with
+the same hash, so a bundle that needs native code a build does not have never
+reaches it. The cost is the other direction: after any native change (a new
+native package, an SDK bump, an `app.json` or `eas.json` edit) updates stop
+reaching the store build until a new one ships. `eas update` prints the
+runtime version it published for; compare it with the store build's
+(`eas build:list`) when an update does not seem to arrive.
+
+`fingerprint.config.cjs` and `.fingerprintignore` keep the hash the same on
+the EAS build server and on a developer's machine: package.json scripts and
+`.gitignore` are skipped, and the generated `ios/` and `android/` are left
+out. Checked on 2026-12-05: the iOS hash is identical with and without a local
+`ios/`.
+
+**What may go out this way.** Fixes and changes inside what the reviewed app
+already does. A new feature a reviewer has not seen, or anything touching
+purchases, goes through a store build.
+
+Sentry tags every event with `expo.updates.update_id`, `expo.updates.channel`
+and `expo.updates.runtime_version`, so a regression can be tied to the update
+that caused it. To pull one back, republish the previous good commit; the
+newest update on the channel wins.
+
 ## Native projects are generated
 
 `ios/` and `android/` are **not** in git. This app uses Continuous Native

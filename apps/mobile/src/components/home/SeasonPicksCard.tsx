@@ -1,0 +1,194 @@
+import type { NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import { useMutation } from 'convex/react';
+import type { FunctionReturnType } from 'convex/server';
+import { useState } from 'react';
+
+import { api } from '../../integrations/convex/api';
+import { useQuery } from '../../integrations/convex/query';
+import { useUserDateFormat } from '../../lib/dates';
+import {
+  seasonPicksCardPlacement,
+  seasonPicksLocked,
+  selectionsByTeam,
+} from '../../lib/seasonPicks';
+import { useNowAtBoundaries } from '../../lib/useNow';
+import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
+import type { RootTabParamList } from '../../navigation/types';
+import { PickEditorModal } from '../../screens/picks/PicksStates';
+import { colors } from '../../theme/tokens';
+import { Pressable, Text, View } from '../../tw';
+import {
+  SeasonPicksEditor,
+  type SeasonGrid,
+} from '../seasonPicks/SeasonPicksEditor';
+import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
+import { Ionicons } from '../ui/Ionicons';
+import { PrimaryButton } from '../ui/PrimaryButton';
+
+const TOP5_TITLE = 'Championship Top 5';
+
+/**
+ * Season picks on Home (`docs/season-picks.md`): make them, edit them until
+ * the lock, and read them back after it. Web's `DashboardSeasonPicksCard`,
+ * with its copy.
+ *
+ * Renders only once the backend says season picks are announced
+ * (`useSeasonPicksStatus`), and then only in the slot
+ * `seasonPicksCardPlacement` picks: `lead` above the weekend or finished
+ * season while picks are open, `follow` under it after the lock. Home mounts
+ * one of each; the queries are shared, so the second costs nothing.
+ */
+export function SeasonPicksCard({
+  slot,
+  weekendRace,
+}: {
+  slot: 'lead' | 'follow';
+  weekendRace: { season: number; round: number } | null;
+}) {
+  const { announced } = useSeasonPicksStatus();
+  const mine = useQuery(
+    api.seasonPicks.getMySeasonPicks,
+    announced ? {} : 'skip',
+  );
+  const grid = useQuery(
+    api.seasonPicks.getSeasonPicksGrid,
+    announced && mine ? { season: mine.season, scope: 'season_picks' } : 'skip',
+  );
+  // Wakes once, at the lock, so a card left open turns read-only.
+  const now = useNowAtBoundaries([mine?.lockAt]);
+
+  if (!announced || !mine || grid === undefined) {
+    return null;
+  }
+  const placement = seasonPicksCardPlacement({
+    mine: { ...mine, hasPicks: mine.picks !== null },
+    now,
+    weekendRace,
+  });
+  if (placement !== slot) {
+    return null;
+  }
+  return (
+    <SeasonPicksCardBody
+      grid={grid}
+      mine={mine}
+      open={!seasonPicksLocked(mine, now)}
+    />
+  );
+}
+
+type MySeasonPicks = NonNullable<
+  FunctionReturnType<typeof api.seasonPicks.getMySeasonPicks>
+>;
+
+function SeasonPicksCardBody({
+  mine,
+  grid,
+  open,
+}: {
+  mine: MySeasonPicks;
+  grid: SeasonGrid;
+  open: boolean;
+}) {
+  const save = useMutation(api.seasonPicks.saveMySeasonPicks);
+  const navigation = useNavigation<NavigationProp<RootTabParamList>>();
+  const { formatDateTime } = useUserDateFormat();
+  const [editing, setEditing] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const { season, lockAt, picks } = mine;
+  const lockLabel = formatDateTime(new Date(lockAt).toISOString());
+
+  return (
+    <View className="border-b border-border bg-surface">
+      <View className="flex-row items-start justify-between gap-3 px-4 pt-4">
+        <View className="min-w-0 flex-1">
+          <Text
+            accessibilityRole="header"
+            className="text-foreground text-xl font-semibold"
+          >
+            {picks ? `Your ${season} season picks` : `${season} season picks`}
+          </Text>
+          <Text className="text-muted mt-1 text-sm">
+            {open ? `Locks ${lockLabel}` : `Locked ${lockLabel}`}
+          </Text>
+        </View>
+        {open && picks ? (
+          <Pressable
+            accessibilityLabel="Edit season picks"
+            accessibilityRole="button"
+            className="min-h-11 flex-row items-center gap-1"
+            hitSlop={8}
+            onPress={() => setEditing(true)}
+          >
+            <Ionicons color={colors.accent} name="pencil" size={12} />
+            <Text className="text-xs font-bold text-accent">Edit</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View className="px-4 py-4">
+        {picks ? (
+          <SeasonPicksSummary
+            grid={grid}
+            selections={selectionsByTeam(picks.teammatePicks)}
+            top5Title={TOP5_TITLE}
+            topFive={picks.topFive}
+          />
+        ) : (
+          <View className="gap-4">
+            <Text className="text-muted text-sm">
+              Pick the championship Top 5 and who finishes ahead at each team.
+            </Text>
+            <PrimaryButton
+              label="Make your season picks"
+              onPress={() => setEditing(true)}
+            />
+          </View>
+        )}
+      </View>
+
+      {!open ? (
+        <Pressable
+          accessibilityRole="link"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+          onPress={() =>
+            navigation.navigate('LeaderboardTab', {
+              screen: 'LeaderboardMain',
+              params: { time: 'season_picks' },
+            })
+          }
+        >
+          <Text className="text-xs font-semibold text-accent">
+            Season picks board
+          </Text>
+          <Ionicons color={colors.accent} name="arrow-forward" size={12} />
+        </Pressable>
+      ) : null}
+
+      {editing && open ? (
+        <PickEditorModal
+          onClose={() => setEditing(false)}
+          scrollEnabled={!dragging}
+          subtitle={`Locks ${lockLabel}`}
+          title={`${season} season picks`}
+        >
+          <SeasonPicksEditor
+            errorMessage="Your season picks weren’t saved. Try again."
+            grid={grid}
+            initialSelections={selectionsByTeam(picks?.teammatePicks ?? [])}
+            initialTopFive={picks?.topFive ?? []}
+            onCancel={() => setEditing(false)}
+            onDraggingChange={setDragging}
+            onSave={async (topFive, teammatePicks) => {
+              await save({ season, topFive, teammatePicks });
+              setEditing(false);
+            }}
+            saveLabel="Save season picks"
+            top5Title={TOP5_TITLE}
+          />
+        </PickEditorModal>
+      ) : null}
+    </View>
+  );
+}

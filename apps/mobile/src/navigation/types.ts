@@ -8,7 +8,9 @@ export type HomeStackParamList = {
 };
 
 export type LeaderboardStackParamList = {
-  LeaderboardMain: { raceId?: string; time?: 'weekend' | 'season' } | undefined;
+  LeaderboardMain:
+    | { raceId?: string; time?: 'weekend' | 'season' | 'season_picks' }
+    | undefined;
   PublicProfile: { username: string };
 };
 

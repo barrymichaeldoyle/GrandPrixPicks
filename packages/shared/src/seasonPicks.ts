@@ -17,6 +17,11 @@
  * is the one-line launch change; `docs/season-picks.md` lists what else
  * happens that day.
  *
+ * The mobile app must never read it: it has no over-the-air updates, so a
+ * value compiled into a binary only changes with an App Store release. It
+ * asks `seasonPicks.getSeasonPicksStatus`, which returns this value from the
+ * deployed backend.
+ *
  * Web components read it through `useSeasonPicksAnnounced()`
  * (`apps/web/src/lib/seasonPicksFlag.tsx`), whose provider lets tests and
  * stories render the announced state without changing this value.

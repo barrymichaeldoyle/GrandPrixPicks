@@ -161,6 +161,12 @@ export function FeedScreen() {
     api.races.getCurrentWeekend,
     convexEnabled ? {} : 'skip',
   );
+  // With no weekend, the season card or the no-race card takes its place
+  // (`NoRaceHome`); paint waits for the query that picks between them.
+  const offSeason = useQuery(
+    api.seasonRecap.getMyOffSeasonRecap,
+    convexEnabled && isSignedIn && weekend === null ? {} : 'skip',
+  );
   const topPlayers = useQuery(
     api.leaderboards.getCombinedSeasonLeaderboard,
     convexEnabled ? { limit: 6 } : 'skip',
@@ -419,6 +425,7 @@ export function FeedScreen() {
       recap,
       weekend,
       weatherPending,
+      ...(isSignedIn && weekend === null ? { offSeason } : {}),
     }),
     isSignedIn ? 'signed-in' : 'signed-out',
   );

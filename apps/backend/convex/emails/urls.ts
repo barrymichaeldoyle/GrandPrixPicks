@@ -67,9 +67,13 @@ export function buildDefaultPicksEmailUrl(params: {
   appUrl: string;
   campaign: string;
 }) {
-  const url = new URL('/settings', params.appUrl);
-  url.hash = 'default-picks';
-  return withCampaign(url, params.campaign);
+  // The fragment in the path, not `url.hash =`: React Native's URL (the
+  // mobile app typechecks this module through the API types) has a read-only
+  // `hash`.
+  return withCampaign(
+    new URL('/settings#default-picks', params.appUrl),
+    params.campaign,
+  );
 }
 
 /**

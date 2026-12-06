@@ -33,6 +33,9 @@ file that owns it, so a change there knows to update this.
   hours after the final race starts it sits under that race's result in the
   feed, as the picks card would (`picksFollowFeed`), then leads. Seeding the
   next season's first race re-runs the query and the picker leads again.
+  The mobile app's Home does the same from the same query (`OffSeasonCard`,
+  `apps/mobile/src/components/home/OffSeasonCard.tsx`); a guest there keeps
+  `NoUpcomingRaceCard`.
   The news under it is the dashboard feed (`FeedContent`): `globalNews`
   stories are authorless `race_news` feed events, which every viewer's feed
   carries, so there is no separate news list. The card is in the SSR payload

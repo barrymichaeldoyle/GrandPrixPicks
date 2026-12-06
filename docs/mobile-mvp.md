@@ -219,6 +219,28 @@ MVP settings:
 - Sign out.
 - **Delete account** (in-app, required for App Store approval). Confirm destructively, then delete the Clerk user via the Clerk SDK (`user.delete()`); the existing Clerk webhook (`users.deleteUserFromClerkWebhook`) already cleans up Convex data. Sign the user out and return to the signed-out state on success.
 
+### 9. Between seasons, season picks and default picks
+
+Added 2026-12-05, after the MVP; behaviour and copy follow web
+(`docs/season-picks.md`, `docs/season-rollover.md`).
+
+- With no race to pick, Home shows `OffSeasonCard`
+  (`components/home/OffSeasonCard.tsx`, through `NoRaceHome`) when
+  `seasonRecap.getMyOffSeasonRecap` returns the finished season: "Champion",
+  "Rank", "Points", "Best weekend", and "View your season recap", which opens
+  the recap page in the in-app browser. No share buttons (social sharing is
+  excluded). It answers null for a guest, and outside the off season, so both
+  keep `NoUpcomingRaceCard`. Home's first paint waits for it
+  (`lib/homePaint.ts`), so the no-race card never flashes first.
+- Season picks (`SeasonPicksCard` on Home, the Leaderboard's "Season picks"
+  view) and the default picks editor in Settings (`DefaultPicksSettings`)
+  render only once `seasonPicks.getSeasonPicksStatus` says they are
+  announced, and only signed in. The app never reads the bundle's
+  `SEASON_PICKS_ANNOUNCED`.
+- Picks a lock wrote from default picks are labelled "Default picks"
+  (`DefaultPicksLabel`) wherever the viewer's own picks are shown, and never
+  count as the player having picked (`lib/ownPicks.ts`).
+
 ## Offline and failure behavior
 
 - Cache the latest race, driver roster, matchups, saved picks, feed page, and leaderboard page for read-only startup.

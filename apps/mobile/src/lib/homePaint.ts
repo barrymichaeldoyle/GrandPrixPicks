@@ -30,6 +30,12 @@ export function homePaintIsPending(input: {
   me: unknown;
   discoveryPending: boolean;
   weatherPending: boolean;
+  /**
+   * `seasonRecap.getMyOffSeasonRecap`, read only signed in with no weekend:
+   * it decides between the season card and the no-race card in the weekend
+   * card's place. Omitted (or a skipped query) when it is not asked.
+   */
+  offSeason?: unknown;
 }): boolean {
   if (!input.convexEnabled) {
     return false;
@@ -60,6 +66,14 @@ export function homePaintIsPending(input: {
   // player's saved picks. A real viewer's payload always has some other
   // reason (or none) on at least one session.
   if (input.signedIn && !weekendReflectsViewer(input.weekend)) {
+    return true;
+  }
+  if (
+    input.signedIn &&
+    input.weekend === null &&
+    'offSeason' in input &&
+    input.offSeason === undefined
+  ) {
     return true;
   }
   return input.discoveryPending || input.weatherPending;

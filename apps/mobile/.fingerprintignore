@@ -1,0 +1,5 @@
+# Generated native projects (CNG): present locally, absent on EAS. See fingerprint.config.cjs.
+ios
+ios/**/*
+android
+android/**/*

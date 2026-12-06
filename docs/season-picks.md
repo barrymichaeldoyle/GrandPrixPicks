@@ -163,6 +163,7 @@ nothing changes (`notificationEmails.defaultPicks.test.ts`,
 
 | Function                                  | Args                                                  | Returns                                                                                         |
 | ----------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `seasonPicks.getSeasonPicksStatus`        | none                                                  | `{ announced, season, lockAt, isLocked }` (season and lock null while unannounced)              |
 | `seasonPicks.getMySeasonPicks`            | `season?`                                             | `{ season, lockAt, isLocked, picks }` or null                                                   |
 | `seasonPicks.saveMySeasonPicks`           | `season?, topFive, teammatePicks: {team, driverId}[]` | `{ season, updatedAt }`                                                                         |
 | `seasonPicks.getUserSeasonPicks`          | `userId, season?`                                     | `{ season, lockAt, isLocked, isHidden, picks }` or null                                         |
@@ -194,13 +195,52 @@ messages" above), and
 `getCurrentWeekend`'s `hasTop5` / `hasH2H` and the web's `ownPicks` helpers
 count only picks the player made.
 
+## Mobile surfaces
+
+The app has no over-the-air updates, so it never reads `SEASON_PICKS_ANNOUNCED`
+from its bundle: a constant compiled into a binary could only change with an
+App Store release. It asks `seasonPicks.getSeasonPicksStatus` instead (no table
+read, no viewer, one cached answer for every client), through
+`useSeasonPicksStatus` (`apps/mobile/src/lib/useSeasonPicksStatus.ts`). The
+backend deploys with the push that flips the constant, so the app follows it
+live. Signed-in only: a guest asks nothing and sees none of these. While the
+answer loads or says unannounced, nothing renders and no space is kept. The
+gating and placement rules are in `apps/mobile/src/lib/seasonPicks.ts`
+(unit-tested).
+
+Behind the announcement:
+
+- `SeasonPicksCard` (`components/home/SeasonPicksCard.tsx`) on Home, which is
+  where picks are made on mobile. Same placement as web: above the weekend (or
+  the finished season) while picks are open; after the lock, read-only under it
+  for a player who made picks, until the new season's first weekend has
+  passed. Make, edit and review in `SeasonPicksEditor`
+  (`components/seasonPicks/`): `DraggableTop5`, then `H2HMatchupGrid` keyed by
+  team, in the picks modal. Read-only as `SeasonPicksSummary`, the weekend
+  card's two bars.
+- The "Season picks" view of the Leaderboard screen (`SeasonPicksBoard`), from
+  the lock on: "Scored from the first 2027 race", "As it stands after N of M
+  rounds" or "Final". The scope switch hides while it is shown, as on web.
+- `DefaultPicksSettings` (`components/settings/`) in Settings, with web's
+  copy.
+
+Not behind it, as on web: `DefaultPicksLabel` on the weekend card
+(`WeekendPicksCard`, both halves, with "Your default picks were used. Points
+land once the results are published." under a locked, unscored session) and on
+the race page's results (`SessionResultsCard`); and the picks screen
+(`PicksConnectedScreen`) decides cascade and first save from the player's own
+picks only (`lib/ownPicks.ts`). Not labelled on mobile: the results sheet's
+"Your P3" markers and the feed's scored cards, which carry no marker on web
+either.
+
 ## Still to do
 
 - The announcement email, and flipping `SEASON_PICKS_ANNOUNCED` with it. On
   that day the 2027 lineup must be applied (`seed:applyLineup` for 2027), or
   the pickers have no grid to show.
-- Mobile: the season picks card, the board, the default picks editor, the
-  label, and reading the marker for "has this player picked this weekend".
+- Mobile ships in the next App Store release (see "Mobile surfaces"); until
+  a player has that build, the app shows none of it, and a default-written
+  pick reads there as one of their own.
 - `/settings#default-picks` renders only once `SEASON_PICKS_ANNOUNCED` is
   true, so the results email's link needs the flag flipped before the first
   2027 lock (it will be: the announcement is in January).

@@ -26,7 +26,9 @@ import { TopFivePicksBar } from '../picks/TopFivePicksBar';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { SlantedStripe } from '../ui/SlantedStripe';
 import { Numeral } from '../ui/Numeral';
+import { defaultPicksSessionLine } from '../../lib/ownPicks';
 import { siteUrl } from '../../lib/siteUrl';
+import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
 import { useCountdownNow, useNow } from '../../lib/useNow';
 
 const LABEL = 'text-xs font-medium text-muted';
@@ -56,6 +58,7 @@ export function WeekendPicksCard({
   top5,
   h2h,
   hasAnyTop5,
+  defaultApplied,
   notice,
   onMakePicks,
   onEditTop5,
@@ -76,6 +79,12 @@ export function WeekendPicksCard({
   top5: ReadonlyArray<string>;
   h2h: Record<string, string>;
   hasAnyTop5: boolean;
+  /**
+   * Which half of the selected session's picks a lock wrote from the
+   * player's default picks (`docs/season-picks.md`). Labelled, and never
+   * called "your" picks.
+   */
+  defaultApplied?: { top5: boolean; h2h: boolean };
   /** Under the picks: the terms of a signed-out card, while it can still be saved. */
   notice?: ReactNode;
   onMakePicks: () => void;
@@ -160,6 +169,13 @@ export function WeekendPicksCard({
           <PicksInvitation editable={editable} onMakePicks={onMakePicks} />
         ) : (
           <PicksSummary
+            defaultApplied={defaultApplied}
+            detail={defaultPicksSessionLine({
+              editable,
+              hasResult: Boolean(active?.hasResult),
+              hasCard,
+              defaultApplied,
+            })}
             drivers={drivers}
             editable={editable}
             h2h={h2h}
@@ -234,6 +250,8 @@ function PicksInvitation({
 }
 
 function PicksSummary({
+  defaultApplied,
+  detail,
   drivers,
   editable,
   h2h,
@@ -245,6 +263,9 @@ function PicksSummary({
   onSelectH2H,
   top5,
 }: {
+  defaultApplied?: { top5: boolean; h2h: boolean };
+  /** One line under the picks; see `defaultPicksSessionLine`. */
+  detail: string | null;
   drivers: ReadonlyArray<Driver>;
   editable: boolean;
   h2h: Record<string, string>;
@@ -259,7 +280,14 @@ function PicksSummary({
   return (
     <View>
       <View className="min-h-11 flex-row items-center justify-between">
-        <Text className={LABEL}>Your Top 5</Text>
+        {defaultApplied?.top5 ? (
+          <View className="flex-row items-center gap-2">
+            <Text className={LABEL}>Top 5</Text>
+            <DefaultPicksLabel />
+          </View>
+        ) : (
+          <Text className={LABEL}>Your Top 5</Text>
+        )}
         {editable ? (
           <Pressable
             accessibilityRole="button"
@@ -281,7 +309,10 @@ function PicksSummary({
       {matchups.length === 0 ? null : (
         <View className="mt-5">
           <View className="min-h-11 flex-row items-center justify-between">
-            <Text className={LABEL}>Team-mate picks</Text>
+            <View className="flex-row items-center gap-2">
+              <Text className={LABEL}>Team-mate picks</Text>
+              {defaultApplied?.h2h ? <DefaultPicksLabel /> : null}
+            </View>
             {editable ? (
               <Text className="text-muted text-xs">
                 {h2hComplete
@@ -309,6 +340,9 @@ function PicksSummary({
           ) : null}
         </View>
       )}
+      {detail ? (
+        <Text className="text-muted mt-4 text-sm">{detail}</Text>
+      ) : null}
     </View>
   );
 }

@@ -1,11 +1,15 @@
 /// <reference types="vite/client" />
-import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
+import {
+  SEASON_PICKS_ANNOUNCED,
+  seasonPicksLockAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { loadDeclaredPairings } from './lib/seasonPicks';
+import { seasonPicksStatus } from './seasonPicks';
 import {
   insertPlayer,
   insertRace,
@@ -249,5 +253,35 @@ describe('the 2027 grid against the roster', () => {
     expect(
       new Set(pairings.flatMap((p) => [p.driver1Id, p.driver2Id])).size,
     ).toBe(22);
+  });
+});
+
+describe('getSeasonPicksStatus', () => {
+  it('answers with the shared flag', async () => {
+    const { t } = await setup();
+    const status = await t.query(api.seasonPicks.getSeasonPicksStatus, {});
+    expect(status.announced).toBe(SEASON_PICKS_ANNOUNCED);
+  });
+
+  it('says nothing about the season while unannounced', () => {
+    expect(seasonPicksStatus(false, NOW)).toEqual({
+      announced: false,
+      season: null,
+      lockAt: null,
+      isLocked: false,
+    });
+  });
+
+  it('names the open season and its lock once announced', () => {
+    expect(seasonPicksStatus(true, NOW)).toEqual({
+      announced: true,
+      season: SEASON,
+      lockAt: LOCK,
+      isLocked: false,
+    });
+    expect(seasonPicksStatus(true, LOCK)).toMatchObject({
+      season: SEASON,
+      isLocked: true,
+    });
   });
 });

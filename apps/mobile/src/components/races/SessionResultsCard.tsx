@@ -2,6 +2,7 @@ import { SESSION_LABELS } from '@grandprixpicks/shared/sessions';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 
 import { getTeamColor } from '../../lib/teamColors';
+import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 
@@ -25,6 +26,8 @@ type SessionResultsCardProps = {
   actual: ActualEntry[];
   pickBreakdown?: PickEntry[];
   totalPoints?: number;
+  /** The picks were written at the lock from the viewer's default picks. */
+  isDefault?: boolean;
 };
 
 function pointColor(points: number): string {
@@ -45,6 +48,7 @@ export function SessionResultsCard({
   actual,
   pickBreakdown,
   totalPoints,
+  isDefault = false,
 }: SessionResultsCardProps) {
   const breakdownByPredicted = pickBreakdown
     ? [...pickBreakdown].sort(
@@ -75,9 +79,15 @@ export function SessionResultsCard({
           Actual top 5
         </Text>
         {breakdownByPredicted ? (
-          <Text className="text-muted flex-1 text-xs font-medium">
-            Your picks
-          </Text>
+          isDefault ? (
+            <View className="flex-1 flex-row">
+              <DefaultPicksLabel />
+            </View>
+          ) : (
+            <Text className="text-muted flex-1 text-xs font-medium">
+              Your picks
+            </Text>
+          )
         ) : null}
       </View>
 

@@ -5,7 +5,9 @@ import { useNavigation } from '@react-navigation/native';
 import { useConvex } from 'convex/react';
 import { useQuery } from '../integrations/convex/query';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
+// Manual memo on purpose: mobile has no React Compiler.
+// oxlint-disable-next-line no-restricted-imports
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { ScrollView as NativeScrollView, RefreshControl } from 'react-native';
 
@@ -38,8 +40,11 @@ import { PublicProfileView } from './PublicProfileScreen';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
 import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
 import { isRaceSelectableForLeaderboard } from '@grandprixpicks/shared/sessions';
+import { SeasonPicksBoard } from '../components/seasonPicks/SeasonPicksBoard';
+import { seasonPicksBoardVisible } from '../lib/seasonPicks';
+import { useSeasonPicksStatus } from '../lib/useSeasonPicksStatus';
 
-type TimeScope = 'weekend' | 'season';
+type TimeScope = 'weekend' | 'season' | 'season_picks';
 type Scope = 'global' | 'following';
 
 type Entry = {
@@ -80,10 +85,18 @@ type RaceLite = {
 
 const PAGE_SIZE = 50;
 
-const TIME_OPTIONS = [
+const TIME_OPTIONS: ReadonlyArray<{ value: TimeScope; label: string }> = [
   { value: 'weekend', label: 'Race Weekend' },
   { value: 'season', label: 'Season' },
-] as const;
+];
+/**
+ * The season picks board joins the switch only once the backend says season
+ * picks are announced and they have locked (`seasonPicksBoardVisible`).
+ */
+const TIME_OPTIONS_WITH_SEASON_PICKS: ReadonlyArray<{
+  value: TimeScope;
+  label: string;
+}> = [...TIME_OPTIONS, { value: 'season_picks', label: 'Season picks' }];
 const SCOPE_OPTIONS = [
   { value: 'global', label: 'Global' },
   { value: 'following', label: 'Following' },
@@ -169,8 +182,15 @@ export function LeaderboardScreen() {
   const weekendHasScores =
     defaultWeekendProbe?.status === 'visible' &&
     defaultWeekendProbe.entries.length > 0;
+  // Signed-in only and gated on the backend's answer; see useSeasonPicksStatus.
+  const seasonPicks = useSeasonPicksStatus();
+  const showSeasonPicks =
+    seasonPicks.announced && seasonPicksBoardVisible(seasonPicks.status, now);
+  const chosenTime: TimeScope | null =
+    timeChoice === 'season_picks' && !showSeasonPicks ? 'season' : timeChoice;
   const timeScope: TimeScope =
-    timeChoice ?? (weekendHasScores ? 'weekend' : 'season');
+    chosenTime ?? (weekendHasScores ? 'weekend' : 'season');
+  const me = useQuery(api.users.me, timeScope === 'season_picks' ? {} : 'skip');
 
   function isActive(t: TimeScope, s: Scope) {
     return convexEnabled && timeScope === t && scope === s;
@@ -259,18 +279,22 @@ export function LeaderboardScreen() {
     }
   }
 
-  function handleRowPress(username?: string) {
-    if (!username) {
-      return;
-    }
-    void Haptics.selectionAsync();
-    captureAnalyticsEvent('leaderboard_player_opened');
-    if (twoColumns) {
-      setPickedUsername(username);
-      return;
-    }
-    navigation.navigate('PublicProfile', { username });
-  }
+  // Stable, for the memoised season picks rows (no React Compiler here).
+  const handleRowPress = useCallback(
+    (username?: string) => {
+      if (!username) {
+        return;
+      }
+      void Haptics.selectionAsync();
+      captureAnalyticsEvent('leaderboard_player_opened');
+      if (twoColumns) {
+        setPickedUsername(username);
+        return;
+      }
+      navigation.navigate('PublicProfile', { username });
+    },
+    [navigation, twoColumns],
+  );
 
   function changeFilter(filter: string, value: string) {
     captureAnalyticsEvent('leaderboard_filter_changed', { filter, value });
@@ -368,7 +392,9 @@ export function LeaderboardScreen() {
           changeFilter('time', v);
           setTimeChoice(v);
         }}
-        options={TIME_OPTIONS}
+        options={
+          showSeasonPicks ? TIME_OPTIONS_WITH_SEASON_PICKS : TIME_OPTIONS
+        }
         value={timeScope}
       />
       {timeScope === 'weekend' && selectableRaces.length > 1 ? (
@@ -431,7 +457,7 @@ export function LeaderboardScreen() {
           })}
         </NativeScrollView>
       ) : null}
-      {isSignedIn ? (
+      {isSignedIn && timeScope !== 'season_picks' ? (
         <SegmentedTabs
           onChange={(v) => {
             changeFilter('scope', v);
@@ -444,102 +470,114 @@ export function LeaderboardScreen() {
     </View>
   );
 
-  const board = (
-    <FlatList
-      contentContainerClassName="px-4"
-      contentContainerStyle={[
-        { paddingBottom: 32 + CHROME_END_PADDING },
-        twoColumns ? undefined : READABLE_COLUMN,
-      ]}
-      data={rest}
-      extraData={selectedUsername}
-      ItemSeparatorComponent={RowSeparator}
-      keyExtractor={(item) => String(item.userId)}
-      ListEmptyComponent={
-        podium.length === 0 && !isBoardLoading ? (
-          <BoardEmptyState
-            defaultRace={defaultRace ?? null}
-            scope={scope}
-            selectedRace={selectedRace}
-            timeScope={timeScope}
-            weekend={activeWeekend}
-          />
-        ) : undefined
-      }
-      // Held while the season has more rows, not only during a request, so
-      // the list's height does not change under the reader's thumb.
-      ListFooterComponent={
-        timeScope === 'season' && (pagedHasMore ?? activeSeason?.hasMore) ? (
-          <View className="h-14 items-center justify-center">
-            {loadingMore ? (
-              <ActivityIndicator color={colors.textMuted} />
-            ) : null}
-          </View>
-        ) : undefined
-      }
-      ListHeaderComponent={
-        <View>
-          <View className="flex-row items-center gap-2 py-3">
-            {/* The season line has no flag; an empty slot indented it. */}
-            {timeScope === 'weekend' && selectedRace ? (
-              <View className="h-5 w-[30px] shrink-0">
-                <FlagImage raceSlug={selectedRace.slug} />
-              </View>
-            ) : null}
-            <Text className="text-muted flex-1 text-[13px] leading-[18px]">
-              {subtitle}
-            </Text>
-          </View>
-          {filters}
-          {podium.length > 0 ? (
-            <View className="mb-1">
-              {podium.map((entry) => (
-                <PodiumRow
-                  entry={entry}
-                  key={String(entry.userId)}
-                  onPress={() => handleRowPress(entry.username)}
-                  selected={entry.username === selectedUsername}
-                />
-              ))}
-              {viewerOutsideTop && viewerEntry ? (
-                <View className="mt-2.5 rounded-lg border border-accent px-2">
-                  <Text className="mt-2 text-xs font-medium text-accent">
-                    Your rank
-                  </Text>
-                  <BoardRow
-                    entry={viewerEntry}
-                    onPress={() => handleRowPress(viewerEntry.username)}
-                    selected={viewerEntry.username === selectedUsername}
-                  />
-                </View>
+  const board =
+    timeScope === 'season_picks' ? (
+      <SeasonPicksBoard
+        header={<View className="pt-3">{filters}</View>}
+        onPressRow={handleRowPress}
+        onRefresh={onRefresh}
+        refreshing={refreshing}
+        scrollProps={twoColumns ? undefined : hide.scrollProps}
+        selectedUsername={pickedUsername}
+        twoColumns={twoColumns}
+        viewerId={me?._id}
+      />
+    ) : (
+      <FlatList
+        contentContainerClassName="px-4"
+        contentContainerStyle={[
+          { paddingBottom: 32 + CHROME_END_PADDING },
+          twoColumns ? undefined : READABLE_COLUMN,
+        ]}
+        data={rest}
+        extraData={selectedUsername}
+        ItemSeparatorComponent={RowSeparator}
+        keyExtractor={(item) => String(item.userId)}
+        ListEmptyComponent={
+          podium.length === 0 && !isBoardLoading ? (
+            <BoardEmptyState
+              defaultRace={defaultRace ?? null}
+              scope={scope}
+              selectedRace={selectedRace}
+              timeScope={timeScope}
+              weekend={activeWeekend}
+            />
+          ) : undefined
+        }
+        // Held while the season has more rows, not only during a request, so
+        // the list's height does not change under the reader's thumb.
+        ListFooterComponent={
+          timeScope === 'season' && (pagedHasMore ?? activeSeason?.hasMore) ? (
+            <View className="h-14 items-center justify-center">
+              {loadingMore ? (
+                <ActivityIndicator color={colors.textMuted} />
               ) : null}
             </View>
-          ) : null}
-        </View>
-      }
-      onEndReached={() => void loadMoreSeason()}
-      // Two screens ahead: at one, a flick reached the end before the page.
-      onEndReachedThreshold={2}
-      // One bar over two columns: see the same note on Home.
-      {...(twoColumns ? {} : hide.scrollProps)}
-      refreshControl={
-        <RefreshControl
-          colors={[colors.accent]}
-          onRefresh={onRefresh}
-          refreshing={refreshing}
-          tintColor={colors.accent}
-        />
-      }
-      renderItem={({ item }) => (
-        <BoardRow
-          entry={item}
-          onPress={() => handleRowPress(item.username)}
-          selected={item.username === selectedUsername}
-        />
-      )}
-      showsVerticalScrollIndicator={false}
-    />
-  );
+          ) : undefined
+        }
+        ListHeaderComponent={
+          <View>
+            <View className="flex-row items-center gap-2 py-3">
+              {/* The season line has no flag; an empty slot indented it. */}
+              {timeScope === 'weekend' && selectedRace ? (
+                <View className="h-5 w-[30px] shrink-0">
+                  <FlagImage raceSlug={selectedRace.slug} />
+                </View>
+              ) : null}
+              <Text className="text-muted flex-1 text-[13px] leading-[18px]">
+                {subtitle}
+              </Text>
+            </View>
+            {filters}
+            {podium.length > 0 ? (
+              <View className="mb-1">
+                {podium.map((entry) => (
+                  <PodiumRow
+                    entry={entry}
+                    key={String(entry.userId)}
+                    onPress={() => handleRowPress(entry.username)}
+                    selected={entry.username === selectedUsername}
+                  />
+                ))}
+                {viewerOutsideTop && viewerEntry ? (
+                  <View className="mt-2.5 rounded-lg border border-accent px-2">
+                    <Text className="mt-2 text-xs font-medium text-accent">
+                      Your rank
+                    </Text>
+                    <BoardRow
+                      entry={viewerEntry}
+                      onPress={() => handleRowPress(viewerEntry.username)}
+                      selected={viewerEntry.username === selectedUsername}
+                    />
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        }
+        onEndReached={() => void loadMoreSeason()}
+        // Two screens ahead: at one, a flick reached the end before the page.
+        onEndReachedThreshold={2}
+        // One bar over two columns: see the same note on Home.
+        {...(twoColumns ? {} : hide.scrollProps)}
+        refreshControl={
+          <RefreshControl
+            colors={[colors.accent]}
+            onRefresh={onRefresh}
+            refreshing={refreshing}
+            tintColor={colors.accent}
+          />
+        }
+        renderItem={({ item }) => (
+          <BoardRow
+            entry={item}
+            onPress={() => handleRowPress(item.username)}
+            selected={item.username === selectedUsername}
+          />
+        )}
+        showsVerticalScrollIndicator={false}
+      />
+    );
 
   return (
     <CollapsingChrome

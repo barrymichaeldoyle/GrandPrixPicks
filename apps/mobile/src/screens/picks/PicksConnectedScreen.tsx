@@ -11,6 +11,8 @@ import * as Haptics from 'expo-haptics';
 // Manual memo on purpose: mobile has no React Compiler (see weekendSessions).
 // oxlint-disable-next-line no-restricted-imports
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { NoRaceHome } from '../../components/home/OffSeasonCard';
+import { SeasonPicksCard } from '../../components/home/SeasonPicksCard';
 import { WeekendPicksCard } from '../../components/home/WeekendPicksCard';
 import { SignedOutPicksNotice } from '../../components/picks/SignedOutPicksNotice';
 import { useOfferPushAfterFirstSave } from '../../hooks/useOfferPushAfterFirstSave';
@@ -20,6 +22,11 @@ import { useQuery } from '../../integrations/convex/query';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { getLockStatusViewModel } from '../../lib/lockTime';
+import {
+  defaultAppliedForSession,
+  hasAnySessionPicks,
+  withoutDefaultSessions,
+} from '../../lib/ownPicks';
 import { useConnectedDraft } from '../../lib/useConnectedDraft';
 import {
   useIsConfirmedSignedOut,
@@ -31,7 +38,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { useToast } from '../../providers/ToastProvider';
 import { View } from '../../tw';
 import { H2HEditor, h2hEditorTitle, toTopFivePositions } from './H2HSection';
-import { NoUpcomingRaceCard, PickEditorModal } from './PicksStates';
+import { PickEditorModal } from './PicksStates';
 import { Top5Editor } from './Top5Section';
 import {
   CASCADE_DRAFT_SESSION,
@@ -53,15 +60,25 @@ export function PicksConnectedScreen() {
     return null;
   }
 
-  if (weekend === null) {
-    return <NoUpcomingRaceCard />;
-  }
+  const weekendRace = weekend
+    ? { season: weekend.race.season, round: weekend.race.round }
+    : null;
 
+  // Season picks lead while open and follow the lead card after the lock;
+  // each slot renders nothing until the backend says they are announced.
   return (
-    <PredictForRace
-      capabilities={weekend.sessions as SessionCapability[]}
-      race={weekend.race}
-    />
+    <View>
+      <SeasonPicksCard slot="lead" weekendRace={weekendRace} />
+      {weekend === null ? (
+        <NoRaceHome />
+      ) : (
+        <PredictForRace
+          capabilities={weekend.sessions as SessionCapability[]}
+          race={weekend.race}
+        />
+      )}
+      <SeasonPicksCard slot="follow" weekendRace={weekendRace} />
+    </View>
   );
 }
 
@@ -224,6 +241,18 @@ function PredictForRace({
     }
   }, [canMoveSelection, nextOpenSession, selectedIsLockedNow, selectedSession]);
 
+  /*
+   * Duel picks a lock wrote from the player's default picks
+   * (`docs/season-picks.md`). The Top 5 half comes with the picks
+   * (`defaultSessions`); this is asked only once a session has locked, because
+   * no default is ever written into an open one. Null for a guest.
+   */
+  const anySessionLocked = sessionLockState.some((s) => s.isLocked);
+  const defaultApplied = useQuery(
+    api.defaultPicks.getMyDefaultAppliedForRace,
+    isSignedIn && anySessionLocked ? { raceId: race._id } : 'skip',
+  );
+
   if (
     driversQuery === undefined ||
     matchupsQuery === undefined ||
@@ -241,10 +270,18 @@ function PredictForRace({
     sprint: null,
     race: null,
   };
-  const hasAnyTop5 = Object.values(predictionsBySession).some(
-    (p) => p !== null,
+  // Only picks the player made decide "have they picked": a Top 5 a lock
+  // wrote from their default picks must not turn their first save into a
+  // single-session edit, or stop it seeding every open session.
+  const defaultTop5Sessions = weekendPredictions?.defaultSessions ?? [];
+  const hasAnyTop5 = hasAnySessionPicks(
+    withoutDefaultSessions(predictionsBySession, defaultTop5Sessions),
   );
-  const hasAnyH2H = Object.values(h2hPredictions ?? {}).some((s) => s !== null);
+  const hasAnyH2H = hasAnySessionPicks(
+    withoutDefaultSessions(h2hPredictions, defaultApplied?.h2h),
+  );
+  // Any row at all, default ones included, lets the player read every session.
+  const hasAnyTop5Row = hasAnySessionPicks(predictionsBySession);
 
   const selectedLockAt = getSessionLockAt(race, selectedSession);
   const selectedSessionIsLocked = Boolean(
@@ -383,7 +420,12 @@ function PredictForRace({
       <WeekendPicksCard
         drivers={drivers}
         h2h={sessionH2H}
-        hasAnyTop5={hasAnyTop5}
+        defaultApplied={defaultAppliedForSession(
+          selectedSession,
+          defaultTop5Sessions,
+          defaultApplied?.h2h,
+        )}
+        hasAnyTop5={hasAnyTop5Row}
         matchups={matchups}
         onEditTop5={() => setEmbeddedPicker('top5')}
         onFinishH2H={() => {

@@ -46,9 +46,13 @@
       "project": ["convex/**/*.{ts,tsx}"]
     },
     "apps/mobile": {
-      "entry": ["App.tsx", "plugins/*.cjs"],
+      // fingerprint.config.cjs is read by expo-updates at build and publish
+      // time (RELEASE.md, "Over-the-air updates"); nothing imports it.
+      "entry": ["App.tsx", "plugins/*.cjs", "fingerprint.config.cjs"],
       "project": ["**/*.{ts,tsx,js,cjs,css}"],
-      "ignoreDependencies": ["tailwind-merge", "clsx"]
+      "ignoreDependencies": ["tailwind-merge", "clsx"],
+      // The EAS CLI is installed globally, as RELEASE.md's build commands assume.
+      "ignoreBinaries": ["eas"]
     },
     "packages/shared": {
       "project": ["src/**/*.{ts,tsx}"]

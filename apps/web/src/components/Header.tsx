@@ -53,7 +53,7 @@ function DesktopNavLink({
   );
 }
 
-export function Header({ offSeason = false }: { offSeason?: boolean }) {
+export function Header({ offSeason }: { offSeason: boolean }) {
   // Auth state is resolved on the server (initialAuth) so the header renders the
   // correct chrome on the first paint and doesn't flash "Sign in" while Clerk's
   // client SDK boots. See {@link useViewerSession}.

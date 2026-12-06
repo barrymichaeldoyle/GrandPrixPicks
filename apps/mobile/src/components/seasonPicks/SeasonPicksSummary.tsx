@@ -38,7 +38,7 @@ export function SeasonPicksSummary({
             </Text>
           ) : null}
         </View>
-        <H2HPicksBar matchups={matchups} selections={selections} />
+        <H2HPicksBar matchups={matchups} selections={selections} tone="quiet" />
       </View>
     </View>
   );

@@ -325,6 +325,7 @@ function PicksSummary({
             matchups={matchups}
             onSelectIndex={editable ? onSelectH2H : undefined}
             selections={h2h}
+            tone="quiet"
           />
           {editable && !h2hComplete ? (
             <View className="mt-3">

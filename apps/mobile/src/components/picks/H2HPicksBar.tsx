@@ -27,6 +27,7 @@ export function H2HPicksBar({
   activeIndex = -1,
   inferredMatchupIds,
   onSelectIndex,
+  tone = 'fill',
 }: {
   matchups: ReadonlyArray<H2HBarMatchup>;
   selections: Record<string, string | undefined>;
@@ -35,6 +36,13 @@ export function H2HPicksBar({
   /** Calls filled in from the Top 5: quieter than a tapped call. Same as web. */
   inferredMatchupIds?: ReadonlySet<string>;
   onSelectIndex?: (index: number) => void;
+  /**
+   * `fill` paints a call in its team's colour, inside the duel picker where
+   * the fill tells a call from an open battle. `quiet` keeps every cell dark
+   * with the 3px team bar, for a saved card where every cell is a call.
+   * Same as web.
+   */
+  tone?: 'fill' | 'quiet';
 }) {
   const interactive = onSelectIndex !== undefined;
   const columns = Math.min(matchups.length, 6);
@@ -61,13 +69,18 @@ export function H2HPicksBar({
         // that includes one decided by the Top 5 itself: left unfilled, the
         // picks a player made first read as the ones still to make. The cell
         // being edited keeps the accent edge. Same rule as web.
-        const teamFill = picked && !isActive ? getTeamFill(matchup.team) : null;
+        const teamFill =
+          tone === 'fill' && picked && !isActive
+            ? getTeamFill(matchup.team)
+            : null;
         const className = `relative h-9 min-w-0 flex-row items-center justify-center overflow-hidden rounded-sm border pr-1 pl-2 ${
           isActive
             ? 'border-accent bg-surface-elevated'
-            : picked
+            : teamFill
               ? ''
-              : 'border-dashed border-border bg-page'
+              : picked
+                ? 'border-border bg-surface-elevated'
+                : 'border-dashed border-border bg-page'
         }`;
         const fillStyle = teamFill
           ? { backgroundColor: teamFill.fill, borderColor: teamFill.fill }
@@ -85,7 +98,9 @@ export function H2HPicksBar({
                 teamFill
                   ? 'font-semibold'
                   : picked
-                    ? 'text-foreground'
+                    ? isActive
+                      ? 'text-foreground'
+                      : 'text-foreground font-semibold'
                     : 'text-muted'
               }`}
               numberOfLines={1}

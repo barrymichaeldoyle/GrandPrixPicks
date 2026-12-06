@@ -59,7 +59,7 @@ duel picker (`H2HPicksBar`, `tone="fill"`). Unpicked drivers keep the 3px bar,
 so the pool stays quiet and the five a player chose stand out. Chartreuse still
 marks the active cell.
 
-A saved card does not fill (web, since 2026-12-06): the saved Top 5 bar
+A saved card does not fill (since 2026-12-06): the saved Top 5 bar
 (`TopFivePicksBar`) and the team-mate bar on the dashboard, write-up and season
 picks cards (`H2HPicksBar`, `tone="quiet"`) keep every cell on the dark surface
 with the 3px bar and a light code. On a saved card every cell is a pick, so the
@@ -68,10 +68,11 @@ the loudest thing on the dashboard. An open battle there is still dashed. A
 filled cell draws no 3px bar: Ferrari and Audi fills are darkened for
 contrast, so the raw-livery bar showed through as a stray stripe.
 
-The mobile app follows the fill rule (since 2026-11-18) and still fills its
-saved bars too: `DraggableTop5`,
-`TopFivePicksBar`, `H2HPicksBar` and `H2HDuelQuestion`, through `getTeamFill` in
-`apps/mobile/src/lib/teamColors.ts`. The contrast maths is shared:
+The mobile app follows the same rules: the editor fills (since 2026-11-18:
+`DraggableTop5`, `H2HDuelQuestion` and the duel picker's `H2HPicksBar`, through
+`getTeamFill` in `apps/mobile/src/lib/teamColors.ts`), and the saved cards do
+not (since 2026-12-06: `TopFivePicksBar`, and `H2HPicksBar` with `tone="quiet"`
+in `WeekendPicksCard` and `SeasonPicksSummary`). The contrast maths is shared:
 `packages/shared/src/teamFill.ts`.
 
 An open battle in either app's team-mate bar shows the team's three-letter

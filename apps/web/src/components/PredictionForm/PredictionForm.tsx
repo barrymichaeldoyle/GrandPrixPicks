@@ -1,19 +1,9 @@
 import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
-import type { Announcements, DragEndEvent } from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext } from '@dnd-kit/core';
 import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
-import {
-  arrayMove,
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
@@ -58,16 +48,17 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import { DraftRestoredNotice } from '../DraftRestoredNotice';
 import { InlineLoader } from '../InlineLoader';
 import { PicksSaveStatus } from '../PicksSaveStatus';
-import {
-  DRIVER_POOL_DROPPABLE_ID,
-  emptySlotId,
-  parseEmptySlotId,
-} from './dndIds';
+import { emptySlotId } from './dndIds';
 import { DriverPoolSection } from './DriverPool';
 import { MobilePickSummary } from './MobilePickSummary';
-import { EmptySlotDroppable, SortablePickRow } from './PickRows';
+import {
+  EmptySlotDroppable,
+  PickPositionGutter,
+  SortablePickRow,
+} from './PickRows';
 import { PicksListHeader } from './PicksListHeader';
 import { SubmitRow } from './SubmitRow';
+import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
 import { useDriverSlotTooltip } from './useDriverSlotTooltip';
 import { useTop5Draft } from './useTop5Draft';
 
@@ -318,57 +309,23 @@ export function PredictionForm({
     }
   }, [hasHydratedDraft, picks]);
 
-  // Mouse and touch are separate sensors because a finger has to share the
-  // gesture with page scroll. A PointerSensor needs `touch-action: none` to
-  // keep iOS from claiming the drag, which made a scroll that started on a
-  // pick row reorder the list instead. Touch drags start after a short
-  // press-and-hold; a swipe that moves first is left to the browser to scroll.
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 5 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const sensors = useTop5Sensors();
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over) {
-      return;
-    }
-    const overId = String(over.id);
+  function handleDragEnd({ active, over }: DragEndEvent) {
     const activeId = String(active.id) as Id<'drivers'>;
-    const inPicks = picks.includes(activeId);
-
-    if (overId === DRIVER_POOL_DROPPABLE_ID) {
-      if (inPicks) {
-        removeDriver(activeId);
-      }
+    const next = applyTop5Drop(picks, activeId, over ? String(over.id) : null);
+    if (next === null) {
       return;
     }
-    const emptySlot = parseEmptySlotId(overId);
-    if (emptySlot !== null) {
-      if (!inPicks && picks.length < 5) {
-        addDriverAtPosition(activeId, Math.min(emptySlot, 5));
-      }
+    if (next.length < picks.length) {
+      // Dropped back on the pool: the same as the row's Remove button.
+      removeDriver(activeId);
       return;
     }
-    // over is a pick id (sortable item)
-    const overDriverId = overId as Id<'drivers'>;
-    if (inPicks) {
-      const oldIndex = picks.indexOf(activeId);
-      const newIndex = picks.indexOf(overDriverId);
-      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        markInteraction();
-        setPicks(arrayMove(picks, oldIndex, newIndex));
-      }
-    } else if (picks.length < 5) {
-      const insertIndex = picks.indexOf(overDriverId);
-      if (insertIndex !== -1) {
-        addDriverAtPosition(activeId, insertIndex);
-      }
+    markInteraction();
+    setPicks(next);
+    if (next.length > picks.length) {
+      trackPickProgress(next.length);
     }
     setSubmitStatus('idle');
   }
@@ -497,36 +454,6 @@ export function PredictionForm({
     const driver = availableDrivers.find((entry) => entry._id === driverId);
     return driver?.displayName ?? 'Driver';
   }
-  /** dnd-kit's defaults read out raw Convex ids ("Draggable item j572…"). */
-  function describeDropTarget(overId: string): string {
-    if (overId === DRIVER_POOL_DROPPABLE_ID) {
-      return 'the driver list';
-    }
-    const emptySlot = parseEmptySlotId(overId);
-    if (emptySlot !== null) {
-      return `P${emptySlot + 1}`;
-    }
-    const index = picks.indexOf(overId as Id<'drivers'>);
-    return index >= 0 ? `P${index + 1}` : driverName(overId);
-  }
-  const dndAnnouncements: Announcements = {
-    onDragStart: ({ active }) => {
-      const index = picks.indexOf(String(active.id) as Id<'drivers'>);
-      return index >= 0
-        ? `Picked up ${driverName(String(active.id))}, P${index + 1}.`
-        : `Picked up ${driverName(String(active.id))}.`;
-    },
-    onDragOver: ({ active, over }) =>
-      over
-        ? `${driverName(String(active.id))} is over ${describeDropTarget(String(over.id))}.`
-        : `${driverName(String(active.id))} is not over a position.`,
-    onDragEnd: ({ active, over }) =>
-      over
-        ? `${driverName(String(active.id))} dropped at ${describeDropTarget(String(over.id))}.`
-        : `${driverName(String(active.id))} dropped.`,
-    onDragCancel: ({ active }) =>
-      `Moving ${driverName(String(active.id))} cancelled.`,
-  };
 
   function addDriver(driverId: Id<'drivers'>) {
     if (picks.length >= 5) {
@@ -624,18 +551,6 @@ export function PredictionForm({
       );
     target?.focus();
   }, [picks]);
-
-  /** Insert driver at slot index (0–4). Used when dropping from pool onto a row. */
-  function addDriverAtPosition(driverId: Id<'drivers'>, slotIndex: number) {
-    markInteraction();
-    const without = picks.filter((id) => id !== driverId);
-    const next = [...without];
-    next.splice(slotIndex, 0, driverId);
-    const nextPicks = next.slice(0, 5);
-    setPicks(nextPicks);
-    trackPickProgress(nextPicks.length);
-    setSubmitStatus('idle');
-  }
 
   function moveUp(index: number) {
     if (index === 0) {
@@ -1016,13 +931,7 @@ export function PredictionForm({
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
-      accessibility={{
-        announcements: dndAnnouncements,
-        screenReaderInstructions: {
-          draggable:
-            'To move a pick, press space or enter, use the arrow keys, then press space or enter again to drop it. Press escape to cancel.',
-        },
-      }}
+      accessibility={top5DndAccessibility(picks, driverName)}
     >
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -1078,19 +987,10 @@ export function PredictionForm({
               className="flex overflow-hidden rounded-xl border border-border bg-surface"
               data-testid="picks-list"
             >
-              {/* Timing-tower position labels: "P1" reads as a broadcast
-                  position, a bare "1" reads as a list bullet. */}
-              <div className="flex shrink-0 flex-col border-r border-border bg-surface-muted/50">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <div
-                    key={n}
-                    className={`gpp-mono h-16 w-9 shrink-0 items-center justify-center border-b border-border text-sm font-semibold text-text-muted last:border-b-0 sm:w-12 ${mobileActionFirst && n > picks.length ? 'hidden @min-[875px]:flex' : 'flex'}`}
-                    aria-hidden
-                  >
-                    P{n}
-                  </div>
-                ))}
-              </div>
+              <PickPositionGutter
+                pickCount={picks.length}
+                collapseEmpty={mobileActionFirst}
+              />
 
               <SortableContext
                 items={picks}

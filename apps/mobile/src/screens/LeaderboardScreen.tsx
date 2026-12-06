@@ -184,8 +184,9 @@ export function LeaderboardScreen() {
     defaultWeekendProbe.entries.length > 0;
   // Signed-in only and gated on the backend's answer; see useSeasonPicksStatus.
   const seasonPicks = useSeasonPicksStatus();
-  const showSeasonPicks =
-    seasonPicks.announced && seasonPicksBoardVisible(seasonPicks.status, now);
+  // `seasonPicksBoardVisible` requires `announced`, and the status query skips
+  // for a guest, so it is false signed out too.
+  const showSeasonPicks = seasonPicksBoardVisible(seasonPicks.status, now);
   const chosenTime: TimeScope | null =
     timeChoice === 'season_picks' && !showSeasonPicks ? 'season' : timeChoice;
   const timeScope: TimeScope =

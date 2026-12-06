@@ -1,4 +1,5 @@
-import { gridAsMatchups } from '../../lib/seasonPicks';
+import { gridAsMatchups } from '@grandprixpicks/shared/seasonPicksGrid';
+
 import { Text, View } from '../../tw';
 import { H2HPicksBar } from '../picks/H2HPicksBar';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';

@@ -225,3 +225,32 @@ export function EmptySlotDroppable({
     </Tooltip>
   );
 }
+
+/**
+ * The P1-P5 column beside the pick list. Timing-tower position labels: "P1"
+ * reads as a broadcast position, a bare "1" reads as a list bullet.
+ *
+ * `collapseEmpty` hides the labels of unfilled positions below the wide
+ * layout, for a list that only shows its empty slots there.
+ */
+export function PickPositionGutter({
+  pickCount,
+  collapseEmpty = false,
+}: {
+  pickCount: number;
+  collapseEmpty?: boolean;
+}) {
+  return (
+    <div className="flex shrink-0 flex-col border-r border-border bg-surface-muted/50">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <div
+          key={n}
+          className={`gpp-mono h-16 w-9 shrink-0 items-center justify-center border-b border-border text-sm font-semibold text-text-muted last:border-b-0 sm:w-12 ${collapseEmpty && n > pickCount ? 'hidden @min-[875px]:flex' : 'flex'}`}
+          aria-hidden
+        >
+          P{n}
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { api } from '@convex-generated/api';
+import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { ListChecks } from 'lucide-react';
@@ -7,7 +8,6 @@ import { useState } from 'react';
 import { Button } from '@/components/Button/Button';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import type { SeasonGrid } from '@/components/seasonPicks/grid';
-import { selectionsByTeam } from '@/components/seasonPicks/grid';
 import { PicksEditor } from '@/components/seasonPicks/PicksEditor';
 import { PicksSummary } from '@/components/seasonPicks/PicksSummary';
 import { SettingsSection } from '@/components/SettingsSection';

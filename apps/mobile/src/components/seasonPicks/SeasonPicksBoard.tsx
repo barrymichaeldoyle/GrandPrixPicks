@@ -1,4 +1,5 @@
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import { seasonPicksBoardStatus } from '@grandprixpicks/shared/seasonPicksSurfaces';
 import type { FunctionReturnType } from 'convex/server';
 import type { ReactElement } from 'react';
 // Manual memo on purpose: mobile has no React Compiler.
@@ -10,10 +11,7 @@ import type { ConvexId } from '../../integrations/convex/api';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { READABLE_COLUMN } from '../../lib/layout';
-import {
-  seasonPicksBoardStatus,
-  seasonPicksRowLabel,
-} from '../../lib/seasonPicks';
+import { seasonPicksRowLabel } from '../../lib/seasonPicks';
 import { colors } from '../../theme/tokens';
 import { FlatList, Pressable, Text, View } from '../../tw';
 import { Avatar } from '../ui/Avatar';

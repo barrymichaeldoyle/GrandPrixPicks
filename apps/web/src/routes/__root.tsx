@@ -78,6 +78,7 @@ import { markSignInRequested } from '@/lib/signInFunnel';
 import { useInAppView } from '@/hooks/useInAppView';
 import { isBareRoute } from '@/lib/bareRoutes';
 import { showsGlobalFooter } from '@/lib/globalFooter';
+import { upcomingSeason } from '@/lib/nextSeason';
 import { isNotificationArrival } from '@/lib/notificationArrival';
 import { setDefaultPageCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
@@ -508,19 +509,31 @@ function AppShell({ children }: PropsWithChildren) {
 }
 
 /**
+ * The quick-pick race the header and footer show: the live answer once it has
+ * arrived, the SSR one until then. `undefined` is "not answered yet"; a live
+ * `null` (no race to pick) wins over a stale SSR race. One query, so the two
+ * share a subscription; `enabled: false` keeps the SSR value.
+ */
+function useShellWeekendRace(enabled = true) {
+  const { weekendRace: initialWeekendRace } = Route.useLoaderData();
+  const { data: liveWeekendRace } = useQuery({
+    ...routeQuery(api.races.getQuickPickRace, {}),
+    enabled,
+  });
+  return liveWeekendRace === undefined ? initialWeekendRace : liveWeekendRace;
+}
+
+/**
  * The header, told whether there is a race to pick. Between seasons there is
  * none, so its signed-out button points at the next season's reminder instead
- * of a picker that is not on the page. Same query as the footer, so they share
- * one subscription.
+ * of a picker that is not on the page.
  */
 function ShellHeader() {
-  const { weekendRace: initialWeekendRace } = Route.useLoaderData();
-  const { data: liveWeekendRace } = useQuery(
-    routeQuery(api.races.getQuickPickRace, {}),
+  const { serverNow } = Route.useLoaderData();
+  const race = useShellWeekendRace();
+  return (
+    <Header offSeason={race === null} nextSeason={upcomingSeason(serverNow)} />
   );
-  const race =
-    liveWeekendRace === undefined ? initialWeekendRace : liveWeekendRace;
-  return <Header offSeason={race === null} />;
 }
 
 /**
@@ -532,15 +545,10 @@ function ShellFooter() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const { isSignedIn } = useViewerSession();
   const show = showsGlobalFooter(pathname, isSignedIn);
-  const { weekendRace: initialWeekendRace } = Route.useLoaderData();
-  const { data: liveWeekendRace } = useQuery({
-    ...routeQuery(api.races.getQuickPickRace, {}),
-    enabled: show,
-  });
+  const race = useShellWeekendRace(show);
   if (!show) {
     return null;
   }
-  const race = liveWeekendRace ?? initialWeekendRace;
   return <Footer weekendRace={race ? { slug: race.slug } : null} />;
 }
 

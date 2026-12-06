@@ -26,7 +26,7 @@ import {
   defaultAppliedForSession,
   hasAnySessionPicks,
   withoutDefaultSessions,
-} from '../../lib/ownPicks';
+} from '@grandprixpicks/shared/ownPicks';
 import { useConnectedDraft } from '../../lib/useConnectedDraft';
 import {
   useIsConfirmedSignedOut,

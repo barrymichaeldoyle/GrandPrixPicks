@@ -1,3 +1,5 @@
+import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
+
 function withCampaign(url: URL, campaign: string) {
   url.searchParams.set('utm_source', 'email');
   url.searchParams.set('utm_medium', 'email');
@@ -57,7 +59,7 @@ export function buildSeasonRecapEmailUrl(params: {
   campaign: string;
 }) {
   return withCampaign(
-    new URL(`/p/${encodeURIComponent(params.username)}/season`, params.appUrl),
+    new URL(seasonRecapPath(params.username), params.appUrl),
     params.campaign,
   );
 }

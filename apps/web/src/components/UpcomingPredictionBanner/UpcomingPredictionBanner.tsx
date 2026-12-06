@@ -9,7 +9,7 @@ import { useLocation } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
 
 import { useUpcomingPredictionBannerDismissal } from '@/hooks/useUpcomingPredictionBannerDismissal';
-import { ownTop5BySession } from '@/lib/ownPicks';
+import { withoutDefaultSessions } from '@grandprixpicks/shared/ownPicks';
 import type { SessionType } from '@/lib/sessions';
 import { useNow } from '@/lib/testing/now';
 import { UpcomingPredictionNudge } from './UpcomingPredictionNudge';
@@ -96,7 +96,10 @@ function useUpcomingPredictionBannerState() {
     isSignedIn && nextRace ? { raceId: nextRace._id } : 'skip',
   );
   // Sessions a lock filled from default picks are not the player picking.
-  const ownTop5 = ownTop5BySession(weekendPredictions);
+  const ownTop5 = withoutDefaultSessions(
+    weekendPredictions?.predictions,
+    weekendPredictions?.defaultSessions,
+  );
   const currentRace =
     nextRace && nextRace.status === 'upcoming' ? nextRace : null;
   const nudgeKind =

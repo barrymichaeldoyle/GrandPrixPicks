@@ -239,7 +239,7 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
   `SEASON_PICKS_ANNOUNCED`.
 - Picks a lock wrote from default picks are labelled "Default picks"
   (`DefaultPicksLabel`) wherever the viewer's own picks are shown, and never
-  count as the player having picked (`lib/ownPicks.ts`).
+  count as the player having picked (`packages/shared/src/ownPicks.ts`).
 
 ## Offline and failure behavior
 

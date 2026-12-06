@@ -1,6 +1,7 @@
 import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { api } from '@convex-generated/api';
 import type { Doc } from '@convex-generated/dataModel';
+import { defaultAppliedForSession } from '@grandprixpicks/shared/ownPicks';
 import { useQuery } from '@/integrations/convex/query';
 import { Pencil, Swords } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -134,7 +135,7 @@ export function H2HSection({
   );
   const selectedSessionIsDefault =
     selectedSessionHasH2H &&
-    (defaultApplied?.h2h.includes(selectedSession) ?? false);
+    defaultAppliedForSession(selectedSession, null, defaultApplied?.h2h).h2h;
 
   // H2H picks sharing (this section only renders before the session has
   // published results, so these are always pre-result picks).

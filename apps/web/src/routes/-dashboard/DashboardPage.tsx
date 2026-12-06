@@ -21,6 +21,7 @@ import {
   useAuthCurtainGate,
 } from '@/integrations/clerk/auth-curtain';
 import { promotedRaceRecap } from '@grandprixpicks/shared/raceRecap';
+import { seasonPicksCardPlacement } from '@grandprixpicks/shared/seasonPicksSurfaces';
 import { useIsBefore } from '@/lib/testing/now';
 import { useSeasonPicksAnnounced } from '@/lib/seasonPicksFlag';
 import { bucketWeatherNow } from '@/lib/weatherNow';
@@ -312,18 +313,25 @@ export function DashboardPage({
    * Once locked it is read-only and follows the lead card, and only until the
    * new season's first weekend: from there its board on `/leaderboard` is
    * where it lives. Null whenever season picks are unannounced.
+   *
+   * The lock is read from the clock, as the card reads it, and not from the
+   * payload's `isLocked`: a page left open across the lock would otherwise
+   * keep the lead slot for a card that has just rendered nothing.
    */
-  const seasonPicksOpen = mySeasonPicks != null && !mySeasonPicks.isLocked;
-  const showSeasonPicks =
-    seasonPicksAnnounced &&
-    mySeasonPicks != null &&
-    seasonPicksGrid !== undefined &&
-    (seasonPicksOpen ||
-      (mySeasonPicks.picks !== null &&
-        (currentWeekend == null ||
-          (currentWeekend.race.season === mySeasonPicks.season &&
-            currentWeekend.race.round <= 1))));
-  const seasonPicksLeads = showSeasonPicks && seasonPicksOpen;
+  const seasonPicksLocked = !useIsBefore(
+    mySeasonPicks?.lockAt,
+    currentWeekend?.serverNow,
+  );
+  const seasonPicksPlacement =
+    seasonPicksAnnounced && seasonPicksGrid !== undefined
+      ? seasonPicksCardPlacement({
+          mine: mySeasonPicks,
+          locked: seasonPicksLocked,
+          weekendRace: currentWeekend?.race,
+        })
+      : null;
+  const showSeasonPicks = seasonPicksPlacement !== null;
+  const seasonPicksLeads = seasonPicksPlacement === 'lead';
   const seasonPicksCard =
     showSeasonPicks && mySeasonPicks && seasonPicksGrid ? (
       <DashboardSeasonPicksCard

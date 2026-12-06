@@ -1,10 +1,10 @@
+import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { useState } from 'react';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { selectionsByTeam } from '../../lib/seasonPicks';
 import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
 import { PickEditorModal } from '../../screens/picks/PicksStates';
 import { Pressable, Text, View } from '../../tw';

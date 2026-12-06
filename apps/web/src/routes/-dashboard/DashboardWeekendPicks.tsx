@@ -2,6 +2,10 @@ import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
 import type { FunctionReturnType } from 'convex/server';
 import { useQuery } from '@/integrations/convex/query';
+import {
+  defaultAppliedForSession,
+  withoutDefaultSessions,
+} from '@grandprixpicks/shared/ownPicks';
 import { formatLockCountdown } from '@grandprixpicks/shared/picks';
 import {
   ArrowRight,
@@ -235,8 +239,7 @@ export function DashboardWeekendPicksReady({
   );
   // A default is not a pick the player made, so it never seeds their picker.
   const existingTop5 = firstWeekendTop5(
-    myPredictions?.predictions,
-    defaultTop5Sessions,
+    withoutDefaultSessions(myPredictions?.predictions, defaultTop5Sessions),
   );
   const existingH2H = firstWeekendH2H(myH2H, action?.sessionType);
 
@@ -711,12 +714,11 @@ export function DashboardWeekendPicksReady({
             }}
             drivers={drivers}
             matchups={matchups}
-            defaultApplied={{
-              top5: defaultTop5Sessions.includes(activeSession.sessionType),
-              h2h:
-                defaultApplied?.h2h.includes(activeSession.sessionType) ??
-                false,
-            }}
+            defaultApplied={defaultAppliedForSession(
+              activeSession.sessionType,
+              defaultTop5Sessions,
+              defaultApplied?.h2h,
+            )}
           />
         ) : null}
       </div>
@@ -762,15 +764,12 @@ function resolveInitialStep(
   return 'summary';
 }
 
+/** The first full Top 5 among the player's own picks. */
 function firstWeekendTop5(
-  predictions: Record<string, Id<'drivers'>[] | null> | null | undefined,
-  defaultSessions: readonly string[] = [],
+  predictions: Partial<Record<SessionType, Id<'drivers'>[] | null>>,
 ): Id<'drivers'>[] | null {
-  if (!predictions) {
-    return null;
-  }
-  for (const [sessionType, picks] of Object.entries(predictions)) {
-    if (picks && picks.length === 5 && !defaultSessions.includes(sessionType)) {
+  for (const picks of Object.values(predictions)) {
+    if (picks && picks.length === 5) {
       return picks;
     }
   }

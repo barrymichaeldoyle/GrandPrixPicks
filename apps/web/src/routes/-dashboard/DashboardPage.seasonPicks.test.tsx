@@ -198,6 +198,7 @@ describe('DashboardPage: season picks', () => {
     answers = offSeasonAnswers({
       'seasonPicks:getMySeasonPicks': {
         ...OPEN_PICKS,
+        lockAt: Date.now() - 60_000,
         isLocked: true,
         picks: {
           topFive: SEASON_PICKS_TOP_FIVE,
@@ -215,8 +216,42 @@ describe('DashboardPage: season picks', () => {
 
   it('shows nothing after the lock for a player who made no season picks', () => {
     answers = offSeasonAnswers({
-      'seasonPicks:getMySeasonPicks': { ...OPEN_PICKS, isLocked: true },
+      'seasonPicks:getMySeasonPicks': {
+        ...OPEN_PICKS,
+        lockAt: Date.now() - 60_000,
+        isLocked: true,
+      },
     });
     expect(render(true)).toEqual(['dashboard-season-card (leading)']);
+  });
+
+  it('gives the lead back when the lock passes with the page open', () => {
+    // The query answered before the lock and does not re-run when time
+    // passes, so `isLocked` stays false. The card turns itself off by the
+    // clock; the page must move the lead with it rather than keep the slot.
+    vi.useFakeTimers();
+    try {
+      answers = offSeasonAnswers({
+        'seasonPicks:getMySeasonPicks': {
+          ...OPEN_PICKS,
+          lockAt: Date.now() + 5_000,
+        },
+      });
+      expect(render(true)).toEqual([
+        'dashboard-season-picks-card (leading)',
+        'dashboard-season-card',
+      ]);
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+      });
+      expect(
+        [...container.querySelectorAll('section')].map(
+          (section) =>
+            `${section.dataset.testid}${section.dataset.leading === 'true' ? ' (leading)' : ''}`,
+        ),
+      ).toEqual(['dashboard-season-card (leading)']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

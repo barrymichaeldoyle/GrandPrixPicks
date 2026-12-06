@@ -1,5 +1,9 @@
 import { api } from '@convex-generated/api';
 import type { Doc } from '@convex-generated/dataModel';
+import {
+  hasAnySessionPicks,
+  withoutDefaultSessions,
+} from '@grandprixpicks/shared/ownPicks';
 import { getRaceTimeZoneFromSlug } from '@grandprixpicks/shared/raceTimezones';
 import { useQuery } from '@/integrations/convex/query';
 import { useConvexAuth } from 'convex/react';
@@ -213,18 +217,15 @@ export function useRaceWeekendData({
     api.defaultPicks.getMyDefaultAppliedForRace,
     race && isSignedIn && anySessionLocked ? { raceId: race._id } : 'skip',
   );
-  const defaultTop5Sessions: readonly string[] =
-    weekendPredictions?.defaultSessions ?? [];
-  const defaultH2HSessions: readonly string[] = defaultApplied?.h2h ?? [];
-  const top5Entries = Object.entries(weekendPredictions?.predictions ?? {});
-  const hasAnyPicks = top5Entries.some(([, picks]) => picks !== null);
-  const hasPredictions = top5Entries.some(
-    ([session, picks]) =>
-      picks !== null && !defaultTop5Sessions.includes(session),
+  const hasAnyPicks = hasAnySessionPicks(weekendPredictions?.predictions);
+  const hasPredictions = hasAnySessionPicks(
+    withoutDefaultSessions(
+      weekendPredictions?.predictions,
+      weekendPredictions?.defaultSessions,
+    ),
   );
-  const hasH2HPredictions = Object.entries(h2hPredictions ?? {}).some(
-    ([session, picks]) =>
-      picks !== null && !defaultH2HSessions.includes(session),
+  const hasH2HPredictions = hasAnySessionPicks(
+    withoutDefaultSessions(h2hPredictions, defaultApplied?.h2h),
   );
   const hasPublishedResults = (availableSessions?.length ?? 0) > 0;
   const publishedSessionSet = new Set(availableSessions ?? []);

@@ -1,4 +1,8 @@
 import type { Doc, Id } from '@convex-generated/dataModel';
+import {
+  DEFAULT_PICKS_USED_LINE,
+  type DefaultApplied,
+} from '@grandprixpicks/shared/ownPicks';
 import { ArrowRight, Pencil } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { Suspense, useState } from 'react';
@@ -73,7 +77,7 @@ export function DashboardPicksSummary({
   drivers: Doc<'drivers'>[];
   matchups: H2HMatchup[] | undefined;
   /** Which half of this session's picks a lock wrote from default picks. */
-  defaultApplied?: { top5: boolean; h2h: boolean };
+  defaultApplied?: DefaultApplied;
 }) {
   const [top5OverlayOpen, setTop5OverlayOpen] = useState(false);
   const [h2hOverlayOpen, setH2HOverlayOpen] = useState(false);
@@ -428,7 +432,7 @@ function summaryDetail({
   }
   if (!editable) {
     return usedDefaults
-      ? 'Your default picks were used. Points land once the results are published.'
+      ? DEFAULT_PICKS_USED_LINE
       : 'Locked in. Points land once the results are published.';
   }
   return null;

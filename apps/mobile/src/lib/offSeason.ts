@@ -16,11 +16,3 @@ export function championsLabel(count: number): string {
 export function seasonRankLabel(rank: number, players: number): string {
   return `P${rank} of ${players}`;
 }
-
-/**
- * The viewer's season recap page, which opens in the in-app browser as the
- * season-recap bell row does.
- */
-export function seasonRecapPath(username: string, season: number): string {
-  return `/p/${encodeURIComponent(username)}/season?season=${season}`;
-}

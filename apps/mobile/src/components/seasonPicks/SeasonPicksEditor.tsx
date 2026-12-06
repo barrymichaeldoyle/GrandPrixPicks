@@ -1,28 +1,23 @@
-import { useConvexConnectionState } from 'convex/react';
-import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-
-import type { ConvexDoc, ConvexId } from '../../integrations/convex/api';
 import {
   gridAsMatchups,
   teamChoices,
   toggleTeamSelection,
-} from '../../lib/seasonPicks';
+} from '@grandprixpicks/shared/seasonPicksGrid';
+import { useConvexConnectionState } from 'convex/react';
+import type { FunctionReturnType } from 'convex/server';
+import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
+
+import type { api, ConvexId } from '../../integrations/convex/api';
 import { Pressable, Text, View } from '../../tw';
 import { DraggableTop5 } from '../predict/DraggableTop5';
 import { H2HMatchupGrid } from '../predict/H2HMatchupGrid';
 import { PrimaryButton } from '../ui/PrimaryButton';
 
 /** `seasonPicks.getSeasonPicksGrid`, the declared grid a season is picked from. */
-export type SeasonGrid = {
-  season: number;
-  teams: Array<{
-    team: string;
-    driver1Id: ConvexId<'drivers'>;
-    driver2Id: ConvexId<'drivers'>;
-  }>;
-  drivers: Array<ConvexDoc<'drivers'>>;
-};
+export type SeasonGrid = FunctionReturnType<
+  typeof api.seasonPicks.getSeasonPicksGrid
+>;
 
 export type TeamChoice = { team: string; driverId: ConvexId<'drivers'> };
 

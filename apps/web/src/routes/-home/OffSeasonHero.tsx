@@ -6,6 +6,7 @@ import { Button } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { CALENDAR_2027 } from '@/lib/calendar2027';
+import { upcomingSeason } from '@/lib/nextSeason';
 import { podiumClasses } from '@/lib/podium';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 
@@ -69,9 +70,8 @@ export function OffSeasonHero({
   now: number;
 }) {
   const opener = nextOpener(now);
-  const nextSeason = opener
-    ? Number(opener.round.raceDate.slice(0, 4))
-    : (podium?.season ?? new Date(now).getUTCFullYear()) + 1;
+  // The header's reminder button names the same season (`ShellHeader`).
+  const nextSeason = upcomingSeason(now);
   const flagCode = opener ? getCountryCodeForRaceSlug(opener.round.slug) : null;
   const players = podium?.players ?? [];
 

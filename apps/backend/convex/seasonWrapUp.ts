@@ -1,3 +1,4 @@
+import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
@@ -39,10 +40,6 @@ const FANOUT_PAGE_SIZE = 100;
 
 export function seasonRecapCampaignKey(season: number): string {
   return `season_recap:${season}`;
-}
-
-export function seasonRecapPath(username: string): string {
-  return `/p/${encodeURIComponent(username)}/season`;
 }
 
 /** Bell and push copy; the email has its own in `deliverNotificationEmail`. */

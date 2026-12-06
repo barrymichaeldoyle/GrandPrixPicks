@@ -1,4 +1,6 @@
 import { api } from '@convex-generated/api';
+import { SEASON_PICKS_TOP5_TITLE } from '@grandprixpicks/shared/seasonPicksSurfaces';
+import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { Link } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
@@ -8,7 +10,6 @@ import { useState } from 'react';
 import { Button } from '@/components/Button/Button';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import type { SeasonGrid } from '@/components/seasonPicks/grid';
-import { selectionsByTeam } from '@/components/seasonPicks/grid';
 import { PicksEditor } from '@/components/seasonPicks/PicksEditor';
 import { PicksSummary } from '@/components/seasonPicks/PicksSummary';
 import { weekendCardShell } from '@/components/WeekendCardSkeleton';
@@ -18,8 +19,6 @@ import { useIsBefore } from '@/lib/testing/now';
 export type MySeasonPicks = NonNullable<
   FunctionReturnType<typeof api.seasonPicks.getMySeasonPicks>
 >;
-
-const TOP5_TITLE = 'Championship Top 5';
 
 /**
  * Season picks on the dashboard (`docs/season-picks.md`): make them, edit them
@@ -97,7 +96,7 @@ export function DashboardSeasonPicksCard({
             grid={grid}
             topFive={picks.topFive}
             selections={selectionsByTeam(picks.teammatePicks)}
-            top5Title={TOP5_TITLE}
+            top5Title={SEASON_PICKS_TOP5_TITLE}
           />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -141,7 +140,7 @@ export function DashboardSeasonPicksCard({
             grid={grid}
             initialTopFive={picks?.topFive ?? []}
             initialSelections={selectionsByTeam(picks?.teammatePicks ?? [])}
-            top5Title={TOP5_TITLE}
+            top5Title={SEASON_PICKS_TOP5_TITLE}
             saveLabel="Save season picks"
             errorMessage="Your season picks weren’t saved. Try again."
             onCancel={() => setEditing(false)}

@@ -1,4 +1,8 @@
 import type { Id } from '@convex-generated/dataModel';
+import {
+  teamChoices,
+  toggleTeamSelection,
+} from '@grandprixpicks/shared/seasonPicksGrid';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
@@ -7,7 +11,7 @@ import { Top5Picker } from '@/components/PredictionForm/Top5Picker';
 import { StepBadge } from '@/components/StepBadge';
 
 import type { SeasonGrid, TeamChoice, TeamSelections } from './grid';
-import { gridAsMatchups, teamChoices } from './grid';
+import { gridAsMatchups } from './grid';
 
 /**
  * The two-step editor behind season picks and default picks: a Top 5, then
@@ -37,7 +41,7 @@ export function PicksEditor({
   /** Shown when `onSave` throws. */
   errorMessage: string;
   onSave: (topFive: Id<'drivers'>[], choices: TeamChoice[]) => Promise<void>;
-  onCancel?: () => void;
+  onCancel: () => void;
 }) {
   const [step, setStep] = useState<'top5' | 'teammates'>('top5');
   const [topFive, setTopFive] = useState(initialTopFive);
@@ -52,7 +56,7 @@ export function PicksEditor({
     setSaving(true);
     setFailed(false);
     try {
-      await onSave(topFive, teamChoices(grid, selections));
+      await onSave(topFive, teamChoices<Id<'drivers'>>(grid, selections));
     } catch {
       setFailed(true);
     } finally {
@@ -104,11 +108,10 @@ export function PicksEditor({
             matchups={matchups}
             selections={selections}
             onSelect={(team, driverId) =>
-              setSelections((previous) => ({
-                ...previous,
-                // A second tap on the same driver leaves the team out.
-                [team]: previous[team] === driverId ? undefined : driverId,
-              }))
+              // A second tap on the same driver leaves the team out.
+              setSelections((previous) =>
+                toggleTeamSelection(previous, team, driverId),
+              )
             }
           />
         </>
@@ -121,17 +124,15 @@ export function PicksEditor({
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-        {onCancel ? (
-          <Button
-            variant="text"
-            size="sm"
-            onClick={onCancel}
-            disabled={saving}
-            className="mr-auto"
-          >
-            Cancel
-          </Button>
-        ) : null}
+        <Button
+          variant="text"
+          size="sm"
+          onClick={onCancel}
+          disabled={saving}
+          className="mr-auto"
+        >
+          Cancel
+        </Button>
         {step === 'top5' ? (
           <Button
             size="sm"

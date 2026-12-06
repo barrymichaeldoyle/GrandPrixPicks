@@ -1,6 +1,7 @@
 import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
+import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ArrowLeft, User } from 'lucide-react';
@@ -52,7 +53,7 @@ export const Route = createFileRoute('/p/$username/season')({
             recap.combined.weekendsScored === 1 ? 'weekend' : 'weekends'
           } of F1 predictions on Grand Prix Picks.`
         : `${name}'s F1 prediction season on Grand Prix Picks.`,
-      path: `/p/${params.username}/season`,
+      path: seasonRecapPath(params.username),
       image: seasonRecapOgImageUrl(params.username, season),
       imageAlt: `${name}'s ${season} season on Grand Prix Picks`,
       // One per player, same template: the profile is noindex for the same
@@ -207,7 +208,7 @@ function SeasonRecapPage() {
     weekends,
   } = recap;
   const title = `${name}'s ${recap.season} season${recap.seasonComplete ? '' : ' so far'}`;
-  const pageUrl = `${siteConfig.url}/p/${username}/season?season=${recap.season}`;
+  const pageUrl = `${siteConfig.url}${seasonRecapPath(username, recap.season)}`;
   const shareText = buildSeasonRecapShareText({
     season: recap.season,
     points: combined.points,

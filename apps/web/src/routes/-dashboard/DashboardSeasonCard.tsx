@@ -1,5 +1,6 @@
 import { api } from '@convex-generated/api';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import type { FunctionReturnType } from 'convex/server';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
@@ -198,7 +199,7 @@ function SeasonShareButtons({
   username: string;
   viewer: NonNullable<OffSeasonRecap['viewer']>;
 }) {
-  const url = `${siteConfig.url}/p/${username}/season?season=${season}`;
+  const url = `${siteConfig.url}${seasonRecapPath(username, season)}`;
   const text = buildSeasonRecapShareText({
     season,
     points: viewer.points,

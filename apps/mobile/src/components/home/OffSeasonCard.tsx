@@ -4,6 +4,7 @@ import type { FunctionReturnType } from 'convex/server';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
@@ -11,7 +12,6 @@ import {
   championsLabel,
   offSeasonTitle,
   seasonRankLabel,
-  seasonRecapPath,
 } from '../../lib/offSeason';
 import { siteUrl } from '../../lib/siteUrl';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';

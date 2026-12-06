@@ -8,7 +8,6 @@ import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { PICKS_ANCHOR, useHasPicksAnchorOnPage } from '@/lib/picksAnchor';
 import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
-import { CURRENT_SEASON } from '@/lib/site';
 import { BrandMark } from './BrandMark.tsx';
 import { CommandPaletteShortcut } from './CommandPalette/CommandPaletteShortcut.tsx';
 import { APP_NAV_TABS, NavTab } from './NavTab.tsx';
@@ -53,7 +52,14 @@ function DesktopNavLink({
   );
 }
 
-export function Header({ offSeason }: { offSeason: boolean }) {
+export function Header({
+  offSeason,
+  nextSeason,
+}: {
+  offSeason: boolean;
+  /** The season the off-season reminder is for (`upcomingSeason`). */
+  nextSeason: number;
+}) {
   // Auth state is resolved on the server (initialAuth) so the header renders the
   // correct chrome on the first paint and doesn't flash "Sign in" while Clerk's
   // client SDK boots. See {@link useViewerSession}.
@@ -224,7 +230,7 @@ export function Header({ offSeason }: { offSeason: boolean }) {
                   <>
                     <span className="min-[390px]:hidden">Remind me</span>
                     <span className="hidden min-[390px]:inline">
-                      Remind me for {CURRENT_SEASON + 1}
+                      Remind me for {nextSeason}
                     </span>
                   </>
                 ) : (

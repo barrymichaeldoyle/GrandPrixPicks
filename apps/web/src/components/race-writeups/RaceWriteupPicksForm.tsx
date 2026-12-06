@@ -11,7 +11,7 @@ import { InlineLoader } from '@/components/InlineLoader';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { PredictionForm } from '@/components/PredictionForm/PredictionForm';
 import { useQuery } from '@/integrations/convex/query';
-import { ownTop5BySession } from '@/lib/ownPicks';
+import { withoutDefaultSessions } from '@grandprixpicks/shared/ownPicks';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import type { RaceWriteupPhase } from '@/lib/raceWriteupPhase';
 import {
@@ -68,7 +68,10 @@ export function RaceWriteupPicksForm({
   const sessionType =
     selectedSession ?? (phase === 'race-picks' ? 'race' : undefined);
   // A session a lock filled from default picks is not a saved card here.
-  const predictions = ownTop5BySession(weekendPredictions);
+  const predictions = withoutDefaultSessions(
+    weekendPredictions?.predictions,
+    weekendPredictions?.defaultSessions,
+  );
   const existingPicks = sessionType
     ? predictions?.[sessionType]
     : ((hasSprint ? predictions?.sprint_quali : undefined) ??

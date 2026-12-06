@@ -1,31 +1,23 @@
 import type { Id } from '@convex-generated/dataModel';
 import type { DragEndEvent } from '@dnd-kit/core';
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { closestCenter, DndContext } from '@dnd-kit/core';
 import {
   arrayMove,
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
 import type { RosterDriver } from '@/lib/roster';
 import { pickPool } from '@/lib/roster';
-import {
-  DRIVER_POOL_DROPPABLE_ID,
-  emptySlotId,
-  parseEmptySlotId,
-} from './dndIds';
+import { emptySlotId } from './dndIds';
 import { DriverPoolSection } from './DriverPool';
-import { EmptySlotDroppable, SortablePickRow } from './PickRows';
+import {
+  EmptySlotDroppable,
+  PickPositionGutter,
+  SortablePickRow,
+} from './PickRows';
 import { PicksListHeader } from './PicksListHeader';
+import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
 import { useDriverSlotTooltip } from './useDriverSlotTooltip';
 
 /**
@@ -50,15 +42,7 @@ export function Top5Picker({
   picks: Id<'drivers'>[];
   onChange: (picks: Id<'drivers'>[]) => void;
 }) {
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 5 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
+  const sensors = useTop5Sensors();
   const driverSlotTooltip = useDriverSlotTooltip(false);
 
   function add(driverId: Id<'drivers'>, at = picks.length) {
@@ -82,34 +66,20 @@ export function Top5Picker({
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over) {
-      return;
+    const next = applyTop5Drop(
+      picks,
+      String(active.id) as Id<'drivers'>,
+      over ? String(over.id) : null,
+    );
+    if (next !== null) {
+      onChange(next);
     }
-    const activeId = String(active.id) as Id<'drivers'>;
-    const overId = String(over.id);
-    const inPicks = picks.includes(activeId);
-    if (overId === DRIVER_POOL_DROPPABLE_ID) {
-      if (inPicks) {
-        remove(activeId);
-      }
-      return;
-    }
-    const emptySlot = parseEmptySlotId(overId);
-    if (emptySlot !== null) {
-      if (!inPicks) {
-        add(activeId, Math.min(emptySlot, picks.length));
-      }
-      return;
-    }
-    const overIndex = picks.indexOf(overId as Id<'drivers'>);
-    if (overIndex === -1) {
-      return;
-    }
-    if (inPicks) {
-      move(picks.indexOf(activeId), overIndex);
-    } else {
-      add(activeId, overIndex);
-    }
+  }
+
+  function driverName(driverId: string): string {
+    return (
+      drivers.find((driver) => driver._id === driverId)?.displayName ?? 'Driver'
+    );
   }
 
   const pickStatus = (
@@ -126,6 +96,7 @@ export function Top5Picker({
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
+      accessibility={top5DndAccessibility(picks, driverName)}
     >
       <div className="@container">
         <div className="flex flex-col gap-4 sm:gap-6 @min-[875px]:flex-row @min-[875px]:items-start @min-[875px]:gap-8">
@@ -140,17 +111,7 @@ export function Top5Picker({
               inlineSaveStatus={null}
             />
             <div className="flex overflow-hidden rounded-xl border border-border bg-surface">
-              <div className="flex shrink-0 flex-col border-r border-border bg-surface-muted/50">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <div
-                    key={n}
-                    className="gpp-mono flex h-16 w-9 shrink-0 items-center justify-center border-b border-border text-sm font-semibold text-text-muted last:border-b-0 sm:w-12"
-                    aria-hidden
-                  >
-                    P{n}
-                  </div>
-                ))}
-              </div>
+              <PickPositionGutter pickCount={picks.length} />
               <SortableContext
                 items={picks}
                 strategy={verticalListSortingStrategy}

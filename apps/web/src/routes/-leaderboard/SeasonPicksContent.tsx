@@ -2,6 +2,10 @@ import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import {
+  SEASON_PICKS_TOP5_TITLE,
+  seasonPicksBoardStatus,
+} from '@grandprixpicks/shared/seasonPicksSurfaces';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { FunctionReturnType } from 'convex/server';
@@ -66,11 +70,7 @@ export function SeasonPicksBoard({
     );
   }
   const drivers = new Map(grid.drivers.map((driver) => [driver._id, driver]));
-  const status = !board.hasResults
-    ? `Scored from the first ${board.season} race`
-    : board.isFinal
-      ? 'Final'
-      : `As it stands after ${board.roundsScored} of ${board.roundsTotal} rounds`;
+  const status = seasonPicksBoardStatus(board);
 
   return (
     <div className="space-y-3" data-testid="season-picks-board">
@@ -88,7 +88,7 @@ export function SeasonPicksBoard({
                 Player
               </th>
               <th className="hidden py-2.5 pr-2 text-left text-xs font-medium text-text-muted sm:table-cell">
-                Championship Top 5
+                {SEASON_PICKS_TOP5_TITLE}
               </th>
               <th className="w-20 py-2.5 pr-4 pl-2 text-right text-xs font-medium text-text-muted">
                 Points

@@ -28,9 +28,8 @@ per player per season, index `by_user_season`).
   (`saveMySeasonPicks`); from it on the mutation refuses, for good. A season
   missing from the map has no season picks.
 - **Privacy.** Before the lock nobody but the owner can read a player's
-  season picks: `getUserSeasonPicks` returns `isHidden: true` and no picks
-  (not even whether any exist), and the board returns no entries and no
-  count. Gated on the lock, never on results, as consensus is. Blocked users
+  season picks: the board returns no entries and no count, and no query
+  reads another player's picks. Gated on the lock, never on results, as consensus is. Blocked users
   are hidden from each other.
 - **Scoring.** Its own board (`getSeasonPicksBoard`), never added to the
   weekly season leaderboard. The Top 5 is scored with `scoreTopFive` (the
@@ -166,7 +165,6 @@ nothing changes (`notificationEmails.defaultPicks.test.ts`,
 | `seasonPicks.getSeasonPicksStatus`        | none                                                  | `{ announced, season, lockAt, isLocked }` (season and lock null while unannounced)              |
 | `seasonPicks.getMySeasonPicks`            | `season?`                                             | `{ season, lockAt, isLocked, picks }` or null                                                   |
 | `seasonPicks.saveMySeasonPicks`           | `season?, topFive, teammatePicks: {team, driverId}[]` | `{ season, updatedAt }`                                                                         |
-| `seasonPicks.getUserSeasonPicks`          | `userId, season?`                                     | `{ season, lockAt, isLocked, isHidden, picks }` or null                                         |
 | `seasonPicks.getSeasonPicksBoard`         | `season?`                                             | `{ season, lockAt, isLocked, hasResults, isFinal, roundsScored, roundsTotal, entries }` or null |
 | `defaultPicks.getMyDefaultPicks`          | `season?`                                             | `{ season, appliesInSeason, defaultPicks }` or null                                             |
 | `defaultPicks.updateMyDefaultPicks`       | `season?, topFive, duels: {team, driverId}[]`         | `{ season, updatedAt }`                                                                         |
@@ -229,7 +227,7 @@ Not behind it, as on web: `DefaultPicksLabel` on the weekend card
 land once the results are published." under a locked, unscored session) and on
 the race page's results (`SessionResultsCard`); and the picks screen
 (`PicksConnectedScreen`) decides cascade and first save from the player's own
-picks only (`lib/ownPicks.ts`). Not labelled on mobile: the results sheet's
+picks only (`packages/shared/src/ownPicks.ts`, shared with web). Not labelled on mobile: the results sheet's
 "Your P3" markers and the feed's scored cards, which carry no marker on web
 either.
 

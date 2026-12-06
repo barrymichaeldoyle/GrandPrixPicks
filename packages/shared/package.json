@@ -53,6 +53,10 @@
     "./newsLanguages": "./src/newsLanguages.ts",
     "./newsTopics": "./src/newsTopics.ts",
     "./tokens": "./src/tokens.ts",
-    "./userFacingError": "./src/userFacingError.ts"
+    "./userFacingError": "./src/userFacingError.ts",
+    "./ownPicks": "./src/ownPicks.ts",
+    "./seasonPicksGrid": "./src/seasonPicksGrid.ts",
+    "./seasonRecap": "./src/seasonRecap.ts",
+    "./seasonPicksSurfaces": "./src/seasonPicksSurfaces.ts"
   }
 }

@@ -1,5 +1,10 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
+import {
+  SEASON_PICKS_TOP5_TITLE,
+  seasonPicksCardPlacement,
+} from '@grandprixpicks/shared/seasonPicksSurfaces';
+import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { useState } from 'react';
@@ -7,11 +12,7 @@ import { useState } from 'react';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useUserDateFormat } from '../../lib/dates';
-import {
-  seasonPicksCardPlacement,
-  seasonPicksLocked,
-  selectionsByTeam,
-} from '../../lib/seasonPicks';
+import { seasonPicksLocked } from '../../lib/seasonPicks';
 import { useNowAtBoundaries } from '../../lib/useNow';
 import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
 import type { RootTabParamList } from '../../navigation/types';
@@ -25,8 +26,6 @@ import {
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
 import { Ionicons } from '../ui/Ionicons';
 import { PrimaryButton } from '../ui/PrimaryButton';
-
-const TOP5_TITLE = 'Championship Top 5';
 
 /**
  * Season picks on Home (`docs/season-picks.md`): make them, edit them until
@@ -61,21 +60,12 @@ export function SeasonPicksCard({
   if (!announced || !mine || grid === undefined) {
     return null;
   }
-  const placement = seasonPicksCardPlacement({
-    mine: { ...mine, hasPicks: mine.picks !== null },
-    now,
-    weekendRace,
-  });
+  const locked = seasonPicksLocked(mine, now);
+  const placement = seasonPicksCardPlacement({ mine, locked, weekendRace });
   if (placement !== slot) {
     return null;
   }
-  return (
-    <SeasonPicksCardBody
-      grid={grid}
-      mine={mine}
-      open={!seasonPicksLocked(mine, now)}
-    />
-  );
+  return <SeasonPicksCardBody grid={grid} mine={mine} open={!locked} />;
 }
 
 type MySeasonPicks = NonNullable<
@@ -132,7 +122,7 @@ function SeasonPicksCardBody({
           <SeasonPicksSummary
             grid={grid}
             selections={selectionsByTeam(picks.teammatePicks)}
-            top5Title={TOP5_TITLE}
+            top5Title={SEASON_PICKS_TOP5_TITLE}
             topFive={picks.topFive}
           />
         ) : (
@@ -185,7 +175,7 @@ function SeasonPicksCardBody({
               setEditing(false);
             }}
             saveLabel="Save season picks"
-            top5Title={TOP5_TITLE}
+            top5Title={SEASON_PICKS_TOP5_TITLE}
           />
         </PickEditorModal>
       ) : null}

@@ -2097,6 +2097,25 @@
       "expiresAt": "2026-12-06T12:30:00.000Z",
       "status": "sent",
       "bufferPostId": "6b14369f2a341611cd71b3c6"
+    },
+    {
+      "id": "c48107885e7fe2c06f9ac147ee6ac94d41cb1a2f3e0bd23bce9e89102c362ba0",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "norris-russell-track-limits-investigation-abu-dhabi",
+          "revision": "f7b603d4e2a7e6c40afe85c3be3a244a054fc84a368421afe67b5a6f7eec9efc"
+        }
+      ],
+      "text": "Norris is under investigation for leaving the track while fighting Russell. Fourth keeps McLaren ahead of Red Bull for third in the constructors'; a penalty that costs him the place would hand it over.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=norris-russell-track-limits-investigation-abu-dhabi",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=norris-russell-track-limits-investigation-abu-dhabi&v=f7b603d4e2a7",
+      "dueAt": "2026-12-06T16:40:00.000Z",
+      "expiresAt": "2026-12-07T06:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

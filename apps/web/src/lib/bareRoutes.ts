@@ -22,9 +22,8 @@ export function isBareRoute(pathname: string): boolean {
  *
  * The app links to Support, the legal pages, the results policy and the race
  * write-ups with `?app=1`. Those are reading pages; the site's chrome around
- * them offers sign-in, leagues and the Season Pass, none of which the app has,
- * and a link to buy the pass outside the App Store is a review rejection
- * (guideline 3.1.1). So the shell drops, as on a bare route.
+ * them offers sign-in and leagues, neither of which the app has. So the shell
+ * drops, as on a bare route.
  *
  * A query parameter, never a cookie: the CDN caches signed-out HTML keyed on
  * the URL, so a cookie-driven variant would be served to whoever came next.

@@ -118,8 +118,8 @@ const CIRCUIT_SEO_FACTS: Record<string, CircuitSeoFacts> = {
   madring: {
     shortName: 'Madring',
     trackType: 'street-and-permanent hybrid',
-    overtaking: 'promising but unproven',
-    upsetRisk: 'high (new circuit)',
+    overtaking: 'very hard',
+    upsetRisk: 'medium',
   },
   baku: {
     shortName: 'Baku',

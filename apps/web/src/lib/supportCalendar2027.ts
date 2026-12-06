@@ -2,7 +2,8 @@
 export const SUPPORT_CALENDAR_2027_SOURCES = {
   f2: 'https://www.fiaformula2.com/en/latest/article/fia-formula-2-championship-announce-2027-season-calendar.4wnKwYRPord5JXNqtqUefN',
   f3: 'https://www.fiaformula3.com/en/latest/article/fia-formula-3-unveils-2027-calendar.2byRPUZdMVH5gh7ida48qF',
-  academy: 'https://www.f1academy.com/Racing-Series/Calendar',
+  academy:
+    'https://www.formula1.com/en/latest/article/f1-academy-unveils-calendar-for-2027-season.1mYuyMEiCaWyI8pAfg5K0O',
 } as const;
 
 type SupportRound2027 = {

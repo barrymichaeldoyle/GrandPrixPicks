@@ -12,7 +12,7 @@ import { DashboardSeasonPicksCard } from './DashboardSeasonPicksCard';
 
 /**
  * The dashboard's season picks card, as it renders once season picks are
- * announced (`SEASON_PICKS_ANNOUNCED`). Unannounced, the dashboard never
+ * announced (`SEASON_PICKS_ANNOUNCED_AT`). Unannounced, the dashboard never
  * mounts it.
  */
 const BEFORE_LOCK = SEASON_PICKS_LOCK_AT_2027 - 30 * 86_400_000;

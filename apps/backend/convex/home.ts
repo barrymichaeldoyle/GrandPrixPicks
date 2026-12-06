@@ -40,7 +40,7 @@ import { assignCompetitionRanks } from './lib/leaderboard';
 import { roundsScored } from './lib/weekendRank';
 import { loadOffSeasonRecap } from './seasonRecap';
 import { loadSeasonPicksCard } from './seasonPicks';
-import { SEASON_PICKS_ANNOUNCED } from '@grandprixpicks/shared/seasonPicks';
+import { seasonPicksAnnounced } from '@grandprixpicks/shared/seasonPicks';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 
 const SESSION_ORDER: Array<SessionType> = [
@@ -860,9 +860,11 @@ async function loadDashboardPageData(ctx: QueryCtx) {
       loadRaceRecap(ctx),
       // Null for the whole season; see `seasonRecap.getMyOffSeasonRecap`.
       loadOffSeasonRecap(ctx, viewer, Date.now()),
-      // Not read at all until season picks are announced, so the flag costs
-      // this read nothing while it is off. See `docs/season-picks.md`.
-      SEASON_PICKS_ANNOUNCED
+      // Not read at all until season picks are announced, so the gate costs
+      // this read nothing before then. See `docs/season-picks.md`. A cached
+      // result from before the moment is no harm: the dashboard's own
+      // queries take over from the SSR payload once the client says announced.
+      seasonPicksAnnounced(Date.now())
         ? loadSeasonPicksCard(ctx, viewer._id, Date.now())
         : Promise.resolve(null),
       loadDashboardRails(ctx, viewer),

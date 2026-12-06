@@ -29,7 +29,6 @@ describe('isClerkFreeRoute', () => {
       '/leaderboard',
       '/terms',
       '/privacy',
-      '/refund-policy',
       '/results-policy',
     ]) {
       expect(isClerkFreeRoute(path), path).toBe(true);
@@ -37,10 +36,10 @@ describe('isClerkFreeRoute', () => {
   });
 
   it('covers the sign-in surfaces that go through requestSignIn', () => {
-    // These four asked for a provider until SignInActionButton replaced Clerk's
+    // These asked for a provider until SignInActionButton replaced Clerk's
     // own SignInButton on them. Prompting for sign-in is not the same as
     // mounting Clerk.
-    for (const path of ['/pricing', '/support', '/leagues', '/sign-in']) {
+    for (const path of ['/support', '/leagues', '/sign-in']) {
       expect(isClerkFreeRoute(path), path).toBe(true);
     }
   });

@@ -37,7 +37,7 @@ const scoringBands = [
 
 /**
  * `rule` is the product register: a sector-colour rule over each row.
- * `field` is the display register (`docs/design-display-register.md`) for
+ * `field` is the display register for
  * the landing page: each band is a block of its own scoring colour, the same
  * colour a pick wears on the results it earns, with near-black ink on it (all
  * three clear 4.5:1).

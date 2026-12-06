@@ -383,7 +383,7 @@
    * Dense product UI can still use text-sm for metadata and timing-sheet rows,
    * but prose should ask for one of these roles instead of inheriting that
    * density. Keeping the roles here makes the distinction explicit and reusable
-   * across landing, rules, pricing and policy pages.
+   * across landing, rules and policy pages.
    */
   .gpp-reading-copy {
     font-size: var(--text-base);
@@ -959,12 +959,9 @@
 /* ==========================================================================
    Display register
 
-   Timing Sheet Minimal is the product register: quiet, flat, built for
-   tables. The display register is its loud counterpart for a short, fixed
-   list of surfaces where the race weekend itself is the content: the landing
-   hero now, write-up heroes and share cards later. It may use black-weight
-   display type, team colour as a fill, and motion that draws in once. It may
-   not leak into game UI. See docs/design-display-register.md.
+   Black-weight display type, team colour as a fill and motion that draws in
+   once, for surfaces where the race weekend itself is the content: the
+   landing hero, write-up heroes and share cards.
    ========================================================================== */
 
 @layer base {
@@ -1108,6 +1105,83 @@
      stray stripe. A filled cell is already the team colour: no bar. */
   .gpp-team-fill.gpp-team-bar::before {
     display: none;
+  }
+
+  /* The off-season hero's start gantry (`OffSeasonHero`): one pod per
+     milestone, two bulbs each, red once the milestone has passed. Lit pods
+     switch on one per second on load, as a start sequence does. */
+  .gpp-start-lights {
+    display: grid;
+    width: 100%;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 4.5rem);
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  @media (min-width: 40rem) {
+    .gpp-start-lights {
+      grid-auto-columns: 5.5rem;
+      gap: 0.75rem;
+    }
+  }
+
+  .gpp-start-light {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gpp-start-light-pod {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.6rem;
+    background: var(--color-surface-sunken);
+  }
+
+  .gpp-start-light-bulb {
+    display: block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: var(--color-surface-hover);
+  }
+
+  @media (min-width: 40rem) {
+    .gpp-start-light-bulb {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  .gpp-start-light[data-lit] .gpp-start-light-bulb {
+    background: radial-gradient(
+      circle at 40% 35%,
+      color-mix(in oklab, var(--color-start-light), white 45%),
+      var(--color-start-light) 55%,
+      color-mix(in oklab, var(--color-start-light), black 45%)
+    );
+    box-shadow: 0 0 1.25rem 0.125rem
+      color-mix(in oklab, var(--color-start-light), transparent 45%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gpp-start-light[data-lit] .gpp-start-light-bulb {
+      /* A real start: a beat of darkness, then one column per second, each
+         snapping on with only the quick bloom of the lamp itself. */
+      animation: gpp-start-light-on 120ms ease-out backwards;
+      animation-delay: calc(1000ms + var(--light-order, 0) * 1000ms);
+    }
+  }
+
+  @keyframes gpp-start-light-on {
+    from {
+      background: var(--color-surface-hover);
+      box-shadow: none;
+    }
   }
 
   .gpp-hero-band-team {

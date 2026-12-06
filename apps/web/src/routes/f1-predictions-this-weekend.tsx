@@ -5,7 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import type { FunctionReturnType } from 'convex/server';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 
+import { OffSeasonReminder } from '@/components/OffSeasonReminder';
 import { PageHeader } from '@/components/PageHeader';
+import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
+import { upcomingSeason } from '@/lib/nextSeason';
 import { RaceFlag } from '@/components/RaceFlag';
 import {
   DeferredRaceWriteupPicks,
@@ -34,6 +37,12 @@ import {
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+import {
+  formatDayMonth,
+  NEXT_SEASON_OPENER,
+  seasonPicksPhase,
+} from '@grandprixpicks/shared/startLights';
+import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 
 const PATH = '/f1-predictions-this-weekend';
 
@@ -85,9 +94,36 @@ function headingFor(race: NextRace, now: number): string {
     : `F1 predictions: ${race.name}`;
 }
 
-function descriptionFor(race: NextRace): string {
+/**
+ * Between seasons: when predictions open again, which is what a reader who
+ * lands here in December came to find out. Season picks first (from 1 Jan for
+ * 2027), then round 1, which opens when season picks lock at testing
+ * (`weekendPicksOpenAt`).
+ */
+function offSeasonOpening(now: number) {
+  const season = upcomingSeason(now);
+  const picks = seasonPicksPhase(now, season);
+  const lockAt = seasonPicksLockAt(season);
+  const roundOne =
+    NEXT_SEASON_OPENER.season === season
+      ? `${NEXT_SEASON_OPENER.name} Grand Prix`
+      : 'round 1';
+  const roundOneOpens =
+    lockAt !== null && now < lockAt
+      ? `${roundOne} picks open when testing starts on ${formatDayMonth(lockAt)}`
+      : `${roundOne} picks open soon`;
+  const line =
+    picks?.phase === 'soon'
+      ? `${season} season picks open on ${picks.opens}: predict the championship Top 5 and every team-mate battle. ${roundOneOpens}.`
+      : picks?.phase === 'open'
+        ? `${season} season picks are open until ${picks.locks}: predict the championship Top 5 and every team-mate battle. ${roundOneOpens}.`
+        : `${roundOneOpens}.`;
+  return { season, picks, line };
+}
+
+function descriptionFor(race: NextRace, now: number): string {
   if (!race) {
-    return 'No Grand Prix is scheduled. Browse the Formula 1 calendar and see how the season finished.';
+    return `${offSeasonOpening(now).line} Free to play, with a global leaderboard.`;
   }
   return `Pick your top 5 for the ${race.name} before the first session locks. Free to play, with a global leaderboard and private leagues.`;
 }
@@ -141,7 +177,7 @@ export const Route = createFileRoute('/f1-predictions-this-weekend')({
     // second query on Search Console (position 5 in October 2026) and the
     // word was only in the description.
     const title = 'Free F1 Predictions This Weekend | Grand Prix Picks';
-    const description = descriptionFor(race);
+    const description = descriptionFor(race, loaderData?.now ?? Date.now());
     const circuit = race ? getCircuitForRace(race.slug) : null;
 
     const meta = pageMeta({
@@ -254,6 +290,7 @@ function PredictionsThisWeekendPage() {
       race_slug: race?.slug,
     });
   }
+  const offSeason = offSeasonOpening(now);
   const actionClass =
     'inline-flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-base font-semibold text-text-on-accent transition-colors hover:bg-accent-hover';
 
@@ -288,7 +325,9 @@ function PredictionsThisWeekendPage() {
                 ) : null}
               </p>
             ) : (
-              <p className="text-base">No Grand Prix is scheduled right now.</p>
+              <p className="max-w-3xl text-base text-pretty">
+                {offSeason.line}
+              </p>
             )
           }
           actions={
@@ -325,14 +364,24 @@ function PredictionsThisWeekendPage() {
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               )
-            ) : (
-              <Link to="/races" className={actionClass} data-page-cta="true">
-                Browse the race calendar
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            )
+            ) : null
           }
         />
+
+        {/* Between seasons the one thing to do here is be told when picks
+            open, or, while season picks are open, make them. */}
+        {!race ? (
+          offSeason.picks?.phase === 'open' ? (
+            <SignInActionButton size="md" className="mt-6" data-page-cta="true">
+              Make your season picks
+            </SignInActionButton>
+          ) : (
+            <OffSeasonReminder
+              season={offSeason.season}
+              className="mt-6 max-w-md"
+            />
+          )
+        ) : null}
 
         {race && circuit ? (
           <div className="mt-8">
@@ -443,12 +492,21 @@ function PredictionsThisWeekendPage() {
         <nav className="mt-10 border-t border-border pt-6" aria-label="Related">
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-base">
             <li>
-              <Link
-                to="/races"
-                className="font-medium text-accent hover:underline"
-              >
-                Full {race?.season ?? ''} race calendar
-              </Link>
+              {race ? (
+                <Link
+                  to="/races"
+                  className="font-medium text-accent hover:underline"
+                >
+                  Full {race.season} race calendar
+                </Link>
+              ) : (
+                <Link
+                  to="/f1-2027-calendar"
+                  className="font-medium text-accent hover:underline"
+                >
+                  The 2027 calendar
+                </Link>
+              )}
             </li>
             <li>
               <Link

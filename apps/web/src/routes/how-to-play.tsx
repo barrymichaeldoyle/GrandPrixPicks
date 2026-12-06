@@ -146,7 +146,7 @@ function TeamChip({ code, team }: { code: string; team: string }) {
 const SECTION_HEADING = 'gpp-display-h2 text-text';
 
 /**
- * The rules page, in the display register (`docs/design-display-register.md`):
+ * The rules page, in the display register:
  * it is read by people deciding whether to play, so it teaches with the game's
  * own colours (scoring fields, team-colour picks) rather than describing them.
  */

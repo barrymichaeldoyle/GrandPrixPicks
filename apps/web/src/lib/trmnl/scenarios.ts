@@ -504,4 +504,12 @@ export const TRMNL_SCENARIOS: readonly TrmnlScenario[] = [
     standings: sampleStandings,
     news: SAMPLE_OFF_SEASON_NEWS,
   }),
+  // Not a tab on the `/trmnl` page, which draws the off-season as it is today
+  // and so cannot show season picks before they are announced.
+  scenario('season-picks', 'Season picks', 'Season picks open in January', {
+    now: at('2027-01-10T09:00:00Z'),
+    race: null,
+    standings: sampleStandings,
+    news: SAMPLE_OFF_SEASON_NEWS,
+  }),
 ];

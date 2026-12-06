@@ -120,7 +120,7 @@ describe('NotificationItem', () => {
       _id: 'notification_old' as never,
       type: 'announcement',
       createdAt: Date.now() - 200 * 86_400_000,
-      title: 'Season pass is live',
+      title: 'The 2027 calendar is out',
     });
 
     expect(view.container.textContent).not.toContain('200d ago');
@@ -167,7 +167,7 @@ describe('NotificationItem', () => {
       _id: 'notification_3' as never,
       type: 'announcement',
       createdAt: Date.now(),
-      title: 'Season pass is live',
+      title: 'The 2027 calendar is out',
     });
 
     // Nothing to navigate to, so the row itself must not be a link.
@@ -189,7 +189,7 @@ describe('NotificationItem', () => {
       type: 'announcement',
       createdAt: Date.now(),
       readAt: Date.now(),
-      title: 'Season pass is live',
+      title: 'The 2027 calendar is out',
     });
 
     expect(view.container.querySelector('button')).toBeNull();

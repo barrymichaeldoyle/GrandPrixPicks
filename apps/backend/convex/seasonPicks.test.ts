@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import {
-  SEASON_PICKS_ANNOUNCED,
+  SEASON_PICKS_ANNOUNCED_AT,
   seasonPicksLockAt,
+  seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,8 +21,9 @@ import schema from './schema';
 const modules = import.meta.glob('./**/*.{ts,tsx}');
 
 const SEASON = 2027;
-const NOW = Date.UTC(2026, 11, 5, 12);
+const NOW = Date.UTC(2027, 0, 10, 12);
 const LOCK = seasonPicksLockAt(SEASON)!;
+const OPEN = seasonPicksOpenAt(SEASON)!;
 
 async function setup() {
   const t = convexTest(schema, modules);
@@ -78,6 +80,16 @@ describe('season picks', () => {
       { team: 'McLaren', driverId: d.NOR, teammateId: d.PIA },
       { team: 'Ferrari', driverId: d.HAM, teammateId: d.LEC },
     ]);
+  });
+
+  it('refuses a save before season picks open', async () => {
+    vi.setSystemTime(OPEN - 1);
+    const { player, d } = await setup();
+    await expect(
+      player.mutation(api.seasonPicks.saveMySeasonPicks, picks(d)),
+    ).rejects.toThrow(/not open yet/);
+    vi.setSystemTime(OPEN);
+    await player.mutation(api.seasonPicks.saveMySeasonPicks, picks(d));
   });
 
   it('refuses a Top 5 off the grid, a repeat, or a driver for the wrong team', async () => {
@@ -238,31 +250,54 @@ describe('the 2027 grid against the roster', () => {
 });
 
 describe('getSeasonPicksStatus', () => {
-  it('answers with the shared flag', async () => {
-    const { t } = await setup();
-    const status = await t.query(api.seasonPicks.getSeasonPicksStatus, {});
-    expect(status.announced).toBe(SEASON_PICKS_ANNOUNCED);
-  });
-
-  it('says nothing about the season while unannounced', () => {
-    expect(seasonPicksStatus(false, NOW)).toEqual({
+  it('says not yet before the announcement, with the time to watch for', () => {
+    expect(seasonPicksStatus(SEASON_PICKS_ANNOUNCED_AT - 1)).toEqual({
       announced: false,
-      season: null,
-      lockAt: null,
-      isLocked: false,
-    });
-  });
-
-  it('names the open season and its lock once announced', () => {
-    expect(seasonPicksStatus(true, NOW)).toEqual({
-      announced: true,
+      announcedAt: SEASON_PICKS_ANNOUNCED_AT,
       season: SEASON,
       lockAt: LOCK,
       isLocked: false,
     });
-    expect(seasonPicksStatus(true, LOCK)).toMatchObject({
+  });
+
+  it('announces by itself at the time, and locks at testing', () => {
+    expect(seasonPicksStatus(SEASON_PICKS_ANNOUNCED_AT)).toMatchObject({
+      announced: true,
+      season: SEASON,
+      isLocked: false,
+    });
+    expect(seasonPicksStatus(LOCK)).toMatchObject({
+      announced: true,
       season: SEASON,
       isLocked: true,
     });
+  });
+});
+
+describe('weekend picks wait for the season picks lock', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps round 1 closed until season picks lock, however early it is seeded', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    const t = convexTest(schema, modules);
+    const raceId = await t.run(async (ctx) =>
+      insertRace(ctx, {
+        season: SEASON,
+        round: 1,
+        slug: 'bahrain-2027',
+        status: 'upcoming',
+        qualiLockAt: Date.UTC(2027, 2, 13, 15),
+        predictionLockAt: Date.UTC(2027, 2, 14, 15),
+      }),
+    );
+
+    expect(await t.query(api.races.getNextRace, {})).toBeNull();
+    vi.setSystemTime(LOCK - 1);
+    expect(await t.query(api.races.getNextRace, {})).toBeNull();
+    vi.setSystemTime(LOCK);
+    expect((await t.query(api.races.getNextRace, {}))?._id).toBe(raceId);
   });
 });

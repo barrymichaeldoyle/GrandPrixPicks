@@ -14,14 +14,21 @@ import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { abbreviateGrandPrix } from '@/lib/display';
-import { type PicksCtaState, picksCtaCopy } from '@/lib/picksCta';
+import { upcomingSeason } from '@/lib/nextSeason';
+import {
+  offSeasonPicksCtaCopy,
+  type PicksCtaState,
+  picksCtaCopy,
+} from '@/lib/picksCta';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { formatRaceLocalLockDate } from '@/lib/raceLockTime';
 import { getNextSessionLock } from '@/lib/raceSessions';
 import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
 import { routeQuery } from '@/lib/routeQuery';
 import { SESSION_LABELS } from '@/lib/sessions';
+import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
 import { useNow } from '@/lib/testing/now';
+import { seasonPicksPhase } from '@grandprixpicks/shared/startLights';
 
 /**
  * The same picker the write-ups and the predictions hub embed, opened in the
@@ -205,6 +212,51 @@ export function PicksCallToAction({
     }
 
     track(false);
+  }
+
+  /*
+   * Between seasons the root loader resolves no weekend (`null`, not
+   * `undefined`, which is still loading), so the server renders this state
+   * too. The pages under this panel are edge-cached for an hour; this copy
+   * only changes on a handful of dates a year, so that is harmless.
+   */
+  if (needsWeekend && weekendRace === null) {
+    const nextSeason = upcomingSeason(now);
+    const offSeason = offSeasonPicksCtaCopy(
+      seasonPicksPhase(now, nextSeason),
+      nextSeason,
+      isSignedIn,
+      `/#${SEASON_REMINDER_ANCHOR}`,
+    );
+    return (
+      <section
+        className={`rounded-sm border border-accent/25 bg-accent-muted/20 p-6 text-center sm:p-8 ${className ?? ''}`}
+      >
+        <FlagIcon className="mx-auto mb-3 h-7 w-7 text-accent" aria-hidden />
+        <h2 className="font-title text-xl font-semibold text-text">
+          {offSeason.heading}
+        </h2>
+        <p className="gpp-reading-copy mx-auto mt-2 max-w-xl text-text-muted">
+          {offSeason.body}
+        </p>
+        {offSeason.action ? (
+          <Button asChild size="md" rightIcon={ArrowRight} className="mt-5">
+            <a
+              href={offSeason.action.href}
+              onClick={() =>
+                captureAnalyticsEvent('public_page_cta_clicked', {
+                  destination: 'off_season',
+                  placement,
+                  state,
+                })
+              }
+            >
+              {offSeason.action.label}
+            </a>
+          </Button>
+        ) : null}
+      </section>
+    );
   }
 
   return (

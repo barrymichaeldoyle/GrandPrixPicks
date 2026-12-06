@@ -13,6 +13,7 @@ import { displayTeamName, pairingRoundSpanLabel } from '@/lib/display';
 import { hashId } from '@/lib/hashId';
 import { pairingAnchorAliases, pairingAnchorIds } from '@/lib/pairingAnchors';
 import { routeQuery } from '@/lib/routeQuery';
+import { teammateBattleSummary } from '@/lib/teammateBattleSummary';
 import {
   breadcrumbSchema,
   CURRENT_SEASON,
@@ -112,7 +113,7 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
     // Opens with what H2H means: `h2h f1 meaning` ranked 4.6 in October 2026
     // with 0 clicks from 48 impressions while the snippet never said.
     const description = biggestGap
-      ? `H2H is head-to-head: F1 drivers against their team-mates. ${biggestGap.drivers[0].displayName} leads ${biggestGap.drivers[1].displayName} ${biggestGap.drivers[0].total}-${biggestGap.drivers[1].total}. Qualifying, sprint and race records for every pairing.`
+      ? `H2H is head-to-head: F1 drivers against their team-mates. ${biggestGap.drivers[0].displayName} ${battles?.seasonComplete ? 'beat' : 'leads'} ${biggestGap.drivers[1].displayName} ${biggestGap.drivers[0].total}-${biggestGap.drivers[1].total}. Qualifying, sprint and race records for every pairing.`
       : `H2H is head-to-head: F1 drivers against their team-mates. Qualifying, sprint and race records for every ${SEASON} Formula 1 pairing.`;
 
     const meta = pageMeta({
@@ -268,23 +269,6 @@ function ScoreBreakdown({
       </dd>
     </div>
   );
-}
-
-function screenReaderSummary(
-  lead: BattleDriver,
-  trail: BattleDriver,
-  includeSprints: boolean,
-): string {
-  const result =
-    lead.total === trail.total
-      ? `${lead.displayName} and ${trail.displayName} are tied at ${lead.total} wins each.`
-      : `${lead.displayName} leads ${trail.displayName} by ${lead.total} wins to ${trail.total}.`;
-  const standard = `Qualifying: ${lead.qualifying} to ${trail.qualifying}. Race: ${lead.race} to ${trail.race}.`;
-  const sprint = includeSprints
-    ? `Sprint qualifying: ${lead.sprintQualifying} to ${trail.sprintQualifying}. Sprint: ${lead.sprint} to ${trail.sprint}.`
-    : '';
-
-  return `${result} ${standard} ${sprint}`.trim();
 }
 
 function TeammateBattlesPage() {
@@ -458,7 +442,12 @@ function TeammateBattlesPage() {
                   </div>
 
                   <p className="sr-only">
-                    {screenReaderSummary(lead, trail, includeSprints)}
+                    {teammateBattleSummary(
+                      lead,
+                      trail,
+                      includeSprints,
+                      battles.seasonComplete,
+                    )}
                   </p>
 
                   <div aria-hidden>

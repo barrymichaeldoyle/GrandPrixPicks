@@ -32,8 +32,7 @@ export function TopFivePicksBar({
       {picked.map((driver, index) => {
         // A saved card, so every cell is a pick and a team fill would say
         // nothing the cell does not: dark surface, 3px team bar, light code.
-        // Same as web `TopFivePicksBar` (`docs/design-display-register.md`,
-        // "Picked drivers").
+        // Same as web `TopFivePicksBar`        //.
         const cell = (
           <>
             <View

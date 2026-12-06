@@ -12,16 +12,16 @@
  */
 
 /** Bumped by hand whenever the seats in `lineUp2027.ts` are re-checked against reporting. */
-export const LINE_UP_2027_REVIEWED_AT = '2026-12-05';
+export const LINE_UP_2027_REVIEWED_AT = '2026-12-06';
 
 /** For prose. Kept next to the ISO date so the two cannot drift apart. */
-export const LINE_UP_2027_REVIEWED_LABEL = '5 December 2026';
+export const LINE_UP_2027_REVIEWED_LABEL = '6 December 2026';
 
 /** Bumped by hand whenever the rounds in `calendar2027.ts` are re-checked against F1. */
-export const CALENDAR_2027_REVIEWED_AT = '2026-10-05';
+export const CALENDAR_2027_REVIEWED_AT = '2026-12-06';
 
 /** For prose. Kept next to the ISO date so the two cannot drift apart. */
-export const CALENDAR_2027_REVIEWED_LABEL = '5 October 2026';
+export const CALENDAR_2027_REVIEWED_LABEL = '6 December 2026';
 
 /** The day the FIA approved the calendar and Formula 1 published it. */
 export const CALENDAR_2027_ANNOUNCED_LABEL = '16 September 2026';

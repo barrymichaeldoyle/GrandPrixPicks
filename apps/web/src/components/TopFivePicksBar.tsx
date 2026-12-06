@@ -13,8 +13,7 @@ import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
  * dress: dark surface, 3px team bar, light code. This bar only ever draws a
  * saved card, where all five cells are picks, so a team fill here said nothing
  * the cell did not already say, and five liveries beside eleven more were the
- * loudest thing on the page (`docs/design-display-register.md`, "Picked
- * drivers"). A driver who has lost the seat is struck through.
+ * loudest thing on the page *. A driver who has lost the seat is struck through.
  */
 export function TopFivePicksBar({
   picks,

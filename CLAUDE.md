@@ -14,7 +14,8 @@ answer is still almost never another page.
 F1 prediction game where users pick their top 5 drivers for each session of a
 race weekend and earn points based on accuracy. Beyond the core Top 5 game it
 also has teammate Head-to-Head (H2H) picks, private leagues, an activity feed,
-following/followers, a paid season pass, and push + in-app notifications.
+following/followers, and push + in-app notifications. A paid season pass is
+built in the backend but shelved: nothing is on sale and its pages are gone.
 
 ## Monorepo Layout
 
@@ -64,7 +65,7 @@ Workspace package names:
 - Convex (backend-as-a-service with real-time subscriptions)
 - Clerk for auth (OpenID Connect, JWT verification)
 - React Email for transactional emails
-- Paddle for billing (season pass) — webhooks verified in the web server layer
+- Paddle for billing (season pass, shelved) — webhook verified in the web server layer
 - Expo push + web push for notifications
 
 ## Commands (run from repo root)
@@ -171,7 +172,7 @@ routes/                # TanStack Router file-based routes
   p/$username/         # Public profiles (+ followers / following lists)
   me.tsx               # Redirect to the signed-in user's profile
   settings.tsx         # Account settings (profile, regional, notifications)
-  pricing.tsx, pay.tsx, refund-policy.tsx  # Season pass / Paddle checkout
+  pricing.tsx, pay.tsx, refund-policy.tsx  # 301s only: the paid plan is shelved
   support.tsx          # Support request form
   trmnl.tsx            # TRMNL plugin page: photo, setup, every moment x size (indexed)
   f1-news-api.tsx      # News API landing page: uses, an example, the waiting list (indexed)
@@ -203,7 +204,7 @@ server/                # Nitro server routes & helpers (outside src/)
   routes/og/share.get.ts          # Per-user OG image rendering
   routes/x.get.ts                 # X share-intent redirect
   routes/sitemap.xml.ts
-  routes/api/paddle/*             # Paddle checkout + webhook
+  routes/api/paddle/*             # Paddle webhook (dormant; no checkout)
   routes/api/v1/news/*            # Keyed news API (docs/news-api.md)
   routes/api/clerk/webhook.post.ts
   lib/                            # paddle, clerk, sentry, auth helpers
@@ -250,7 +251,7 @@ feed.ts                # Activity feed events
 notifications.ts       # Notification scheduling/batching (nudges, milestones)
 push.ts, pushNotifications.ts  # Expo + web push delivery / tokens
 inAppNotifications.ts  # In-app notification bell feed
-billing.ts             # Season pass entitlement (Paddle)
+billing.ts             # Season pass entitlement (Paddle; dormant, nothing sold)
 announcements.ts       # Site-wide admin announcement banner
 newsApi.ts             # Keyed news API: read model over raceNews + globalNews, keys, waiting list
 newsApiServe.ts        # News API's only public entry: one metered action per endpoint
@@ -317,8 +318,10 @@ is one `scoreTopFive()` and no per-session branching in the point math.
   stale row makes an incomplete weekend read as complete and disables Save.
 - **Leagues**: private leagues with a shareable slug; members get a league-scoped
   leaderboard and feed.
-- **Season pass**: a paid (Paddle) per-season entitlement (`userSeasonPasses`)
-  gates premium surfaces.
+- **Season pass**: shelved on 2026-12-06. The per-season entitlement
+  (`userSeasonPasses`, `resolvePlan`) and the Paddle webhook remain as dormant
+  infrastructure, but nothing is sold and `/pricing`, `/pay` and
+  `/refund-policy` redirect away. Every player is on the free league limits.
 - **Feed**: activity events (score published, session locked, joined league,
   streak milestone, race news, lineup changes). There is no reactions feature:
   no table, mutation or UI exists for reacting to an event.

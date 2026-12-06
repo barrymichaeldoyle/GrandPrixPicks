@@ -41,9 +41,9 @@ const RESULT_2025_SOURCE =
  */
 const FAQS = [
   {
-    question: 'When is the 2026 Las Vegas Grand Prix?',
+    question: 'When was the 2026 Las Vegas Grand Prix?',
     answer:
-      'The race starts at 20:00 Las Vegas time on Saturday 21 November 2026. Practice begins on Thursday 19 November, and qualifying starts at 20:00 on Friday 20 November.',
+      'The race started at 20:00 Las Vegas time on Saturday 21 November 2026. Practice began on Thursday 19 November, and qualifying started at 20:00 on Friday 20 November.',
   },
   {
     question: 'Who won the 2025 Las Vegas Grand Prix?',

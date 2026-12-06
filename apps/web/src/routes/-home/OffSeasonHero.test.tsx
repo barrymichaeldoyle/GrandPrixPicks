@@ -29,6 +29,12 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('@/lib/analytics', () => ({ captureAnalyticsEvent: () => {} }));
 
+const requestSignIn = vi.fn();
+vi.mock('@/integrations/clerk/runtime-control', () => ({
+  useClerkRuntimeControl: () => ({ requestSignIn, signInPending: false }),
+  useClerkWarmHandlers: () => ({}),
+}));
+
 const join = vi.fn(async (_args: { email: string }) => null);
 vi.mock('convex/react', () => ({ useMutation: () => join }));
 
@@ -76,14 +82,16 @@ describe('OffSeasonHero', () => {
       ),
     );
     expect(container.querySelector('h1')?.textContent).toBe(
-      'Predict the F1 Top 5 in 2027',
+      'Lights out in 90 days',
     );
-    expect(container.textContent).toContain('Bahrain Grand Prix in');
-    expect(container.textContent).toContain('Race day Sun 14 Mar');
-    expect(container.textContent).toContain('2026 final standings');
-    const winner = container.querySelector('a[href="/p/OvercutKing"]');
-    expect(winner?.textContent).toContain('Rank 1');
-    expect(winner?.className).toContain('bg-podium-gold');
+    expect(container.textContent).toContain(
+      'Season picks open on 1 Jan: predict the 2027 championship Top 5 and every team-mate battle before testing. Round 1 is the Bahrain Grand Prix on Sun 14 Mar.',
+    );
+    expect(container.textContent).toContain(
+      '2026 champion OvercutKing · 612 pts',
+    );
+    expect(container.querySelector('a[href="/p/OvercutKing"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/p/UndercutAce"]')).not.toBeNull();
     expect(
       container.querySelector('a[href="/f1-2027-calendar"]'),
     ).not.toBeNull();
@@ -111,8 +119,62 @@ describe('OffSeasonHero', () => {
     );
   });
 
-  it('leaves the standings out when there are none', () => {
+  it('leaves the champion and standings out when there are none', () => {
     act(() => root.render(<OffSeasonHero now={now} podium={null} />));
-    expect(container.textContent).not.toContain('final standings');
+    expect(container.textContent).not.toContain('2026 champion');
+    expect(container.textContent).not.toContain('Final standings');
+  });
+
+  it('lights one pod per milestone passed', () => {
+    function lit(at: number) {
+      act(() => root.render(<OffSeasonHero now={at} podium={null} />));
+      return [...container.querySelectorAll('.gpp-start-light')].map(
+        (light) =>
+          `${light.hasAttribute('data-lit') ? '●' : '○'} ${light.textContent}`,
+      );
+    }
+    expect(lit(now)).toEqual([
+      '● Calendar out, done',
+      '● Grid set, done',
+      '○ Season picks1 Jan, to come',
+      '○ Testing24 Feb, to come',
+      '○ Bahrain14 Mar, to come',
+    ]);
+    expect(lit(Date.UTC(2027, 0, 1))).toEqual([
+      '● Calendar out, done',
+      '● Grid set, done',
+      '● Season picks1 Jan, done',
+      '○ Testing24 Feb, to come',
+      '○ Bahrain14 Mar, to come',
+    ]);
+  });
+
+  it('asks for season picks while they are open, then goes back to the reminder', () => {
+    act(() =>
+      root.render(
+        <OffSeasonHero now={Date.UTC(2027, 0, 10, 12)} podium={null} />,
+      ),
+    );
+    expect(container.textContent).toContain(
+      'Season picks are open until testing starts on 24 Feb: predict the 2027 championship Top 5 and every team-mate battle.',
+    );
+    expect(
+      container.querySelector('[data-testid="season-reminder-form"]'),
+    ).toBeNull();
+    const button = [...container.querySelectorAll('button')].find(
+      (candidate) => candidate.textContent === 'Make your season picks',
+    );
+    act(() => button?.click());
+    expect(requestSignIn).toHaveBeenCalledTimes(1);
+
+    act(() =>
+      root.render(
+        <OffSeasonHero now={Date.UTC(2027, 1, 25, 12)} podium={null} />,
+      ),
+    );
+    expect(container.textContent).toContain('Predict the F1 Top 5 in 2027.');
+    expect(
+      container.querySelector('[data-testid="season-reminder-form"]'),
+    ).not.toBeNull();
   });
 });

@@ -1090,6 +1090,7 @@ export const getTeammateBattles = query({
           sprint: 0,
         },
         lastUpdated: null,
+        seasonComplete: false,
       };
     }
 
@@ -1211,12 +1212,21 @@ export const getTeammateBattles = query({
       a.team === b.team ? a.fromRound - b.fromRound : 0,
     );
 
+    // Every round run, so the records are final: the page says who beat whom
+    // rather than who leads. Read from the calendar, never the date, so it
+    // reads false again mid-season next year.
+    const scheduled = races.filter((race) => race.status !== 'cancelled');
+    const seasonComplete =
+      scheduled.length > 0 &&
+      scheduled.every((race) => race.status === 'finished');
+
     return {
       season,
       teams,
       sessionsCounted,
       sessionCounts,
       lastUpdated: lastUpdated || null,
+      seasonComplete,
     };
   },
 });

@@ -53,7 +53,7 @@ export function H2HPicksBar({
    * fill is what tells a call from an open battle. `quiet` keeps every cell
    * on the dark surface with the 3px team bar, for a saved card, where every
    * cell is a call and eleven solid liveries were the loudest thing on the
-   * page (`docs/design-display-register.md`, "Picked drivers").
+   * page.
    */
   tone?: 'fill' | 'quiet';
 }) {

@@ -71,9 +71,7 @@ function AboutPage() {
           <p className="gpp-reading-copy mt-4 text-text-muted">
             There is no gambling here and no real-money betting of any kind. You
             cannot stake money on an outcome, and there is nothing to cash out.
-            The game is free to play in full. An optional Season Pass raises the
-            limits on how many leagues you can create and join, and that is the
-            only thing money buys.
+            The game is free to play in full.
           </p>
         </section>
 

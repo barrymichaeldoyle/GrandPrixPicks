@@ -18,7 +18,14 @@ const FAILED = 'Your email wasn’t saved. Try again.';
  * `seasonReminders.join` is rate-limited for that reason. It gets one email,
  * sent by hand when the first race is open (`docs/season-rollover.md`).
  */
-export function OffSeasonReminder({ season }: { season: number }) {
+export function OffSeasonReminder({
+  season,
+  className = 'mt-7 max-w-md',
+}: {
+  season: number;
+  /** Placement: margin and width. */
+  className?: string;
+}) {
   const join = useMutation(api.seasonReminders.join);
   const inputId = useId();
   const errorId = useId();
@@ -59,7 +66,7 @@ export function OffSeasonReminder({ season }: { season: number }) {
     return (
       <p
         id={SEASON_REMINDER_ANCHOR}
-        className="mt-7 text-text"
+        className={`${className} text-text`}
         aria-live="polite"
         data-testid="season-reminder-joined"
         data-page-cta="true"
@@ -74,7 +81,7 @@ export function OffSeasonReminder({ season }: { season: number }) {
     <form
       onSubmit={(event) => void handleSubmit(event)}
       id={SEASON_REMINDER_ANCHOR}
-      className="mt-7 max-w-md"
+      className={className}
       data-testid="season-reminder-form"
       // The hero leads with this, so the header's own button, which points
       // here between seasons, hides while it is on the page.

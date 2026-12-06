@@ -2,7 +2,6 @@ import { v } from 'convex/values';
 
 import { mutation, query } from './_generated/server';
 import { findUserByClerkIdentity, getViewer } from './lib/auth';
-import { calendarRaces } from './lib/calendarRaces';
 import type { Plan } from './lib/entitlements';
 import { resolvePlan } from './lib/entitlements';
 import { getCurrentSeason } from './lib/season';
@@ -200,31 +199,5 @@ export const getMyPlan = query({
       await getCurrentSeason(ctx),
     );
     return { plan, isPro: plan === 'pro' };
-  },
-});
-
-/**
- * Whether a season's pass can still be bought: true while one of its races
- * has yet to start.
- *
- * A pass covers one season, so after the final race there is nothing left to
- * sell. Derived from the calendar because `SEASON_PASS_SEASON` only moves by
- * hand (`docs/season-rollover.md`), and through the winter in between the
- * pricing page would otherwise keep charging for a season that is over. The
- * pricing page and the checkout route both ask this. The Paddle webhook does
- * not: a payment that has been taken is always honoured.
- */
-export const isSeasonPassOnSale = query({
-  args: { season: v.number() },
-  returns: v.boolean(),
-  handler: async (ctx, args) => {
-    const now = Date.now();
-    const races = await ctx.db
-      .query('races')
-      .withIndex('by_season_round', (q) => q.eq('season', args.season))
-      .take(200);
-    return calendarRaces(races).some(
-      (race) => race.status !== 'cancelled' && race.raceStartAt > now,
-    );
   },
 });

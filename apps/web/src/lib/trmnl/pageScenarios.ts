@@ -77,7 +77,7 @@ const whenFormat = new Intl.DateTimeFormat(LOCALE, {
  * and the rest are last weekend's until this one reaches them. A moment no
  * weekend has reached yet, such as a sprint before the first sprint weekend,
  * falls back to the sample weekend in `scenarios.ts`, and says so. The
- * off-season is always the sample: it has no race by definition.
+ * off-season is drawn as it would be today (`offSeasonScenario`).
  *
  * A server function so none of this, nor the payload builder, ships in the
  * site's main bundle: route loaders are not code-split, and a loader that
@@ -152,38 +152,37 @@ export const fetchTrmnlPageScenarios = createServerFn({
 });
 
 /**
- * The off-season screen with this season's real standings as they stand now.
- * Its news is always the sample: off-season news is months away.
+ * The off-season screen as it would be drawn today: the site's real
+ * race-independent news (the sample while there is none), and the dates and
+ * season picks call as they stand at `now`. Never a later moment: before
+ * season picks are announced, nothing public may show them.
  */
 async function offSeasonScenario(
   season: number,
   now: number,
 ): Promise<TrmnlPageScenario> {
-  const { standings } = await withRetry(() =>
+  const offSeason = await withRetry(() =>
     loadTrmnlOffSeason(convexHttp, season),
   );
-  const real = (standings?.drivers.length ?? 0) > 0;
-  const sample = TRMNL_SCENARIOS.find((s) => s.id === 'off-season');
+  const real = offSeason.news.length > 0;
   return pageScenario(
     {
       id: 'off-season',
       label: 'Off-season',
       caption: real
-        ? `After the last race of the season: the ${season} standings as they are today, with sample news.`
-        : 'After the last race of the season. A sample, with invented standings and news.',
+        ? 'Between seasons, as the screen would show it today.'
+        : 'Between seasons, as the screen would show it today, with sample news.',
     },
-    real
-      ? {
-          now,
-          timeZone: ZONE,
-          locale: LOCALE,
-          race: null,
-          results: {},
-          practice: [],
-          weather: null,
-          standings,
-          news: SAMPLE_OFF_SEASON_NEWS,
-        }
-      : (sample ?? TRMNL_SCENARIOS[0]).input,
+    {
+      now,
+      timeZone: ZONE,
+      locale: LOCALE,
+      race: null,
+      results: {},
+      practice: [],
+      weather: null,
+      ...offSeason,
+      news: real ? offSeason.news : SAMPLE_OFF_SEASON_NEWS,
+    },
   );
 }

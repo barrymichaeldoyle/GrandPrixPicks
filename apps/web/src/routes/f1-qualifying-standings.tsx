@@ -36,7 +36,7 @@ export const Route = createFileRoute('/f1-qualifying-standings')({
     // Kept short enough that the longest driver name on the grid still leaves
     // it inside the 160-character SERP limit, like `/f1-standings`.
     const description = leader
-      ? `${leader.displayName} leads the ${season} F1 qualifying standings: the season scored on qualifying alone, with every driver's real championship position alongside.`
+      ? `${leader.displayName} ${standings?.seasonComplete ? 'won' : 'leads'} the ${season} F1 qualifying standings: the season scored on qualifying alone, with every driver's real championship position alongside.`
       : `The Formula 1 season scored on qualifying alone: drivers' and constructors' tables, with every driver's real World Championship position alongside.`;
 
     const scripts: { type: string; children: string }[] = [];
@@ -210,8 +210,15 @@ function F1QualifyingStandingsPage() {
     routeQuery(api.qualifyingChampionship.getQualifyingChampionship, {}),
   );
   const standings = liveStandings ?? initialStandings;
-  const { constructors, drivers, lastUpdated, movers, roundsScored, season } =
-    standings;
+  const {
+    constructors,
+    drivers,
+    lastUpdated,
+    movers,
+    roundsScored,
+    season,
+    seasonComplete,
+  } = standings;
   const hasResults = drivers.length > 0 && roundsScored > 0;
   const leader = drivers[0];
 
@@ -222,16 +229,27 @@ function F1QualifyingStandingsPage() {
           title={`${season} F1 Qualifying Championship`}
           subtitle={
             <>
-              Who would be leading the {season} championship if only qualifying
-              counted. Qualifying is scored with the Grand Prix points table and
-              sprint qualifying with the sprint table.{' '}
+              {seasonComplete
+                ? `Who would have won the ${season} championship if only qualifying counted.`
+                : `Who would be leading the ${season} championship if only qualifying counted.`}{' '}
+              Qualifying is scored with the Grand Prix points table and sprint
+              qualifying with the sprint table.{' '}
               {hasResults && leader ? (
-                <>
-                  {leader.displayName} leads on {leader.qualifyingPoints} points
-                  after {roundsScored} {roundsScored === 1 ? 'round' : 'rounds'}
-                  , and is P{leader.championshipPosition} in the real
-                  championship.
-                </>
+                seasonComplete ? (
+                  <>
+                    {leader.displayName} won on {leader.qualifyingPoints} points
+                    after {roundsScored}{' '}
+                    {roundsScored === 1 ? 'round' : 'rounds'}, and finished P
+                    {leader.championshipPosition} in the real championship.
+                  </>
+                ) : (
+                  <>
+                    {leader.displayName} leads on {leader.qualifyingPoints}{' '}
+                    points after {roundsScored}{' '}
+                    {roundsScored === 1 ? 'round' : 'rounds'}, and is P
+                    {leader.championshipPosition} in the real championship.
+                  </>
+                )
               ) : null}
             </>
           }

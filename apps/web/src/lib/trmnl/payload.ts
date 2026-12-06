@@ -1,8 +1,15 @@
 import type { Doc } from '@convex-generated/dataModel';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
+import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
+import {
+  raceDayAt,
+  seasonPicksPhase,
+} from '@grandprixpicks/shared/startLights';
 
+import { CALENDAR_2027, TESTING_2027 } from '@/lib/calendar2027';
 import { isValidTimeZone } from '@/lib/date';
+import { upcomingSeason } from '@/lib/nextSeason';
 import { getRaceWriteup } from '@/lib/raceWriteups';
 import { PRACTICE_LABELS } from '@/lib/raceSessions';
 import type { SessionType } from '@/lib/sessions';
@@ -53,15 +60,18 @@ export { fastestPerPart, formatGap };
  *   nothing.
  *
  * The plugin is public and viewer-free, and reads as an F1 weekend screen:
- * sessions, results, grid and news. It says nothing about picks. The QR code
- * is how a reader reaches the site: the weekend's write-up when there is one,
- * otherwise the race page, and both carry the picks CTA.
+ * sessions, results, grid and news. It says nothing about weekend picks. The
+ * QR code is how a reader reaches the site: the weekend's write-up when there
+ * is one, otherwise the race page, and both carry the picks CTA. The one
+ * exception is the off-season while season picks are open, when there is no
+ * weekend to send a reader to and the screen asks for them by name
+ * (`buildOffSeason`).
  *
  * Keys are snake_case and at the root because that is what Liquid reads
  * without a prefix. The shape is versioned (`v`) because installed copies of a
  * published plugin update their markup when we publish, not when we deploy.
  */
-const TRMNL_PAYLOAD_VERSION = 2;
+const TRMNL_PAYLOAD_VERSION = 3;
 
 /**
  * How long a finished race keeps the screen before it moves on to the next
@@ -83,8 +93,9 @@ const RESULT_ROWS: Record<SessionType, number> = {
   quali: 30,
   sprint_quali: 30,
 };
+const DAY_MS = 24 * 60 * 60 * 1000;
 /** Beyond this, a weekday alone is ambiguous, so the date is added. */
-const WEEKDAY_ONLY_WITHIN_MS = 6 * 24 * 60 * 60 * 1000;
+const WEEKDAY_ONLY_WITHIN_MS = 6 * DAY_MS;
 /** The race pages' cut-off too (`sessionWeatherLine` in weatherPresentation). */
 const RAIN_WORTH_MENTIONING = 20;
 /**
@@ -196,10 +207,10 @@ export type TrmnlInput = {
    */
   upcoming?: RaceForTrmnl[];
   /**
-   * The season's championship. With no race, the season just run, shown
-   * through the off-season (its `news` is then the site's race-independent
-   * news). With a race, it fills the build-up's news column until the first
-   * headline.
+   * The season's championship. With a race, it fills the build-up's news
+   * column until the first headline. With no race, the season just run, for
+   * templates from before `off_season` (payload v2), which still draw the
+   * off-season as these tables.
    */
   standings?: ChampionshipInput | null;
 };
@@ -335,8 +346,31 @@ export type TrmnlPayload = {
   grid_news: { headline: string }[];
   news: { headline: string }[];
   /**
-   * The off-season screen when `has_race` is false. With a race, set only
-   * when `focus` is "standings".
+   * The off-season screen when `has_race` is false: the news, with what comes
+   * next beside it (`buildOffSeason`). Null with a race.
+   */
+  off_season: {
+    /** "Formula 1 2027": the season the off-season is waiting for. */
+    title: string;
+    /**
+     * Pre-season testing, then round 1, each until its last day is over:
+     * `name` "Testing" or "Bahrain GP", `detail` where or which round
+     * ("Bahrain", "Round 1"), and `dates` the days in the owner's language
+     * ("24 – 27 Feb").
+     */
+    events: { name: string; detail: string; dates: string }[];
+    /**
+     * While season picks are open, the call to make them: `detail` reads on
+     * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
+     * apart so the date can be drawn unbroken. Null otherwise.
+     */
+    season_picks: { title: string; detail: string; closes: string } | null;
+    url: string;
+  } | null;
+  /**
+   * The championship tables. With a race, set only when `focus` is
+   * "standings". With no race, the season just run, for markup from before
+   * `off_season`.
    */
   standings: {
     /** The season heading shown on the off-season screen. */
@@ -442,6 +476,7 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
       grid: [],
       grid_news: [],
       news: formatNews(input.news),
+      off_season: buildOffSeason(now, format),
       standings: buildStandings(input.standings ?? null),
     };
   }
@@ -561,6 +596,7 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
       ? formatNews(visibleNews.filter((item) => item !== gridItem)).slice(0, 2)
       : [],
     news: formatNews(visibleNews),
+    off_season: null,
     standings,
   };
 }
@@ -638,6 +674,64 @@ function buildStandings(
   };
 }
 
+/**
+ * The off-season screen: the news (the layouts give it most of the room), and
+ * beside it the dates still to come before the season starts, pre-season
+ * testing and round 1. Both come from the published calendar, since the
+ * season is not in the game's own tables until it is seeded.
+ *
+ * From the day season picks open until they lock it also asks for them, and
+ * the QR code leads to the home page, which carries the same call. The lock is
+ * the start of testing, which is also when round 1 becomes the next race
+ * (`loadNextUpcomingRace`) and the weekend screen takes over, so the call
+ * never outlives the screen it is on.
+ *
+ * Every field is a date, never a countdown, and changes only on a boundary:
+ * season picks opening, testing ending, a round being raced.
+ */
+function buildOffSeason(
+  now: number,
+  format: ReturnType<typeof makeFormatter>,
+): NonNullable<TrmnlPayload['off_season']> {
+  const season = upcomingSeason(now);
+  const events: NonNullable<TrmnlPayload['off_season']>['events'] = [];
+  const testingFrom = raceDayAt(TESTING_2027.firstDay);
+  const testingTo = raceDayAt(TESTING_2027.lastDay);
+  if (now < testingTo + DAY_MS) {
+    events.push({
+      name: 'Testing',
+      detail: TESTING_2027.venue,
+      dates: format.dayRange(testingFrom, testingTo),
+    });
+  }
+  const opener = CALENDAR_2027.find(
+    (round) => now < raceDayAt(round.raceDate) + DAY_MS,
+  );
+  if (opener) {
+    const raceDay = raceDayAt(opener.raceDate);
+    events.push({
+      name: `${opener.name} GP`,
+      detail: `Round ${opener.round}`,
+      dates: format.dayRange(raceDay - 2 * DAY_MS, raceDay),
+    });
+  }
+  const picksOpen = seasonPicksPhase(now, season)?.phase === 'open';
+  const lockAt = seasonPicksLockAt(season);
+  return {
+    title: `Formula 1 ${season}`,
+    events,
+    season_picks:
+      picksOpen && lockAt !== null
+        ? {
+            title: 'Make your season picks',
+            detail: `Predict the ${season} championship before`,
+            closes: format.day(lockAt),
+          }
+        : null,
+    url: `${siteConfig.url}/t/${picksOpen ? SEASON_PICKS_SLUG : OFF_SEASON_SLUG}`,
+  };
+}
+
 function buildLead(
   timeline: TimelineRow[],
   race: RaceForTrmnl,
@@ -700,8 +794,13 @@ const PHASE_CODES: Record<TrmnlPhase, string> = {
 };
 
 const RACE_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
-/** The off-season QR code's path segment: `/t/standings`. No race slug ends without a year. */
+/**
+ * The off-season QR codes' path segments. No race slug ends without a year.
+ * `/t/standings` is the code drawn by markup from before `off_season`.
+ */
 const STANDINGS_SLUG = 'standings';
+const OFF_SEASON_SLUG = 'off';
+const SEASON_PICKS_SLUG = 'picks';
 
 /**
  * The QR code's link, as short as it can be: `/t/<race>/<phase>`.
@@ -721,7 +820,9 @@ function raceUrl(slug: string, phase: TrmnlPhase): string {
  *
  * The weekend's write-up when it has one, because that is the fuller read,
  * otherwise the race page; both carry the picks CTA. The off-season screen's
- * `/t/standings` lands on the championship tables. `utm_content` is the
+ * `/t/off` and `/t/picks` land on the home page, which between seasons shows
+ * the dates to come and, while they are open, the season picks call; the
+ * older `/t/standings` lands on the championship tables. `utm_content` is the
  * phase the screen showed. The path comes from a URL anyone can type, so the
  * slug is matched against a strict pattern and an unknown phase is dropped
  * rather than repeated into analytics. Anything unrecognisable goes to the
@@ -740,6 +841,13 @@ export function resolveTrmnlLanding(pathname: string): string {
   if (slug === STANDINGS_SLUG) {
     params.set('utm_content', 'off_season');
     return `/f1-standings?${params}`;
+  }
+  if (slug === OFF_SEASON_SLUG || slug === SEASON_PICKS_SLUG) {
+    params.set(
+      'utm_content',
+      slug === SEASON_PICKS_SLUG ? 'season_picks' : 'off_season',
+    );
+    return `/?${params}`;
   }
   const phase = (Object.keys(PHASE_CODES) as TrmnlPhase[]).find(
     (key) => PHASE_CODES[key] === code,
@@ -1078,6 +1186,14 @@ function makeFormatter(
     day: 'numeric',
     month: 'short',
   });
+  // Calendar days with no time of day (testing, a round's weekend, the season
+  // picks lock), stored as UTC midnights: read in the owner's zone, a midnight
+  // west of Greenwich would fall on the day before.
+  const calendarDays = new Intl.DateTimeFormat(lang, {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+  });
 
   return {
     when(at: number): string {
@@ -1096,12 +1212,20 @@ function makeFormatter(
       };
     },
     range(from: number, to: number): string {
-      // Some ICU versions omit spaces around the range dash altogether.
-      return plainSpaces(
-        days.formatRange(new Date(from), new Date(to)),
-      ).replace(/\s*–\s*/g, ' – ');
+      return dashSpaces(days.formatRange(new Date(from), new Date(to)));
+    },
+    dayRange(from: number, to: number): string {
+      return dashSpaces(calendarDays.formatRange(new Date(from), new Date(to)));
+    },
+    day(at: number): string {
+      return plainSpaces(calendarDays.format(new Date(at)));
     },
   };
+}
+
+/** Some ICU versions omit spaces around the range dash altogether. */
+function dashSpaces(range: string): string {
+  return plainSpaces(range).replace(/\s*–\s*/g, ' – ');
 }
 
 /**

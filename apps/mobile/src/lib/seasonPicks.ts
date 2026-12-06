@@ -2,16 +2,17 @@
  * Season picks and default picks on mobile (`docs/season-picks.md`).
  *
  * Every surface is gated on the backend's answer
- * (`seasonPicks.getSeasonPicksStatus`), never on `SEASON_PICKS_ANNOUNCED`
- * from the bundle: the app has no over-the-air updates, so a constant compiled
- * in could only change with an App Store release. The backend deploys with the
- * push that flips the constant.
+ * (`seasonPicks.getSeasonPicksStatus`), never on `SEASON_PICKS_ANNOUNCED_AT`
+ * from the bundle: a value compiled into a binary only changes with a store
+ * release. The answer carries the announcement time as well, compared here
+ * with the device clock, because a cached query does not move with time.
  */
 
 import { SEASON_PICKS_TOP5_TITLE } from '@grandprixpicks/shared/seasonPicksSurfaces';
 
 export type SeasonPicksStatus = {
   announced: boolean;
+  announcedAt: number;
   season: number | null;
   lockAt: number | null;
   isLocked: boolean;
@@ -24,8 +25,11 @@ export type SeasonPicksStatus = {
 export function seasonPicksAnnounced(
   status: SeasonPicksStatus | null | undefined,
   isSignedIn: boolean,
+  now: number,
 ): boolean {
-  return Boolean(isSignedIn && status?.announced);
+  return Boolean(
+    isSignedIn && status && (status.announced || now >= status.announcedAt),
+  );
 }
 
 /**
@@ -51,7 +55,8 @@ export function seasonPicksBoardVisible(
   now: number,
 ): boolean {
   return Boolean(
-    status?.announced &&
+    status &&
+    (status.announced || now >= status.announcedAt) &&
     status.season !== null &&
     seasonPicksLocked(status, now),
   );

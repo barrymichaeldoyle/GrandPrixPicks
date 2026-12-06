@@ -1,13 +1,16 @@
 /// <reference types="vite/client" />
 
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
+
+// After 2027 testing starts, when 2027 weekends open (`weekendPicksOpenAt`).
+const AFTER_TESTING = Date.UTC(2027, 1, 25, 12);
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -134,6 +137,10 @@ async function seedSeason(
 }
 
 describe('seasonRecap.getMyOffSeasonRecap', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('is null while the final round has not been scored', async () => {
     const t = convexTest(schema, modules);
     await seedSeason(t, 'locked');
@@ -215,6 +222,8 @@ describe('seasonRecap.getMyOffSeasonRecap', () => {
   });
 
   it('is gone once a race of the next season is open for picks', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(AFTER_TESTING);
     const t = convexTest(schema, modules);
     const { now } = await seedSeason(t, 'finished');
     await t.run(async (ctx) => {

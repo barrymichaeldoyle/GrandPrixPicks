@@ -44,19 +44,24 @@
     {% endif %}
   </div>
 </div>
-{% elsif standings %}
-<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--small">
+{% elsif off_season %}
+{% comment %}
+  The off-season in a quarter: the season and the QR code, then the call to
+  make season picks while they are open, else what comes before the season.
+  A landscape quarter has room for those and nothing else; a portrait one
+  adds the events under the call and the news under both.
+{% endcomment %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--small portrait:gap--medium">
   <div class="flex flex--row flex--center-y gap--small w--full">
-    <div class="grow">{% render "standings_header", standings: standings, title_size: "portrait:title--small lg:title--base", detail_size: "lg:label--base" %}</div>
-    <div class="flex-none">{% render "qr", url: standings.url %}</div>
+    <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "lg:title--large" %}</div>
+    <div class="flex-none">{% render "qr", url: off_season.url %}</div>
   </div>
-  <div class="grow flex flex--row portrait:flex--col flex--center-y gap--medium w--full">
-    <div class="grow flex flex--col flex--center gap--xsmall">
-      {% render "leader", standings: standings, value_size: "value--small lg:value--medium" %}
-      {% if standings.constructors.first.name != blank %}
-      <span class="label label--small lg:label--base w--full" data-clamp="1">Constructors: {{ standings.constructors.first.name }}</span>
-      {% endif %}
-    </div>
+  {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+  <div class="{% if off_season.season_picks %}hidden portrait:block{% endif %}">
+    {% render "off_season_events", off_season: off_season, name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+  </div>
+  <div class="hidden portrait:block grow h--0 w--full">
+    {% render "news", news: news, limit: 4, headline_size: "title--small lg:title--base", fill: true %}
   </div>
 </div>
 {% else %}

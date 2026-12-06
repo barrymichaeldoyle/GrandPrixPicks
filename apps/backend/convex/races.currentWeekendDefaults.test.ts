@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from './_generated/api';
 import {
@@ -14,6 +14,9 @@ import { pairingsForRound } from '@grandprixpicks/shared/teams';
 
 const modules = import.meta.glob('./**/*.{ts,tsx}');
 
+// After 2027 testing starts, when 2027 weekends open (`weekendPicksOpenAt`).
+const AFTER_TESTING = Date.UTC(2027, 1, 25, 12);
+
 const HOUR = 60 * 60 * 1000;
 
 /**
@@ -22,7 +25,13 @@ const HOUR = 60 * 60 * 1000;
  * (`defaultPicks.ts`, `source: 'default'`) is not that.
  */
 describe('getCurrentWeekend: default-applied picks are not the player picking', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('reports a default-applied session as not picked and an own pick as picked', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(AFTER_TESTING);
     const t = convexTest(schema, modules);
     const now = Date.now();
     await t.run(async (ctx) => {

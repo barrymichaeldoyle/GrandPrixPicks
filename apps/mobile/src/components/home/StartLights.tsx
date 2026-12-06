@@ -1,0 +1,200 @@
+import {
+  daysUntilRaceDay,
+  NEXT_SEASON_OPENER,
+  raceDayAt,
+  seasonPicksPhase,
+  seasonPicksSentence,
+  startLights,
+  type StartLight,
+} from '@grandprixpicks/shared/startLights';
+import { colors } from '@grandprixpicks/shared/tokens';
+import { useEffect, useState } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { useTypography } from '../../theme/typography';
+import { Text, View } from '../../tw';
+
+/** A beat of darkness, then one pod per second, as a real start runs. */
+const FIRST_LIGHT_MS = 1000;
+const LIGHT_GAP_MS = 1000;
+/** The lamp's own bloom: quick, but not a hard cut. */
+const BLOOM_MS = 120;
+
+/**
+ * Whether Home shows the start gantry: no race to pick and the next season's
+ * round 1 still ahead. Once the new season's rounds are seeded there is a
+ * race, and Home is the weekend again.
+ */
+export function startLightsDue(now: number): boolean {
+  return now < raceDayAt(NEXT_SEASON_OPENER.raceDate);
+}
+
+/**
+ * Home between seasons: web's off-season landing hero
+ * (`apps/web/src/routes/-home/OffSeasonHero.tsx`) for the app. Five lights,
+ * one per milestone on the way to round 1 (`startLights` in
+ * `@grandprixpicks/shared/startLights`), red once passed and switched on one
+ * per second when Home opens; then the count to round 1 and where season
+ * picks stand. The finished season's card sits under it.
+ */
+export function StartLights() {
+  // Read once per mount: the lights and the day count move at most daily.
+  const [now] = useState(() => Date.now());
+  const { titleFontFamily } = useTypography();
+  const opener = NEXT_SEASON_OPENER;
+  const lights = startLights(now, opener.season, opener);
+  const days = daysUntilRaceDay(opener.raceDate, now);
+  const sentence = seasonPicksSentence(
+    seasonPicksPhase(now, opener.season),
+    opener.season,
+  );
+  const raceDay = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+    .format(raceDayAt(opener.raceDate))
+    .replace(',', '');
+  let litOrder = 0;
+
+  return (
+    <View className="border-b border-border bg-page px-4 pt-6 pb-6">
+      <View
+        accessible
+        accessibilityLabel={`On the way to ${opener.season}: ${lights
+          .map(
+            (light) =>
+              `${light.label}${light.date ? `, ${light.date}` : ''}, ${
+                light.lit ? 'done' : 'to come'
+              }`,
+          )
+          .join('. ')}`}
+        className="flex-row justify-center gap-2"
+      >
+        {lights.map((light) => (
+          <Pod
+            key={light.key}
+            light={light}
+            order={light.lit ? litOrder++ : 0}
+          />
+        ))}
+      </View>
+
+      <Text
+        accessibilityRole="header"
+        className="text-foreground mt-6 text-center text-4xl leading-tight"
+        maxFontSizeMultiplier={1.4}
+        style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
+      >
+        {'Lights out in '}
+        <Text className="text-accent">
+          {days} {days === 1 ? 'day' : 'days'}
+        </Text>
+      </Text>
+
+      <Text className="text-muted mt-3 text-center text-sm leading-5">
+        {sentence ? (
+          <>
+            <Text className="text-foreground">{sentence.lead}</Text>
+            {`${sentence.rest} `}
+          </>
+        ) : (
+          `Predict the F1 Top 5 in ${opener.season}. `
+        )}
+        {'Round 1 is the '}
+        <Text className="text-foreground">{opener.name} Grand Prix</Text>
+        {' on '}
+        <Text className="text-foreground">{raceDay}</Text>.
+      </Text>
+    </View>
+  );
+}
+
+function Pod({ light, order }: { light: StartLight; order: number }) {
+  const { numeralFontFamily } = useTypography();
+  return (
+    <View className="w-16 items-center">
+      <View className="gap-1.5 rounded-lg border border-border bg-surface-sunken p-1.5">
+        <Bulb lit={light.lit} order={order} />
+        <Bulb lit={light.lit} order={order} />
+      </View>
+      <Text
+        className={`mt-2 text-center text-[10px] leading-tight ${
+          light.lit ? 'text-foreground' : 'text-muted'
+        }`}
+        maxFontSizeMultiplier={1.3}
+        style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}
+      >
+        {light.label}
+        {light.date ? `\n${light.date}` : ''}
+      </Text>
+    </View>
+  );
+}
+
+const BULB = 30;
+
+function Bulb({ lit, order }: { lit: boolean; order: number }) {
+  const reduceMotion = useReducedMotion();
+  const on = useSharedValue(lit && reduceMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (!lit) {
+      return;
+    }
+    on.value = reduceMotion
+      ? 1
+      : withDelay(
+          FIRST_LIGHT_MS + order * LIGHT_GAP_MS,
+          withTiming(1, { duration: BLOOM_MS }),
+        );
+  }, [lit, on, order, reduceMotion]);
+
+  const glow = useAnimatedStyle(() => ({ opacity: on.value }));
+
+  return (
+    <View
+      style={{
+        width: BULB,
+        height: BULB,
+        borderRadius: BULB / 2,
+        backgroundColor: colors.surfaceHover,
+      }}
+    >
+      {lit ? (
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              inset: 0,
+              borderRadius: BULB / 2,
+              backgroundColor: colors.startLight,
+              boxShadow: `0 0 14px 2px ${colors.startLight}99`,
+            },
+            glow,
+          ]}
+        >
+          {/* The lens catching the light, up and to the left. */}
+          <View
+            style={{
+              position: 'absolute',
+              top: BULB * 0.18,
+              left: BULB * 0.22,
+              width: BULB * 0.3,
+              height: BULB * 0.3,
+              borderRadius: BULB * 0.15,
+              backgroundColor: 'rgba(255,255,255,0.35)',
+            }}
+          />
+        </Animated.View>
+      ) : null}
+    </View>
+  );
+}

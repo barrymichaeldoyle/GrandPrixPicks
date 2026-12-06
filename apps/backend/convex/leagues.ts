@@ -596,7 +596,7 @@ export const createLeague = mutation({
     if (visibility === 'public' && createLimitReached) {
       throw new Error(
         limits.maxPublicLeaguesCreated === 1
-          ? 'You already have a public league this season. Upgrade to create more.'
+          ? 'You already have a public league this season.'
           : 'You have reached the maximum number of public leagues you can create.',
       );
     }

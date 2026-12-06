@@ -93,9 +93,9 @@ export async function loadTrmnlWeekend(
 }
 
 /**
- * What the off-season screen needs: the season's championship tables and the
- * site's race-independent news. Used by the polling endpoint, and by the
- * `/trmnl` page for its standings.
+ * What the off-season screen needs: the site's race-independent news, and the
+ * season's championship tables for markup from before `off_season`. Used by
+ * the polling endpoint and the `/trmnl` page.
  */
 export async function loadTrmnlOffSeason(
   convex: Pick<ConvexHttpClient, 'query'>,
@@ -103,7 +103,8 @@ export async function loadTrmnlOffSeason(
 ): Promise<Pick<TrmnlInput, 'standings' | 'news'>> {
   const [championship, news] = await Promise.all([
     convex.query(api.f1Standings.getF1Championship, { season }),
-    convex.query(api.globalNews.listRecent, { limit: 4 }),
+    // As many as the full screen on a TRMNL X can list.
+    convex.query(api.globalNews.listRecent, { limit: 12 }),
   ]);
   return {
     standings: championship,

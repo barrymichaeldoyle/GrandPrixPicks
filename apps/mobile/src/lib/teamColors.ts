@@ -13,7 +13,7 @@ export function getTeamColor(team?: string | null): string {
 
 /**
  * A picked driver wears their team's colour as a fill, with the ink that reads
- * on it (docs/design-display-register.md, "Picked drivers"). The contrast math
+ * on it. The contrast math
  * is shared with web, so both apps darken Ferrari and Audi red the same way.
  */
 export function getTeamFill(team?: string | null): {

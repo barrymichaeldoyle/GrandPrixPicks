@@ -17,7 +17,10 @@ const modules = import.meta.glob('./**/*.{ts,tsx}');
 
 const SEASON = 2027;
 const LAST_SEASON = 2026;
-const NOW = Date.UTC(2026, 11, 5, 12);
+// Weekends open once season picks lock at testing, so the weekend tests run
+// in March. Season picks are saved in January (`SEASON_PICKS_WINDOW`).
+const NOW = Date.UTC(2027, 2, 10, 12);
+const SEASON_PICKS_WINDOW = Date.UTC(2027, 0, 10, 12);
 const DAY = 86_400_000;
 
 type Drivers = Record<string, Id<'drivers'>>;
@@ -87,6 +90,7 @@ afterEach(() => {
 
 describe('how default picks are made', () => {
   it('starts as a copy of season picks and mirrors them until edited directly', async () => {
+    vi.setSystemTime(SEASON_PICKS_WINDOW);
     const { as, d } = await setup();
     const player = as('player');
     await player.mutation(api.seasonPicks.saveMySeasonPicks, {

@@ -134,7 +134,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
   // context of who Haas considered before 14 October 2026.
   'f1-2027-haas-second-seat': {
     status:
-      'Haas signed Rafael Câmara on 14 October 2026 on a multi-year deal for 2027. He replaces Esteban Ocon alongside Oliver Bearman, and makes his F1 debut early, at the 2026 São Paulo Grand Prix.',
+      'Haas signed Rafael Câmara on 14 October 2026 on a multi-year deal for 2027. He replaces Esteban Ocon alongside Oliver Bearman, and made his F1 debut early, at the 2026 São Paulo Grand Prix.',
     hero: {
       src: '/images/guides/haas-monza-2025.jpg',
       width: 1280,
@@ -150,17 +150,27 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
     },
     sections: [
       {
-        heading: 'Ocon is leaving',
+        heading: 'Ocon’s exit',
         paragraphs: [
-          'Esteban Ocon announced on 30 September 2026 that he will leave Haas when the season ends, and Haas confirmed it with a statement from Ayao Komatsu. The team said it would not share further driver news at that time.',
+          'Esteban Ocon announced on 30 September 2026 that he would leave Haas when the season ended, and Haas confirmed it with a statement from Ayao Komatsu. The team said it would not share further driver news at that time.',
           'Ocon said he leaves with his head held high and that this is “absolutely not the end of my Formula 1 career”. He has not said where he goes next. Haas named Rafael Câmara as his replacement on 14 October 2026.',
-          'Haas dropped Ocon midway through the Mexico City Grand Prix weekend without giving a reason, and reserve Ryo Hirakawa drove from Saturday. On 4 November Haas confirmed Ocon will not race for the team again in 2026, and named Câmara to partner Bearman at the São Paulo Grand Prix. Haas has not said who drives in Las Vegas, Qatar and Abu Dhabi.',
+          'Haas dropped Ocon midway through the Mexico City Grand Prix weekend without giving a reason, and reserve Ryo Hirakawa drove from Saturday. Haas then confirmed Ocon would not race for the team again in 2026, and named Câmara to partner Bearman at the São Paulo Grand Prix. Câmara kept the seat for the last four rounds of the season.',
         ],
         sources: [
           {
             label:
-              'Sky Sports: Ocon will not race for Haas again this season (4 November 2026)',
+              'Sky Sports: Ocon will not race for Haas again this season (3 November 2026)',
             url: 'https://www.skysports.com/f1/news/13607256/esteban-ocon-will-not-race-for-haas-again-this-season-as-rafael-camara-replaces-him-at-sao-paulo-grand-prix',
+          },
+          {
+            label:
+              'Haas: Ocon replaced by Câmara from São Paulo (November 2026)',
+            url: 'https://www.haasf1team.com/news/team-statement-driver-update-0',
+          },
+          {
+            label:
+              'Grande Prêmio: Câmara races for Haas in Qatar and Abu Dhabi (22 November 2026)',
+            url: 'https://grandepremio.com/en/f1/haas-confirms-rafael-camara-for-qatar-and-abu-dhabi-as-brazilian-sacrifices-f2-title-bid/',
           },
           {
             label:
@@ -177,7 +187,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
         heading: 'What Komatsu has said',
         paragraphs: [
           'Writing for the Japanese publication as-web.jp during the Monza weekend, Ayao Komatsu named the five drivers in contention for one 2027 Haas seat.',
-          'Ocon held the seat and was one of the five. Haas has been comparing the others in private testing. Grandprix.com reports that Hirakawa, Fornaroli and Bearman were within a tenth of a second of each other at Jerez, and that Haas gathered more data at Portimao afterwards. Doohan has since completed his own test at Jerez, running alongside Hirakawa and Sho Tsuboi. It was the last of the runs Haas said it wanted before deciding. Asked on 18 September when he would decide, Komatsu said: “I don’t know, not next week, shall I say.” He added that performance comes first, and that a driver’s backing only counts if two candidates are otherwise equal.',
+          'Ocon held the seat and was one of the five. Haas compared the others in private testing. Grandprix.com reports that Hirakawa, Fornaroli and Bearman were within a tenth of a second of each other at Jerez, and that Haas gathered more data at Portimao afterwards. Doohan has since completed his own test at Jerez, running alongside Hirakawa and Sho Tsuboi. It was the last of the runs Haas said it wanted before deciding. Asked on 18 September when he would decide, Komatsu said: “I don’t know, not next week, shall I say.” He added that performance comes first, and that a driver’s backing only counts if two candidates are otherwise equal.',
         ],
         sources: [
           {
@@ -204,8 +214,8 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'Haas signs Câmara',
         paragraphs: [
-          'Haas announced on 14 October 2026 that Rafael Câmara has signed a multi-year deal to replace Esteban Ocon in 2027, partnering Oliver Bearman. Formula 1 reported the same promotion the following day. Câmara is 21, leads the Formula 2 standings, and has been a Ferrari Driver Academy member since 2021, the same pathway Bearman took to this team.',
-          'RacingNews365 had reported on 11 October that Haas and Ferrari reached an agreement in Singapore, and that Câmara and Jack Doohan emerged as the final two candidates after testing. Câmara’s case rested on a private Haas test at Portimão in late August. The Stint reported on 5 October that Leonardo Fornaroli is set to join McLaren’s WEC Hypercar programme in 2027.',
+          'Haas announced on 14 October 2026 that Rafael Câmara has signed a multi-year deal to replace Esteban Ocon in 2027, partnering Oliver Bearman. Formula 1 reported the same promotion the following day. Câmara is 21 and has been a Ferrari Driver Academy member since 2021, the same pathway Bearman took to this team. He was leading Formula 2 when he gave up its last two rounds to race for Haas in Qatar and Abu Dhabi, and finished the championship third.',
+          'RacingNews365 had reported on 11 October that Haas and Ferrari reached an agreement in Singapore, and that Câmara and Jack Doohan emerged as the final two candidates after testing. Câmara’s case rested on a private Haas test at Portimão in late August. McLaren announced on 19 October that Leonardo Fornaroli races its WEC Hypercar in 2027 and stays its Formula 1 reserve.',
         ],
         sources: [
           {
@@ -223,8 +233,18 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           },
           {
             label:
-              'The Stint: Fornaroli set for McLaren Hypercar (5 October 2026)',
-            url: 'https://www.thestint.com/eonardo-fornaroli-set-for-mclaren-hypercar-move-and-why-it-makes-sense/',
+              'Grande Prêmio: Câmara races for Haas in Qatar and Abu Dhabi (22 November 2026)',
+            url: 'https://grandepremio.com/en/f1/haas-confirms-rafael-camara-for-qatar-and-abu-dhabi-as-brazilian-sacrifices-f2-title-bid/',
+          },
+          {
+            label:
+              'RacingNews365: final 2026 Formula 2 standings (6 December 2026)',
+            url: 'https://racingnews365.com/final-2026-fia-formula-2-championship-standings-after-abu-dhabi-title-decider',
+          },
+          {
+            label:
+              'McLaren: Fornaroli joins the McLaren Hypercar team (19 October 2026)',
+            url: 'https://www.mclaren.com/racing/endurance/2026/leonardo-fornaroli-joins-mclaren-hypercar-team/',
           },
         ],
       },
@@ -232,7 +252,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
         heading: 'Why Bearman is not on the list',
         paragraphs: [
           'The five Komatsu named were competing for one seat. Bearman holds the other, and Komatsu left him out of the contest because his place in the team is secure.',
-          'Haas’s July 2024 release says Bearman signed a multi-year contract beginning with the 2025 season. It names no end year. PlanetF1 reports the deal runs to the end of 2026 with a team option for 2027, and that Haas is expected to take it. Haas has confirmed neither the expiry nor the option.',
+          'Haas’s July 2024 release says Bearman signed a multi-year contract beginning with the 2025 season. On 26 November 2026 Haas confirmed he stays for 2027, his third season with the team.',
         ],
         sources: [
           {
@@ -246,9 +266,8 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
             url: 'https://www.grandprix.com/news/komatsu-confirms-five-driver-fight-for-ocons-haas-seat.html',
           },
           {
-            label:
-              'PlanetF1: the reported 2+1 contract and 2027 option (30 August 2026)',
-            url: 'https://www.planetf1.com/news/f1-2026-driver-contract-statuses',
+            label: 'Haas: Bearman confirmed for 2027 (26 November 2026)',
+            url: 'https://www.haasf1team.com/news/tgr-haas-f1-team-confirms-ollie-bearman-2027-fia-formula-1-world-championship',
           },
         ],
       },
@@ -269,13 +288,18 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
             'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
         },
         paragraphs: [
-          'Ocon joined Haas in 2025 and finished fifth in China in his second race for the team. He won the 2021 Hungarian Grand Prix with Alpine. Haas dropped him during the 2026 Mexico City Grand Prix weekend and confirmed on 4 November that he will not race for the team again that season. Rafael Câmara, already signed for 2027, takes the seat from São Paulo. Ocon has not announced his next team.',
+          'Ocon joined Haas in 2025 and finished fifth in China in his second race for the team. He won the 2021 Hungarian Grand Prix with Alpine. Haas dropped him during the 2026 Mexico City Grand Prix weekend and then confirmed he would not race for the team again that season. Rafael Câmara, already signed for 2027, took the seat from São Paulo. Ocon has not announced his next team.',
         ],
         sources: [
           {
             label:
-              'Sky Sports: Ocon will not race for Haas again this season (4 November 2026)',
+              'Sky Sports: Ocon will not race for Haas again this season (3 November 2026)',
             url: 'https://www.skysports.com/f1/news/13607256/esteban-ocon-will-not-race-for-haas-again-this-season-as-rafael-camara-replaces-him-at-sao-paulo-grand-prix',
+          },
+          {
+            label:
+              'Haas: Ocon replaced by Câmara from São Paulo (November 2026)',
+            url: 'https://www.haasf1team.com/news/team-statement-driver-update-0',
           },
           {
             label: 'Haas: Esteban Ocon’s career and results',
@@ -356,7 +380,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           },
           {
             label:
-              'Sky Sports: Ocon will not race for Haas again this season (4 November 2026)',
+              'Sky Sports: Ocon will not race for Haas again this season (3 November 2026)',
             url: 'https://www.skysports.com/f1/news/13607256/esteban-ocon-will-not-race-for-haas-again-this-season-as-rafael-camara-replaces-him-at-sao-paulo-grand-prix',
           },
           {
@@ -381,7 +405,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
         },
         paragraphs: [
-          'Câmara won the 2025 FIA Formula 3 title as a rookie with Trident, with four wins and five pole positions. He is a Ferrari Driver Academy member, moved to Formula 2 with Invicta for 2026 and leads the championship. Haas ran him in a TPC test at Portimão in August and announced his multi-year deal for 2027 on 14 October 2026.',
+          'Câmara won the 2025 FIA Formula 3 title as a rookie with Trident, with four wins and five pole positions. He is a Ferrari Driver Academy member, moved to Formula 2 with Invicta for 2026 and finished third, after missing the last two rounds to race for Haas. Haas ran him in a TPC test at Portimão in August and announced his multi-year deal for 2027 on 14 October 2026.',
         ],
         sources: [
           {
@@ -396,6 +420,11 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           {
             label: 'Formula 3: Câmara’s 2025 title-winning season',
             url: 'https://www.fiaformula3.com/en/information/rafael-camara-2025-champion.6Xzppi1iWCn1PUraUFD0ws',
+          },
+          {
+            label:
+              'RacingNews365: final 2026 Formula 2 standings (6 December 2026)',
+            url: 'https://racingnews365.com/final-2026-fia-formula-2-championship-standings-after-abu-dhabi-title-decider',
           },
         ],
       },
@@ -414,7 +443,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
         },
         paragraphs: [
-          'Fornaroli won the 2024 FIA Formula 3 championship, then the 2025 Formula 2 title with Invicta in his rookie season. Haas has run him in its private testing. The Stint reported on 5 October 2026 that he is set to join McLaren’s WEC Hypercar programme in 2027.',
+          'Fornaroli won the 2024 FIA Formula 3 championship, then the 2025 Formula 2 title with Invicta in his rookie season. Haas ran him in its private testing. McLaren announced on 19 October 2026 that he races its WEC Hypercar in 2027 and stays its Formula 1 reserve.',
         ],
         sources: [
           {
@@ -423,8 +452,8 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           },
           {
             label:
-              'The Stint: Fornaroli set for McLaren Hypercar (5 October 2026)',
-            url: 'https://www.thestint.com/eonardo-fornaroli-set-for-mclaren-hypercar-move-and-why-it-makes-sense/',
+              'McLaren: Fornaroli joins the McLaren Hypercar team (19 October 2026)',
+            url: 'https://www.mclaren.com/racing/endurance/2026/leonardo-fornaroli-joins-mclaren-hypercar-team/',
           },
           {
             label: 'Grandprix.com: Haas’s candidate testing',
@@ -435,12 +464,17 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'The shortlist Haas considered',
         paragraphs: [
-          'The five driver profiles above record the original shortlist Komatsu named in September. Haas announced Câmara on 14 October 2026, on a multi-year deal, and he will make his Formula 1 debut in 2027.',
+          'The five driver profiles above record the original shortlist Komatsu named in September. Haas announced Câmara on 14 October 2026, on a multi-year deal, and he made his Formula 1 debut at the 2026 São Paulo Grand Prix.',
         ],
         sources: [
           {
             label: 'Haas: Câmara confirmed for 2027 (14 October 2026)',
             url: 'https://www.haasf1team.com/news/rafael-camara-confirmed-tgr-haas-f1-team-2027',
+          },
+          {
+            label:
+              'Haas: Ocon replaced by Câmara from São Paulo (November 2026)',
+            url: 'https://www.haasf1team.com/news/team-statement-driver-update-0',
           },
           {
             label:
@@ -460,7 +494,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
         to: '/f1-team-mate-battles',
         label: 'F1 teammate head-to-head results',
         detail:
-          'Compare this season’s driver pairings, including Bearman against Ocon, Hirakawa and Câmara.',
+          'Compare the 2026 driver pairings, including Bearman against Ocon, Hirakawa and Câmara.',
       },
     ],
   },
@@ -557,7 +591,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'Sprint weekends',
         paragraphs: [
-          'Six rounds of the 2026 season run a sprint. Only one practice session is held. Sprint qualifying on Friday sets the grid for a short race on Saturday, and the weekend then picks up its usual shape with qualifying and the Grand Prix.',
+          'Six rounds of the 2026 season ran a sprint, and a sprint weekend has only one practice session. Sprint qualifying on Friday sets the grid for a short race on Saturday, and the weekend then picks up its usual shape with qualifying and the Grand Prix.',
           'That gives a sprint weekend four sessions worth predicting instead of two, in the order sprint qualifying, sprint, qualifying, race. The sprint itself pays points to the top eight finishers.',
         ],
       },
@@ -598,7 +632,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
           'The race begins with a formation lap, after which the cars line up again and the start comes when five red lights go out. The field is never closer together than it is at the first corner, and places won or lost there often shape the rest of the afternoon.',
           'After that the race is a balance of pace against tyre wear. A dry race has to be run on more than one compound, so every driver stops at least once, and when they stop is the strategy.',
           'Safety cars are the main disruption. The field bunches up behind one and a pit stop costs far less time than usual, so a driver who has not stopped yet can come out ahead of cars that spent a full stop to pass them.',
-          'The Grand Prix does not always fall on Sunday. Azerbaijan raced on Saturday 26 September this season, and the Las Vegas night race starts so late that its date depends on which time zone you are watching from. Session times on Grand Prix Picks are the real ones for each round, and picks for a session lock the moment that session starts.',
+          'The Grand Prix does not always fall on Sunday. Azerbaijan raced on Saturday 26 September 2026, and the Las Vegas night race starts so late that its date depends on which time zone you are watching from. Session times on Grand Prix Picks are the real ones for each round, and picks for a session lock the moment that session starts.',
         ],
       },
       {

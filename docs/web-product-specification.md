@@ -34,9 +34,10 @@ competitive session in a Grand Prix weekend. The app scores predictions after
 official results are published and ranks players globally, among people they
 follow, and inside leagues.
 
-The core prediction game and leaderboards are free. A season-specific paid
-Season Pass expands league participation and creation limits. The product does
-not offer real-money gaming, prizes, or wagering.
+The whole game is free. Nothing is sold: a paid Season Pass was built and
+shelved on 2026-12-06 before anyone bought one, and its pages were removed
+(see section 15). The product does not offer real-money gaming, prizes, or
+wagering.
 
 ### 2.1 Core value proposition
 
@@ -67,7 +68,7 @@ Players can:
 - **Transparent scoring:** scored predictions show the actual finish, points,
   and per-pick breakdown.
 - **Social without blocking the core game:** prediction and global leaderboard
-  functionality remains available without a Season Pass.
+  functionality never depend on league membership.
 - **Server-authoritative timing and scoring:** race configuration, lock times,
   result publication, and scores are controlled by the backend.
 
@@ -78,7 +79,7 @@ Players can:
 An anonymous visitor can:
 
 - view the home page, race calendar, public race pages, published results,
-  global leaderboards, pricing, and legal pages;
+  global leaderboards, and legal pages;
 - browse public league listings and view a league's public summary;
 - view public player profiles and eligible historical prediction data;
 - begin assembling a Top 5 or H2H draft locally;
@@ -91,7 +92,6 @@ An anonymous visitor cannot:
 - follow players;
 - view a personalized feed;
 - join, create, or manage leagues;
-- purchase a Season Pass;
 - manage settings or notifications;
 - contact support through the authenticated support form.
 
@@ -122,22 +122,9 @@ An authenticated player has all anonymous capabilities and can:
 - create, join, leave, and share leagues within plan limits;
 - configure profile, regional, email, and device push settings;
 - receive in-app notifications;
-- submit support requests;
-- purchase and use a Season Pass.
+- submit support requests.
 
-### 4.3 Season Pass player
-
-A Season Pass is attached to one player and one F1 season. It changes league
-limits for that season but does not change prediction scoring.
-
-For the applicable season, a Season Pass player can:
-
-- create public leagues;
-- create more private leagues;
-- join an unlimited number of public and private leagues;
-- retain all free player capabilities.
-
-### 4.4 League administrator
+### 4.3 League administrator
 
 The creator of a league becomes its first administrator. League administrators
 can:
@@ -152,7 +139,7 @@ can:
 
 League visibility cannot be changed after creation.
 
-### 4.5 Site administrator
+### 4.4 Site administrator
 
 Site administrators have access to the admin console and can:
 
@@ -460,17 +447,19 @@ itself, set in the display register (`docs/design-display-register.md`):
   fitted to the column behind the title, never cropped.
 
 Between seasons (no next race, and more than 12 hours after the last one) the
-hero is `OffSeasonHero` (`apps/web/src/routes/-home/OffSeasonHero.tsx`): "Predict
-the F1 Top 5 in {year}" with the year in display type, the next season's
-opening round from `apps/web/src/lib/calendar2027.ts` (sheared flag, dates,
-whole days to race day), an email field ("Get one email when {year} picks
-open", `OffSeasonReminder`, stored by `seasonReminders.join` and written to
-once by `seasonReminders.sendPicksOpen`), secondary buttons to the next
-season's calendar and How to play,
-and the finished season's top three (`seasonPodium` from
-`home.getHomePageData`, ranked like the public season board: Top 5 plus
-team-mate points) in the podium fills, each linking to the player's profile. The news headlines used to sit in a separate section below the scoring
-explainer; the hero replaced it.
+hero is `OffSeasonHero` (`apps/web/src/routes/-home/OffSeasonHero.tsx`), a
+start gantry. Five lights (`startLights.ts`), one per milestone on the way to
+round 1: calendar out, grid set, picks open (`seasonPicksOpenAt`, 1 Jan for
+2027), testing (`seasonPicksLockAt`, when those picks lock and round 1 opens)
+and round 1 itself (from `apps/web/src/lib/calendar2027.ts`). A light is red
+once its date has passed; on load the lit ones switch on one per second, as a
+real start does (reduced motion shows them lit). Under it "Lights out in {n}
+days", a line naming round 1 and its race day, an email field ("Get one email
+when {year} picks open", `OffSeasonReminder`, stored by `seasonReminders.join`
+and written to once by `seasonReminders.sendPicksOpen`), the finished season's
+champion with points and the next two (`seasonPodium` from
+`home.getHomePageData`, ranked like the public season board), and links to the
+final standings, the next season's calendar and How to play.
 
 ### 9.2 Authenticated dashboard
 
@@ -598,13 +587,13 @@ the private member feed.
 
 - discoverable primarily by its direct link;
 - may be open or protected by a password;
-- can be created by free or Season Pass players within limits.
+- can be created by any player within the limits below.
 
 **Public league**
 
 - listed in league discovery and searchable by name/description;
 - cannot have a password;
-- can only be created by a player with a Season Pass for that season.
+- each player can create one per season.
 
 Visibility is immutable after creation.
 
@@ -624,16 +613,17 @@ Passwords must be stored as secure hashes, not plaintext.
 
 ### 12.3 Plan limits per season
 
-| Capability              | Free | Season Pass |
-| ----------------------- | ---: | ----------: |
-| Private leagues created |    5 |          50 |
-| Private leagues joined  |    5 |   Unlimited |
-| Public leagues created  |    0 |           5 |
-| Public leagues joined   |    5 |   Unlimited |
+| Capability              | Limit |
+| ----------------------- | ----: |
+| Private leagues created |     5 |
+| Private leagues joined  |     5 |
+| Public leagues created  |     1 |
+| Public leagues joined   |     5 |
 
 Creation and membership counters are separated by visibility and season. A
-player who reaches a limit is shown their usage and directed to pricing where
-an upgrade is applicable.
+player who reaches a limit is shown their usage and the limit; there is no
+upgrade. The limits live in `PLAN_LEAGUE_LIMITS.free`
+(`apps/backend/convex/lib/entitlements.ts`).
 
 ### 12.4 Joining
 
@@ -737,7 +727,6 @@ settings.
 The authenticated settings page contains:
 
 - **Profile:** display name and username editing.
-- **Season Pass:** current-season entitlement and link to pricing or leagues.
 - **Regional:** email timezone and 12/24-hour locale preference.
 - **Notifications:** in-app information, per-device push subscription/settings,
   and email preferences.
@@ -758,37 +747,18 @@ not to submit sensitive personal information.
 
 ## 15. Season Pass and billing
 
-### 15.1 Offer
+Shelved on 2026-12-06. Nothing is sold, and nobody ever bought a pass.
 
-- Product: Season Pass for one named F1 season.
-- Current implemented season: 2026.
-- Standard implemented price: USD 19.99.
-- Purchase is one-time for the season, not a recurring subscription.
-- A season's pass is on sale until its final race starts. After that the
-  pricing page (`routes/pricing.tsx`) says the season has finished in place
-  of the buy button, and the checkout endpoint refuses. A player who already
-  holds the pass is still told so.
-- Entitlement unlocks expanded league access only; the prediction game and
-  core leaderboards remain free.
+- `/pricing` and `/pay` 301 to `/`; `/refund-policy` 301s to `/terms`. Each is
+  a redirect-only route file (`routes/pricing.tsx`, `pay.tsx`,
+  `refund-policy.tsx`).
+- The checkout endpoint, the settings Season Pass section and the purchase
+  confirmation banner were deleted.
+- Dormant infrastructure kept: the Paddle webhook
+  (`server/routes/api/paddle/webhook.post.ts`), `userSeasonPasses`, and
+  `lib/entitlements.ts`. Every player resolves to the free plan.
 
-Promotions may temporarily alter the checkout price. Time-limited campaign
-copy, coupons, dates, and prices are operational configuration and must be
-revalidated before reuse.
-
-### 15.2 Checkout
-
-- A player must be authenticated to purchase.
-- Checkout is created through a server endpoint and completed through Paddle.
-- The backend verifies billing webhooks and records the season entitlement.
-- Successful purchase returns the player to Settings with confirmation.
-- Cancelled and failed checkout states allow retry.
-- Replayed webhook events must not create duplicate entitlements.
-
-### 15.3 Refunds
-
-The public refund-policy page defines the applicable refund terms and contact
-route. Product and support copy must not promise terms that differ from that
-page or Paddle's applicable checkout disclosures.
+`docs/pro-subscription-migration.md` holds the plan for if paid plans return.
 
 ## 16. Sharing and discoverability
 
@@ -808,7 +778,7 @@ public share card before they are eligible for disclosure.
 
 ### 16.2 Search engine behavior
 
-Public marketing, race calendar, race detail, leaderboard, pricing, and public
+Public marketing, race calendar, race detail, leaderboard, and public
 profile content use page-specific titles, descriptions, canonical URLs, and
 structured data where implemented.
 
@@ -833,7 +803,7 @@ Primary navigation provides access, as appropriate, to:
 - Admin for authorized users.
 
 Navigation adapts to desktop and mobile widths. Core prediction, leaderboard,
-feed, league, profile, pricing, settings, and support flows must remain usable
+feed, league, profile, settings, and support flows must remain usable
 on narrow mobile web viewports.
 
 The app also provides:
@@ -897,8 +867,7 @@ such as:
 - draft discard;
 - league creation, joining, and invitation sharing;
 - following and feed interaction;
-- notification opening/read state;
-- checkout start, redirect, success, cancellation, and failure.
+- notification opening/read state.
 
 Analytics must:
 
@@ -933,8 +902,7 @@ High-value expected messages include:
 - incorrect league password or temporary lockout;
 - plan league limit reached;
 - last league admin cannot leave;
-- username unavailable or in cooldown;
-- checkout cancelled or unavailable.
+- username unavailable or in cooldown.
 
 Client-side checks improve usability but do not replace backend validation.
 
@@ -972,7 +940,7 @@ keyboard-accessible interaction.
 - Support submissions have bounded fields and are associated with the
   authenticated account.
 - Public profiles and leaderboards follow the pre-lock disclosure rules.
-- Legal pages describe data handling, terms, and refund policy.
+- Legal pages describe data handling and terms.
 - Account deletion initiated through the identity/account system must trigger
   the backend deletion workflow so product data and league ownership are safely
   cleaned up or transferred.
@@ -999,7 +967,7 @@ keyboard-accessible interaction.
   product.
 - The product must not imply gambling, real-money wagering, or guaranteed
   prizes.
-- Terms, privacy, refund, and cookie controls remain reachable from public
+- Terms, privacy, and cookie controls remain reachable from public
   navigation/footer surfaces.
 - Driver, team, race, and championship references must follow applicable brand
   and data-use constraints.
@@ -1023,19 +991,18 @@ keyboard-accessible interaction.
 | `/p/:username/following`  | Player        | Following list                                        |
 | `/p/:username/season`     | Public        | Season recap: season board points, rank, best weekend |
 | `/me`                     | Player        | Signed-in player's prediction history                 |
-| `/settings`               | Player        | Profile, pass, regional, notification preferences     |
-| `/pricing`                | Public/player | Season Pass offer and checkout entry                  |
-| `/pay`                    | Player        | Purchase completion/checkout handoff support          |
+| `/settings`               | Player        | Profile, regional, notification preferences           |
+| `/pricing`, `/pay`        | Public        | 301 to `/` (paid plan shelved)                        |
 | `/sign-in`                | Public        | Authentication entry/redirect                         |
 | `/support`                | Player        | Authenticated support request                         |
 | `/terms`                  | Public        | Terms of service                                      |
 | `/privacy`                | Public        | Privacy policy                                        |
-| `/refund-policy`          | Public        | Refund policy                                         |
+| `/refund-policy`          | Public        | 301 to `/terms`                                       |
 | `/admin`                  | Site admin    | Race, announcement, user, and scenario operations     |
 | `/admin/races/:raceId`    | Site admin    | Race/session result operations                        |
 
-Server-only routes additionally handle Clerk and Paddle webhooks, Paddle
-checkout creation, sitemap generation, X/social routing, and Open Graph image
+Server-only routes additionally handle Clerk and (dormant) Paddle webhooks,
+sitemap generation, X/social routing, and Open Graph image
 generation.
 
 ## 26. Out of scope and non-goals
@@ -1047,7 +1014,6 @@ The current web product specification does not define:
 - real-money wagering, pools, prizes, or payouts;
 - user-authored feed posts or direct messaging;
 - recurring subscriptions;
-- cross-season Season Pass entitlement;
 - native-mobile-only interaction details;
 - official Formula 1 account, ticketing, or merchandise functionality.
 
@@ -1064,13 +1030,12 @@ critical journeys fail:
    scores.
 6. Another player's picks are not exposed before lock.
 7. Public and following leaderboards show only eligible published data.
-8. A free player can create/join leagues only within the documented limits.
-9. A Season Pass purchase grants the correct season entitlement exactly once.
-10. Private league content and admin operations reject unauthorized users.
-11. Result amendments update derived scores and notify affected users correctly.
-12. Profile, feed, notification, settings, and support flows handle signed-out,
+8. A player can create/join leagues only within the documented limits.
+9. Private league content and admin operations reject unauthorized users.
+10. Result amendments update derived scores and notify affected users correctly.
+11. Profile, feed, notification, settings, and support flows handle signed-out,
     loading, empty, and error states.
-13. Core journeys work with keyboard input and at supported mobile web widths.
+12. Core journeys work with keyboard input and at supported mobile web widths.
 
 ## 28. Maintenance notes
 
@@ -1081,7 +1046,6 @@ Review this document when any of the following change:
 - prediction opening or lock rules;
 - leaderboard eligibility or privacy;
 - league limits, roles, or visibility;
-- Season Pass price, duration, or benefits;
 - notification types or timing;
 - route inventory;
 - administrative result workflow;

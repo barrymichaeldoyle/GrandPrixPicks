@@ -576,11 +576,7 @@ const WeekendSection = memo(function WeekendSection({
           dashboard rail card — always visible for a signed-in player, not
           just over an empty feed, the way the old leaderboard-rank version
           here was. */}
-      {isSignedIn ? (
-        <View className="px-4 pt-3">
-          <SuggestedFollowsSection />
-        </View>
-      ) : null}
+      {isSignedIn ? <SuggestedFollowsSection /> : null}
       {/* Under the weekend, not above it. Leading the tab with lap times from
           a session in progress put them ahead of the picks the tab exists to
           take. */}

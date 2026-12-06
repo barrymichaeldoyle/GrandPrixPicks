@@ -1,4 +1,3 @@
-import { Ionicons } from '../ui/Ionicons';
 import { reasonText } from '@grandprixpicks/shared/follows';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
@@ -11,7 +10,6 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import type { HomeStackParamList } from '../../navigation/types';
-import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
 
 /**
@@ -84,61 +82,63 @@ export function SuggestedFollowsSection() {
     return null;
   }
 
+  // Full-bleed and flat, as the sections around it on Home are (the weekend
+  // card, the start lights, the finished season): a header row, then one
+  // row per player on a hairline. It used to be a rounded card inset from
+  // the edges, the only boxed thing in the column.
   return (
-    <View className="mt-1 rounded-lg border border-border bg-surface p-4">
-      <View className="mb-2 flex-row items-center gap-2">
-        <Ionicons color={colors.accent} name="person-add-outline" size={16} />
-        <Text className="text-muted text-xs font-medium">
-          Players to follow
-        </Text>
-      </View>
-      <View>
-        {rows.map((user, i) => (
-          <View key={String(user._id)}>
-            {i > 0 ? <View className="h-px bg-border/40" /> : null}
-            <View className="flex-row items-center gap-2.5 py-2">
-              <Pressable
-                accessibilityRole="button"
-                className="flex-1 flex-row items-center gap-2.5"
-                onPress={() =>
-                  user.username
-                    ? navigation.navigate('PublicProfile', {
-                        username: user.username,
-                      })
-                    : null
-                }
+    <View className="border-b border-border">
+      <Text
+        accessibilityRole="header"
+        className="text-foreground px-4 pt-4 pb-2 text-base font-semibold"
+      >
+        Players to follow
+      </Text>
+      {rows.map((user) => (
+        <View
+          className="min-h-14 flex-row items-center gap-3 border-t border-border px-4 py-2"
+          key={String(user._id)}
+        >
+          <Pressable
+            accessibilityLabel={`${user.displayName}${
+              user.reason ? `, ${user.reason}` : ''
+            }, view profile`}
+            accessibilityRole="link"
+            className="min-h-11 flex-1 flex-row items-center gap-3"
+            onPress={() =>
+              user.username
+                ? navigation.navigate('PublicProfile', {
+                    username: user.username,
+                  })
+                : null
+            }
+          >
+            <Avatar
+              imageUrl={user.avatarUrl}
+              name={user.displayName}
+              size="sm"
+            />
+            <View className="min-w-0 flex-1">
+              <Text
+                className="text-foreground text-sm font-semibold"
+                numberOfLines={1}
               >
-                <Avatar
-                  imageUrl={user.avatarUrl}
-                  name={user.displayName}
-                  size="sm"
-                />
-                <View className="min-w-0 flex-1">
-                  <Text
-                    className="text-foreground text-sm font-semibold"
-                    numberOfLines={1}
-                  >
-                    {user.displayName}
-                  </Text>
-                  {user.reason ? (
-                    <Text
-                      className="text-muted mt-px text-xs"
-                      numberOfLines={1}
-                    >
-                      {user.reason}
-                    </Text>
-                  ) : null}
-                </View>
-              </Pressable>
-              <FollowButton
-                compact
-                followeeId={user._id}
-                source="suggested_follows"
-              />
+                {user.displayName}
+              </Text>
+              {user.reason ? (
+                <Text className="text-muted text-xs" numberOfLines={1}>
+                  {user.reason}
+                </Text>
+              ) : null}
             </View>
-          </View>
-        ))}
-      </View>
+          </Pressable>
+          <FollowButton
+            compact
+            followeeId={user._id}
+            source="suggested_follows"
+          />
+        </View>
+      ))}
     </View>
   );
 }

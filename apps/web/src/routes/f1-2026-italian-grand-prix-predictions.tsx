@@ -794,9 +794,18 @@ function TyreChoice() {
       </p>
       <p className="gpp-reading-copy mt-3 text-text-muted">
         A stop at Monza costs more time than at almost any other race, so teams
-        will try to one-stop. Heat is the usual reason that fails. Pirelli
-        expects the rears to overheat out of the chicanes rather than wear out,
-        which keeps a one-stop on.
+        aim to one-stop, and heat is the usual reason that fails. Before the
+        race, Pirelli expected the rears to overheat under traction rather than
+        wear out, which made a one-stop the most likely strategy.{' '}
+        <ExternalSource href={PIRELLI_MONZA_SOURCE}>
+          Read Pirelli&rsquo;s Monza preview
+        </ExternalSource>
+        . In the race, Leclerc&rsquo;s crash brought out a red flag on lap 2,
+        and most drivers restarted on the hard.{' '}
+        <ExternalSource href={RACE_FINISH_SOURCE}>
+          Read the F1 race report
+        </ExternalSource>
+        .
       </p>
       {/* "Friday long runs will settle it" opened this paragraph and was
           the fourth time the page sent the reader to Friday: the hero, the

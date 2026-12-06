@@ -98,14 +98,14 @@ const QUALIFYING_DESCRIPTION =
 
 const FAQS = [
   {
-    question: 'Why is the 2026 Azerbaijan Grand Prix on a Saturday?',
+    question: 'Why was the 2026 Azerbaijan Grand Prix on a Saturday?',
     answer:
-      'Formula 1 and the FIA moved the race from Sunday 27 September to Saturday 26 September to avoid Azerbaijan’s Remembrance Day. Every session moved one day earlier, so practice starts on Thursday and qualifying is on Friday.',
+      'Formula 1 and the FIA moved the race from Sunday 27 September to Saturday 26 September to avoid Azerbaijan’s Remembrance Day. Every session moved one day earlier, so practice started on Thursday and qualifying was on Friday.',
   },
   {
-    question: 'When is the 2026 Azerbaijan Grand Prix?',
+    question: 'When was the 2026 Azerbaijan Grand Prix?',
     answer:
-      'The weekend runs from Thursday 24 to Saturday 26 September 2026 in Baku. Qualifying starts at 16:00 Baku time on Friday and the 51-lap Grand Prix starts at 15:00 on Saturday.',
+      'The weekend ran from Thursday 24 to Saturday 26 September 2026 in Baku. Qualifying started at 16:00 Baku time on Friday and the 51-lap Grand Prix started at 15:00 on Saturday.',
   },
   {
     question: 'Is Baku a street circuit?',

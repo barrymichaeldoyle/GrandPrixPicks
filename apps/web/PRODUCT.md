@@ -58,15 +58,15 @@ Web-specific context the shared record does not cover:
 
 ## Capabilities and Constraints
 
-Inherits the shared game rules, scoring, Season Pass terms, and non-goals.
+Inherits the shared game rules, scoring, league limits, and non-goals.
 Web-specific:
 
 **Route inventory** (audience, purpose): see specification section 25. Public:
 `/`, `/races`, `/races/:raceSlug`, `/leaderboard`, `/leagues`, `/leagues/:slug`,
-`/p/:username`, `/pricing`, `/sign-in`, `/terms`, `/privacy`, `/refund-policy`,
+`/p/:username`, `/sign-in`, `/terms`, `/privacy`,
 `/results-policy`, `/about`, `/how-to-play`, `/guides`, `/f1-standings`.
 Player-only: `/feed`, `/feed/:feedEventId`, `/leagues/create`,
-`/leagues/:slug/settings`, `/me`, `/settings`, `/notifications`, `/pay`,
+`/leagues/:slug/settings`, `/me`, `/settings`, `/notifications`,
 `/support`. Site admin: `/admin`, `/admin/races/:raceId`.
 
 `/` is dual: a signed-out landing page and an authenticated race-weekend home.
@@ -75,10 +75,10 @@ them.
 
 **Anonymous capability boundary.** Anonymous visitors may view the home page,
 calendar, public race pages, published results, global leaderboards, public
-league summaries, public profiles, eligible historical prediction data, pricing,
-and legal pages, and may assemble a local draft. They cannot save predictions,
+league summaries, public profiles, eligible historical prediction data, and
+legal pages, and may assemble a local draft. They cannot save predictions,
 appear on leaderboards, follow, view a personalized feed, join or manage
-leagues, purchase, manage settings, or use the authenticated support form.
+leagues, manage settings, or use the authenticated support form.
 
 **SEO surfaces exist as an acquisition mechanism**, not as filler: `/f1-standings`
 carries the real F1 championship (distinct from the game's `/leaderboard`),

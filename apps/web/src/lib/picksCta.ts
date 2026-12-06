@@ -1,3 +1,5 @@
+import type { SeasonPicksPhase } from '@grandprixpicks/shared/startLights';
+
 /**
  * Copy for the picks call to action that closes a public page.
  *
@@ -57,4 +59,55 @@ export function picksCtaCopy(
         action: 'Review your picks',
       };
   }
+}
+
+/** Between seasons: what the panel says and where its button goes. */
+export type OffSeasonPicksCtaCopy = {
+  heading: string;
+  body: string;
+  /** Null when there is nothing for this reader to do yet. */
+  action: { label: string; href: string } | null;
+};
+
+/**
+ * The panel between seasons, when there is no weekend to pick.
+ *
+ * Its usual copy ("This weekend's picks", "Make your picks") pointed at a
+ * picker that had nothing to open for three months. Instead it says what comes
+ * next. Before season picks open a signed-out reader is offered the reminder
+ * email on the landing page; a signed-in one has nothing to do yet, so there
+ * is no button (their dashboard shows season picks the moment they open).
+ * While season picks are open, both are sent to the surface that takes them:
+ * the landing page's button, or the dashboard's card.
+ */
+export function offSeasonPicksCtaCopy(
+  picks: SeasonPicksPhase | null,
+  season: number,
+  signedIn: boolean,
+  reminderHref: string,
+): OffSeasonPicksCtaCopy {
+  const what = `Predict the ${season} championship Top 5 and every team-mate battle`;
+  if (picks?.phase === 'open') {
+    return {
+      heading: 'Season picks are open',
+      body: `${what} before testing starts on ${picks.locks}.`,
+      action: { label: 'Make your season picks', href: '/' },
+    };
+  }
+  if (picks?.phase === 'soon') {
+    return {
+      heading: `Season picks open on ${picks.opens}`,
+      body: `${what} before testing starts on ${picks.locks}.`,
+      action: signedIn
+        ? null
+        : { label: 'Email me when picks open', href: reminderHref },
+    };
+  }
+  return {
+    heading: `${season} picks open soon`,
+    body: 'Rank five drivers for each session of every Grand Prix weekend.',
+    action: signedIn
+      ? null
+      : { label: 'Email me when picks open', href: reminderHref },
+  };
 }

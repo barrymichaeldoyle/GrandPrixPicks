@@ -31,3 +31,23 @@ export function partialRoundLabel(standings: {
     .join(' and ');
   return `${abbreviateGrandPrix(standings.nextRound.name)} ${sessions}`;
 }
+
+/**
+ * Whether every round on the calendar is in the table, so the championship is
+ * decided and the page should name the champions rather than the leaders.
+ *
+ * Read from the data, never the date: `nextRound` is null only once the last
+ * round on the calendar has been scored, and the same check reads false
+ * mid-season next year without an edit.
+ */
+export function isSeasonComplete(standings: {
+  roundsScored: number;
+  roundsTotal: number;
+  nextRound: unknown;
+}): boolean {
+  return (
+    standings.roundsTotal > 0 &&
+    standings.roundsScored > 0 &&
+    standings.nextRound === null
+  );
+}

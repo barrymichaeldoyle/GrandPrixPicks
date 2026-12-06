@@ -1,9 +1,10 @@
 /**
- * Design tokens — the single source of truth for the Grand Prix Picks look.
+ * Design tokens: the single source of truth for the Grand Prix Picks palette,
+ * type scale and spacing. Dark theme only.
  *
- * Creative direction: **Timing Sheet Minimal**. Clean, premium, calm. The
- * racing personality comes from data typography, semantic colour and one
- * signature stripe motif, never from decoration. Dark theme only.
+ * These are plumbing, not a creative direction. The old "Timing Sheet
+ * Minimal" spec (DESIGN.md) was retired on 2026-12-06 so new work is not
+ * bound to it; change or add tokens here as the design moves on.
  *
  * The web app is the reference implementation: these values are what
  * apps/web renders, and this file is the only place they are authored.
@@ -12,11 +13,6 @@
  * Web never redefines a token locally. Editing a value here changes both
  * apps. Run `pnpm generate-tokens` to regenerate apps/web/src/tokens.generated.css
  * (done automatically before web dev/build).
- *
- * Three rules this file exists to enforce:
- *   1. There are no shadows. Elevation is a lighter surface + a 1px hairline.
- *   2. Backgrounds are flat colour. No gradients, textures, noise or glow.
- *   3. Accent is for CTAs, active states and the stripe. Never body text.
  */
 export const colors = {
   /*
@@ -121,6 +117,11 @@ export const colors = {
   podiumGold: '#e0b64a',
   podiumSilver: '#a1a1aa',
   podiumBronze: '#b07a44',
+
+  // Start lights: the red of an F1 start gantry, for the off-season hero's
+  // milestone lights (`OffSeasonHero`). Not a status colour: a lit light means
+  // a date on the way to round 1 has passed.
+  startLight: '#ff2d38',
 
   // Crash density — the sequential ramp on the Baku crash map, and the only
   // ramp in the system. Like team colours it is DATA rather than theme: it
@@ -368,15 +369,13 @@ export const motif = {
 } as const;
 
 /**
- * Elevation is intentionally empty of shadows.
+ * The named shadow scale compiles to `none`.
  *
- * This system has none: depth is a lighter surface plus a 1px hairline, and
- * an empty or awaiting-input container uses a dashed hairline instead of a
- * solid one. The scale is kept — mapped to `none` — so that the ~40 existing
- * `shadow-*` utilities compile to nothing rather than to Tailwind's stock
- * shadows, which would quietly reintroduce the look this direction removes.
- *
- * `apps/web/scripts/check-design-tokens.mjs` stops new ones being added.
+ * Roughly 40 legacy `shadow-*` utilities are still in the markup from before
+ * the flat redesign. Mapping the scale to `none` keeps them inert; giving it
+ * real values would switch all of them back on at once. A new design that
+ * wants a shadow or glow should define its own value (an arbitrary
+ * `shadow-[...]` or a new token) rather than revive this scale.
  */
 export const elevation = {
   sm: 'none',

@@ -69,11 +69,9 @@ const FLAT_PATHS = [
   'guides',
   'about',
   'support',
-  'pricing',
   'results-policy',
   'terms',
   'privacy',
-  'refund-policy',
 ] as const;
 
 const flatRoutes = FLAT_PATHS.map((path) =>

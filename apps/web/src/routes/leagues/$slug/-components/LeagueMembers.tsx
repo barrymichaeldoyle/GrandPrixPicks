@@ -47,8 +47,13 @@ export function LeagueMembers({
 
   const me = useQuery(api.users.me, {});
   const nextRace = useQuery(api.races.getNextRace);
-  const allRaces = useQuery(api.races.listRaces, { season: 2026 });
   const weekendDefaultRace = useQuery(api.races.getWeekendLeaderboardRace, {});
+  // The season the weekend board is on, which stays on the finished season
+  // until the new one has raced (`docs/season-rollover.md`).
+  const allRaces = useQuery(
+    api.races.listRaces,
+    weekendDefaultRace ? { season: weekendDefaultRace.season } : 'skip',
+  );
 
   const effectiveRaceId = selectedRaceId ?? weekendDefaultRace?._id;
 

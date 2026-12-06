@@ -1,17 +1,26 @@
 /// <reference types="vite/client" />
 
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from './_generated/api';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
 
+// After 2027 testing starts, when 2027 weekends open (`weekendPicksOpenAt`).
+const AFTER_TESTING = Date.UTC(2027, 1, 25, 12);
+
 const DAY = 24 * 60 * 60 * 1000;
 
 describe('getHomePageData seasonPodium', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('ranks the finished season by Top 5 plus team-mate points, between seasons only', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(AFTER_TESTING);
     const t = convexTest(schema, modules);
     const now = Date.now();
     await t.run(async (ctx) => {

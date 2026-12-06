@@ -58,7 +58,7 @@ source control. Test-account filtering remains enabled on every managed funnel.
 The managed dashboard includes the core conversion funnels, the detailed
 landing-picker handoff, weekly unique product outcomes, daily analytics health,
 and predictor retention. The dashboard is pinned in PostHog so it is the
-default decision surface. Operational alerts check ingestion and checkout
+default decision surface. Operational alerts check ingestion and prediction-save
 failures daily. The weekly prediction-activity alert exists but stays disabled
 until `prediction_saved` has a real production baseline.
 

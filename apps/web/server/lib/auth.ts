@@ -1,16 +1,5 @@
 import { createClerkClient, verifyToken } from '@clerk/backend';
 
-type AuthSessionClaims = {
-  iss?: unknown;
-  sub?: unknown;
-};
-
-type AuthenticatedClerkIdentity = {
-  userId: string;
-  subject: string;
-  tokenIdentifier: string;
-};
-
 /**
  * `CLERK_JWT_KEY` as a PEM Clerk can parse, or undefined so Clerk fetches the
  * instance's JWKS with the secret key instead (one call, cached per isolate).
@@ -105,8 +94,8 @@ function getClerkCookieSuffix(): Promise<string | null> {
 /**
  * Reads Clerk's `__client_uat` cookie — the durable, non-httpOnly "is there a
  * session" signal the client SDK keeps in sync (`0` = signed out, a positive
- * timestamp = signed in). Unlike {@link getAuthenticatedClerkIdentity}, this
- * needs no JWT validation or handshake, so it stays correct even when the
+ * timestamp = signed in). It needs no JWT validation or handshake, so it
+ * stays correct even when the
  * short-lived `__session` token is stale (e.g. a mobile tab resumed after the
  * token expired) — which is exactly when validating the token would wrongly
  * report signed-out and flash the signed-in UI.
@@ -535,38 +524,4 @@ export function buildConvexTokenIdentifier(params: {
   }
 
   return `${params.issuer}|${params.subject}`;
-}
-
-/**
- * Resolves the authenticated Clerk userId for a request in Nitro route handlers.
- */
-export async function getAuthenticatedClerkIdentity(
-  request: Request,
-): Promise<AuthenticatedClerkIdentity | null> {
-  const requestState = await getClerkServerClient().authenticateRequest(
-    request,
-    {
-      acceptsToken: 'session_token',
-    },
-  );
-
-  const auth = requestState.toAuth();
-  if (!auth?.userId) {
-    return null;
-  }
-
-  const sessionClaims = auth.sessionClaims as AuthSessionClaims | null;
-  const subject =
-    typeof sessionClaims?.sub === 'string' ? sessionClaims.sub : auth.userId;
-  const tokenIdentifier =
-    buildConvexTokenIdentifier({
-      issuer: typeof sessionClaims?.iss === 'string' ? sessionClaims.iss : null,
-      subject,
-    }) ?? subject;
-
-  return {
-    userId: auth.userId,
-    subject,
-    tokenIdentifier,
-  };
 }

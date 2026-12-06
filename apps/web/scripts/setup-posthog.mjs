@@ -62,16 +62,6 @@ const funnels = [
     ],
   },
   {
-    name: 'Checkout: pricing to payment complete',
-    description: 'Tracks season pass checkout conversion.',
-    steps: [
-      { event: '$pageview', name: 'Pricing viewed', path: '/pricing' },
-      { event: 'checkout_started', name: 'Checkout started' },
-      { event: 'checkout_opened', name: 'Checkout opened' },
-      { event: 'purchase_completed', name: 'Purchase completed' },
-    ],
-  },
-  {
     name: 'League creation: pageview to created',
     legacyNames: ['League growth: pageview to create or join'],
     description: 'Tracks whether users complete the league creation flow.',
@@ -116,8 +106,6 @@ const trends = [
     series: [
       { event: '$pageview', name: 'Pageviews' },
       { event: 'prediction_save_failed', name: 'Prediction save failures' },
-      { event: 'checkout_start_failed', name: 'Checkout start failures' },
-      { event: 'checkout_open_failed', name: 'Checkout open failures' },
     ],
   },
 ];

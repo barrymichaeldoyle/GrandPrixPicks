@@ -160,7 +160,7 @@ export function DashboardPage({
   /*
    * Season picks (`docs/season-picks.md`). Nothing is read, and nothing below
    * changes, until they are announced: both queries skip and the SSR payload
-   * carries null. See `SEASON_PICKS_ANNOUNCED`.
+   * carries null. See `SEASON_PICKS_ANNOUNCED_AT`.
    */
   const seasonPicksAnnounced = useSeasonPicksAnnounced();
   const mySeasonPicks = liveOrSsr(

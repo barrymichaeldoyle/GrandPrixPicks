@@ -52,9 +52,9 @@ const FAQS = [
       'None. Mercedes is the only team without a press release, but Toto Wolff has said George Russell and Kimi Antonelli stay.',
   },
   {
-    question: 'Who will replace Esteban Ocon at Haas?',
+    question: 'Who replaced Esteban Ocon at Haas?',
     answer:
-      'Rafael Câmara. Haas announced a multi-year deal on 14 October 2026. He partners Oliver Bearman.',
+      'Rafael Câmara. Haas announced a multi-year deal for 2027 on 14 October 2026, then gave him Ocon’s seat early, from the 2026 São Paulo Grand Prix. He partners Oliver Bearman.',
   },
   {
     question: 'Is Rafael Câmara driving in F1 in 2027?',
@@ -64,7 +64,7 @@ const FAQS = [
   {
     question: 'When will Haas announce its 2027 driver line-up?',
     answer:
-      'It has. Haas announced Rafael Câmara on 14 October 2026, on a multi-year deal, and a one-year extension for Oliver Bearman on 26 November.',
+      'It has. Haas announced Rafael Câmara on 14 October 2026, on a multi-year deal, and a new deal for Oliver Bearman on 26 November.',
   },
   {
     question: 'Is Fernando Alonso racing in 2027?',
@@ -83,8 +83,7 @@ const FAQS = [
   },
   {
     question: 'How many teams are on the 2027 grid?',
-    answer:
-      'Eleven, the same as 2026. Cadillac joined this season, so 2027 is the first year the grid has had no new entry to absorb.',
+    answer: 'Eleven, the same as 2026, when Cadillac joined.',
   },
 ] as const;
 
@@ -266,8 +265,10 @@ function F1LineUp2027Page() {
           <p className="gpp-reading-copy mt-3 max-w-3xl text-text-muted">
             Haas announced on 14 October 2026 that Rafael Câmara has signed a
             multi-year deal for 2027, replacing Esteban Ocon alongside Oliver
-            Bearman. Câmara is 21, leads Formula 2, and comes through the
-            Ferrari Driver Academy, the same pathway Bearman took to this team.{' '}
+            Bearman. Câmara is 21 and comes through the Ferrari Driver Academy,
+            the same pathway Bearman took to this team. He was leading Formula 2
+            when he gave up its last two rounds to race for Haas in Qatar and
+            Abu Dhabi, and finished the championship third.{' '}
             <a
               className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
               href="https://www.haasf1team.com/news/rafael-camara-confirmed-tgr-haas-f1-team-2027"
@@ -285,14 +286,34 @@ function F1LineUp2027Page() {
             >
               Formula 1 on Câmara’s Haas deal
             </a>
+            .{' '}
+            <a
+              className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
+              href="https://grandepremio.com/en/f1/haas-confirms-rafael-camara-for-qatar-and-abu-dhabi-as-brazilian-sacrifices-f2-title-bid/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Câmara races for Haas in Qatar and Abu Dhabi
+            </a>
+            .{' '}
+            <a
+              className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
+              href="https://racingnews365.com/final-2026-fia-formula-2-championship-standings-after-abu-dhabi-title-decider"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Final 2026 Formula 2 standings
+            </a>
             .
           </p>
           <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-            Esteban Ocon announced on 30 September 2026 that he will leave Haas
+            Esteban Ocon announced on 30 September 2026 that he would leave Haas
             at the end of the season, and Haas confirmed it. Ayao Komatsu had
             put the contest on the record on 4 September: five drivers, Ocon
             among them, and a choice he said would be settled on speed rather
-            than on what a driver brings with him.{' '}
+            than on what a driver brings with him. Haas then dropped Ocon during
+            the Mexico City Grand Prix weekend, and Câmara raced the last four
+            rounds of 2026 in his place, from São Paulo.{' '}
             <a
               className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
               href="https://www.formula1.com/en/latest/article/ocon-confirms-he-will-leave-haas-at-end-of-2026-season.cJjg9W9Om5ZW6Mn9GZ75v"
@@ -301,13 +322,22 @@ function F1LineUp2027Page() {
             >
               Ocon confirms he will leave Haas
             </a>
+            .{' '}
+            <a
+              className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
+              href="https://www.haasf1team.com/news/team-statement-driver-update-0"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Haas replaces Ocon with Câmara from São Paulo
+            </a>
             .
           </p>
           <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
             RacingNews365 reported on 11 October that Câmara and Jack Doohan
-            were the final two after testing. The Stint reported on 5 October
-            that Leonardo Fornaroli is set to join McLaren&rsquo;s WEC Hypercar
-            programme in 2027. The names below are the other drivers Haas
+            were the final two after testing. McLaren announced on 19 October
+            that Leonardo Fornaroli races its WEC Hypercar in 2027 and stays its
+            Formula 1 reserve. The names below are the other drivers Haas
             considered.{' '}
             <a
               className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
@@ -320,11 +350,11 @@ function F1LineUp2027Page() {
             .{' '}
             <a
               className="text-link underline decoration-border underline-offset-4 hover:decoration-current"
-              href="https://www.thestint.com/eonardo-fornaroli-set-for-mclaren-hypercar-move-and-why-it-makes-sense/"
+              href="https://www.mclaren.com/racing/endurance/2026/leonardo-fornaroli-joins-mclaren-hypercar-team/"
               target="_blank"
               rel="noreferrer"
             >
-              The Stint on Fornaroli and McLaren Hypercar
+              McLaren confirms Fornaroli for its Hypercar team
             </a>
             .
           </p>
@@ -503,7 +533,7 @@ function F1LineUp2027Page() {
             id="this-season"
             className="font-title text-lg font-semibold text-text"
           >
-            This season
+            Standings and calendar
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             <li>
@@ -520,7 +550,7 @@ function F1LineUp2027Page() {
                   />
                 </span>
                 <span className="gpp-reading-meta mt-2 text-text-muted">
-                  How the drivers arguing for these seats are actually scoring.
+                  Drivers&rsquo; and constructors&rsquo; tables.
                 </span>
               </Link>
             </li>
@@ -538,8 +568,7 @@ function F1LineUp2027Page() {
                   />
                 </span>
                 <span className="gpp-reading-meta mt-2 text-text-muted">
-                  What is known about next year's dates, and when they become
-                  official.
+                  All 24 rounds and their dates.
                 </span>
               </Link>
             </li>

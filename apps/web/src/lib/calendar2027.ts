@@ -34,6 +34,18 @@ export type Round2027 = {
   sprint: boolean;
 };
 
+/**
+ * Pre-season testing, as ISO days: the only running before round 1. Its first
+ * day is when 2027 season picks lock (`SEASON_PICKS_LOCK_AT` in
+ * `packages/shared/src/seasonPicks.ts`), and a test holds the two together.
+ * The TRMNL off-season screen lists it beside round 1.
+ */
+export const TESTING_2027 = {
+  venue: 'Bahrain',
+  firstDay: '2027-02-24',
+  lastDay: '2027-02-27',
+} as const;
+
 export const CALENDAR_2027: Round2027[] = [
   {
     round: 1,

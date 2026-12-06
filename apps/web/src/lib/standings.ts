@@ -2,7 +2,10 @@ import { api } from '@convex-generated/api';
 import type { FunctionReturnType } from 'convex/server';
 
 import { displayTeamName } from '@/lib/display';
-import { partialRoundLabel } from '@/lib/standingsPartialRound';
+import {
+  isSeasonComplete,
+  partialRoundLabel,
+} from '@/lib/standingsPartialRound';
 
 /**
  * The championship tables as the page reads them.
@@ -152,14 +155,22 @@ export function teamHistoryNote(driver: DriverRow): string | null {
   return `${driver.displayName}: ${sentence[0].toUpperCase()}${sentence.slice(1)}.`;
 }
 
+function plural(count: number, word: string): string {
+  return `${count} ${count === 1 ? word : `${word}s`}`;
+}
+
 /**
  * The sentence under the page title: who leads, by how much, and how much of
- * the season is left to change it.
+ * the season is left to change it. Once the last round is in the table it
+ * names the champions instead.
  */
 export function summarySentence(standings: Championship): string | null {
   const [leader, second] = standings.drivers;
   if (!leader || standings.roundsScored === 0) {
     return null;
+  }
+  if (isSeasonComplete(standings)) {
+    return finalSummarySentence(standings);
   }
   const partial = partialRoundLabel(standings);
   const rounds =
@@ -183,4 +194,23 @@ export function summarySentence(standings: Championship): string | null {
       : ` ${displayTeamName(topTeam.team)} lead the constructors' championship on ${topTeam.points} points.`;
 
   return driverGap + teamGap;
+}
+
+function finalSummarySentence(standings: Championship): string {
+  const [champion, second] = standings.drivers;
+  const drivers =
+    second && second.gapToLeader > 0
+      ? `${champion.displayName} won the ${standings.season} drivers' championship by ${plural(second.gapToLeader, 'point')} from ${second.displayName}.`
+      : `${champion.displayName} won the ${standings.season} drivers' championship on ${plural(champion.points, 'point')}.`;
+
+  const [topTeam, secondTeam] = standings.constructors;
+  if (!topTeam) {
+    return drivers;
+  }
+  const teams =
+    secondTeam && secondTeam.gapToLeader > 0
+      ? ` ${displayTeamName(topTeam.team)} won the constructors' championship by ${plural(secondTeam.gapToLeader, 'point')} from ${displayTeamName(secondTeam.team)}.`
+      : ` ${displayTeamName(topTeam.team)} won the constructors' championship on ${plural(topTeam.points, 'point')}.`;
+
+  return drivers + teams;
 }

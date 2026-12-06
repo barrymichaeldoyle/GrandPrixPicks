@@ -133,12 +133,12 @@ export const LINE_UP_2027: TeamLineUp[] = [
       {
         driver: 'Oliver Bearman',
         status: 'signed',
-        note: 'Signed a one-year extension, announced by Haas on 26 November 2026, the Thursday of the Qatar Grand Prix.',
+        note: 'Haas announced on 26 November 2026, the Thursday of the Qatar Grand Prix, that he stays for a third season.',
       },
       {
         driver: 'Rafael Câmara',
         status: 'signed',
-        note: 'Haas announced a multi-year deal on 14 October 2026, replacing Esteban Ocon for 2027.',
+        note: 'Haas announced a multi-year deal on 14 October 2026, replacing Esteban Ocon. He raced the last four rounds of 2026 in Ocon’s place.',
       },
     ],
   },
@@ -238,12 +238,12 @@ export const HAAS_2027_CONTENDERS = [
   {
     driver: 'Leonardo Fornaroli',
     claim:
-      "The 2025 Formula 2 champion and McLaren's reserve, and the driver Câmara was measured against at Portimão. The Stint reported on 5 October that he is set to join McLaren's WEC Hypercar programme in 2027.",
+      "The 2025 Formula 2 champion and McLaren's reserve, and the driver Câmara was measured against at Portimão. McLaren announced on 19 October that he races its WEC Hypercar in 2027 and stays its Formula 1 reserve.",
   },
   {
     driver: 'Ryo Hirakawa',
     claim:
-      'Friday practice runs for Haas in 2025 and 2026, a world endurance title, and Toyota, a Haas partner, behind him. Diario Motor reported on 16 October that he stays in Toyota’s WEC programme for 2027.',
+      'Friday practice runs for Haas in 2025 and 2026, a world endurance title, and Toyota, a Haas partner, behind him. He raced in Ocon’s place at the 2026 Mexico City Grand Prix and finished 10th. Diario Motor reported on 16 October that he stays in Toyota’s WEC programme for 2027.',
   },
 ] as const;
 

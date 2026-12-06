@@ -36,9 +36,11 @@ whatever their newsletter and Discord produce. TRMNL has also paid plugin
 developers since November 2025 (creator fund).
 
 **It is an acquisition path that asks nothing of the reader.** The plugin is an
-F1 news screen and never mentions picks. A reader who wants more scans the QR
-code and lands on the weekend's write-up or race page, where the site's own picks CTA does the
-converting. The QR link is tagged for PostHog (section 7), so the path is
+F1 news screen and never mentions weekend picks. A reader who wants more scans
+the QR code and lands on the weekend's write-up or race page, where the site's
+own picks CTA does the converting. The one exception is the off-season while
+season picks are open (1 January to the start of testing), when there is no
+weekend to send a reader to and the screen asks for them by name (section 4). The QR link is tagged for PostHog (section 7), so the path is
 measurable.
 
 ## 2. What is already on the marketplace
@@ -111,7 +113,7 @@ the race document and what has been published; nothing is scheduled.
 | Before the race is next             | `<Session> <time>`   | Qualifying result, else newer of news or sprint result |
 | Race next or under way, no result   | `Lights out <time>`  | Grid if published                                      |
 | Race result published, held for 36h | `Race winner <name>` | Whole classification                                   |
-| No race left in the season          | The champion         | Both tables, the news                                  |
+| No race left in the season          | "Formula 1 2027"     | The news; testing, round 1 and season picks beside it  |
 
 The weekend shown is the next race, except that a race holds the screen for
 36 hours after lights out so a Sunday result is still up on Monday
@@ -136,14 +138,37 @@ before the list shows. The rounds come from `selectTrmnlUpcomingRaces`
 page. After a back-to-back the screen never reaches this phase: the previous
 race holds it until the next weekend is within six days.
 
-**The off-season** (no race left, and the result hold over) shows the season
-just run: `standings` in the payload, built by `buildStandings` from
-`f1Standings.getF1Championship`, and the site's race-independent news
-(`globalNews.listRecent`). The title reads "Formula 1 2026 Standings" and "After
-23 rounds"; before every round is scored (only the `/trmnl` page previews it
-then) it keeps the title, reads "After round 16 of 23" and names the
-"Championship leader" rather than a champion. Only when no round is scored
-at all does the screen say "No race scheduled.".
+**The off-season** (no race left, and the result hold over) is a news screen
+(`off_season` in the payload, `buildOffSeason`). Barry's call on 2026-12-06:
+nobody wants the final tables for three months, so the news gets most of
+every layout, and the season just run is not shown at all. Beside the news:
+
+- The title, "Formula 1 2027", from `upcomingSeason`.
+- What comes before the season, each until its last day is over: pre-season
+  testing (`TESTING_2027` in `apps/web/src/lib/calendar2027.ts`, "Testing",
+  "Bahrain · 24 – 27 Feb") and round 1 (the first round of `CALENDAR_2027`,
+  "Bahrain GP", "Round 1 · 12 – 14 Mar"). They come from the published
+  calendar because the season is not in the game's tables until it is seeded.
+  Calendar days are formatted in UTC, so a zone west of Greenwich does not
+  move them a day earlier.
+- While season picks are open (`seasonPicksPhase`, 1 January to the lock at
+  the start of testing), `season_picks`: "Make your season picks", "Predict
+  the 2027 championship before 24 Feb". The date is its own field (`closes`)
+  so the template can keep it on one line.
+
+The QR code is `/t/off`, or `/t/picks` while season picks are open; both land
+on the home page, which between seasons shows the same dates and, while they
+are open, the season picks button. The screen hands over by itself: the
+lock is also when round 1 becomes the next race (`loadNextUpcomingRace`
+holds it back until then), so seeding the 2027 calendar early does not end
+the off-season screen, and the call never outlives it.
+
+The full layout gives the news two thirds of the width; the half and quarter
+layouts stack the same blocks, and a landscape half or quarter shows the
+season picks call in place of the dates. The payload still carries
+`standings` for the season just run when there is no race, for installed
+markup from before `off_season` (payload v2); the current templates ignore
+it. Only a payload with neither says "No race scheduled.".
 
 **A build-up with nothing to report** (no headline, result or grid yet) gets
 the same championship in `standings`, and `focus` is `"standings"`
@@ -439,15 +464,15 @@ failed OpenF1 poll cannot leave it up until Monday.
 
 All public Convex queries, called from the Nitro route:
 
-| Block             | Query                                                 |
-| ----------------- | ----------------------------------------------------- |
-| Weekend selection | `races.listCurrentSeason`                             |
-| News and grid     | `raceNews.list`                                       |
-| Session results   | `results.getEnrichedTop5BySessionForRaceSlug`         |
-| Practice          | `practiceResults.getPracticeSessionSummariesForRace`  |
-| Weather           | `weather.getByRaceSlug` (dropped when stale)          |
-| Off-season tables | `f1Standings.getF1Championship` (the season just run) |
-| Off-season news   | `globalNews.listRecent`                               |
+| Block             | Query                                                |
+| ----------------- | ---------------------------------------------------- |
+| Weekend selection | `races.listCurrentSeason`                            |
+| News and grid     | `raceNews.list`                                      |
+| Session results   | `results.getEnrichedTop5BySessionForRaceSlug`        |
+| Practice          | `practiceResults.getPracticeSessionSummariesForRace` |
+| Weather           | `weather.getByRaceSlug` (dropped when stale)         |
+| Off-season dates  | `CALENDAR_2027`, `TESTING_2027` (`calendar2027.ts`)  |
+| Off-season news   | `globalNews.listRecent` (12)                         |
 
 Notes on news:
 
@@ -493,8 +518,10 @@ module (about 0.4mm on the OG). Error correction is
 level M; TRMNL's filter defaults to H, which is for printed codes that get
 scuffed.
 
-The off-season code is `grandprixpicks.com/t/standings`, which lands on
-`/f1-standings` with `utm_content=off_season`.
+The off-season codes are `grandprixpicks.com/t/off` (`utm_content=off_season`)
+and, while season picks are open, `/t/picks` (`utm_content=season_picks`). Both
+land on the home page. `/t/standings`, drawn by markup from before
+`off_season`, still lands on `/f1-standings` with `utm_content=off_season`.
 
 `server/routes/t/[...path].get.ts` expands it with `resolveTrmnlLanding`: the
 weekend's write-up when one exists (`getRaceWriteup` in
@@ -585,9 +612,11 @@ a layout change, and the plugin's "learn more" link from the TRMNL directory.
   code-split, so importing the builder there would put it on every page; the
   client sees only a stub. The page caches for a minute at the edge
   (`setRaceDataCacheHeaders`), because the build-up tab is live.
-- **The off-season tab** shows this season's real standings as they stand,
-  so it reads "Championship leader" until the finale, with sample news
-  (`SAMPLE_OFF_SEASON_NEWS`): off-season news is months away.
+- **The off-season tab** draws the screen as it would be today, with the
+  site's real off-season news (`SAMPLE_OFF_SEASON_NEWS` while there is none).
+  Never a later moment: before season picks are announced, no public page may
+  show them. The `season-picks` sample in `scenarios.ts` covers that state for
+  the tests.
 - **Samples** (`TRMNL_SCENARIOS` in `scenarios.ts`) remain for any moment no
   weekend has reached yet (the sprint before the first
   sprint weekend), and for the render and parity tests. Sample news uses
@@ -679,11 +708,13 @@ a layout change, and the plugin's "learn more" link from the TRMNL directory.
   `check:duplication`. The palette and sample-news controls sit in a collapsed
   `<details>` (opened when the URL sets either), since they are for checking
   layouts rather than for a reader.
-- **Listing copy:** the TRMNL recipe's `recipe_overview` (in
-  `apps/trmnl/src/settings.yml`) must stay at 100+ words or TRMNL serves the
-  recipe page `noindex`. The `author_bio` field holds credits and links only.
-  Keep the overview and this page's prose worded differently, so the two do
-  not compete as duplicates.
+- **Listing copy:** the public overview must stay at 100+ words or TRMNL
+  serves the recipe page `noindex`. On 2026-12-06 neither the repo's
+  `apps/trmnl/src/settings.yml` nor a fresh `trmnlp pull` had a
+  `recipe_overview` key: the long text lives in the `author_bio` field's
+  `description` (the About text), which is what the repo edits. Keep it and
+  this page's prose worded differently, so the two do not compete as
+  duplicates.
 
 ## 9. Installing and publishing
 
@@ -821,8 +852,9 @@ Also check:
   was the black mark on a white tile (`trmnl-icon-512.png`); the bare black
   mark before it vanished on TRMNL's dark UI. The dark tile works on both.
 - **The overview.** "Public recipe overview" needs 100 useful words to appear
-  in search. Set 27 September 2026 (170 words). It describes the screen and
-  never mentions picks.
+  in search. Set 27 September 2026 (170 words). It describes the screen; since
+  2026-12-06 it says the off-season screen asks for a championship prediction
+  in the weeks before testing.
 - **Units is required.** The `units` select has no value on a plugin made
   before the field existed, and the browser blocks every save until one is
   chosen. Parse still fills in the `Metric` default.
@@ -901,8 +933,10 @@ sharper:
 
 - The screen is glanceable and cannot be scrolled or tapped. One fact per
   block, and nothing that does not change what the reader knows.
-- It reports the weekend. It never mentions picks, and news never tells the
-  reader how to weight a Top 5 (`feedback_writeups_report_dont_instruct`).
+- It reports the weekend. It never mentions weekend picks, and news never
+  tells the reader how to weight a Top 5
+  (`feedback_writeups_report_dont_instruct`). The off-season's season picks
+  call (section 4) is the one exception.
 - No em dashes (`feedback_no_em_dashes`). A URL on screen is dead text; the QR
   code is the one way off the screen.
 
@@ -930,8 +964,8 @@ Recorded so these are not re-litigated.
   qualifying or the race. The cadence cannot support it, a stale order is worse
   than none, and TRMNL screens against distraction.
 - **Standings as the plugin's purpose.** Four plugins already do this. We would
-  be the fifth table. The championship appears only where there is nothing
-  weekend-specific to show: the off-season, and a build-up before its first
-  headline.
+  be the fifth table. The championship appears only in a build-up before its
+  first headline. The off-season showed the final tables until 2026-12-06 and
+  now shows the news instead.
 - **A push-driven plugin.** Not available for published plugins.
 - **Rendering through satori.** Wrong contract. Section 3.

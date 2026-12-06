@@ -37,7 +37,6 @@ const PAGES = [
     path: '/f1-2027-driver-line-up',
     name: '2027 line-up statuses',
   },
-  { path: '/pricing', name: 'pricing' },
   {
     path: '/f1-2026-italian-grand-prix-predictions',
     name: 'race write-up',

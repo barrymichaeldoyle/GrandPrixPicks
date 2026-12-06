@@ -41,9 +41,6 @@ vi.mock('./settings/-components/RegionalSection', () => ({
 vi.mock('./settings/-components/NotificationsSection', () => ({
   NotificationsSection: () => <section id="notifications" />,
 }));
-vi.mock('./settings/-components/SeasonPassSection', () => ({
-  SeasonPassSection: () => null,
-}));
 vi.mock('./settings/-components/DefaultPicksSection', () => ({
   DefaultPicksSettings: () => <section id="default-picks" />,
 }));

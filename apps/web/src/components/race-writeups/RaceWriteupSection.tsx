@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
  * archive block — still has to look like one.
  *
  * Extra-bold and tight, in the display register's voice
- * (`docs/design-display-register.md`), a step below the landing page's
+ *, a step below the landing page's
  * `.gpp-display-h2`: a write-up has a dozen of these and they head reading,
  * not a pitch.
  */

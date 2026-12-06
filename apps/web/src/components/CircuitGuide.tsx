@@ -47,8 +47,8 @@ export function CircuitGuide({ raceSlug, raceName }: CircuitGuideProps) {
       className="mt-10 border-t border-border pt-8"
     >
       {/*
-        Muted, not accent. DESIGN.md gives the eyebrow the accent only when the
-        section is a step in the picks flow; reference material is not, and on
+        Muted, not accent. The eyebrow takes the accent only when the section
+        is a step in the picks flow; reference material is not, and on
         a scored race page this was one of the loudest chartreuse elements
         below the fold while the page's actual call to action had none.
       */}

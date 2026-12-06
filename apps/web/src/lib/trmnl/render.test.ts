@@ -30,23 +30,6 @@ describe('TRMNL layouts', () => {
     }
   });
 
-  it('omits empty standings leader and constructor labels', () => {
-    const offSeason = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
-    const payload = {
-      ...offSeason.payload,
-      standings: {
-        ...offSeason.payload.standings!,
-        drivers: [],
-        constructors: [],
-      },
-    };
-    for (const layout of ['half_horizontal', 'quadrant'] as const) {
-      const html = renderTrmnlMarkup(layout, payload);
-      expect(html).not.toContain('Constructors:');
-      expect(html).not.toContain(payload.standings.leader_label);
-    }
-  });
-
   it('renders every layout with missing schedule and news', () => {
     const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
     const payload = {
@@ -67,12 +50,12 @@ describe('TRMNL layouts', () => {
         const html = renderTrmnlMarkup(layout.id, scenario.payload);
 
         // Every layout carries the lead, or between rounds the coming rounds,
-        // or in the off-season the standings and their champion.
-        const { lead, standings, between_rounds } = scenario.payload;
+        // or in the off-season the season it waits for.
+        const { lead, off_season, between_rounds } = scenario.payload;
         expect(html).toContain(
           between_rounds
             ? 'Coming up'
-            : (lead?.value ?? standings?.title ?? 'No race scheduled.'),
+            : (lead?.value ?? off_season?.title ?? 'No race scheduled.'),
         );
         // An unrendered tag means a template the engine did not know.
         expect(html).not.toMatch(/{%|{{/);
@@ -93,7 +76,7 @@ describe('TRMNL layouts', () => {
         expect(
           html.includes('class="qr-code'),
           `${scenario.id} at ${layout.id}`,
-        ).toBe(scenario.payload.has_race || !!scenario.payload.standings);
+        ).toBe(scenario.payload.has_race || !!scenario.payload.off_season);
         expect(html).not.toContain('Read more');
       }
     }
@@ -125,21 +108,44 @@ describe('TRMNL layouts', () => {
     }
   });
 
-  it('shows the champion and both tables in the off-season', () => {
+  it('leads the off-season with the news and the dates to come', () => {
     const offSeason = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
     const full = renderTrmnlMarkup('full', offSeason.payload);
-    expect(full).toContain('Formula 1 2026 Standings');
-    expect(full).toContain('Drivers');
-    expect(full).toContain('Constructors');
-    expect(offSeason.payload.standings?.drivers).toHaveLength(22);
-    expect(offSeason.payload.standings?.constructors).toHaveLength(11);
-    expect(full.match(/<tr>/g)).toHaveLength(33);
-    expect(full).toContain('Arvid Lindblad');
-    expect(full).toContain('Cadillac');
+    expect(full).toContain('Formula 1 2027');
+    expect(full).toContain('>Testing<');
+    expect(full).toContain(
+      'Bahrain · 24&nbsp;&#8288;–&#8288;&nbsp;27&nbsp;Feb',
+    );
+    expect(full).toContain('>Bahrain GP<');
+    expect(full).toContain(
+      'Round 1 · 12&nbsp;&#8288;–&#8288;&nbsp;14&nbsp;Mar',
+    );
     expect(full).toContain('Pre-season testing dates confirmed');
-    const quadrant = renderTrmnlMarkup('quadrant', offSeason.payload);
-    expect(quadrant).toContain('2026 champion');
-    expect(quadrant).toContain('Constructors: McLaren');
+    // The season just run is over: no tables, no champion.
+    expect(full).not.toContain('<table');
+    expect(full).not.toContain('Make your season picks');
+    expect(offSeason.payload.off_season?.url).toBe(
+      'https://grandprixpicks.com/t/off',
+    );
+    for (const layout of TRMNL_LAYOUTS) {
+      expect(renderTrmnlMarkup(layout.id, offSeason.payload)).toContain(
+        'Round 1 · ',
+      );
+    }
+  });
+
+  it('asks for season picks while they are open', () => {
+    const picks = TRMNL_SCENARIOS.find((s) => s.id === 'season-picks')!;
+    for (const layout of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(layout.id, picks.payload);
+      expect(html, layout.id).toContain('Make your season picks');
+      expect(html, layout.id).toContain(
+        'Predict the 2027 championship before 24&nbsp;Feb',
+      );
+    }
+    expect(picks.payload.off_season?.url).toBe(
+      'https://grandprixpicks.com/t/picks',
+    );
   });
 
   it('shows news headlines without source or affected session labels', () => {
@@ -253,11 +259,11 @@ describe('TRMNL layouts', () => {
     expect(html).not.toContain('image-gray-x');
   });
 
-  it('says there is no race when the off-season has no standings', () => {
+  it('says there is no race when a payload has no off-season', () => {
     const offSeason = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
     const html = renderTrmnlMarkup('full', {
       ...offSeason.payload,
-      standings: null,
+      off_season: null,
     });
     expect(html).toContain('No race scheduled.');
   });

@@ -10,6 +10,7 @@ import {
   teamHistoryNote,
   tieGroups,
 } from './standings';
+import { isSeasonComplete } from './standingsPartialRound';
 
 function driver(row: Partial<DriverRow>): DriverRow {
   return {
@@ -181,6 +182,85 @@ describe('summarySentence', () => {
 
   it('has nothing to summarise before a round is scored', () => {
     expect(summarySentence(standings({ roundsScored: 0 }))).toBeNull();
+  });
+
+  it('keeps calling it a lead while a round is still to run', () => {
+    expect(
+      summarySentence(
+        standings({
+          roundsScored: 22,
+          roundsTotal: 23,
+          nextRound: {
+            name: 'Abu Dhabi Grand Prix',
+          } as Championship['nextRound'],
+          nextRoundCounted: [],
+          drivers: [
+            driver({ displayName: 'Antonelli', points: 400, gapToLeader: 0 }),
+            driver({ displayName: 'Verstappen', points: 310, gapToLeader: 90 }),
+          ],
+        }),
+      ),
+    ).toBe('After 22 of 23 rounds, Antonelli leads Verstappen by 90 points.');
+  });
+
+  it('names the champions once the last round is in', () => {
+    expect(
+      summarySentence(
+        standings({
+          season: 2026,
+          roundsScored: 23,
+          roundsTotal: 23,
+          nextRound: null,
+          drivers: [
+            driver({ displayName: 'Antonelli', points: 420, gapToLeader: 0 }),
+            driver({
+              displayName: 'Verstappen',
+              points: 319,
+              gapToLeader: 101,
+            }),
+          ],
+          constructors: [
+            { team: 'Mercedes', points: 700, gapToLeader: 0 },
+            { team: 'Ferrari', points: 511, gapToLeader: 189 },
+          ] as unknown as Championship['constructors'],
+        }),
+      ),
+    ).toBe(
+      "Antonelli won the 2026 drivers' championship by 101 points from Verstappen. Mercedes won the constructors' championship by 189 points from Ferrari.",
+    );
+  });
+
+  it('names a champion level on points without a gap', () => {
+    expect(
+      summarySentence(
+        standings({
+          season: 2026,
+          roundsScored: 23,
+          roundsTotal: 23,
+          nextRound: null,
+          drivers: [
+            driver({ displayName: 'Russell', points: 300, gapToLeader: 0 }),
+            driver({ displayName: 'Hamilton', points: 300, gapToLeader: 0 }),
+          ],
+        }),
+      ),
+    ).toBe("Russell won the 2026 drivers' championship on 300 points.");
+  });
+});
+
+describe('isSeasonComplete', () => {
+  it('is true only once no round is left to score', () => {
+    const base = { roundsScored: 23, roundsTotal: 23 };
+    expect(isSeasonComplete({ ...base, nextRound: null })).toBe(true);
+    expect(
+      isSeasonComplete({ ...base, roundsScored: 22, nextRound: { round: 23 } }),
+    ).toBe(false);
+    expect(
+      isSeasonComplete({ roundsScored: 0, roundsTotal: 23, nextRound: null }),
+    ).toBe(false);
+    expect(
+      isSeasonComplete({ roundsScored: 0, roundsTotal: 0, nextRound: null }),
+    ).toBe(false);
   });
 });
 

@@ -1,11 +1,10 @@
 /**
- * The season the Season Pass is sold for and checked against on the web.
+ * The season a Season Pass is granted for by the Paddle webhook.
  *
- * One number, because a pass covers one season and there is one Paddle price
- * (`PADDLE_SEASON_PASS_PRICE_ID`). The pricing page, the checkout route, the
- * Paddle webhook and the settings page all read it, so they cannot disagree
- * about which pass is on sale. Moving it to the next season is a step in
- * `docs/season-rollover.md`, alongside the new Paddle price.
+ * Nothing is on sale: the pricing, checkout and settings surfaces were removed
+ * on 2026-12-06 (`docs/pro-subscription-migration.md`). The webhook and this
+ * constant stay as dormant infrastructure, so a pass cannot be granted for any
+ * other season if a checkout is ever opened by hand.
  *
  * What a pass unlocks is decided in Convex by `resolvePlan`, against the
  * season the calendar is in (`getCurrentSeason`), not against this.

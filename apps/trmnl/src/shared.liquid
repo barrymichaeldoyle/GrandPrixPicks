@@ -286,12 +286,14 @@
   `headline_size` is always passed. It is not called `size`: liquidjs, which
   renders the /trmnl page, resolves a missing `size` to 0 where TRMNL's Ruby
   Liquid falls back to a default, so the page and the device disagreed.
+  `fill` takes the parent's height, centring the headlines in it unless `top`
+  is set, for a column with other blocks above it.
   `strict_clamp` uses CSS for the grid headline: the X scales the screen,
   and the Framework can measure its width in panel pixels rather than CSS
   pixels, letting extra lines through its JavaScript clamp.
 {% endcomment %}
 {% template news %}
-<div class="flex flex--col gap--xsmall {% if fill or news.size == 0 %}h--full{% endif %} {% if news.size == 0 %}flex--center{% elsif fill %}flex--left flex--center-y{% endif %}" data-overflow="true">
+<div class="flex flex--col gap--xsmall {% if fill or news.size == 0 %}h--full{% endif %} {% if news.size == 0 %}flex--center{% elsif fill %}flex--left {% if top %}flex--top{% else %}flex--center-y{% endif %}{% endif %}" data-overflow="true">
   {% if news.size == 0 %}<span class="label label--small {{ empty_size | default: 'lg:label--base' }}">No news yet.</span>{% endif %}
   {% for item in news limit: limit %}
   <div class="item">
@@ -375,7 +377,7 @@
 
 {% comment %}
   The way from the screen to the site, the same on every layout. `url` is the
-  race's, or the standings' in the off-season. The link is the short /t/ form
+  race's, or the off-season's. The link is the short /t/ form
   and carries
   utm_source=trmnl, utm_medium=qr and the screen phase as utm_content, for
   PostHog. 2px modules at error-correction level M leave room for content
@@ -451,23 +453,38 @@
 {% endtemplate %}
 
 {% comment %}
-  The off-season screen: the season just run. `standings.title` is "Formula 1
-  2026 Standings" and `standings.detail` "After 23 rounds"; before the
-  season ends (only the /trmnl page shows it then) they say so instead.
+  The off-season screen's heading: "Formula 1 2027", the season it waits for.
 {% endcomment %}
-{% template standings_header %}
-<div class="flex flex--col flex--left gap--none">
-  <span class="title {{ title_size }}">{{ standings.title }}</span>
-  <span class="label label--small {{ detail_size }}">{{ standings.detail }}</span>
+{% template off_season_title %}
+<span class="title {{ title_size }}">{{ off_season.title }}</span>
+{% endtemplate %}
+
+{% comment %}
+  What comes before the season: testing, then round 1, each as its name over
+  where or which round it is and its dates ("Bahrain · 24 – 27 Feb"). Dates
+  never wrap. `name_size` and `detail_size` are always passed.
+{% endcomment %}
+{% template off_season_events %}
+<div class="flex flex--col flex--stretch-x gap--small w--full">
+  {% for event in off_season.events %}
+  <div class="flex flex--col flex--left gap--none">
+    <span class="title {{ name_size }}">{{ event.name }}</span>
+    <span class="label {{ detail_size }}">{{ event.detail }} · {{ event.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
+  </div>
+  {% endfor %}
 </div>
 {% endtemplate %}
 
-{% comment %}The champion, as the lead: "2026 champion", then the name.{% endcomment %}
-{% template leader %}
-{% if standings.drivers.first.name != blank %}
-<div class="flex flex--col gap--xsmall w--full">
-  <span class="title lg:title--large">{{ standings.leader_label }}</span>
-  <span class="value {{ value_size }}" data-value-fit="true">{{ standings.drivers.first.name }}</span>
+{% comment %}
+  While season picks are open, the call to make them, beside the QR code that
+  leads there. Nothing otherwise. The closing date never splits: a bare "24"
+  ended one line and "Feb" started the next.
+{% endcomment %}
+{% template season_picks %}
+{% if off_season.season_picks %}
+<div class="flex flex--col flex--left gap--xsmall w--full">
+  <span class="title {{ title_size }}">{{ off_season.season_picks.title }}</span>
+  <span class="label {{ detail_size }}">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</span>
 </div>
 {% endif %}
 {% endtemplate %}

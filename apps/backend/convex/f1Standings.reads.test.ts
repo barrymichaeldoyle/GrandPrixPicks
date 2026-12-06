@@ -73,4 +73,26 @@ it('scopes official standings to scoring sessions while keeping the qualifying c
   );
   expect(comparison.roundsScored).toBe(1);
   expect(comparison.drivers).toHaveLength(1);
+  // The only round on the calendar is in, so the season is decided.
+  expect(comparison.seasonComplete).toBe(true);
+
+  await t.run((ctx) =>
+    ctx.db.insert('races', {
+      season: 2026,
+      round: 2,
+      name: 'Next race',
+      slug: 'next-race',
+      hasSprint: false,
+      raceStartAt: 2,
+      predictionLockAt: 2,
+      status: 'upcoming',
+      createdAt: 0,
+      updatedAt: 0,
+    }),
+  );
+  const midSeason = await t.query(
+    api.qualifyingChampionship.getQualifyingChampionship,
+    { season: 2026 },
+  );
+  expect(midSeason.seasonComplete).toBe(false);
 });

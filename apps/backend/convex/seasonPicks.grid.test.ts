@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
-import { SEASON_PICKS_ANNOUNCED } from '@grandprixpicks/shared/seasonPicks';
+import { SEASON_PICKS_ANNOUNCED_AT } from '@grandprixpicks/shared/seasonPicks';
 import { pairingsForRound } from '@grandprixpicks/shared/teams';
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { api } from './_generated/api';
 import { insertPlayer, insertRoster } from './lib/testing/seasonPicksFixture';
@@ -54,8 +54,13 @@ describe('seasonPicks.getSeasonPicksGrid', () => {
 });
 
 describe('home.getDashboardPageData: season picks', () => {
-  it('reads no season picks while they are unannounced', async () => {
-    expect(SEASON_PICKS_ANNOUNCED).toBe(false);
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function seasonPicksAt(now: number) {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
     const t = convexTest(schema, modules);
     await t.run(async (ctx) => {
       await insertRoster(ctx, 2027);
@@ -64,6 +69,14 @@ describe('home.getDashboardPageData: season picks', () => {
     const data = await t
       .withIdentity({ subject: 'player' })
       .query(api.home.getDashboardPageData, {});
-    expect(data?.seasonPicks).toBeNull();
+    return data?.seasonPicks;
+  }
+
+  it('reads no season picks before they are announced', async () => {
+    expect(await seasonPicksAt(SEASON_PICKS_ANNOUNCED_AT - 1)).toBeNull();
+  });
+
+  it('shows the card by itself from the announcement on', async () => {
+    expect(await seasonPicksAt(SEASON_PICKS_ANNOUNCED_AT)).not.toBeNull();
   });
 });

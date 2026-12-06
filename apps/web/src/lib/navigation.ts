@@ -59,7 +59,6 @@ export const footerF1Links: SiteNavLink[] = [
 export const footerSupportLinks: SiteNavLink[] = [
   { to: '/about', label: 'About' },
   { to: '/support', label: 'Support' },
-  { to: '/pricing', label: 'Season Pass' },
   { to: '/results-policy', label: 'Results and penalties' },
 ];
 
@@ -74,15 +73,12 @@ export const railFooterLinks: SiteNavLink[] = [
   { to: '/guides', label: 'F1 guides' },
   { to: '/about', label: 'About' },
   { to: '/support', label: 'Support' },
-  { to: '/pricing', label: 'Season Pass' },
   { to: '/results-policy', label: 'Results and penalties' },
   { to: '/terms', label: 'Terms' },
   { to: '/privacy', label: 'Privacy' },
-  { to: '/refund-policy', label: 'Refunds' },
 ];
 
 export const footerLegalLinks: SiteNavLink[] = [
-  { to: '/refund-policy', label: 'Refund policy' },
   { to: '/terms', label: 'Terms of service' },
   { to: '/privacy', label: 'Privacy policy' },
 ];

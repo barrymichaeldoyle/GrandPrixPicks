@@ -165,9 +165,9 @@ export const TEAMMATE_PAIRINGS_2026: ReadonlyArray<TeammatePairing> = [
  * session times exist. Every seat matches `apps/web/src/lib/lineUp2027.ts`:
  * the same eleven pairings the 2026 season finished with.
  *
- * Declared is not seeded. Nothing writes these to the database until
- * `seed:applyLineup '{"season":2027}'` is run on the day picks open, and
- * `LINEUP_SEASON` stays on 2026 until then (`docs/season-rollover.md`).
+ * Seeded on dev and prod on 6 December 2026 with
+ * `seed:applyLineup '{"season":2027}'` (stints and matchups). `LINEUP_SEASON`
+ * stays on 2026 until the 2027 races are seeded (`docs/season-rollover.md`).
  */
 export const TEAMMATE_PAIRINGS_2027: ReadonlyArray<TeammatePairing> = [
   { team: 'McLaren', driver1Code: 'NOR', driver2Code: 'PIA', fromRound: 1 },

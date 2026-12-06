@@ -189,12 +189,9 @@ function JoinSection({
           <h2 className="mb-2 text-lg font-semibold text-text">
             You&apos;ve used all {joinLimit} league spots
           </h2>
-          <p className="mx-auto mb-4 max-w-md text-base text-text-muted">
-            Season Pass removes the league-join limit.
+          <p className="mx-auto max-w-md text-base text-text-muted">
+            Leave a league to join this one.
           </p>
-          <Button asChild size="sm">
-            <Link to="/pricing">View Season Pass</Link>
-          </Button>
         </>
       ) : (
         <>

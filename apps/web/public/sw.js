@@ -36,10 +36,8 @@ const CACHEABLE_PAGE_PATTERNS = [
   /^\/$/,
   /^\/races(?:\/|$)/,
   /^\/leaderboard(?:\/|$)/,
-  /^\/pricing(?:\/|$)/,
   /^\/terms(?:\/|$)/,
   /^\/privacy(?:\/|$)/,
-  /^\/refund-policy(?:\/|$)/,
   /^\/support(?:\/|$)/,
 ];
 

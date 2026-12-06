@@ -57,6 +57,7 @@ const weekend = vi.hoisted<{
         predictionLockAt: number;
         raceStartAt?: number;
       }
+    | null
     | undefined;
 }>(() => ({ race: undefined }));
 
@@ -318,6 +319,50 @@ describe('picks call to action', () => {
 
     expect(container!.textContent).toContain('Your Baku picks are in');
     expect(container!.textContent).toContain('Review your picks');
+  });
+  describe('between seasons (no weekend resolves)', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function at(now: number) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(now);
+      weekend.race = null;
+    }
+
+    it('offers a signed-out reader the reminder before season picks open', () => {
+      at(Date.UTC(2026, 11, 10, 12));
+      const panel = render({ placement: 'f1_standings' });
+      expect(panel.querySelector('h2')?.textContent).toBe(
+        'Season picks open on 1 Jan',
+      );
+      expect(panel.textContent).toContain(
+        'Predict the 2027 championship Top 5 and every team-mate battle before testing starts on 24 Feb.',
+      );
+      expect(panel.textContent).not.toContain('Make your picks');
+      expect(hrefs()).toEqual(['/#season-reminder']);
+    });
+
+    it('has no button for a signed-in reader before they open', () => {
+      at(Date.UTC(2026, 11, 10, 12));
+      viewerSession.isSignedIn = true;
+      const panel = render({ placement: 'f1_standings' });
+      expect(panel.querySelector('h2')?.textContent).toBe(
+        'Season picks open on 1 Jan',
+      );
+      expect(hrefs()).toEqual([]);
+    });
+
+    it('sends everyone to season picks while they are open', () => {
+      at(Date.UTC(2027, 0, 10, 12));
+      const panel = render({ placement: 'guide' });
+      expect(panel.querySelector('h2')?.textContent).toBe(
+        'Season picks are open',
+      );
+      expect(panel.textContent).toContain('Make your season picks');
+      expect(hrefs()).toEqual(['/']);
+    });
   });
 });
 

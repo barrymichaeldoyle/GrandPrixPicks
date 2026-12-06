@@ -22,8 +22,7 @@ export { inkForFill, readableTeamFill };
 
 /**
  * Inline style for `.gpp-team-fill`: a driver the player has picked wears
- * their team's colour as the block's fill (see
- * `docs/design-display-register.md`, "Picked drivers").
+ * their team's colour as the block's fill.
  */
 export function teamFillStyle(team: string | null | undefined) {
   const { fill, ink } = readableTeamFill(teamColor(team));

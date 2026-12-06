@@ -10,13 +10,13 @@ import {
 
 describe('site config', () => {
   it('builds canonical metadata from route path', () => {
-    const result = canonicalMeta('/pricing');
+    const result = canonicalMeta('/support');
     expect(result).toEqual({
       meta: [
-        { property: 'og:url', content: `${siteConfig.url}/pricing` },
-        { name: 'twitter:url', content: `${siteConfig.url}/pricing` },
+        { property: 'og:url', content: `${siteConfig.url}/support` },
+        { name: 'twitter:url', content: `${siteConfig.url}/support` },
       ],
-      links: [{ rel: 'canonical', href: `${siteConfig.url}/pricing` }],
+      links: [{ rel: 'canonical', href: `${siteConfig.url}/support` }],
     });
   });
 

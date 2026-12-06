@@ -26,8 +26,7 @@ square-cropped thumbnail floated beside the heading, with the photographer and
 licence as links directly under it: the CC BY-SA files are only licensed while
 that attribution renders. The photo includes dimensions, alt text,
 caption, credit and licence links. Driver panels keep their source links
-beside the relevant claims. These are optional guide composition features;
-the existing `DESIGN.md` remains the visual authority.
+beside the relevant claims. These are optional guide composition features.
 
 Finish review: ship, with no material or minor findings. Review captures:
 `.impeccable/review/haas-mobile.png` (390px) and

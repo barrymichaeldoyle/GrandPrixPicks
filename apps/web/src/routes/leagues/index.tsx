@@ -343,18 +343,15 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                 Sign in when you’re ready to join a league.
               </div>
             ) : publicJoinLimitReached && leagueUsage ? (
-              <div className="mb-4 flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
                 <div>
                   <p className="font-semibold text-text">
                     You&apos;ve used all five public league spots
                   </p>
                   <p className="mt-1 text-sm text-text-muted">
-                    Season Pass removes the league-join limit.
+                    Leave one to join another.
                   </p>
                 </div>
-                <Button asChild size="sm" className="shrink-0">
-                  <Link to="/pricing">View Season Pass</Link>
-                </Button>
               </div>
             ) : null}
 
@@ -525,12 +522,8 @@ function LeaguesLongform() {
         else's results.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Playing the game in full is free. An optional{' '}
-        <Link to="/pricing" className={PROSE_LINK}>
-          Season Pass
-        </Link>{' '}
-        raises how many leagues you can create and join, and that limit is the
-        only thing it changes. If you have not made a set of picks yet,{' '}
+        Playing the game in full is free. If you have not made a set of picks
+        yet,{' '}
         <Link to="/how-to-play" className={PROSE_LINK}>
           how to play
         </Link>{' '}

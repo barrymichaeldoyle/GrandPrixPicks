@@ -1,4 +1,3 @@
-import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { api } from '@convex-generated/api';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
@@ -16,9 +15,7 @@ import { useSeasonPicksAnnounced } from '@/lib/seasonPicksFlag';
 import { NotificationsSection } from './settings/-components/NotificationsSection';
 import { DefaultPicksSettings } from './settings/-components/DefaultPicksSection';
 import { ProfileSection } from './settings/-components/ProfileSection';
-import { PurchaseSuccessBanner } from './settings/-components/PurchaseSuccessBanner';
 import { RegionalSection } from './settings/-components/RegionalSection';
-import { SeasonPassSection } from './settings/-components/SeasonPassSection';
 import { SettingsPageSkeleton } from './settings/-components/SettingsPageSkeleton';
 import { SignInRequired } from './settings/-components/SignInRequired';
 import type { NotificationSettings } from './settings/-components/settingsTypes';
@@ -29,18 +26,6 @@ import {
 } from '@grandprixpicks/shared/nameFilter';
 
 export const Route = createFileRoute('/settings')({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { purchase?: 'success'; season?: number } => {
-    const purchase = search.purchase === 'success' ? 'success' : undefined;
-    const rawSeason = search.season;
-    const parsedSeason =
-      typeof rawSeason === 'string' ? Number(rawSeason) : undefined;
-    const season =
-      parsedSeason && Number.isInteger(parsedSeason) ? parsedSeason : undefined;
-
-    return { purchase, season };
-  },
   component: SettingsPage,
   head: () =>
     pageMeta({
@@ -67,30 +52,12 @@ const SETTING_SAVE_ERROR = 'That setting was not saved. Try again.';
 function SettingsPage() {
   const { isSignedIn, isLoaded } = useViewerSession();
   const navigate = useNavigate();
-  const search = Route.useSearch();
   const seasonPicksAnnounced = useSeasonPicksAnnounced();
   const settingsNav = seasonPicksAnnounced
     ? [SETTINGS_NAV[0], DEFAULT_PICKS_NAV, ...SETTINGS_NAV.slice(1)]
     : SETTINGS_NAV;
 
   const me = useQuery(api.users.me, isSignedIn ? {} : 'skip');
-  const hasCurrentSeasonPass = useQuery(
-    api.users.hasSeasonPassForSeason,
-    isSignedIn ? { season: SEASON_PASS_SEASON } : 'skip',
-  );
-
-  const purchaseSeason = search.season ?? SEASON_PASS_SEASON;
-  const showPurchaseSuccess = search.purchase === 'success';
-  const hasSeasonPassForPurchase = useQuery(
-    api.users.hasSeasonPassForSeason,
-    isSignedIn && showPurchaseSuccess && purchaseSeason !== SEASON_PASS_SEASON
-      ? { season: purchaseSeason }
-      : 'skip',
-  );
-  const hasPassForSuccessBanner =
-    purchaseSeason === SEASON_PASS_SEASON
-      ? hasCurrentSeasonPass
-      : hasSeasonPassForPurchase;
 
   const updateNotifications = useMutation(api.users.updateNotificationSettings);
   const updateProfile = useMutation(api.users.updateProfile);
@@ -221,16 +188,6 @@ function SettingsPage() {
           </p>
         </header>
 
-        {showPurchaseSuccess ? (
-          <PurchaseSuccessBanner
-            season={purchaseSeason}
-            hasSeasonPass={hasPassForSuccessBanner}
-            onDismiss={() => {
-              void navigate({ to: '/settings', replace: true });
-            }}
-          />
-        ) : null}
-
         <div className="grid items-start gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
           <nav
             aria-label="Settings sections"
@@ -265,13 +222,6 @@ function SettingsPage() {
             <ProfileSection user={me} {...profileForm} />
 
             {seasonPicksAnnounced ? <DefaultPicksSettings /> : null}
-
-            {hasCurrentSeasonPass === true ? (
-              <SeasonPassSection
-                season={SEASON_PASS_SEASON}
-                hasSeasonPass={hasCurrentSeasonPass}
-              />
-            ) : null}
 
             <RegionalSection
               timezone={displayTimezone}

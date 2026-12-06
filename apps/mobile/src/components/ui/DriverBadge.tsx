@@ -53,7 +53,7 @@ export function DriverBadge({
   interactive?: boolean;
   /**
    * A driver the player has picked wears their team's colour as a fill
-   * (docs/design-display-register.md, "Picked drivers"), in place of the bar.
+   *, in place of the bar.
    */
   picked?: boolean;
   style?: StyleProp<ViewStyle>;

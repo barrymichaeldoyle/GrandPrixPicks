@@ -296,7 +296,6 @@ const ROUTES: {
   },
   { module: './terms', path: '/terms' },
   { module: './privacy', path: '/privacy' },
-  { module: './refund-policy', path: '/refund-policy' },
   {
     module: './index',
     path: '/',

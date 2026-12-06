@@ -1,7 +1,9 @@
 import {
   defaultSeasonPicksSeason,
-  SEASON_PICKS_ANNOUNCED,
+  SEASON_PICKS_ANNOUNCED_AT,
+  seasonPicksAnnounced,
   seasonPicksLockAt,
+  seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
 import { ConvexError, v } from 'convex/values';
 
@@ -116,32 +118,33 @@ export const getMySeasonPicks = query({
 });
 
 /**
- * Whether season picks and default picks are announced, and the season they
- * are about, for a client that cannot read `SEASON_PICKS_ANNOUNCED` itself.
+ * Whether season picks and default picks are announced, when they are (or
+ * were), and the season they are about, for a client that cannot read
+ * `SEASON_PICKS_ANNOUNCED_AT` from its own bundle.
  *
- * The mobile app has no over-the-air updates, so a constant compiled into a
- * binary could only change with an App Store release. It asks here instead:
- * the backend deploys with the same push that flips the constant. Reads no
- * table and no viewer, so every client shares one cached answer.
- *
- * Unannounced it says only that: no season, no lock.
+ * The mobile app's binary only changes with a store release, so it asks here.
+ * Reads no table and no viewer, so every client shares one cached answer; and
+ * because a cached answer does not move with the clock, `announcedAt` and
+ * `lockAt` come back too, for the client to compare with its own clock.
  */
 export const getSeasonPicksStatus = query({
   args: {},
   returns: v.object({
     announced: v.boolean(),
+    announcedAt: v.number(),
     season: v.union(v.number(), v.null()),
     lockAt: v.union(v.number(), v.null()),
     isLocked: v.boolean(),
   }),
-  handler: async () => seasonPicksStatus(SEASON_PICKS_ANNOUNCED, Date.now()),
+  handler: async () => seasonPicksStatus(Date.now()),
 });
 
-/** The body of {@link getSeasonPicksStatus}, with the flag passed in for tests. */
-export function seasonPicksStatus(announced: boolean, now: number) {
-  const target = announced ? resolveSeason(undefined, now) : null;
+/** The body of {@link getSeasonPicksStatus}, with the clock passed in for tests. */
+export function seasonPicksStatus(now: number) {
+  const target = resolveSeason(undefined, now);
   return {
-    announced,
+    announced: seasonPicksAnnounced(now),
+    announcedAt: SEASON_PICKS_ANNOUNCED_AT,
     season: target?.season ?? null,
     lockAt: target?.lockAt ?? null,
     isLocked: target?.isLocked ?? false,
@@ -310,6 +313,10 @@ export const saveMySeasonPicks = mutation({
     }
     if (target.isLocked) {
       throw new ConvexError('Season picks are locked');
+    }
+    const openAt = seasonPicksOpenAt(target.season);
+    if (openAt !== null && now < openAt) {
+      throw new ConvexError('Season picks are not open yet');
     }
 
     const teammatePicks = validatePicksAgainstGrid(

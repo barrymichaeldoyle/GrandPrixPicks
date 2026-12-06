@@ -16,9 +16,13 @@ file that owns it, so a change there knows to update this.
   (`f1Standings.getF1Championship`) and the weekend board
   (`races.getWeekendLeaderboardRace`) use it, so they stay on the old season
   until the new one has raced.
-- **The landing page.** With no upcoming race it shows `OffSeasonHero`, which
-  counts down to the opener in `apps/web/src/lib/calendar2027.ts` and takes
-  addresses for one email (`seasonReminders.ts`).
+- **The landing page.** With no upcoming race it shows `OffSeasonHero`, a
+  start gantry whose lights mark the milestones to the opener in
+  `apps/web/src/lib/calendar2027.ts`, and takes addresses for one email
+  (`seasonReminders.ts`).
+- **When round 1 opens.** Not when it is seeded: `loadNextUpcomingRace`
+  returns nothing until the season's season picks lock (`weekendPicksOpenAt`,
+  the start of testing), so the 2027 rounds can be seeded early.
 - **The signed-in dashboard.** `DashboardSeasonCard`
   (`apps/web/src/routes/-dashboard/DashboardSeasonCard.tsx`) takes the picks
   card's place while `seasonRecap.getMyOffSeasonRecap` returns a season: no
@@ -76,31 +80,25 @@ file that owns it, so a change there knows to update this.
    seeders' default follow `LINEUP_SEASON`, which moves on the day picks
    open. **Done for 2027 on 2026-12-05** (`TEAMMATE_PAIRINGS_2027`, all 22
    drivers already in the roster), because season picks need the grid before
-   the calendar exists. Declared only: nothing is seeded and `LINEUP_SEASON`
-   is still 2026.
+   the calendar exists. Seeded on dev and prod on 2026-12-06
+   (`seed:applyLineup '{"season":2027}'`: 22 stints, 11 matchups, no feed
+   events because nobody moves seat), so round 1's duels need nothing more.
+   `LINEUP_SEASON` is still 2026: it moves when the 2027 races are seeded.
 4. **Circuits.** Every round of `calendar2027.ts` resolves to a circuit and a
    flag (`calendar2027.test.ts`). A new venue needs an entry in
    `packages/shared/src/circuits.ts` and `raceCountries.ts`.
 
-## On the day picks open
+## When the new season's races are seeded
 
-1. Seed the new season, on dev first: `seed:seedRaces '{"season":2027}'`,
-   then `seed:applyLineup '{"season":2027}'` (roster, stints, matchups).
-   Each refuses a season with nothing declared instead of writing nothing.
-   Then move `LINEUP_SEASON` to the new season so the defaults and
+1. Seed the new season, on dev first: `seed:seedRaces '{"season":2027}'`
+   (round 1 stays closed until testing starts, however early this runs:
+   `weekendPicksOpenAt`). For 2027 `seed:applyLineup` has already run; it is
+   safe to re-run. Then move `LINEUP_SEASON` to the new season so the defaults and
    `currentPairings` follow.
-2. **Season Pass.** Create the new season's price in Paddle, set
-   `PADDLE_SEASON_PASS_PRICE_ID`, and move `SEASON_PASS_SEASON`
-   (`packages/shared/src/seasonPass.ts`) to the new season. The pricing page,
-   checkout route, webhook and settings page all read that one constant. A
-   pass covers one season: `resolvePlan` checks it against `getCurrentSeason`,
-   so last season's holders are on the free plan from the moment the new
-   season is seeded, and the pricing page should be selling the new pass by
-   then.
-3. **Web constants.** `CURRENT_SEASON` in `apps/web/src/lib/site.ts` (titles,
+2. **Web constants.** `CURRENT_SEASON` in `apps/web/src/lib/site.ts` (titles,
    descriptions, JSON-LD) and `SEASON` in `apps/web/src/routes/f1-standings.tsx`.
    Move the standings page only once the new season has a result to show.
-4. **Tell the waiting list.**
+3. **Tell the waiting list.**
    `scripts/gpp.mjs run seasonReminders:sendPicksOpen '{"season":2027}' --prod --apply`.
    It refuses until the next race open for picks is in that season, sends 100
    at a time, and never writes to an address twice. Run it again while it
@@ -108,12 +106,9 @@ file that owns it, so a change there knows to update this.
 
 ## Known gaps
 
-- Between the last race and the day `SEASON_PASS_SEASON` moves, no pass is
-  on sale. `billing.isSeasonPassOnSale` is false once a season's final race
-  has started, so `/pricing` says the season has finished and the checkout
-  route (`server/routes/api/paddle/checkout.post.ts`) refuses. Selling next
-  season's pass earlier means doing step 2 above earlier: the query answers
-  true as soon as that season has a race seeded.
+- No Season Pass step: the paid plan was shelved on 2026-12-06 and nothing
+  is sold (`docs/pro-subscription-migration.md`). `SEASON_PASS_SEASON` only
+  bounds what the dormant Paddle webhook may grant, so it can stay put.
 - `calendar2027.ts` and the `/f1-2027-calendar` page are named for one season.
 
 ## Season picks and default picks

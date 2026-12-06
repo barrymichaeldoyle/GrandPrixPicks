@@ -30,7 +30,7 @@ import { withLoaderSpan } from '@/lib/loaderSpan';
 import { PAGE_SIZE, playerCountFormatter } from './-leaderboard/constants';
 import { SCOPE_OPTIONS, timeScopeOptions } from './-leaderboard/options';
 import { SeasonPicksContent } from './-leaderboard/SeasonPicksContent';
-import { SEASON_PICKS_ANNOUNCED } from '@grandprixpicks/shared/seasonPicks';
+import { seasonPicksAnnounced } from '@grandprixpicks/shared/seasonPicks';
 import {
   seasonPicksBoardVisible,
   useSeasonPicksAnnounced,
@@ -62,7 +62,7 @@ export const Route = createFileRoute('/leaderboard')({
       search.time === 'weekend' ||
       search.time === 'season' ||
       // Unannounced, the view does not exist and the link means nothing.
-      (search.time === 'season_picks' && SEASON_PICKS_ANNOUNCED)
+      (search.time === 'season_picks' && seasonPicksAnnounced(Date.now()))
         ? search.time
         : undefined;
     const scope =
@@ -109,7 +109,7 @@ export const Route = createFileRoute('/leaderboard')({
       ]);
       // The season picks board, server-rendered when it is the view asked
       // for. Never read while season picks are unannounced.
-      if (SEASON_PICKS_ANNOUNCED && deps.time === 'season_picks') {
+      if (seasonPicksAnnounced(Date.now()) && deps.time === 'season_picks') {
         await context.queryClient.ensureQueryData(
           convexQuery(api.seasonPicks.getSeasonPicksBoard, {}),
         );

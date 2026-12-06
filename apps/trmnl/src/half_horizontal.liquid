@@ -49,26 +49,26 @@
     {% endif %}
   </div>
 </div>
-{% elsif standings %}
-<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--top layout--stretch-x gap--large">
-  <div class="flex flex--col gap--small flex-none">
+{% elsif off_season %}
+{% comment %}
+  The off-season: the season and what comes before it on the left, with the
+  QR code; the news fills the right. While season picks are open, their call
+  takes the events' place in landscape: the QR code leads to both. Portrait
+  is tall enough for the call, the events and the news, stacked.
+{% endcomment %}
+<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--top layout--stretch-x gap--large portrait:gap--medium">
+  <div class="flex flex--col flex--stretch-x gap--small w--[45%] portrait:w--full">
     <div class="flex flex--row flex--center-y gap--small w--full">
-      <div class="grow">{% render "standings_header", standings: standings, title_size: "lg:title--large", detail_size: "lg:label--base" %}</div>
-      <div class="flex-none">{% render "qr", url: standings.url %}</div>
+      <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "lg:title--large" %}</div>
+      <div class="flex-none">{% render "qr", url: off_season.url %}</div>
     </div>
-    <div class="flex flex--col gap--small">
-      {% render "leader", standings: standings, value_size: "value--small lg:value--large" %}
-      {% if standings.constructors.first.name != blank %}
-      <span class="label label--small lg:label--base w--full" data-clamp="1">Constructors: {{ standings.constructors.first.name }}</span>
-      {% endif %}
+    {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+    <div class="{% if off_season.season_picks %}hidden portrait:block{% endif %}">
+      {% render "off_season_events", off_season: off_season, name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
     </div>
   </div>
-  {% comment %}
-    One table: two side by side wrapped every name and ran into the title bar.
-    The constructors' champion is named under the drivers' instead.
-  {% endcomment %}
-  <div class="grow flex flex--col flex--stretch-x flex--center-y h--full portrait:h--auto">
-    {% render "standings_table", label: "Drivers", rows: standings.drivers, limit: 5, offset: 0, size: "table--xsmall lg:table--small" %}
+  <div class="grow h--full portrait:h--0 w--full">
+    {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true %}
   </div>
 </div>
 {% else %}

@@ -12,6 +12,7 @@ import { RaceCard } from '@/components/RaceCard';
 import { getRaceWriteup } from '@/lib/raceWriteups';
 import { SHOW_DEV_TIME_CONTROLS } from '@/lib/devFlags';
 import { routeQuery } from '@/lib/routeQuery';
+import { isSeasonOver } from '@/lib/seasonOver';
 import {
   breadcrumbSchema,
   CURRENT_SEASON,
@@ -43,9 +44,16 @@ export const Route = createFileRoute('/races/')({
     // in its title, description and structured data, which meant a season
     // rollover silently shipped a calendar labelled with last year.
     const season = loaderData?.season ?? CURRENT_SEASON;
+    // A finished season has nothing left to predict, so the description stops
+    // offering it. Read from the calendar, so it reads right again once the
+    // next season's rounds are on it.
+    const seasonOver =
+      loaderData != null && isSeasonOver(loaderData.races, loaderData.nextRace);
     const meta = pageMeta({
       title: `${season} F1 Race Calendar & Predictions | Grand Prix Picks`,
-      description: `Browse the full ${season} Formula 1 calendar. Make your top 5 predictions for upcoming Grands Prix, track results, and climb the season leaderboard.`,
+      description: seasonOver
+        ? `The full ${season} Formula 1 calendar, with the results of every round.`
+        : `Browse the full ${season} Formula 1 calendar. Make your top 5 predictions for upcoming Grands Prix, track results, and climb the season leaderboard.`,
       path: '/races',
     });
 
@@ -109,9 +117,10 @@ function RacesPage() {
   const season = liveSeason?.season ?? initialSeason;
   const nextRace = liveNextRace ?? initialNextRace;
   const now = useNow(0);
-  const [view, setView] = useState<'upcoming' | 'completed' | 'all'>(
-    'upcoming',
-  );
+  // Null until the reader picks a tab, so the default can follow the data.
+  const [selectedView, setView] = useState<
+    'upcoming' | 'completed' | 'all' | null
+  >(null);
   const orderedRaces = [...races].sort((a, b) => a.round - b.round);
   /*
    * The calendar is where a write-up gets found.
@@ -123,6 +132,10 @@ function RacesPage() {
    * same shape once fixed the orphaned practice pages; those are 301s now, so
    * the all-rounds list below is the only one of its kind left.
    */
+  const seasonOver = isSeasonOver(races, nextRace);
+  // Once nothing is left to race, an "Upcoming" tab that opens empty is a
+  // dead end: lead with the rounds that ran.
+  const view = selectedView ?? (seasonOver ? 'completed' : 'upcoming');
   const previewRaces = orderedRaces.flatMap((race) => {
     const writeup = getRaceWriteup(race.slug);
     return writeup ? [{ race, writeup }] : [];
@@ -195,7 +208,11 @@ function RacesPage() {
             <div className="reveal-up reveal-delay-2">
               <PageHeader
                 title={`${season} race calendar`}
-                subtitle="Pick the top five before each session locks."
+                subtitle={
+                  seasonOver
+                    ? `The ${season} season is over.`
+                    : 'Pick the top five before each session locks.'
+                }
                 actionsPlacement="trailing"
                 actions={
                   <div
@@ -314,15 +331,24 @@ function RacesPage() {
 
           {previewRaces.length > 0 ? (
             <nav
-              aria-label="Weekend previews"
+              aria-label={seasonOver ? 'Race write-ups' : 'Weekend previews'}
               className="mt-10 border-t border-border pt-6"
             >
               <h2 className="font-title text-xl font-semibold text-text">
-                Read up before you pick
+                {seasonOver ? 'Race write-ups' : 'Read up before you pick'}
               </h2>
               <p className="mt-1 text-sm text-text-muted">
-                The circuit, the weekend&rsquo;s news and practice results, for
-                the rounds we have written up.
+                {seasonOver ? (
+                  <>
+                    The circuit, the weekend&rsquo;s news and the result, for
+                    the rounds we have written up.
+                  </>
+                ) : (
+                  <>
+                    The circuit, the weekend&rsquo;s news and practice results,
+                    for the rounds we have written up.
+                  </>
+                )}
               </p>
               <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2 pointer-coarse:gap-y-0">
                 {previewRaces.map(({ race, writeup }) => (
@@ -331,7 +357,8 @@ function RacesPage() {
                       to={writeup.to}
                       className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                     >
-                      Round {race.round}: {race.name} preview
+                      Round {race.round}: {race.name}{' '}
+                      {race.status === 'finished' ? 'write-up' : 'preview'}
                     </Link>
                   </li>
                 ))}

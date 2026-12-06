@@ -14,7 +14,7 @@ import { NewsApiWaitlist } from './-news-api/NewsApiWaitlist';
  * The API is `server/routes/api/v1/news`, and `docs/news-api.md` is the
  * contract this page has to agree with.
  *
- * A display-register page (`docs/design-display-register.md`): it is read by
+ * A display-register page: it is read by
  * someone deciding whether to build on the API, so it shows stories the way
  * the site draws them, as team-colour bands, beside the record behind one.
  * Chartreuse is still only one action: getting a free key, on
@@ -378,9 +378,10 @@ function NewsApiPage() {
           <div className="gpp-reading-copy mt-6 grid gap-x-12 gap-y-6 text-text-muted lg:grid-cols-3">
             <p>
               <strong className={leadClass}>Every story has one source.</strong>{' '}
-              It is written from that article and links to it. The last five
-              race weekends had between 24 and 88 stories each, from Formula 1,
-              the FIA, Motorsport.com, The Race, RaceFans and others.
+              It is written from that article and links to it. From Monza to Abu
+              Dhabi in 2026, each race weekend had between 14 and 88 stories,
+              from Formula 1, the FIA, Motorsport.com, The Race, RaceFans and
+              others.
             </p>
             <p>
               <strong className={leadClass}>A correction keeps its id.</strong>{' '}

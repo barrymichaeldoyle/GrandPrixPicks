@@ -1,6 +1,6 @@
 import {
   defaultSeasonPicksSeason,
-  SEASON_PICKS_ANNOUNCED,
+  seasonPicksAnnounced,
   seasonPicksLockAt,
 } from '@grandprixpicks/shared/seasonPicks';
 import { createContext, useContext } from 'react';
@@ -9,16 +9,15 @@ import type { ReactNode } from 'react';
 /**
  * Whether season picks and default picks may be shown, for components.
  *
- * The value is `SEASON_PICKS_ANNOUNCED` (`@grandprixpicks/shared/seasonPicks`)
- * and nothing in the app overrides it. The provider exists so a test or a
- * Storybook story can render the announced state while the flag is still off;
- * nothing outside those may mount it.
+ * The answer is `seasonPicksAnnounced(Date.now())`
+ * (`@grandprixpicks/shared/seasonPicks`), read on each render, and nothing in
+ * the app overrides it. The provider exists so a test or a Storybook story can
+ * render either state whatever the date; nothing outside those may mount it.
  *
- * Route loaders, which run outside React, read the constant directly.
+ * Route loaders, which run outside React, call `seasonPicksAnnounced`
+ * directly.
  */
-const SeasonPicksAnnouncedContext = createContext<boolean>(
-  SEASON_PICKS_ANNOUNCED,
-);
+const SeasonPicksAnnouncedContext = createContext<boolean | null>(null);
 
 export function SeasonPicksAnnouncedProvider({
   announced,
@@ -35,7 +34,9 @@ export function SeasonPicksAnnouncedProvider({
 }
 
 export function useSeasonPicksAnnounced(): boolean {
-  return useContext(SeasonPicksAnnouncedContext);
+  return (
+    useContext(SeasonPicksAnnouncedContext) ?? seasonPicksAnnounced(Date.now())
+  );
 }
 
 /**

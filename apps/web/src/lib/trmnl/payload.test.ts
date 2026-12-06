@@ -903,6 +903,64 @@ describe('the off-season payload', () => {
   });
 });
 
+describe('the off-season screen', () => {
+  function offSeason(iso: string, overrides: Partial<TrmnlInput> = {}) {
+    return buildTrmnlPayload(input({ race: null, now: at(iso), ...overrides }))
+      .off_season;
+  }
+
+  it('lists testing and round 1 for the season it waits for', () => {
+    expect(offSeason('2026-12-08T09:00:00Z')).toEqual({
+      title: 'Formula 1 2027',
+      events: [
+        { name: 'Testing', detail: 'Bahrain', dates: '24 – 27 Feb' },
+        { name: 'Bahrain GP', detail: 'Round 1', dates: '12 – 14 Mar' },
+      ],
+      season_picks: null,
+      url: 'https://grandprixpicks.com/t/off',
+    });
+  });
+
+  it('asks for season picks from the moment they open', () => {
+    expect(offSeason('2026-12-31T23:59:00Z')?.season_picks).toBe(null);
+    const open = offSeason('2027-01-01T00:00:00Z');
+    expect(open?.season_picks).toEqual({
+      title: 'Make your season picks',
+      detail: 'Predict the 2027 championship before',
+      closes: '24 Feb',
+    });
+    expect(open?.url).toBe('https://grandprixpicks.com/t/picks');
+  });
+
+  it('stops asking when season picks lock at the start of testing', () => {
+    const testing = offSeason('2027-02-25T09:00:00Z');
+    expect(testing?.season_picks).toBe(null);
+    expect(testing?.url).toBe('https://grandprixpicks.com/t/off');
+    expect(testing?.events.map((event) => event.name)).toEqual([
+      'Testing',
+      'Bahrain GP',
+    ]);
+    expect(
+      offSeason('2027-02-28T00:00:00Z')?.events.map((event) => event.name),
+    ).toEqual(['Bahrain GP']);
+  });
+
+  it('keeps calendar days whole in a zone west of Greenwich', () => {
+    const events = offSeason('2026-12-08T09:00:00Z', {
+      timeZone: 'America/Los_Angeles',
+      locale: 'en-US',
+    })?.events;
+    expect(events?.map((event) => event.dates)).toEqual([
+      'Feb 24 – 27',
+      'Mar 12 – 14',
+    ]);
+  });
+
+  it('is null while there is a race', () => {
+    expect(buildTrmnlPayload(input()).off_season).toBe(null);
+  });
+});
+
 describe('resolveTrmnlLanding', () => {
   const utm = 'utm_source=trmnl&utm_medium=qr&utm_campaign=trmnl_plugin';
 
@@ -912,7 +970,16 @@ describe('resolveTrmnlLanding', () => {
     );
   });
 
-  it('lands the off-season code on the standings', () => {
+  it('lands the off-season codes on the home page', () => {
+    expect(resolveTrmnlLanding('/t/off')).toBe(
+      `/?${utm}&utm_content=off_season`,
+    );
+    expect(resolveTrmnlLanding('/t/picks')).toBe(
+      `/?${utm}&utm_content=season_picks`,
+    );
+  });
+
+  it('still lands the code older markup draws on the standings', () => {
     expect(resolveTrmnlLanding('/t/standings')).toBe(
       `/f1-standings?${utm}&utm_content=off_season`,
     );

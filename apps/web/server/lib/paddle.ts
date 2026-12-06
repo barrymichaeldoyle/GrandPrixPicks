@@ -2,21 +2,6 @@ import { SEASON_PASS_SEASON } from '@grandprixpicks/shared/seasonPass';
 import { api } from '@convex-generated/api';
 import { ConvexHttpClient } from 'convex/browser';
 
-type PaddleApiResponse<TData> = {
-  data?: TData;
-  error?: {
-    code?: string;
-    detail?: string;
-  };
-};
-
-type PaddleCheckoutResponseData = {
-  id: string;
-  checkout?: {
-    url?: string | null;
-  } | null;
-};
-
 type PaddleCompletedTransactionEvent = {
   event_id?: string;
   event_type?: string;
@@ -43,29 +28,16 @@ type PaddleCompletedTransactionEvent = {
   };
 };
 
-const PADDLE_API_BASE = 'https://api.paddle.com';
-const PADDLE_VERSION = '1';
 /**
- * The seasons a pass is on sale for: `SEASON_PASS_SEASON`, and there is one
- * price. The checkout route and the webhook both hold to this: Paddle.js
- * can open a checkout from the browser with any custom data, so a season
- * checked only at our checkout route sold a 2031 pass at that price.
+ * The seasons a pass could be granted for: `SEASON_PASS_SEASON`. Nothing is on
+ * sale (the checkout route was removed on 2026-12-06), but the webhook still
+ * holds to this: Paddle.js can open a checkout from the browser with any
+ * custom data, so the season is never taken on trust.
  */
-export const SELLABLE_SEASONS: ReadonlySet<number> = new Set([
-  SEASON_PASS_SEASON,
-]);
+const SELLABLE_SEASONS: ReadonlySet<number> = new Set([SEASON_PASS_SEASON]);
 
 export function getPaddleConfig() {
-  const apiKey = process.env.PADDLE_API_KEY;
-  const seasonPassPriceId = process.env.PADDLE_SEASON_PASS_PRICE_ID;
-  const webhookSecret = process.env.PADDLE_WEBHOOK_SECRET;
-
-  return {
-    apiBase: process.env.PADDLE_API_BASE ?? PADDLE_API_BASE,
-    apiKey,
-    seasonPassPriceId,
-    webhookSecret,
-  };
+  return { webhookSecret: process.env.PADDLE_WEBHOOK_SECRET };
 }
 
 function constantTimeEqual(a: string, b: string): boolean {
@@ -153,70 +125,6 @@ export async function verifyPaddleWebhookSignature(params: {
   const expected = await hmacHex(params.webhookSecret, signedPayload);
 
   return signatures.some((candidate) => constantTimeEqual(candidate, expected));
-}
-
-export async function createPaddleSeasonCheckout(params: {
-  clerkUserId: string;
-  clerkSubject?: string;
-  season?: number;
-}) {
-  const config = getPaddleConfig();
-  if (!config.apiKey) {
-    throw new Error('Missing PADDLE_API_KEY');
-  }
-  if (!config.seasonPassPriceId) {
-    throw new Error('Missing PADDLE_SEASON_PASS_PRICE_ID');
-  }
-
-  const season = Number.isInteger(params.season)
-    ? (params.season as number)
-    : SEASON_PASS_SEASON;
-
-  const response = await fetch(`${config.apiBase}/transactions`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.apiKey}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'Paddle-Version': PADDLE_VERSION,
-    },
-    body: JSON.stringify({
-      collection_mode: 'automatic',
-      items: [
-        {
-          price_id: config.seasonPassPriceId,
-          quantity: 1,
-        },
-      ],
-      custom_data: {
-        clerkUserId: params.clerkUserId,
-        clerkSubject: params.clerkSubject,
-        season,
-      },
-    }),
-  });
-
-  const payload =
-    (await response.json()) as PaddleApiResponse<PaddleCheckoutResponseData>;
-
-  if (!response.ok || !payload.data) {
-    const detail =
-      payload.error?.detail ?? `Paddle request failed (${response.status})`;
-    throw new Error(detail);
-  }
-
-  const checkoutUrl = payload.data.checkout?.url;
-
-  if (!checkoutUrl) {
-    throw new Error(
-      'Paddle did not return a checkout URL for this transaction',
-    );
-  }
-
-  return {
-    transactionId: payload.data.id,
-    checkoutUrl,
-  };
 }
 
 export function parsePaddleWebhook(

@@ -142,11 +142,6 @@ const staticEntries: SitemapEntry[] = [
     priority: '0.5',
   },
   {
-    loc: `${siteConfig.url}/refund-policy`,
-    changefreq: 'monthly',
-    priority: '0.6',
-  },
-  {
     loc: `${siteConfig.url}/terms`,
     changefreq: 'monthly',
     priority: '0.6',

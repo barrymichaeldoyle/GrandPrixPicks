@@ -84,27 +84,21 @@
   {% endif %}
   </div>
 </div>
-{% elsif standings %}
+{% elsif off_season %}
+{% comment %}
+  The off-season: the season and the QR code, what comes before it, the
+  call to make season picks while they are open, then the news.
+{% endcomment %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
-  <div class="flex flex--row flex--center-y gap--medium portrait:hidden">
-    <div class="grow">
-      {% render "standings_header", standings: standings, title_size: "lg:title--large", detail_size: "lg:label--large" %}
-    </div>
-    {% render "qr", url: standings.url %}
+  <div class="flex flex--row flex--center-y gap--medium w--full">
+    <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "lg:title--large" %}</div>
+    <div class="flex-none">{% render "qr", url: off_season.url %}</div>
   </div>
-  <div class="hidden portrait:block">
-    {% render "standings_header", standings: standings, title_size: "lg:title--large", detail_size: "lg:label--large" %}
-    {% render "qr", url: standings.url %}
-  </div>
-  <div class="grow flex flex--col flex--stretch-x gap--auto">
-    {% render "standings_table", label: "Drivers", rows: standings.drivers, limit: 10, offset: 0, size: "table--small portrait:table--xsmall lg:table--large lg:portrait:table--small" %}
-    {% comment %}
-      The constructors only fit under the drivers on the tall portrait half,
-      and on a portrait X only at the smaller row height.
-    {% endcomment %}
-    <div class="hidden portrait:block">
-      {% render "standings_table", label: "Constructors", rows: standings.constructors, limit: 10, offset: 0, size: "table--small portrait:table--xsmall lg:table--large lg:portrait:table--small" %}
-    </div>
+  {% render "off_season_events", off_season: off_season, name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+  {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+  {% comment %}h--0 with grow fixes the news's height before overflow measures it, so headlines that do not fit are dropped rather than drawn under the title bar.{% endcomment %}
+  <div class="grow h--0 w--full">
+    {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true, top: true %}
   </div>
 </div>
 {% else %}

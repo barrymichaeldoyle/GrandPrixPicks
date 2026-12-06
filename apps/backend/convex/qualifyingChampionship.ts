@@ -193,6 +193,16 @@ export async function loadQualifyingChampionship(ctx: ReadCtx, season: number) {
     lastUpdated: qualifying.lastUpdated,
     /** Rounds with a published qualifying result. */
     roundsScored: qualifying.roundsScored,
+    /**
+     * Every round on the calendar is in both tables, so the page can say who
+     * won rather than who leads. Read from the real championship, because the
+     * page quotes each driver's real position too, and that is only final
+     * once the last Grand Prix is in.
+     */
+    seasonComplete:
+      championship.roundsTotal > 0 &&
+      championship.roundsScored > 0 &&
+      championship.nextRound === null,
     drivers: driverDeltas,
     constructors: buildTeamDeltas(qualifying, championship),
     movers: rankMovers(driverDeltas, MOVERS_LIMIT),

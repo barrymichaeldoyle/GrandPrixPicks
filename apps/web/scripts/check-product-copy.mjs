@@ -14,7 +14,7 @@ const ignoredPathPatterns = [
   /\/storybook\//,
   /\.(?:test|spec|stories)\.[cm]?[jt]sx?$/,
   /\/routeTree\.gen\.ts$/,
-  /\/routes\/(?:terms|privacy|refund-policy|results-policy)\.tsx$/,
+  /\/routes\/(?:terms|privacy|results-policy)\.tsx$/,
 ];
 
 const ignoredAttributeNames = new Set([

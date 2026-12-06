@@ -69,7 +69,7 @@ describe('service worker cache policy', () => {
     expect(isCacheablePagePath('/races')).toBe(true);
     expect(isCacheablePagePath('/races/australian-gp')).toBe(true);
     expect(isCacheablePagePath('/leaderboard')).toBe(true);
-    expect(isCacheablePagePath('/pricing')).toBe(true);
+    expect(isCacheablePagePath('/terms')).toBe(true);
 
     expect(isCacheablePagePath('/me')).toBe(false);
     expect(isCacheablePagePath('/settings')).toBe(false);

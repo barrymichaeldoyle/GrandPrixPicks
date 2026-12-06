@@ -118,13 +118,6 @@ const STATIC_COMMANDS: readonly PaletteCommand[] = [
     keywords: ['h2h', 'head to head', 'duels', 'qualifying'],
   },
   {
-    id: 'pricing',
-    label: 'Season Pass',
-    group: 'Go to',
-    href: '/pricing',
-    keywords: ['billing', 'upgrade', 'plan', 'pro', 'price'],
-  },
-  {
     id: 'how-to-play',
     label: 'How to play',
     group: 'Guides',

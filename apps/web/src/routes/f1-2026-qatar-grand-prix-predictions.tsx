@@ -30,6 +30,9 @@ const PIRELLI_2025_SOURCE =
 /** Pirelli's 2025 prescription: the 25-lap limit per set and why. */
 const PIRELLI_LAP_LIMIT_SOURCE =
   'https://press.pirelli.com/a-maximum-of-25-laps-per-tyre-set-in-qatar/';
+/** Autosport, 20 November 2026: the limit returns for 2026 at 27 laps. */
+const LAP_LIMIT_2026_SOURCE =
+  'https://www.autosport.com/f1/news/pirelli-reintroduces-stint-limit-for-f1-qatar-gp/10875958/';
 const RACE_2025_SOURCE =
   'https://www.formula1.com/en/latest/article/verstappen-wins-qatar-gp-as-title-battle-goes-to-abu-dhabi-with-piastri.5KlYT7q8OcrJ7AnMALjkxJ';
 const RESULT_2025_SOURCE =
@@ -42,9 +45,9 @@ const RESULT_2025_SOURCE =
  */
 const FAQS = [
   {
-    question: 'When is the 2026 Qatar Grand Prix?',
+    question: 'When was the 2026 Qatar Grand Prix?',
     answer:
-      'The race starts at 19:00 Qatar time on Sunday 29 November 2026. Practice begins on Friday 27 November, and qualifying starts at 21:00 on Saturday 28 November.',
+      'The race started at 19:00 Qatar time on Sunday 29 November 2026. Practice began on Friday 27 November, and qualifying started at 21:00 on Saturday 28 November.',
   },
   {
     question: 'Who won the 2025 Qatar Grand Prix?',
@@ -160,7 +163,7 @@ function Circuit() {
         than to Las Vegas the week before: the track keeps the heat of the day,
         and in past years some drivers have felt unwell by the finish. Sand
         blows onto the circuit from the desert, so grip changes through the
-        weekend. In 2025 Qatar was the last sprint of the season. In 2026 it is
+        weekend. In 2025 Qatar was the last sprint of the season. In 2026 it was
         a standard weekend with three practice sessions.{' '}
         <ExternalSource href={PIRELLI_2025_SOURCE}>
           Pirelli&rsquo;s 2025 preview
@@ -200,10 +203,17 @@ function Tyres() {
         Safety Car. Over 57 laps that meant at least two pit stops for everyone,
         and Pirelli told each team before the start how many laps each set had
         left. A similar limit had been used in 2023, when the kerbs were cutting
-        the sidewalls; the kerbs were changed for 2024. Whether the limit
-        returns in 2026 is announced in the two weeks before the race.{' '}
+        the sidewalls; the kerbs were changed for 2024.{' '}
         <ExternalSource href={PIRELLI_LAP_LIMIT_SOURCE}>
           Pirelli&rsquo;s 2025 prescription
+        </ExternalSource>
+        .
+      </p>
+      <p className="gpp-reading-copy mt-3 text-text-muted">
+        Pirelli brought the limit back for 2026, at <Figure>27 laps</Figure> per
+        stint.{' '}
+        <ExternalSource href={LAP_LIMIT_2026_SOURCE}>
+          Autosport on the 2026 limit
         </ExternalSource>
         .
       </p>
@@ -236,8 +246,8 @@ function LastYear() {
       <p className="gpp-reading-copy mt-3 text-text-muted">
         The official top five was Verstappen, Piastri, Sainz, Norris and
         Antonelli. Sainz&rsquo;s third was his second podium of the season for
-        Williams. Verstappen has won the last three races here, and Lewis
-        Hamilton won the first, from pole, in 2021.{' '}
+        Williams. Verstappen won all three races here from 2023 to 2025, and
+        Lewis Hamilton won the first, from pole, in 2021.{' '}
         <ExternalSource href={RESULT_2025_SOURCE}>
           The official classification
         </ExternalSource>{' '}

@@ -9,15 +9,19 @@ import {
 
 const LOCK = Date.UTC(2027, 1, 24);
 const BEFORE = LOCK - 1;
+const NEW_YEAR = Date.UTC(2027, 0, 1);
 
 const announced = {
   announced: true,
+  announcedAt: NEW_YEAR,
   season: 2027,
   lockAt: LOCK,
   isLocked: false,
 };
+// A season that is never announced within these tests.
 const unannounced = {
   announced: false,
+  announcedAt: Date.UTC(2099, 0, 1),
   season: null,
   lockAt: null,
   isLocked: false,
@@ -25,14 +29,20 @@ const unannounced = {
 
 describe('seasonPicksAnnounced', () => {
   it('shows nothing while loading, unannounced or signed out', () => {
-    expect(seasonPicksAnnounced(undefined, true)).toBe(false);
-    expect(seasonPicksAnnounced(null, true)).toBe(false);
-    expect(seasonPicksAnnounced(unannounced, true)).toBe(false);
-    expect(seasonPicksAnnounced(announced, false)).toBe(false);
+    expect(seasonPicksAnnounced(undefined, true, BEFORE)).toBe(false);
+    expect(seasonPicksAnnounced(null, true, BEFORE)).toBe(false);
+    expect(seasonPicksAnnounced(unannounced, true, BEFORE)).toBe(false);
+    expect(seasonPicksAnnounced(announced, false, BEFORE)).toBe(false);
   });
 
   it('shows the surfaces once the server says announced', () => {
-    expect(seasonPicksAnnounced(announced, true)).toBe(true);
+    expect(seasonPicksAnnounced(announced, true, BEFORE)).toBe(true);
+  });
+
+  it('trusts the device clock over a cached "not yet"', () => {
+    const cached = { ...announced, announced: false };
+    expect(seasonPicksAnnounced(cached, true, NEW_YEAR - 1)).toBe(false);
+    expect(seasonPicksAnnounced(cached, true, NEW_YEAR)).toBe(true);
   });
 });
 

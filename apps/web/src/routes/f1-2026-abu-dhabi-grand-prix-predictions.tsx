@@ -43,9 +43,9 @@ const RESULT_2025_SOURCE =
  */
 const FAQS = [
   {
-    question: 'When is the 2026 Abu Dhabi Grand Prix?',
+    question: 'When was the 2026 Abu Dhabi Grand Prix?',
     answer:
-      'The race starts at 17:00 Gulf time on Sunday 6 December 2026. Practice begins on Friday 4 December, and qualifying starts at 18:00 on Saturday 5 December.',
+      'The race started at 17:00 Gulf time on Sunday 6 December 2026. Practice began on Friday 4 December, and qualifying started at 18:00 on Saturday 5 December.',
   },
   {
     question: 'Who won the 2025 Abu Dhabi Grand Prix?',

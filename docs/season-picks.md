@@ -1,7 +1,8 @@
 # Season picks and default picks
 
 Two features for the 2027 season, built on 2026-12-05. Both are **unannounced**
-until January 2027: the backend exists and is tested, but no page, email,
+until 2027-01-01T00:00:00Z (`SEASON_PICKS_ANNOUNCED_AT`), when they appear by
+themselves with no deploy: the backend exists and is tested, but no page, email,
 push, bell or feed event mentions them or is triggered by them until a player
 has a 2027 default (the default picks lines in the weekend emails and on the
 dashboard), and nothing about 2026 behaves differently.
@@ -22,6 +23,14 @@ per player per season, index `by_user_season`).
   (`lib/seasonPicks.ts` `loadDeclaredPairings`), not `h2hMatchups`: season
   picks open before the season is seeded. The team-mate each pick is made
   against is filled in by the server.
+- **Opening.** `SEASON_PICKS_OPEN_AT` in the same file: 2027 opens at
+  2027-01-01T00:00:00Z. Before it `saveMySeasonPicks` refuses ("Season picks
+  are not open yet"). The surfaces appear at the same moment
+  (`SEASON_PICKS_ANNOUNCED_AT`, below).
+- **Weekends wait for the lock.** A season's weekend picks open when its
+  season picks lock (`weekendPicksOpenAt`), enforced in
+  `loadNextUpcomingRace`: round 1 is not the next race, and cannot be picked,
+  until testing starts. Players never choose between the two at once.
 - **The lock.** `SEASON_PICKS_LOCK_AT` in `packages/shared/src/seasonPicks.ts`,
   keyed by season. 2027 locks at 2027-02-24T00:00:00Z, the start of
   pre-season testing in Bahrain. Before it a player can save and edit
@@ -176,15 +185,20 @@ season, never earlier than `DEFAULT_PICKS_FIRST_SEASON`.
 
 ## Web surfaces
 
-All behind `SEASON_PICKS_ANNOUNCED` (`packages/shared/src/seasonPicks.ts`,
-false until the January 2027 announcement), read in components through
-`useSeasonPicksAnnounced` (`apps/web/src/lib/seasonPicksFlag.tsx`):
+All behind `seasonPicksAnnounced(now)` (`packages/shared/src/seasonPicks.ts`:
+true from `SEASON_PICKS_ANNOUNCED_AT`, 1 January 2027), read in components
+through `useSeasonPicksAnnounced` (`apps/web/src/lib/seasonPicksFlag.tsx`), so
+they appear on the day without a deploy:
 
 - `DashboardSeasonPicksCard`: make, edit and review season picks on the
   dashboard. It leads while picks are open.
 - `SeasonPicksContent`: the board, as the "Season picks" view of
   `/leaderboard`, from the lock onwards.
 - `DefaultPicksSection`: the default picks editor in `/settings`.
+- The TRMNL off-season screen (`buildOffSeason` in
+  `apps/web/src/lib/trmnl/payload.ts`): "Make your season picks" and a QR code
+  to the home page while `seasonPicksPhase` says open, through the same
+  announcement time. `docs/trmnl-plugin-specification.md`, section 4.
 
 Not behind the flag, because it shows nothing until a default row exists:
 `DefaultPicksLabel` marks a pick written from the default, the default picks
@@ -195,11 +209,13 @@ count only picks the player made.
 
 ## Mobile surfaces
 
-The app has no over-the-air updates, so it never reads `SEASON_PICKS_ANNOUNCED`
-from its bundle: a constant compiled into a binary could only change with an
-App Store release. It asks `seasonPicks.getSeasonPicksStatus` instead (no table
-read, no viewer, one cached answer for every client), through
-`useSeasonPicksStatus` (`apps/mobile/src/lib/useSeasonPicksStatus.ts`). The
+The app never reads `SEASON_PICKS_ANNOUNCED_AT` from its bundle: a value
+compiled into a binary only changes with a store release. It asks
+`seasonPicks.getSeasonPicksStatus` instead (no table read, no viewer, one
+cached answer for every client), through `useSeasonPicksStatus`
+(`apps/mobile/src/lib/useSeasonPicksStatus.ts`). A Convex query re-runs on
+data changes, not on the clock, so the answer carries `announcedAt` and
+`lockAt` and the app compares them with the device clock. The
 backend deploys with the push that flips the constant, so the app follows it
 live. Signed-in only: a guest asks nothing and sees none of these. While the
 answer loads or says unannounced, nothing renders and no space is kept. The
@@ -233,14 +249,15 @@ either.
 
 ## Still to do
 
-- The announcement email, and flipping `SEASON_PICKS_ANNOUNCED` with it. On
-  that day the 2027 lineup must be applied (`seed:applyLineup` for 2027), or
-  the pickers have no grid to show.
+- The announcement email (a New Year email and a picks-open email, both
+  planned, neither built). The surfaces do not wait for it: they appear at
+  `SEASON_PICKS_ANNOUNCED_AT`. The grid needs nothing seeded (season picks
+  resolve `TEAMMATE_PAIRINGS_2027` against the roster by code); the 2027
+  stints and matchups were seeded on 2026-12-06 for round 1's duels.
 - Mobile ships in the next App Store release (see "Mobile surfaces"); until
   a player has that build, the app shows none of it, and a default-written
   pick reads there as one of their own.
-- `/settings#default-picks` renders only once `SEASON_PICKS_ANNOUNCED` is
-  true, so the results email's link needs the flag flipped before the first
-  2027 lock (it will be: the announcement is in January).
+- `/settings#default-picks` renders only from `SEASON_PICKS_ANNOUNCED_AT`,
+  well before the first 2027 lock, so the results email's link always lands.
 - Profile stats and the season recap read scores and every prediction, so a
   weekend played only through default picks counts as a weekend played.

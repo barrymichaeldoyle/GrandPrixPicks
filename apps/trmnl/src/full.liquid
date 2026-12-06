@@ -160,39 +160,30 @@
   {% endif %}
   {% endif %}
 </div>
-{% elsif standings %}
+{% elsif off_season %}
 {% comment %}
-  The off-season: 22 drivers in two columns, and all 11 constructors in the
-  third. One headline and the QR code sit beside the heading so neither can
-  be pushed below the screen by the tables. In portrait, constructors follow
-  the drivers.
+  The off-season: the news takes two thirds of the screen. The narrow column
+  names the season, lists what comes before it (testing, round 1) and, while
+  season picks are open, asks for them above the QR code. In portrait the
+  column stacks above the news, with the QR code beside the heading.
 {% endcomment %}
-<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--small">
-  <div class="flex flex--row flex--center-y gap--medium portrait:hidden">
-    <div class="grow flex flex--col flex--left flex--stretch-x gap--small">
-      {% render "standings_header", standings: standings, title_size: "lg:title--xlarge", detail_size: "lg:label--large" %}
-      {% render "news", news: news, limit: 1, headline_size: "title--small lg:title--base" %}
-    </div>
-    {% render "qr", url: standings.url %}
-  </div>
-  <div class="hidden portrait:block">
-    <div class="flex flex--row flex--center-y gap--small">
-      <div class="grow">{% render "standings_header", standings: standings, title_size: "lg:title--xlarge", detail_size: "lg:label--large" %}</div>
-      <div class="flex-none">{% render "qr", url: standings.url %}</div>
-    </div>
-    {% if news.size > 0 %}{% render "news", news: news, limit: 1, headline_size: "title--small lg:title--base" %}{% endif %}
-  </div>
-  <div class="grid grid--cols-3 portrait:grid--cols-2 gap--medium grow">
-    <div class="flex flex--col flex--stretch-x flex--center-y gap--xsmall col--span-2">
-      <span class="title title--small lg:title--base">Drivers</span>
-      <div class="grid grid--cols-2 gap--medium">
-        {% assign drivers_half = standings.drivers.size | plus: 1 | divided_by: 2 %}
-        {% render "standings_table", label: "", rows: standings.drivers, limit: drivers_half, offset: 0, size: "table--xsmall lg:table--base lg:portrait:table--small" %}
-        {% render "standings_table", label: "", rows: standings.drivers, limit: drivers_half, offset: drivers_half, size: "table--xsmall lg:table--base lg:portrait:table--small" %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x">
+  <div class="grid grid--cols-3 portrait:grid--cols-1 gap--large grow h--0 portrait:h--auto">
+    <div class="flex flex--col flex--stretch-x flex--between portrait:gap--medium h--full portrait:h--auto">
+      <div class="flex flex--col flex--stretch-x gap--medium">
+        <div class="flex flex--row flex--center-y gap--small">
+          <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "title--xlarge lg:title--xxlarge" %}</div>
+          <div class="flex-none hidden portrait:block">{% render "qr", url: off_season.url, size_class: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px]" %}</div>
+        </div>
+        {% render "off_season_events", off_season: off_season, name_size: "title--base lg:title--large", detail_size: "label--base lg:label--large" %}
+      </div>
+      <div class="flex flex--col flex--left gap--small">
+        {% render "season_picks", off_season: off_season, title_size: "title--base lg:title--large", detail_size: "label--small lg:label--base" %}
+        <div class="portrait:hidden">{% render "qr", url: off_season.url, size_class: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px]" %}</div>
       </div>
     </div>
-    <div class="flex flex--col flex--stretch-x flex--center-y h--full">
-      {% render "standings_table", label: "Constructors", rows: standings.constructors, limit: 11, offset: 0, size: "table--xsmall lg:table--base lg:portrait:table--small" %}
+    <div class="col--span-2 portrait:col--span-1 h--full">
+      {% render "news", news: news, limit: 12, headline_size: "title--base lg:title--large", fill: true, empty_size: "lg:label--large" %}
     </div>
   </div>
 </div>

@@ -16,7 +16,7 @@ export const Route = createFileRoute('/terms')({
     pageMeta({
       title: 'Terms of Service | Grand Prix Picks',
       description:
-        'Terms of service for Grand Prix Picks: the rules and conditions for using the F1 prediction game, buying a season pass, and running your account.',
+        'Terms of service for Grand Prix Picks: the rules and conditions for using the F1 prediction game and running your account.',
       path: '/terms',
     }),
 });
@@ -28,7 +28,7 @@ function TermsPage() {
       <div className="mx-auto max-w-4xl px-4 py-6">
         <PageHeader
           title="Terms of service"
-          subtitle="Last updated: October 2026"
+          subtitle="Last updated: December 2026"
         />
 
         <div className="reveal-up reveal-delay-1 prose prose-invert max-w-none space-y-6 text-text-muted">
@@ -132,21 +132,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 text-xl font-semibold text-text">
-              8. Refund policy
-            </h2>
-            <p>
-              Refunds for paid products are handled in accordance with
-              Paddle&apos;s refund policy and buyer terms. Please see our{' '}
-              <Link to="/refund-policy" className="text-accent underline">
-                refund policy
-              </Link>{' '}
-              page for details on how to request a refund.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="mb-2 text-xl font-semibold text-text">9. Contact</h2>
+            <h2 className="mb-2 text-xl font-semibold text-text">8. Contact</h2>
             <p>
               For questions about these terms or the app, contact us at{' '}
               <a href={SUPPORT_MAILTO} className="text-accent underline">

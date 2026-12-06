@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 import rateLimiter from '@convex-dev/rate-limiter/test';
+import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, internal } from './_generated/api';
@@ -107,9 +108,16 @@ describe('seasonReminders', () => {
     await insertRace(
       t,
       { season: 2027, slug: 'australia-2027', status: 'upcoming' },
-      NOW + 60 * DAY,
+      NOW + 90 * DAY,
     );
 
+    // Seeded is not open: 2027 weekends wait for testing to start.
+    expect(
+      await t.mutation(internal.seasonReminders.sendPicksOpen, {
+        season: 2027,
+      }),
+    ).toEqual({ status: 'not_open' });
+    vi.setSystemTime(seasonPicksLockAt(2027)!);
     expect(
       await t.mutation(internal.seasonReminders.sendPicksOpen, {
         season: 2027,

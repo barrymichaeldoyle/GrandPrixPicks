@@ -1,5 +1,6 @@
 import type { Doc } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
+import { weekendPicksOpenAt } from '@grandprixpicks/shared/seasonPicks';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
 
 type DbCtx = Pick<QueryCtx, 'db'> | Pick<MutationCtx, 'db'>;
@@ -12,6 +13,15 @@ export function calendarRaces<T extends { slug: string }>(
   return races.filter((race) => !isSyntheticRaceSlug(race.slug));
 }
 
+/**
+ * The race players can pick now: the next calendar race still upcoming.
+ *
+ * Null while that race's season has not opened for weekend picks yet
+ * (`weekendPicksOpenAt`): a season's rounds can be seeded weeks ahead without
+ * round 1 opening before its season picks lock. Everything that decides
+ * whether a weekend is open (submissions, the landing hero, the header,
+ * `getCurrentWeekend`) comes through here, so they all wait together.
+ */
 export async function loadNextUpcomingRace(
   ctx: DbCtx,
   now: number,
@@ -22,7 +32,12 @@ export async function loadNextUpcomingRace(
       q.eq('status', 'upcoming').gt('predictionLockAt', now),
     )
     .take(40);
-  return calendarRaces(upcoming)[0] ?? null;
+  const next = calendarRaces(upcoming)[0] ?? null;
+  if (next === null) {
+    return null;
+  }
+  const opensAt = weekendPicksOpenAt(next.season);
+  return opensAt !== null && now < opensAt ? null : next;
 }
 
 export async function loadCurrentLockedRace(

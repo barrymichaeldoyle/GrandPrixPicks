@@ -162,7 +162,7 @@ export function guideOgImageUrl(slug: string) {
  * Returns canonical meta tags (og:url, twitter:url) and the canonical link
  * for a given path. Use in each route's `head()` to set per-page canonical URLs.
  *
- * @param path — the route path, e.g. '/pricing' or '/races/abc123'
+ * @param path — the route path, e.g. '/support' or '/races/abc123'
  */
 export function canonicalMeta(path: string) {
   const url = `${siteConfig.url}${path}`;
@@ -189,7 +189,7 @@ export function noIndexMeta() {
  * Routes needing extra tags spread the result and append, e.g.
  * `const base = pageMeta({ ... }); return { ...base, scripts };`
  *
- * @param path — the route path, e.g. '/pricing' or '/races/monaco'
+ * @param path — the route path, e.g. '/support' or '/races/monaco'
  * @param image — absolute OG image URL (defaults to the shared image)
  * @param imageAlt — alt text for a page-specific `image`. Without it the
  *   root's generic "make F1 predictions" alt describes a card it is not on,

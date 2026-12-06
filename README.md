@@ -12,7 +12,7 @@ Predict every Formula 1 weekend. Compete with friends. Track your rank all seaso
 Grand Prix Picks is an F1 prediction game. Each race weekend you pick your top 5
 drivers per session and earn points based on accuracy. Beyond the core Top 5 game
 it also has teammate Head-to-Head (H2H) picks, private leagues, an activity feed,
-following/followers, a paid season pass, and push + in-app notifications.
+following/followers, and push + in-app notifications.
 
 - **Top 5:** order-sensitive picks per session (5 / 3 / 1 / 0 points each)
 - **Head-to-Head:** call the winner of each teammate matchup
@@ -27,7 +27,6 @@ following/followers, a paid season pass, and push + in-app notifications.
 | Mobile  | Expo (iOS + Android), React Native, React Navigation                  |
 | Backend | Convex (real-time DB, queries/mutations, scoring, emails)             |
 | Auth    | Clerk (web + mobile), synced to Convex users                          |
-| Billing | Paddle (season pass)                                                  |
 | Hosting | Cloudflare Pages (web) · Expo / EAS (mobile)                          |
 
 ## Monorepo Layout

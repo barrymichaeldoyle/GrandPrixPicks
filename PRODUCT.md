@@ -58,8 +58,8 @@ Three supporting mechanisms, true and stated, but subordinate to the line above:
 - **Order-sensitive scoring.** Points depend on the slot a driver is placed in
   (5 exact / 3 off-by-one / 1 elsewhere in the actual top five / 0), so the right
   five in the wrong order is a real loss.
-- **The full game is free.** Predictions, scoring, and global leaderboards are
-  permanently free. The Season Pass only raises league creation and join limits.
+- **The full game is free.** Predictions, scoring, leaderboards and leagues are
+  free. Nothing is sold.
 
 ## Operating Context
 
@@ -103,13 +103,11 @@ per session for Top 5. Season standings are the sum of session scores. We score
 the official FIA classification: grid penalties do not affect qualifying, post-race
 penalties do.
 
-**Season Pass.** One-time purchase for one named F1 season, not a recurring
-subscription and not carried across seasons. Current season 2026, standard
-implemented price USD 19.99, sold through Paddle. It changes league limits only
-and never changes scoring. Free: 5 private leagues created, 5 private joined, 0
-public created, 5 public joined. Pass: 50 private created, unlimited private
-joined, 5 public created, unlimited public joined. Promotional prices are
-operational configuration and must be revalidated before any copy reuses them.
+**No paid plan.** The Season Pass was shelved on 2026-12-06 before anyone
+bought one; `/pricing`, `/pay` and `/refund-policy` redirect away. League
+limits per season: 5 private created, 5 private joined, 1 public created, 5
+public joined. The entitlement layer and Paddle webhook stay dormant
+(`docs/pro-subscription-migration.md`).
 
 **Social.** Follows and an activity feed of system-generated events (score
 published, session locked, joined league, and streak milestone). There are no
@@ -148,7 +146,7 @@ functionality.
   Formula 1 product.
 - No real-money gaming, prizes, or wagering exist in the product, and copy must
   not imply otherwise.
-- Terms, privacy, refund policy, and cookie controls stay reachable from public
+- Terms, privacy, and cookie controls stay reachable from public
   navigation and footer surfaces.
 - Driver, team, race, and championship references follow applicable brand and
   data-use constraints.

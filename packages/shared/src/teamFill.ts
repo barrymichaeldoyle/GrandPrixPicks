@@ -1,6 +1,5 @@
 // Team-colour fills that stay legible: the contrast rule behind "a driver the
-// player has picked wears their team's colour" (docs/design-display-register.md,
-// "Picked drivers"). Shared so web and mobile darken the same liveries the same
+// player has picked wears their team's colour". Shared so web and mobile darken the same liveries the same
 // way and pick the same ink.
 import { colors } from './tokens';
 

@@ -235,8 +235,8 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
 - Season picks (`SeasonPicksCard` on Home, the Leaderboard's "Season picks"
   view) and the default picks editor in Settings (`DefaultPicksSettings`)
   render only once `seasonPicks.getSeasonPicksStatus` says they are
-  announced, and only signed in. The app never reads the bundle's
-  `SEASON_PICKS_ANNOUNCED`.
+  announced (or its `announcedAt` has passed on the device clock), and only
+  signed in. The app never reads the bundle's `SEASON_PICKS_ANNOUNCED_AT`.
 - Picks a lock wrote from default picks are labelled "Default picks"
   (`DefaultPicksLabel`) wherever the viewer's own picks are shown, and never
   count as the player having picked (`packages/shared/src/ownPicks.ts`).

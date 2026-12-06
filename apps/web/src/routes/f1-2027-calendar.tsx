@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import { CalendarClock, ChevronRight, Flag } from 'lucide-react';
+import { ChevronRight, Flag, Users } from 'lucide-react';
 
 import { CALENDAR_2027, sprintRounds } from '@/lib/calendar2027';
 import {
@@ -347,15 +347,16 @@ function F1Calendar2027Page() {
             </table>
           </div>
           <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-            F1 Academy has not published a 2027 calendar as of 5 October 2026.
-            Its{' '}
+            F1 Academy published a seven-round{' '}
             <a
               href={SUPPORT_CALENDAR_2027_SOURCES.academy}
               className="font-medium text-accent underline-offset-2 hover:underline"
             >
-              official calendar
+              2027 calendar
             </a>{' '}
-            still lists the 2026 season.
+            on 10 November 2026. It starts in Jeddah on 19 to 21 March and
+            finishes in Las Vegas on 18 to 20 November, with the Hungaroring as
+            its new venue.
           </p>
         </section>
 
@@ -427,7 +428,7 @@ function F1Calendar2027Page() {
             id="this-season"
             className="font-title text-lg font-semibold text-text"
           >
-            This season
+            The 2026 season and the 2027 grid
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             <li>
@@ -444,25 +445,25 @@ function F1Calendar2027Page() {
                   />
                 </span>
                 <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Session times and lock times for every round this year.
+                  Results and session times for every 2026 round.
                 </span>
               </Link>
             </li>
             <li>
               <Link
-                to="/f1-predictions-this-weekend"
+                to="/f1-2027-driver-line-up"
                 className="group flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:border-accent/40 hover:bg-surface-muted/30"
               >
                 <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
-                  <CalendarClock className="h-4 w-4 text-accent" aria-hidden />
-                  This weekend's round
+                  <Users className="h-4 w-4 text-accent" aria-hidden />
+                  The 2027 driver line-up
                   <ChevronRight
                     className="h-4 w-4 text-text-muted group-hover:text-accent"
                     aria-hidden
                   />
                 </span>
                 <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Sessions, the grid and when each set of picks locks.
+                  Who drives for each team in 2027.
                 </span>
               </Link>
             </li>

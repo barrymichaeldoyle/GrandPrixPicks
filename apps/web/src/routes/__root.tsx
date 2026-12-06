@@ -79,6 +79,7 @@ import { useInAppView } from '@/hooks/useInAppView';
 import { isBareRoute } from '@/lib/bareRoutes';
 import { showsGlobalFooter } from '@/lib/globalFooter';
 import { upcomingSeason } from '@/lib/nextSeason';
+import { seasonPicksPhase } from '@grandprixpicks/shared/startLights';
 import { isNotificationArrival } from '@/lib/notificationArrival';
 import { setDefaultPageCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
@@ -203,7 +204,7 @@ function clerkOriginHints(isSignedIn: boolean) {
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   // In-app view (`isInAppView`): keep `?app=1` on every link the page
   // follows, or the first tap inside the app's browser brings back the full
-  // site, Season Pass link and all. The router parses `1` as a number.
+  // site. The router parses `1` as a number.
   validateSearch: (search: Record<string, unknown>): { app?: 1 } =>
     search.app === 1 || search.app === '1' ? { app: 1 } : {},
   search: { middlewares: [retainSearchParams(['app'])] },
@@ -532,7 +533,13 @@ function ShellHeader() {
   const { serverNow } = Route.useLoaderData();
   const race = useShellWeekendRace();
   return (
-    <Header offSeason={race === null} nextSeason={upcomingSeason(serverNow)} />
+    <Header
+      offSeason={race === null}
+      nextSeason={upcomingSeason(serverNow)}
+      seasonPicksOpen={
+        seasonPicksPhase(serverNow, upcomingSeason(serverNow))?.phase === 'open'
+      }
+    />
   );
 }
 

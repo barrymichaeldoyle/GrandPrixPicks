@@ -11,7 +11,6 @@ export function SignInRequired() {
         'Display name and avatar',
         'Timezone and locale for session times',
         'Email and push notification preferences',
-        'Season pass and billing',
       ]}
     />
   );

@@ -1,5 +1,10 @@
 # Season Pass → PRO subscription
 
+> **Shelved (2026-12-06).** No paid plan is sold for now. `/pricing`, `/pay`,
+> `/refund-policy`, the checkout route and the settings season-pass section were
+> removed; the webhook, `userSeasonPasses` and `lib/entitlements.ts` stay
+> dormant. The plan below is kept for if paid plans come back.
+
 Plan for replacing the one-time 2026 Season Pass with a recurring monthly PRO
 subscription, on Paddle.
 

@@ -3,9 +3,9 @@ import path from 'node:path';
 import process from 'node:process';
 
 /**
- * Stops the design system from leaking.
+ * Keeps colour on the design tokens.
  *
- * Three rules, each a ratchet with its own per-file baseline. A baseline number
+ * One rule, a ratchet with its own per-file baseline. A baseline number
  * can only ever be edited DOWNWARDS: cleaning a file up also fails the check,
  * telling you to lower it. That way a knowingly-accepted violation can be
  * recorded with a reason, but the total can never grow.
@@ -17,18 +17,6 @@ import process from 'node:process';
  *                abandoned, and how a `destructive` class name that matched no
  *                token sat unnoticed on the cancelled-race badge, silently
  *                rendering nothing.
- *
- *   elevation  — there are NO shadows in Timing Sheet Minimal. Depth is a
- *                lighter surface plus a 1px hairline. The shadow-* scale is
- *                mapped to `none` in tokens.ts so stray utilities are inert,
- *                but they still read as intent to a future editor, so they are
- *                caught here rather than left to rot.
- *
- *   flat       — backgrounds are flat colour. No gradients, no textures, no
- *                noise, no glow. This is the rule most likely to be broken by
- *                someone reaching for "just a subtle gradient", which is
- *                precisely how the previous design accumulated an atmosphere
- *                field, a grain overlay and three separate grid backgrounds.
  *
  * Admin is deliberately out of scope. It is internal tooling with its own
  * visual language; holding it to the player-facing palette would be busywork.
@@ -52,30 +40,6 @@ const RULES = [
       'Off-token colours found. Use a design token (bg-surface, text-accent,',
       'border-error, ...) instead of Tailwind’s stock palette. See',
       'packages/shared/src/tokens.ts for the full set.',
-    ],
-    baseline: new Map([]),
-  },
-  {
-    name: 'elevation',
-    // shadow-* utilities and raw box-shadow in inline styles.
-    pattern:
-      /\bshadow-(?:sm|md|lg|xl|2xl|inner|\[)|\bboxShadow\b|\bbox-shadow\b/g,
-    explain: [
-      'Shadows found. This system has no elevation shadows: depth is a lighter',
-      'surface (bg-surface -> bg-surface-elevated) plus a 1px hairline',
-      '(border border-border). Empty containers use a dashed hairline.',
-    ],
-    baseline: new Map([]),
-  },
-  {
-    name: 'flat',
-    // Tailwind gradient utilities and raw CSS gradient / filter functions.
-    pattern:
-      /\bbg-gradient-to-[a-z]+\b|\bbg-\[(?:linear|radial|conic)-gradient|\b(?:linear|radial|conic)-gradient\(|\bbackdrop-blur\b|\bmix-blend-\w+\b/g,
-    explain: [
-      'Gradient, blur or blend found. Backgrounds are flat colour only —',
-      'no gradients, textures, noise, glow or backdrop-filter. If you need',
-      'a tint, use an alpha token (bg-accent-quiet, bg-result-beat-quiet).',
     ],
     baseline: new Map([]),
   },

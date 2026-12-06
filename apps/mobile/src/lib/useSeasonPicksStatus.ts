@@ -22,5 +22,8 @@ export function useSeasonPicksStatus(): {
     api.seasonPicks.getSeasonPicksStatus,
     convexEnabled && isSignedIn ? {} : 'skip',
   );
-  return { status, announced: seasonPicksAnnounced(status, isSignedIn) };
+  return {
+    status,
+    announced: seasonPicksAnnounced(status, isSignedIn, Date.now()),
+  };
 }

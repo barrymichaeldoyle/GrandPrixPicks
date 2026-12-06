@@ -692,8 +692,8 @@ function PodiumRow({
 }) {
   // Flat data colours, the way team colours are. The metallic #FFD700 /
   // #C0C0C0 / #CD7F32 that used to be here are the "gold, silver, bronze"
-  // reflex this direction rejects: DESIGN.md asks for no gradient, bevel or
-  // metal, and these tokens are the muted versions it specifies.
+  // reflex the flat redesign dropped; these podium tokens are the muted
+  // versions.
   const placeColor =
     entry.rank === 1
       ? colors.podiumGold

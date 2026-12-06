@@ -24,7 +24,10 @@ import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { abbreviateGrandPrix, displayTeamName } from '@/lib/display';
 import { routeQuery } from '@/lib/routeQuery';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
-import { partialRoundLabel } from '@/lib/standingsPartialRound';
+import {
+  isSeasonComplete,
+  partialRoundLabel,
+} from '@/lib/standingsPartialRound';
 import {
   type Championship,
   summarySentence,
@@ -97,13 +100,18 @@ export const Route = createFileRoute('/f1-standings')({
     // is the freshness signal a reader is looking for in the result. It is
     // dropped rather than truncated when the head terms plus the name would
     // run past the length a SERP shows.
+    // Once the last round is scored the table is final, and "(Final)" is
+    // the freshness signal instead.
+    const complete = standings ? isSeasonComplete(standings) : false;
     const base = `${SEASON} F1 Standings: Drivers & Constructors`;
     const partial = standings ? partialRoundLabel(standings) : null;
-    const dated = partial
-      ? `${base} (After ${partial})`
-      : lastRound
-        ? `${base} (After ${abbreviateGrandPrix(lastRound.name)})`
-        : base;
+    const dated = complete
+      ? `${base} (Final)`
+      : partial
+        ? `${base} (After ${partial})`
+        : lastRound
+          ? `${base} (After ${abbreviateGrandPrix(lastRound.name)})`
+          : base;
     const title = dated.length <= 60 ? dated : base;
 
     const roundsLeft =
@@ -111,9 +119,11 @@ export const Route = createFileRoute('/f1-standings')({
         ? standings.roundsTotal - standings.roundsScored
         : 0;
     const description =
-      leader && second
-        ? `${SEASON} Formula 1 championship standings: ${leader.displayName} leads by ${second.gapToLeader} points after ${standings?.roundsScored} rounds, with ${roundsLeft} to go. Full drivers' and constructors' tables.`
-        : `${SEASON} Formula 1 championship standings: the full drivers' and constructors' points tables, updated after every race of the season.`;
+      leader && second && complete
+        ? `${SEASON} Formula 1 final championship standings: ${leader.displayName} won the title by ${second.gapToLeader} ${second.gapToLeader === 1 ? 'point' : 'points'} from ${second.displayName}. Full drivers' and constructors' tables.`
+        : leader && second
+          ? `${SEASON} Formula 1 championship standings: ${leader.displayName} leads by ${second.gapToLeader} points after ${standings?.roundsScored} rounds, with ${roundsLeft} to go. Full drivers' and constructors' tables.`
+          : `${SEASON} Formula 1 championship standings: the full drivers' and constructors' points tables, updated after every race of the season.`;
 
     const pageUrl = `${siteConfig.url}${PATH}`;
     const graph: Record<string, unknown>[] = [
@@ -300,6 +310,7 @@ function StandingsNotes({
 function DriversSection({ standings }: { standings: Championship }) {
   const [gapMode, setGapMode] = useState<GapMode>('leader');
   const { drivers, roundsScored, season } = standings;
+  const complete = isSeasonComplete(standings);
 
   const footnoteIds = new Map<string, string>();
   const notes: { id?: string; text: string }[] = [];
@@ -367,9 +378,9 @@ function DriversSection({ standings }: { standings: Championship }) {
         summaries={{
           gap:
             leader && second
-              ? `Points scored by the top ${CHART_LIMITS.gap} drivers. ${leader.displayName} leads ${second.displayName} by ${second.gapToLeader} points after ${roundsScored} rounds.`
+              ? `Points scored by the top ${CHART_LIMITS.gap} drivers. ${leader.displayName} ${complete ? 'finished ahead of' : 'leads'} ${second.displayName} by ${second.gapToLeader} points after ${roundsScored} rounds.`
               : `Points scored by the leading drivers after ${roundsScored} rounds.`,
-          progression: `Championship points after every round for the top ${CHART_LIMITS.progression} drivers, ${leader ? `led by ${leader.displayName}` : 'this season'}.`,
+          progression: `Championship points after every round for the top ${CHART_LIMITS.progression} drivers, ${leader ? `${complete ? 'won by' : 'led by'} ${leader.displayName}` : 'this season'}.`,
           bump: `Championship position after every round for the top ${CHART_LIMITS.bump} drivers.`,
         }}
       />
@@ -380,6 +391,7 @@ function DriversSection({ standings }: { standings: Championship }) {
 function ConstructorsSection({ standings }: { standings: Championship }) {
   const [gapMode, setGapMode] = useState<GapMode>('leader');
   const { constructors, drivers, roundsScored, season } = standings;
+  const complete = isSeasonComplete(standings);
 
   const notes: { id?: string; text: string }[] = [];
   for (const group of tieGroups(constructors, (team) =>
@@ -442,7 +454,7 @@ function ConstructorsSection({ standings }: { standings: Championship }) {
         summaries={{
           gap:
             leader && second
-              ? `Points scored by every team. ${displayTeamName(leader.team)} lead ${displayTeamName(second.team)} by ${second.gapToLeader} points after ${roundsScored} rounds.`
+              ? `Points scored by every team. ${displayTeamName(leader.team)} ${complete ? 'finished ahead of' : 'lead'} ${displayTeamName(second.team)} by ${second.gapToLeader} points after ${roundsScored} rounds.`
               : `Points scored by every team after ${roundsScored} rounds.`,
           progression: `Championship points after every round for all ${constructors.length} teams.`,
           bump: `Championship position after every round for all ${constructors.length} teams.`,

@@ -109,7 +109,7 @@ export const Route = createFileRoute('/trmnl')({
     pageMeta({
       title: 'Formula 1 Race Weekend for TRMNL | Grand Prix Picks',
       description:
-        'A free TRMNL plugin for the Formula 1 race weekend: session times in your time zone, forecasts, results, the starting grid and news on your e-ink display.',
+        'A free TRMNL plugin for the Formula 1 race weekend: session times in your time zone, forecasts, results, the starting grid and news on your e-ink display, and the news between seasons.',
       path: '/trmnl',
     }),
 });
@@ -238,8 +238,11 @@ function TrmnlPage() {
               Grand Prix Picks, or the race page when there isn’t one.
             </p>
             <p>
-              Between seasons, the screen shows the drivers’ and constructors'
-              championship tables, with the latest Formula 1 news.
+              Between seasons, most of the screen goes to Formula 1 news. Beside
+              it are the dates still to come before the opening race: pre-season
+              testing and round 1. From the day season picks open until testing
+              starts, the screen also asks you to make yours, and the QR code
+              leads there.
             </p>
           </div>
         </section>
@@ -383,11 +386,6 @@ function TrmnlPage() {
             </figure>
           ))}
         </div>
-
-        <p className="mt-5 max-w-2xl text-sm text-text-muted">
-          Before the season ends, the off-season tab uses current standings and
-          sample news.
-        </p>
 
         <TrmnlFeedback />
 

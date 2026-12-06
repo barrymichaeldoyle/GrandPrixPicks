@@ -110,6 +110,9 @@ describe('sitemap.xml route', () => {
     );
     expect(xml).toContain('<lastmod>2023-11-14T22:15:00.000Z</lastmod>');
     expect(xml).not.toContain('<loc>https://grandprixpicks.com/pricing</loc>');
+    expect(xml).not.toContain(
+      '<loc>https://grandprixpicks.com/refund-policy</loc>',
+    );
     expect(xml).not.toContain('cancelled-race');
     // The race page canonicalises to its write-up, so only the write-up is
     // advertised.

@@ -51,11 +51,9 @@ describe('site navigation', () => {
     expect(footerSupportLinks).toEqual([
       { to: '/about', label: 'About' },
       { to: '/support', label: 'Support' },
-      { to: '/pricing', label: 'Season Pass' },
       { to: '/results-policy', label: 'Results and penalties' },
     ]);
     expect(footerLegalLinks).toEqual([
-      { to: '/refund-policy', label: 'Refund policy' },
       { to: '/terms', label: 'Terms of service' },
       { to: '/privacy', label: 'Privacy policy' },
     ]);
@@ -79,11 +77,9 @@ describe('site navigation', () => {
       { to: '/guides', label: 'F1 guides' },
       { to: '/about', label: 'About' },
       { to: '/support', label: 'Support' },
-      { to: '/pricing', label: 'Season Pass' },
       { to: '/results-policy', label: 'Results and penalties' },
       { to: '/terms', label: 'Terms' },
       { to: '/privacy', label: 'Privacy' },
-      { to: '/refund-policy', label: 'Refunds' },
     ]);
 
     // Quick Links owns these on the same screen, so repeating them in the rail

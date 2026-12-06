@@ -34,7 +34,7 @@ import {
 /**
  * The landing hero: the race weekend as the page's one visual event.
  *
- * This is the display register (see `docs/design-display-register.md`), the
+ * This is the display register, the
  * one place outside social cards where the product's quiet timing-sheet rules
  * are deliberately broken: black-weight display type, team colour as a fill,
  * a lap outline that draws itself in. Everything a visitor would otherwise go

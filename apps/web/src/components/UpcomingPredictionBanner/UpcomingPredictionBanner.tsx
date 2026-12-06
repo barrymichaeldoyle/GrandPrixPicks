@@ -232,7 +232,7 @@ export function UpcomingPredictionBanner() {
     return null;
   }
 
-  if (pathname.startsWith('/settings') || pathname.startsWith('/pricing')) {
+  if (pathname.startsWith('/settings')) {
     return null;
   }
 

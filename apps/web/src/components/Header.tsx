@@ -55,10 +55,17 @@ function DesktopNavLink({
 export function Header({
   offSeason,
   nextSeason,
+  seasonPicksOpen,
 }: {
   offSeason: boolean;
   /** The season the off-season reminder is for (`upcomingSeason`). */
   nextSeason: number;
+  /**
+   * Between seasons, whether the next season's season picks are open: the
+   * button then leads to the landing page's "Make your season picks" instead
+   * of the reminder form, which is not there in that window.
+   */
+  seasonPicksOpen: boolean;
 }) {
   // Auth state is resolved on the server (initialAuth) so the header renders the
   // correct chrome on the first paint and doesn't flash "Sign in" while Clerk's
@@ -207,7 +214,9 @@ export function Header({
               <a
                 href={
                   offSeason
-                    ? `/#${SEASON_REMINDER_ANCHOR}`
+                    ? seasonPicksOpen
+                      ? '/'
+                      : `/#${SEASON_REMINDER_ANCHOR}`
                     : hasOwnPicker
                       ? `#${PICKS_ANCHOR}`
                       : `/#${PICKS_ANCHOR}`
@@ -226,7 +235,14 @@ export function Header({
                   }
                 }}
               >
-                {offSeason ? (
+                {offSeason && seasonPicksOpen ? (
+                  <>
+                    <span className="min-[390px]:hidden">Season picks</span>
+                    <span className="hidden min-[390px]:inline">
+                      Make your season picks
+                    </span>
+                  </>
+                ) : offSeason ? (
                   <>
                     <span className="min-[390px]:hidden">Remind me</span>
                     <span className="hidden min-[390px]:inline">

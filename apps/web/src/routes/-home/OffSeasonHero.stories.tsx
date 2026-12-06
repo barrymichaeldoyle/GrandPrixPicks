@@ -48,3 +48,11 @@ export const TiedForSecond: Story = {
 };
 
 export const NoStandings: Story = { args: { podium: null } };
+
+/** New Year's Day: picks have opened, so three lights are on. */
+export const PicksOpen: Story = { args: { now: Date.UTC(2027, 0, 1, 12) } };
+
+/** Testing has started: four lights, and round 1 is days away. */
+export const TestingUnderway: Story = {
+  args: { now: Date.UTC(2027, 1, 25, 12) },
+};

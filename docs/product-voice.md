@@ -101,8 +101,8 @@ Avoid:
 
 Prefer:
 
-> You’ve reached the free league limit.  
-> **View Season Pass**
+> You’ve used all five public league spots.  
+> Leave one to join another.
 
 ### Empty states
 

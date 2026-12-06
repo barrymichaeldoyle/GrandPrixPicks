@@ -231,19 +231,25 @@ const CIRCUIT_GUIDES: Record<string, CircuitGuide> = {
       { label: 'Upset risk', value: 'Medium' },
     ],
   },
+  // The 2026 race, as the racing and predicting paragraphs report it:
+  // four overtakes, https://www.gpblog.com/en/general/damning-madring-stat-exposes-madrid-gps-major-racing-failure
+  // one line, batteries, no degradation, changes discussed,
+  // https://www.motorsportmagazine.com/articles/single-seaters/f1/the-worst-f1-race-of-2026-why-madring-got-it-so-wrong/
+  // VSC, pit stops, no Safety Car,
+  // https://www.formula1.com/en/latest/article/antonelli-clinches-victory-over-verstappen-and-norris-in-spanish-gp.644ZZfPzRPEaUh2JBHcB9
   madring: {
     character:
-      'Madring makes its Formula 1 debut in 2026 as a 5.416-kilometre, 22-corner circuit around the IFEMA exhibition complex in north-east Madrid. It combines public roads with purpose-built sections, so one lap moves between a street-circuit feel and the elevation changes and fast sweepers of a permanent track.',
+      'Madring made its Formula 1 debut in 2026 as a 5.416-kilometre, 22-corner circuit around the IFEMA exhibition complex in north-east Madrid. It combines public roads with purpose-built sections, so one lap moves between a street-circuit feel and the elevation changes and fast sweepers of a permanent track.',
     layout:
       'The 837-metre run down Ribera del Sena and several heavy stops reward straight-line speed and braking stability, while the Valdebebas sequence, taken flat out through Turns 14 to 16, asks for high-speed balance. Turn 12, La Monumental, is the signature: a 550-metre corner banked at 24 percent, taken at speed and followed by heavy braking for Turn 13.',
     racing:
-      'The organisers name four overtaking spots, each at the end of a long run: Turns 1, 5, 13 and 17. The heaviest are Turn 13, where cars come off the banking at over 300 kph and take an 84-degree corner at 140, and Turn 17 at the end of the flat-out Valdebebas run. Those ingredients are promising, but no Formula 1 race has yet shown whether cars can follow closely through the fast sections, so treat overtaking claims as unproven.',
+      'The organisers named four overtaking spots, each at the end of a long run: Turns 1, 5, 13 and 17. The heaviest are Turn 13, where cars come off the banking at over 300 kph and take an 84-degree corner at 140, and Turn 17 at the end of the flat-out Valdebebas run. In the first Grand Prix, in 2026, they barely worked. There were four overtakes, the fewest of the season’s first 14 races. Several corners combine braking with turning, which leaves one usable line, and La Monumental drained the batteries before Turn 13, so nobody was close enough to attack there. Changes to the layout were being discussed after the race.',
     predicting:
-      'Treat this as the highest-uncertainty weekend on the calendar. There is no historical form, tyre-degradation pattern or proven overtaking baseline, and teams begin with simulation rather than race data. Give practice more weight than usual: watch braking confidence, pace through the fast linked corners, long-run tyre behaviour and how quickly each team adapts as the new surface evolves.',
+      'The 2026 race was decided in the pit lane. There was next to no tyre degradation or graining, so drivers had little reason to attack or defend on old tyres. Norris led from pole until a Virtual Safety Car let Antonelli pit cheaply and a slow stop cost Norris the lead. Antonelli won from second on the grid, and the top five all started in the top six. Despite the walls, there was no full Safety Car. Build your Top 5 from the grid, and expect a Virtual Safety Car or Safety Car to be the main thing that moves it.',
     traits: [
       { label: 'Track type', value: 'Street and permanent mix' },
-      { label: 'Overtaking', value: 'Promising, unproven' },
-      { label: 'Upset risk', value: 'High (new circuit)' },
+      { label: 'Overtaking', value: 'Very hard' },
+      { label: 'Upset risk', value: 'Medium' },
     ],
   },
   baku: {
@@ -263,7 +269,7 @@ const CIRCUIT_GUIDES: Record<string, CircuitGuide> = {
   },
   sepang: {
     character:
-      'Sepang is a Hermann Tilke design from 1999 that hosted Formula 1 until 2017, and it returns as the venue for a Grand Prix carrying another country\u2019s name. It is a proper permanent circuit with generous run-off, enormous width and a 2016 surface laid for wet grip, with Turns 7 to 12 relaid in 2023. It is hot and humid, and the race runs in the afternoon.',
+      'Sepang is a Hermann Tilke design from 1999 that hosted Formula 1 until 2017, and it returned in 2026 as the venue for a Grand Prix carrying another country\u2019s name. It is a proper permanent circuit with generous run-off, enormous width and a 2016 surface laid for wet grip, with Turns 7 to 12 relaid in 2023. It is hot and humid, and the race runs in the afternoon.',
     layout:
       'Two very long straights joined by a hairpin give the lap its shape, and either side of them is a sequence of fast, wide, constant-radius corners that reward a car with aerodynamic load at speed. The width is the defining feature: there is almost always more than one line through a corner, and a driver can commit to an unusual entry without being punished for it.',
     racing:

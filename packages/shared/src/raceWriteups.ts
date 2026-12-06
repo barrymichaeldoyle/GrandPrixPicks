@@ -73,7 +73,7 @@ export type RaceWriteup = {
 const RACE_WRITEUPS = {
   'italy-2026': {
     to: '/f1-2026-italian-grand-prix-predictions',
-    reviewedAt: '2026-09-08',
+    reviewedAt: '2026-12-06',
     venueName: 'Monza',
     label: 'Monza results',
     summary:
@@ -145,7 +145,7 @@ const RACE_WRITEUPS = {
   },
   'qatar-2026': {
     to: '/f1-2026-qatar-grand-prix-predictions',
-    reviewedAt: '2026-10-12',
+    reviewedAt: '2026-12-06',
     venueName: 'Lusail',
     label: 'Lusail predictions',
     summary:
@@ -163,7 +163,7 @@ const RACE_WRITEUPS = {
   },
   'madrid-2026': {
     to: '/f1-2026-madrid-grand-prix-predictions',
-    reviewedAt: '2026-09-21',
+    reviewedAt: '2026-12-06',
     venueName: 'Madrid',
     label: 'Madrid results',
     summary:

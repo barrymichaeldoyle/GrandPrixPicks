@@ -108,6 +108,9 @@ const RACE_REPORT_SOURCE =
   'https://www.formula1.com/en/latest/article/antonelli-clinches-victory-over-verstappen-and-norris-in-spanish-gp.644ZZfPzRPEaUh2JBHcB9';
 const FINAL_CLASSIFICATION_SOURCE =
   'https://www.gpfans.com/en/f1-news/1090243/f1-spanish-grand-prix-2026-results-final-classification-all-penalties-applied-at-madring/';
+/** Motor Sport's verdict on the race, for the tyre wear that never came. */
+const RACE_VERDICT_SOURCE =
+  'https://www.motorsportmagazine.com/articles/single-seaters/f1/the-worst-f1-race-of-2026-why-madring-got-it-so-wrong/';
 const QUALIFYING_SOURCE =
   'https://www.skysports.com/f1/news/12040/13584719/spanish-gp-lando-norris-beats-kimi-antonelli-to-first-pole-position-at-madring-after-thrilling-qualifying-finale';
 const NORRIS_FINE_SOURCE =
@@ -685,9 +688,9 @@ function TrackReadiness() {
         .
       </p>
       <p className="gpp-reading-copy mt-3 text-text-muted">
-        With little running on the new surface, grip should improve as Formula
-        1, Formula 2 and Formula 3 lay down rubber over the weekend. That will
-        make it harder to compare lap times from different sessions.
+        With little running on the new surface, grip was expected to improve as
+        Formula 1, Formula 2 and Formula 3 laid down rubber over the weekend,
+        which would make lap times from different sessions harder to compare.
       </p>
     </RaceWriteupSection>
   );
@@ -845,6 +848,10 @@ function TyreChoice() {
         <ExternalSource href={TYRE_SOURCE}>
           Pirelli&rsquo;s Madrid preview
         </ExternalSource>
+        . In the end there was next to no degradation or graining all weekend.{' '}
+        <ExternalSource href={RACE_VERDICT_SOURCE}>
+          Motor Sport&rsquo;s race verdict
+        </ExternalSource>
         .
       </p>
       <p className="gpp-reading-copy mt-3 text-text-muted">
@@ -984,7 +991,7 @@ function SpanishDrivers({ drivers }: { drivers: readonly StandingsDriver[] }) {
         >
           Barcelona-Catalunya Grand Prix
         </Link>
-        , so Spain has two rounds in 2026.
+        , so Spain had two rounds in 2026.
       </p>
       <p className="gpp-reading-copy mt-3 text-text-muted">
         Organisers announced on 9 September that the debut had sold out, and

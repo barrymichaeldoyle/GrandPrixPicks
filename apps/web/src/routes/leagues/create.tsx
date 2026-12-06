@@ -334,12 +334,7 @@ function CreateLeagueContent() {
               </p>
               {publicCreateLimitReached ? (
                 <p className="mt-1 text-sm text-text-muted">
-                  You already run a public league this season. Upgrade to run
-                  more than one.
-                </p>
-              ) : publicCreatedCount === 0 && publicCreateLimit === 1 ? (
-                <p className="mt-1 text-sm text-text-muted">
-                  Your first public league is free.
+                  You already run a public league. You can run one a season.
                 </p>
               ) : null}
             </div>

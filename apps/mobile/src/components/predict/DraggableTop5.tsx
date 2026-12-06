@@ -116,7 +116,7 @@ function TeamDot({ team }: { team?: string | null }) {
 /**
  * The row is a driver the player picked, and a pick wears its team: the
  * number block is filled with the team colour, ink chosen to read on it
- * (docs/design-display-register.md, "Picked drivers"; web `PickRows`).
+ * (same as web `PickRows`).
  */
 function DriverPickBadge({ driver }: { driver: Driver }) {
   const { fill, ink } = getTeamFill(driver.team);

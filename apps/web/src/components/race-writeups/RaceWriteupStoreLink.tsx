@@ -48,8 +48,7 @@ const DISCLOSURE = 'We earn a commission on purchases made through this link.';
 
 /**
  * The store as one card in the weekend news grid, where a reader is already
- * scanning. It is the grid's one chartreuse field (display register, see
- * `docs/design-display-register.md`): a block of the brand colour among the
+ * scanning. It is the grid's one chartreuse field: a block of the brand colour among the
  * team-coloured stories, so the shop reads as ours rather than as one more
  * headline. It says it is an affiliate link before the headline, because a
  * reader has to know that before they click, not after.

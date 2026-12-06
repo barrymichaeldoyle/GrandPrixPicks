@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { FunctionReturnType } from 'convex/server';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 
@@ -28,6 +29,7 @@ import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
 import { Numeral } from '../ui/Numeral';
 import { SlantedStripe } from '../ui/SlantedStripe';
+import { StartLights, startLightsDue } from './StartLights';
 
 type OffSeasonRecap = NonNullable<
   FunctionReturnType<typeof api.seasonRecap.getMyOffSeasonRecap>
@@ -38,8 +40,10 @@ type OffSeasonRecap = NonNullable<
  * last one is complete (`seasonRecap.getMyOffSeasonRecap`, see
  * `docs/season-rollover.md`), otherwise `NoUpcomingRaceCard`.
  *
- * The query is signed-in only (it answers null for a guest), so a guest keeps
- * `NoUpcomingRaceCard`. Nothing renders while a signed-in answer loads, so
+ * Before the next season's round 1, the start gantry (`StartLights`) leads,
+ * for guests too, and the finished season's card follows for a signed-in
+ * player. Otherwise the query is signed-in only (it answers null for a
+ * guest), so a guest gets `NoUpcomingRaceCard`. Nothing renders while a signed-in answer loads, so
  * the no-race card does not flash before the season card replaces it.
  */
 export function NoRaceHome() {
@@ -49,8 +53,18 @@ export function NoRaceHome() {
     api.seasonRecap.getMyOffSeasonRecap,
     convexEnabled && isSignedIn ? {} : 'skip',
   );
+  // Read once per mount, like the gantry's own clock.
+  const [gantry] = useState(() => startLightsDue(Date.now()));
   if (isSignedIn && offSeason === undefined) {
     return null;
+  }
+  if (gantry) {
+    return (
+      <>
+        <StartLights />
+        {offSeason ? <OffSeasonCard offSeason={offSeason} /> : null}
+      </>
+    );
   }
   return offSeason ? (
     <OffSeasonCard offSeason={offSeason} />

@@ -2,8 +2,9 @@
 
 Follow the Formula 1 race weekend on a TRMNL display: session times in your
 time zone, weather forecasts, practice and qualifying results, the confirmed
-starting grid, race results, and weekend news. Between seasons, see the
-championship standings. Choose metric or imperial units. No account required.
+starting grid, race results, and weekend news. Between seasons, follow the
+Formula 1 news, with the dates of pre-season testing and the first race.
+Choose metric or imperial units. No account required.
 
 From [GrandPrixPicks.com](https://grandprixpicks.com).
 

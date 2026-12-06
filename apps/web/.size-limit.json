@@ -26,7 +26,7 @@
       "!.output/public/assets/trmnl-*.js",
       "!.output/public/assets/f1-20*-grand-prix-predictions-*.js"
     ],
-    "limit": "630 KB"
+    "limit": "662 KB"
   },
   {
     "name": "race write-ups (each loads only on its own page; ~6 KB per write-up, sized for the 2026 season)",

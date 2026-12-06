@@ -120,6 +120,55 @@ async function loadSeasonRaces(
   ).filter((race) => race.status !== 'cancelled');
 }
 
+type CombinedBoardRows = Awaited<ReturnType<typeof loadCombinedSeasonRows>>;
+
+/** The player's `SeasonRecap['combined']`, read off the season board's rows. */
+function combinedStanding(
+  boardRows: CombinedBoardRows,
+  userId: Id<'users'>,
+  weekendsScored: number,
+): SeasonRecap['combined'] {
+  const boardRow = boardRows.find((row) => row.userId === userId);
+  return {
+    points: boardRow ? boardRow.top5Points + boardRow.h2hPoints : 0,
+    top5Points: boardRow?.top5Points ?? 0,
+    h2hPoints: boardRow?.h2hPoints ?? 0,
+    rank: boardRow?.rank ?? null,
+    players: boardRows.length,
+    weekendsScored,
+  };
+}
+
+/**
+ * Just `loadSeasonRecap(...).combined`, for a caller that needs nothing else
+ * (the season recap email): the season board and the player's own scores,
+ * without the Top 5 and H2H boards, the pick breakdown or the lineups.
+ */
+export async function loadCombinedStanding(
+  ctx: QueryCtx,
+  userId: Id<'users'>,
+  season: number,
+): Promise<SeasonRecap['combined']> {
+  const seasonRaceIds = new Set(
+    (await loadSeasonRaces(ctx, season)).map((race) => race._id),
+  );
+  const scoredRaceIds = new Set<Id<'races'>>();
+  for (const table of ['scores', 'h2hScores'] as const) {
+    for await (const score of ctx.db
+      .query(table)
+      .withIndex('by_user', (q) => q.eq('userId', userId))) {
+      if (seasonRaceIds.has(score.raceId)) {
+        scoredRaceIds.add(score.raceId);
+      }
+    }
+  }
+  return combinedStanding(
+    await loadCombinedSeasonRows(ctx, { season }),
+    userId,
+    scoredRaceIds.size,
+  );
+}
+
 /** Every round of the season has run and been scored. */
 function isSeasonComplete(seasonRaces: ReadonlyArray<Doc<'races'>>): boolean {
   return (
@@ -159,7 +208,7 @@ export async function loadSeasonRecap(
      * are every standing of the season, so the off-season loader shares its
      * read instead of making it twice.
      */
-    boardRows?: Awaited<ReturnType<typeof loadCombinedSeasonRows>>;
+    boardRows?: CombinedBoardRows;
   } = {},
 ): Promise<SeasonRecap> {
   const rankWeekends = options.rankWeekends ?? true;
@@ -360,7 +409,6 @@ export async function loadSeasonRecap(
 
   const boardRows =
     options.boardRows ?? (await loadCombinedSeasonRows(ctx, { season }));
-  const boardRow = boardRows.find((row) => row.userId === user._id);
 
   let h2h: SeasonRecap['h2h'] = null;
   const h2hStanding = await ctx.db
@@ -392,14 +440,7 @@ export async function loadSeasonRecap(
     roundsInSeason: seasonRaces.length,
     roundsFinished,
     player: toUserIdentity(user),
-    combined: {
-      points: boardRow ? boardRow.top5Points + boardRow.h2hPoints : 0,
-      top5Points: boardRow?.top5Points ?? 0,
-      h2hPoints: boardRow?.h2hPoints ?? 0,
-      rank: boardRow?.rank ?? null,
-      players: boardRows.length,
-      weekendsScored: weekends.length,
-    },
+    combined: combinedStanding(boardRows, user._id, weekends.length),
     topFive: {
       points: standing?.totalPoints ?? 0,
       rank: ranked.viewerRank,

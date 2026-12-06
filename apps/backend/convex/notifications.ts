@@ -13,6 +13,7 @@ import {
 } from './lib/notificationEligibility';
 import { shouldEmailReminder } from './lib/notificationChannels';
 import { getExpoTokensForUser, dispatchPushTargets } from './push';
+import { sessionTypeValidator } from './lib/validators';
 const TWENTY_FOUR_HOURS_MS = 86400000;
 const TWO_HOURS_MS = 7200000;
 /**
@@ -23,12 +24,6 @@ const TWO_HOURS_MS = 7200000;
 const SIGNUP_NUDGE_LEAD_MS = 25 * 3600000;
 /** Race weekends this nudge waits through before it gives up on a new account. */
 const SIGNUP_NUDGE_MAX_ATTEMPTS = 3;
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 type SessionType = 'quali' | 'sprint_quali' | 'sprint' | 'race';
 export async function sendPredictionRemindersBatchCore(
   ctx: MutationCtx,

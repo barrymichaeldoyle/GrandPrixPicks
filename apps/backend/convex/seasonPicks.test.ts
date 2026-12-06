@@ -119,31 +119,12 @@ describe('season picks', () => {
     expect(mine?.picks?.topFive).toEqual(picks(d).topFive);
   });
 
-  it('hides a player’s picks from everyone else until the lock', async () => {
-    const { player, rival, playerId, d } = await setup();
+  it('shows nobody else any board entry until the lock', async () => {
+    const { player, rival, d } = await setup();
     await player.mutation(api.seasonPicks.saveMySeasonPicks, picks(d));
 
-    expect(
-      await rival.query(api.seasonPicks.getUserSeasonPicks, {
-        userId: playerId,
-      }),
-    ).toMatchObject({ isHidden: true, picks: null });
-    expect(
-      (
-        await player.query(api.seasonPicks.getUserSeasonPicks, {
-          userId: playerId,
-        })
-      )?.picks?.topFive,
-    ).toEqual(picks(d).topFive);
     const board = await rival.query(api.seasonPicks.getSeasonPicksBoard, {});
     expect(board).toMatchObject({ isLocked: false, entries: [] });
-
-    vi.setSystemTime(LOCK);
-    expect(
-      await rival.query(api.seasonPicks.getUserSeasonPicks, {
-        userId: playerId,
-      }),
-    ).toMatchObject({ isHidden: false, picks: { topFive: picks(d).topFive } });
   });
 
   it('scores nothing while the season has no result', async () => {

@@ -8,8 +8,16 @@ import {
   SESSION_LABELS_FULL,
 } from '@grandprixpicks/shared/sessions';
 import { internal } from './_generated/api';
-import { loadDefaultAppliedSessions, loadDefaultPicks } from './defaultPicks';
-import { hasEverPickedTop5, hasOwnTop5ForRace } from './lib/ownPicks';
+import {
+  defaultAppliesTopFive,
+  loadDefaultAppliedSessions,
+  loadDefaultPicks,
+} from './defaultPicks';
+import {
+  hasEverPickedTop5,
+  hasOwnTop5ForRace,
+  isOwnPick,
+} from './lib/ownPicks';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { internalMutation, query } from './_generated/server';
@@ -37,7 +45,7 @@ import {
   wantsEmailResults,
 } from './lib/notificationChannels';
 import { rankWithinRace } from './lib/weekendRank';
-import { loadSeasonRecap } from './seasonRecap';
+import { loadCombinedStanding } from './seasonRecap';
 import { seasonRecapCampaignKey } from './seasonWrapUp';
 import { loadNewsHeadlines } from './raceNews';
 const kind = v.union(
@@ -217,9 +225,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       }
       // The recap page's own figures, so the mail and the page it links to
       // say the same thing: the season board, Top 5 plus H2H.
-      const { combined } = await loadSeasonRecap(ctx, user, race.season, {
-        rankWeekends: false,
-      });
+      const combined = await loadCombinedStanding(ctx, user._id, race.season);
       payload = {
         kind: 'season_recap',
         season: race.season,
@@ -457,7 +463,7 @@ async function willApplyDefaultPicks(
     return false;
   }
   const defaults = await loadDefaultPicks(ctx, userId, race.season);
-  return defaults !== null && defaults.topFive.length === 5;
+  return defaults !== null && defaultAppliesTopFive(defaults);
 }
 
 /**
@@ -491,7 +497,7 @@ async function lapsedLeadFor(
   for await (const prediction of ctx.db
     .query('predictions')
     .withIndex('by_user', (q) => q.eq('userId', userId))) {
-    if (prediction.source === 'default') {
+    if (!isOwnPick(prediction)) {
       continue;
     }
     if (

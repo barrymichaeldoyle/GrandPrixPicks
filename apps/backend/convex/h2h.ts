@@ -7,7 +7,11 @@ import type { QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
 import { recordFirstWeekendDuels } from './defaultPicks';
 import { getOrCreateViewer, getViewer, requireViewer } from './lib/auth';
-import { hasOwnTop5ForRace } from './lib/ownPicks';
+import { hasOwnTop5ForRace, isOwnPick } from './lib/ownPicks';
+import {
+  MAX_H2H_PREDICTIONS_PER_RACE,
+  MAX_MATCHUP_ROWS_PER_SEASON,
+} from './lib/pickLimits';
 import {
   isRaceAcceptingPredictions,
   loadNextUpcomingRace,
@@ -22,30 +26,7 @@ import {
   sortByConstructorStanding,
   tallyTeammateBattles,
 } from './lib/teammateBattles';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
-
-/**
- * Pairings on track in a single round: one per team, so this bounds a race's
- * duel grid and everything derived from it.
- */
-const MAX_H2H_MATCHUPS = 16;
-/**
- * Matchup ROWS in a season, which is a different number: every mid-season
- * driver swap retires a pairing and opens another, so the table grows over the
- * year even though a round still only has one pairing per team. Season-wide
- * reads must take this many or a `.take()` would truncate real pairings before
- * the round filter ever sees them.
- */
-const MAX_MATCHUP_ROWS_PER_SEASON = 48;
-const MAX_H2H_SESSIONS_PER_WEEKEND = 4;
-const MAX_H2H_PREDICTIONS_PER_RACE =
-  MAX_H2H_MATCHUPS * MAX_H2H_SESSIONS_PER_WEEKEND;
+import { sessionTypeValidator } from './lib/validators';
 
 function getWeekendSessions(hasSprint: boolean): Array<SessionType> {
   return hasSprint
@@ -992,9 +973,7 @@ export const submitH2HPredictions = mutation({
       .take(MAX_H2H_PREDICTIONS_PER_RACE);
     // Rows written from default picks (only ever in locked sessions) are not
     // the player's: their first save still seeds every open session.
-    const hasExistingPredictionsForRace = existingForRace.some(
-      (row) => row.source !== 'default',
-    );
+    const hasExistingPredictionsForRace = existingForRace.some(isOwnPick);
 
     const sessionsToUpdate = resolveH2HSessionsToUpdate({
       hasSprint: Boolean(race.hasSprint),

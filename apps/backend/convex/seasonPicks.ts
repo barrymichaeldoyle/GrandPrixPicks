@@ -13,14 +13,13 @@ import { loadChampionship } from './f1Standings';
 import { getOrCreateViewer, getViewer, requireViewer } from './lib/auth';
 import { coversRound } from './lib/lineups';
 import {
-  assertTopFive,
   championshipOrder,
   loadDeclaredPairings,
   type ResolvedPairing,
-  resolveTeammatePicks,
   scoreSeasonPick,
   type SeasonPickScore,
   type TeammatePick,
+  validatePicksAgainstGrid,
 } from './lib/seasonPicks';
 import {
   seasonPickScoreValidator,
@@ -55,7 +54,9 @@ function resolveSeason(season: number | undefined, now: number) {
     return null;
   }
   const lockAt = seasonPicksLockAt(resolved);
-  return lockAt === null ? null : { season: resolved, lockAt };
+  return lockAt === null
+    ? null
+    : { season: resolved, lockAt, isLocked: now >= lockAt };
 }
 
 const picksValidator = v.object({
@@ -64,6 +65,16 @@ const picksValidator = v.object({
   submittedAt: v.number(),
   updatedAt: v.number(),
 });
+
+/** A stored season pick as `picksValidator` returns it. */
+function toPicksPayload(row: Doc<'seasonPicks'>) {
+  return {
+    topFive: row.topFive,
+    teammatePicks: row.teammatePicks,
+    submittedAt: row.submittedAt,
+    updatedAt: row.updatedAt,
+  };
+}
 
 async function loadSeasonPicks(
   ctx: Pick<QueryCtx, 'db'>,
@@ -133,7 +144,7 @@ export function seasonPicksStatus(announced: boolean, now: number) {
     announced,
     season: target?.season ?? null,
     lockAt: target?.lockAt ?? null,
-    isLocked: target ? now >= target.lockAt : false,
+    isLocked: target?.isLocked ?? false,
   };
 }
 
@@ -249,18 +260,7 @@ export async function loadMySeasonPicks(
   const row = viewerId
     ? await loadSeasonPicks(ctx, viewerId, target.season)
     : null;
-  return {
-    ...target,
-    isLocked: now >= target.lockAt,
-    picks: row
-      ? {
-          topFive: row.topFive,
-          teammatePicks: row.teammatePicks,
-          submittedAt: row.submittedAt,
-          updatedAt: row.updatedAt,
-        }
-      : null,
-  };
+  return { ...target, picks: row ? toPicksPayload(row) : null };
 }
 
 /**
@@ -308,19 +308,19 @@ export const saveMySeasonPicks = mutation({
     if (!target) {
       throw new ConvexError('There are no season picks for that season');
     }
-    if (now >= target.lockAt) {
+    if (target.isLocked) {
       throw new ConvexError('Season picks are locked');
     }
 
-    const grid = (await loadDeclaredPairings(ctx, target.season)).filter(
-      (pairing) => coversRound(pairing, 1),
+    const teammatePicks = validatePicksAgainstGrid(
+      pickGridPairings(
+        await loadDeclaredPairings(ctx, target.season),
+        'season_picks',
+      ),
+      target.season,
+      args.topFive,
+      args.teammatePicks,
     );
-    if (grid.length === 0) {
-      throw new ConvexError(`No grid is declared for ${target.season}`);
-    }
-    const allowed = new Set(grid.flatMap((p) => [p.driver1Id, p.driver2Id]));
-    assertTopFive(args.topFive, allowed);
-    const teammatePicks = resolveTeammatePicks(args.teammatePicks, grid);
 
     const existing = await loadSeasonPicks(ctx, viewer._id, target.season);
     if (existing) {
@@ -349,56 +349,6 @@ export const saveMySeasonPicks = mutation({
     });
 
     return { season: target.season, updatedAt: now };
-  },
-});
-
-/**
- * Another player's season picks, for a profile. Before the lock only the owner
- * sees them: anyone else gets `isHidden: true` and no picks, and is not told
- * whether any exist. Gated on the lock, never on results, like consensus.
- */
-export const getUserSeasonPicks = query({
-  args: { userId: v.id('users'), season: v.optional(v.number()) },
-  returns: v.union(
-    v.null(),
-    v.object({
-      season: v.number(),
-      lockAt: v.number(),
-      isLocked: v.boolean(),
-      isHidden: v.boolean(),
-      picks: v.union(v.null(), picksValidator),
-    }),
-  ),
-  handler: async (ctx, args) => {
-    const now = Date.now();
-    const target = resolveSeason(args.season, now);
-    if (!target) {
-      return null;
-    }
-    const isLocked = now >= target.lockAt;
-    const viewer = await getViewer(ctx);
-    const isOwner = viewer?._id === args.userId;
-    const blocked =
-      viewer && !isOwner
-        ? (await getHiddenUserIds(ctx, viewer._id)).has(args.userId)
-        : false;
-    if ((!isOwner && !isLocked) || blocked) {
-      return { ...target, isLocked, isHidden: true, picks: null };
-    }
-    const row = await loadSeasonPicks(ctx, args.userId, target.season);
-    return {
-      ...target,
-      isLocked,
-      isHidden: false,
-      picks: row
-        ? {
-            topFive: row.topFive,
-            teammatePicks: row.teammatePicks,
-            submittedAt: row.submittedAt,
-            updatedAt: row.updatedAt,
-          }
-        : null,
-    };
   },
 });
 
@@ -444,17 +394,15 @@ export const getSeasonPicksBoard = query({
     if (!target) {
       return null;
     }
-    const isLocked = now >= target.lockAt;
     const empty = {
       ...target,
-      isLocked,
       hasResults: false,
       isFinal: false,
       roundsScored: 0,
       roundsTotal: 0,
       entries: [],
     };
-    if (!isLocked) {
+    if (!target.isLocked) {
       return empty;
     }
 
@@ -517,7 +465,6 @@ export const getSeasonPicksBoard = query({
 
     return {
       ...target,
-      isLocked,
       hasResults: order !== null,
       isFinal:
         order !== null &&

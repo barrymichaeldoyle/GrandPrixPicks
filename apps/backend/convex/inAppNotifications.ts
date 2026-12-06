@@ -14,6 +14,8 @@ import type { MutationCtx, QueryCtx } from './_generated/server';
 import { internalMutation, mutation, query } from './_generated/server';
 import { getViewer, requireViewer } from './lib/auth';
 import { scheduleLiveScoring } from './liveScoring';
+import { isOwnPick } from './lib/ownPicks';
+import { sessionTypeValidator } from './lib/validators';
 
 /**
  * Ceiling on the unread badge. Past this the UI says "99+" rather than paying
@@ -34,13 +36,6 @@ const MARK_ALL_READ_LIMIT = 500;
  * the payload says `truncated` and the UI renders "N+".
  */
 const COUNT_SCAN_LIMIT = 200;
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 
 const notificationFilterValidator = v.union(
   ...NOTIFICATION_FILTER_VALUES.map((value) => v.literal(value)),
@@ -573,7 +568,7 @@ export const notifyUsersSessionLocked = internalMutation({
       // A pick written from default picks is not one the player locked in:
       // no bell and no push for it.
       if (
-        prediction.source === 'default' ||
+        !isOwnPick(prediction) ||
         existingNotificationUserIds.has(prediction.userId)
       ) {
         continue;

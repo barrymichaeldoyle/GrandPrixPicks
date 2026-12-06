@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { api } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
+import { loadCombinedStanding, loadSeasonRecap } from './seasonRecap';
 
 const modules = import.meta.glob('./**/*.ts');
 
@@ -327,6 +328,31 @@ describe('seasonRecap.getSeasonRecap', () => {
         players: board.totalCount,
       });
     }
+
+    // The season recap email's narrow loader gives the recap's own figures,
+    // ties included, and for a player who is not on the board.
+    await t.run(async (ctx) => {
+      const offBoard = await addUser(ctx, 'offboard');
+      for (const username of [
+        'leader',
+        'both',
+        'topfive',
+        'duels',
+        'offboard',
+      ]) {
+        const user = (await ctx.db
+          .query('users')
+          .withIndex('by_username', (q) => q.eq('username', username))
+          .unique())!;
+        expect(await loadCombinedStanding(ctx, user._id, 2026)).toEqual(
+          (await loadSeasonRecap(ctx, user, 2026)).combined,
+        );
+      }
+      expect(await loadCombinedStanding(ctx, offBoard, 2026)).toMatchObject({
+        rank: null,
+        weekendsScored: 0,
+      });
+    });
 
     const both = await t.query(api.seasonRecap.getSeasonRecap, {
       username: 'both',

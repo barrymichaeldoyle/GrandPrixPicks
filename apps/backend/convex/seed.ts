@@ -4387,6 +4387,8 @@ export const _seedH2HLeaderboardData = internalMutation({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    // Seeds the 2026 season, as `_seedLeaderboardData` does.
+    const SEASON = 2026;
     const now = Date.now();
 
     const targetUser = await ctx.db
@@ -4399,7 +4401,7 @@ export const _seedH2HLeaderboardData = internalMutation({
 
     const matchups = await ctx.db
       .query('h2hMatchups')
-      .withIndex('by_season', (q) => q.eq('season', 2026))
+      .withIndex('by_season', (q) => q.eq('season', SEASON))
       .collect();
     if (matchups.length === 0) {
       throw new Error('No H2H matchups found. Run seedH2HMatchups first.');
@@ -4672,7 +4674,7 @@ export const _seedH2HLeaderboardData = internalMutation({
       const existing = await ctx.db
         .query('h2hSeasonStandings')
         .withIndex('by_user_season', (q) =>
-          q.eq('userId', userId).eq('season', 2026),
+          q.eq('userId', userId).eq('season', SEASON),
         )
         .unique();
       if (existing) {
@@ -4687,7 +4689,7 @@ export const _seedH2HLeaderboardData = internalMutation({
       }
       await ctx.db.insert('h2hSeasonStandings', {
         userId,
-        season: 2026,
+        season: SEASON,
         totalPoints: totals.totalPoints,
         raceCount: numRaces,
         correctPicks: totals.correctPicks,
@@ -5270,8 +5272,8 @@ export const seedLeaderboardScenario = internalAction({
  * Rebuild dev into a realistic mid-season state.
  *
  * `raceCount` is how many rounds are scored, counting from round 1. It
- * defaults to matching production: since 6 December 2026 prod has all 23
- * rounds finished, so dev is in the off season too (no race open, the season
+ * defaults to matching production: since 6 December 2026 prod has every
+ * round (`F1_RACES_2026.length`) finished, so dev is in the off season too (no race open, the season
  * card on the dashboard, the season recap complete).
  *
  * Bump this when prod moves on, or pass `raceCount` for a specific state:
@@ -5281,7 +5283,7 @@ export const reseedDevThroughMonaco = internalAction({
   args: { username: v.optional(v.string()), raceCount: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const username = args.username ?? 'barrymichaeldoyle';
-    const RACE_COUNT = args.raceCount ?? 23;
+    const RACE_COUNT = args.raceCount ?? F1_RACES_2026.length;
 
     // Phase 1: Clear all dev data
     let totalDeleted = 0;

@@ -32,6 +32,7 @@ import {
   parseOpenF1PositionRows,
   parseRaceControlMessages,
 } from './openF1LiveTiming';
+import { sessionTypeValidator } from './lib/validators';
 
 const MINUTE = 60_000;
 // OpenF1 exposes a session result far sooner than the original 35-minute
@@ -41,13 +42,6 @@ const MINUTE = 60_000;
 const FIRST_ATTEMPT_DELAY = 2 * MINUTE;
 const DEADLINE_AFTER_EXPECTED_END = 2 * 60 * MINUTE;
 const RACE_LOOKBACK = 4 * 24 * 60 * MINUTE;
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 
 const EXPECTED_DURATION: Record<SessionType, number> = {
   sprint_quali: 45 * MINUTE,

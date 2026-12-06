@@ -9,6 +9,7 @@ import {
   loadCurrentLockedRace,
   loadNextUpcomingRace,
 } from './lib/calendarRaces';
+import { isOwnPick } from './lib/ownPicks';
 
 /**
  * Operator views for the `gpp` CLI (`scripts/gpp.mjs`).
@@ -69,7 +70,7 @@ export const raceState = internalQuery({
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', race._id).eq('sessionType', sessionType),
         )) {
-        if (prediction.source === 'default') {
+        if (!isOwnPick(prediction)) {
           top5Defaults += 1;
         } else {
           top5 += 1;
@@ -86,9 +87,7 @@ export const raceState = internalQuery({
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', race._id).eq('sessionType', sessionType),
         )) {
-        (pick.source === 'default' ? h2hDefaultUsers : h2hUsers).add(
-          pick.userId,
-        );
+        (isOwnPick(pick) ? h2hUsers : h2hDefaultUsers).add(pick.userId);
         if (h2hUsers.size + h2hDefaultUsers.size >= COUNT_CAP) {
           break;
         }

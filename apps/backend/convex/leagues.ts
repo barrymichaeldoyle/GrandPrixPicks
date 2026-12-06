@@ -16,6 +16,7 @@ import {
   verifyLeaguePassword,
 } from './lib/leaguePassword';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import { isOwnPick } from './lib/ownPicks';
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]*[a-z0-9]$/;
 const RESERVED_LEAGUE_SLUGS = new Set(['create']);
@@ -362,7 +363,7 @@ export const getLeagueMembers = query({
           q.eq('raceId', args.raceId!).eq('sessionType', 'race'),
         )) {
         // "Has picked" means the member picked, not that a default was used.
-        if (prediction.source !== 'default') {
+        if (isOwnPick(prediction)) {
           raceTop5Predictions.add(prediction.userId);
         }
       }
@@ -372,7 +373,7 @@ export const getLeagueMembers = query({
         .withIndex('by_race_session', (q) =>
           q.eq('raceId', args.raceId!).eq('sessionType', 'race'),
         )) {
-        if (prediction.source !== 'default') {
+        if (isOwnPick(prediction)) {
           raceH2HPredictions.add(prediction.userId);
         }
       }

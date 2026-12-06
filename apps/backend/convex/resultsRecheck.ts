@@ -22,13 +22,7 @@ import {
 } from './openF1Results';
 import { publishResultsCore } from './results';
 import { internalMutation } from './lib/standingsMutations';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
+import { sessionTypeValidator } from './lib/validators';
 
 /** Gap between OpenF1 lookups when sweeping many sessions in one action. */
 const OPEN_F1_PACING_MS = 1_500;

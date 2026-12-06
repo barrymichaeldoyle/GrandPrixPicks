@@ -11,13 +11,8 @@ import {
 } from './lib/calendarRaces';
 import { recordFirstWeekendTopFive } from './defaultPicks';
 import { getRaceLeaderboardForViewer } from './leaderboards';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
+import { isOwnPick } from './lib/ownPicks';
+import { sessionTypeValidator } from './lib/validators';
 
 type SessionType = 'quali' | 'sprint_quali' | 'sprint' | 'race';
 
@@ -119,7 +114,7 @@ export const myPredictionHistory = query({
             points: score?.points ?? null,
             breakdown: score?.breakdown ?? null,
             submittedAt: pred.submittedAt,
-            isDefault: pred.source === 'default',
+            isDefault: !isOwnPick(pred),
           };
         }
 
@@ -268,7 +263,7 @@ export async function loadUserPredictionHistory(
               breakdown: score?.breakdown ?? null,
               submittedAt: pred.submittedAt,
               isHidden: false,
-              isDefault: pred.source === 'default',
+              isDefault: !isOwnPick(pred),
             };
           }
         }
@@ -476,7 +471,7 @@ export async function loadMyWeekendPredictions(
     const defaultSessions: SessionType[] = [];
     for (const pred of allPredictions) {
       bySession[pred.sessionType] = pred.picks;
-      if (pred.source === 'default') {
+      if (!isOwnPick(pred)) {
         defaultSessions.push(pred.sessionType);
       }
     }

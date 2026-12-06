@@ -14,18 +14,23 @@ import { isSessionLockedAt } from './feed';
 import { coversRound } from './lib/lineups';
 import { getCurrentSeason } from './lib/season';
 import {
-  assertTopFive,
   loadDeclaredPairings,
   resolveDuelDefault,
-  resolveTeammatePicks,
   type TeammatePick,
+  validatePicksAgainstGrid,
 } from './lib/seasonPicks';
 import {
   defaultPicksSourceValidator,
-  sessionTypeValidator,
   teammateChoiceValidator,
   teammatePickValidator,
 } from './lib/seasonPicksValidators';
+import { sessionTypeValidator } from './lib/validators';
+import { isOwnPick } from './lib/ownPicks';
+import {
+  MAX_H2H_PREDICTIONS_PER_RACE,
+  MAX_MATCHUP_ROWS_PER_SEASON,
+  MAX_TOP5_PREDICTIONS_PER_RACE,
+} from './lib/pickLimits';
 
 /**
  * Default picks: one standing Top 5 and set of duel picks per player per
@@ -39,11 +44,18 @@ import {
 
 /** Players handled per transaction when a lock applies defaults. */
 const APPLY_BATCH_SIZE = 50;
-/** Matchup rows in a season; see `h2h.ts` `MAX_MATCHUP_ROWS_PER_SEASON`. */
-const MAX_MATCHUP_ROWS_PER_SEASON = 48;
-const MAX_H2H_ROWS_PER_RACE = 64;
 
 // ───────────────────────── Shared helpers ─────────────────────────
+
+/**
+ * Whether a lock writes these defaults' Top 5: only a full five. Duels apply
+ * either way.
+ */
+export function defaultAppliesTopFive(
+  defaults: Pick<Doc<'defaultPicks'>, 'topFive'>,
+): boolean {
+  return defaults.topFive.length === 5;
+}
 
 export async function loadDefaultPicks(
   ctx: Pick<QueryCtx, 'db'>,
@@ -273,15 +285,12 @@ export const updateMyDefaultPicks = mutation({
     if (!defaultPicksApplyTo(season)) {
       throw new ConvexError(`Default picks do not run in ${season}`);
     }
-    const pairings = await loadDeclaredPairings(ctx, season);
-    if (pairings.length === 0) {
-      throw new ConvexError(`No grid is declared for ${season}`);
-    }
-    const allowed = new Set(
-      pairings.flatMap((pairing) => [pairing.driver1Id, pairing.driver2Id]),
+    const duels = validatePicksAgainstGrid(
+      await loadDeclaredPairings(ctx, season),
+      season,
+      args.topFive,
+      args.duels,
     );
-    assertTopFive(args.topFive, allowed);
-    const duels = resolveTeammatePicks(args.duels, pairings);
 
     const now = Date.now();
     const existing = await loadDefaultPicks(ctx, viewer._id, season);
@@ -342,23 +351,19 @@ export async function loadDefaultAppliedSessions(
       .withIndex('by_user_race_session', (q) =>
         q.eq('userId', userId).eq('raceId', raceId),
       )
-      .take(8),
+      .take(MAX_TOP5_PREDICTIONS_PER_RACE),
     ctx.db
       .query('h2hPredictions')
       .withIndex('by_user_race_session', (q) =>
         q.eq('userId', userId).eq('raceId', raceId),
       )
-      .take(MAX_H2H_ROWS_PER_RACE),
+      .take(MAX_H2H_PREDICTIONS_PER_RACE),
   ]);
   return {
-    top5: top5
-      .filter((row) => row.source === 'default')
-      .map((row) => row.sessionType),
+    top5: top5.filter((row) => !isOwnPick(row)).map((row) => row.sessionType),
     h2h: [
       ...new Set(
-        h2h
-          .filter((row) => row.source === 'default')
-          .map((row) => row.sessionType),
+        h2h.filter((row) => !isOwnPick(row)).map((row) => row.sessionType),
       ),
     ],
   };
@@ -461,7 +466,7 @@ export const applyDefaultPicksForSession = internalMutation({
             .eq('sessionType', args.sessionType),
         )
         .first();
-      if (!ownTop5 && defaults.topFive.length === 5) {
+      if (!ownTop5 && defaultAppliesTopFive(defaults)) {
         await ctx.db.insert('predictions', {
           userId: defaults.userId,
           raceId: race._id,

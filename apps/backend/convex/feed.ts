@@ -27,13 +27,8 @@ import { sortByConstructorStanding } from './lib/teammateBattles';
 import { toUserIdentity } from './lib/userIdentity';
 import { getCurrentSeason } from './lib/season';
 import schema from './schema';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
+import { isOwnPick } from './lib/ownPicks';
+import { sessionTypeValidator } from './lib/validators';
 
 const FEED_BACKFILL_RACES_PER_BATCH = 1;
 
@@ -272,6 +267,61 @@ async function backfillScorePublishedFeedEventsForRace(
 // ============ Internal event writers ============
 
 /**
+ * Write a session_locked feed event for every player who saved a Top 5 for a
+ * session, skipping anyone who already has one for that race/session.
+ * Returns how many it wrote.
+ */
+async function writeSessionLockFeedEvents(
+  ctx: MutationCtx,
+  race: Doc<'races'>,
+  sessionType: SessionType,
+  now: number,
+): Promise<number> {
+  let created = 0;
+  for await (const prediction of ctx.db
+    .query('predictions')
+    .withIndex('by_race_session', (q) =>
+      q.eq('raceId', race._id).eq('sessionType', sessionType),
+    )) {
+    // A pick written from default picks is not one the player locked in.
+    if (!isOwnPick(prediction)) {
+      continue;
+    }
+    const user = await ctx.db.get(prediction.userId);
+    if (!user) {
+      continue;
+    }
+
+    const existing = await ctx.db
+      .query('feedEvents')
+      .withIndex('by_user_race_session', (q) =>
+        q
+          .eq('userId', prediction.userId)
+          .eq('raceId', race._id)
+          .eq('sessionType', sessionType),
+      )
+      .first();
+    if (existing) {
+      continue;
+    }
+
+    await insertFeedEvent(ctx, {
+      type: 'session_locked',
+      userId: prediction.userId,
+      ...toUserIdentity(user),
+      raceId: race._id,
+      sessionType,
+      raceName: race.name,
+      raceSlug: race.slug,
+      season: race.season,
+      createdAt: now,
+    });
+    created++;
+  }
+  return created;
+}
+
+/**
  * Write session_locked feed events for every user who has a prediction for a session.
  * Called at session lock time so followees' picks are revealed in the feed immediately.
  * Idempotent — skips users who already have a feed event for this race/session.
@@ -287,49 +337,7 @@ export const writeFeedEventsForSessionLock = internalMutation({
       return;
     }
 
-    const now = Date.now();
-
-    for await (const prediction of ctx.db
-      .query('predictions')
-      .withIndex('by_race_session', (q) =>
-        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-      )) {
-      // A pick written from default picks is not one the player locked in.
-      if (prediction.source === 'default') {
-        continue;
-      }
-      const user = await ctx.db.get(prediction.userId);
-      if (!user) {
-        continue;
-      }
-
-      // Skip if a feed event already exists for this user/race/session
-      const existing = await ctx.db
-        .query('feedEvents')
-        .withIndex('by_user_race_session', (q) =>
-          q
-            .eq('userId', prediction.userId)
-            .eq('raceId', args.raceId)
-            .eq('sessionType', args.sessionType),
-        )
-        .first();
-
-      if (existing) {
-        continue;
-      }
-
-      await insertFeedEvent(ctx, {
-        type: 'session_locked',
-        userId: prediction.userId,
-        ...toUserIdentity(user),
-        raceId: args.raceId,
-        sessionType: args.sessionType,
-        raceName: race.name,
-        raceSlug: race.slug,
-        season: race.season,
-        createdAt: now,
-      });
-    }
+    await writeSessionLockFeedEvents(ctx, race, args.sessionType, Date.now());
   },
 });
 
@@ -1534,49 +1542,12 @@ export const backfillSessionLockFeedEvents = internalMutation({
       );
     }
 
-    let created = 0;
-
-    for await (const prediction of ctx.db
-      .query('predictions')
-      .withIndex('by_race_session', (q) =>
-        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-      )) {
-      // A pick written from default picks is not one the player locked in.
-      if (prediction.source === 'default') {
-        continue;
-      }
-      const user = await ctx.db.get(prediction.userId);
-      if (!user) {
-        continue;
-      }
-
-      const existing = await ctx.db
-        .query('feedEvents')
-        .withIndex('by_user_race_session', (q) =>
-          q
-            .eq('userId', prediction.userId)
-            .eq('raceId', args.raceId)
-            .eq('sessionType', args.sessionType),
-        )
-        .first();
-
-      if (existing) {
-        continue;
-      }
-
-      await insertFeedEvent(ctx, {
-        type: 'session_locked',
-        userId: prediction.userId,
-        ...toUserIdentity(user),
-        raceId: args.raceId,
-        sessionType: args.sessionType,
-        raceName: race.name,
-        raceSlug: race.slug,
-        season: race.season,
-        createdAt: now,
-      });
-      created++;
-    }
+    const created = await writeSessionLockFeedEvents(
+      ctx,
+      race,
+      args.sessionType,
+      now,
+    );
 
     return { created };
   },

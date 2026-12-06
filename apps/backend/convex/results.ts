@@ -30,15 +30,9 @@ import { nextRecheckAt } from './lib/recheckSchedule';
 import { scoreTopFive } from './lib/scoring';
 import { toUserIdentity } from './lib/userIdentity';
 import { rankWithinRace } from './lib/weekendRank';
+import { sessionTypeValidator } from './lib/validators';
 
 type ScoreBreakdownItem = NonNullable<Doc<'scores'>['breakdown']>[number];
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 
 const BATCH_SIZE = 20;
 

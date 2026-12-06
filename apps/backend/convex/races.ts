@@ -25,6 +25,7 @@ import {
   loadNextUpcomingRace,
 } from './lib/calendarRaces';
 import { getCurrentSeason } from './lib/season';
+import { isOwnPick } from './lib/ownPicks';
 
 const raceStatusValidator = v.union(
   v.literal('upcoming'),
@@ -285,8 +286,8 @@ export async function loadCurrentWeekend(
             // (`defaultPicks.ts`) is not the player having picked. A session's
             // rows are either all theirs or all the default's: the default is
             // only applied to a session with none of their own.
-            hasTop5: top5 !== null && top5.source !== 'default',
-            hasH2H: h2h !== null && h2h.source !== 'default',
+            hasTop5: top5 !== null && isOwnPick(top5),
+            hasH2H: h2h !== null && isOwnPick(h2h),
           });
         },
       ),

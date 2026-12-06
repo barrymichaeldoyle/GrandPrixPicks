@@ -25,13 +25,7 @@ import {
   toPublicEntry,
   toUserIdentity,
 } from './lib/userIdentity';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
+import { sessionTypeValidator } from './lib/validators';
 
 type CombinedRow = {
   userId: Id<'users'>;

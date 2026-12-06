@@ -5,6 +5,7 @@ import type { MutationCtx } from './_generated/server';
 import { internalMutation } from './lib/standingsMutations';
 import { getRaceTimeZoneFromSlug } from './lib/raceTimezones';
 import { scheduleReminder } from './notifications';
+import { sessionTypeValidator } from './lib/validators';
 
 /**
  * Test helper mutations for Playwright e2e tests.
@@ -115,13 +116,6 @@ export const createTestRace = internalMutation({
     });
   },
 });
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 
 // Create test prediction for a user
 export const createTestPrediction = internalMutation({

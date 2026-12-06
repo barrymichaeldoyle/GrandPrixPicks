@@ -21,6 +21,7 @@ import { raceNewsWriteUpImageValidator } from './lib/raceNewsWriteUpImage';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { internalMutation, internalQuery, query } from './_generated/server';
+import { sessionTypeValidator } from './lib/validators';
 
 /**
  * Reviewed news for a race weekend. See `docs/race-news.md`.
@@ -36,12 +37,6 @@ import { internalMutation, internalQuery, query } from './_generated/server';
 // Declared here rather than imported: `schema.ts` keeps its own copy private,
 // and every module that needs one defines it locally (see `predictions.ts`,
 // `push.ts`).
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
 const sessionTypesValidator = v.array(sessionTypeValidator);
 
 /**

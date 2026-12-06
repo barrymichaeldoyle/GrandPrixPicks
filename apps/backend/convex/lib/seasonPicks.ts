@@ -126,6 +126,27 @@ export function resolveTeammatePicks(
 }
 
 /**
+ * Check a Top 5 and duel choices against a season's grid, and resolve the
+ * choices into stored duel picks. `pairings` is the grid the caller allows:
+ * round 1 for season picks, every declared seat for default picks.
+ */
+export function validatePicksAgainstGrid(
+  pairings: ReadonlyArray<ResolvedPairing>,
+  season: number,
+  topFive: ReadonlyArray<Id<'drivers'>>,
+  choices: ReadonlyArray<{ team: string; driverId: Id<'drivers'> }>,
+): TeammatePick[] {
+  if (pairings.length === 0) {
+    throw new ConvexError(`No grid is declared for ${season}`);
+  }
+  const allowed = new Set(
+    pairings.flatMap((pairing) => [pairing.driver1Id, pairing.driver2Id]),
+  );
+  assertTopFive(topFive, allowed);
+  return resolveTeammatePicks(choices, pairings);
+}
+
+/**
  * Which driver a default duel pick backs in a round's matchup, or null to leave
  * the duel unpicked.
  *

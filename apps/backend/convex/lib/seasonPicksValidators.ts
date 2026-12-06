@@ -37,13 +37,6 @@ export const defaultPicksSourceValidator = v.union(
   v.literal('manual'),
 );
 
-export const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
-
 /** `lib/seasonPicks.ts` `SeasonPickScore`. */
 export const seasonPickScoreValidator = v.object({
   points: v.number(),

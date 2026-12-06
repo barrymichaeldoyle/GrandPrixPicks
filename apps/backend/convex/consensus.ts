@@ -6,13 +6,8 @@ import type { Doc, Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { query } from './_generated/server';
 import { loadStintsForSeason, teamForRound } from './lib/lineups';
-
-const sessionTypeValidator = v.union(
-  v.literal('quali'),
-  v.literal('sprint_quali'),
-  v.literal('sprint'),
-  v.literal('race'),
-);
+import { isOwnPick } from './lib/ownPicks';
+import { sessionTypeValidator } from './lib/validators';
 
 /**
  * Below this many entrants there is no crowd, only a handful of people, and a
@@ -144,7 +139,7 @@ export async function sessionConsensus(
         q.eq('raceId', race._id).eq('sessionType', sessionType),
       )
       .take(MAX_PREDICTIONS)
-  ).filter((prediction) => prediction.source !== 'default');
+  ).filter(isOwnPick);
 
   const entrants = predictions.length;
   if (entrants < MIN_ENTRANTS) {

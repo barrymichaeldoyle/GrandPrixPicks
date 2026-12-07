@@ -1,0 +1,41 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "norris-russell-track-limits-investigation-abu-dhabi",
+    "headline": "Norris takes a five-second penalty and McLaren loses third in the constructors' standings",
+    "body": "Norris is dropped from fourth to fifth for leaving the track and gaining a lasting advantage in his fight with Russell. The place moves McLaren one point behind Red Bull in the constructors' standings. McLaren says it disagrees with the decision and is considering a Right of Review.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["NOR"],
+    "topic": "penalty",
+    "sourceName": "Formula 1",
+    "sourceUrl": "https://www.formula1.com/en/latest/article/the-team-disagrees-with-the-decision-stella-reflects-on-mclaren-losing-p3-in-standings-after-norris-penalty.5W4cW45o9Gw652o9WYmRyE",
+    "sourcePublishedAt": "2026-12-06T20:17:28Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "alonso-honda-borderline-unsafe-2026",
+    "headline": "Alonso calls racing in this year's Aston Martin \"borderline unsafe\"",
+    "body": "Alonso says speed differences of 50-60km/h to rivals on the straights left him feeling unsafe in races, and ranks the Honda-powered season among his hardest. Aston Martin's Mike Krack points to this year's deployment rules and says the power deficit has to be closed for 2027.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["ALO"],
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/alonso-says-racing-in-aston-martin-borderline-unsafe-in-2026/",
+    "sourcePublishedAt": "2026-12-06T16:08:22Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "red-bull-hadjar-pit-delay-antonelli",
+    "headline": "Red Bull used Hadjar to hold Antonelli in the pit lane and Verstappen took the lead",
+    "body": "Red Bull brought Hadjar in on the same lap as Antonelli, so he passed the Mercedes pit box as Antonelli's stop finished. Antonelli had to wait and rejoined behind Verstappen, who won; Antonelli finished third. Mercedes' Andrew Shovlin called it fair play.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["ANT"],
+    "topic": "other",
+    "sourceName": "RaceFans",
+    "sourceUrl": "https://www.racefans.net/2026/12/06/red-bull-using-hadjar-to-delay-antonelli-in-pits-was-fair-play-mercedes/",
+    "sourcePublishedAt": "2026-12-06T17:14:40Z"
+  }
+]

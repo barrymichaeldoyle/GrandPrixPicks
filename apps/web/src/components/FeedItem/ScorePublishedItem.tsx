@@ -7,7 +7,11 @@ import { DriverBadge, ScoredDriverBadge } from '../DriverBadge';
 import type { FeedEvent } from './types';
 import { H2HPicksDialog } from './H2HPicksDialog';
 import { UserLink } from './UserLink';
-import { SESSION_LABELS, formatRelativeTime, getScoreComment } from './helpers';
+import {
+  SESSION_LABELS,
+  eventTotalPoints,
+  formatRelativeTime,
+} from './helpers';
 
 export function ScorePublishedItem({
   event,
@@ -169,47 +173,25 @@ export function ScorePublishedItem({
           </div>
         )}
 
-        {isAmended && (
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-sm border border-warning/30 bg-warning/5 px-2 py-1.5">
-            <span className="text-xs font-medium text-warning">
-              Results amended
-            </span>
-            {event.previousPoints !== undefined &&
-              event.points !== undefined && (
-                <span className="gpp-mono text-xs font-semibold text-text">
-                  Top 5 {event.previousPoints} → {event.points} pts
-                </span>
-              )}
-            {event.amendmentNote && (
-              <span className="text-xs text-text-muted">
-                {event.amendmentNote}
-              </span>
-            )}
-            <Link
-              to="/results-policy"
-              className="text-xs font-medium text-accent hover:underline"
-            >
-              Why results change
-            </Link>
-          </div>
+        {/* The total, then what moved it. No commentary on the picks: the
+            badges and per-pick points already say how the session went. */}
+        {!isLocked && event.points !== undefined && (
+          <p className="gpp-mono text-sm font-semibold text-accent">
+            +{eventTotalPoints(event)} pts
+          </p>
         )}
 
-        {/* Total points + comment once results are available. */}
-        {!isLocked &&
-          event.points !== undefined &&
-          (() => {
-            const total = event.points + (event.h2hScore?.points ?? 0);
-            return (
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="gpp-mono text-sm font-semibold text-accent">
-                  +{total} Combined {total === 1 ? 'point' : 'points'}
-                </span>
-                <p className="text-xs text-text-muted italic">
-                  {getScoreComment(event.points, event.picks)}
-                </p>
-              </div>
-            );
-          })()}
+        {isAmended && (
+          <p className="text-xs text-text-muted">
+            <span className="font-medium text-warning">
+              Results amended
+              {event.previousPoints !== undefined &&
+                event.points !== undefined &&
+                ` · Top 5 ${event.previousPoints} → ${event.points} pts`}
+            </span>
+            {event.amendmentNote && <> {event.amendmentNote}</>}
+          </p>
+        )}
 
         <div className="-mx-2.5 -mb-2.5 flex items-center justify-between gap-2 px-2.5 py-2">
           {!grouped && (

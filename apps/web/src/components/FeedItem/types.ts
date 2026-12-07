@@ -1,6 +1,6 @@
 import type { Id } from '@convex-generated/dataModel';
 
-export type ScoredPick = {
+type ScoredPick = {
   code: string;
   team?: string;
   displayName?: string;

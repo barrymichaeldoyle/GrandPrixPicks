@@ -15,11 +15,38 @@ function score(id: string, race = 'r1', session = 'race') {
   };
 }
 
+function amended(id: string) {
+  return { ...score(id), type: 'results_amended' };
+}
+
 function lineup(id: string) {
   return { _id: id, type: 'lineup_change', raceSlug: 'azerbaijan-2026' };
 }
 
 describe('groupFeedEvents', () => {
+  it('states an amendment once, above the full session board', () => {
+    const groups = groupFeedEvents([
+      amended('a'),
+      news('n'),
+      amended('b'),
+      score('c'),
+    ]);
+
+    expect(groups).toEqual([
+      {
+        kind: 'amendment',
+        key: 'r1_race',
+        events: [amended('a'), amended('b')],
+      },
+      {
+        kind: 'session',
+        key: 'r1_race',
+        events: [amended('a'), amended('b'), score('c')],
+      },
+      { kind: 'news', events: [news('n')] },
+    ]);
+  });
+
   it('folds a run of news into one block', () => {
     // The point of the change: two adjacent cards each repeated the eyebrow,
     // the chips and the same policy link.

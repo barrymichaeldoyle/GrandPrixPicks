@@ -318,7 +318,11 @@ export function SessionGroup({
 
   const isScored =
     session.top5.length > 0 &&
-    events.every((e) => e.type === 'score_published' && e.points !== undefined);
+    events.every(
+      (e) =>
+        (e.type === 'score_published' || e.type === 'results_amended') &&
+        e.points !== undefined,
+    );
   const videoKind =
     session.sessionType === 'quali' ||
     session.sessionType === 'sprint_quali' ||

@@ -14,6 +14,10 @@ export function feedGroupKey<T extends Keyed>(group: FeedGroup<T>): string {
   if (group.kind === 'news') {
     return `news-${group.events[0]?._id}`;
   }
+  if (group.kind === 'amendment') {
+    // Shares its key with the session board that follows it.
+    return `amended-${group.key}`;
+  }
   return group.key;
 }
 

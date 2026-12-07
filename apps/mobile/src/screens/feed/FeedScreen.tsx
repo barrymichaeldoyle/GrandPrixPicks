@@ -19,6 +19,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FeedEvent } from '../../components/feed/FeedEventCard';
 import { FeedEmptyState } from '../../components/feed/FeedEmptyState';
 import { FeedEventCard } from '../../components/feed/FeedEventCard';
+import { AmendmentGroupCard } from '../../components/feed/AmendmentGroupCard';
 import { NewsGroupCard } from '../../components/feed/NewsGroupCard';
 import { WeekendSplit } from '../../components/feed/WeekendSplit';
 import { LiveClassificationCard } from '../../components/feed/live-classification-card';
@@ -645,6 +646,8 @@ const FeedRow = memo(function FeedRow({
       <FeedEventCard event={item.event} onPress={() => onOpen(item.event)} />
     ) : item.kind === 'news' ? (
       <NewsGroupCard events={item.events} />
+    ) : item.kind === 'amendment' ? (
+      <AmendmentGroupCard events={item.events} viewerId={viewerId} />
     ) : (
       <SessionGroupCard
         events={item.events}

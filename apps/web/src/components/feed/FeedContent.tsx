@@ -21,6 +21,7 @@ import {
   weekendStarts,
 } from './groupFeedEvents';
 import { WeekendSplit } from './WeekendSplit';
+import { AmendmentGroup } from '@/components/FeedItem/AmendmentGroup';
 import { SessionGroup } from '@/components/FeedItem/SessionGroup';
 import { FeedEmptyState } from '@/components/FeedItem/states';
 import { InlineLoader } from '@/components/InlineLoader';
@@ -696,6 +697,15 @@ export function FeedContent({
                 onNoteSelect={scrollToFeedNews}
                 pinnedNewsKeys={pinnedNewsKeys}
               />
+              {afterFirst}
+            </Fragment>
+          );
+        }
+        if (group.kind === 'amendment') {
+          return (
+            <Fragment key={`${group.key}_amended`}>
+              {split}
+              <AmendmentGroup events={group.events} viewerId={me?._id} />
               {afterFirst}
             </Fragment>
           );

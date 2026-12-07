@@ -69,7 +69,7 @@ function ScorePublishedCard({ event }: { event: FeedEvent }) {
       <EventHeader event={event} />
 
       {event.type === 'results_amended' ? (
-        <View className="gap-0.5 rounded-md border border-warning/40 bg-warning/10 px-2.5 py-2">
+        <View className="gap-0.5">
           <Text className="text-xs font-medium text-warning">
             Results amended
             {event.previousPoints !== undefined && event.points !== undefined

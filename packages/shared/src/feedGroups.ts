@@ -17,6 +17,11 @@ export function sessionGroupKey(raceId: string, sessionType: string): string {
 
 export type FeedGroup<T> =
   | { kind: 'session'; key: string; events: T[] }
+  /**
+   * The players whose points an official amendment moved, for one session:
+   * the change is stated once and each player's new score follows it.
+   */
+  | { kind: 'amendment'; key: string; events: T[] }
   | { kind: 'news'; events: T[] }
   | { kind: 'standalone'; event: T };
 
@@ -28,6 +33,12 @@ export type FeedGroup<T> =
  * Sessions group by key: every score for a race and session belongs together
  * wherever it lands in the page, so they collect into one block even when other
  * events fall between them.
+ *
+ * An amended score belongs to its session's board too (the board has to show
+ * every player's current points), and also to an amendment block for the same
+ * session that says what changed once. The amendment lifts those events to
+ * the top of the weekend, so the amendment block lands first and the session
+ * board directly after it.
  *
  * News and line-up changes group by adjacency. The feed's order carries meaning, and a
  * keyed group would lift a Friday item up beside a Sunday one to sit under a
@@ -42,14 +53,29 @@ export function groupFeedEvents<T extends Groupable>(
 ): FeedGroup<T>[] {
   const groups: FeedGroup<T>[] = [];
   const sessionGroups = new Map<string, FeedGroup<T> & { kind: 'session' }>();
+  const amendmentGroups = new Map<
+    string,
+    FeedGroup<T> & { kind: 'amendment' }
+  >();
 
   for (const event of events) {
     if (
-      (event.type === 'score_published' || event.type === 'session_locked') &&
+      (event.type === 'score_published' ||
+        event.type === 'session_locked' ||
+        event.type === 'results_amended') &&
       event.raceId &&
       event.sessionType
     ) {
       const key = sessionGroupKey(event.raceId, event.sessionType);
+      if (event.type === 'results_amended') {
+        let amendment = amendmentGroups.get(key);
+        if (!amendment) {
+          amendment = { kind: 'amendment', key, events: [] };
+          amendmentGroups.set(key, amendment);
+          groups.push(amendment);
+        }
+        amendment.events.push(event);
+      }
       let group = sessionGroups.get(key);
       if (!group) {
         group = { kind: 'session', key, events: [] };

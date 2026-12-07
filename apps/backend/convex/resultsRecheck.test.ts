@@ -9,10 +9,10 @@ function driver(code: string): Id<'drivers'> {
 }
 
 const codes = new Map<Id<'drivers'>, string>([
-  [driver('a'), 'NOR'],
-  [driver('b'), 'PIA'],
-  [driver('c'), 'SAI'],
-  [driver('d'), 'OCO'],
+  [driver('a'), 'Norris'],
+  [driver('b'), 'Piastri'],
+  [driver('c'), 'Sainz'],
+  [driver('d'), 'Ocon'],
 ]);
 
 describe('nextRecheckAt', () => {
@@ -40,7 +40,7 @@ describe('buildAmendmentNote', () => {
     );
 
     expect(note).toBe(
-      'Updated to match the official FIA classification: PIA P3 → P2, NOR P2 → P3.',
+      'Piastri moves up to P2 and Norris drops to P3 in the official FIA classification.',
     );
   });
 
@@ -50,7 +50,9 @@ describe('buildAmendmentNote', () => {
       codes,
     );
 
-    expect(note).toContain('SAI P4 → unclassified');
+    expect(note).toBe(
+      'Sainz is unclassified in the official FIA classification.',
+    );
   });
 
   it('keeps the note short when many positions shuffle', () => {
@@ -62,7 +64,7 @@ describe('buildAmendmentNote', () => {
 
     const note = buildAmendmentNote(movements, codes);
 
-    expect(note.split(',')).toHaveLength(4);
+    expect(note.match(/Norris/g)).toHaveLength(4);
   });
 
   it('falls back to a bare statement when nothing is describable', () => {

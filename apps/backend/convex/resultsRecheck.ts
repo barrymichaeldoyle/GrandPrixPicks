@@ -59,13 +59,37 @@ function formatPosition(position: number | null): string {
   return position === null ? 'unclassified' : `P${position}`;
 }
 
+/** "A", "A and B", "A, B and C". */
+function joinClauses(clauses: ReadonlyArray<string>): string {
+  if (clauses.length <= 1) {
+    return clauses.join('');
+  }
+  return `${clauses.slice(0, -1).join(', ')} and ${clauses.at(-1)}`;
+}
+
+function describeMovement(name: string, movement: ClassificationMovement) {
+  if (movement.from === null) {
+    return `${name} is classified P${movement.to}`;
+  }
+  if (movement.to === null) {
+    return `${name} is unclassified`;
+  }
+  return movement.to < movement.from
+    ? `${name} moves up to P${movement.to}`
+    : `${name} drops to P${movement.to}`;
+}
+
 /**
  * A short, player-facing summary of what the stewards changed, shown verbatim
- * on the race page and in the amendment notification.
+ * on the race page, in the feed's amendment block and in the amendment
+ * notification. Written as a sentence a fan would say ("Russell moves up to
+ * P4 and Norris drops to P5"): driver codes with "P5 → P4" arrows had to be
+ * decoded. Movement first, then the reason (docs/product-voice.md, "Result
+ * changes").
  */
 export function buildAmendmentNote(
   movements: ReadonlyArray<ClassificationMovement>,
-  codeById: ReadonlyMap<Id<'drivers'>, string>,
+  nameById: ReadonlyMap<Id<'drivers'>, string>,
 ): string {
   const scoringRelevant = movements
     .filter(
@@ -74,16 +98,14 @@ export function buildAmendmentNote(
     .sort((a, b) => (a.to ?? 99) - (b.to ?? 99))
     .slice(0, 4);
 
-  const detail = (scoringRelevant.length > 0 ? scoringRelevant : movements)
+  const clauses = (scoringRelevant.length > 0 ? scoringRelevant : movements)
     .slice(0, 4)
-    .map(
-      (movement) =>
-        `${driverLabel(movement.driverId, codeById)} ${formatPosition(movement.from)} → ${formatPosition(movement.to)}`,
-    )
-    .join(', ');
+    .map((movement) =>
+      describeMovement(driverLabel(movement.driverId, nameById), movement),
+    );
 
-  return detail
-    ? `Updated to match the official FIA classification: ${detail}.`
+  return clauses.length > 0
+    ? `${joinClauses(clauses)} in the official FIA classification.`
     : 'Updated to match the official FIA classification.';
 }
 
@@ -248,6 +270,14 @@ export const reconcileSession = internalMutation({
     const codeById = new Map(
       drivers.map((driver) => [driver._id, driver.code]),
     );
+    const nameById = new Map(
+      drivers.map((driver) => [
+        driver._id,
+        driver.familyName ??
+          driver.displayName.split(' ').at(-1) ??
+          driver.code,
+      ]),
+    );
     const teamById = new Map(
       drivers.map((driver) => [driver._id, driver.team]),
     );
@@ -410,7 +440,7 @@ export const reconcileSession = internalMutation({
 
     const note =
       change.affectsScoring && !args.silent
-        ? buildAmendmentNote(change.movements, codeById)
+        ? buildAmendmentNote(change.movements, nameById)
         : undefined;
 
     await publishResultsCore(ctx, {
@@ -437,7 +467,7 @@ export const reconcileSession = internalMutation({
       rescored: true,
       status: change.affectsScoring ? 'amended' : 'corrected',
       notified: note !== undefined,
-      note: note ?? buildAmendmentNote(change.movements, codeById),
+      note: note ?? buildAmendmentNote(change.movements, nameById),
     };
   },
 });

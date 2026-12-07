@@ -86,7 +86,7 @@ function asSessionType(value: string | undefined): SessionType | null {
   return null;
 }
 
-function FlagStrip({ raceSlug }: { raceSlug: string }) {
+export function FlagStrip({ raceSlug }: { raceSlug: string }) {
   const countryCode = getCountryCodeForRaceSlug(raceSlug);
   if (!countryCode) {
     return (
@@ -427,7 +427,6 @@ function SessionLeaderboardRow({
     : event.h2hScore
       ? `H2H ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
       : 'H2H picks';
-  const amended = event.type === 'results_amended';
 
   function openProfile() {
     if (event.username) {
@@ -528,19 +527,6 @@ function SessionLeaderboardRow({
             );
           })}
         </View>
-
-        {amended ? (
-          <View className="flex-row flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <Text className="text-xs font-medium text-warning">
-              {event.previousPoints !== undefined && event.points !== undefined
-                ? `Results amended · Top 5 ${event.previousPoints} → ${event.points} pts`
-                : 'Results amended'}
-            </Text>
-            {event.amendmentNote ? (
-              <Text className="text-muted text-xs">{event.amendmentNote}</Text>
-            ) : null}
-          </View>
-        ) : null}
       </View>
 
       {h2hOpen && event.raceId && sessionType && event.userId ? (
@@ -585,7 +571,11 @@ export function SessionGroupCard({
   }
   const isScored =
     session.top5.length > 0 &&
-    events.every((e) => e.type === 'score_published' && e.points !== undefined);
+    events.every(
+      (e) =>
+        (e.type === 'score_published' || e.type === 'results_amended') &&
+        e.points !== undefined,
+    );
   // Every row can open the H2H dialog, and the order has to be in hand before
   // it opens or its placeholder rows sort by last season and reshuffle.
   const teamOrder = useQuery(api.f1Standings.getConstructorOrder, {});

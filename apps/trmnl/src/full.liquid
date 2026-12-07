@@ -130,6 +130,18 @@
           <div class="grow lg:hidden">{% render "news", news: grid_news, limit: 2, headline_size: "title--small", clamp: 1, fill: true %}</div>
           <div class="grow hidden lg:block">{% render "news", news: grid_news, limit: 1, headline_size: "title--base", clamp: 2, strict_clamp: true, fill: true %}</div>
           {% endif %}
+        {% elsif focus == "news" and race.lap and news.size < 4 %}
+          {% comment %}
+            A thin news day: the headlines at their natural height, then the
+            circuit's map in the rest of the column, where an empty half
+            screen used to be. Landscape only: stacked under the timeline in
+            portrait, it ran under the title bar on the X.
+          {% endcomment %}
+          <div class="flex flex--col flex--stretch-x gap--medium h--full">
+            {% if news.size > 0 %}<div class="flex-none">{% render "news", news: news, limit: 3, headline_size: full_news_size %}</div>{% endif %}
+            <div class="grow h--0 portrait:hidden">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
+            {% if news.size == 0 %}<div class="hidden portrait:block">{% render "news", news: news, limit: 1, headline_size: full_news_size, empty_size: "lg:label--large" %}</div>{% endif %}
+          </div>
         {% elsif focus == "news" %}
           {% comment %}
             Cap headlines for the physical screen size. The overflow script
@@ -144,6 +156,9 @@
           <div class="grow hidden lg:portrait:block">
             {% render "news", news: news, limit: 10, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
           </div>
+        {% elsif news.size == 0 and race.lap %}
+          <div class="h--full portrait:hidden">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
+          <div class="hidden portrait:block">{% render "news", news: news, limit: 1, headline_size: full_news_size, empty_size: "lg:label--large" %}</div>
         {% elsif news.size == 0 %}
           {% render "news", news: news, limit: 1, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
         {% endif %}

@@ -142,6 +142,23 @@ describe('TRMNL layouts', () => {
     }
   });
 
+  it("fills a thin news day's column with the circuit map", () => {
+    const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
+    expect(buildUp.payload.news.length).toBeLessThan(4);
+    const full = renderTrmnlMarkup('full', buildUp.payload);
+    expect(full).toContain(`<path d="${buildUp.payload.race!.lap!.d}"`);
+    expect(full).toContain('mask="url(#gpp-lap-full-race)"');
+    // A full news day keeps the column for headlines.
+    const busy = {
+      ...buildUp.payload,
+      news: Array.from({ length: 6 }, (_, i) => ({
+        ...buildUp.payload.news[0]!,
+        headline: `Story ${i}`,
+      })),
+    };
+    expect(renderTrmnlMarkup('full', busy)).not.toContain('gpp-lap-full-race');
+  });
+
   it('asks for season picks while they are open', () => {
     const picks = TRMNL_SCENARIOS.find((s) => s.id === 'season-picks')!;
     for (const layout of TRMNL_LAYOUTS) {

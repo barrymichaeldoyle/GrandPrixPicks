@@ -285,7 +285,11 @@ finishers as fit on its row, and a filled "Next" marker on the first session tha
 column: the grid on race morning, otherwise whichever is newer of the latest
 session result ("Race result", "Qualifying result") and the headlines. It
 offers seven headlines on the OG, eleven on the X in landscape, and ten on the
-X in portrait; more than six headlines steps the type down once. A horizontal divider
+X in portrait; more than six headlines steps the type down once. On a thin
+news day (fewer than four headlines, none at all between rounds) the
+headlines keep their natural height and the circuit's map (`race.lap`, from
+`circuitLaps.ts`) fills the rest of the column, in landscape only: stacked
+under the timeline in portrait it ran under the title bar on the X. A horizontal divider
 separates each adjacent headline. Every layout takes headlines in one order
 (`formatNews` in `apps/web/src/lib/trmnl/payload.ts`): news that changes a
 session (non-empty `affectsSessions`, such as a grid penalty) first, then the

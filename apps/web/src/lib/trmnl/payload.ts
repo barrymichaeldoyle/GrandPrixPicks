@@ -266,6 +266,33 @@ type ScheduleRow = {
   weather: SessionWeather | null;
 };
 
+/**
+ * A circuit map (`circuitLaps.ts`) in a `width` x `height` box: the lap, its
+ * three sectors (null where there is no sector data), the start/finish line
+ * with the flag beside it, and where each corner's number goes.
+ */
+type TrmnlLap = Pick<
+  NonNullable<ReturnType<typeof getCircuitLap>>,
+  'width' | 'height' | 'd' | 'sectors' | 'start' | 'flag' | 'corners'
+>;
+
+function trmnlLap(raceSlug: string | null | undefined): TrmnlLap | null {
+  const lap = getCircuitLap(
+    raceSlug ? getCircuitForRace(raceSlug)?.slug : undefined,
+  );
+  return lap
+    ? {
+        width: lap.width,
+        height: lap.height,
+        d: lap.d,
+        sectors: lap.sectors,
+        start: lap.start,
+        flag: lap.flag,
+        corners: lap.corners,
+      }
+    : null;
+}
+
 export type TrmnlPayload = {
   v: number;
   has_race: boolean;
@@ -283,6 +310,11 @@ export type TrmnlPayload = {
     season: number;
     dates: string;
     url: string;
+    /**
+     * The circuit's map. The full layout draws it under the news on a day
+     * with fewer than four headlines, in place of empty space.
+     */
+    lap: TrmnlLap | null;
   } | null;
   lead: {
     label: string;
@@ -374,10 +406,7 @@ export type TrmnlPayload = {
      * it, and where each corner's number goes. Null for a circuit without
      * one.
      */
-    lap: Pick<
-      NonNullable<ReturnType<typeof getCircuitLap>>,
-      'width' | 'height' | 'd' | 'sectors' | 'start' | 'flag' | 'corners'
-    > | null;
+    lap: TrmnlLap | null;
     /**
      * While season picks are open, the call to make them: `detail` reads on
      * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
@@ -582,6 +611,7 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
       season: race.season,
       dates,
       url: raceUrl(race.slug, phaseOf(race, raceResult, now)),
+      lap: trmnlLap(race.slug),
     },
     // Between rounds the lead is the weekend's dates: what a layout without
     // the "Coming up" list (markup that predates it) shows in its place.
@@ -721,7 +751,6 @@ function buildOffSeason(
   );
   const openerSlug = opener ? `${opener.slug}-${season}` : null;
   const circuit = openerSlug ? getCircuitForRace(openerSlug) : null;
-  const lap = getCircuitLap(circuit?.slug);
   const picksOpen = seasonPicksPhase(now, season)?.phase === 'open';
   const lockAt = seasonPicksLockAt(season);
   return {
@@ -745,17 +774,7 @@ function buildOffSeason(
             value: format.dayRange(testingFrom, testingTo),
           }
         : null,
-    lap: lap
-      ? {
-          width: lap.width,
-          height: lap.height,
-          d: lap.d,
-          sectors: lap.sectors,
-          start: lap.start,
-          flag: lap.flag,
-          corners: lap.corners,
-        }
-      : null,
+    lap: trmnlLap(openerSlug),
     season_picks:
       picksOpen && lockAt !== null
         ? {

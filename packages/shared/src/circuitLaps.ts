@@ -184,7 +184,7 @@ const CIRCUIT_LAPS: Record<string, CircuitLap> = {
     corners: [
       { n: '1', x: 466, y: -29 },
       { n: '2', x: 612, y: 63 },
-      { n: '3', x: 456, y: 149 },
+      { n: '3', x: 536, y: 41 },
       { n: '4', x: 525, y: 176 },
       { n: '5', x: 757, y: 60 },
       { n: '6', x: 966, y: 164 },

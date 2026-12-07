@@ -131,6 +131,12 @@ type CircuitSource = {
    * formula1.com's map. Measured by overlaying the two.
    */
   startShiftMetres?: number;
+  /**
+   * Badges placed by hand, in map units, where no automatic spot reads as
+   * the corner's own: Shanghai's 3 sits inside the turn 1-3 loop, as on
+   * formula1.com's map.
+   */
+  cornerBadges?: Readonly<Record<string, readonly [number, number]>>;
 };
 
 /** Every circuit on the calendar we draw, in 2027 round order. */
@@ -156,6 +162,7 @@ const CIRCUITS: readonly CircuitSource[] = [
     rotationDeg: 120.5,
     osmRelations: [2094941],
     startShiftMetres: -32,
+    cornerBadges: { '3': [536, 41] },
   },
   { slug: 'miami', circuitKey: 151, rotationDeg: 346.0, startShiftMetres: -29 },
   {
@@ -1227,7 +1234,17 @@ function build(source: CircuitSource) {
       corner.at = fallback.at;
     }
   };
-  for (const corner of placed) choose(corner, false);
+  const pinned = new Set<Placed>();
+  for (const corner of placed) {
+    const at = source.cornerBadges?.[corner.n];
+    if (at) {
+      corner.at = [at[0], at[1]];
+      pinned.add(corner);
+    }
+  }
+  for (const corner of placed) {
+    if (!pinned.has(corner)) choose(corner, false);
+  }
 
   // Corners close together (Madring's 5 and 5A, a chicane's two apexes) put
   // their badges on top of each other. Push each overlapping pair apart,
@@ -1239,6 +1256,7 @@ function build(source: CircuitSource) {
       let moved = false;
       for (let i = 0; i < placed.length; i += 1) {
         for (let j = i + 1; j < placed.length; j += 1) {
+          if (pinned.has(placed[i]!) && pinned.has(placed[j]!)) continue;
           const [a, b] = [placed[i]!.at, placed[j]!.at];
           const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
           if (gap < CORNER_BADGE_GAP) {
@@ -1246,16 +1264,23 @@ function build(source: CircuitSource) {
               gap > 0.01
                 ? [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap]
                 : [-placed[i]!.away[1], placed[i]!.away[0]];
+            // A pinned badge stays put; the other moves the whole way.
             const push = (CORNER_BADGE_GAP - gap) / 2 + 0.5;
-            a[0] -= ux * push;
-            a[1] -= uy * push;
-            b[0] += ux * push;
-            b[1] += uy * push;
+            const [pa, pb] = pinned.has(placed[i]!)
+              ? [0, push * 2]
+              : pinned.has(placed[j]!)
+                ? [push * 2, 0]
+                : [push, push];
+            a[0] -= ux * pa;
+            a[1] -= uy * pa;
+            b[0] += ux * pb;
+            b[1] += uy * pb;
             moved = true;
           }
         }
       }
       for (const corner of placed) {
+        if (pinned.has(corner)) continue;
         const clearance = nearestDistance(points, corner.at);
         if (clearance < CORNER_TRACK_CLEARANCE) {
           const out = CORNER_TRACK_CLEARANCE - clearance + 0.5;
@@ -1269,13 +1294,15 @@ function build(source: CircuitSource) {
   };
   relax();
   for (let pass = 0; pass < 4; pass += 1) {
-    const stray = placed.filter((c) => !readsAsOwn(c.at, c.index));
+    const stray = placed.filter(
+      (c) => !pinned.has(c) && !readsAsOwn(c.at, c.index),
+    );
     if (stray.length === 0) break;
     for (const corner of stray) choose(corner, true);
     relax();
   }
   for (const corner of placed) {
-    if (!readsAsOwn(corner.at, corner.index)) {
+    if (!pinned.has(corner) && !readsAsOwn(corner.at, corner.index)) {
       const { mine, other } = distances(corner.at, corner.index);
       console.warn(
         `${source.slug}: T${corner.n}'s badge is ${Math.round(mine)} from its corner and ${Math.round(other)} from other track`,

@@ -14,6 +14,17 @@ import {
   type RaceWeather,
 } from '@/lib/weatherPresentation';
 
+/**
+ * What a session produced, for the weekend page's schedule rows: the top
+ * three of a published (or practice) classification, or the running order of
+ * a session in progress. Matched to its row by start time.
+ */
+export type ScheduleOutcome = {
+  startsAt: number;
+  live: boolean;
+  top: readonly { code: string; displayName: string }[];
+};
+
 type ScheduleRace = {
   fp1StartAt?: number;
   fp2StartAt?: number;
@@ -94,8 +105,11 @@ export function RaceWriteupWeekendSchedule({
   timeZoneLabel,
   weather,
   now,
+  outcomes,
 }: {
   race: ScheduleRace;
+  /** Weekend page only: a line under each session that has run or is running. */
+  outcomes?: readonly ScheduleOutcome[];
   timeZone: string;
   timeZoneLabel: string;
   weather?: RaceWeather | null;
@@ -281,6 +295,11 @@ export function RaceWriteupWeekendSchedule({
                   ? formatTrackTimeShort(timestamp, activeTimeZone)
                   : formatTrackTime(timestamp, activeTimeZone)}
               </dd>
+              <SessionOutcomeLine
+                outcome={outcomes?.find(
+                  (candidate) => candidate.startsAt === timestamp,
+                )}
+              />
             </div>
           );
         })}
@@ -299,5 +318,41 @@ export function RaceWriteupWeekendSchedule({
         />
       )}
     </section>
+  );
+}
+
+/**
+ * The session's top three under its row: driver codes for the eye, full
+ * names for a screen reader. A session still running says so, because its
+ * order is the live timing feed's and not the official classification.
+ */
+function SessionOutcomeLine({
+  outcome,
+}: {
+  outcome: ScheduleOutcome | undefined;
+}) {
+  if (!outcome || outcome.top.length === 0) {
+    return null;
+  }
+  const names = outcome.top.map((driver) => driver.displayName).join(', ');
+  return (
+    <dd className="col-span-full mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+      {outcome.live ? (
+        <span className="gpp-mono rounded-xs bg-warning-muted px-1.5 text-[0.6875rem] text-warning">
+          Live
+        </span>
+      ) : null}
+      <span className="sr-only">
+        {outcome.live ? `Running order: ${names}` : `Top three: ${names}`}
+      </span>
+      <span aria-hidden className="gpp-mono flex gap-3">
+        {outcome.top.map((driver, index) => (
+          <span key={driver.code}>
+            <span className="text-text-disabled">{index + 1}</span>{' '}
+            <span className="text-text">{driver.code}</span>
+          </span>
+        ))}
+      </span>
+    </dd>
   );
 }

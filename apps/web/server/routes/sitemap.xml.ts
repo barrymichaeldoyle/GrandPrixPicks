@@ -7,6 +7,11 @@ import {
   LINE_UP_2027_REVIEWED_AT,
 } from '../../src/lib/reviewedDates';
 import { listRaceWriteups, getRaceWriteup } from '../../src/lib/raceWriteups';
+import {
+  hasWeekendPage,
+  isWeekendPageIndexable,
+  weekendContentReviewedAt,
+} from '../../src/lib/raceWeekendPage';
 import { siteConfig } from '../../src/lib/site';
 import { getServerConvexClient } from '../lib/convex';
 
@@ -241,7 +246,13 @@ async function loadRaceEntries() {
       return liveRaces
         .sort((a, b) => a.round - b.round)
         .flatMap((race) => {
-          const lastmod = toIsoDate(raceContentChangedAt(race, Date.now()));
+          const lastmod = toIsoDate(
+            Math.max(
+              raceContentChangedAt(race, Date.now()),
+              (hasWeekendPage(race) && weekendContentReviewedAt(race.slug)) ||
+                0,
+            ),
+          );
           // A race with an editorial write-up canonicalises to it, so listing
           // the race URL here would ask Google to index a page that points
           // somewhere else.
@@ -250,7 +261,13 @@ async function loadRaceEntries() {
           // now: thirteen URLs of free-practice classification and nothing
           // else, which never once appeared in a search result and took 8
           // pageviews from 3 people in 60 days. See `races/$raceSlug/practice`.
-          const entries: SitemapEntry[] = getRaceWriteup(race.slug)
+          //
+          // A race weekend page (2027 on) is listed once its circuit piece is
+          // reviewed: before that it is `noindex` (`docs/race-weekend-page.md`).
+          const unlisted = hasWeekendPage(race)
+            ? !isWeekendPageIndexable(race.slug)
+            : getRaceWriteup(race.slug) !== null;
+          const entries: SitemapEntry[] = unlisted
             ? []
             : [
                 {

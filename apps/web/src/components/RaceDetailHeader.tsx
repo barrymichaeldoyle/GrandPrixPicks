@@ -22,12 +22,18 @@ interface RaceDetailHeaderProps {
      */
     showViewerPoints: boolean;
   };
+  /**
+   * Weekend page only: one line on where the weekend is ("Qualifying in
+   * 2d 4h", "Kimi Antonelli won"), from `weekendStatusLine`.
+   */
+  statusLine?: string | null;
 }
 
 export function RaceDetailHeader({
   race,
   isNextRace,
   resultsSummary,
+  statusLine,
 }: RaceDetailHeaderProps) {
   const { settings, formatDateLong, formatTime, formatTimeZoneAbbreviation } =
     useUserDateFormat();
@@ -92,6 +98,16 @@ export function RaceDetailHeader({
               <span className="gpp-mono"> {timeZoneLabel}</span>
             ) : null}
           </p>
+          {statusLine ? (
+            // The countdown is computed from the render time, so the server's
+            // minute and the browser's can differ by one.
+            <p
+              className="mt-1 text-sm font-medium text-text"
+              suppressHydrationWarning
+            >
+              {statusLine}
+            </p>
+          ) : null}
         </div>
       </div>
       {resultsSummary && (

@@ -16,6 +16,8 @@ describe('getCircuitForRace', () => {
       'Circuit de Barcelona-Catalunya',
     );
     expect(getCircuitForRace('madrid-2026')?.name).toBe('Madring');
+    // From 2027 the Madring round carries the `spain` slug.
+    expect(getCircuitForRace('spain-2027')?.slug).toBe('madring');
   });
 
   it('sends a relocated race to the ground it is actually run on', () => {

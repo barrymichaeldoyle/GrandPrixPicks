@@ -1,4 +1,5 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+import { getCircuitPieceForRace } from '@grandprixpicks/shared/raceContent';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { NEXT_SEASON_OPENER } from '@grandprixpicks/shared/startLights';
@@ -15,6 +16,16 @@ describe('CALENDAR_2027', () => {
       (round) =>
         !getCircuitForRace(`${round.slug}-2027`) ||
         !getCountryCodeForRaceSlug(`${round.slug}-2027`),
+    ).map((round) => round.slug);
+    expect(missing).toEqual([]);
+  });
+
+  // A race page stays `noindex` until its circuit has a reviewed piece
+  // (`docs/race-weekend-page.md`), so a round without one is a page search
+  // never sees.
+  it('gives every round a reviewed circuit piece', () => {
+    const missing = CALENDAR_2027.filter(
+      (round) => !getCircuitPieceForRace(`${round.slug}-2027`),
     ).map((round) => round.slug);
     expect(missing).toEqual([]);
   });

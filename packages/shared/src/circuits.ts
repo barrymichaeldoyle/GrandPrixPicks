@@ -304,6 +304,11 @@ const CIRCUIT_BY_RACE_SLUG: Record<string, CircuitSlug> = {
   // Sepang, keeping the Bahrain name. A future Bahrain GP falls through to the
   // prefix map and correctly lands back at Sakhir.
   'bahrain-2026': 'sepang',
+  // The Spanish Grand Prix moved to Madrid from 2026, when the Madring round
+  // carried the `madrid` slug beside Barcelona's `spain-2026`. From 2027 the
+  // Madring round is `spain`, and Barcelona rotates with Spa, so the bare
+  // `spain` prefix still means Barcelona for the seasons it ran there.
+  'spain-2027': 'madring',
 };
 
 /**

@@ -12,6 +12,8 @@ import { NewsRun, RaceNewsCard } from '../feed/NewsGroupCard';
  * app signed out. Same source as the write-up pages (`raceNews.list`), same
  * cards as the feed, so the two readers see the same story.
  *
+ * The race screen reuses it for every reader on a race weekend page (2027 on).
+ *
  * Renders nothing when the weekend has no selected news yet, which is most of
  * the week before a race.
  */

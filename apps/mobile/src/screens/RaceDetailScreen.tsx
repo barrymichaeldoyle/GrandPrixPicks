@@ -13,7 +13,10 @@ import {
   PracticeResultsSheet,
   type ResultTab,
 } from '../components/races/practice-results-sheet';
+import { hasWeekendPage } from '@grandprixpicks/shared/raceContent';
+import { GuestWeekendNews } from '../components/home/GuestWeekendNews';
 import { RaceDetailHero } from '../components/races/RaceDetailHero';
+import { TrackStory } from '../components/races/TrackStory';
 import { SessionResultsCard } from '../components/races/SessionResultsCard';
 import { CountdownText } from '../components/ui/CountdownText';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -197,6 +200,15 @@ export function RaceDetailScreen({ route }: Props) {
             ))}
           </View>
         </View>
+      ) : null}
+
+      {/* The race weekend page's sections, as on web (2027 on,
+          `docs/race-weekend-page.md`): the weekend's news, then the track. */}
+      {raceDoc && hasWeekendPage(raceDoc) ? (
+        <>
+          <GuestWeekendNews raceName={race.name} raceSlug={race.slug} />
+          <TrackStory raceSlug={race.slug} />
+        </>
       ) : null}
 
       {/* One sheet for the Results cards and the Practice block: it is not

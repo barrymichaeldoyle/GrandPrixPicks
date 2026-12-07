@@ -317,6 +317,14 @@ export function useRaceWeekendData({
     h2hPointsBySession,
     h2hScoresBySession,
     liveSnapshot,
+    // Each scored session's published result, live after hydration. The
+    // weekend page puts its top three on the schedule row.
+    resultsBySession: {
+      sprint_quali: sprintQualiResult ?? null,
+      sprint: sprintResult ?? null,
+      quali: qualiResult ?? null,
+      race: raceResult ?? null,
+    },
     pointsSoFar,
     allEventsScored,
     scoredEventCount,

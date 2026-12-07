@@ -1,6 +1,11 @@
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { api } from '@convex-generated/api';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  redirect,
+} from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -24,6 +29,14 @@ import { withLoaderSpan } from '@/lib/loaderSpan';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { encodeShareCardSearch, parseShareCard } from '@/lib/og/shareCard';
 import { racePageWriteupHeadOptions } from '@/lib/raceWriteupSeo';
+import {
+  hasWeekendPage,
+  isWeekendPageIndexable,
+  resolveRaceAlias,
+  slugHasWeekendPage,
+  weekendStatusLine,
+} from '@/lib/raceWeekendPage';
+import { bucketWeatherNow } from '@/lib/weatherNow';
 import { racePageTitle } from '@/lib/racePageTitle';
 import { getCircuitSeoFacts } from '@/lib/circuitSeoFacts';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
@@ -36,6 +49,14 @@ import {
   siteConfig,
   sportsEventSchema,
 } from '@/lib/site';
+import {
+  RaceWriteupWeekendSchedule,
+  type ScheduleOutcome,
+} from '@/components/race-writeups/RaceWriteupWeekendSchedule';
+import { TrackStory } from '@/components/race-weekend/TrackStory';
+import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
+import { WeekendNewsSection } from '@/components/WeekendNewsSection';
+import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
 import { RaceEventPage } from './-components/RaceEventPage/RaceEventPage';
 import { useRaceWeekendData } from './-hooks/useRaceWeekendData';
 
@@ -132,13 +153,84 @@ export const Route = createFileRoute('/races/$raceSlug/')({
     withLoaderSpan('/races/$raceSlug', 2, async () => {
       await setRaceDataCacheHeaders();
 
-      const [race, nextRace] = await Promise.all([
+      // A weekend page (2027 on) also carries the weather and the news. Both
+      // are keyed by slug, so they join the first wave rather than waiting
+      // for the race document; both are supplementary, so a failure costs a
+      // section and not the page. `weatherNow` is the render time the page
+      // derives its phase from; only the query argument is bucketed.
+      const weatherNow = Date.now();
+      const isWeekendPageSlug = slugHasWeekendPage(params.raceSlug);
+      const weekendSeason = Number(/-(\d{4})$/.exec(params.raceSlug)?.[1]);
+      const [
+        race,
+        nextRace,
+        weekendWeather,
+        weekendNews,
+        weekendPractice,
+        weekendChampionship,
+      ] = await Promise.all([
         context.queryClient.ensureQueryData(
           routeQuery(api.races.getRaceBySlug, { slug: params.raceSlug }),
         ),
         context.queryClient.ensureQueryData(routeQuery(api.races.getNextRace)),
+        isWeekendPageSlug
+          ? context.queryClient
+              .ensureQueryData(
+                routeQuery(api.weather.getForWriteup, {
+                  raceSlug: params.raceSlug,
+                  now: bucketWeatherNow(weatherNow),
+                }),
+              )
+              .catch(nonEssential)
+          : null,
+        isWeekendPageSlug
+          ? context.queryClient
+              .ensureQueryData(
+                routeQuery(api.raceNews.list, { raceSlug: params.raceSlug }),
+              )
+              .catch(nonEssential)
+          : null,
+        isWeekendPageSlug
+          ? context.queryClient
+              .ensureQueryData(
+                routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
+                  raceSlug: params.raceSlug,
+                }),
+              )
+              .catch(nonEssential)
+          : null,
+        // This race's season, never the default: before round 1 the default
+        // is the season that last raced, and its final table is not what a
+        // 2027 weekend is being fought over.
+        isWeekendPageSlug
+          ? context.queryClient
+              .ensureQueryData(
+                routeQuery(api.f1Standings.getF1Championship, {
+                  season: weekendSeason,
+                }),
+              )
+              .catch(nonEssential)
+          : null,
       ]);
       if (!race) {
+        // `/races/melbourne`, `/races/albert-park`, `/races/australia`: the
+        // year-less names a race answers to, 301 to the current edition.
+        // Only reached on a miss, so a real slug never pays for the list.
+        const target = /-\d{4}$/.test(params.raceSlug)
+          ? null
+          : resolveRaceAlias(
+              params.raceSlug,
+              await context.queryClient.ensureQueryData(
+                routeQuery(api.races.listRaces, {}),
+              ),
+            );
+        if (target) {
+          throw redirect({
+            to: '/races/$raceSlug',
+            params: { raceSlug: target },
+            statusCode: 301,
+          });
+        }
         throw notFound();
       }
       // The driver roster is fetched server-side so a signed-out visitor (and
@@ -252,6 +344,15 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         consensusBySession,
         predictionOpenAt,
         shareCard,
+        weekend: hasWeekendPage(race)
+          ? {
+              weather: weekendWeather,
+              news: weekendNews,
+              practice: weekendPractice,
+              championship: weekendChampionship,
+              now: weatherNow,
+            }
+          : null,
       };
     }),
   // A different race is a different page. The editing session and unsaved
@@ -345,6 +446,11 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         path: `/races/${params.raceSlug}`,
         image: ogImage,
         ...racePageWriteupHeadOptions(params.raceSlug),
+        // A weekend page asks to be indexed once its circuit piece is
+        // reviewed, and not before (`docs/race-weekend-page.md`).
+        ...(race && hasWeekendPage(race) && !isWeekendPageIndexable(race.slug)
+          ? { noIndex: true }
+          : {}),
       }),
       scripts,
     };
@@ -477,6 +583,7 @@ function RaceDetailPage() {
     initialResults,
     consensusBySession,
     predictionOpenAt: initialPredictionOpenAt,
+    weekend,
   } = Route.useLoaderData();
   // `race` and `nextRace` are the only loader reads on this page with no live
   // subscription behind them, so they get their own observers: that is what
@@ -490,6 +597,18 @@ function RaceDetailPage() {
   const { data: liveNextRace } = useQuery(routeQuery(api.races.getNextRace));
   const race = liveRace ?? initialRace;
   const nextRace = liveNextRace ?? initialNextRace;
+  // The weekend page's news stays subscribed, so a story published while the
+  // page is open appears without a reload. The loader's copy is the seed.
+  const { data: liveNews } = useQuery({
+    ...routeQuery(api.raceNews.list, { raceSlug }),
+    enabled: weekend !== null,
+  });
+  const { data: livePractice } = useQuery({
+    ...routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
+      raceSlug,
+    }),
+    enabled: weekend !== null,
+  });
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
   const { from } = search;
@@ -519,6 +638,7 @@ function RaceDetailPage() {
     h2hPointsBySession,
     h2hScoresBySession,
     liveSnapshot,
+    resultsBySession,
     pointsSoFar,
     allEventsScored,
     scoredEventCount,
@@ -672,9 +792,33 @@ function RaceDetailPage() {
     isSyntheticRaceSlug(currentRace.slug);
   const isPredictable = currentRace.status === 'upcoming' && isNextRace;
 
+  const weekendContent = weekend
+    ? buildWeekendContent({
+        race: currentRace,
+        trackTimeZone,
+        weather: weekend.weather,
+        news: liveNews ?? weekend.news,
+        now: weekend.now,
+        championship: weekend.championship,
+        status: weekendStatusLine({
+          race: currentRace,
+          now,
+          winner:
+            resultsBySession.race?.enrichedClassification?.[0]?.displayName,
+        }),
+        outcomes: weekendOutcomes({
+          race: currentRace,
+          resultsBySession,
+          practice: livePractice ?? weekend.practice ?? [],
+          liveSnapshot,
+        }),
+      })
+    : null;
+
   return (
     <>
       <RaceEventPage
+        weekendContent={weekendContent}
         race={currentRace}
         isNextRace={isNextRace}
         nextRace={nextRace}
@@ -739,4 +883,152 @@ function RaceDetailPage() {
       ) : null}
     </>
   );
+}
+
+/**
+ * The race weekend page's own sections (`docs/race-weekend-page.md`). The
+ * game around them is the race page as it was.
+ *
+ * Weather follows the write-up rule: a forecast while picks can still change,
+ * the conditions each session ran in once the race is finished, and nothing
+ * in between, when a forecast is stale and the record is not complete.
+ */
+function buildWeekendContent({
+  race,
+  trackTimeZone,
+  weather,
+  news,
+  now,
+  outcomes,
+  status,
+  championship,
+}: {
+  status: string | null;
+  championship:
+    | Parameters<typeof RaceWriteupChampionshipContext>[0]['championship']
+    | null;
+  race: NonNullable<ReturnType<typeof Route.useLoaderData>['race']>;
+  outcomes: ScheduleOutcome[];
+  trackTimeZone: string;
+  weather: Parameters<typeof RaceWriteupWeekendSchedule>[0]['weather'];
+  news: { items: Parameters<typeof WeekendNewsSection>[0]['items'] } | null;
+  now: number;
+}) {
+  const phase = getRaceWriteupPhase(race, now);
+  const circuit = getCircuitForRace(race.slug);
+  return {
+    status,
+    schedule: (
+      <div className="mt-5 max-w-md">
+        <RaceWriteupWeekendSchedule
+          race={race}
+          timeZone={trackTimeZone}
+          timeZoneLabel={circuit ? `${circuit.locality} time` : 'Track time'}
+          weather={
+            isRaceWriteupLive(phase) || phase === 'finished' ? weather : null
+          }
+          now={now}
+          outcomes={outcomes}
+        />
+      </div>
+    ),
+    news:
+      news && news.items.length > 0 ? (
+        <div className="mt-10">
+          <WeekendNewsSection items={news.items} storePage={race.slug} />
+        </div>
+      ) : null,
+    track: <TrackStory raceSlug={race.slug} raceName={race.name} />,
+    // Standings only in the three weeks before the race, while they are what
+    // the weekend is being fought over. Outside that window the block is the
+    // text consecutive rounds' pages share most (`docs/race-weekend-page.md`).
+    championship:
+      championship &&
+      race.status !== 'finished' &&
+      race.status !== 'cancelled' &&
+      race.raceStartAt - now <= CHAMPIONSHIP_WINDOW_MS ? (
+        <RaceWriteupChampionshipContext
+          championship={championship}
+          venueName={circuit?.locality ?? race.name}
+        />
+      ) : null,
+  };
+}
+
+function top3(drivers: readonly { code: string; displayName: string }[]) {
+  return drivers
+    .slice(0, 3)
+    .map(({ code, displayName }) => ({ code, displayName }));
+}
+
+const CHAMPIONSHIP_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
+
+const PRACTICE_START_FIELD = {
+  fp1: 'fp1StartAt',
+  fp2: 'fp2StartAt',
+  fp3: 'fp3StartAt',
+} as const;
+
+/**
+ * The schedule rows' outcome lines: each published session's top three,
+ * practice included, and the running order of the session in progress.
+ * Every input is a live subscription, so a row fills in as its result lands.
+ */
+function weekendOutcomes({
+  race,
+  resultsBySession,
+  practice,
+  liveSnapshot,
+}: {
+  race: NonNullable<ReturnType<typeof Route.useLoaderData>['race']>;
+  resultsBySession: Partial<
+    Record<
+      SessionType,
+      {
+        enrichedClassification?: { code: string; displayName: string }[];
+      } | null
+    >
+  >;
+  practice: readonly {
+    sessionType: string;
+    entries: readonly { code: string; displayName: string; position: number }[];
+  }[];
+  liveSnapshot:
+    | {
+        sessionType: SessionType;
+        order: readonly { code: string; displayName: string }[];
+      }
+    | null
+    | undefined;
+}): ScheduleOutcome[] {
+  const outcomes: ScheduleOutcome[] = [];
+  for (const result of practice) {
+    const field =
+      PRACTICE_START_FIELD[
+        result.sessionType as keyof typeof PRACTICE_START_FIELD
+      ];
+    const startsAt = field ? race[field] : undefined;
+    if (startsAt !== undefined) {
+      outcomes.push({
+        startsAt,
+        live: false,
+        top: top3([...result.entries].sort((a, b) => a.position - b.position)),
+      });
+    }
+  }
+  for (const session of getSessionsForWeekend(race.hasSprint ?? false)) {
+    const classification =
+      resultsBySession[session]?.enrichedClassification ?? [];
+    const isLive =
+      classification.length === 0 && liveSnapshot?.sessionType === session;
+    const drivers = isLive ? (liveSnapshot?.order ?? []) : classification;
+    if (drivers.length > 0) {
+      outcomes.push({
+        startsAt: getRaceSessionStartAt(race, session),
+        live: isLive,
+        top: top3(drivers),
+      });
+    }
+  }
+  return outcomes;
 }

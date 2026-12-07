@@ -135,6 +135,18 @@ type RaceEventPageProps = {
   randomizeControl?: ReactNode;
   backLink?: ReactNode;
   leaderboardLink?: ReactNode;
+  /**
+   * The race weekend page's own sections (2027 on, `docs/race-weekend-page.md`):
+   * the schedule with its weather, the weekend's news, and the track story,
+   * which replaces the circuit guide. Absent on an older race page.
+   */
+  weekendContent?: {
+    status: string | null;
+    schedule: ReactNode;
+    news: ReactNode;
+    track: ReactNode;
+    championship: ReactNode;
+  } | null;
   PredictionFormComponent?: ComponentType<PredictionFormSlotProps>;
   H2HSectionComponent?: ComponentType<H2HSectionSlotProps>;
   H2HResultsSectionComponent?: ComponentType<H2HResultsSectionSlotProps>;
@@ -166,6 +178,7 @@ export function RaceEventPage({
   randomizeControl,
   backLink,
   leaderboardLink,
+  weekendContent = null,
   PredictionFormComponent = PredictionForm,
   H2HSectionComponent = H2HSection,
   H2HResultsSectionComponent = H2HResultsSection,
@@ -653,8 +666,16 @@ export function RaceEventPage({
           />
         }
         circuitGuideContent={
-          <CircuitGuide raceSlug={race.slug} raceName={race.name} />
+          weekendContent ? (
+            weekendContent.track
+          ) : (
+            <CircuitGuide raceSlug={race.slug} raceName={race.name} />
+          )
         }
+        weekendScheduleContent={weekendContent?.schedule}
+        headerStatusLine={weekendContent?.status}
+        championshipContent={weekendContent?.championship}
+        newsContent={weekendContent?.news}
       />
       <PicksFocusOverlay
         open={top5OverlayOpen}

@@ -71,6 +71,14 @@ type RaceEventPageLayoutProps = {
    * reason the page is worth loading. See `leadWithCircuitGuide` below.
    */
   circuitGuideContent?: ReactNode;
+  /** Weekend page only: the standings, in the weeks before the race. */
+  championshipContent?: ReactNode;
+  /** Weekend page only: the header's line on where the weekend is. */
+  headerStatusLine?: string | null;
+  /** Weekend page only: the sessions with their weather, under the header. */
+  weekendScheduleContent?: ReactNode;
+  /** Weekend page only: the weekend's news, after the picks. */
+  newsContent?: ReactNode;
 };
 
 export function RaceEventPageLayout({
@@ -103,6 +111,10 @@ export function RaceEventPageLayout({
   h2hContent,
   h2hResultsContent,
   circuitGuideContent,
+  weekendScheduleContent,
+  newsContent,
+  headerStatusLine,
+  championshipContent,
 }: RaceEventPageLayoutProps) {
   const { isAuthLoaded, isSignedIn } = viewer;
   const {
@@ -165,6 +177,7 @@ export function RaceEventPageLayout({
         <RaceDetailHeader
           race={race}
           isNextRace={isNextRace}
+          statusLine={headerStatusLine}
           resultsSummary={
             // Two different things share this slot, so they are gated
             // separately:
@@ -190,6 +203,8 @@ export function RaceEventPageLayout({
           }
         />
 
+        {weekendScheduleContent}
+
         {!isPredictable && !referenceAfterResults && writeupContent}
 
         {!referenceAfterResults && raceReportContent}
@@ -211,7 +226,10 @@ export function RaceEventPageLayout({
         ) : isPredictable && !isSignedIn && !showResultsView ? (
           <div className="mt-5 space-y-6">
             {top5MainContent}
-            <WeekendScheduleList race={race} />
+            {/* The weekend page carries its own schedule under the header. */}
+            {weekendScheduleContent ? null : (
+              <WeekendScheduleList race={race} />
+            )}
           </div>
         ) : isPredictable && isSignedIn && !hasPredictions ? (
           <div className="relative mt-6">
@@ -336,6 +354,8 @@ export function RaceEventPageLayout({
           </div>
         )}
 
+        {newsContent}
+
         {referenceAfterResults && raceReportContent}
 
         {(isPredictable || referenceAfterResults) && writeupContent}
@@ -345,6 +365,8 @@ export function RaceEventPageLayout({
         {consensusContent}
 
         {!leadWithCircuitGuide && circuitGuideContent}
+
+        {championshipContent}
 
         {/* Timing sheets last. They used to sit above the picks, which put a
             twenty-row FP1 classification between the visitor and the thing the

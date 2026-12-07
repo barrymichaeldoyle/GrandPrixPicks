@@ -35,6 +35,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { listRaceContent } from '@grandprixpicks/shared/raceContent';
+
 const ROUTES = 'src/routes';
 const WRITEUP = /^f1-\d{4}-.+-grand-prix-predictions\.tsx$/;
 const CHECK_LINKS = process.argv.includes('--links');
@@ -165,7 +167,32 @@ for (const file of files) {
   }
 }
 
-console.log(`${files.length} write-ups, ${urls.size} distinct sources\n`);
+// Race weekend content (`packages/shared/src/raceContent`): every source is
+// declared in a `sources` list, so the only label rule that applies is the
+// masthead one. A label that opens with a publisher's name must link there.
+const raceContent = listRaceContent();
+for (const { key, kind, piece } of raceContent) {
+  const where = `raceContent ${kind} ${key}`;
+  for (const { label, href } of piece.sources) {
+    const host = new URL(href).hostname;
+    for (const [publisher, domain] of Object.entries(PUBLISHERS)) {
+      if (
+        label.toLowerCase().startsWith(`${publisher} `) &&
+        !domain.test(host)
+      ) {
+        findings.push({
+          file: where,
+          message: `Source "${label}" names ${publisher} but links to ${host}.`,
+        });
+      }
+    }
+    urls.set(href, [...(urls.get(href) ?? []), where]);
+  }
+}
+
+console.log(
+  `${files.length} write-ups, ${raceContent.length} race content pieces, ${urls.size} distinct sources\n`,
+);
 
 if (CHECK_LINKS) {
   const failed: string[] = [];

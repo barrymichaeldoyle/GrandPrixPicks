@@ -41,6 +41,7 @@ import {
   formatDayMonth,
   NEXT_SEASON_OPENER,
   seasonPicksPhase,
+  startLights,
 } from '@grandprixpicks/shared/startLights';
 import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 
@@ -121,6 +122,37 @@ function offSeasonOpening(now: number) {
   return { season, picks, line };
 }
 
+/**
+ * The dated milestones to round 1, as rows: the gantry's lights
+ * (`startLights`) without the two undated ones, labelled for a reader who
+ * has not seen the gantry.
+ */
+function offSeasonDates(
+  now: number,
+  season: number,
+  opener: typeof NEXT_SEASON_OPENER | null,
+) {
+  const labels: Record<string, string> = {
+    picks: `${season} season picks open`,
+    testing: opener
+      ? `Testing starts: season picks lock and ${opener.name} Grand Prix picks open`
+      : 'Testing starts: season picks lock',
+    'round-1': opener ? `${opener.name} Grand Prix` : 'Round 1',
+  };
+  return startLights(now, season, opener).flatMap((light) =>
+    light.date === null
+      ? []
+      : [
+          {
+            key: light.key,
+            date: light.date,
+            label: labels[light.key] ?? light.label,
+            past: light.lit,
+          },
+        ],
+  );
+}
+
 function descriptionFor(race: NextRace, now: number): string {
   if (!race) {
     return `${offSeasonOpening(now).line} Free to play, with a global leaderboard.`;
@@ -160,11 +192,19 @@ export const Route = createFileRoute('/f1-predictions-this-weekend')({
     // The pick pool as it stands for this round, so a stand-in appears in place
     // of the driver they are replacing. `includeNotRacing` stays off: this page
     // resolves no saved picks, so a driver without a seat has no business here.
-    const drivers = race
+    // Between seasons, the next season's round 1 grid: it is seeded as soon as
+    // the line-up is declared, and its pairs are the team-mate battles season
+    // picks ask about.
+    const opener =
+      NEXT_SEASON_OPENER.season === upcomingSeason(now)
+        ? NEXT_SEASON_OPENER
+        : null;
+    const gridFor = race ?? opener;
+    const drivers = gridFor
       ? await context.queryClient.ensureQueryData(
           routeQuery(api.drivers.listDrivers, {
-            round: race.round,
-            season: race.season,
+            round: gridFor.round,
+            season: gridFor.season,
           }),
         )
       : [];
@@ -257,12 +297,17 @@ function PredictionsThisWeekendPage() {
   // scheduled", and `??` would treat that answer as no answer and keep showing
   // the loader's race after the last round of the season had run.
   const race = liveRace !== undefined ? liveRace : initialRace;
+  const offSeasonOpener =
+    NEXT_SEASON_OPENER.season === upcomingSeason(now)
+      ? NEXT_SEASON_OPENER
+      : null;
+  const gridFor = race ?? offSeasonOpener;
   const { data: liveDrivers } = useQuery({
     ...routeQuery(api.drivers.listDrivers, {
-      round: race?.round,
-      season: race?.season,
+      round: gridFor?.round,
+      season: gridFor?.season,
     }),
-    enabled: race !== null,
+    enabled: gridFor !== null,
   });
   const drivers = liveDrivers ?? initialDrivers;
 
@@ -326,7 +371,9 @@ function PredictionsThisWeekendPage() {
               </p>
             ) : (
               <p className="max-w-3xl text-base text-pretty">
-                {offSeason.line}
+                {offSeason.picks
+                  ? `Predict the ${offSeason.season} championship Top 5 and every team-mate battle before testing, then pick each race weekend from round 1.`
+                  : offSeason.line}
               </p>
             )
           }
@@ -383,6 +430,40 @@ function PredictionsThisWeekendPage() {
           )
         ) : null}
 
+        {!race ? (
+          <section className="mt-10" aria-labelledby="key-dates">
+            <h2
+              id="key-dates"
+              className="font-title text-xl font-semibold text-text"
+            >
+              Key dates
+            </h2>
+            <ol className="mt-5 max-w-xl border-t border-border">
+              {offSeasonDates(now, offSeason.season, offSeasonOpener).map(
+                (row) => (
+                  <li
+                    key={row.key}
+                    className="flex items-baseline gap-4 border-b border-border py-3"
+                  >
+                    <span className="gpp-mono w-16 shrink-0 text-sm text-text-muted">
+                      {row.date}
+                    </span>
+                    <span
+                      className={
+                        row.past
+                          ? 'text-base text-text-muted'
+                          : 'text-base text-text'
+                      }
+                    >
+                      {row.label}
+                    </span>
+                  </li>
+                ),
+              )}
+            </ol>
+          </section>
+        ) : null}
+
         {race && circuit ? (
           <div className="mt-8">
             <RaceWriteupWeekendSchedule
@@ -423,7 +504,7 @@ function PredictionsThisWeekendPage() {
               id="round-line-up"
               className="font-title text-xl font-semibold text-text"
             >
-              The grid for this round
+              {race ? 'The grid for this round' : `The ${gridFor?.season} grid`}
             </h2>
             <ul className="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
               {teams.map(({ team, drivers: lineup }) => (

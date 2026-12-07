@@ -6,14 +6,9 @@ import { describe, expect, it } from 'vitest';
 import type { WriteUpNewsPhotoProps } from '@/components/WriteUpNewsPhoto';
 
 import {
-  COLAPINTO_WRITEUP_IMAGE,
-  HADJAR_WRITEUP_IMAGE,
-  MCLAREN_PAIR_WRITEUP_IMAGE,
   MONZA_HEAT_WRITEUP_IMAGE,
   MONZA_TRACKSIDE_WRITEUP_IMAGE,
-  NORRIS_WRITEUP_IMAGE,
   PIRELLI_COMPOUND_WRITEUP_IMAGE,
-  SCHUMACHER_TRIBUTE_WRITEUP_IMAGE,
 } from './italy2026WriteUpImages';
 
 const PUBLIC_DIR = join(import.meta.dirname, '../../public');
@@ -26,12 +21,7 @@ const PUBLIC_DIR = join(import.meta.dirname, '../../public');
  * used has to be removed from one place deliberately.
  */
 const ALL: [string, WriteUpNewsPhotoProps][] = [
-  ['Schumacher', SCHUMACHER_TRIBUTE_WRITEUP_IMAGE],
-  ['Hadjar', HADJAR_WRITEUP_IMAGE],
-  ['Colapinto', COLAPINTO_WRITEUP_IMAGE],
-  ['McLaren pair', MCLAREN_PAIR_WRITEUP_IMAGE],
   ['Monza trackside', MONZA_TRACKSIDE_WRITEUP_IMAGE],
-  ['Norris', NORRIS_WRITEUP_IMAGE],
   ['Pirelli compound', PIRELLI_COMPOUND_WRITEUP_IMAGE],
   ['Monza heat', MONZA_HEAT_WRITEUP_IMAGE],
 ];
@@ -70,17 +60,6 @@ describe.each(ALL)('%s write-up photo', (_name, image) => {
     for (const file of referencedFiles(image)) {
       expect(existsSync(join(PUBLIC_DIR, file))).toBe(true);
     }
-  });
-});
-
-describe('SCHUMACHER_TRIBUTE_WRITEUP_IMAGE', () => {
-  it('keeps honest Indianapolis attribution', () => {
-    expect(SCHUMACHER_TRIBUTE_WRITEUP_IMAGE.alt).toBe(
-      'Michael Schumacher in Ferrari overalls, riding a folding scooter down the Indianapolis pit lane in 2002',
-    );
-    expect(SCHUMACHER_TRIBUTE_WRITEUP_IMAGE.context).toBe('Indianapolis, 2002');
-    expect(SCHUMACHER_TRIBUTE_WRITEUP_IMAGE.creditName).toBe('Rick Dikeman');
-    expect(SCHUMACHER_TRIBUTE_WRITEUP_IMAGE.licenseName).toBe('CC BY-SA 3.0');
   });
 });
 

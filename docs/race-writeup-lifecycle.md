@@ -85,13 +85,11 @@ Record the official qualifying classification and starting-grid changes. Keep
 qualifying classification and starting position distinct when penalties apply.
 
 Publish the starting grid as a `raceNews` item as soon as a full sourced order
-is available, labelling it provisional until the FIA confirms it. On
-the Baku write-up it also switches the search snippet: between qualifying lock
-and lights out, with a grid on the page, `raceWeekendSnippet` swaps the preview
-title for one that leads with the grid and the start time. Monza kept its
-"Predictions & Picks" title through race weekend and took 483 impressions at
-position 6.5 without a click. Baku is the trial; compare its race-weekend CTR
-before moving the snippet into `raceWriteupPageHead` for every write-up.
+is available, labelling it provisional until the FIA confirms it. Do not
+switch the search snippet to lead with the grid. Baku trialled that in 2026
+(a grid-and-start-time title between qualifying lock and lights out) and took
+no clicks from 76 race-weekend impressions; Monza's preview title had taken
+none from 483. The trial and its helper have been removed.
 
 ### Sunday and Monday
 

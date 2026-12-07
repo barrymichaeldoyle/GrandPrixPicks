@@ -43,103 +43,6 @@ const WRITEUP_LANDSCAPE = {
   modificationNote: 'cropped and resized',
 } as const;
 
-/** Rick Dikeman, CC BY-SA 3.0. Indianapolis 2002; Monza write-up Ferrari tribute. */
-export const SCHUMACHER_TRIBUTE_WRITEUP_IMAGE = {
-  ...WRITEUP_PORTRAIT,
-  src: '/media/rick-dikeman-schumacher-ferrari-indianapolis-2002-896.webp',
-  srcSet:
-    '/media/rick-dikeman-schumacher-ferrari-indianapolis-2002-448.webp 448w, /media/rick-dikeman-schumacher-ferrari-indianapolis-2002-896.webp 896w',
-  alt: 'Michael Schumacher in Ferrari overalls, riding a folding scooter down the Indianapolis pit lane in 2002',
-  context: 'Indianapolis, 2002',
-  creditName: 'Rick Dikeman',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:Michael_Schumacher_2002.jpg',
-  licenseName: 'CC BY-SA 3.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-} as const satisfies WriteUpNewsPhotoProps;
-
-/**
- * The two Melbourne photos are one photographer's set from one morning, so they
- * carry the same light and the same distance from the subject and read as a
- * pair rather than as two unrelated pictures. They take different shapes
- * because their frames and their sections differ, but the credit is shared.
- *
- * Drivers, not cars. A car photo says which team; a driver photo says who, and
- * every one of these sections is about a person: who is in a seat, who signed,
- * who is out injured. The car shot also has to be from a season old enough to
- * be public, which puts last year's livery next to this year's news.
- */
-const MELBOURNE_2026_CREDIT = {
-  context: 'Melbourne, 2026',
-  creditName: 'Yu Chu Chin',
-  licenseName: 'CC BY-SA 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-} as const;
-
-/**
- * Yu Chu Chin, CC BY-SA 4.0. Melbourne 2026; the seat Hadjar is missing.
- *
- * Landscape by the same rule as Colapinto below, arrived at from the other
- * direction. It was a portrait when its section carried three paragraphs and a
- * seat card; the paragraphs are `raceNews` items now, and what is left is a
- * three-cell strip about 120px tall, which a 320px portrait turned into a
- * section that was mostly empty column again. At the same width this stands
- * 213px, which is the strip and its heading.
- */
-export const HADJAR_WRITEUP_IMAGE = {
-  ...WRITEUP_LANDSCAPE,
-  ...MELBOURNE_2026_CREDIT,
-  src: '/media/yu-chu-chin-hadjar-red-bull-melbourne-2026-900.webp',
-  srcSet:
-    '/media/yu-chu-chin-hadjar-red-bull-melbourne-2026-450.webp 450w, /media/yu-chu-chin-hadjar-red-bull-melbourne-2026-900.webp 900w',
-  alt: 'Isack Hadjar in Red Bull team kit, walking through the paddock at the 2026 Australian Grand Prix',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:Isack_Hadjar_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8755).jpg',
-} as const satisfies WriteUpNewsPhotoProps;
-
-/**
- * Yu Chu Chin, CC BY-SA 4.0. Melbourne 2026; the Colapinto contract section.
- *
- * Landscape on both counts: the source frame is landscape and he sits to one
- * side of it, so the portrait crop split his face down the right edge; and the
- * section is a single sentence, which a 320px portrait dwarfed.
- */
-export const COLAPINTO_WRITEUP_IMAGE = {
-  ...WRITEUP_LANDSCAPE,
-  ...MELBOURNE_2026_CREDIT,
-  src: '/media/yu-chu-chin-colapinto-alpine-melbourne-2026-900.webp',
-  srcSet:
-    '/media/yu-chu-chin-colapinto-alpine-melbourne-2026-450.webp 450w, /media/yu-chu-chin-colapinto-alpine-melbourne-2026-900.webp 900w',
-  alt: 'Franco Colapinto in an Alpine shirt, waving in the paddock at the 2026 Australian Grand Prix',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8698).jpg',
-} as const satisfies WriteUpNewsPhotoProps;
-
-/**
- * Liauzh, CC BY 4.0. Shanghai 2026; the McLaren form section.
- *
- * Both drivers in one frame, because the section names both and asks the reader
- * to watch both on Friday. A photo of one of them would have quietly answered a
- * question the copy deliberately leaves open.
- *
- * Which is exactly why it is landscape. Two people side by side with their
- * hands up do not fit a 4:5 column: the portrait crop of this frame cut a hand
- * off each end and pushed both faces to the edges.
- */
-export const MCLAREN_PAIR_WRITEUP_IMAGE = {
-  ...WRITEUP_LANDSCAPE,
-  src: '/media/liauzh-norris-piastri-mclaren-shanghai-2026-900.webp',
-  srcSet:
-    '/media/liauzh-norris-piastri-mclaren-shanghai-2026-450.webp 450w, /media/liauzh-norris-piastri-mclaren-shanghai-2026-900.webp 900w',
-  alt: 'Lando Norris and Oscar Piastri in McLaren kit on the drivers’ parade at the 2026 Chinese Grand Prix',
-  context: 'Shanghai, 2026',
-  creditName: 'Liauzh',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Lando_Norris_%26_Oscar_Piastri.jpg',
-  licenseName: 'CC BY 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-} as const satisfies WriteUpNewsPhotoProps;
-
 /**
  * Eustace Bagge, CC BY 4.0. Monza 2025; beside the lap map.
  *
@@ -168,27 +71,6 @@ export const MONZA_TRACKSIDE_WRITEUP_IMAGE = {
   licenseName: 'CC BY 4.0',
   licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   modificationNote: 'resized',
-} as const satisfies WriteUpNewsPhotoProps;
-
-/**
- * Yu Chu Chin, CC BY-SA 4.0. Melbourne 2026; the Norris contract section.
- *
- * The third photo from the Melbourne Walk set, and the same shape as the
- * Colapinto one for the same two reasons: the source frame is landscape, and
- * the section is a single paragraph that a 320px portrait would tower over.
- * The two contract sections sit one after the other, so a reader meets the
- * same photographer, the same morning and the same shape twice, which is what
- * makes them read as a pair rather than as two unrelated announcements.
- */
-export const NORRIS_WRITEUP_IMAGE = {
-  ...WRITEUP_LANDSCAPE,
-  ...MELBOURNE_2026_CREDIT,
-  src: '/media/yu-chu-chin-norris-mclaren-melbourne-2026-900.webp',
-  srcSet:
-    '/media/yu-chu-chin-norris-mclaren-melbourne-2026-450.webp 450w, /media/yu-chu-chin-norris-mclaren-melbourne-2026-900.webp 900w',
-  alt: 'Lando Norris in a McLaren shirt, surrounded by fans at the 2026 Australian Grand Prix',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:Lando_Norris_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A7958).jpg',
 } as const satisfies WriteUpNewsPhotoProps;
 
 /**

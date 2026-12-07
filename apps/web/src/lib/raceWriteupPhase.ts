@@ -4,7 +4,6 @@ export {
   getRaceWriteupPhase,
   isRaceWriteupLive,
   type RaceWriteupPhase,
-  type RaceWriteupPhaseRace,
 } from '@grandprixpicks/shared/raceWriteupPhase';
 
 export function raceWriteupPhaseLabel(phase: RaceWriteupPhase): string {

@@ -70,20 +70,24 @@ export function teamForRound(
  * have lost their seat. Dropping the latter is what turns a complete set of
  * five picks into four rendered slots.
  *
- * A driver with no stint at all is treated as racing, so a deployment whose
- * backfill has not run yet degrades to the old behaviour instead of serving an
- * empty grid.
+ * A season with no stints at all treats every driver as racing, so a
+ * deployment whose backfill has not run yet degrades to the old behaviour
+ * instead of serving an empty grid. Once a season has stints, a driver without
+ * one is not on that season's grid: the 2027 line-up is seeded months before
+ * round 1, and Tsunoda, Ocon and Hirakawa (2026 stints, no 2027 seat) were
+ * otherwise in its pick pool.
  */
 export function annotateRosterForRound<T extends { _id: Id<'drivers'> }>(
   drivers: ReadonlyArray<T>,
   stints: ReadonlyMap<string, Stint[]>,
   round: number,
 ): Array<T & { team: string | null; racing: boolean }> {
+  const seasonHasStints = stints.size > 0;
   return drivers.map((driver) => {
     const current = (driver as { team?: string | null }).team ?? null;
     const hasStints = (stints.get(driver._id as string)?.length ?? 0) > 0;
     if (!hasStints) {
-      return { ...driver, team: current, racing: true };
+      return { ...driver, team: current, racing: !seasonHasStints };
     }
     const team = teamForRound(stints, driver._id, round);
     return team === null

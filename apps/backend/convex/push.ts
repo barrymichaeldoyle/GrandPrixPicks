@@ -605,8 +605,9 @@ export const sendPushForSessionLocked = internalMutation({
       body: "See everyone's picks.",
       // The dashboard, not `/feed`: that page has been removed and its activity
       // stream is the lower half of the dashboard now. Pushes already delivered
-      // with the old URL still work — `/feed` redirects here.
-      url: `/feed?utm_source=push&utm_medium=push&utm_campaign=session_locked`,
+      // with the old URL still work: `/feed` redirects here, though the
+      // redirect drops the query, so new pushes link to `/` directly.
+      url: `/?utm_source=push&utm_medium=push&utm_campaign=session_locked`,
     };
     if (subscriptions.length > 0) {
       await scheduleSendPushBatches(ctx, { subscriptions, ...message });

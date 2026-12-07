@@ -90,14 +90,25 @@ describe('rosterForRound', () => {
     expect(round12.find((d) => d.code === 'LAW')?.team).toBe('Red Bull Racing');
   });
 
-  test('keeps a driver with no stints, so an un-backfilled deployment still serves a grid', () => {
+  test('keeps every driver in a season with no stints, so an un-backfilled deployment still serves a grid', () => {
+    const withUnknown = [
+      ...grid,
+      { _id: driverId('new'), code: 'NEW', team: 'Haas' },
+    ];
+    const roster = rosterForRound(withUnknown, new Map(), 12);
+    expect(roster.map((d) => d.code)).toContain('NEW');
+    expect(roster.find((d) => d.code === 'NEW')?.team).toBe('Haas');
+  });
+
+  test('drops a driver with no stint once the season has a line-up', () => {
+    // Next season's grid is seeded months early; a driver without a seat in
+    // it must not reach that season's pick pool.
     const withUnknown = [
       ...grid,
       { _id: driverId('new'), code: 'NEW', team: 'Haas' },
     ];
     const roster = rosterForRound(withUnknown, stints, 12);
-    expect(roster.map((d) => d.code)).toContain('NEW');
-    expect(roster.find((d) => d.code === 'NEW')?.team).toBe('Haas');
+    expect(roster.map((d) => d.code)).not.toContain('NEW');
   });
 });
 

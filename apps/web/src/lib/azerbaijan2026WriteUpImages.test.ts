@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import type { WriteUpNewsPhotoProps } from '@/components/WriteUpNewsPhoto';
 
 import {
-  ANTONELLI_WIN_WRITEUP_IMAGE,
   BAKU_FERRARI_WRITEUP_IMAGE,
   BAKU_START_WRITEUP_IMAGE,
 } from './azerbaijan2026WriteUpImages';
@@ -16,7 +15,6 @@ const PUBLIC_DIR = join(import.meta.dirname, '../../public');
 const ALL: [string, WriteUpNewsPhotoProps][] = [
   ['Baku start', BAKU_START_WRITEUP_IMAGE],
   ['Baku Ferrari', BAKU_FERRARI_WRITEUP_IMAGE],
-  ['Antonelli win', ANTONELLI_WIN_WRITEUP_IMAGE],
 ];
 
 function referencedFiles(image: { src: string; srcSet?: string }): string[] {

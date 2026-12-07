@@ -59,24 +59,3 @@ export const BAKU_FERRARI_WRITEUP_IMAGE = {
   licenseName: 'CC BY-SA 2.0',
   licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
 } as const satisfies WriteUpNewsPhotoProps;
-
-/**
- * Liauzh, CC BY 4.0. Beside the Madrid recap.
- *
- * Commons has nothing from Madrid yet, so this is Antonelli's win in China
- * earlier in the season, by the photographer behind the Monza page's McLaren
- * picture.
- */
-export const ANTONELLI_WIN_WRITEUP_IMAGE = {
-  ...BAKU_WRITEUP_LANDSCAPE,
-  src: '/media/liauzh-antonelli-mercedes-shanghai-2026-900.webp',
-  srcSet:
-    '/media/liauzh-antonelli-mercedes-shanghai-2026-450.webp 450w, /media/liauzh-antonelli-mercedes-shanghai-2026-900.webp 900w',
-  alt: 'Kimi Antonelli standing on his Mercedes with a fist raised after winning the 2026 Chinese Grand Prix',
-  context: 'Shanghai, 2026',
-  creditName: 'Liauzh',
-  creditUrl:
-    'https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Mercedes_-_Kimi_Antonelli_-_Post_Race_Celebration.jpg',
-  licenseName: 'CC BY 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-} as const satisfies WriteUpNewsPhotoProps;

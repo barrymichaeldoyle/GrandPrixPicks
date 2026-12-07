@@ -1,20 +1,14 @@
 import { api } from '@convex-generated/api';
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import type { FunctionReturnType } from 'convex/server';
 
-import { DriverBadge } from '@/components/DriverBadge';
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
 import { TyreCompoundScale } from '@/components/race-writeups/TyreCompoundSection';
-import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
 import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
 import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
 import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
-import {
-  RaceWriteupPhotoLayout,
-  RaceWriteupPhotoSection,
-} from '@/components/race-writeups/RaceWriteupPhotoLayout';
+import { RaceWriteupPhotoSection } from '@/components/race-writeups/RaceWriteupPhotoLayout';
 import {
   RACE_WRITEUP_CIRCUIT_ANCHOR,
   RaceWriteupFigure as Figure,
@@ -24,8 +18,6 @@ import { RaceWriteupTrackMap } from '@/components/race-writeups/RaceWriteupTrack
 import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 import { RaceWriteupNextRound } from '@/components/race-writeups/RaceWriteupNextRound';
 import { SessionConsensusSections } from '@/components/SessionConsensus';
-import { WeekendNewsSection } from '@/components/WeekendNewsSection';
-import { WeekendPracticeSection } from '@/components/WeekendPracticeSection';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import { lastReviewedAt } from '@/lib/lastReviewed';
 import { bucketWeatherNow } from '@/lib/weatherNow';
@@ -39,16 +31,10 @@ import {
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import {
-  COLAPINTO_WRITEUP_IMAGE,
-  HADJAR_WRITEUP_IMAGE,
-  MCLAREN_PAIR_WRITEUP_IMAGE,
   MONZA_HEAT_WRITEUP_IMAGE,
   MONZA_TRACKSIDE_WRITEUP_IMAGE,
-  NORRIS_WRITEUP_IMAGE,
   PIRELLI_COMPOUND_WRITEUP_IMAGE,
-  SCHUMACHER_TRIBUTE_WRITEUP_IMAGE,
 } from '@/lib/italy2026WriteUpImages';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 /** The date the hand-written prose on this page was last checked. */
 const PROSE_REVIEWED = getRaceWriteupReviewedAt('italy-2026');
@@ -65,20 +51,6 @@ const RACE_SLUG = 'italy-2026';
 const SIGNALS_HEADING = 'Autodromo Nazionale Monza';
 const HADJAR_AUTOSPORT_SOURCE =
   'https://www.autosport.com/f1/news/red-bull-to-keep-dutch-gp-driver-line-up-for-monza/10851595/';
-const LIVERY_SOURCE =
-  'https://www.motorsport.com/f1/news/ferrari-unveils-michael-schumacher-inspired-f1-livery-for-italian-gp/10851263/';
-const SUITS_SOURCE =
-  'https://www.motorsport.com/f1/news/ferrari-pays-tribute-to-michael-schumacher-with-special-italian-gp-race-suits/10850114/';
-const NORRIS_CONTRACT_SOURCE =
-  'https://www.formula1.com/en/latest/article/lando-norris-commits-future-to-mclaren-as-he-signs-new-deal-until-the-end-of-2030.7ErHTktjoW2mAo5zEEtuA0';
-const COLAPINTO_CONTRACT_SOURCE =
-  'https://www.formula1.com/en/latest/article/alpine-announce-colapinto-contract-extension-as-team-confirms-unchanged-2027-line-up.DL3dVyZLJm5cHryWcHyPq';
-const MCLAREN_FORM_SOURCE =
-  'https://www.motorsport.com/f1/news/why-mclaren-must-pass-its-monza-test-before-talking-about-an-f1-title-challenge/10849795/';
-const MCLAREN_H_WING_MOTORSPORT_SOURCE =
-  'https://www.motorsport.com/f1/news/mclaren-to-run-rotating-rear-wing-in-italy-f1-calls-it-h-wing/10851399/';
-const MCLAREN_H_WING_RN365_SOURCE =
-  'https://racingnews365.com/mclaren-confirm-return-of-eye-catching-f1-upgrade-at-italian-gp';
 const TYRE_SOURCE =
   'https://press.pirelli.com/tyre-compounds-selected-for-zandvoort-monza-and-madrid/';
 /** Pirelli's own Monza preview: the rebuilt kerbs, the Turn 5 run-off, the rears. */
@@ -86,8 +58,6 @@ const PIRELLI_MONZA_SOURCE =
   'https://press.pirelli.com/pirelli-headlines-italian-grand-prix-weekend-at-monza/';
 const HEAT_HAZARD_SOURCE =
   'https://www.motorsport.com/f1/news/fia-declares-heat-hazard-for-f1s-italian-gp-in-monza/10851743/';
-const SAFETY_CAR_SOURCE =
-  'https://www.motorsport.com/f1/news/lightning-mcqueen-debuts-as-f1-track-vehicle-at-italian-gp/10851782/';
 /** The three post-race sources, one per paragraph of the archive's report. */
 const RACE_REPORT_SOURCE =
   'https://www.planetf1.com/news/italian-grand-prix-2026-race-report';
@@ -99,7 +69,6 @@ const POST_MONZA_STANDINGS_SOURCE =
   'https://www.motorsport.com/f1/news/standings-antonelli-unstoppable-at-the-top/10853059/';
 
 const F1_EVENT_SOURCE = 'https://www.formula1.com/en/racing/2026/italy';
-const F1_STANDINGS_SOURCE = 'https://www.formula1.com/en/results/2026/drivers';
 
 /*
  * Durable questions only.
@@ -114,54 +83,35 @@ const F1_STANDINGS_SOURCE = 'https://www.formula1.com/en/results/2026/drivers';
  * fact published as news simply stops being shown. What stays here are
  * questions whose answers outlive the race: when it runs, how scoring works,
  * and what a grid penalty does to a classification.
- *
- * `finished` changes exactly one of them: the one that states a date. The
- * scoring rules and the privacy of a pick read the same before and after a
- * race, so branching the whole list would be three copies of identical prose
- * carrying one verb. An archive that still says the race "runs" this weekend is
- * the unresolved language the lifecycle doc asks a Monday pass to remove.
  */
-function faqs(finished: boolean) {
-  return [
-    // Only on the archive, because before Sunday the honest answer is that
-    // nobody knows, and a question the page cannot answer is worse than no
-    // question. The FAQ schema is built from this same list, so the two
-    // describe the same page in every phase.
-    ...(finished
-      ? [
-          {
-            question: 'Who won the 2026 Italian Grand Prix?',
-            answer:
-              'Kimi Antonelli, from 19th on the grid, ahead of George Russell and Max Verstappen. He is the first Italian to win at Monza since Ludovico Scarfiotti in 1966.',
-          },
-        ]
-      : []),
-    {
-      question: finished
-        ? 'When was the 2026 Italian Grand Prix?'
-        : 'When is the 2026 Italian Grand Prix?',
-      answer: finished
-        ? 'The Italian Grand Prix ran from 4 to 6 September 2026 at Monza, over 53 laps.'
-        : 'The Italian Grand Prix runs from 4 to 6 September 2026 at Monza. Qualifying is on Saturday and the 53-lap Grand Prix is on Sunday.',
-    },
-    {
-      question:
-        'If a driver qualifies P4 and a grid penalty drops him to P14, what does my qualifying pick score?',
-      answer:
-        'The P4. Qualifying picks use the official qualifying classification. The grid penalty is applied afterwards, so a driver classified P4 counts as P4 for your qualifying picks even when they start P14 on Sunday.',
-    },
-    {
-      question: 'Are other players’ picks visible before the session?',
-      answer:
-        'No. Picks stay private until the relevant session locks, so nobody can copy another player’s Top 5 before making their own call.',
-    },
-    {
-      question: 'How are Italian Grand Prix predictions scored?',
-      answer:
-        'An exact Top 5 position earns 5 points, one position away earns 3, and selecting a driver who finishes elsewhere in the actual Top 5 earns 1 point.',
-    },
-  ];
-}
+const FAQS = [
+  {
+    question: 'Who won the 2026 Italian Grand Prix?',
+    answer:
+      'Kimi Antonelli, from 19th on the grid, ahead of George Russell and Max Verstappen. He is the first Italian to win at Monza since Ludovico Scarfiotti in 1966.',
+  },
+  {
+    question: 'When was the 2026 Italian Grand Prix?',
+    answer:
+      'The Italian Grand Prix ran from 4 to 6 September 2026 at Monza, over 53 laps.',
+  },
+  {
+    question:
+      'If a driver qualifies P4 and a grid penalty drops him to P14, what does my qualifying pick score?',
+    answer:
+      'The P4. Qualifying picks use the official qualifying classification. The grid penalty is applied afterwards, so a driver classified P4 counts as P4 for your qualifying picks even when they start P14 on Sunday.',
+  },
+  {
+    question: 'Are other players’ picks visible before the session?',
+    answer:
+      'No. Picks stay private until the relevant session locks, so nobody can copy another player’s Top 5 before making their own call.',
+  },
+  {
+    question: 'How are Italian Grand Prix predictions scored?',
+    answer:
+      'An exact Top 5 position earns 5 points, one position away earns 3, and selecting a driver who finishes elsewhere in the actual Top 5 earns 1 point.',
+  },
+] as const;
 
 export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
   {
@@ -169,64 +119,44 @@ export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
     loader: async ({ context }) => {
       await setRaceDataCacheHeaders();
       const weatherNow = Date.now();
-      const [
-        race,
-        weather,
-        news,
-        championship,
-        practice,
-        top5,
-        consensus,
-        nextRace,
-      ] = await Promise.all([
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.weather.getForWriteup, {
-            raceSlug: RACE_SLUG,
-            now: bucketWeatherNow(weatherNow),
-          }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-        ),
-        // Live, like the Madrid page. The hardcoded table this replaces was
-        // right when it was typed and wrong the moment a race was scored, and
-        // it carried names only, so the standings block was the one place on
-        // the site showing drivers without their team colour.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.f1Standings.getF1Championship, {}),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        // The archive half of the page, and the reason it joins this wave
-        // rather than waiting to learn the race is finished: both queries are
-        // keyed on the slug alone, both answer empty while the weekend is
-        // still ahead, and a second wave would cost every preview reader a
-        // round trip to be told nothing. What they must not be is a client
-        // subscription — this is the content a crawler arrives for, so it has
-        // to be in the SSR HTML.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        // Only read on a finished page, but fetched on every one, because it
-        // is keyed on nothing and so costs this wave no round trip it was not
-        // already making.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.getNextRace, {}),
-        ),
-      ]);
+      const [race, weather, news, top5, consensus, nextRace] =
+        await Promise.all([
+          context.queryClient.ensureQueryData(
+            routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
+          ),
+          context.queryClient.ensureQueryData(
+            routeQuery(api.weather.getForWriteup, {
+              raceSlug: RACE_SLUG,
+              now: bucketWeatherNow(weatherNow),
+            }),
+          ),
+          context.queryClient.ensureQueryData(
+            routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
+          ),
+          // The archive half of the page, and the reason it joins this wave
+          // rather than waiting to learn the race is finished: both queries are
+          // keyed on the slug alone, both answer empty while the weekend is
+          // still ahead, and a second wave would cost every preview reader a
+          // round trip to be told nothing. What they must not be is a client
+          // subscription — this is the content a crawler arrives for, so it has
+          // to be in the SSR HTML.
+          context.queryClient.ensureQueryData(
+            routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
+              raceSlug: RACE_SLUG,
+            }),
+          ),
+          context.queryClient.ensureQueryData(
+            routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
+              raceSlug: RACE_SLUG,
+            }),
+          ),
+          // Only read on a finished page, but fetched on every one, because it
+          // is keyed on nothing and so costs this wave no round trip it was not
+          // already making.
+          context.queryClient.ensureQueryData(
+            routeQuery(api.races.getNextRace, {}),
+          ),
+        ]);
       if (!race) {
         throw notFound();
       }
@@ -235,8 +165,6 @@ export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
         weather,
         weatherNow,
         news,
-        championship,
-        practice,
         top5,
         consensus,
         nextRace,
@@ -253,7 +181,7 @@ export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
         news: loaderData?.news?.items,
         search: match.search,
         reviewedAt: PROSE_REVIEWED_AT,
-        faqs: faqs(loaderData?.race?.status === 'finished'),
+        faqs: FAQS,
         imageAlt:
           'Grand Prix Picks race card for the 2026 Italian Grand Prix at Monza.',
         description: {
@@ -267,22 +195,8 @@ export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
 );
 
 function ItalianGrandPrixPredictionsPage() {
-  const {
-    race,
-    weather,
-    weatherNow,
-    news,
-    championship,
-    practice,
-    top5,
-    consensus,
-    nextRace,
-  } = Route.useLoaderData();
-  // One roster lookup for the sections that name drivers, so a badge and the
-  // standings beside it can never disagree about a seat.
-  const driversByCode = new Map(
-    championship.drivers.map((driver) => [driver.code, driver]),
-  );
+  const { race, weather, weatherNow, top5, consensus, nextRace } =
+    Route.useLoaderData();
   const phase = getRaceWriteupPhase(race, weatherNow);
   const isLive = isRaceWriteupLive(phase);
   // Only point the hero at the picker once this round is the next on the
@@ -339,7 +253,7 @@ function ItalianGrandPrixPredictionsPage() {
           }}
         />
       }
-      storeLinkInFooter={!(isLive && news.items.length > 0)}
+      storeLinkInFooter
       reviewedAt={PROSE_REVIEWED_AT}
       sources={
         <>
@@ -367,46 +281,12 @@ function ItalianGrandPrixPredictionsPage() {
           <RaceReport />
         </>
       ) : null}
-      {/* Directly under the hero, whose schedule card now carries the
-            forecast: the hazard is a threshold that forecast crossed, and
-            leaving it below the track map and the compound strip had a reader
-            meeting the consequence long after the numbers that caused it. Its
-            own gate stays open on a finished page, where it simply leads. */}
-      <HeatHazard showPickRead={isLive} />
-      {/* Then what changed this week, and the seats it moved straight after
-            the feed item that reports it. */}
-      {isLive ? (
-        <>
-          <WeekendNewsSection items={news.items} storePage={RACE_SLUG} />
-          <MonzaSeats byCode={driversByCode} />
-          <WeekendPracticeSection
-            results={practice}
-            raceSlug={RACE_SLUG}
-            schedule={race}
-          />
-        </>
-      ) : null}
+      <HeatHazard />
       <Circuit />
       <TrackMap />
       <TyreChoice />
-      {/* The standings carry a right-hand card, the tribute and the contracts
-            do not, so the prose-only asides follow rather than interleave. */}
-      {isLive ? (
-        <>
-          <RaceWriteupChampionshipContext
-            championship={championship}
-            venueName="Monza"
-            sourceUrl={F1_STANDINGS_SOURCE}
-          />
-          <McLarenForm />
-          <FerrariTribute />
-          <SafetyCarLivery />
-          <NorrisContract />
-          <ColapintoContract />
-        </>
-      ) : null}
 
-      <RaceFaqSection faqs={faqs(phase === 'finished')} />
+      <RaceFaqSection faqs={FAQS} />
 
       {/* At the end, where a reader finished with this weekend looks for the
           next one, as on Madrid. */}
@@ -622,142 +502,6 @@ function TrackMap() {
 }
 
 /**
- * The seats, and nothing but the seats.
- *
- * Three paragraphs opened this section, and every sentence of them was already
- * on the page: `raceNews` carries the injury, the two seats it moves and the
- * FP1 rookie run, as items the feed directly above already reports. News that
- * moves a pick belongs in the feed, where it retires itself when the weekend
- * ends, rather than hand-typed into prose that does not. What the feed cannot
- * do is show the affected seats at once, in team colour, which is what the
- * card is for and the only reason the section stayed.
- *
- * No team bar left either. The bar marks a block of copy as one team's story;
- * with the copy gone the card carries the colour itself, in the 3px bar of
- * each badge, which is the same mechanism doing the same job one level down.
- */
-function MonzaSeats({ byCode }: { byCode: Map<string, StandingsDriver> }) {
-  return (
-    <section className="py-8 sm:py-16" aria-labelledby="monza-seats">
-      <h2
-        id="monza-seats"
-        className="font-title text-2xl font-medium text-text"
-      >
-        Who takes Hadjar&rsquo;s seat
-      </h2>
-      {/* The same two columns every other photo section on this page uses, so
-          the portrait lands in the one 16rem rail the eye is already following
-          down the page. Stacked in a narrow 18rem card it left the right half
-          of a 64rem page blank, which read as a section that had lost its
-          copy \u2014 because it had. The heading stays outside the grid
-          because the card is the section, not a block of copy with a photo
-          beside it. */}
-      <div className="mt-7">
-        <RaceWriteupPhotoLayout
-          photo={<WriteUpNewsPhoto {...HADJAR_WRITEUP_IMAGE} />}
-        >
-          {/* Three across from `sm`, not three rows. Each row is a label, a
-              badge and four words; stacked they are a list the eye reads
-              downwards, side by side they are the comparison the section is
-              actually making \u2014 one seat empty, one filled, one untouched
-              \u2014 and they fill the column rather than trailing off half
-              way. */}
-          <dl className="grid gap-px overflow-hidden rounded-sm bg-border sm:grid-cols-3">
-            {/* Team colour is the one thing a list of three names cannot say:
-                without it a reader is left working out that two of these seats
-                are Red Bull's and one is Racing Bulls'. */}
-            {[
-              { label: 'Out at Monza', code: 'HAD', note: 'Left-wrist injury' },
-              { label: 'Red Bull', code: 'LAW', note: 'In Hadjar\u2019s seat' },
-              { label: 'Racing Bulls', code: 'TSU', note: 'Unchanged' },
-            ].map(({ label, code, note }) => {
-              const driver = byCode.get(code);
-              return (
-                <div
-                  key={label}
-                  className="bg-surface-elevated px-4 py-4 sm:px-5 sm:py-5"
-                >
-                  <dt className="text-xs font-medium text-text-muted">
-                    {label}
-                  </dt>
-                  <dd className="mt-3 text-sm text-text">
-                    {driver ? (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <DriverBadge
-                          code={driver.code}
-                          team={driver.team}
-                          displayName={driver.displayName}
-                          number={driver.number}
-                          nationality={driver.nationality}
-                          size="sm"
-                          prerenderTooltip={false}
-                        />
-                        <span>{driver.displayName}</span>
-                      </span>
-                    ) : null}
-                    {note ? (
-                      <span
-                        className={
-                          driver ? 'mt-2 block text-text-muted' : undefined
-                        }
-                      >
-                        {note}
-                      </span>
-                    ) : null}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </RaceWriteupPhotoLayout>
-      </div>
-    </section>
-  );
-}
-
-type Championship = FunctionReturnType<
-  typeof api.f1Standings.getF1Championship
->;
-type StandingsDriver = Championship['drivers'][number];
-
-function McLarenForm() {
-  return (
-    <RaceWriteupPhotoSection
-      id="mclaren-form"
-      heading="Monza is a different test for McLaren"
-      mirrored
-      teamColour={TEAM_COLORS.McLaren ?? FALLBACK_TEAM_COLOR}
-      photo={<WriteUpNewsPhoto {...MCLAREN_PAIR_WRITEUP_IMAGE} />}
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        McLaren won in Hungary and Zandvoort, both high-downforce races. Andrea
-        Stella says the MCL40 has been weaker on drag and braking. Monza tests
-        both, and Friday is where it shows in Norris and Piastri&rsquo;s
-        straight-line speed.{' '}
-        <ExternalSource href={MCLAREN_FORM_SOURCE}>
-          Read Stella&rsquo;s assessment
-        </ExternalSource>
-        .
-      </p>
-      <p className="gpp-reading-copy mt-3 text-text-muted">
-        McLaren will run its H-Wing, a rotating rear wing, on both cars at
-        Monza. It tested a revised version in Hungary FP1 and has brought it
-        back with a new low-drag rear wing. McLaren will also test smaller
-        low-drag options before choosing its qualifying setup.{' '}
-        <ExternalSource href={MCLAREN_H_WING_MOTORSPORT_SOURCE}>
-          Motorsport.com
-        </ExternalSource>
-        .{' '}
-        <ExternalSource href={MCLAREN_H_WING_RN365_SOURCE}>
-          RacingNews365
-        </ExternalSource>
-        .
-      </p>
-    </RaceWriteupPhotoSection>
-  );
-}
-
-/**
  * The whole 2026 slick range, hardest first, not just the three nominated here.
  *
  * Five compounds is the entire scale: Pirelli dropped the C6 for 2026 on the
@@ -839,26 +583,15 @@ function TyreChoice() {
  * and the regulation are what the component cannot say, so they are what is
  * here.
  *
- * Outside the `isLive` block, unlike the liveries and the seat news. Those stop
- * mattering the moment the race starts; a heat hazard is half the explanation
- * of the result, so a reader arriving at the finished page to work out why a
- * one-stop turned into two still needs it. That decides the tense: the
- * declaration is stated as something that happened, and the regulation as what
- * a heat hazard does, so neither sentence needs revisiting on Sunday night.
- *
- * `showPickRead` is the one part that does expire. "Read FP2" is advice for
- * somebody still choosing, and it is worse than useless once the grid has
- * formed, so it is the only paragraph the phase gates.
+ * A heat hazard is half the explanation of the result, so a reader arriving
+ * at the finished page to work out why a one-stop turned into two still needs
+ * it.
  */
-function HeatHazard({ showPickRead }: { showPickRead: boolean }) {
+function HeatHazard() {
   return (
     <RaceWriteupPhotoSection
       id="heat-hazard"
-      heading={
-        showPickRead
-          ? 'The FIA has declared a heat hazard'
-          : 'The FIA declared a heat hazard'
-      }
+      heading="The FIA declared a heat hazard"
       photo={<WriteUpNewsPhoto {...MONZA_HEAT_WRITEUP_IMAGE} />}
     >
       <p className="gpp-reading-copy mt-4 text-text-muted">
@@ -873,145 +606,6 @@ function HeatHazard({ showPickRead }: { showPickRead: boolean }) {
         0.5kg of ballast instead.{' '}
         <ExternalSource href={HEAT_HAZARD_SOURCE}>
           Read the race director&rsquo;s notice
-        </ExternalSource>
-        .
-      </p>
-      {showPickRead ? (
-        <p className="gpp-reading-copy mt-3 text-text-muted">
-          FP2 runs closest to Sunday&rsquo;s track temperature, so it is the
-          session that shows who is managing the rears.
-        </p>
-      ) : null}
-    </RaceWriteupPhotoSection>
-  );
-}
-
-/*
- * The safety car livery, on the same gate as the Ferrari tribute below.
- *
- * It changes no pick, so `raceNews` would reject it, and it earns a paragraph
- * here for the same reason the tribute does: a reader who sees a repainted car
- * lead the field on Sunday should already know why. No team bar, because the
- * safety car is not a team's.
- *
- * The manufacturer is deliberately unnamed. Mercedes is the sole 2026 supplier
- * and the livery is on the F1 safety car, but no source says both in one
- * sentence, and joining two of them is how a page invents a fact.
- *
- * No photo either. Every picture of this livery is F1's or Disney's, and the
- * freely licensed safety cars on Commons are older cars in the standard
- * colours: a photo of the thing this section says has been repainted.
- */
-function SafetyCarLivery() {
-  return (
-    <RaceWriteupSection
-      id="safety-car-livery"
-      heading="The safety car runs in Lightning McQueen colours"
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        Formula 1 and Disney have put a Cars livery on the safety car for Monza,
-        twenty years after the film. A full-size Lightning McQueen, badged as a
-        Formula 1 track vehicle, laps the circuit over the weekend. It is the
-        same safety car at the same speeds, so a deployment costs the field what
-        it always does.{' '}
-        <ExternalSource href={SAFETY_CAR_SOURCE}>
-          Read the Monza report
-        </ExternalSource>
-        .
-      </p>
-    </RaceWriteupSection>
-  );
-}
-
-/**
- * Colour, kept as prose on purpose.
- *
- * It changes no pick, so it fails the bar for `raceNews` and would be rejected
- * by `affectsSessions` if anyone tried to publish it. It earns a paragraph here
- * only so a differently coloured Ferrari on Friday does not read as a different
- * car. See `docs/race-news.md` for where that line sits.
- */
-function FerrariTribute() {
-  return (
-    // The one section whose subject is a team's own colour, so it gets the
-    // same 3px bar the driver badges use rather than a fourth kind of accent.
-    // Ferrari red is read from the tokens, not typed in here.
-    <RaceWriteupPhotoSection
-      id="ferrari-tribute"
-      heading="Ferrari runs a Schumacher tribute"
-      teamColour={TEAM_COLORS.Ferrari ?? FALLBACK_TEAM_COLOR}
-      photo={<WriteUpNewsPhoto {...SCHUMACHER_TRIBUTE_WRITEUP_IMAGE} />}
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        Ferrari has revealed a one-off SF-26 livery for Monza, thirty years
-        after Schumacher&rsquo;s first season in red. The car is extra red, with
-        the white gone from the engine cover, retro driver numbers,
-        Schumacher&rsquo;s signature on the cover, gold on the BBS rims, and his
-        seven stars on the nose. Barrichello and Vettel will take the F2002
-        around on Saturday and Sunday.
-      </p>
-      <p className="gpp-reading-copy mt-3 text-text-muted">
-        Hamilton and Leclerc&rsquo;s race suits are out: red with white stripes,
-        and seven stars on the back for Schumacher&rsquo;s titles.{' '}
-        <ExternalSource href={SUITS_SOURCE}>See the race suits</ExternalSource>.{' '}
-        <ExternalSource href={LIVERY_SOURCE}>
-          Read the livery report
-        </ExternalSource>
-        .
-      </p>
-    </RaceWriteupPhotoSection>
-  );
-}
-
-/*
- * Deliberately a write-up section and not a `raceNews` item.
- *
- * A contract that starts in 2028 changes nothing about who you put in a Top 5
- * this weekend, so `affectsSessions` has no honest answer and the editorial
- * gate in `docs/race-news.md` rejects it. It is still the biggest thing said
- * about a McLaren driver in the week of Monza, which is what a write-up is for.
- */
-function NorrisContract() {
-  return (
-    <RaceWriteupPhotoSection
-      id="norris-contract"
-      heading="Norris re-signs with McLaren to 2030"
-      mirrored
-      teamColour={TEAM_COLORS.McLaren ?? FALLBACK_TEAM_COLOR}
-      photo={<WriteUpNewsPhoto {...NORRIS_WRITEUP_IMAGE} />}
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        McLaren has confirmed a new deal keeping Lando Norris at the team until
-        at least the end of 2030, with a multi-year option beyond that. He
-        joined as a test and development driver in 2017 and has raced for them
-        since 2019. Oscar Piastri is contracted to the end of 2028.{' '}
-        <ExternalSource href={NORRIS_CONTRACT_SOURCE}>
-          Read the announcement
-        </ExternalSource>
-        .
-      </p>
-    </RaceWriteupPhotoSection>
-  );
-}
-
-/*
- * Same gate as the Norris section: a 2027 seat does not change a Monza Top 5,
- * so it stays off `raceNews`. The upgrade Colapinto gets this weekend is
- * already in the feed; this is the contract.
- */
-function ColapintoContract() {
-  return (
-    <RaceWriteupPhotoSection
-      id="colapinto-contract"
-      heading="Colapinto stays at Alpine for 2027"
-      teamColour={TEAM_COLORS.Alpine ?? FALLBACK_TEAM_COLOR}
-      photo={<WriteUpNewsPhoto {...COLAPINTO_WRITEUP_IMAGE} />}
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        Alpine has confirmed Franco Colapinto will stay for 2027, alongside
-        Pierre Gasly who is contracted to at least the end of 2028.{' '}
-        <ExternalSource href={COLAPINTO_CONTRACT_SOURCE}>
-          Read the announcement
         </ExternalSource>
         .
       </p>

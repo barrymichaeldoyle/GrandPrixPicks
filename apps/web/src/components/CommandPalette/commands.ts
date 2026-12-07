@@ -41,7 +41,14 @@ export type PaletteCommand = {
  * carry a profile entry without knowing the username.
  */
 const STATIC_COMMANDS: readonly PaletteCommand[] = [
-  { id: 'home', label: 'Home', group: 'Go to', href: '/' },
+  {
+    id: 'home',
+    label: 'Home',
+    group: 'Go to',
+    href: '/',
+    // The activity feed lives on the home dashboard now; `/feed` redirects.
+    keywords: ['feed', 'activity', 'following'],
+  },
   {
     id: 'leaderboard',
     label: 'Leaderboard',
@@ -70,14 +77,6 @@ const STATIC_COMMANDS: readonly PaletteCommand[] = [
     group: 'Go to',
     href: '/races',
     keywords: ['schedule', 'season', 'rounds', 'fixtures'],
-  },
-  {
-    id: 'feed',
-    viewerOnly: true,
-    label: 'Activity feed',
-    group: 'Go to',
-    href: '/feed',
-    keywords: ['following'],
   },
   {
     id: 'notifications',

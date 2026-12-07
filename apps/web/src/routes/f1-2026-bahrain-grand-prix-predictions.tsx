@@ -4,7 +4,6 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
 import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
 import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
@@ -18,7 +17,6 @@ import { SepangLapMap } from '@/components/race-writeups/SepangLapMap';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
 import { SessionConsensusSections } from '@/components/SessionConsensus';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
-import { WeekendPracticeSection } from '@/components/WeekendPracticeSection';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import {
   SEPANG_OVERTAKE_WRITEUP_IMAGE,
@@ -26,7 +24,6 @@ import {
   SEPANG_VETTEL_WRITEUP_IMAGE,
 } from '@/lib/bahrain2026WriteUpImages';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import { bucketWeatherNow } from '@/lib/weatherNow';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
 import {
@@ -57,7 +54,6 @@ const ARCHIVE_NEWS_KEYS = new Set([
  */
 const SIGNALS_HEADING = 'The Sepang International Circuit';
 const F1_CIRCUIT_SOURCE = 'https://www.formula1.com/en/racing/2026/bahrain';
-const F1_STANDINGS_SOURCE = 'https://www.formula1.com/en/results/2026/drivers';
 const F1_EVENT_SOURCE =
   'https://www.formula1.com/en/latest/article/formula-1-and-fia-confirm-malaysia-will-join-2026-calendar-as-host-venue-for-bahrain-grand-prix.6lL7vjFEM2VVynRHvg1TCf';
 const RELOCATION_SOURCE =
@@ -112,41 +108,9 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
       if (!race) {
         throw notFound();
       }
-      const isLive = isRaceWriteupLive(getRaceWriteupPhase(race, weatherNow));
-      const [
-        championship,
-        weather,
-        news,
-        season,
-        practice,
-        consensus,
-        top5,
-        nextRace,
-      ] = await Promise.all([
-        // Live. This page is published well ahead of the weekend, so three
-        // rounds are still to be scored before it and a hand-typed table would
-        // be wrong long before anybody reads it in October.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.f1Standings.getF1Championship, {}),
-        ),
-        isLive
-          ? context.queryClient.ensureQueryData(
-              routeQuery(api.weather.getForWriteup, {
-                raceSlug: RACE_SLUG,
-                now: bucketWeatherNow(weatherNow),
-              }),
-            )
-          : null,
+      const [news, consensus, top5, nextRace] = await Promise.all([
         context.queryClient.ensureQueryData(
           routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.listCurrentSeason, {}),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
         ),
         // How the field picked each session that has locked: the one thing
         // on this page no other publication can print. It has to be in the
@@ -168,12 +132,8 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
       ]);
       return {
         race,
-        championship,
-        weather,
         weatherNow,
         news,
-        season,
-        practice,
         consensus,
         top5,
         nextRace,
@@ -183,10 +143,7 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
       raceWriteupPageHead({
         path: PATH,
         raceSlug: RACE_SLUG,
-        title:
-          loaderData?.race.status === 'finished'
-            ? '2026 Bahrain Grand Prix Results & Picks | Sepang'
-            : '2026 Bahrain Grand Prix Predictions | Sepang',
+        title: '2026 Bahrain Grand Prix Results & Picks | Sepang',
         description: {
           live: '2026 Bahrain Grand Prix predictions at Sepang in Malaysia. Follow weekend news, tyres and circuit analysis, then pick a top 5 for qualifying and the race.',
           finished:
@@ -198,10 +155,7 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
         reviewedAt: PROSE_REVIEWED_AT,
         eventName: '2026 Bahrain Grand Prix',
         eventAlternateName: '2026 Sepang Grand Prix',
-        breadcrumbName:
-          loaderData?.race.status === 'finished'
-            ? 'Bahrain Grand Prix results'
-            : 'Bahrain Grand Prix predictions',
+        breadcrumbName: 'Bahrain Grand Prix results',
         race: loaderData?.race,
         news: loaderData?.news?.items,
         search: match.search,
@@ -211,18 +165,8 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
 );
 
 function BahrainGrandPrixPredictionsPage() {
-  const {
-    race,
-    championship,
-    weather,
-    weatherNow,
-    news,
-    season,
-    practice,
-    consensus,
-    top5,
-    nextRace,
-  } = Route.useLoaderData();
+  const { race, weatherNow, news, consensus, top5, nextRace } =
+    Route.useLoaderData();
   const phase = getRaceWriteupPhase(race, weatherNow);
   const isLive = isRaceWriteupLive(phase);
   // Only point the hero at the picker once this round is the next on the
@@ -260,11 +204,7 @@ function BahrainGrandPrixPredictionsPage() {
         <RaceWriteupHero
           flagCode="BH"
           eyebrow={`02–04 Oct · Sepang · Round ${race.round}`}
-          title={
-            phase === 'finished'
-              ? '2026 Bahrain Grand Prix results at Sepang'
-              : '2026 Bahrain Grand Prix predictions'
-          }
+          title="2026 Bahrain Grand Prix results at Sepang"
           summary={raceWriteupHeroSummary(
             phase,
             'The Bahrain Grand Prix',
@@ -283,12 +223,11 @@ function BahrainGrandPrixPredictionsPage() {
             race,
             timeZone: 'Asia/Kuala_Lumpur',
             timeZoneLabel: 'Sepang time',
-            weather,
             now: weatherNow,
           }}
         />
       }
-      storeLinkInFooter={!(isLive && news.items.length > 0)}
+      storeLinkInFooter
       reviewedAt={PROSE_REVIEWED_AT}
       sources={
         <>
@@ -307,19 +246,6 @@ function BahrainGrandPrixPredictionsPage() {
         </>
       }
     >
-      {/* This weekend's news and practice lead the page while it is live:
-          they are what changes between visits. Both render nothing until they
-          have an item or a session. */}
-      {isLive ? (
-        <>
-          <WeekendNewsSection items={news.items} storePage={RACE_SLUG} />
-          <WeekendPracticeSection
-            results={practice}
-            raceSlug={RACE_SLUG}
-            schedule={race}
-          />
-        </>
-      ) : null}
       {phase === 'finished' ? (
         <>
           <RaceWriteupOfficialResult
@@ -335,9 +261,9 @@ function BahrainGrandPrixPredictionsPage() {
         </>
       ) : null}
       <WhyMalaysia />
-      <NoCurrentForm isFinished={phase === 'finished'} />
+      <NoCurrentForm />
       <Circuit />
-      <TyreChoice isFinished={phase === 'finished'} />
+      <TyreChoice />
       {/* The picks follow the article and come before the reference material.
           Most readers stop around two thirds of the way down, so a picker at
           the foot of the page was one almost nobody reached. */}
@@ -351,16 +277,6 @@ function BahrainGrandPrixPredictionsPage() {
         venueName="Sepang"
         nextRace={nextRace}
       />
-
-      {isLive ? (
-        <RaceWriteupChampionshipContext
-          championship={championship}
-          races={season.races}
-          thisRound={race.round}
-          venueName="Sepang"
-          sourceUrl={F1_STANDINGS_SOURCE}
-        />
-      ) : null}
 
       <RaceFaqSection faqs={FAQS} />
     </RaceWriteupPage>
@@ -420,27 +336,22 @@ function WhyMalaysia() {
  * signal is about. The 2016 surface was also laid for wet grip, so "abrasive"
  * was working against the only description anyone has published of it.
  */
-function NoCurrentForm({ isFinished }: { isFinished: boolean }) {
+function NoCurrentForm() {
   return (
     <RaceWriteupSection
       id="no-current-form"
-      heading={
-        isFinished
-          ? 'Formula 1 returned after nine years'
-          : 'The last Formula 1 race here was in 2017'
-      }
+      heading="Formula 1 returned after nine years"
       aside={<WriteUpNewsPhoto {...SEPANG_PODIUM_WRITEUP_IMAGE} />}
     >
       <p className="gpp-reading-copy mt-4 text-text-muted">
-        {isFinished
-          ? 'Sepang held the Malaysian Grand Prix from 1999 to 2017. Formula 1 returned in 2026 after nine years of regulation changes, leaving teams without recent circuit data for the new cars.'
-          : 'Sepang held the Malaysian Grand Prix from 1999 to 2017. Nine years of regulation changes sit between that race and this one, and the 2026 cars are new this season, so no driver on the grid has a lap here in anything resembling the car they will drive.'}
+        Sepang held the Malaysian Grand Prix from 1999 to 2017. Formula 1
+        returned in 2026 after nine years of regulation changes, leaving teams
+        without recent circuit data for the new cars.
       </p>
       <p className="gpp-reading-copy mt-3 text-text-muted">
-        Pirelli {isFinished ? 'worked' : 'is working'} from 2017 data for the
-        same reason. Its motorsport director {isFinished ? 'said' : 'has said'}{' '}
-        the 2017 tyre sizes are reasonably close to the current ones, which is
-        the closest thing to a reference anyone has.{' '}
+        Pirelli worked from 2017 data for the same reason. Its motorsport
+        director said the 2017 tyre sizes are reasonably close to the current
+        ones, which is the closest thing to a reference anyone has.{' '}
         <ExternalSource href={PIRELLI_DATA_SOURCE}>
           How Pirelli is using 2017 data
         </ExternalSource>
@@ -515,24 +426,19 @@ function Circuit() {
  * the middle three while the two street races on either side of it take the
  * softest three, which is what makes the strip worth drawing.
  */
-function TyreChoice({ isFinished }: { isFinished: boolean }) {
+function TyreChoice() {
   return (
     <TyreCompoundSection
-      heading={
-        isFinished
-          ? 'Sepang used the middle three tyre compounds'
-          : 'Sepang gets the middle three tyres'
-      }
+      heading="Sepang used the middle three tyre compounds"
       venue="Sepang"
       hardest="C2"
       aside={<WriteUpNewsPhoto {...SEPANG_OVERTAKE_WRITEUP_IMAGE} />}
     >
       <p className="gpp-reading-copy mt-7 text-text-muted">
-        Pirelli {isFinished ? 'brought' : 'brings'} C2, C3 and C4, one step
-        harder than the C3, C4 and C5 nominated for Baku and Singapore either
-        side of this weekend. It left out the hardest compounds to narrow the
-        gap between a one-stop and a two-stop race, giving teams more strategies
-        to choose from.{' '}
+        Pirelli brought C2, C3 and C4, one step harder than the C3, C4 and C5
+        nominated for Baku and Singapore either side of this weekend. It left
+        out the hardest compounds to narrow the gap between a one-stop and a
+        two-stop race, giving teams more strategies to choose from.{' '}
         <ExternalSource href={TYRE_SOURCE}>
           Pirelli&rsquo;s compound selection
         </ExternalSource>

@@ -127,7 +127,7 @@ export const ITALY_2026_GRID_AND_WEEKEND_NEWS: SeedRaceNewsItem[] = [
     driverCodes: ['HAD', 'GAS'],
     sourceName: 'RaceFans',
     sourceUrl:
-      'https://www.racefans.net/2026/09/04/hadjar-regains-monaco-gp-podium-as-fia-court-of-appeal-reinstates-gaslys-penalties/',
+      'https://www.racefans.net/2026/09/04/hadjar-regains-monaco-gp-podium-as-fia-court-of-appeal-reinstates-gasly-penalties/',
     sourcePublishedAt: 1788523200000,
   },
   {

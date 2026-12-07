@@ -4,7 +4,6 @@ import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
 import { RaceWriteupArticle } from '@/components/race-writeups/RaceWriteupArticle';
-import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
 import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
 import {
@@ -19,7 +18,6 @@ import {
 } from '@/components/race-writeups/RaceWriteupSection';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
-import { WeekendPracticeSection } from '@/components/WeekendPracticeSection';
 import { lastReviewedAt } from '@/lib/lastReviewed';
 import {
   getRaceWriteupPhase,
@@ -128,16 +126,7 @@ export const Route = createFileRoute(
 
 function SingaporeGrandPrixPredictionsPage() {
   const data = Route.useLoaderData();
-  const {
-    race,
-    championship,
-    weather,
-    weatherNow,
-    news,
-    season,
-    practice,
-    nextRace,
-  } = data;
+  const { race, weather, weatherNow, news, nextRace } = data;
   const phase = getRaceWriteupPhase(race, weatherNow);
   const isLive = isRaceWriteupLive(phase);
   const canPick = isLive && (!nextRace || nextRace.slug === RACE_SLUG);
@@ -162,7 +151,7 @@ function SingaporeGrandPrixPredictionsPage() {
         <RaceWriteupHero
           flagCode="SG"
           eyebrow={`09–11 Oct · Marina Bay · Round ${race.round}`}
-          title={`Singapore Grand Prix 2026 ${phase === 'finished' ? 'results' : 'predictions'}`}
+          title="Singapore Grand Prix 2026 results"
           summary={raceWriteupHeroSummary(
             phase,
             'The Singapore Grand Prix',
@@ -255,25 +244,8 @@ function SingaporeGrandPrixPredictionsPage() {
         </article>
       </RaceWriteupArticle>
       {/* The picker directly after the prose: the article is what the page
-          ranks for, and finishing it is the moment a reader is ready to pick.
-          Practice and the standings follow; both render nothing until they
-          have a session or a round. */}
+          ranks for, and finishing it is the moment a reader is ready to pick. */}
       {picks}
-      {isLive ? (
-        <>
-          <WeekendPracticeSection
-            results={practice}
-            raceSlug={RACE_SLUG}
-            schedule={race}
-          />
-          <RaceWriteupChampionshipContext
-            championship={championship}
-            races={season.races}
-            thisRound={race.round}
-            venueName="Singapore"
-          />
-        </>
-      ) : null}
 
       <RaceFaqSection faqs={FAQS} />
     </RaceWriteupPage>

@@ -209,7 +209,7 @@ export default function SeasonRecapPreview() {
       headline="That's the 2026 season"
       intro="You finished 7th of 43 with 412 points from 18 weekends. Your recap has your best weekend, your most-backed driver and every round you played."
       settingsUrl="https://grandprixpicks.com/settings"
-      unsubscribeUrl="https://grandprixpicks.com/unsubscribe"
+      unsubscribeUrl="https://grandprixpicks.com/settings"
       logoUrl="https://grandprixpicks.com/logo-email.png"
     />
   );

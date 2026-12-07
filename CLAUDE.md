@@ -132,13 +132,15 @@ because it reads like a specification.
 
 ## Guardrails
 
-Beyond `pnpm lint` / `typecheck` / `test`, three checks are hand-run because
+Beyond `pnpm lint` / `typecheck` / `test`, four checks are hand-run because
 they talk to the network:
 
 - `check:duplication` — the duplication measurement in
   `docs/seo-content-policy.md`. Run before adding any page.
 - `check:writeup-links` — every citation on the race write-ups still resolves.
 - `check:baku-sources` — the same, for the Baku crash archive.
+- `check:external-links` — every outbound URL in web, backend, mobile and shared
+  source (`--crawl <origin>` adds links from SSR pages, `--urls <tsv>` a list).
 
 `lint:writeup-sources` runs in `pnpm lint` and is mechanical only: it cannot
 tell whether a source supports the claim beside it. That is

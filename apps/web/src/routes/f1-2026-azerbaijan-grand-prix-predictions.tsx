@@ -1,10 +1,9 @@
 import { api } from '@convex-generated/api';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 import { BakuCrashMap } from '@/components/race-writeups/BakuCrashMap';
 import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
 import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
 import { RaceWriteupNextRound } from '@/components/race-writeups/RaceWriteupNextRound';
@@ -17,9 +16,7 @@ import {
 } from '@/components/race-writeups/RaceWriteupSection';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
 import { SessionConsensusSections } from '@/components/SessionConsensus';
-import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
-import { WeekendPracticeSection } from '@/components/WeekendPracticeSection';
 import { lastReviewedAt } from '@/lib/lastReviewed';
 import { bucketWeatherNow } from '@/lib/weatherNow';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
@@ -29,12 +26,11 @@ import {
   raceWriteupHeroSummary,
 } from '@/lib/raceWriteupPhase';
 import {
-  ANTONELLI_WIN_WRITEUP_IMAGE,
   BAKU_FERRARI_WRITEUP_IMAGE,
   BAKU_START_WRITEUP_IMAGE,
 } from '@/lib/azerbaijan2026WriteUpImages';
 import { bakuCrashDatasetSchema } from '@/lib/bakuDataset';
-import { raceWeekendSnippet, raceWriteupPageHead } from '@/lib/raceWriteupSeo';
+import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
 import { routeQuery } from '@/lib/routeQuery';
 
@@ -61,16 +57,6 @@ const QUALIFYING_2025_SOURCE =
 const RACE_SOURCE =
   'https://www.formula1.com/en/latest/article/what-the-teams-said-race-day-in-azerbaijan-2025.6AWm00FUiNNbYWhkFqRjLH';
 /**
- * The official result, for the winning margin. Formula 1's own race report
- * says 4.2s; the classification says Verstappen was 4.351s behind, and a
- * number on this page follows the classification.
- */
-const MADRID_CLASSIFICATION_SOURCE =
-  'https://www.formula1.com/en/results/2026/races/1294/spain/race-result';
-const MADRID_RESULT_SOURCE =
-  'https://www.formula1.com/en/latest/article/antonelli-clinches-victory-over-verstappen-and-norris-in-spanish-gp.644ZZfPzRPEaUh2JBHcB9';
-
-/**
  * The official classification, for the winning margin: the race report says
  * "one tenth", the classification says 0.196s, and a number on this page
  * follows the classification.
@@ -81,20 +67,6 @@ const RACE_REPORT_SOURCE =
   'https://www.formula1.com/en/latest/article/russell-narrowly-holds-off-verstappen-to-take-victory-over-the-line-in-chaotic-azerbaijan-gp.5J4lgNh82JDL2GM302irF0';
 const COLAPINTO_PENALTY_SOURCE =
   'https://www.planetf1.com/news/fia-franco-colapinto-penalty-azerbaijan-grand-prix';
-
-/**
- * The race-weekend snippet (see `raceWeekendSnippet`), a trial on this page
- * before it goes into the shared builder: Monza's preview title took 483
- * race-weekend impressions and no clicks.
- */
-const RACE_WEEKEND_TITLE =
-  'Azerbaijan GP 2026: Provisional Grid, Start Time & Picks';
-const RACE_WEEKEND_DESCRIPTION =
-  'The provisional starting grid for the 2026 Azerbaijan Grand Prix in Baku, with Russell on pole and the race starting at 15:00 on Saturday.';
-const QUALIFYING_TITLE =
-  'Russell on Pole at Baku | 2026 Azerbaijan GP Start Time';
-const QUALIFYING_DESCRIPTION =
-  'Russell took Baku pole in 1:42.526, ahead of Leclerc and Piastri. The 2026 Azerbaijan Grand Prix starts at 15:00 Baku time on Saturday.';
 
 const FAQS = [
   {
@@ -121,22 +93,9 @@ export const Route = createFileRoute(
   loader: async ({ context }) => {
     await setRaceDataCacheHeaders();
     const weatherNow = Date.now();
-    const [
-      race,
-      championship,
-      weather,
-      news,
-      season,
-      practice,
-      consensus,
-      top5,
-      nextRace,
-    ] = await Promise.all([
+    const [race, weather, news, consensus, top5, nextRace] = await Promise.all([
       context.queryClient.ensureQueryData(
         routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.f1Standings.getF1Championship, {}),
       ),
       context.queryClient.ensureQueryData(
         routeQuery(api.weather.getForWriteup, {
@@ -146,14 +105,6 @@ export const Route = createFileRoute(
       ),
       context.queryClient.ensureQueryData(
         routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.races.listCurrentSeason, {}),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
-          raceSlug: RACE_SLUG,
-        }),
       ),
       // Both are keyed on the slug and empty until a session locks or
       // results publish, so they have to be in the SSR HTML.
@@ -176,51 +127,21 @@ export const Route = createFileRoute(
     }
     return {
       race,
-      championship,
       weather,
       weatherNow,
       news,
-      season,
-      practice,
       consensus,
       top5,
       nextRace,
     };
   },
-  head: ({ loaderData, match }) => {
-    const qualifyingPublished = loaderData?.news?.items.some(
-      (item) => item.key === 'baku-2026-qualifying',
-    );
-    const snippet =
-      loaderData?.race && loaderData.news
-        ? raceWeekendSnippet({
-            race: loaderData.race,
-            now: loaderData.weatherNow,
-            gridPublished: loaderData.news.items.some(
-              (item) => (item.startingGrid?.length ?? 0) > 0,
-            ),
-          })
-        : false;
-    const qualifyingSnippet =
-      !snippet &&
-      qualifyingPublished &&
-      loaderData?.race &&
-      getRaceWriteupPhase(loaderData.race, loaderData.weatherNow) ===
-        'race-picks';
-    return raceWriteupPageHead({
+  head: ({ loaderData, match }) =>
+    raceWriteupPageHead({
       path: PATH,
       raceSlug: RACE_SLUG,
-      title: snippet
-        ? RACE_WEEKEND_TITLE
-        : qualifyingSnippet
-          ? QUALIFYING_TITLE
-          : '2026 Azerbaijan Grand Prix Predictions & Picks | Baku',
+      title: '2026 Azerbaijan Grand Prix Predictions & Picks | Baku',
       description: {
-        live: snippet
-          ? RACE_WEEKEND_DESCRIPTION
-          : qualifyingSnippet
-            ? QUALIFYING_DESCRIPTION
-            : 'Make your 2026 Azerbaijan Grand Prix predictions. Baku races on Saturday this year, with practice starting Thursday. Pick a top 5 for every session.',
+        live: 'Make your 2026 Azerbaijan Grand Prix predictions. Baku races on Saturday this year, with practice starting Thursday. Pick a top 5 for every session.',
         finished:
           '2026 Azerbaijan Grand Prix predictions, scored against the official Baku classification. See your Top 5 and team-mate picks alongside the results.',
         cancelled: 'The 2026 Azerbaijan Grand Prix was called off.',
@@ -235,23 +156,12 @@ export const Route = createFileRoute(
       search: match.search,
       faqs: FAQS,
       extraGraph: [bakuCrashDatasetSchema(PATH)],
-    });
-  },
+    }),
 });
 
 function AzerbaijanGrandPrixPredictionsPage() {
-  const {
-    race,
-    championship,
-    weather,
-    weatherNow,
-    news,
-    season,
-    practice,
-    consensus,
-    top5,
-    nextRace,
-  } = Route.useLoaderData();
+  const { race, weather, weatherNow, consensus, top5, nextRace } =
+    Route.useLoaderData();
   const phase = getRaceWriteupPhase(race, weatherNow);
   const isLive = isRaceWriteupLive(phase);
   const archiveSessions = (['quali', 'race'] as const).map((session) => ({
@@ -270,9 +180,6 @@ function AzerbaijanGrandPrixPredictionsPage() {
         ]
       : [],
   );
-  const qualifyingPublished = news.items.some(
-    (item) => item.key === 'baku-2026-qualifying',
-  );
 
   return (
     <RaceWriteupPage
@@ -284,9 +191,7 @@ function AzerbaijanGrandPrixPredictionsPage() {
           summary={raceWriteupHeroSummary(
             phase,
             'The Azerbaijan Grand Prix',
-            phase === 'race-picks' && qualifyingPublished
-              ? 'Russell took pole ahead of Leclerc and Piastri. The race starts at 15:00 Baku time on Saturday.'
-              : 'The Grand Prix moved to Saturday this year, so practice starts on Thursday and qualifying is on Friday.',
+            'The Grand Prix moved to Saturday this year, so practice starts on Thursday and qualifying is on Friday.',
           )}
           phase={phase}
           raceSlug={RACE_SLUG}
@@ -301,7 +206,7 @@ function AzerbaijanGrandPrixPredictionsPage() {
           }}
         />
       }
-      storeLinkInFooter={!(isLive && news.items.length > 0)}
+      storeLinkInFooter
       reviewedAt={PROSE_REVIEWED_AT}
       sources={
         <>
@@ -339,33 +244,9 @@ function AzerbaijanGrandPrixPredictionsPage() {
         </>
       ) : null}
 
-      {/* This weekend's news and practice lead the page while it is live: they
-          are what changes between visits. Both render nothing until they have
-          an item or a session. */}
-      {isLive ? (
-        <>
-          <WeekendNewsSection items={news.items} storePage={RACE_SLUG} />
-          <WeekendPracticeSection
-            results={practice}
-            raceSlug={RACE_SLUG}
-            schedule={race}
-          />
-        </>
-      ) : null}
       <Circuit />
       <BakuCrashMap />
       <TyreChoice />
-      {isLive ? (
-        <>
-          <MadridRecap />
-          <RaceWriteupChampionshipContext
-            championship={championship}
-            races={season.races}
-            thisRound={race.round}
-            venueName="Baku"
-          />
-        </>
-      ) : null}
 
       <RaceFaqSection faqs={FAQS} />
 
@@ -481,43 +362,5 @@ function TyreChoice() {
         .
       </p>
     </TyreCompoundSection>
-  );
-}
-
-/** The previous round’s result, with a link to its full write-up. */
-function MadridRecap() {
-  return (
-    <RaceWriteupSection
-      id="madrid-recap"
-      heading="Antonelli won Madrid after Norris’s slow stop"
-      aside={<WriteUpNewsPhoto {...ANTONELLI_WIN_WRITEUP_IMAGE} />}
-    >
-      <p className="gpp-reading-copy mt-4 text-text-muted">
-        {/* Two sentences, deliberately. This was the Madrid write-up's race
-            report retold at length, and the same account on two pages is the
-            cross-page duplication `docs/seo-content-policy.md` exists to stop.
-            What Baku needs is the result and why; the link carries the rest. */}
-        Norris led the Madring&rsquo;s first Grand Prix from pole until he
-        pitted after a Virtual Safety Car, and a slow tyre change dropped him to
-        fifth.{' '}
-        <ExternalSource href={MADRID_RESULT_SOURCE}>
-          The Madrid race report
-        </ExternalSource>
-        . Antonelli won by 4.351 seconds from Verstappen, and Norris recovered
-        to third.{' '}
-        <ExternalSource href={MADRID_CLASSIFICATION_SOURCE}>
-          The official race result
-        </ExternalSource>
-        .
-      </p>
-      <p className="gpp-reading-copy mt-3 text-text-muted">
-        <Link
-          to="/f1-2026-madrid-grand-prix-predictions"
-          className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
-        >
-          Madrid results and predictions
-        </Link>
-      </p>
-    </RaceWriteupSection>
   );
 }

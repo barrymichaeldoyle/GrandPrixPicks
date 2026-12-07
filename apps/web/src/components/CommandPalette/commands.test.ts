@@ -108,7 +108,6 @@ describe('palette commands', () => {
       '/settings',
       '/notifications',
       '/me',
-      '/feed',
       '/leagues/create',
     ]) {
       expect(hrefs).not.toContain(gated);

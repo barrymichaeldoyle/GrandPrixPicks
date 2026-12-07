@@ -1,0 +1,199 @@
+{
+ "source": "Turn labels read off formula1.com's 2026 Madring map (common/f1/2026/track/2026trackmadringdetailed.png), placed on this lap by fitting the map to it",
+ "corners": [
+  {
+   "number": 1,
+   "angle": -27.1,
+   "trackPosition": {
+    "x": 1063,
+    "y": -2493
+   }
+  },
+  {
+   "number": 2,
+   "angle": 100.7,
+   "trackPosition": {
+    "x": 599,
+    "y": -2713
+   }
+  },
+  {
+   "number": 3,
+   "angle": -130.2,
+   "trackPosition": {
+    "x": -384,
+    "y": -2461
+   }
+  },
+  {
+   "number": 4,
+   "angle": -169.4,
+   "trackPosition": {
+    "x": -3335,
+    "y": 2866
+   }
+  },
+  {
+   "number": 5,
+   "angle": 156.1,
+   "trackPosition": {
+    "x": -3144,
+    "y": 4913
+   }
+  },
+  {
+   "number": 5,
+   "angle": 178.4,
+   "trackPosition": {
+    "x": -3027,
+    "y": 5717
+   },
+   "letter": "A"
+  },
+  {
+   "number": 6,
+   "angle": 13.2,
+   "trackPosition": {
+    "x": -2970,
+    "y": 6094
+   }
+  },
+  {
+   "number": 7,
+   "angle": -178.9,
+   "trackPosition": {
+    "x": -3992,
+    "y": 8845
+   }
+  },
+  {
+   "number": 8,
+   "angle": -9.4,
+   "trackPosition": {
+    "x": -3602,
+    "y": 9496
+   }
+  },
+  {
+   "number": 9,
+   "angle": -159.7,
+   "trackPosition": {
+    "x": -3922,
+    "y": 10271
+   }
+  },
+  {
+   "number": 10,
+   "angle": 152.2,
+   "trackPosition": {
+    "x": -3922,
+    "y": 11901
+   }
+  },
+  {
+   "number": 11,
+   "angle": 3.6,
+   "trackPosition": {
+    "x": -3152,
+    "y": 13180
+   }
+  },
+  {
+   "number": 12,
+   "angle": 99.4,
+   "trackPosition": {
+    "x": -2689,
+    "y": 15423
+   }
+  },
+  {
+   "number": 13,
+   "angle": -17.1,
+   "trackPosition": {
+    "x": -3246,
+    "y": 11120
+   }
+  },
+  {
+   "number": 14,
+   "angle": 5.4,
+   "trackPosition": {
+    "x": -1968,
+    "y": 9152
+   }
+  },
+  {
+   "number": 15,
+   "angle": -116.8,
+   "trackPosition": {
+    "x": -1237,
+    "y": 7103
+   }
+  },
+  {
+   "number": 16,
+   "angle": -84.3,
+   "trackPosition": {
+    "x": 149,
+    "y": 6910
+   }
+  },
+  {
+   "number": 17,
+   "angle": 87.5,
+   "trackPosition": {
+    "x": 1029,
+    "y": 7168
+   }
+  },
+  {
+   "number": 18,
+   "angle": -109.0,
+   "trackPosition": {
+    "x": 2481,
+    "y": 5216
+   }
+  },
+  {
+   "number": 19,
+   "angle": 57.8,
+   "trackPosition": {
+    "x": 3948,
+    "y": 5187
+   }
+  },
+  {
+   "number": 20,
+   "angle": 103.1,
+   "trackPosition": {
+    "x": 5749,
+    "y": 1907
+   }
+  },
+  {
+   "number": 20,
+   "angle": -82.4,
+   "trackPosition": {
+    "x": 5863,
+    "y": 1920
+   },
+   "letter": "A"
+  },
+  {
+   "number": 21,
+   "angle": 48.0,
+   "trackPosition": {
+    "x": 6601,
+    "y": 1919
+   }
+  },
+  {
+   "number": 22,
+   "angle": -26.6,
+   "trackPosition": {
+    "x": 7139,
+    "y": -927
+   }
+  }
+ ]
+}

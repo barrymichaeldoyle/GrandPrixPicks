@@ -39,6 +39,8 @@ const F1_MAPS: Record<string, string> = {
   interlagos: 'Brazil',
   'las-vegas': 'Las_Vegas',
   lusail: 'Qatar',
+  // New for 2026, so only in formula1.com's 2026 artwork: its asset path.
+  madring: 'v1756285390/common/f1/2026/track/2026trackmadringdetailed.png',
   'yas-marina': 'Abu_Dhabi',
 };
 
@@ -49,7 +51,9 @@ type Point = [number, number];
  * as a 32-bit BMP, which needs no decoder: a header, then rows of BGRA.
  */
 async function trackPixels(name: string): Promise<Point[]> {
-  const url = `https://media.formula1.com/image/upload/f_bmp,c_limit,w_1600/content/dam/fom-website/2018-redesign-assets/Circuit%20maps%2016x9/${name}_Circuit`;
+  const url = name.includes('/')
+    ? `https://media.formula1.com/image/upload/f_bmp,c_limit,w_1600/${name}`
+    : `https://media.formula1.com/image/upload/f_bmp,c_limit,w_1600/content/dam/fom-website/2018-redesign-assets/Circuit%20maps%2016x9/${name}_Circuit`;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`${res.status} for ${url}`);

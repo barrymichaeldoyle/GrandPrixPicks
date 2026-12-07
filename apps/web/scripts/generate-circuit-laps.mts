@@ -70,6 +70,10 @@ const MAX_FIT_ERROR = 0.012;
 const CORNER_LABEL_OFFSET = 40;
 /** A corner badge's radius, as the maps draw it. */
 const CORNER_BADGE = 21;
+/** Centre to centre, two badges never closer than this. */
+const CORNER_BADGE_GAP = CORNER_BADGE * 2 + 4;
+/** A badge's centre never closer to the centre line than this. */
+const CORNER_TRACK_CLEARANCE = 36;
 /** The flag's distance from the centre line, and the room it needs. */
 const FLAG_OFFSET = 44;
 const FLAG_CLEARANCE = 30;
@@ -167,7 +171,12 @@ const CIRCUITS: readonly CircuitSource[] = [
     osmRelations: [284557],
   },
   { slug: 'monza', circuitKey: 39, rotationDeg: 262, osmRelations: [284565] },
-  { slug: 'madring', circuitKey: 153, rotationDeg: 0 },
+  {
+    slug: 'madring',
+    circuitKey: 153,
+    rotationDeg: 90.5,
+    osmRelations: [18813472],
+  },
   {
     slug: 'baku',
     circuitKey: 144,
@@ -492,6 +501,12 @@ function despike(points: Point[]): Point[] {
 const rawFile = (slug: string) => join(RAW, `${slug}.json`);
 const osmFile = (slug: string) => join(RAW, `${slug}.osm.json`);
 const sectorsFile = (slug: string) => join(RAW, `${slug}.sectors.json`);
+/**
+ * Corners for a circuit MultiViewer does not have (Madring): F1's turn
+ * labels read off formula1.com's map and placed on the lap, in
+ * MultiViewer's shape. Written by hand, never by `--fetch`.
+ */
+const cornersFile = (slug: string) => join(RAW, `${slug}.corners.json`);
 
 async function openF1<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
@@ -1028,7 +1043,14 @@ function build(source: CircuitSource) {
 
   // Corner numbers sit off the track on the side F1's own map puts them, at
   // a fixed distance from the centre line.
-  const corners = raw.corners.map((corner) => {
+  const rawCorners: Raw['corners'] = existsSync(cornersFile(source.slug))
+    ? (
+        JSON.parse(readFileSync(cornersFile(source.slug), 'utf8')) as {
+          corners: Raw['corners'];
+        }
+      ).corners
+    : raw.corners;
+  const placed = rawCorners.map((corner) => {
     const at = fit(toScreen(corner.trackPosition.x, corner.trackPosition.y));
     const nearest = points[nearestIndex(points, at)]!;
     // MultiViewer's angle points from the corner to where its label goes,
@@ -1042,10 +1064,53 @@ function build(source: CircuitSource) {
     );
     return {
       n: `${corner.number}${corner.letter ?? ''}`,
-      x: Math.round(nearest[0] + away[0] * CORNER_LABEL_OFFSET),
-      y: Math.round(nearest[1] + away[1] * CORNER_LABEL_OFFSET),
+      at: [
+        nearest[0] + away[0] * CORNER_LABEL_OFFSET,
+        nearest[1] + away[1] * CORNER_LABEL_OFFSET,
+      ] as [number, number],
+      away,
     };
   });
+  // Corners close together (Madring's 5 and 5A, a chicane's two apexes) put
+  // their badges on top of each other. Push each overlapping pair apart,
+  // then any badge that ends up on the track back off it along its own
+  // direction, until nothing moves.
+  for (let round = 0; round < 60; round += 1) {
+    let moved = false;
+    for (let i = 0; i < placed.length; i += 1) {
+      for (let j = i + 1; j < placed.length; j += 1) {
+        const [a, b] = [placed[i]!.at, placed[j]!.at];
+        const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (gap < CORNER_BADGE_GAP) {
+          const [ux, uy] =
+            gap > 0.01
+              ? [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap]
+              : [-placed[i]!.away[1], placed[i]!.away[0]];
+          const push = (CORNER_BADGE_GAP - gap) / 2 + 0.5;
+          a[0] -= ux * push;
+          a[1] -= uy * push;
+          b[0] += ux * push;
+          b[1] += uy * push;
+          moved = true;
+        }
+      }
+    }
+    for (const corner of placed) {
+      const clearance = nearestDistance(points, corner.at);
+      if (clearance < CORNER_TRACK_CLEARANCE) {
+        const out = CORNER_TRACK_CLEARANCE - clearance + 0.5;
+        corner.at[0] += corner.away[0] * out;
+        corner.at[1] += corner.away[1] * out;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  const corners = placed.map(({ n, at }) => ({
+    n,
+    x: Math.round(at[0]),
+    y: Math.round(at[1]),
+  }));
 
   // The chequered flag and the chevrons ahead of it, beside the line: inside
   // the lap where they fit, as F1's maps put them, else outside, else

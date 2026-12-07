@@ -39,6 +39,7 @@ const NAMED_CORNERS: Readonly<
     ['1', 'Variante del Rettifilo'],
     ['11', 'Curva Alboreto'],
   ],
+  madring: [['12', 'La Monumental']],
   'mexico-city': [['17', 'Nigel Mansell']],
   interlagos: [['1', 'Senna S']],
 };

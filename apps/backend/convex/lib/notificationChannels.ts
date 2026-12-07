@@ -1,59 +1,26 @@
 import type { Doc } from '../_generated/dataModel';
 
 type User = Doc<'users'>;
-type Channel = 'none' | 'email' | 'push' | 'both';
-function legacy(value: Channel | undefined, channel: 'email' | 'push') {
-  return value === undefined
-    ? undefined
-    : value === channel || value === 'both';
-}
 export function wantsEmailPredictionReminders(user: User): boolean {
-  return (
-    !user.emailSuppressed &&
-    (user.emailPredictionReminders ??
-      legacy(user.predictionReminderChannel, 'email') ??
-      user.emailReminders ??
-      true)
-  );
+  return !user.emailSuppressed && (user.emailPredictionReminders ?? true);
 }
 export function wantsEmailResults(user: User): boolean {
-  return (
-    !user.emailSuppressed &&
-    (user.emailResults ??
-      legacy(user.resultsNotificationChannel, 'email') ??
-      user.emailReminders ??
-      true)
-  );
+  return !user.emailSuppressed && (user.emailResults ?? true);
 }
 export function wantsPushPredictionReminders(user: User): boolean {
-  return (
-    user.pushPredictionReminders ??
-    legacy(user.predictionReminderChannel, 'push') ??
-    user.pushReminders ??
-    true
-  );
+  return user.pushPredictionReminders ?? true;
 }
 export function wantsPushPredictionLockReminders(user: User): boolean {
-  return (
-    user.pushPredictionLockReminders ??
-    legacy(user.predictionReminderChannel, 'push') ??
-    user.pushReminders ??
-    true
-  );
+  return user.pushPredictionLockReminders ?? true;
 }
 export function wantsPushResults(user: User): boolean {
-  return (
-    user.pushResults ??
-    legacy(user.resultsNotificationChannel, 'push') ??
-    user.pushReminders ??
-    true
-  );
+  return user.pushResults ?? true;
 }
 /**
  * Off-season and new-season announcements: season picks opening, a new
- * calendar, round 1 opening. Email defaults on. The backfill in
- * `notificationPreferenceMigrations` turned it off for every player who had
- * already switched off all email before it existed.
+ * calendar, round 1 opening. Email defaults on. A 2026-12-07 backfill turned
+ * it off for every player who had already switched off all email before it
+ * existed.
  */
 export function wantsEmailSeasonUpdates(user: User): boolean {
   return !user.emailSuppressed && (user.emailSeasonUpdates ?? true);
@@ -69,9 +36,7 @@ export function wantsPushNews(user: User): boolean {
   return newsPushPreference(user) !== 'off';
 }
 export function newsPushPreference(user: User): 'off' | 'pick_related' | 'all' {
-  return (
-    user.newsPushPreference ?? (user.pushNews === true ? 'pick_related' : 'off')
-  );
+  return user.newsPushPreference ?? 'off';
 }
 export function wantsNewsCategory(
   user: User,
@@ -110,12 +75,7 @@ export function emailReminderModePatch(mode: EmailReminderMode) {
       };
 }
 function resolvedPreferPushReminders(user: User): boolean {
-  return (
-    user.preferPushReminders ??
-    (user.emailPredictionReminders ??
-      legacy(user.predictionReminderChannel, 'email') ??
-      user.emailReminders) !== true
-  );
+  return user.preferPushReminders ?? user.emailPredictionReminders !== true;
 }
 export function resolvedNotificationSettings(user: User) {
   return {

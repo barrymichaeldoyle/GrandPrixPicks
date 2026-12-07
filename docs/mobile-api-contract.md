@@ -96,7 +96,9 @@ Mobile should treat these as paginated/derived views and not infer table interna
 - `api.users.updateProfile` (mutation)
   - Args: `{ displayName?: string, username?: string }`
 - `api.users.updateNotificationSettings` (mutation)
-  - Args: `{ emailReminders?: boolean, emailResults?: boolean }`
+  - Args: any of the preference fields `users.me` returns (all optional), plus
+    `emailReminderMode: 'when_no_push' | 'always' | 'off'`. Older builds' `pushNews`
+    and `emailPredictionReminders` + `preferPushReminders` are still accepted.
 - `api.users.updateRegionalSettings` (mutation)
   - Args: `{ timezone?: string | null, locale?: string | null }`
 - `api.users.updatePrivacySettings` (mutation)

@@ -94,7 +94,6 @@ import type * as newsNotifications from "../newsNotifications.js";
 import type * as newsPipeline from "../newsPipeline.js";
 import type * as notificationDelivery from "../notificationDelivery.js";
 import type * as notificationEmails from "../notificationEmails.js";
-import type * as notificationPreferenceMigrations from "../notificationPreferenceMigrations.js";
 import type * as notifications from "../notifications.js";
 import type * as openF1LiveTiming from "../openF1LiveTiming.js";
 import type * as openF1Results from "../openF1Results.js";
@@ -219,7 +218,6 @@ declare const fullApi: ApiFromModules<{
   newsPipeline: typeof newsPipeline;
   notificationDelivery: typeof notificationDelivery;
   notificationEmails: typeof notificationEmails;
-  notificationPreferenceMigrations: typeof notificationPreferenceMigrations;
   notifications: typeof notifications;
   openF1LiveTiming: typeof openF1LiveTiming;
   openF1Results: typeof openF1Results;

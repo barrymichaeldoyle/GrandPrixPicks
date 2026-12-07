@@ -24,7 +24,8 @@ async function setup() {
     for (const enabled of [undefined, false, true]) {
       const userId = await ctx.db.insert('users', {
         clerkUserId: `u${enabled}`,
-        pushNews: enabled,
+        newsPushPreference:
+          enabled === undefined ? undefined : enabled ? 'pick_related' : 'off',
         timezone: 'UTC',
         createdAt: now,
         updatedAt: now,
@@ -56,7 +57,8 @@ describe('editorial news push', () => {
     await t.run(async (ctx) => {
       for (const user of users) {
         await ctx.db.patch(user._id, {
-          newsPushPreference: user.pushNews === true ? 'all' : 'pick_related',
+          newsPushPreference:
+            user.newsPushPreference === 'pick_related' ? 'all' : 'pick_related',
         });
       }
     });

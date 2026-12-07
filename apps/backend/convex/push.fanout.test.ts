@@ -7,10 +7,6 @@ import { api, internal } from './_generated/api';
 import schema from './schema';
 import { scheduleReminder } from './notifications';
 import { quietUntil } from './notificationDelivery';
-import {
-  resolvedNotificationSettings,
-  shouldEmailReminder,
-} from './lib/notificationChannels';
 const modules = import.meta.glob('./**/*.ts');
 function setup() {
   const t = convexTest(schema, modules);
@@ -363,35 +359,6 @@ describe('notification delivery', () => {
         'canceled',
       );
     }
-  });
-  it('preserves legacy opt-outs and explicit both-channel choices', async () => {
-    const t = setup();
-    const {
-      userIds: [id],
-    } = await seed(t);
-    await t.run((ctx) =>
-      ctx.db.patch(id, {
-        predictionReminderChannel: 'none',
-        resultsNotificationChannel: 'none',
-      }),
-    );
-    const user = (await t.run((ctx) => ctx.db.get(id)))!;
-    expect(resolvedNotificationSettings(user)).toMatchObject({
-      emailPredictionReminders: false,
-      pushPredictionReminders: false,
-      emailResults: false,
-      pushResults: false,
-      pushNews: false,
-    });
-    expect(
-      shouldEmailReminder({ ...user, predictionReminderChannel: 'both' }, true),
-    ).toBe(true);
-    expect(
-      shouldEmailReminder(
-        { ...user, predictionReminderChannel: undefined },
-        true,
-      ),
-    ).toBe(false);
   });
   it('calculates quiet hours in the recipient timezone', () => {
     const now = Date.parse('2026-09-10T21:00:00Z');

@@ -50,9 +50,5 @@
   {
     "name": "inAppNotifications:backfillResultNotificationPoints",
     "args": {}
-  },
-  {
-    "name": "notificationPreferenceMigrations:normalizeNotificationPreferences",
-    "args": {}
   }
 ]

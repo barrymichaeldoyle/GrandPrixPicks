@@ -1099,16 +1099,17 @@ export const updateNotificationSettings = mutation({
       v.union(v.literal('when_no_push'), v.literal('always'), v.literal('off')),
     ),
   },
-  handler: async (ctx, { emailReminderMode, ...args }) => {
+  handler: async (ctx, { emailReminderMode, pushNews, ...args }) => {
     const viewer = requireViewer(await getOrCreateViewer(ctx));
     await ctx.db.patch(viewer._id, {
       ...args,
       ...(emailReminderMode === undefined
         ? {}
         : emailReminderModePatch(emailReminderMode)),
-      ...(args.newsPushPreference === undefined && args.pushNews !== undefined
+      // Installed app builds from before news categories send `pushNews`.
+      ...(args.newsPushPreference === undefined && pushNews !== undefined
         ? {
-            newsPushPreference: args.pushNews
+            newsPushPreference: pushNews
               ? ('pick_related' as const)
               : ('off' as const),
           }

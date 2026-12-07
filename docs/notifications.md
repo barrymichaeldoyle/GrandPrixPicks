@@ -35,7 +35,7 @@ Both settings screens (`NotificationsSection` on web, the notification groups in
 
 Season updates are for off-season and new-season announcements (season picks opening, round 1 opening). Nothing sends under them yet: `wantsEmailSeasonUpdates` / `wantsPushSeasonUpdates` in `lib/notificationChannels.ts` are the gates for whatever does. The season-end recap stays under results.
 
-`notificationPreferenceMigrations:normalizeNotificationPreferences` runs on every deploy. It writes the resolved values for accounts still on the legacy fields (`predictionReminderChannel`, `resultsNotificationChannel`, `emailReminders`, `pushReminders`, `pushNews`) and clears them, and it turns season update emails off for accounts created before `SEASON_UPDATES_INTRODUCED_AT` that had already switched off every email. Once it has run on prod, the legacy fields and the fallbacks reading them can be deleted.
+A one-off backfill (2026-12-07) folded the old preference fields (`predictionReminderChannel`, `resultsNotificationChannel`, `emailReminders`, `pushReminders`, `pushNews`) into the current ones before they were deleted, and turned season update emails off for the accounts that had already switched off every email.
 
 Every email's unsubscribe link names its topic (`reminders`, `results`, `season_updates`). The page it opens offers that topic and “Stop all emails” (`all`); one-click `List-Unsubscribe-Post` applies the link's own topic.
 

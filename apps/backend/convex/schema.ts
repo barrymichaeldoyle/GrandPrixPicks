@@ -127,7 +127,6 @@ export default defineSchema({
     // Email: opt-out, default true
     emailPredictionReminders: v.optional(v.boolean()),
     emailResults: v.optional(v.boolean()),
-    pushNews: v.optional(v.boolean()),
     newsPushPreference: v.optional(
       v.union(v.literal('off'), v.literal('pick_related'), v.literal('all')),
     ),
@@ -144,27 +143,6 @@ export default defineSchema({
     // on, push follows pushResults (lib/notificationChannels.ts).
     emailSeasonUpdates: v.optional(v.boolean()),
     pushSeasonUpdates: v.optional(v.boolean()),
-    // Legacy fields: no longer written, and cleared by
-    // notificationPreferenceMigrations:normalizeNotificationPreferences. Remove
-    // them, and the fallbacks reading them, once that has run on prod.
-    emailReminders: v.optional(v.boolean()),
-    pushReminders: v.optional(v.boolean()),
-    predictionReminderChannel: v.optional(
-      v.union(
-        v.literal('none'),
-        v.literal('email'),
-        v.literal('push'),
-        v.literal('both'),
-      ),
-    ),
-    resultsNotificationChannel: v.optional(
-      v.union(
-        v.literal('none'),
-        v.literal('email'),
-        v.literal('push'),
-        v.literal('both'),
-      ),
-    ),
     timezone: v.optional(v.string()),
     locale: v.optional(v.string()),
     isAdmin: v.optional(v.boolean()),

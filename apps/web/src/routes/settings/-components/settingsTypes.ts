@@ -1,14 +1,16 @@
+type EmailReminderMode = 'when_no_push' | 'always' | 'off';
+
 export type NotificationSettings = {
-  emailPredictionReminders: boolean;
+  emailReminderMode: EmailReminderMode;
   emailResults: boolean;
+  emailSeasonUpdates: boolean;
   pushPredictionReminders: boolean;
   pushPredictionLockReminders: boolean;
   pushResults: boolean;
   pushSessionLocked: boolean;
-  pushNews: boolean;
+  pushSeasonUpdates: boolean;
   newsPushPreference: 'off' | 'pick_related' | 'all';
   notificationQuietHours: boolean;
-  preferPushReminders: boolean;
 };
 
 export type SettingsUser = {

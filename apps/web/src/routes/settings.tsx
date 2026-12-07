@@ -254,21 +254,18 @@ function SettingsPage() {
 }
 
 function resolveNotificationSettings(
-  user:
-    | (Partial<NotificationSettings> & {
-        timezone?: string | null;
-        locale?: string | null;
-      })
-    | null
-    | undefined,
+  user: Partial<NotificationSettings> | null | undefined,
   optimistic: Partial<NotificationSettings> | null,
 ): NotificationSettings {
+  const pushResults = optimistic?.pushResults ?? user?.pushResults ?? true;
   return {
-    emailPredictionReminders:
-      optimistic?.emailPredictionReminders ??
-      user?.emailPredictionReminders ??
-      true,
+    emailReminderMode:
+      optimistic?.emailReminderMode ??
+      user?.emailReminderMode ??
+      'when_no_push',
     emailResults: optimistic?.emailResults ?? user?.emailResults ?? true,
+    emailSeasonUpdates:
+      optimistic?.emailSeasonUpdates ?? user?.emailSeasonUpdates ?? true,
     pushPredictionReminders:
       optimistic?.pushPredictionReminders ??
       user?.pushPredictionReminders ??
@@ -277,16 +274,13 @@ function resolveNotificationSettings(
       optimistic?.pushPredictionLockReminders ??
       user?.pushPredictionLockReminders ??
       true,
-    pushResults: optimistic?.pushResults ?? user?.pushResults ?? true,
+    pushResults,
     pushSessionLocked:
       optimistic?.pushSessionLocked ?? user?.pushSessionLocked ?? false,
-    preferPushReminders:
-      optimistic?.preferPushReminders ?? user?.preferPushReminders ?? true,
-    pushNews: optimistic?.pushNews ?? user?.pushNews ?? false,
+    pushSeasonUpdates:
+      optimistic?.pushSeasonUpdates ?? user?.pushSeasonUpdates ?? pushResults,
     newsPushPreference:
-      optimistic?.newsPushPreference ??
-      user?.newsPushPreference ??
-      (user?.pushNews ? 'pick_related' : 'off'),
+      optimistic?.newsPushPreference ?? user?.newsPushPreference ?? 'off',
     notificationQuietHours:
       optimistic?.notificationQuietHours ??
       user?.notificationQuietHours ??

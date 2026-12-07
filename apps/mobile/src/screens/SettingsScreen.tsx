@@ -46,56 +46,134 @@ type NotificationKey =
   | 'pushPredictionLockReminders'
   | 'pushResults'
   | 'pushSessionLocked'
+  | 'pushSeasonUpdates'
   | 'notificationQuietHours'
-  | 'preferPushReminders'
-  | 'emailPredictionReminders'
-  | 'emailResults';
+  | 'emailResults'
+  | 'emailSeasonUpdates';
+type ChoiceKey = 'emailReminderMode' | 'newsPushPreference';
+type Channel = 'Push' | 'Email';
 
-const PUSH_TOGGLES: { key: NotificationKey; label: string; help: string }[] = [
+/** Same groups, labels and order as the web `NotificationsSection`. */
+const NOTIFICATION_GROUPS: ReadonlyArray<{
+  title: string;
+  note?: string;
+  rows: ReadonlyArray<
+    | { kind: 'toggle'; key: NotificationKey; label: string; channel: Channel }
+    | { kind: 'choice'; key: ChoiceKey; label: string; channel: Channel }
+  >;
+}> = [
   {
-    key: 'notificationQuietHours',
-    label: 'Quiet hours',
-    help: 'Hold news from 22:00 to 08:00 in your timezone.',
+    title: 'Picks',
+    rows: [
+      {
+        kind: 'toggle',
+        key: 'pushPredictionReminders',
+        label: 'Missing picks, a day before',
+        channel: 'Push',
+      },
+      {
+        kind: 'toggle',
+        key: 'pushPredictionLockReminders',
+        label: 'Missing picks, two hours before a session',
+        channel: 'Push',
+      },
+      {
+        kind: 'choice',
+        key: 'emailReminderMode',
+        label: 'Missing picks',
+        channel: 'Email',
+      },
+      {
+        kind: 'toggle',
+        key: 'pushSessionLocked',
+        label: 'Session locked',
+        channel: 'Push',
+      },
+    ],
   },
   {
-    key: 'pushPredictionReminders',
-    label: 'Prediction reminders',
-    help: 'Missing picks, 24 hours before the first session.',
+    title: 'Results',
+    rows: [
+      {
+        kind: 'toggle',
+        key: 'pushResults',
+        label: 'After each session',
+        channel: 'Push',
+      },
+      {
+        kind: 'toggle',
+        key: 'emailResults',
+        label: 'After the race',
+        channel: 'Email',
+      },
+    ],
   },
   {
-    key: 'pushPredictionLockReminders',
-    label: 'Lock reminders',
-    help: 'Missing picks, two hours before each session locks.',
+    title: 'News',
+    rows: [
+      {
+        kind: 'choice',
+        key: 'newsPushPreference',
+        label: 'News alerts',
+        channel: 'Push',
+      },
+      {
+        kind: 'toggle',
+        key: 'notificationQuietHours',
+        label: 'Hold news from 22:00 to 08:00',
+        channel: 'Push',
+      },
+    ],
   },
   {
-    key: 'pushResults',
-    label: 'Results published',
-    help: 'When your session score is final.',
-  },
-  {
-    key: 'pushSessionLocked',
-    label: 'Session locked',
-    help: 'When a session you predicted locks.',
+    title: 'Season updates',
+    note: 'New seasons, season picks and when round 1 opens.',
+    rows: [
+      {
+        kind: 'toggle',
+        key: 'pushSeasonUpdates',
+        label: 'Season updates',
+        channel: 'Push',
+      },
+      {
+        kind: 'toggle',
+        key: 'emailSeasonUpdates',
+        label: 'Season updates',
+        channel: 'Email',
+      },
+    ],
   },
 ];
 
-const EMAIL_TOGGLES: { key: NotificationKey; label: string; help: string }[] = [
-  {
-    key: 'preferPushReminders',
-    label: 'Prefer push reminders',
-    help: 'Use email reminders only when push is unavailable.',
-  },
-  {
-    key: 'emailPredictionReminders',
-    label: 'Prediction reminders',
-    help: 'Missing picks and a first-pick reminder. Turn off “Prefer push reminders” to receive both.',
-  },
-  {
-    key: 'emailResults',
-    label: 'Weekend summary',
-    help: 'One scoring summary after the weekend.',
-  },
-];
+const CHOICES = {
+  emailReminderMode: [
+    ['when_no_push', 'When push isn’t set up'],
+    ['always', 'Always'],
+    ['off', 'Off'],
+  ],
+  newsPushPreference: [
+    ['off', 'Off'],
+    ['pick_related', 'Pick-related news only'],
+    ['all', 'All selected news'],
+  ],
+} as const;
+
+/** What `users.me` resolves when it is still loading. */
+const NOTIFICATION_DEFAULTS: Record<NotificationKey, boolean> & {
+  emailReminderMode: string;
+  newsPushPreference: string;
+} = {
+  pushPredictionReminders: true,
+  pushPredictionLockReminders: true,
+  pushResults: true,
+  pushSessionLocked: false,
+  pushSeasonUpdates: true,
+  notificationQuietHours: true,
+  emailResults: true,
+  emailSeasonUpdates: true,
+  emailReminderMode: 'when_no_push',
+  newsPushPreference: 'off',
+};
 
 export function SettingsScreen() {
   const { clerkEnabled, convexEnabled } = useMobileConfig();
@@ -525,83 +603,82 @@ export function SettingsScreen() {
           }}
           status={pushPermission.status}
         />
-        <View className="border-b border-border py-4">
-          <Text className="text-[15px] font-semibold text-text">
-            News alerts
-          </Text>
-          {(
-            [
-              ['off', 'Off'],
-              ['pick_related', 'Pick-related news only'],
-              ['all', 'All selected news'],
-            ] as const
-          ).map(([value, label]) => (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{
-                checked:
-                  (me?.newsPushPreference ??
-                    (me?.pushNews ? 'pick_related' : 'off')) === value,
-                disabled: !pushGranted,
-              }}
-              className="flex-row items-center justify-between py-3"
-              disabled={!pushGranted}
-              key={value}
-              onPress={() => {
-                void Haptics.selectionAsync();
-                updateNotifications({ newsPushPreference: value }).catch(
-                  (err) =>
-                    showToast(
-                      userFacingMessage(err, 'Could not update setting'),
-                      'error',
-                    ),
-                );
-              }}
-            >
-              <Text className="text-[14px] text-text">{label}</Text>
-              <Ionicons
-                name={
-                  (me?.newsPushPreference ??
-                    (me?.pushNews ? 'pick_related' : 'off')) === value
-                    ? 'radio-button-on'
-                    : 'radio-button-off'
-                }
-                size={20}
-                color={colors.accent}
-              />
-            </Pressable>
-          ))}
-        </View>
-        {PUSH_TOGGLES.map((toggle) => (
-          <NotificationToggleRow
-            disabled={!pushGranted}
-            help={toggle.help}
-            key={toggle.key}
-            label={toggle.label}
-            onValueChange={(value) => toggleNotification(toggle.key, value)}
-            value={Boolean(
-              me?.[toggle.key as keyof typeof me] ??
-              !['pushNews', 'pushSessionLocked'].includes(toggle.key),
-            )}
-          />
-        ))}
       </SettingsSection>
 
-      {/* Email */}
-      <SettingsSection title="Email">
-        {EMAIL_TOGGLES.map((toggle) => (
-          <NotificationToggleRow
-            key={toggle.key}
-            help={toggle.help}
-            label={toggle.label}
-            onValueChange={(value) => toggleNotification(toggle.key, value)}
-            value={Boolean(
-              me?.[toggle.key as keyof typeof me] ??
-              !['pushNews', 'pushSessionLocked'].includes(toggle.key),
-            )}
-          />
-        ))}
-      </SettingsSection>
+      {NOTIFICATION_GROUPS.map((group) => (
+        <SettingsSection key={group.title} title={group.title}>
+          {group.note ? (
+            <Text className="text-muted text-xs leading-[15px]">
+              {group.note}
+            </Text>
+          ) : null}
+          {group.rows.map((row) => {
+            const disabled = row.channel === 'Push' && !pushGranted;
+            if (row.kind === 'toggle') {
+              return (
+                <NotificationToggleRow
+                  disabled={disabled}
+                  help={row.channel}
+                  key={row.key}
+                  label={row.label}
+                  onValueChange={(value) => toggleNotification(row.key, value)}
+                  value={me?.[row.key] ?? NOTIFICATION_DEFAULTS[row.key]}
+                />
+              );
+            }
+            const selected = me?.[row.key] ?? NOTIFICATION_DEFAULTS[row.key];
+            return (
+              <View
+                className={disabled ? 'opacity-50' : undefined}
+                key={row.key}
+              >
+                <Text className="text-foreground text-sm font-semibold">
+                  {row.label}
+                </Text>
+                <Text className="text-muted text-xs leading-[15px]">
+                  {row.channel}
+                </Text>
+                {CHOICES[row.key].map(([value, label]) => (
+                  <Pressable
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      checked: selected === value,
+                      disabled,
+                    }}
+                    className="flex-row items-center justify-between py-3"
+                    disabled={disabled}
+                    key={value}
+                    onPress={() => {
+                      void Haptics.selectionAsync();
+                      captureAnalyticsEvent('notification_setting_changed', {
+                        setting: row.key,
+                        value,
+                      });
+                      updateNotifications({ [row.key]: value }).catch((err) =>
+                        showToast(
+                          userFacingMessage(err, 'Could not update setting'),
+                          'error',
+                        ),
+                      );
+                    }}
+                  >
+                    <Text className="text-[14px] text-text">{label}</Text>
+                    <Ionicons
+                      name={
+                        selected === value
+                          ? 'radio-button-on'
+                          : 'radio-button-off'
+                      }
+                      size={20}
+                      color={colors.accent}
+                    />
+                  </Pressable>
+                ))}
+              </View>
+            );
+          })}
+        </SettingsSection>
+      ))}
 
       <SettingsSection title="Privacy">
         <NotificationToggleRow

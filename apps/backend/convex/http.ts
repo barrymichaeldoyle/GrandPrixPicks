@@ -3,6 +3,10 @@ import { env, httpAction } from './_generated/server';
 import { internal } from './_generated/api';
 import { resend } from './lib/email';
 import {
+  type EmailUnsubscribeCategory,
+  isEmailUnsubscribeCategory,
+} from './lib/notificationChannels';
+import {
   boundedBody,
   parseUploads,
   validSignature,
@@ -239,38 +243,64 @@ http.route({
     }
   }),
 });
+const UNSUBSCRIBE_TOPICS: Record<EmailUnsubscribeCategory, string> = {
+  reminders: 'pick reminder emails',
+  results: 'results emails',
+  season_updates: 'season update emails',
+  all: 'emails from Grand Prix Picks',
+};
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function unsubscribePage(body: string, status = 200) {
+  return new Response(
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unsubscribe</title><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.5">${body}</body>`,
+    {
+      status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+      },
+    },
+  );
+}
 const unsubscribe = httpAction(async (ctx, request) => {
   const url = new URL(request.url);
   const token = url.searchParams.get('token');
   const category = url.searchParams.get('category');
-  if (
-    !token ||
-    token.length > 200 ||
-    (category !== 'results' && category !== 'reminders')
-  ) {
+  if (!token || token.length > 200 || !isEmailUnsubscribeCategory(category)) {
     return new Response('Invalid unsubscribe link.', { status: 400 });
   }
+  const settingsUrl = `${process.env.APP_URL ?? 'https://grandprixpicks.com'}/settings#notifications`;
+  const settingsLink = `<p><a href="${escapeHtml(settingsUrl)}">Notification settings</a></p>`;
   if (request.method === 'GET') {
     // Link scanners must not change preferences. One-click providers POST.
-    return new Response(
-      '<!doctype html><meta name="viewport" content="width=device-width"><title>Unsubscribe</title><form method="post"><button>Unsubscribe</button></form>',
-      {
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store',
-          'Referrer-Policy': 'no-referrer',
-        },
-      },
+    const allAction = `?token=${encodeURIComponent(token)}&category=all`;
+    return unsubscribePage(
+      `<form method="post"><button>Stop ${UNSUBSCRIBE_TOPICS[category]}</button></form>` +
+        (category === 'all'
+          ? ''
+          : `<form method="post" action="${escapeHtml(allAction)}" style="margin-top:1rem"><button>Stop all emails</button></form>`) +
+        settingsLink,
     );
   }
   const ok = await ctx.runMutation(internal.notificationEmails.unsubscribe, {
     token,
     category,
   });
-  return new Response(ok ? 'Unsubscribed.' : 'Invalid unsubscribe link.', {
-    status: ok ? 200 : 400,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+  return ok
+    ? unsubscribePage(
+        `<p>You won't get ${UNSUBSCRIBE_TOPICS[category]} any more.</p>${settingsLink}`,
+      )
+    : new Response('Invalid unsubscribe link.', {
+        status: 400,
+        headers: { 'Cache-Control': 'no-store' },
+      });
 });
 http.route({
   path: '/notifications/unsubscribe',

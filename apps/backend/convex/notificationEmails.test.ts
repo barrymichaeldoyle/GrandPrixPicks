@@ -57,6 +57,43 @@ describe('email preference enforcement', () => {
     expect((await t.fetch(url, { method: 'POST' })).status).toBe(200);
     expect((await t.run((ctx) => ctx.db.get(id)))?.emailResults).toBe(false);
   });
+  it('the page offers every email, and that link turns all three off', async () => {
+    const t = convexTest(schema, modules);
+    const id = await t.run((ctx) =>
+      ctx.db.insert('users', {
+        clerkUserId: 'u',
+        unsubscribeToken: 'a"b',
+        createdAt: 1,
+        updatedAt: 1,
+      }),
+    );
+    const page = await (
+      await t.fetch(
+        '/notifications/unsubscribe?token=a%22b&category=season_updates',
+      )
+    ).text();
+    expect(page).toContain('Stop season update emails');
+    expect(page).toContain('action="?token=a%22b&amp;category=all"');
+    expect(page).not.toContain('a"b');
+    const res = await t.fetch(
+      '/notifications/unsubscribe?token=a%22b&category=all',
+      { method: 'POST' },
+    );
+    expect(res.status).toBe(200);
+    expect(await t.run((ctx) => ctx.db.get(id))).toMatchObject({
+      emailPredictionReminders: false,
+      emailResults: false,
+      emailSeasonUpdates: false,
+    });
+  });
+  it('rejects an unknown category', async () => {
+    const t = convexTest(schema, modules);
+    const res = await t.fetch(
+      '/notifications/unsubscribe?token=secret&category=news',
+      { method: 'POST' },
+    );
+    expect(res.status).toBe(400);
+  });
   it('checks opt-out again after a reminder has been queued', async () => {
     const t = convexTest(schema, modules);
     const { userId, raceId } = await t.run(async (ctx) => {

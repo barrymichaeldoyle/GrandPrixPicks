@@ -140,7 +140,13 @@ export default defineSchema({
     pushPredictionLockReminders: v.optional(v.boolean()),
     pushResults: v.optional(v.boolean()),
     pushSessionLocked: v.optional(v.boolean()),
-    // Legacy fields — kept so existing documents remain valid, no longer written
+    // Season updates: off-season and new-season announcements. Email defaults
+    // on, push follows pushResults (lib/notificationChannels.ts).
+    emailSeasonUpdates: v.optional(v.boolean()),
+    pushSeasonUpdates: v.optional(v.boolean()),
+    // Legacy fields: no longer written, and cleared by
+    // notificationPreferenceMigrations:normalizeNotificationPreferences. Remove
+    // them, and the fallbacks reading them, once that has run on prod.
     emailReminders: v.optional(v.boolean()),
     pushReminders: v.optional(v.boolean()),
     predictionReminderChannel: v.optional(

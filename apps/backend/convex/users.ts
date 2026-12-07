@@ -37,7 +37,10 @@ import {
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
 import { toUserIdentity } from './lib/userIdentity';
-import { resolvedNotificationSettings } from './lib/notificationChannels';
+import {
+  emailReminderModePatch,
+  resolvedNotificationSettings,
+} from './lib/notificationChannels';
 
 type AccountDeletionSummary = {
   follows: number;
@@ -1088,11 +1091,21 @@ export const updateNotificationSettings = mutation({
     pushPredictionLockReminders: v.optional(v.boolean()),
     pushResults: v.optional(v.boolean()),
     pushSessionLocked: v.optional(v.boolean()),
+    emailSeasonUpdates: v.optional(v.boolean()),
+    pushSeasonUpdates: v.optional(v.boolean()),
+    // The settings screens' one reminder-email choice. Installed app builds
+    // still send emailPredictionReminders + preferPushReminders, so both stay.
+    emailReminderMode: v.optional(
+      v.union(v.literal('when_no_push'), v.literal('always'), v.literal('off')),
+    ),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { emailReminderMode, ...args }) => {
     const viewer = requireViewer(await getOrCreateViewer(ctx));
     await ctx.db.patch(viewer._id, {
       ...args,
+      ...(emailReminderMode === undefined
+        ? {}
+        : emailReminderModePatch(emailReminderMode)),
       ...(args.newsPushPreference === undefined && args.pushNews !== undefined
         ? {
             newsPushPreference: args.pushNews

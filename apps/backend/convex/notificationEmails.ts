@@ -41,6 +41,7 @@ import {
   sessionLocks,
 } from './lib/notificationEligibility';
 import {
+  emailUnsubscribePatch,
   shouldEmailReminder,
   wantsEmailResults,
 } from './lib/notificationChannels';
@@ -437,7 +438,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
         to: user.email,
         idempotencyKey: job.key,
         unsubscribeUrl,
-        settingsUrl: `${appUrl}/settings`,
+        settingsUrl: `${appUrl}/settings#notifications`,
         logoUrl: `${appUrl}/logo-email.png`,
         timezone: user.timezone,
         payload,
@@ -591,7 +592,12 @@ export const recordEmailId = internalMutation({
 export const unsubscribe = internalMutation({
   args: {
     token: v.string(),
-    category: v.union(v.literal('results'), v.literal('reminders')),
+    category: v.union(
+      v.literal('reminders'),
+      v.literal('results'),
+      v.literal('season_updates'),
+      v.literal('all'),
+    ),
   },
   returns: v.boolean(),
   handler: async (ctx, args) => {
@@ -604,12 +610,10 @@ export const unsubscribe = internalMutation({
     if (!user) {
       return false;
     }
-    await ctx.db.patch(
-      user._id,
-      args.category === 'results'
-        ? { emailResults: false }
-        : { emailPredictionReminders: false },
-    );
+    await ctx.db.patch(user._id, {
+      ...emailUnsubscribePatch(args.category),
+      updatedAt: Date.now(),
+    });
     return true;
   },
 });

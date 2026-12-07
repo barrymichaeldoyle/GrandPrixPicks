@@ -18,7 +18,26 @@ The backend selects recipients and creates durable delivery records. Mobile and 
 
 Selected news respects quiet hours (22:00–08:00 in the user's saved timezone, UTC if unavailable). Users can turn quiet hours off. Deadline reminders and results are not delayed by this setting. Mobile foreground pushes do not play sounds or show banners; the notification list remains available.
 
-`preferPushReminders` exposes automatic channel selection. With no explicit email preference, it defaults on. Explicit legacy/current email choices default it off, preserving deliberate “both” settings. Email and push opt-outs always apply. Email suppression from a complaint/bounce is independent of these preferences. A native token refreshed within 30 days or a registered browser subscription counts as an available push channel; this is availability evidence, not delivery proof. There is no automatic email fallback merely because a push was unopened.
+`preferPushReminders` exposes automatic channel selection. With no explicit email preference, it defaults on. Explicit email choices default it off, preserving deliberate “both” settings. Email and push opt-outs always apply. Email suppression from a complaint/bounce is independent of these preferences. A native token refreshed within 30 days or a registered browser subscription counts as an available push channel; this is availability evidence, not delivery proof. There is no automatic email fallback merely because a push was unopened.
+
+## Settings
+
+Both settings screens (`NotificationsSection` on web, the notification groups in mobile `SettingsScreen`) group preferences by topic, with the channel under each row:
+
+| Group          | Push                                                                          | Email                                                          |
+| -------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Picks          | `pushPredictionReminders`, `pushPredictionLockReminders`, `pushSessionLocked` | `emailReminderMode`: `when_no_push` (default), `always`, `off` |
+| Results        | `pushResults`                                                                 | `emailResults`                                                 |
+| News           | `newsPushPreference`, `notificationQuietHours`                                | none                                                           |
+| Season updates | `pushSeasonUpdates` (follows `pushResults` until chosen)                      | `emailSeasonUpdates` (default on)                              |
+
+`emailReminderMode` is not stored: `users.me` derives it from `emailPredictionReminders` + `preferPushReminders`, and `updateNotificationSettings` writes those two. Installed app builds still send the two fields directly, so the mutation accepts both shapes.
+
+Season updates are for off-season and new-season announcements (season picks opening, round 1 opening). Nothing sends under them yet: `wantsEmailSeasonUpdates` / `wantsPushSeasonUpdates` in `lib/notificationChannels.ts` are the gates for whatever does. The season-end recap stays under results.
+
+`notificationPreferenceMigrations:normalizeNotificationPreferences` runs on every deploy. It writes the resolved values for accounts still on the legacy fields (`predictionReminderChannel`, `resultsNotificationChannel`, `emailReminders`, `pushReminders`, `pushNews`) and clears them, and it turns season update emails off for accounts created before `SEASON_UPDATES_INTRODUCED_AT` that had already switched off every email. Once it has run on prod, the legacy fields and the fallbacks reading them can be deleted.
+
+Every email's unsubscribe link names its topic (`reminders`, `results`, `season_updates`). The page it opens offers that topic and “Stop all emails” (`all`); one-click `List-Unsubscribe-Post` applies the link's own topic.
 
 ## Pick-lock calendar
 

@@ -131,6 +131,47 @@ and `expo.updates.runtime_version`, so a regression can be tied to the update
 that caused it. To pull one back, republish the previous good commit; the
 newest update on the channel wins.
 
+## Forcing an update
+
+Two levers, both Convex environment variables on prod, so neither needs a
+deploy or a build. The app reads them through `mobileApp.getVersionPolicy`
+and `AppUpdateGate` (`src/components/AppUpdateGate.tsx`) enforces them. Only
+builds that contain the gate obey them: 1.1.1 and earlier do not.
+
+**Block an old native version.** For a change an over-the-air update cannot
+carry (native code, an SDK bump, a backend change old builds would break on).
+Once the new build is live in the store:
+
+```sh
+cd apps/backend
+npx convex env set MOBILE_MIN_VERSION_IOS 1.2.0 --prod
+npx convex env set MOBILE_MIN_VERSION_ANDROID 1.2.0 --prod
+```
+
+Anything older sees only "Update Grand Prix Picks" with a button to the App
+Store (Android: the Discord beta). Open apps switch within seconds, because the
+query is live. Raise it only after the store has the new version, or nobody can
+comply. `npx convex env remove MOBILE_MIN_VERSION_IOS --prod` lifts it.
+
+**Make an over-the-air update apply now.** By default an update lands on the
+next cold start. For one that cannot wait, take the time before publishing,
+then publish, then set the cut-off:
+
+```sh
+CUTOFF=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+pnpm --filter @grandprixpicks/mobile ota:production --message "Fix the duel sheet title"
+(cd apps/backend && npx convex env set MOBILE_RELOAD_BUNDLES_BEFORE "$CUTOFF" --prod)
+```
+
+Every app running a bundle published before the cut-off downloads the newest
+one and reloads, on launch or when it next comes to the foreground. The time
+must come from **before** `ota:production`: a cut-off after the new bundle
+would mark it stale too. The app records each cut-off it reloaded for, so a
+mistake there costs one extra reload, not a loop. The usual fingerprint rule
+still applies: builds the update cannot reach keep running what they have.
+
+A value that does not parse is ignored rather than blocking everyone.
+
 ## Native projects are generated
 
 `ios/` and `android/` are **not** in git. This app uses Continuous Native

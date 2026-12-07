@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LogBox } from 'react-native';
 
 import { AppErrorBoundary } from './src/components/AppErrorBoundary';
+import { AppUpdateGate } from './src/components/AppUpdateGate';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { AppProviders } from './src/providers/AppProviders';
 import { Sentry, initSentry } from './src/lib/sentry';
@@ -31,7 +32,9 @@ function App() {
       <View className="flex-1 bg-page">
         <StatusBar style="light" />
         <AppErrorBoundary>
-          <AppNavigator />
+          <AppUpdateGate>
+            <AppNavigator />
+          </AppUpdateGate>
         </AppErrorBoundary>
       </View>
     </AppProviders>

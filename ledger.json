@@ -2137,6 +2137,24 @@
       "expiresAt": "2026-12-08T06:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b164d34171fd13e2f6db090"
+    },
+    {
+      "id": "abd4abc219b7a5dc9c1aa2ac824c303606bb51394f7995ba38ec756e34257898",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "audi-new-engine-2028-binotto",
+          "revision": "9918a0836e9806fe2416c663cb1e27d9f4f579460b3b4aa9cd8e8b6468ce20d4"
+        }
+      ],
+      "text": "Audi began a full redesign of its engine a month ago. The new hybrid, gearbox and powertrain arrive in 2028, and Binotto says 2027 may be sacrificed in part to get there.",
+      "link": "https://www.motorsport.com/f1/news/audi-to-build-new-engine-for-f1-2028-amid-plan-to-become-title-contender-in-2030/10881234/",
+      "dueAt": "2026-12-07T16:40:00.000Z",
+      "expiresAt": "2026-12-09T06:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

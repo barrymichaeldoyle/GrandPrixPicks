@@ -75,6 +75,12 @@ const CORNER_BADGE = 21;
 const CORNER_BADGE_GAP = CORNER_BADGE * 2 + 4;
 /** A badge's centre never closer to the centre line than this. */
 const CORNER_TRACK_CLEARANCE = 36;
+/** Points either side of a corner (of RESAMPLE_POINTS) that count as its own stretch. */
+const CORNER_OWN_STRETCH = 50;
+/** How much nearer its own stretch a badge sits than any other. */
+const CORNER_OWN_MARGIN = 6;
+/** How far out a badge may go, nearest first, to find room. */
+const CORNER_OFFSETS = [40, 56, 72, 88];
 /** The flag's distance from the centre line, and the room it needs. */
 const FLAG_OFFSET = 44;
 const FLAG_CLEARANCE = 30;
@@ -114,17 +120,29 @@ type CircuitSource = {
    * lap is only in the relation.
    */
   osmRelations?: readonly number[];
+  /**
+   * Turns MultiViewer numbers that formula1.com's map does not (the kinks
+   * Hungaroring calls 1A and 12A).
+   */
+  hiddenCorners?: readonly string[];
+  /**
+   * Metres to move the start/finish line along the lap (forwards is
+   * positive), where the car's lap starts away from the line on
+   * formula1.com's map. Measured by overlaying the two.
+   */
+  startShiftMetres?: number;
 };
 
 /** Every circuit on the calendar we draw, in 2027 round order. */
 const CIRCUITS: readonly CircuitSource[] = [
-  { slug: 'sakhir', circuitKey: 63, rotationDeg: 264.1 },
+  { slug: 'sakhir', circuitKey: 63, rotationDeg: 264.1, startShiftMetres: -28 },
   { slug: 'jeddah', circuitKey: 149, rotationDeg: 249.3 },
   {
     slug: 'albert-park',
     circuitKey: 10,
     rotationDeg: 314.8,
     osmRelations: [280443],
+    startShiftMetres: -38,
   },
   {
     slug: 'suzuka',
@@ -137,26 +155,36 @@ const CIRCUITS: readonly CircuitSource[] = [
     circuitKey: 49,
     rotationDeg: 120.5,
     osmRelations: [2094941],
+    startShiftMetres: -32,
   },
-  { slug: 'miami', circuitKey: 151, rotationDeg: 346.0 },
+  { slug: 'miami', circuitKey: 151, rotationDeg: 346.0, startShiftMetres: -29 },
   {
     slug: 'gilles-villeneuve',
     circuitKey: 23,
     rotationDeg: 302.7,
     osmRelations: [284595],
+    startShiftMetres: 15,
   },
-  { slug: 'monaco', circuitKey: 22, rotationDeg: 49.6, osmRelations: [148194] },
+  {
+    slug: 'monaco',
+    circuitKey: 22,
+    rotationDeg: 49.6,
+    osmRelations: [148194],
+    startShiftMetres: -67,
+  },
   {
     slug: 'portimao',
     circuitKey: 147,
     rotationDeg: 286.1,
     osmRelations: [7509968],
+    startShiftMetres: 83,
   },
   {
     slug: 'silverstone',
     circuitKey: 2,
     rotationDeg: 91.8,
     osmRelations: [51160],
+    startShiftMetres: -85,
   },
   {
     slug: 'red-bull-ring',
@@ -164,14 +192,28 @@ const CIRCUITS: readonly CircuitSource[] = [
     rotationDeg: 350.9,
     osmRelations: [5309181],
   },
-  { slug: 'spa', circuitKey: 7, rotationDeg: 258.9, osmRelations: [284560] },
+  {
+    slug: 'spa',
+    circuitKey: 7,
+    rotationDeg: 258.9,
+    osmRelations: [284560],
+    startShiftMetres: -27,
+  },
   {
     slug: 'hungaroring',
     circuitKey: 4,
     rotationDeg: 49.7,
     osmRelations: [284557],
+    hiddenCorners: ['1A', '12A'],
+    startShiftMetres: -22,
   },
-  { slug: 'monza', circuitKey: 39, rotationDeg: 261.5, osmRelations: [284565] },
+  {
+    slug: 'monza',
+    circuitKey: 39,
+    rotationDeg: 261.5,
+    osmRelations: [284565],
+    startShiftMetres: 40,
+  },
   {
     slug: 'madring',
     circuitKey: 153,
@@ -184,7 +226,12 @@ const CIRCUITS: readonly CircuitSource[] = [
     rotationDeg: 54.9,
     osmRelations: [11266687],
   },
-  { slug: 'istanbul-park', circuitKey: 59, rotationDeg: 10.4 },
+  {
+    slug: 'istanbul-park',
+    circuitKey: 59,
+    rotationDeg: 10.4,
+    startShiftMetres: -38,
+  },
   {
     slug: 'marina-bay',
     circuitKey: 61,
@@ -197,15 +244,21 @@ const CIRCUITS: readonly CircuitSource[] = [
     circuitKey: 65,
     rotationDeg: 357.3,
     osmRelations: [16251935],
+    startShiftMetres: -32,
   },
-  { slug: 'interlagos', circuitKey: 14, rotationDeg: 89.9 },
+  {
+    slug: 'interlagos',
+    circuitKey: 14,
+    rotationDeg: 89.9,
+    startShiftMetres: -23,
+  },
   {
     slug: 'las-vegas',
     circuitKey: 152,
     rotationDeg: 271.7,
     osmRelations: [16696508],
   },
-  { slug: 'lusail', circuitKey: 150, rotationDeg: 298.7 },
+  { slug: 'lusail', circuitKey: 150, rotationDeg: 298.7, startShiftMetres: 30 },
   { slug: 'yas-marina', circuitKey: 70, rotationDeg: 97.9 },
 ];
 
@@ -788,10 +841,9 @@ async function fetchRaw(source: CircuitSource) {
     throw new Error(`${source.slug}: neither MultiViewer nor OpenF1 has a lap`);
   }
   writeFileSync(rawFile(source.slug), `${JSON.stringify(raw)}\n`);
-  // Where OpenF1 has no sectors, a file read off formula1.com's map (it
-  // says so in `from`) stays.
+  // A file read off formula1.com's map (it says so in `from`) stays: where
+  // OpenF1 has no sectors, or (Hungaroring) has them out of order.
   const kept =
-    !sectors &&
     existsSync(sectorsFile(source.slug)) &&
     (
       JSON.parse(readFileSync(sectorsFile(source.slug), 'utf8')) as {
@@ -974,15 +1026,31 @@ function build(source: CircuitSource) {
     readFileSync(sectorsFile(source.slug), 'utf8'),
   ) as Sectors | null;
   let car = resample(carRaw, CAR_POINTS);
-  // Some laps (Hungaroring's) list their points against the direction of
-  // travel. The sector ends say which way the race runs.
-  if (sectors) {
-    const [end1, end2] = sectors.ends.map(([x, y]) =>
-      nearestIndex(car, toScreen(x, y)),
-    ) as [number, number];
-    if (end1 > end2) {
-      car = [car[0]!, ...car.slice(1).reverse()];
-    }
+  const rawCorners: Raw['corners'] = (
+    existsSync(cornersFile(source.slug))
+      ? (
+          JSON.parse(readFileSync(cornersFile(source.slug), 'utf8')) as {
+            corners: Raw['corners'];
+          }
+        ).corners
+      : raw.corners
+  ).filter(
+    (corner) =>
+      !source.hiddenCorners?.includes(`${corner.number}${corner.letter ?? ''}`),
+  );
+  // A lap whose points run against the direction of travel meets its
+  // corners in falling order; turn it round.
+  const cornerIndices = rawCorners.map((corner) =>
+    nearestIndex(car, toScreen(corner.trackPosition.x, corner.trackPosition.y)),
+  );
+  let rising = 0;
+  cornerIndices.forEach((index, i) => {
+    const next = cornerIndices[(i + 1) % cornerIndices.length]!;
+    const step = (next - index + car.length) % car.length;
+    rising += step < car.length / 2 ? 1 : -1;
+  });
+  if (rising < 0) {
+    car = [car[0]!, ...car.slice(1).reverse()];
   }
   // Position data is in decimetres.
   const carMetres = length([...carRaw, carRaw[0]!]) / 10;
@@ -1010,7 +1078,13 @@ function build(source: CircuitSource) {
   const clockwise = signedArea(car) > 0;
   let line =
     signedArea(fitted) > 0 === clockwise ? fitted : [...fitted].reverse();
-  const first = nearestIndex(line, car[0]!);
+  // The lap starts where the car's lap did, moved to where formula1.com's
+  // map puts the line where the two differ.
+  const shift = Math.round(
+    ((source.startShiftMetres ?? 0) / carMetres) * line.length,
+  );
+  const first =
+    (nearestIndex(line, car[0]!) + shift + line.length) % line.length;
   line = [...line.slice(first), ...line.slice(0, first)];
   let points = smooth(
     resample(despike(resample(line, RESAMPLE_POINTS)), RESAMPLE_POINTS),
@@ -1058,19 +1132,42 @@ function build(source: CircuitSource) {
 
   // Corner numbers sit off the track on the side F1's own map puts them, at
   // a fixed distance from the centre line.
-  const rawCorners: Raw['corners'] = existsSync(cornersFile(source.slug))
-    ? (
-        JSON.parse(readFileSync(cornersFile(source.slug), 'utf8')) as {
-          corners: Raw['corners'];
-        }
-      ).corners
-    : raw.corners;
+  // A badge reads as its own corner's only while that stretch of track is
+  // the nearest to it: badges pushed off a crowded corner (Monaco's
+  // swimming pool, Suzuka's 17) otherwise land beside another one.
+  const distances = (p: Point, own: number) => {
+    let [mine, other] = [Infinity, Infinity];
+    points.forEach((q, i) => {
+      const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const apart = Math.abs(i - own);
+      if (Math.min(apart, points.length - apart) <= CORNER_OWN_STRETCH) {
+        mine = Math.min(mine, d);
+      } else {
+        other = Math.min(other, d);
+      }
+    });
+    return { mine, other };
+  };
+  const readsAsOwn = (p: Point, own: number) => {
+    const { mine, other } = distances(p, own);
+    return (
+      mine >= CORNER_TRACK_CLEARANCE - 1 &&
+      other >= CORNER_TRACK_CLEARANCE &&
+      other > mine + CORNER_OWN_MARGIN
+    );
+  };
+  const turn = ([x, y]: Point, degrees: number): Point =>
+    rotate([x, y], degrees);
+  // MultiViewer's side first, then turned a little, then the other side.
+  const TURNS = [0, 30, -30, 60, -60, 90, -90, 180, 150, -150, 120, -120];
+
   const placed = rawCorners.map((corner) => {
     const at = fit(toScreen(corner.trackPosition.x, corner.trackPosition.y));
-    const nearest = points[nearestIndex(points, at)]!;
+    const index = nearestIndex(points, at);
+    const nearest = points[index]!;
     // MultiViewer's angle points from the corner to where its label goes,
     // in the data's own frame.
-    const away = rotate(
+    const preferred = rotate(
       [
         Math.cos((corner.angle * Math.PI) / 180),
         -Math.sin((corner.angle * Math.PI) / 180),
@@ -1079,47 +1176,111 @@ function build(source: CircuitSource) {
     );
     return {
       n: `${corner.number}${corner.letter ?? ''}`,
+      index,
+      nearest,
+      preferred,
+      away: preferred,
       at: [
-        nearest[0] + away[0] * CORNER_LABEL_OFFSET,
-        nearest[1] + away[1] * CORNER_LABEL_OFFSET,
+        nearest[0] + preferred[0] * CORNER_LABEL_OFFSET,
+        nearest[1] + preferred[1] * CORNER_LABEL_OFFSET,
       ] as [number, number],
-      away,
     };
   });
-  // Corners close together (Madring's 5 and 5A, a chicane's two apexes) put
-  // their badges on top of each other. Push each overlapping pair apart,
-  // then any badge that ends up on the track back off it along its own
-  // direction, until nothing moves.
-  for (let round = 0; round < 60; round += 1) {
-    let moved = false;
-    for (let i = 0; i < placed.length; i += 1) {
-      for (let j = i + 1; j < placed.length; j += 1) {
-        const [a, b] = [placed[i]!.at, placed[j]!.at];
-        const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (gap < CORNER_BADGE_GAP) {
-          const [ux, uy] =
-            gap > 0.01
-              ? [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap]
-              : [-placed[i]!.away[1], placed[i]!.away[0]];
-          const push = (CORNER_BADGE_GAP - gap) / 2 + 0.5;
-          a[0] -= ux * push;
-          a[1] -= uy * push;
-          b[0] += ux * push;
-          b[1] += uy * push;
-          moved = true;
+  type Placed = (typeof placed)[number];
+  const overlaps = (corner: Placed, p: Point) =>
+    placed.some(
+      (other) =>
+        other !== corner &&
+        Math.hypot(other.at[0] - p[0], other.at[1] - p[1]) < CORNER_BADGE_GAP,
+    );
+  // Choose where a badge goes: the first direction, nearest first, where it
+  // reads as its own corner (and, once the others are placed, clears them).
+  // Where none does (a badge squeezed between two stretches, COTA's 14),
+  // the spot that leans furthest towards its own corner.
+  const choose = (corner: Placed, avoidOthers: boolean) => {
+    let fallback: { away: Point; at: Point; lean: number } | null = null;
+    for (const offset of CORNER_OFFSETS) {
+      for (const degrees of TURNS) {
+        const away = turn(corner.preferred, degrees);
+        const at: Point = [
+          corner.nearest[0] + away[0] * offset,
+          corner.nearest[1] + away[1] * offset,
+        ];
+        if (avoidOthers && overlaps(corner, at)) continue;
+        if (readsAsOwn(at, corner.index)) {
+          corner.away = away;
+          corner.at = at;
+          return;
+        }
+        const { mine, other } = distances(at, corner.index);
+        const lean = Math.min(other - mine, other - CORNER_TRACK_CLEARANCE);
+        if (
+          mine >= CORNER_TRACK_CLEARANCE - 1 &&
+          (!fallback || lean > fallback.lean)
+        ) {
+          fallback = { away, at, lean };
         }
       }
     }
-    for (const corner of placed) {
-      const clearance = nearestDistance(points, corner.at);
-      if (clearance < CORNER_TRACK_CLEARANCE) {
-        const out = CORNER_TRACK_CLEARANCE - clearance + 0.5;
-        corner.at[0] += corner.away[0] * out;
-        corner.at[1] += corner.away[1] * out;
-        moved = true;
-      }
+    if (fallback) {
+      corner.away = fallback.away;
+      corner.at = fallback.at;
     }
-    if (!moved) break;
+  };
+  for (const corner of placed) choose(corner, false);
+
+  // Corners close together (Madring's 5 and 5A, a chicane's two apexes) put
+  // their badges on top of each other. Push each overlapping pair apart,
+  // then any badge that ends up on the track back off it along its own
+  // direction, until nothing moves. A badge the pushing leaves beside
+  // another stretch of track is placed again, clear of the rest.
+  const relax = () => {
+    for (let round = 0; round < 60; round += 1) {
+      let moved = false;
+      for (let i = 0; i < placed.length; i += 1) {
+        for (let j = i + 1; j < placed.length; j += 1) {
+          const [a, b] = [placed[i]!.at, placed[j]!.at];
+          const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (gap < CORNER_BADGE_GAP) {
+            const [ux, uy] =
+              gap > 0.01
+                ? [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap]
+                : [-placed[i]!.away[1], placed[i]!.away[0]];
+            const push = (CORNER_BADGE_GAP - gap) / 2 + 0.5;
+            a[0] -= ux * push;
+            a[1] -= uy * push;
+            b[0] += ux * push;
+            b[1] += uy * push;
+            moved = true;
+          }
+        }
+      }
+      for (const corner of placed) {
+        const clearance = nearestDistance(points, corner.at);
+        if (clearance < CORNER_TRACK_CLEARANCE) {
+          const out = CORNER_TRACK_CLEARANCE - clearance + 0.5;
+          corner.at[0] += corner.away[0] * out;
+          corner.at[1] += corner.away[1] * out;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+  };
+  relax();
+  for (let pass = 0; pass < 4; pass += 1) {
+    const stray = placed.filter((c) => !readsAsOwn(c.at, c.index));
+    if (stray.length === 0) break;
+    for (const corner of stray) choose(corner, true);
+    relax();
+  }
+  for (const corner of placed) {
+    if (!readsAsOwn(corner.at, corner.index)) {
+      const { mine, other } = distances(corner.at, corner.index);
+      console.warn(
+        `${source.slug}: T${corner.n}'s badge is ${Math.round(mine)} from its corner and ${Math.round(other)} from other track`,
+      );
+    }
   }
   const corners = placed.map(({ n, at }) => ({
     n,

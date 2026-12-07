@@ -62,7 +62,7 @@
       <div class="grow flex flex--col flex--center gap--xsmall">
         {% if off_season.lead %}{% render "lead", lead: off_season.lead, label_size: "title--small lg:title--base", size: "value--small portrait:value--medium lg:value--large" %}{% endif %}
       </div>
-      <div class="flex-none">{% render "qr", url: off_season.url %}</div>
+      {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
     </div>
   </div>
   <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">

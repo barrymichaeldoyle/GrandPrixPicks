@@ -509,10 +509,18 @@
   ended one line and "Feb" started the next.
 {% endcomment %}
 {% template season_picks %}
+{% comment %}
+  The season picks call, with the QR code it asks the reader to scan beside
+  it: in the header the code read as branding, not as the way in. `qr_size`
+  sizes the code; without it the code takes the filter's own size.
+{% endcomment %}
 {% if off_season.season_picks %}
-<div class="flex flex--col flex--left gap--xsmall w--full">
-  <span class="title {{ title_size }}">{{ off_season.season_picks.title }}</span>
-  <span class="label {{ detail_size }}">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</span>
+<div class="flex flex--row flex--center-y gap--medium w--full">
+  <div class="flex-none">{% render "qr", url: off_season.url, size_class: qr_size %}</div>
+  <div class="grow flex flex--col flex--left gap--xsmall">
+    <span class="title {{ title_size }}">{{ off_season.season_picks.title }}</span>
+    <span class="label {{ detail_size }}">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</span>
+  </div>
 </div>
 {% endif %}
 {% endtemplate %}

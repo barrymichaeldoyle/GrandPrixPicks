@@ -524,7 +524,10 @@ grey mush on the device.
 
 ## 7. QR code and tracking
 
-Every layout carries the QR code without a caption. The title bar reads
+Every layout carries the QR code without a caption, except while season picks
+are open: then the code leaves the header (or the lead) and sits beside "Make
+your season picks", so the call and the way to answer it read as one thing
+(`season_picks` in `shared.liquid`). In the header it read as branding. The title bar reads
 "GrandPrixPicks.com" (display casing, per
 `feedback_brand_url_casing`), so the address is on screen without repeating it
 under the code.

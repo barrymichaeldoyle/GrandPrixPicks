@@ -57,7 +57,7 @@
     <div class="grow flex flex--col flex--center gap--none">
       {% if off_season.lead %}{% render "lead", lead: off_season.lead, label_size: "title--small", size: "value--small portrait:value--medium lg:value--large" %}{% endif %}
     </div>
-    <div class="flex-none">{% render "qr", url: off_season.url %}</div>
+    {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
   </div>
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
   <div class="hidden portrait:block w--full">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--[72px] lg:h--36" %}</div>

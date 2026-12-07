@@ -150,6 +150,14 @@ describe('TRMNL layouts', () => {
       expect(html, layout.id).toContain(
         'Predict the 2027 championship before 24&nbsp;Feb',
       );
+      // One code, beside the call it answers, not in the header.
+      expect(html.match(/class="qr-code/g), layout.id).toHaveLength(1);
+      expect(html.indexOf('class="qr-code'), layout.id).toBeGreaterThan(
+        html.indexOf('2027 pre-season testing'),
+      );
+      expect(html.indexOf('class="qr-code'), layout.id).toBeLessThan(
+        html.indexOf('Make your season picks'),
+      );
     }
     expect(picks.payload.off_season?.url).toBe(
       'https://grandprixpicks.com/t/picks',

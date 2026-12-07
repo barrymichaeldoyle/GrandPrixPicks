@@ -175,7 +175,8 @@
     <div class="grow">
       {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--large portrait:title--small lg:text--xxxlarge lg:portrait:text--xlarge", detail_size: "label--base portrait:label--small lg:label--xlarge lg:portrait:label--large", flag_size: "h--[56px] w--max-[112px] lg:h--[96px] lg:w--max-48", compact_details: true, theme: theme %}{% endif %}
     </div>
-    <div class="flex-none">{% render "qr", url: off_season.url, size_class: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px]" %}</div>
+    {% comment %}While season picks are open, the code moves down beside their call.{% endcomment %}
+    {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url, size_class: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px]" %}</div>{% endunless %}
   </div>
   {% comment %}
     Portrait stacks the columns as a flex column rather than a grid: a grid
@@ -191,7 +192,7 @@
       {% render "checker" %}
       {% endif %}
       {% render "lap_outline", lap: off_season.lap, id: "full", corners: true, corners_class: "hidden portrait:block lg:block", box_class: "grow h--0" %}
-      {% render "season_picks", off_season: off_season, title_size: "title--base lg:title--large", detail_size: "label--small lg:label--base" %}
+      {% render "season_picks", off_season: off_season, title_size: "title--base lg:title--large", detail_size: "label--small lg:label--base", qr_size: "w--[64px] h--[64px] lg:w--[112px] lg:h--[112px]" %}
     </div>
     {% comment %}
       Portrait has no fixed height to measure overflow against, so it takes a

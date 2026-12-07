@@ -16,6 +16,7 @@
   "exports": {
     "./amendmentSource": "./src/amendmentSource.ts",
     "./analytics": "./src/analytics.ts",
+    "./circuitLaps": "./src/circuitLaps.ts",
     "./circuits": "./src/circuits.ts",
     "./contact": "./src/contact.ts",
     "./dates": "./src/dates.ts",

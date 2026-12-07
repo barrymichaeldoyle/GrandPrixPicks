@@ -50,12 +50,12 @@ describe('TRMNL layouts', () => {
         const html = renderTrmnlMarkup(layout.id, scenario.payload);
 
         // Every layout carries the lead, or between rounds the coming rounds,
-        // or in the off-season the season it waits for.
+        // or in the off-season the next season's round 1.
         const { lead, off_season, between_rounds } = scenario.payload;
         expect(html).toContain(
           between_rounds
             ? 'Coming up'
-            : (lead?.value ?? off_season?.title ?? 'No race scheduled.'),
+            : (lead?.value ?? off_season?.race?.name ?? 'No race scheduled.'),
         );
         // An unrendered tag means a template the engine did not know.
         expect(html).not.toMatch(/{%|{{/);
@@ -108,18 +108,26 @@ describe('TRMNL layouts', () => {
     }
   });
 
-  it('leads the off-season with the news and the dates to come', () => {
+  it('draws the off-season from the weekend screen parts', () => {
     const offSeason = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
     const full = renderTrmnlMarkup('full', offSeason.payload);
-    expect(full).toContain('Formula 1 2027');
-    expect(full).toContain('>Testing<');
-    expect(full).toContain(
-      'Bahrain · 24&nbsp;&#8288;–&#8288;&nbsp;27&nbsp;Feb',
-    );
-    expect(full).toContain('>Bahrain GP<');
-    expect(full).toContain(
-      'Round 1 · 12&nbsp;&#8288;–&#8288;&nbsp;14&nbsp;Mar',
-    );
+    expect(full).toContain('Bahrain Grand Prix');
+    expect(full).toContain('Bahrain International Circuit');
+    expect(full).toContain('/flags/bh.svg');
+    expect(full).toContain('2027 pre-season testing');
+    expect(full).toContain('24 – 27 Feb');
+    expect(full).toContain('schedule-checker');
+    const lap = offSeason.payload.off_season!.lap!;
+    expect(full).toContain(`<path d="${lap.d}"`);
+    // The map: sectors 1 and 2 cut into the track (3 is the solid ink), and
+    // on the full screen the numbered corners. Every map on a page has its
+    // own mask.
+    for (const sector of lap.sectors!.slice(0, 2)) {
+      expect(full).toContain(`<path d="${sector}"`);
+    }
+    expect(full).toContain('mask="url(#gpp-lap-full)"');
+    expect(full).toContain('>01</text>');
+    expect(full).toContain(`>${lap.corners.at(-1)!.n}</text>`);
     expect(full).toContain('Pre-season testing dates confirmed');
     // The season just run is over: no tables, no champion.
     expect(full).not.toContain('<table');
@@ -128,9 +136,9 @@ describe('TRMNL layouts', () => {
       'https://grandprixpicks.com/t/off',
     );
     for (const layout of TRMNL_LAYOUTS) {
-      expect(renderTrmnlMarkup(layout.id, offSeason.payload)).toContain(
-        'Round 1 · ',
-      );
+      const html = renderTrmnlMarkup(layout.id, offSeason.payload);
+      expect(html, layout.id).toContain('2027 pre-season testing');
+      expect(html, layout.id).toContain('Bahrain Grand Prix');
     }
   });
 

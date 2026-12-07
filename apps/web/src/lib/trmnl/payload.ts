@@ -8,6 +8,7 @@ import {
 } from '@grandprixpicks/shared/startLights';
 
 import { CALENDAR_2027, TESTING_2027 } from '@/lib/calendar2027';
+import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { isValidTimeZone } from '@/lib/date';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { getRaceWriteup } from '@/lib/raceWriteups';
@@ -350,15 +351,33 @@ export type TrmnlPayload = {
    * next beside it (`buildOffSeason`). Null with a race.
    */
   off_season: {
-    /** "Formula 1 2027": the season the off-season is waiting for. */
-    title: string;
     /**
-     * Pre-season testing, then round 1, each until its last day is over:
-     * `name` "Testing" or "Bahrain GP", `detail` where or which round
-     * ("Bahrain", "Round 1"), and `dates` the days in the owner's language
-     * ("24 – 27 Feb").
+     * The next season's round 1, in the shape the weekend header draws:
+     * framed flag, "Bahrain Grand Prix", circuit, round and dates. Null once
+     * the published calendar has run out.
      */
-    events: { name: string; detail: string; dates: string }[];
+    race: {
+      name: string;
+      circuit: string | null;
+      flag_url: string | null;
+      round: number;
+      dates: string;
+    } | null;
+    /**
+     * Pre-season testing in the weekend lead's place ("2027 pre-season
+     * testing", "24 – 27 Feb"), until its last day is over. Null after.
+     */
+    lead: { label: string; value: string } | null;
+    /**
+     * Round 1's circuit map (`circuitLaps.ts`) in a `width` x `height` box:
+     * the lap, its three sectors, the start/finish line with the flag beside
+     * it, and where each corner's number goes. Null for a circuit without
+     * one.
+     */
+    lap: Pick<
+      NonNullable<ReturnType<typeof getCircuitLap>>,
+      'width' | 'height' | 'd' | 'sectors' | 'start' | 'flag' | 'corners'
+    > | null;
     /**
      * While season picks are open, the call to make them: `detail` reads on
      * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
@@ -675,10 +694,11 @@ function buildStandings(
 }
 
 /**
- * The off-season screen: the news (the layouts give it most of the room), and
- * beside it the dates still to come before the season starts, pre-season
- * testing and round 1. Both come from the published calendar, since the
- * season is not in the game's own tables until it is seeded.
+ * The off-season screen, built from the weekend screen's own parts: round 1
+ * in the header (flag, name, circuit, dates), pre-season testing as the lead,
+ * round 1's lap outline, and the news. Round 1 and testing come from the
+ * published calendar, since the season is not in the game's own tables until
+ * it is seeded.
  *
  * From the day season picks open until they lock it also asks for them, and
  * the QR code leads to the home page, which carries the same call. The lock is
@@ -694,32 +714,48 @@ function buildOffSeason(
   format: ReturnType<typeof makeFormatter>,
 ): NonNullable<TrmnlPayload['off_season']> {
   const season = upcomingSeason(now);
-  const events: NonNullable<TrmnlPayload['off_season']>['events'] = [];
   const testingFrom = raceDayAt(TESTING_2027.firstDay);
   const testingTo = raceDayAt(TESTING_2027.lastDay);
-  if (now < testingTo + DAY_MS) {
-    events.push({
-      name: 'Testing',
-      detail: TESTING_2027.venue,
-      dates: format.dayRange(testingFrom, testingTo),
-    });
-  }
   const opener = CALENDAR_2027.find(
     (round) => now < raceDayAt(round.raceDate) + DAY_MS,
   );
-  if (opener) {
-    const raceDay = raceDayAt(opener.raceDate);
-    events.push({
-      name: `${opener.name} GP`,
-      detail: `Round ${opener.round}`,
-      dates: format.dayRange(raceDay - 2 * DAY_MS, raceDay),
-    });
-  }
+  const openerSlug = opener ? `${opener.slug}-${season}` : null;
+  const circuit = openerSlug ? getCircuitForRace(openerSlug) : null;
+  const lap = getCircuitLap(circuit?.slug);
   const picksOpen = seasonPicksPhase(now, season)?.phase === 'open';
   const lockAt = seasonPicksLockAt(season);
   return {
-    title: `Formula 1 ${season}`,
-    events,
+    race:
+      opener && openerSlug
+        ? {
+            name: `${opener.name} Grand Prix`,
+            circuit: circuit?.name ?? null,
+            flag_url: flagUrl(openerSlug),
+            round: opener.round,
+            dates: format.dayRange(
+              raceDayAt(opener.raceDate) - 2 * DAY_MS,
+              raceDayAt(opener.raceDate),
+            ),
+          }
+        : null,
+    lead:
+      now < testingTo + DAY_MS
+        ? {
+            label: `${season} pre-season testing`,
+            value: format.dayRange(testingFrom, testingTo),
+          }
+        : null,
+    lap: lap
+      ? {
+          width: lap.width,
+          height: lap.height,
+          d: lap.d,
+          sectors: lap.sectors,
+          start: lap.start,
+          flag: lap.flag,
+          corners: lap.corners,
+        }
+      : null,
     season_picks:
       picksOpen && lockAt !== null
         ? {

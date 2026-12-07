@@ -75,6 +75,12 @@ type RaceEventPageLayoutProps = {
   championshipContent?: ReactNode;
   /** Weekend page only: the header's line on where the weekend is. */
   headerStatusLine?: string | null;
+  /**
+   * Weekend page only: the circuit map. Beside the race name on a wide
+   * screen; under the header, held small, on a phone, so the picks stay
+   * near the top.
+   */
+  headerMapContent?: ReactNode;
   /** Weekend page only: the sessions with their weather, under the header. */
   weekendScheduleContent?: ReactNode;
   /** Weekend page only: the weekend's news, after the picks. */
@@ -114,6 +120,7 @@ export function RaceEventPageLayout({
   weekendScheduleContent,
   newsContent,
   headerStatusLine,
+  headerMapContent,
   championshipContent,
 }: RaceEventPageLayoutProps) {
   const { isAuthLoaded, isSignedIn } = viewer;
@@ -174,34 +181,45 @@ export function RaceEventPageLayout({
           </div>
         )}
 
-        <RaceDetailHeader
-          race={race}
-          isNextRace={isNextRace}
-          statusLine={headerStatusLine}
-          resultsSummary={
-            // Two different things share this slot, so they are gated
-            // separately:
-            //
-            // - Scoring *progress* is a public fact. It renders for everyone
-            //   once results exist, and must not disappear when the weekend
-            //   finishes scoring, or the header block would vanish mid-flow.
-            // - The points total is the viewer's own. It is always zero when
-            //   signed out (which made a public page read "Weekend total
-            //   +0 pts"), and once the recap is up the recap owns it — showing
-            //   it here too would duplicate the recap's hero number.
-            hasPublishedResults
-              ? {
-                  showViewerPoints: isSignedIn && !recapContent,
-                  label: allEventsScored ? 'Weekend total' : 'Points so far',
-                  points: pointsSoFar,
-                  showResultsPendingBadge,
-                  scoredEventCount,
-                  totalEvents: weekendSessions.length,
-                  allEventsScored,
-                }
-              : undefined
-          }
-        />
+        <div className="lg:flex lg:items-start lg:gap-10">
+          <div className="min-w-0 lg:flex-1">
+            <RaceDetailHeader
+              race={race}
+              isNextRace={isNextRace}
+              statusLine={headerStatusLine}
+              resultsSummary={
+                // Two different things share this slot, so they are gated
+                // separately:
+                //
+                // - Scoring *progress* is a public fact. It renders for everyone
+                //   once results exist, and must not disappear when the weekend
+                //   finishes scoring, or the header block would vanish mid-flow.
+                // - The points total is the viewer's own. It is always zero when
+                //   signed out (which made a public page read "Weekend total
+                //   +0 pts"), and once the recap is up the recap owns it — showing
+                //   it here too would duplicate the recap's hero number.
+                hasPublishedResults
+                  ? {
+                      showViewerPoints: isSignedIn && !recapContent,
+                      label: allEventsScored
+                        ? 'Weekend total'
+                        : 'Points so far',
+                      points: pointsSoFar,
+                      showResultsPendingBadge,
+                      scoredEventCount,
+                      totalEvents: weekendSessions.length,
+                      allEventsScored,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          {headerMapContent ? (
+            <div className="mx-auto mt-5 w-full max-w-60 lg:mx-0 lg:mt-0 lg:w-80 lg:max-w-none lg:shrink-0">
+              {headerMapContent}
+            </div>
+          ) : null}
+        </div>
 
         {weekendScheduleContent}
 

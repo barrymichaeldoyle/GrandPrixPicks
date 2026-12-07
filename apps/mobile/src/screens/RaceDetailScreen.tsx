@@ -16,6 +16,7 @@ import {
 import { hasWeekendPage } from '@grandprixpicks/shared/raceContent';
 import { GuestWeekendNews } from '../components/home/GuestWeekendNews';
 import { RaceDetailHero } from '../components/races/RaceDetailHero';
+import { CircuitLapMap } from '../components/races/CircuitLapMap';
 import { TrackStory } from '../components/races/TrackStory';
 import { SessionResultsCard } from '../components/races/SessionResultsCard';
 import { CountdownText } from '../components/ui/CountdownText';
@@ -123,6 +124,11 @@ export function RaceDetailScreen({ route }: Props) {
   const raceColumn = (
     <>
       <RaceDetailHero race={race} round={race.round} />
+
+      {/* The circuit map, as web draws it beside the race name. */}
+      {raceDoc && hasWeekendPage(raceDoc) ? (
+        <CircuitLapMap raceSlug={race.slug} />
+      ) : null}
 
       {publishedSessions.length > 0 ? (
         <View className="gap-2">

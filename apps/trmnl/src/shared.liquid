@@ -453,26 +453,54 @@
 {% endtemplate %}
 
 {% comment %}
-  The off-season screen's heading: "Formula 1 2027", the season it waits for.
-{% endcomment %}
-{% template off_season_title %}
-<span class="title {{ title_size }}">{{ off_season.title }}</span>
-{% endtemplate %}
+  Round 1's circuit map on the off-season screen, drawn the way F1's own maps
+  are: a thick track, its three sectors, the start/finish line, and where the
+  box is big enough (`corners: true`) the numbered corners and the chequered
+  flag; `corners_class` can hide those where a layout's box is small. Scaled to fit whatever box `box_class` gives it.
 
-{% comment %}
-  What comes before the season: testing, then round 1, each as its name over
-  where or which round it is and its dates ("Bahrain · 24 – 27 Feb"). Dates
-  never wrap. `name_size` and `detail_size` are always passed.
+  Everything is one colour, `currentColor`, so it follows the theme and
+  needs no grey a 1-bit screen would dither. The detail is cut out of the ink
+  by a mask: sector 1 is a hollow ribbon, sector 2 a dashed one, sector 3
+  solid; the corner numbers, the line and the flag's white squares show the
+  ground through. `id` keeps the mask's id unique where two maps share a
+  page. `track`, `inner` and `badge` are in the map's own units (the lap is
+  1000 wide), so they grow with the box the way F1's drawings do; a small box
+  passes wider ones to stay legible.
 {% endcomment %}
-{% template off_season_events %}
-<div class="flex flex--col flex--stretch-x gap--small w--full">
-  {% for event in off_season.events %}
-  <div class="flex flex--col flex--left gap--none">
-    <span class="title {{ name_size }}">{{ event.name }}</span>
-    <span class="label {{ detail_size }}">{{ event.detail }} · {{ event.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-  </div>
-  {% endfor %}
+{% template lap_outline %}
+{% if lap %}
+{% assign track = track | default: 24 %}
+{% assign inner = inner | default: 9 %}
+{% assign badge = badge | default: 30 %}
+{% assign k = badge | divided_by: 21.0 %}
+{% assign pad = badge | times: 2 | plus: 20 %}
+{% assign mask_id = "gpp-lap-" | append: id %}
+<div class="flex flex--center w--full {{ box_class }}" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-{{ pad }} -{{ pad }} {{ lap.width | plus: pad | plus: pad }} {{ lap.height | plus: pad | plus: pad }}" class="block w--full h--full" preserveAspectRatio="xMidYMid meet" role="presentation">
+    <defs>
+      <mask id="{{ mask_id }}" maskUnits="userSpaceOnUse" x="-{{ pad }}" y="-{{ pad }}" width="{{ lap.width | plus: pad | plus: pad }}" height="{{ lap.height | plus: pad | plus: pad }}">
+        <rect x="-{{ pad }}" y="-{{ pad }}" width="{{ lap.width | plus: pad | plus: pad }}" height="{{ lap.height | plus: pad | plus: pad }}" fill="#fff"/>
+        {% if lap.sectors %}
+        <path d="{{ lap.sectors[0] }}" fill="none" stroke="#000" stroke-width="{{ inner }}" stroke-linejoin="round"/>
+        <path d="{{ lap.sectors[1] }}" fill="none" stroke="#000" stroke-width="{{ inner }}" stroke-dasharray="{{ inner | times: 4 }} {{ inner | times: 2 }}" stroke-linejoin="round"/>
+        {% endif %}
+        <g transform="translate({{ lap.start.x }} {{ lap.start.y }}) rotate({{ lap.start.angle }})"><line x1="0" y1="-40" x2="0" y2="40" stroke="#000" stroke-width="{{ inner }}"/></g>
+        {% if corners %}<g class="{{ corners_class }}">
+        {% for corner in lap.corners %}<text x="{{ corner.x }}" y="{{ corner.y }}" dy="0.35em" text-anchor="middle" font-size="{{ badge | times: 1.05 }}" font-weight="800" letter-spacing="-0.5" fill="#000" style="font-family: var(--value-font-family)">{% if corner.n.size == 1 %}0{% endif %}{{ corner.n }}</text>{% endfor %}
+        <g transform="translate({{ lap.flag.x }} {{ lap.flag.y }}) rotate({{ lap.start.angle }}) scale({{ k }})"><rect x="-8" y="-8" width="8" height="8" fill="#000"/><rect x="8" y="-8" width="8" height="8" fill="#000"/><rect x="-16" y="0" width="8" height="8" fill="#000"/><rect x="0" y="0" width="8" height="8" fill="#000"/></g>
+        </g>{% endif %}
+      </mask>
+    </defs>
+    <g mask="url(#{{ mask_id }})" fill="currentColor">
+      <path d="{{ lap.d }}" fill="none" stroke="currentColor" stroke-width="{{ track }}" stroke-linejoin="round"/>
+      {% if corners %}<g class="{{ corners_class }}">
+      {% for corner in lap.corners %}<circle cx="{{ corner.x }}" cy="{{ corner.y }}" r="{{ badge }}"/>{% endfor %}
+      <g transform="translate({{ lap.flag.x }} {{ lap.flag.y }}) rotate({{ lap.start.angle }}) scale({{ k }})"><rect x="-16" y="-8" width="32" height="16"/><path d="M38 -8L46 0L38 8M50 -8L58 0L50 8M62 -8L70 0L62 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </g>{% endif %}
+    </g>
+  </svg>
 </div>
+{% endif %}
 {% endtemplate %}
 
 {% comment %}

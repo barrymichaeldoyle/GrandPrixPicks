@@ -7,7 +7,7 @@ import { Flag } from '@/components/Flag';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { WeatherTimeToggle } from '@/components/weather/WeatherTimeToggle';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { getCircuitLap } from '@/lib/circuitLaps';
+import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { formatTimeZoneAbbreviation } from '@/lib/date';
 import { getCountryCodeForRace } from '@/lib/raceCountries';

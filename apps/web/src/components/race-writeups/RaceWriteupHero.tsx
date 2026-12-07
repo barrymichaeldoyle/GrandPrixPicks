@@ -1,7 +1,7 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 
 import { Flag } from '@/components/Flag';
-import { getCircuitLap } from '@/lib/circuitLaps';
+import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import {
   isRaceWriteupLive,
   type RaceWriteupPhase,

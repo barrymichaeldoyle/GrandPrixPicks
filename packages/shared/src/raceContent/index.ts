@@ -33,6 +33,7 @@ import { portugal2027 } from './races/2027/portugal2027';
 import { saudiArabia2027 } from './races/2027/saudiArabia2027';
 import { spain2027 } from './races/2027/spain2027';
 import { turkiye2027 } from './races/2027/turkiye2027';
+import { getNamedCorners } from './namedCorners';
 import type { RaceContentPiece } from './types';
 
 export type { RaceContentPiece, RaceContentSource } from './types';
@@ -123,6 +124,18 @@ export function getCircuitPieceForRace(
 ): RaceContentPiece | null {
   const circuit = getCircuitForRace(raceSlug);
   return circuit ? published(CIRCUIT_PIECES[circuit.slug]) : null;
+}
+
+/**
+ * The circuit map's legend for a race: turn numbers paired with the corner
+ * names its reviewed circuit piece uses. Empty until the piece is reviewed.
+ */
+export function getNamedCornersForRace(
+  raceSlug: string,
+): readonly (readonly [string, string])[] {
+  return getCircuitPieceForRace(raceSlug)
+    ? getNamedCorners(getCircuitForRace(raceSlug)?.slug)
+    : [];
 }
 
 /** The reviewed weekend notes for a race, or null. */

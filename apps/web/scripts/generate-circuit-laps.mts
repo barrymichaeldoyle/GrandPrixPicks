@@ -1,31 +1,80 @@
 /**
- * Generates `src/lib/circuitLaps.ts`, the lap outlines the landing hero draws
- * behind the race name.
+ * Generates `packages/shared/src/circuitLaps.ts`: the circuit maps. The landing and
+ * write-up heroes draw a lap's outline behind the race name, the race weekend
+ * page draws the full map (`CircuitLapMap`), and the TRMNL off-season screen
+ * draws round 1's.
  *
- *   pnpm --filter @grandprixpicks/web generate-circuit-laps
+ *   pnpm --filter @grandprixpicks/web generate-circuit-laps          # from the raw files
+ *   pnpm --filter @grandprixpicks/web generate-circuit-laps --fetch  # refetch them first
+ *   pnpm --filter @grandprixpicks/web generate-circuit-laps --fetch spa  # one circuit
+ *   pnpm --filter @grandprixpicks/web generate-circuit-laps --fetch-osm spa  # OSM only
  *
- * Every outline is OpenStreetMap's (ODbL), fetched once from Overpass and
- * committed under `artifacts/circuit-laps/raw/` so the output is reproducible.
- * The query for each circuit is beside its entry below. To add a circuit:
- * fetch its raw file, add an entry, run this, then format the output.
+ * Three sources, each for what it is good at, committed under
+ * `artifacts/circuit-laps/raw/` so the output is reproducible:
  *
- * The lap is found rather than declared. The raw ways are a circuit's whole
- * raceway network (pit lanes, karting tracks, alternative layouts), so the
- * script searches it for the one closed loop of the official length, honouring
- * each way's one-way direction, which on a circuit is the direction of the
- * race. It then checks that loop runs the way the race does, starts it at the
- * start/finish line, turns it landscape and simplifies it.
+ * - **F1's car positions** for one timed lap, with F1's corner numbers, as
+ *   MultiViewer serves them (`api.multiviewer.app/api/v1/circuits/<key>/<year>`,
+ *   `<slug>.json`). They set the frame, the corners and the start/finish
+ *   line. Where MultiViewer has no circuit (a new venue), OpenF1's positions
+ *   for a race lap stand in, without corner numbers.
+ * - **OpenStreetMap's centre line** (`<slug>.osm.json`, from the OSM API around the
+ *   circuit's coordinates in `packages/shared/src/circuits.ts`). A car's lap
+ *   is the racing line, which cuts every apex, so its hairpins come out
+ *   round; F1's own maps draw the track. Every closed loop in OSM near the
+ *   lap's length is fitted onto the car's lap (turn, scale, shift), and the
+ *   one that fits best is the lap: that picks the Grand Prix layout out of a
+ *   venue's club circuits and pit lanes by shape, not by name.
+ * - **OpenF1's sector times** (`<slug>.sectors.json`): where one race lap's
+ *   car was when sectors 1 and 2 ended. Same feed, same frame. A circuit F1
+ *   has not raced at since OpenF1 began (2023) has no sectors.
+ *
+ * Each circuit is turned to sit the way up formula1.com's map draws it, which
+ * is how fans know it: `rotationDeg` is measured by
+ * `scripts/fit-circuit-rotation.mts`, never guessed (by eye, Bahrain was 5°
+ * out). To add a circuit: add an entry with `rotationDeg: 0`, run with
+ * `--fetch <slug>`, run the fit, set the angle it prints, run again, then
+ * format the output.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { getCircuit } from '../../../packages/shared/src/circuits';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RAW = join(HERE, '../../../artifacts/circuit-laps/raw');
-const OUT = join(HERE, '../src/lib/circuitLaps.ts');
+const OUT = join(HERE, '../../../packages/shared/src/circuitLaps.ts');
+const MULTIVIEWER = 'https://api.multiviewer.app/api/v1/circuits';
+const OPENF1 = 'https://api.openf1.org/v1';
 
 const WIDTH = 1000;
-const SIMPLIFY_EPSILON = 0.8;
+const SIMPLIFY_EPSILON = 0.5;
+/** Points round the lap before smoothing, and the smoothing's reach either side. */
+const RESAMPLE_POINTS = 1200;
+/** Just enough to soften OSM's node-to-node kinks, not its corners. */
+const SMOOTH_RADIUS = 1;
+/** For a car's lap drawn as the track: its position samples are noisy. */
+const CAR_SMOOTH_RADIUS = 6;
+/** Points the car's lap and the centre line are compared at. */
+const CAR_POINTS = 700;
+/**
+ * OSM loops considered: within this share of the car's lap length. The
+ * racing line runs about 1.5% short of the centre line.
+ */
+const LAP_TOLERANCE = 0.06;
+/** The longest break in OSM's line that is bridged to close a lap. */
+const GAP_METRES = 100;
+/** The fitted centre line may sit at most this share of the lap's span off the car. */
+const MAX_FIT_ERROR = 0.012;
+/** How far a corner number sits from the track's centre line, in output units. */
+const CORNER_LABEL_OFFSET = 40;
+/** A corner badge's radius, as the maps draw it. */
+const CORNER_BADGE = 21;
+/** The flag's distance from the centre line, and the room it needs. */
+const FLAG_OFFSET = 44;
+const FLAG_CLEARANCE = 30;
+/** How far ahead of the flag, along the direction of travel, the chevrons sit. */
+const CHEVRONS_AHEAD = 52;
 
 type LatLon = { lat: number; lon: number };
 type OsmWay = {
@@ -36,8 +85,10 @@ type OsmWay = {
 };
 type OsmRelation = {
   type: 'relation';
+  id: number;
+  tags?: Record<string, string>;
   members: (
-    | { type: 'way'; role: string; ref: number; geometry: LatLon[] }
+    | { type: 'way'; role: string; ref: number; geometry?: LatLon[] }
     | { type: 'node'; role: string; lat: number; lon: number }
   )[];
 };
@@ -45,200 +96,133 @@ type OsmRelation = {
 type CircuitSource = {
   /** Circuit slug, as in `packages/shared/src/circuits.ts`. */
   slug: string;
-  /** File under `artifacts/circuit-laps/raw/`. */
-  file: string;
-  /** Overpass query the file came from. */
-  query: string;
-  /** Official lap length, metres. OSM's loop must land within 2%. */
-  lapMetres: number;
-  direction: 'clockwise' | 'anticlockwise';
+  /** F1's circuit key (live timing, OpenF1, MultiViewer). */
+  circuitKey: number;
   /**
-   * Where the line is: the circuit relation's own `start` node, or the middle
-   * of a pit lane way (the line sits beside the pit building on every
-   * circuit here).
+   * Turn, in degrees clockwise, after the data's own frame, so the lap sits
+   * as formula1.com's map draws it. Measured by `fit-circuit-rotation.mts`.
    */
-  startFinish: 'relation-start' | { pitLaneWayId: number };
-  /** Ways that are not the race lap, by id, beyond the tag filter. */
-  excludeWayIds?: readonly number[];
-  /** Turned by this many degrees after the automatic landscape fit. */
-  extraRotationDeg?: number;
+  rotationDeg: number;
+  /**
+   * OSM circuit relations to read as well as the raceway ways around the
+   * circuit: a street circuit's public roads carry no raceway tag, so its
+   * lap is only in the relation.
+   */
+  osmRelations?: readonly number[];
 };
 
+/** Every circuit on the calendar we draw, in 2027 round order. */
 const CIRCUITS: readonly CircuitSource[] = [
+  { slug: 'sakhir', circuitKey: 63, rotationDeg: 267.8 },
+  { slug: 'jeddah', circuitKey: 149, rotationDeg: 248.8 },
+  {
+    slug: 'albert-park',
+    circuitKey: 10,
+    rotationDeg: 314.7,
+    osmRelations: [280443],
+  },
+  {
+    slug: 'suzuka',
+    circuitKey: 46,
+    rotationDeg: 359.9,
+    osmRelations: [284570],
+  },
+  {
+    slug: 'shanghai',
+    circuitKey: 49,
+    rotationDeg: 123.9,
+    osmRelations: [2094941],
+  },
+  { slug: 'miami', circuitKey: 151, rotationDeg: 1.1 },
+  {
+    slug: 'gilles-villeneuve',
+    circuitKey: 23,
+    rotationDeg: 295.3,
+    osmRelations: [284595],
+  },
+  { slug: 'monaco', circuitKey: 22, rotationDeg: 45.7, osmRelations: [148194] },
+  {
+    slug: 'portimao',
+    circuitKey: 147,
+    rotationDeg: 97,
+    osmRelations: [7509968],
+  },
+  {
+    slug: 'silverstone',
+    circuitKey: 2,
+    rotationDeg: 90.1,
+    osmRelations: [51160],
+  },
+  {
+    slug: 'red-bull-ring',
+    circuitKey: 19,
+    rotationDeg: 336.4,
+    osmRelations: [5309181],
+  },
+  { slug: 'spa', circuitKey: 7, rotationDeg: 263.8, osmRelations: [284560] },
+  {
+    slug: 'hungaroring',
+    circuitKey: 4,
+    rotationDeg: 50.1,
+    osmRelations: [284557],
+  },
+  { slug: 'monza', circuitKey: 39, rotationDeg: 262, osmRelations: [284565] },
+  { slug: 'madring', circuitKey: 153, rotationDeg: 0 },
+  {
+    slug: 'baku',
+    circuitKey: 144,
+    rotationDeg: 58.0,
+    osmRelations: [11266687],
+  },
+  { slug: 'istanbul-park', circuitKey: 59, rotationDeg: 12.1 },
+  {
+    slug: 'marina-bay',
+    circuitKey: 61,
+    rotationDeg: 191.3,
+    osmRelations: [421263],
+  },
+  { slug: 'cota', circuitKey: 9, rotationDeg: 5.1, osmRelations: [6537729] },
+  {
+    slug: 'mexico-city',
+    circuitKey: 65,
+    rotationDeg: 353.7,
+    osmRelations: [16251935],
+  },
+  { slug: 'interlagos', circuitKey: 14, rotationDeg: 89.6 },
   {
     slug: 'las-vegas',
-    file: 'las-vegas.json',
-    // A street circuit: its roads are public highways, so the lap is the
-    // circuit relation's forward and backward members, not raceway ways.
-    query: '[out:json];relation(16696508);out geom;',
-    lapMetres: 6201,
-    direction: 'anticlockwise',
-    startFinish: 'relation-start',
-    extraRotationDeg: 180,
+    circuitKey: 152,
+    rotationDeg: 272.9,
+    osmRelations: [16696508],
   },
-  {
-    slug: 'lusail',
-    file: 'lusail.json',
-    query:
-      '[out:json];way["highway"="raceway"](25.475,51.44,25.505,51.465);out geom tags;',
-    lapMetres: 5419,
-    direction: 'clockwise',
-    startFinish: { pitLaneWayId: 196193732 },
-  },
-  {
-    slug: 'yas-marina',
-    file: 'yas-marina.json',
-    query:
-      '[out:json];way["highway"="raceway"](24.455,54.59,24.485,54.615);out geom tags;',
-    lapMetres: 5281,
-    direction: 'anticlockwise',
-    startFinish: { pitLaneWayId: 188471238 },
-  },
+  { slug: 'lusail', circuitKey: 150, rotationDeg: 298.8 },
+  { slug: 'yas-marina', circuitKey: 70, rotationDeg: 99.8 },
 ];
 
+type Raw = {
+  circuitName: string;
+  year: number;
+  x: number[];
+  y: number[];
+  corners: {
+    number: number;
+    letter?: string;
+    angle: number;
+    trackPosition: { x: number; y: number };
+  }[];
+  candidateLap: { session: string; lapNumber: number; driverNumber: string };
+};
+
+type Sectors = {
+  session_key: number;
+  driver_number: number;
+  lap_number: number;
+  /** Where sectors 1 and 2 ended, in the lap's raw frame. */
+  ends: [[number, number], [number, number]];
+};
+
 type Point = readonly [number, number];
-
-function key(p: LatLon): string {
-  return `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`;
-}
-
-function projector(origin: LatLon) {
-  const metresPerDegree = 111_320;
-  const cos = Math.cos((origin.lat * Math.PI) / 180);
-  return (p: LatLon): Point => [
-    p.lon * metresPerDegree * cos,
-    -p.lat * metresPerDegree,
-  ];
-}
-
-function length(points: readonly Point[]): number {
-  let total = 0;
-  for (let i = 1; i < points.length; i += 1) {
-    total += Math.hypot(
-      points[i]![0] - points[i - 1]![0],
-      points[i]![1] - points[i - 1]![1],
-    );
-  }
-  return total;
-}
-
-/** Raceway ways, or a circuit relation's lap members, as directed edges. */
-function readWays(source: CircuitSource): { ways: OsmWay[]; start?: LatLon } {
-  const raw = JSON.parse(readFileSync(join(RAW, source.file), 'utf8')) as {
-    elements: (OsmWay | OsmRelation)[];
-  };
-  const relation = raw.elements.find(
-    (element): element is OsmRelation => element.type === 'relation',
-  );
-  if (relation) {
-    const ways = relation.members.flatMap((member, index) =>
-      member.type === 'way' &&
-      (member.role === 'forward' || member.role === 'backward')
-        ? [
-            {
-              type: 'way' as const,
-              id: index,
-              geometry:
-                member.role === 'backward'
-                  ? [...member.geometry].reverse()
-                  : member.geometry,
-              tags: { oneway: 'yes' },
-            },
-          ]
-        : [],
-    );
-    const start = relation.members.find(
-      (member) => member.type === 'node' && member.role === 'start',
-    );
-    return {
-      ways,
-      start:
-        start && start.type === 'node'
-          ? { lat: start.lat, lon: start.lon }
-          : undefined,
-    };
-  }
-  const ways = raw.elements.filter(
-    (way): way is OsmWay =>
-      way.type === 'way' &&
-      way.tags?.sport === 'motor' &&
-      !/pit|penalty/i.test(way.tags.name ?? '') &&
-      !source.excludeWayIds?.includes(way.id),
-  );
-  return { ways };
-}
-
-/**
- * The closed loop of the official length. One-way ways are walked only in
- * their own direction; the rest either way.
- */
-function findLap(
-  ways: OsmWay[],
-  target: number,
-  project: (p: LatLon) => Point,
-) {
-  type Edge = { to: string; points: Point[]; metres: number };
-  const edges = new Map<string, Edge[]>();
-  function add(from: string, edge: Edge) {
-    edges.set(from, [...(edges.get(from) ?? []), edge]);
-  }
-  for (const way of ways) {
-    const points = way.geometry.map(project);
-    const metres = length(points);
-    const [first, last] = [key(way.geometry[0]!), key(way.geometry.at(-1)!)];
-    add(first, { to: last, points, metres });
-    if (way.tags?.oneway !== 'yes') {
-      add(last, { to: first, points: [...points].reverse(), metres });
-    }
-  }
-
-  const [low, high] = [target * 0.98, target * 1.02];
-  let best: { points: Point[]; metres: number } | null = null;
-  for (const origin of edges.keys()) {
-    const stack: {
-      node: string;
-      path: Edge[];
-      metres: number;
-      seen: Set<string>;
-    }[] = [{ node: origin, path: [], metres: 0, seen: new Set([origin]) }];
-    while (stack.length > 0) {
-      const { node, path, metres, seen } = stack.pop()!;
-      for (const edge of edges.get(node) ?? []) {
-        const total = metres + edge.metres;
-        if (total > high) {
-          continue;
-        }
-        if (edge.to === origin) {
-          if (
-            total >= low &&
-            (!best || Math.abs(total - target) < Math.abs(best.metres - target))
-          ) {
-            const points: Point[] = [];
-            for (const step of [...path, edge]) {
-              points.push(
-                ...(points.length === 0 ? step.points : step.points.slice(1)),
-              );
-            }
-            best = { points: points.slice(0, -1), metres: total };
-          }
-          continue;
-        }
-        if (!seen.has(edge.to)) {
-          stack.push({
-            node: edge.to,
-            path: [...path, edge],
-            metres: total,
-            seen: new Set([...seen, edge.to]),
-          });
-        }
-      }
-    }
-  }
-  if (!best) {
-    throw new Error(`no closed lap within 2% of ${target} m`);
-  }
-  return best;
-}
+type Similarity = { a: number; b: number; tx: number; ty: number };
 
 /** Positive is clockwise on screen (y runs down). */
 function signedArea(points: readonly Point[]): number {
@@ -250,20 +234,9 @@ function signedArea(points: readonly Point[]): number {
   return sum;
 }
 
-function rotate(points: readonly Point[], degrees: number): Point[] {
+function rotate([x, y]: Point, degrees: number): Point {
   const r = (degrees * Math.PI) / 180;
-  return points.map(([x, y]) => [
-    x * Math.cos(r) - y * Math.sin(r),
-    x * Math.sin(r) + y * Math.cos(r),
-  ]);
-}
-
-function aspect(points: readonly Point[]): number {
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  return (
-    (Math.max(...ys) - Math.min(...ys)) / (Math.max(...xs) - Math.min(...xs))
-  );
+  return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
 }
 
 function perpendicularDistance(p: Point, a: Point, b: Point): number {
@@ -305,99 +278,848 @@ function simplify(points: Point[], epsilon: number): Point[] {
   return points.filter((_, i) => keep[i]);
 }
 
-function build(source: CircuitSource) {
-  const { ways, start } = readWays(source);
-  const origin = ways[0]!.geometry[0]!;
-  const project = projector(origin);
-  const lap = findLap(ways, source.lapMetres, project);
-  let points = lap.points;
-
-  // y runs down, so a positive area is clockwise as drawn.
-  const clockwise = signedArea(points) > 0;
-  if (clockwise !== (source.direction === 'clockwise')) {
-    throw new Error(
-      `${source.slug}: the one-way ways run ${clockwise ? 'clockwise' : 'anticlockwise'}, the race runs ${source.direction}`,
+/**
+ * The closed lap at `count` evenly spaced points, from the same first point.
+ * Telemetry samples bunch in braking zones and spread on straights, and an
+ * uneven spacing makes the curves through them overshoot.
+ */
+function resample(points: readonly Point[], count: number): Point[] {
+  const loop = [...points, points[0]!];
+  const lengths = [0];
+  for (let i = 1; i < loop.length; i += 1) {
+    lengths.push(
+      lengths[i - 1]! +
+        Math.hypot(
+          loop[i]![0] - loop[i - 1]![0],
+          loop[i]![1] - loop[i - 1]![1],
+        ),
     );
   }
-
-  const line =
-    source.startFinish !== 'relation-start'
-      ? (() => {
-          const raw = JSON.parse(
-            readFileSync(join(RAW, source.file), 'utf8'),
-          ) as {
-            elements: OsmWay[];
-          };
-          const pit = raw.elements.find(
-            (way) =>
-              way.id ===
-              (source.startFinish as { pitLaneWayId: number }).pitLaneWayId,
-          );
-          if (!pit) {
-            throw new Error(`${source.slug}: pit lane way not in the raw file`);
-          }
-          return pit.geometry[Math.floor(pit.geometry.length / 2)]!;
-        })()
-      : start;
-  if (!line) {
-    throw new Error(`${source.slug}: the relation has no start node`);
+  const total = lengths.at(-1)!;
+  const out: Point[] = [];
+  let j = 0;
+  for (let k = 0; k < count; k += 1) {
+    const at = (k / count) * total;
+    while (lengths[j + 1]! < at) j += 1;
+    const t = (at - lengths[j]!) / (lengths[j + 1]! - lengths[j]! || 1);
+    out.push([
+      loop[j]![0] + (loop[j + 1]![0] - loop[j]![0]) * t,
+      loop[j]![1] + (loop[j + 1]![1] - loop[j]![1]) * t,
+    ]);
   }
-  const [lx, ly] = project(line);
-  const nearest = points.reduce(
-    (best, p, i) => {
-      const d = Math.hypot(p[0] - lx, p[1] - ly);
-      return d < best.d ? { i, d } : best;
-    },
-    { i: 0, d: Infinity },
-  ).i;
-  points = [...points.slice(nearest), ...points.slice(0, nearest)];
+  return out;
+}
 
-  // Landscape: the turn that makes the lap flattest, then any extra turn the
-  // layout reads better at. Turning keeps the direction of travel.
-  let bestAngle = 0;
-  for (let angle = 0; angle < 180; angle += 1) {
-    if (aspect(rotate(points, angle)) < aspect(rotate(points, bestAngle))) {
-      bestAngle = angle;
+/**
+ * Binomial smoothing round the loop: one car's line wobbles over kerbs, and
+ * drawn thick those wobbles read as bumps.
+ */
+function smooth(points: readonly Point[], radius: number): Point[] {
+  const n = points.length;
+  const weights = Array.from({ length: 2 * radius + 1 }, (_, k) => {
+    let c = 1;
+    for (let i = 0; i < k; i += 1) c = (c * (2 * radius - i)) / (i + 1);
+    return c;
+  });
+  const sum = weights.reduce((a, w) => a + w, 0);
+  return points.map((_, i) => {
+    let [x, y] = [0, 0];
+    weights.forEach((w, k) => {
+      const p = points[(i + k - radius + n) % n]!;
+      x += p[0] * w;
+      y += p[1] * w;
+    });
+    return [x / sum, y / sum] as const;
+  });
+}
+
+/**
+ * Straight segments between the simplified points. Dense enough to read as
+ * curves, and unlike a fitted curve they cannot swing past a sharp corner at
+ * the end of a long straight.
+ */
+function curve(points: readonly Point[], closed: boolean): string {
+  const r = (v: number) => Math.round(v * 10) / 10;
+  const d = `M${points.map((p) => `${r(p[0])} ${r(p[1])}`).join('L')}`;
+  return closed ? `${d}Z` : d;
+}
+
+function nearestIndex(points: readonly Point[], [x, y]: Point): number {
+  let best = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    if (
+      Math.hypot(points[i]![0] - x, points[i]![1] - y) <
+      Math.hypot(points[best]![0] - x, points[best]![1] - y)
+    ) {
+      best = i;
     }
   }
-  points = rotate(points, bestAngle + (source.extraRotationDeg ?? 0));
+  return best;
+}
+
+function key(p: LatLon): string {
+  return `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`;
+}
+
+/** Metres east and south of the equator/meridian: y runs down, like F1's frame once flipped. */
+function project(p: LatLon, cos: number): Point {
+  const metresPerDegree = 111_320;
+  return [p.lon * metresPerDegree * cos, -p.lat * metresPerDegree];
+}
+
+function length(points: readonly Point[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += Math.hypot(
+      points[i]![0] - points[i - 1]![0],
+      points[i]![1] - points[i - 1]![1],
+    );
+  }
+  return total;
+}
+
+function apply({ a, b, tx, ty }: Similarity, [x, y]: Point): Point {
+  return [a * x - b * y + tx, b * x + a * y + ty];
+}
+
+/** The turn, scale and shift taking `from` onto `to`, point for point. */
+function similarity(from: readonly Point[], to: readonly Point[]): Similarity {
+  const n = from.length;
+  const mean = (ps: readonly Point[]) =>
+    ps.reduce((m, p) => [m[0] + p[0] / n, m[1] + p[1] / n] as Point, [0, 0]);
+  const [fx, fy] = mean(from);
+  const [gx, gy] = mean(to);
+  let [re, im, norm] = [0, 0, 0];
+  for (let i = 0; i < n; i += 1) {
+    const [x, y] = [from[i]![0] - fx, from[i]![1] - fy];
+    const [u, v] = [to[i]![0] - gx, to[i]![1] - gy];
+    re += u * x + v * y;
+    im += v * x - u * y;
+    norm += x * x + y * y;
+  }
+  const [a, b] = [re / norm, im / norm];
+  return { a, b, tx: gx - (a * fx - b * fy), ty: gy - (b * fx + a * fy) };
+}
+
+function nearestDistance(points: readonly Point[], [x, y]: Point): number {
+  return Math.hypot(...minus(points[nearestIndex(points, [x, y])]!, [x, y]));
+}
+
+function minus(p: Point, q: Point): [number, number] {
+  return [p[0] - q[0], p[1] - q[1]];
+}
+
+/**
+ * Fits OSM's centre line onto the car's lap: every whole-degree turn as a
+ * start, then iterative closest points. Returns the fitted line and how far
+ * it sits from the car on average, in the lap's own units.
+ */
+function fitOnto(line: Point[], lap: Point[]) {
+  const centre = (ps: readonly Point[]) => {
+    const n = ps.length;
+    return ps.reduce(
+      (m, p) => [m[0] + p[0] / n, m[1] + p[1] / n] as Point,
+      [0, 0],
+    );
+  };
+  const spread = (ps: readonly Point[], c: Point) =>
+    Math.sqrt(
+      ps.reduce((sum, p) => sum + Math.hypot(...minus(p, c)) ** 2, 0) /
+        ps.length,
+    );
+  const [lc, kc] = [centre(line), centre(lap)];
+  const scale = spread(lap, kc) / spread(line, lc);
+  const error = (moved: readonly Point[]) =>
+    moved.reduce((sum, p) => sum + nearestDistance(lap, p), 0) / moved.length;
+
+  let best: { t: Similarity; error: number } | null = null;
+  for (let degrees = 0; degrees < 360; degrees += 1) {
+    const r = (degrees * Math.PI) / 180;
+    const [a, b] = [scale * Math.cos(r), scale * Math.sin(r)];
+    const t = {
+      a,
+      b,
+      tx: kc[0] - (a * lc[0] - b * lc[1]),
+      ty: kc[1] - (b * lc[0] + a * lc[1]),
+    };
+    const e = error(line.filter((_, i) => i % 4 === 0).map((p) => apply(t, p)));
+    if (!best || e < best.error) best = { t, error: e };
+  }
+  let t = best!.t;
+  for (let step = 0; step < 40; step += 1) {
+    const moved = line.map((p) => apply(t, p));
+    const targets = moved.map((p) => lap[nearestIndex(lap, p)]!);
+    t = similarity(line, targets);
+  }
+  const fitted = line.map((p) => apply(t, p));
+  return { fitted, error: error(fitted) };
+}
+
+/**
+ * Drops OSM's spurs: where a way runs a few metres past a junction node and
+ * back, the line folds back on itself, and drawn thick that fold is a stub
+ * sticking out of the corner. A real hairpin turns over many points; a spur
+ * reverses within two.
+ */
+function despike(points: Point[]): Point[] {
+  let out = points;
+  for (let pass = 0; pass < 10; pass += 1) {
+    const n = out.length;
+    const drop = new Set<number>();
+    for (let i = 0; i < n; i += 1) {
+      const [p, q, r] = [out[(i - 2 + n) % n]!, out[i]!, out[(i + 2) % n]!];
+      const [u, v] = [minus(q, p), minus(r, q)];
+      const cos =
+        (u[0] * v[0] + u[1] * v[1]) /
+        (Math.hypot(...u) * Math.hypot(...v) || 1);
+      if (cos < -0.5) {
+        drop
+          .add((i - 1 + n) % n)
+          .add(i)
+          .add((i + 1) % n);
+      }
+    }
+    if (drop.size === 0) {
+      return out;
+    }
+    // Never the first point: it is the start/finish line.
+    drop.delete(0);
+    out = out.filter((_, i) => !drop.has(i));
+  }
+  return out;
+}
+
+const rawFile = (slug: string) => join(RAW, `${slug}.json`);
+const osmFile = (slug: string) => join(RAW, `${slug}.osm.json`);
+const sectorsFile = (slug: string) => join(RAW, `${slug}.sectors.json`);
+
+async function openF1<T>(path: string): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    // OpenF1's free tier allows a few requests a second.
+    await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+    const res = await fetch(`${OPENF1}${path}`, {
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (res.ok) {
+      return (await res.json()) as T;
+    }
+    // OpenF1 answers an empty result with a 404.
+    if (res.status === 404) {
+      return [] as T;
+    }
+    if (attempt === 3) {
+      throw new Error(`${res.status} from OpenF1 ${path}`);
+    }
+  }
+}
+
+type OpenF1Lap = {
+  driver_number: number;
+  lap_number: number;
+  date_start: string | null;
+  lap_duration: number | null;
+  duration_sector_1: number | null;
+  duration_sector_2: number | null;
+  is_pit_out_lap: boolean;
+};
+
+/**
+ * Clean laps early in the races F1 ran here, newest race first, as far
+ * back as OpenF1 goes (2023).
+ */
+async function openF1RaceLaps(source: CircuitSource): Promise<RaceLap[]> {
+  const found: RaceLap[] = [];
+  for (let year = new Date().getUTCFullYear(); year >= 2023; year -= 1) {
+    const [session] = await openF1<{ session_key: number }[]>(
+      `/sessions?year=${year}&circuit_key=${source.circuitKey}&session_name=Race`,
+    );
+    if (!session) {
+      continue;
+    }
+    const laps = await openF1<OpenF1Lap[]>(
+      `/laps?session_key=${session.session_key}&lap_number=10`,
+    );
+    found.push(
+      ...laps
+        .filter(
+          (l) =>
+            l.date_start &&
+            l.lap_duration &&
+            l.duration_sector_1 &&
+            l.duration_sector_2 &&
+            !l.is_pit_out_lap,
+        )
+        .slice(0, 3)
+        .map((lap) => ({ year, sessionKey: session.session_key, lap })),
+    );
+  }
+  return found;
+}
+
+type RaceLap = {
+  year: number;
+  sessionKey: number;
+  lap: OpenF1Lap;
+};
+
+const iso = (ms: number) => new Date(ms).toISOString().replace('Z', '');
+
+async function positions(
+  sessionKey: number,
+  driver: number,
+  from: number,
+  to: number,
+) {
+  return openF1<{ date: string; x: number; y: number }[]>(
+    `/location?session_key=${sessionKey}&driver_number=${driver}&date>${iso(from)}&date<${iso(to)}`,
+  );
+}
+
+/** Null where OpenF1 has no position near a sector's end on this lap. */
+async function fetchSectors(race: RaceLap): Promise<Sectors | null> {
+  const { sessionKey, lap } = race;
+  const start = Date.parse(lap.date_start!);
+  const ends: [number, number][] = [];
+  for (const seconds of [
+    lap.duration_sector_1!,
+    lap.duration_sector_1! + lap.duration_sector_2!,
+  ]) {
+    const at = start + seconds * 1000;
+    const samples = await positions(
+      sessionKey,
+      lap.driver_number,
+      at - 1500,
+      at + 1500,
+    );
+    if (samples.length === 0) {
+      return null;
+    }
+    const nearest = samples.reduce((best, s) =>
+      Math.abs(Date.parse(s.date) - at) < Math.abs(Date.parse(best.date) - at)
+        ? s
+        : best,
+    );
+    ends.push([nearest.x, nearest.y]);
+  }
+  return {
+    session_key: sessionKey,
+    driver_number: lap.driver_number,
+    lap_number: lap.lap_number,
+    ends: ends as Sectors['ends'],
+  };
+}
+
+/** OpenF1's car positions for the lap, as MultiViewer's shape, no corners. */
+async function openF1Raw(source: CircuitSource, race: RaceLap): Promise<Raw> {
+  const { sessionKey, lap } = race;
+  const start = Date.parse(lap.date_start!);
+  const samples = await positions(
+    sessionKey,
+    lap.driver_number,
+    start,
+    start + lap.lap_duration! * 1000,
+  );
+  return {
+    circuitName: getCircuit(source.slug)?.name ?? source.slug,
+    year: race.year,
+    x: samples.map((s) => s.x),
+    y: samples.map((s) => s.y),
+    corners: [],
+    candidateLap: {
+      session: 'Race',
+      lapNumber: lap.lap_number,
+      driverNumber: String(lap.driver_number),
+    },
+  };
+}
+
+const OSM_API = 'https://api.openstreetmap.org/api/0.6';
+/** Map tiles, in degrees: small enough to stay under the API's node limit in a city. */
+const OSM_TILE = 0.01;
+
+type OsmApiElement =
+  | { type: 'node'; id: number; lat: number; lon: number }
+  | { type: 'way'; id: number; nodes: number[]; tags?: Record<string, string> }
+  | {
+      type: 'relation';
+      id: number;
+      tags?: Record<string, string>;
+      members: { type: string; ref: number; role: string }[];
+    };
+
+async function osmApi(path: string): Promise<OsmApiElement[]> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const res = await fetch(`${OSM_API}${path}`, {
+        headers: { 'user-agent': 'grand-prix-picks circuit maps' },
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (res.ok) {
+        return ((await res.json()) as { elements: OsmApiElement[] }).elements;
+      }
+      if (attempt === 3) {
+        throw new Error(`${res.status} from the OSM API ${path}`);
+      }
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+}
+
+/**
+ * The raceway ways around the circuit (from `circuits.ts`'s coordinates) and
+ * any configured circuit relation, from the OSM API, saved in Overpass's
+ * `out geom` shape. (Overpass would do it in one query, but its public
+ * servers were down or refusing for hours at a time.)
+ */
+async function fetchOsm(source: CircuitSource) {
+  const circuit = getCircuit(source.slug);
+  if (!circuit) {
+    throw new Error(`${source.slug}: not in packages/shared/src/circuits.ts`);
+  }
+  const elements: OsmApiElement[] = [];
+  for (const id of source.osmRelations ?? []) {
+    elements.push(...(await osmApi(`/relation/${id}/full.json`)));
+  }
+  const { latitude: lat, longitude: lon } = circuit;
+  // A relation holds the lap; tiling the area is for circuits without one.
+  const tiles = source.osmRelations ? 0 : 0.025;
+  for (let south = lat - tiles; south < lat + tiles; south += OSM_TILE) {
+    for (
+      let west = lon - tiles * 1.4;
+      west < lon + tiles * 1.4;
+      west += OSM_TILE
+    ) {
+      const box = [west, south, west + OSM_TILE, south + OSM_TILE]
+        .map((n) => n.toFixed(5))
+        .join(',');
+      elements.push(...(await osmApi(`/map.json?bbox=${box}`)));
+    }
+  }
+  const nodes = new Map<number, LatLon>();
+  const ways = new Map<number, Extract<OsmApiElement, { type: 'way' }>>();
+  const relations = new Map<
+    number,
+    Extract<OsmApiElement, { type: 'relation' }>
+  >();
+  for (const e of elements) {
+    if (e.type === 'node') nodes.set(e.id, { lat: e.lat, lon: e.lon });
+    else if (e.type === 'way') ways.set(e.id, e);
+    else relations.set(e.id, e);
+  }
+  const geometry = (way: { nodes: number[] }) =>
+    way.nodes.map((id) => nodes.get(id)).filter((n): n is LatLon => !!n);
+  const wanted = new Set(source.osmRelations ?? []);
+  const out: (OsmWay | OsmRelation)[] = [
+    ...[...ways.values()]
+      .filter((w) => w.tags?.highway === 'raceway' || source.osmRelations)
+      .map((w) => ({
+        type: 'way' as const,
+        id: w.id,
+        tags: w.tags,
+        geometry: geometry(w),
+      })),
+    ...[...relations.values()]
+      .filter((r) => wanted.has(r.id))
+      .map((r) => ({
+        type: 'relation' as const,
+        id: r.id,
+        tags: r.tags,
+        members: r.members.flatMap((m) => {
+          const way = m.type === 'way' ? ways.get(m.ref) : undefined;
+          return way
+            ? [
+                {
+                  type: 'way' as const,
+                  role: m.role,
+                  ref: m.ref,
+                  geometry: geometry(way),
+                },
+              ]
+            : [];
+        }),
+      })),
+  ];
+  writeFileSync(osmFile(source.slug), `${JSON.stringify({ elements: out })}\n`);
+}
+
+async function fetchRaw(source: CircuitSource) {
+  // The newest lap OpenF1 has sector positions for (Monaco 2026's laps
+  // have none).
+  const laps = await openF1RaceLaps(source);
+  let race: RaceLap | null = laps[0] ?? null;
+  let sectors: Sectors | null = null;
+  for (const lap of laps) {
+    sectors = await fetchSectors(lap);
+    if (sectors) {
+      race = lap;
+      break;
+    }
+  }
+  const res = await fetch(`${MULTIVIEWER}/${source.circuitKey}/2026`, {
+    headers: { 'user-agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(60_000),
+  });
+  let raw: Raw;
+  if (res.ok) {
+    raw = (await res.json()) as Raw;
+  } else if (race) {
+    raw = await openF1Raw(source, race);
+  } else {
+    throw new Error(`${source.slug}: neither MultiViewer nor OpenF1 has a lap`);
+  }
+  writeFileSync(rawFile(source.slug), `${JSON.stringify(raw)}\n`);
+  writeFileSync(sectorsFile(source.slug), `${JSON.stringify(sectors)}\n`);
+  await fetchOsm(source);
+}
+
+/**
+ * OSM's lap candidates: raceway ways, and the ways of any circuit relation
+ * (a street circuit's roads carry no raceway tag), as directed edges. A
+ * relation's `forward`/`backward` members, and `oneway` ways, run one way.
+ */
+function readEdges(slug: string) {
+  const raw = JSON.parse(readFileSync(osmFile(slug), 'utf8')) as {
+    elements: (OsmWay | OsmRelation)[];
+  };
+  const ways = new Map<number, { geometry: LatLon[]; oneway: boolean }>();
+  for (const element of raw.elements) {
+    if (element.type === 'relation') {
+      for (const member of element.members ?? []) {
+        if (member.type !== 'way' || !member.geometry) continue;
+        if (/pit|penalty/i.test(member.role)) continue;
+        ways.set(member.ref, {
+          geometry: member.geometry,
+          // `forward` and `backward` roles are too often set against the
+          // way's real direction to trust (Albert Park's are), and the car's
+          // lap sets the direction anyway.
+          oneway: false,
+        });
+      }
+    } else if (
+      element.type === 'way' &&
+      !/pit|penalty/i.test(element.tags?.name ?? '') &&
+      element.tags?.raceway !== 'pitlane' &&
+      !ways.has(element.id)
+    ) {
+      ways.set(element.id, {
+        geometry: element.geometry,
+        oneway: false,
+      });
+    }
+  }
+  return [...ways.values()];
+}
+
+/**
+ * Every closed loop in OSM within `LAP_TOLERANCE` of `metres`. One-way ways
+ * are walked only in their own direction; the rest either way.
+ */
+function findLoops(slug: string, metres: number): Point[][] {
+  const ways = readEdges(slug);
+  if (ways.length === 0) {
+    throw new Error(`${slug}: no OSM ways`);
+  }
+  const cos = Math.cos((ways[0]!.geometry[0]!.lat * Math.PI) / 180);
+  type Edge = { id: number; to: string; points: Point[]; metres: number };
+  const edges = new Map<string, Edge[]>();
+  const add = (from: string, edge: Edge) =>
+    edges.set(from, [...(edges.get(from) ?? []), edge]);
+  // Split every way where another way meets it, not only at its ends: OSM
+  // often joins a way to the middle of another.
+  const uses = new Map<string, number>();
+  for (const way of ways) {
+    for (const node of new Set(way.geometry.map(key))) {
+      uses.set(node, (uses.get(node) ?? 0) + 1);
+    }
+  }
+  let id = 0;
+  const addPiece = (nodes: LatLon[], oneway: boolean) => {
+    const points = nodes.map((p) => project(p, cos));
+    const m = length(points);
+    const [first, last] = [key(nodes[0]!), key(nodes.at(-1)!)];
+    id += 1;
+    add(first, { id, to: last, points, metres: m });
+    if (!oneway) {
+      add(last, { id, to: first, points: [...points].reverse(), metres: m });
+    }
+  };
+  for (const way of ways) {
+    let from = 0;
+    way.geometry.forEach((node, i) => {
+      if (
+        i > from &&
+        (i === way.geometry.length - 1 || (uses.get(key(node)) ?? 0) > 1)
+      ) {
+        addPiece(way.geometry.slice(from, i + 1), way.oneway);
+        from = i;
+      }
+    });
+  }
+  // Bridge a gap where the mapped track breaks off and resumes a few metres
+  // on (Monaco's relation has three): join each dead end to the nearest
+  // other dead end within GAP_METRES, in a straight line.
+  const position = new Map<string, LatLon>();
+  for (const way of ways)
+    for (const node of way.geometry) position.set(key(node), node);
+  const deadEnds = [...edges.entries()]
+    .filter(([, out]) => out.length === 1)
+    .map(([node]) => node);
+  const bridged = new Set<string>();
+  for (const a of deadEnds) {
+    const pa = project(position.get(a)!, cos);
+    let best: { node: string; metres: number } | null = null;
+    for (const b of deadEnds) {
+      if (b === a || edges.get(a)![0]!.to === b) continue;
+      const metres = Math.hypot(...minus(project(position.get(b)!, cos), pa));
+      if (metres < GAP_METRES && (!best || metres < best.metres))
+        best = { node: b, metres };
+    }
+    const pair = best ? [a, best.node].sort().join('|') : '';
+    if (best && !bridged.has(pair)) {
+      bridged.add(pair);
+      addPiece([position.get(a)!, position.get(best.node)!], false);
+    }
+  }
+
+  const [low, high] = [
+    metres * (1 - LAP_TOLERANCE),
+    metres * (1 + LAP_TOLERANCE),
+  ];
+  const loops = new Map<string, Point[]>();
+  let budget = 3_000_000;
+  for (const origin of edges.keys()) {
+    const stack: {
+      node: string;
+      path: Edge[];
+      metres: number;
+      seen: Set<string>;
+    }[] = [{ node: origin, path: [], metres: 0, seen: new Set([origin]) }];
+    while (stack.length > 0 && budget > 0) {
+      budget -= 1;
+      const { node, path, metres: so, seen } = stack.pop()!;
+      for (const edge of edges.get(node) ?? []) {
+        const total = so + edge.metres;
+        if (total > high || path.some((e) => e.id === edge.id)) continue;
+        if (edge.to === origin) {
+          if (total >= low) {
+            const id = [...path, edge]
+              .map((e) => e.id)
+              .sort((a, b) => a - b)
+              .join(',');
+            if (!loops.has(id)) {
+              const points: Point[] = [];
+              for (const step of [...path, edge]) {
+                points.push(
+                  ...(points.length === 0 ? step.points : step.points.slice(1)),
+                );
+              }
+              loops.set(id, points.slice(0, -1));
+            }
+          }
+          continue;
+        }
+        if (!seen.has(edge.to)) {
+          stack.push({
+            node: edge.to,
+            path: [...path, edge],
+            metres: total,
+            seen: new Set([...seen, edge.to]),
+          });
+        }
+      }
+    }
+  }
+  return [...loops.values()];
+}
+
+function build(source: CircuitSource) {
+  const raw = JSON.parse(readFileSync(rawFile(source.slug), 'utf8')) as Raw;
+  // The data is y-up; the screen is y-down.
+  const toScreen = (x: number, y: number) =>
+    rotate([x, -y], source.rotationDeg);
+  const carRaw = raw.x.map((x, i) => toScreen(x, raw.y[i]!));
+  const sectors = JSON.parse(
+    readFileSync(sectorsFile(source.slug), 'utf8'),
+  ) as Sectors | null;
+  let car = resample(carRaw, CAR_POINTS);
+  // Some laps (Hungaroring's) list their points against the direction of
+  // travel. The sector ends say which way the race runs.
+  if (sectors) {
+    const [end1, end2] = sectors.ends.map(([x, y]) =>
+      nearestIndex(car, toScreen(x, y)),
+    ) as [number, number];
+    if (end1 > end2) {
+      car = [car[0]!, ...car.slice(1).reverse()];
+    }
+  }
+  // Position data is in decimetres.
+  const carMetres = length([...carRaw, carRaw[0]!]) / 10;
+
+  // OSM's centre line: the loop near the lap's length whose shape fits the
+  // car's lap best, laid on it.
+  const span =
+    Math.max(...car.map((p) => p[0])) - Math.min(...car.map((p) => p[0]));
+  const loops = findLoops(source.slug, carMetres * 1.015);
+  let best: ReturnType<typeof fitOnto> | null = null;
+  for (const loop of loops) {
+    const fit = fitOnto(resample(loop, CAR_POINTS), car);
+    if (!best || fit.error < best.error) best = fit;
+  }
+  // Where OSM has no loop that fits (Madring's public-road half is not
+  // mapped as track), the car's own lap stands in, smoothed harder: its
+  // corners come out rounder, but the shape is right.
+  const fromCar = !best || best.error > span * MAX_FIT_ERROR;
+  if (fromCar) {
+    console.warn(
+      `${source.slug}: ${loops.length} OSM loops, best ${best ? ((best.error / span) * 100).toFixed(1) : '-'}% off the car's lap; drawing the car's lap`,
+    );
+  }
+  const { fitted, error } = fromCar ? { fitted: car, error: 0 } : best!;
+  const clockwise = signedArea(car) > 0;
+  let line =
+    signedArea(fitted) > 0 === clockwise ? fitted : [...fitted].reverse();
+  const first = nearestIndex(line, car[0]!);
+  line = [...line.slice(first), ...line.slice(0, first)];
+  let points = smooth(
+    resample(despike(resample(line, RESAMPLE_POINTS)), RESAMPLE_POINTS),
+    fromCar ? CAR_SMOOTH_RADIUS : SMOOTH_RADIUS,
+  );
 
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
   const [minX, minY] = [Math.min(...xs), Math.min(...ys)];
   const scale = WIDTH / (Math.max(...xs) - minX);
-  const scaled: Point[] = points.map(([x, y]) => [
+  const fit = ([x, y]: Point): Point => [
     (x - minX) * scale,
     (y - minY) * scale,
-  ]);
-  const simplified = simplify([...scaled, scaled[0]!], SIMPLIFY_EPSILON);
-  const d = `M${simplified
-    .slice(0, -1)
-    .map((p) => `${Math.round(p[0])} ${Math.round(p[1])}`)
-    .join('L')}Z`;
+  ];
+  points = points.map(fit);
+
+  const simplified = simplify([...points, points[0]!], SIMPLIFY_EPSILON);
+  const d = curve(simplified.slice(0, -1), true);
+
+  // The three sectors, each its own open path, meeting where the timed
+  // sectors ended.
+  let sectorPaths: [string, string, string] | null = null;
+  if (sectors) {
+    const [end1, end2] = sectors.ends.map(([x, y]) =>
+      nearestIndex(points, fit(toScreen(x, y))),
+    ) as [number, number];
+    if (!(0 < end1 && end1 < end2 && end2 < points.length - 1)) {
+      throw new Error(`${source.slug}: the sector ends are out of order`);
+    }
+    sectorPaths = [
+      points.slice(0, end1 + 1),
+      points.slice(end1, end2 + 1),
+      [...points.slice(end2), points[0]!],
+    ].map((part) => curve(simplify(part, SIMPLIFY_EPSILON), false)) as [
+      string,
+      string,
+      string,
+    ];
+  }
+
+  // The start/finish line: the lap's first point, across the direction of
+  // travel.
+  const [s0, s1] = [points[0]!, points[3]!];
+  const travel = (Math.atan2(s1[1] - s0[1], s1[0] - s0[0]) * 180) / Math.PI;
+
+  // Corner numbers sit off the track on the side F1's own map puts them, at
+  // a fixed distance from the centre line.
+  const corners = raw.corners.map((corner) => {
+    const at = fit(toScreen(corner.trackPosition.x, corner.trackPosition.y));
+    const nearest = points[nearestIndex(points, at)]!;
+    // MultiViewer's angle points from the corner to where its label goes,
+    // in the data's own frame.
+    const away = rotate(
+      [
+        Math.cos((corner.angle * Math.PI) / 180),
+        -Math.sin((corner.angle * Math.PI) / 180),
+      ],
+      source.rotationDeg,
+    );
+    return {
+      n: `${corner.number}${corner.letter ?? ''}`,
+      x: Math.round(nearest[0] + away[0] * CORNER_LABEL_OFFSET),
+      y: Math.round(nearest[1] + away[1] * CORNER_LABEL_OFFSET),
+    };
+  });
+
+  // The chequered flag and the chevrons ahead of it, beside the line: inside
+  // the lap where they fit, as F1's maps put them, else outside, else
+  // slid along the straight. They must clear every corner badge and every
+  // other stretch of track.
+  const direction: Point = [
+    Math.cos((travel * Math.PI) / 180),
+    Math.sin((travel * Math.PI) / 180),
+  ];
+  const inside = clockwise ? 1 : -1;
+  const normal: Point = [-direction[1] * inside, direction[0] * inside];
+  const along = (p: Point, distance: number): Point => [
+    p[0] + direction[0] * distance,
+    p[1] + direction[1] * distance,
+  ];
+  const clear = (p: Point) =>
+    corners.every(
+      (c) => Math.hypot(c.x - p[0], c.y - p[1]) > CORNER_BADGE + FLAG_CLEARANCE,
+    ) &&
+    points.every(
+      (q, i) =>
+        Math.hypot(q[0] - p[0], q[1] - p[1]) > FLAG_CLEARANCE ||
+        // The start/finish straight itself, either side of the line.
+        Math.min(i, points.length - i) < 60,
+    );
+  const flag = (() => {
+    for (const shift of [0, -80, 80, -160, 160, -240, 240]) {
+      for (const side of [1, -1]) {
+        const at: Point = along(
+          [
+            points[0]![0] + normal[0] * side * FLAG_OFFSET,
+            points[0]![1] + normal[1] * side * FLAG_OFFSET,
+          ],
+          shift,
+        );
+        if (clear(at) && clear(along(at, CHEVRONS_AHEAD))) {
+          return { x: Math.round(at[0]), y: Math.round(at[1]) };
+        }
+      }
+    }
+    throw new Error(`${source.slug}: no room for the start/finish flag`);
+  })();
+
   return {
     slug: source.slug,
+    lap: `${fromCar ? "Car's lap" : `OSM centre line (${loops.length} loops tried)`} on ${raw.circuitName} ${raw.year} ${raw.candidateLap.session}, lap ${raw.candidateLap.lapNumber}, car ${raw.candidateLap.driverNumber}: ${((error / span) * 100).toFixed(2)}% off`,
     width: WIDTH,
     height: Math.round((Math.max(...ys) - minY) * scale),
     d,
-    metres: Math.round(lap.metres),
+    sectors: sectorPaths,
+    start: {
+      x: Math.round(points[0]![0]),
+      y: Math.round(points[0]![1]),
+      angle: Math.round(travel),
+    },
+    flag,
+    corners,
   };
 }
 
 function render(laps: ReturnType<typeof build>[]) {
   return `/**
- * Lap outlines for the landing hero, keyed by circuit slug
- * (\`packages/shared/src/circuits.ts\`).
+ * Circuit maps, keyed by circuit slug (\`packages/shared/src/circuits.ts\`).
+ * The landing and write-up heroes draw \`d\` behind the race name; the race
+ * weekend page (\`CircuitLapMap\`) and the TRMNL off-season screen draw the
+ * full map, with its sectors, corners and start/finish line.
  *
- * GENERATED by \`scripts/generate-circuit-laps.mts\`. Do not edit by hand: the
- * outlines are © OpenStreetMap contributors (ODbL), from the raw files in
- * \`artifacts/circuit-laps/raw/\`.
- *
- * Decoration, not a map: the hero draws one behind the race name and it
- * carries no corners, sectors or markers. A circuit without an entry has no
- * outline, so this list only needs to keep up with the next race. Each path
- * runs in the direction of the race from the start/finish line, so the car
- * the hero sends round goes the right way.
+ * GENERATED by \`scripts/generate-circuit-laps.mts\` from OpenStreetMap's
+ * centre line (© OpenStreetMap contributors, ODbL) laid on F1's car-position
+ * data, which gives the corners and sectors; raw files in
+ * \`artifacts/circuit-laps/raw/\`. Do not edit by hand. A circuit without an
+ * entry has no map. Each path starts at the start/finish line and runs the
+ * way the race does, so the car the hero sends round goes the right way.
+ * Each sits the way up formula1.com's map draws it.
  */
 
 type CircuitLap = {
@@ -405,16 +1127,34 @@ type CircuitLap = {
   height: number;
   /** One closed path in lap order, starting at the start/finish line. */
   d: string;
+  /**
+   * Sectors 1, 2 and 3: open paths that together make \`d\`. Null where F1
+   * has not raced since sector data began (2023).
+   */
+  sectors: readonly [string, string, string] | null;
+  /** The start/finish line and the direction of travel there, in degrees. */
+  start: { x: number; y: number; angle: number };
+  /**
+   * Where the chequered flag goes beside the line, clear of the badges. Drawn
+   * turned to \`start.angle\`, with the chevrons ${CHEVRONS_AHEAD} ahead of it.
+   */
+  flag: { x: number; y: number };
+  /** Where each corner's number goes, just off the track. Empty where F1's corner data is missing. */
+  corners: readonly { n: string; x: number; y: number }[];
 };
 
 const CIRCUIT_LAPS: Record<string, CircuitLap> = {
 ${laps
   .map(
-    (lap) => `  // OSM loop ${lap.metres} m.
+    (lap) => `  // ${lap.lap}.
   '${lap.slug}': {
     width: ${lap.width},
     height: ${lap.height},
     d: '${lap.d}',
+    sectors: ${JSON.stringify(lap.sectors)},
+    start: ${JSON.stringify(lap.start)},
+    flag: ${JSON.stringify(lap.flag)},
+    corners: ${JSON.stringify(lap.corners)},
   },`,
   )
   .join('\n')}
@@ -426,15 +1166,53 @@ export function getCircuitLap(circuitSlug: string | undefined) {
 `;
 }
 
-function main() {
-  const laps = CIRCUITS.map(build);
+async function main() {
+  const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+  const chosen =
+    only.length > 0 ? CIRCUITS.filter((c) => only.includes(c.slug)) : CIRCUITS;
+  if (process.argv.includes('--fetch')) {
+    for (const source of chosen) {
+      console.log(`fetching ${source.slug}`);
+      await fetchRaw(source).catch((error: Error) =>
+        console.error(`${source.slug}: fetch failed: ${error.message}`),
+      );
+    }
+  } else if (process.argv.includes('--fetch-osm')) {
+    for (const source of chosen) {
+      console.log(`fetching ${source.slug} from OSM`);
+      await fetchOsm(source);
+    }
+  }
+  const laps = [];
+  const failed: string[] = [];
+  for (const source of CIRCUITS) {
+    if (
+      !existsSync(rawFile(source.slug)) ||
+      !existsSync(osmFile(source.slug))
+    ) {
+      failed.push(
+        `${source.slug}: no raw files yet (run with --fetch ${source.slug})`,
+      );
+      continue;
+    }
+    try {
+      laps.push(build(source));
+    } catch (error) {
+      failed.push((error as Error).message);
+    }
+  }
   writeFileSync(OUT, render(laps));
   for (const lap of laps) {
     console.log(
-      `${lap.slug}: ${lap.metres} m, ${lap.width}x${lap.height}, ${lap.d.length} chars`,
+      `${lap.slug}: ${lap.lap}, ${lap.corners.length} corners${lap.sectors ? '' : ', no sectors'}`,
     );
   }
-  console.log('Now run: pnpm exec oxfmt apps/web/src/lib/circuitLaps.ts');
+  console.log('Now run: pnpm exec oxfmt packages/shared/src/circuitLaps.ts');
+  if (failed.length > 0) {
+    // The rest are written: a circuit without an entry has no map.
+    console.error(`\nLeft out (no map):\n${failed.join('\n')}`);
+    process.exitCode = 1;
+  }
 }
 
-main();
+await main();

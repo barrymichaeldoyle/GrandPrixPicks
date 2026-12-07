@@ -3,7 +3,8 @@
 Follow the Formula 1 race weekend on a TRMNL display: session times in your
 time zone, weather forecasts, practice and qualifying results, the confirmed
 starting grid, race results, and weekend news. Between seasons, follow the
-Formula 1 news, with the dates of pre-season testing and the first race.
+Formula 1 news, with the new season's first race, a map of its circuit and the
+dates of pre-season testing.
 Choose metric or imperial units. No account required.
 
 From [GrandPrixPicks.com](https://grandprixpicks.com).

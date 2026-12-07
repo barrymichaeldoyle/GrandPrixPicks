@@ -145,6 +145,8 @@ type RaceEventPageProps = {
     schedule: ReactNode;
     news: ReactNode;
     track: ReactNode;
+    /** The circuit map, beside the header. */
+    map: ReactNode;
     championship: ReactNode;
   } | null;
   PredictionFormComponent?: ComponentType<PredictionFormSlotProps>;
@@ -674,6 +676,7 @@ export function RaceEventPage({
         }
         weekendScheduleContent={weekendContent?.schedule}
         headerStatusLine={weekendContent?.status}
+        headerMapContent={weekendContent?.map}
         championshipContent={weekendContent?.championship}
         newsContent={weekendContent?.news}
       />

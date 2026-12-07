@@ -41,6 +41,7 @@ import { racePageTitle } from '@/lib/racePageTitle';
 import { getCircuitSeoFacts } from '@/lib/circuitSeoFacts';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+import { getNamedCornersForRace } from '@grandprixpicks/shared/raceContent';
 import {
   breadcrumbSchema,
   raceOgImageUrl,
@@ -54,6 +55,7 @@ import {
   type ScheduleOutcome,
 } from '@/components/race-writeups/RaceWriteupWeekendSchedule';
 import { TrackStory } from '@/components/race-weekend/TrackStory';
+import { CircuitLapMap } from '@/components/race-writeups/CircuitLapMap';
 import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
@@ -939,6 +941,13 @@ function buildWeekendContent({
         </div>
       ) : null,
     track: <TrackStory raceSlug={race.slug} raceName={race.name} />,
+    map: circuit ? (
+      <CircuitLapMap
+        circuitSlug={circuit.slug}
+        circuitName={circuit.name}
+        corners={getNamedCornersForRace(race.slug)}
+      />
+    ) : null,
     // Standings only in the three weeks before the race, while they are what
     // the weekend is being fought over. Outside that window the block is the
     // text consecutive rounds' pages share most (`docs/race-weekend-page.md`).

@@ -909,16 +909,22 @@ describe('the off-season screen', () => {
       .off_season;
   }
 
-  it('lists testing and round 1 for the season it waits for', () => {
-    expect(offSeason('2026-12-08T09:00:00Z')).toEqual({
-      title: 'Formula 1 2027',
-      events: [
-        { name: 'Testing', detail: 'Bahrain', dates: '24 – 27 Feb' },
-        { name: 'Bahrain GP', detail: 'Round 1', dates: '12 – 14 Mar' },
-      ],
+  it('heads with round 1 and leads with testing', () => {
+    const screen = offSeason('2026-12-08T09:00:00Z');
+    expect(screen).toMatchObject({
+      race: {
+        name: 'Bahrain Grand Prix',
+        circuit: 'Bahrain International Circuit',
+        flag_url: 'https://grandprixpicks.com/flags/bh.svg',
+        round: 1,
+        dates: '12 – 14 Mar',
+      },
+      lead: { label: '2027 pre-season testing', value: '24 – 27 Feb' },
       season_picks: null,
       url: 'https://grandprixpicks.com/t/off',
     });
+    expect(screen?.lap).toMatchObject({ width: 1000 });
+    expect(screen?.lap?.d).toMatch(/^M/);
   });
 
   it('asks for season picks from the moment they open', () => {
@@ -936,21 +942,18 @@ describe('the off-season screen', () => {
     const testing = offSeason('2027-02-25T09:00:00Z');
     expect(testing?.season_picks).toBe(null);
     expect(testing?.url).toBe('https://grandprixpicks.com/t/off');
-    expect(testing?.events.map((event) => event.name)).toEqual([
-      'Testing',
-      'Bahrain GP',
-    ]);
-    expect(
-      offSeason('2027-02-28T00:00:00Z')?.events.map((event) => event.name),
-    ).toEqual(['Bahrain GP']);
+    expect(testing?.lead?.value).toBe('24 – 27 Feb');
+    const after = offSeason('2027-02-28T00:00:00Z');
+    expect(after?.lead).toBe(null);
+    expect(after?.race?.name).toBe('Bahrain Grand Prix');
   });
 
   it('keeps calendar days whole in a zone west of Greenwich', () => {
-    const events = offSeason('2026-12-08T09:00:00Z', {
+    const screen = offSeason('2026-12-08T09:00:00Z', {
       timeZone: 'America/Los_Angeles',
       locale: 'en-US',
-    })?.events;
-    expect(events?.map((event) => event.dates)).toEqual([
+    });
+    expect([screen?.lead?.value, screen?.race?.dates]).toEqual([
       'Feb 24 – 27',
       'Mar 12 – 14',
     ]);

@@ -86,15 +86,20 @@
 </div>
 {% elsif off_season %}
 {% comment %}
-  The off-season: the season and the QR code, what comes before it, the
-  call to make season picks while they are open, then the news.
+  The off-season, laid out like a weekend: round 1's header with the QR code,
+  pre-season testing as the lead, round 1's lap outline, the season picks
+  call while it is open, then the news.
 {% endcomment %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
+  {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
+  {% comment %}The QR code beside the lead, not the header: beside the header it wrapped "Bahrain Grand Prix" onto three lines in portrait.{% endcomment %}
   <div class="flex flex--row flex--center-y gap--medium w--full">
-    <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "lg:title--large" %}</div>
+    <div class="grow flex flex--col flex--center gap--xsmall">
+      {% if off_season.lead %}{% render "lead", lead: off_season.lead, label_size: "title--small lg:title--large", size: "value--medium lg:value--xlarge" %}{% endif %}
+    </div>
     <div class="flex-none">{% render "qr", url: off_season.url %}</div>
   </div>
-  {% render "off_season_events", off_season: off_season, name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+  {% render "lap_outline", lap: off_season.lap, id: "half-vertical", track: 40, inner: 15, box_class: "h--[64px] portrait:h--[120px] lg:h--[110px] lg:portrait:h--56" %}
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
   {% comment %}h--0 with grow fixes the news's height before overflow measures it, so headlines that do not fit are dropped rather than drawn under the title bar.{% endcomment %}
   <div class="grow h--0 w--full">

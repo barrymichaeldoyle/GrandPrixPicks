@@ -238,11 +238,11 @@ function TrmnlPage() {
               Grand Prix Picks, or the race page when there isn’t one.
             </p>
             <p>
-              Between seasons, most of the screen goes to Formula 1 news. Beside
-              it are the dates still to come before the opening race: pre-season
-              testing and round 1. From the day season picks open until testing
-              starts, the screen also asks you to make yours, and the QR code
-              leads there.
+              Between seasons, the header names the new season’s opening round,
+              with its flag and dates. Pre-season testing takes the lead’s
+              place, above a map of the circuit, and the news fills the other
+              column. From the day season picks open until testing starts, the
+              screen also asks you to make yours, and the QR code leads there.
             </p>
           </div>
         </section>

@@ -51,24 +51,25 @@
 </div>
 {% elsif off_season %}
 {% comment %}
-  The off-season: the season and what comes before it on the left, with the
-  QR code; the news fills the right. While season picks are open, their call
-  takes the events' place in landscape: the QR code leads to both. Portrait
-  is tall enough for the call, the events and the news, stacked.
+  The off-season, laid out like a weekend: round 1's header, and pre-season
+  testing as the lead beside the QR code; the news fills the other column,
+  under the season picks call while it is open.
 {% endcomment %}
-<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--top layout--stretch-x gap--large portrait:gap--medium">
-  <div class="flex flex--col flex--stretch-x gap--small w--[45%] portrait:w--full">
-    <div class="flex flex--row flex--center-y gap--small w--full">
-      <div class="grow">{% render "off_season_title", off_season: off_season, title_size: "lg:title--large" %}</div>
+<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y layout--stretch-x gap--large">
+  <div class="flex flex--col flex--stretch-x gap--small flex-none portrait:w--full">
+    {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--base", detail_size: "lg:label--base", flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
+    <div class="flex flex--row flex--center-y gap--medium w--full">
+      <div class="grow flex flex--col flex--center gap--xsmall">
+        {% if off_season.lead %}{% render "lead", lead: off_season.lead, label_size: "title--small lg:title--base", size: "value--small portrait:value--medium lg:value--large" %}{% endif %}
+      </div>
       <div class="flex-none">{% render "qr", url: off_season.url %}</div>
     </div>
-    {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-    <div class="{% if off_season.season_picks %}hidden portrait:block{% endif %}">
-      {% render "off_season_events", off_season: off_season, name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-    </div>
   </div>
-  <div class="grow h--full portrait:h--0 w--full">
-    {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true %}
+  <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">
+    {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+    <div class="grow h--0 w--full">
+      {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true, top: true %}
+    </div>
   </div>
 </div>
 {% else %}

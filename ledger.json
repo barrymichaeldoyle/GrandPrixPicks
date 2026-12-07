@@ -2117,6 +2117,25 @@
       "expiresAt": "2026-12-07T06:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b158844584d9bf481d581f0"
+    },
+    {
+      "id": "bbd9316c2ed78a4ee8a58f332c7a03188becba39411a13fdcaf3d446ab746958",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "norris-russell-track-limits-investigation-abu-dhabi",
+          "revision": "1dce0ff2c64572874550ffae27c2f70fa50f83628a719ef87138004fbe729d31"
+        }
+      ],
+      "text": "Norris's five-second penalty for leaving the track against Russell drops him from fourth to fifth. McLaren lose third in the constructors' to Red Bull by one point.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=norris-russell-track-limits-investigation-abu-dhabi",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=norris-russell-track-limits-investigation-abu-dhabi&v=1dce0ff2c645",
+      "dueAt": "2026-12-07T07:30:00.000Z",
+      "expiresAt": "2026-12-08T06:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

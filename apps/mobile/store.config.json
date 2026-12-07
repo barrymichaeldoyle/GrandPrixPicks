@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.1.1",
+    "version": "1.2.0",
     "copyright": "2026 Barry Michael Doyle Software Solutions (Pty) Ltd",
     "categories": ["SPORTS", "ENTERTAINMENT"],
     "info": {
@@ -12,7 +12,7 @@
         "keywords": [
           "f1,formula 1,racing,motorsport,prediction,predictor,fantasy,qualifying,sprint,pickem,tipping,game"
         ],
-        "releaseNotes": "Session results now show the full field for practice, qualifying, the sprint and the race, with team colours, gaps to the leader and your own picks marked.\n\nConfetti now falls from the top of the screen when you save picks.\n\nFixes:\n- First picks made as a session locks now save for the sessions still open.\n- The Saved message no longer covers the tab bar.\n- Home shows a message when there is no race to predict.\n- The Cancel button on the display name editor is readable.\n- After your first Top 5, the app goes straight to your team-mate picks.\n- The move and remove buttons in the Top 5 editor are bigger.\n- The timezone list shows each zone's offset, and picks a zone with one tap.\n- VoiceOver reads out saves, errors and lost connection.",
+        "releaseNotes": "Between seasons, Home counts down to round 1 with a start gantry: the 2027 calendar, the grid, season picks, testing and Bahrain.\n\nSeason picks open on 1 January. Predict the championship Top 5 and every team-mate battle before testing.\n\n2027 race pages show a map of the circuit and a piece on what to watch there.\n\nNotification settings are grouped into picks, results, news and season updates.\n\nUntil you follow someone, the feed shows picks from players near you on the season board, each with a Follow button.",
         "marketingUrl": "https://grandprixpicks.com",
         "supportUrl": "https://grandprixpicks.com/support",
         "privacyPolicyUrl": "https://grandprixpicks.com/privacy",

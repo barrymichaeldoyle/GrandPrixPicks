@@ -33,6 +33,8 @@ const LINK_CLASS =
  * They are the figures the viewer's recap page leads with, so the card, the
  * page it links to and the post the share buttons write all say the same
  * thing.
+ * The champion is named only to a viewer with no season of their own: on
+ * "Your 2026 season" it is someone else's result.
  *
  * `leading` as for the picks card (`weekendCardShell`): false while the race
  * that just finished leads the page from the feed above.
@@ -69,7 +71,9 @@ export function DashboardSeasonCard({
       </div>
 
       <dl className="border-t border-border">
-        {champions.length > 0 ? (
+        {/* The champion stands in for a season of the viewer's own: a player
+            who scored gets their own figures instead. */}
+        {viewer === null && champions.length > 0 ? (
           <Row label={champions.length > 1 ? 'Champions' : 'Champion'}>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {champions.map((champion) => (

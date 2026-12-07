@@ -226,8 +226,9 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
 
 - With no race to pick, Home shows `OffSeasonCard`
   (`components/home/OffSeasonCard.tsx`, through `NoRaceHome`) when
-  `seasonRecap.getMyOffSeasonRecap` returns the finished season: "Champion",
-  "Rank", "Points", "Best weekend", and "View your season recap", which opens
+  `seasonRecap.getMyOffSeasonRecap` returns the finished season: "Rank",
+  "Points", "Best weekend" ("Champion" instead, for a player who did not
+  score), and "View your season recap", which opens
   the recap page in the in-app browser. No share buttons (social sharing is
   excluded). It answers null for a guest, and outside the off season, so both
   keep `NoUpcomingRaceCard`. Home's first paint waits for it

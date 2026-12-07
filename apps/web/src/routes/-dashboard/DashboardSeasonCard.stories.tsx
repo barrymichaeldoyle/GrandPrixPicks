@@ -54,7 +54,7 @@ export const DidNotPlay: Story = {
   args: { offSeason: offSeason({ viewer: null }) },
 };
 
-/** Level on points at the top of the season board. */
+/** Level on points at the top of the season board, seen by a non-player. */
 export const JointChampions: Story = {
   args: {
     offSeason: offSeason({
@@ -62,6 +62,7 @@ export const JointChampions: Story = {
         champion,
         { userId: fakeId<'users'>('level'), username: 'ApexPredator' },
       ],
+      viewer: null,
     }),
   },
 };

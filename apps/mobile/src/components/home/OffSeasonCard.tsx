@@ -77,7 +77,8 @@ export function NoRaceHome() {
  * The season just finished, in the weekend card's place on Home: web's
  * `DashboardSeasonCard`, with its labels. Every figure is from the season
  * board (Top 5 plus H2H): the champion is its P1, the viewer's rank and
- * points are their row on it. The recap page opens in the in-app browser, as
+ * points are their row on it. The champion is named only to a viewer with
+ * no season of their own. The recap page opens in the in-app browser, as
  * the season-recap bell row does. No share buttons: social sharing is outside
  * the mobile MVP (`docs/mobile-mvp.md`).
  */
@@ -101,7 +102,9 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
       </View>
 
       <View>
-        {champions.length > 0 ? (
+        {/* The champion stands in for a season of the viewer's own: a player
+            who scored gets their own figures instead. */}
+        {viewer === null && champions.length > 0 ? (
           <Row label={championsLabel(champions.length)}>
             <View className="flex-row flex-wrap gap-x-4 gap-y-1">
               {champions.map((champion) => {

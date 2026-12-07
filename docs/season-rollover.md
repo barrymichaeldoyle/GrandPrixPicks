@@ -30,10 +30,10 @@ file that owns it, so a change there knows to update this.
   round of `getLastRacedSeason` is `finished`. A round is only `finished` once
   its race result is published, so the card cannot appear during the final
   weekend. Everything on it is from the season board (Top 5 plus H2H, the
-  board `/leaderboard` shows and the one that decides the champion): the
-  champion is its P1, and the viewer's "Rank", "Points" and best weekend are
-  their row on it, as their recap page prints them, with a link to that page
-  and its share buttons. For the eight
+  board `/leaderboard` shows and the one that decides the champion). A
+  player who scored sees their "Rank", "Points" and best weekend, their row
+  on it as their recap page prints them, with a link to that page and its
+  share buttons. A player who did not sees the champion, the board's P1. For the eight
   hours after the final race starts it sits under that race's result in the
   feed, as the picks card would (`picksFollowFeed`), then leads. Seeding the
   next season's first race re-runs the query and the picker leads again.
@@ -50,7 +50,9 @@ file that owns it, so a change there knows to update this.
   competition ranking, so players level on points share a place and the next
   place is skipped). Its weekends, best weekend and best session are Top 5
   plus H2H points too, the weekend board's measure
-  (`lib/weekendRank.combinedRankWithinRace`). `topFive` and `h2h` are the
+  (`lib/weekendRank.combinedRankWithinRace`), except that the best weekend
+  is chosen and printed on qualifying and race points only: sprint sessions
+  are left out so a sprint weekend does not win on its extra sessions. `topFive` and `h2h` are the
   detail under it. Every place the recap is expressed uses `combined`: the
   page (`/p/:username/season`), its OG card (`server/routes/og/season.get.ts`),
   the share text (`buildSeasonRecapShareText`), the dashboard card, and the

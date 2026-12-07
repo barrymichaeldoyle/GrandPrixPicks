@@ -83,15 +83,13 @@ describe('DashboardSeasonCard', () => {
     return container;
   }
 
-  it('shows the champion, the viewer’s season and the recap link', () => {
+  it('shows the viewer’s season and the recap link, not the champion', () => {
     const card = render(base);
     expect(card.querySelector('h1')?.textContent).toBe('Your 2026 season');
-    expect(card.textContent).toContain('Champion');
-    expect(card.textContent).toContain('duels');
     expect(card.textContent).toContain('P2 of 2');
     // The leaderboard's own names for the season board's columns.
     const labels = [...card.querySelectorAll('dt')].map((dt) => dt.textContent);
-    expect(labels).toEqual(['Champion', 'Rank', 'Points', 'Best weekend']);
+    expect(labels).toEqual(['Rank', 'Points', 'Best weekend']);
     expect(card.textContent).not.toContain('Top 5');
     expect(card.textContent).toContain('Monaco Grand Prix');
     expect(card.textContent).toContain('41 pts');
@@ -105,6 +103,8 @@ describe('DashboardSeasonCard', () => {
   it('offers the standings, not a recap, to a viewer who did not play', () => {
     const card = render({ ...base, viewer: null });
     expect(card.querySelector('h1')?.textContent).toBe('2026 season');
+    expect(card.textContent).toContain('Champion');
+    expect(card.textContent).toContain('duels');
     expect(card.textContent).not.toContain('Points');
     expect(card.textContent).toContain('Full standings');
     expect(card.querySelector('a[aria-label="Share on X"]')).toBeNull();

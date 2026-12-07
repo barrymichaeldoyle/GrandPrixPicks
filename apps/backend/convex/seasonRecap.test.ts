@@ -60,7 +60,7 @@ async function addScore(
   ctx: Ctx,
   userId: Id<'users'>,
   raceId: Id<'races'>,
-  sessionType: 'quali' | 'race',
+  sessionType: 'quali' | 'race' | 'sprint' | 'sprint_quali',
   breakdown: Pick[],
 ) {
   await ctx.db.insert('scores', {
@@ -387,6 +387,42 @@ describe('seasonRecap.getSeasonRecap', () => {
     expect(duels!.weekends.map((w) => [w.round, w.points])).toEqual([
       [1, 6],
       [2, 6],
+    ]);
+  });
+  it('picks the best weekend on qualifying and race points, sprints left out', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      const ver = await addDriver(ctx, 'VER', 'Red Bull Racing');
+      const me = await addUser(ctx, 'me');
+      const r1 = await addRace(ctx, 1, 'finished');
+      const r2 = await addRace(ctx, 2, 'finished');
+      function pick(points: number) {
+        return [
+          { driverId: ver, predictedPosition: 1, actualPosition: 1, points },
+        ];
+      }
+      // Round 1, a sprint weekend: 30 in all, 10 of it outside the sprints.
+      await addScore(ctx, me, r1, 'sprint_quali', pick(10));
+      await addScore(ctx, me, r1, 'sprint', pick(10));
+      await addScore(ctx, me, r1, 'race', pick(10));
+      // Round 2, a regular weekend: 15.
+      await addScore(ctx, me, r2, 'quali', pick(5));
+      await addScore(ctx, me, r2, 'race', pick(10));
+    });
+
+    const recap = await t.query(api.seasonRecap.getSeasonRecap, {
+      username: 'me',
+      season: 2026,
+    });
+    expect(recap!.bestWeekend).toMatchObject({
+      round: 2,
+      points: 15,
+      top5Points: 15,
+    });
+    // The weekend list still counts every session.
+    expect(recap!.weekends.map((w) => [w.round, w.points])).toEqual([
+      [1, 30],
+      [2, 15],
     ]);
   });
 });

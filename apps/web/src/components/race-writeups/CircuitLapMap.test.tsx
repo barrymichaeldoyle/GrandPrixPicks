@@ -1,9 +1,25 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 
 import { CircuitLapMap } from './CircuitLapMap';
+
+// Every circuit has sectors today; one without stands in for a new circuit
+// that has none yet.
+vi.mock('@grandprixpicks/shared/circuitLaps', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/circuitLaps')>();
+  return {
+    ...actual,
+    getCircuitLap: (slug: string) => {
+      const lap = actual.getCircuitLap(
+        slug === 'no-sectors' ? 'portimao' : slug,
+      );
+      return lap && slug === 'no-sectors' ? { ...lap, sectors: null } : lap;
+    },
+  };
+});
 
 describe('CircuitLapMap', () => {
   it('draws the lap, its three sectors and every corner', () => {
@@ -34,11 +50,10 @@ describe('CircuitLapMap', () => {
   });
 
   it('draws a circuit without sector data as one neutral line', () => {
-    const lap = getCircuitLap('portimao')!;
-    expect(lap.sectors).toBeNull();
+    expect(getCircuitLap('no-sectors')!.sectors).toBeNull();
     const html = renderToStaticMarkup(
       <CircuitLapMap
-        circuitSlug="portimao"
+        circuitSlug="no-sectors"
         circuitName="Portimão"
         corners={[]}
       />,

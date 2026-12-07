@@ -26,7 +26,8 @@
  *   venue's club circuits and pit lanes by shape, not by name.
  * - **OpenF1's sector times** (`<slug>.sectors.json`): where one race lap's
  *   car was when sectors 1 and 2 ended. Same feed, same frame. A circuit F1
- *   has not raced at since OpenF1 began (2023) has no sectors.
+ *   has not raced at since OpenF1 began (2023) has none, so its ends are
+ *   read by hand off the sector colours on formula1.com's map (`from`).
  *
  * Each circuit is turned to sit the way up formula1.com's map draws it, which
  * is how fans know it: `rotationDeg` is measured by
@@ -117,95 +118,95 @@ type CircuitSource = {
 
 /** Every circuit on the calendar we draw, in 2027 round order. */
 const CIRCUITS: readonly CircuitSource[] = [
-  { slug: 'sakhir', circuitKey: 63, rotationDeg: 267.8 },
-  { slug: 'jeddah', circuitKey: 149, rotationDeg: 248.8 },
+  { slug: 'sakhir', circuitKey: 63, rotationDeg: 264.1 },
+  { slug: 'jeddah', circuitKey: 149, rotationDeg: 249.3 },
   {
     slug: 'albert-park',
     circuitKey: 10,
-    rotationDeg: 314.7,
+    rotationDeg: 314.8,
     osmRelations: [280443],
   },
   {
     slug: 'suzuka',
     circuitKey: 46,
-    rotationDeg: 359.9,
+    rotationDeg: 359.8,
     osmRelations: [284570],
   },
   {
     slug: 'shanghai',
     circuitKey: 49,
-    rotationDeg: 123.9,
+    rotationDeg: 120.5,
     osmRelations: [2094941],
   },
-  { slug: 'miami', circuitKey: 151, rotationDeg: 1.1 },
+  { slug: 'miami', circuitKey: 151, rotationDeg: 346.0 },
   {
     slug: 'gilles-villeneuve',
     circuitKey: 23,
-    rotationDeg: 295.3,
+    rotationDeg: 302.7,
     osmRelations: [284595],
   },
-  { slug: 'monaco', circuitKey: 22, rotationDeg: 45.7, osmRelations: [148194] },
+  { slug: 'monaco', circuitKey: 22, rotationDeg: 49.6, osmRelations: [148194] },
   {
     slug: 'portimao',
     circuitKey: 147,
-    rotationDeg: 97,
+    rotationDeg: 286.1,
     osmRelations: [7509968],
   },
   {
     slug: 'silverstone',
     circuitKey: 2,
-    rotationDeg: 90.1,
+    rotationDeg: 91.8,
     osmRelations: [51160],
   },
   {
     slug: 'red-bull-ring',
     circuitKey: 19,
-    rotationDeg: 336.4,
+    rotationDeg: 350.9,
     osmRelations: [5309181],
   },
-  { slug: 'spa', circuitKey: 7, rotationDeg: 263.8, osmRelations: [284560] },
+  { slug: 'spa', circuitKey: 7, rotationDeg: 258.9, osmRelations: [284560] },
   {
     slug: 'hungaroring',
     circuitKey: 4,
-    rotationDeg: 50.1,
+    rotationDeg: 49.7,
     osmRelations: [284557],
   },
-  { slug: 'monza', circuitKey: 39, rotationDeg: 262, osmRelations: [284565] },
+  { slug: 'monza', circuitKey: 39, rotationDeg: 261.5, osmRelations: [284565] },
   {
     slug: 'madring',
     circuitKey: 153,
-    rotationDeg: 90.5,
+    rotationDeg: 88.3,
     osmRelations: [18813472],
   },
   {
     slug: 'baku',
     circuitKey: 144,
-    rotationDeg: 58.0,
+    rotationDeg: 54.9,
     osmRelations: [11266687],
   },
-  { slug: 'istanbul-park', circuitKey: 59, rotationDeg: 12.1 },
+  { slug: 'istanbul-park', circuitKey: 59, rotationDeg: 10.4 },
   {
     slug: 'marina-bay',
     circuitKey: 61,
-    rotationDeg: 191.3,
+    rotationDeg: 359.2,
     osmRelations: [421263],
   },
-  { slug: 'cota', circuitKey: 9, rotationDeg: 5.1, osmRelations: [6537729] },
+  { slug: 'cota', circuitKey: 9, rotationDeg: 5.2, osmRelations: [6537729] },
   {
     slug: 'mexico-city',
     circuitKey: 65,
-    rotationDeg: 353.7,
+    rotationDeg: 357.3,
     osmRelations: [16251935],
   },
-  { slug: 'interlagos', circuitKey: 14, rotationDeg: 89.6 },
+  { slug: 'interlagos', circuitKey: 14, rotationDeg: 89.9 },
   {
     slug: 'las-vegas',
     circuitKey: 152,
-    rotationDeg: 272.9,
+    rotationDeg: 271.7,
     osmRelations: [16696508],
   },
-  { slug: 'lusail', circuitKey: 150, rotationDeg: 298.8 },
-  { slug: 'yas-marina', circuitKey: 70, rotationDeg: 99.8 },
+  { slug: 'lusail', circuitKey: 150, rotationDeg: 298.7 },
+  { slug: 'yas-marina', circuitKey: 70, rotationDeg: 97.9 },
 ];
 
 type Raw = {
@@ -223,9 +224,11 @@ type Raw = {
 };
 
 type Sectors = {
-  session_key: number;
-  driver_number: number;
-  lap_number: number;
+  session_key?: number;
+  driver_number?: number;
+  lap_number?: number;
+  /** Set where the ends were read off formula1.com's map instead. */
+  from?: string;
   /** Where sectors 1 and 2 ended, in the lap's raw frame. */
   ends: [[number, number], [number, number]];
 };
@@ -785,7 +788,19 @@ async function fetchRaw(source: CircuitSource) {
     throw new Error(`${source.slug}: neither MultiViewer nor OpenF1 has a lap`);
   }
   writeFileSync(rawFile(source.slug), `${JSON.stringify(raw)}\n`);
-  writeFileSync(sectorsFile(source.slug), `${JSON.stringify(sectors)}\n`);
+  // Where OpenF1 has no sectors, a file read off formula1.com's map (it
+  // says so in `from`) stays.
+  const kept =
+    !sectors &&
+    existsSync(sectorsFile(source.slug)) &&
+    (
+      JSON.parse(readFileSync(sectorsFile(source.slug), 'utf8')) as {
+        from?: string;
+      } | null
+    )?.from;
+  if (!kept) {
+    writeFileSync(sectorsFile(source.slug), `${JSON.stringify(sectors)}\n`);
+  }
   await fetchOsm(source);
 }
 

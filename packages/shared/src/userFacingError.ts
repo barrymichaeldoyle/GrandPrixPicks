@@ -2,11 +2,35 @@
  * Maps a server error's text to a short message a player can act on.
  *
  * Shared by web and mobile so both say the same thing about the same failure.
- * Each app unwraps its own error first (a `ConvexError`'s `data` holds the
- * plain server message; `message` adds the client's stack and request id) and
- * passes the text here. Convex hides the text of a plain `Error` in
- * production, so a rejection meant for players has to be a `ConvexError`.
+ * Each app turns its error into text with `errorMessageText` and passes it
+ * here. Convex hides the text of a plain `Error` in production, so a rejection
+ * meant for players has to be a `ConvexError`.
  */
+
+/**
+ * The text of a thrown value. An expected rejection arrives as a
+ * `ConvexError`, whose string `data` is the plain server message; its
+ * `message` adds the client's stack and request id.
+ *
+ * Recognised by the `Symbol.for('ConvexError')` brand Convex itself checks,
+ * so this package needs no dependency on `convex`.
+ */
+export function errorMessageText(error: unknown): string {
+  if (error instanceof Error) {
+    const branded = error as Error & { data?: unknown } & Record<
+        symbol,
+        unknown
+      >;
+    if (
+      branded[Symbol.for('ConvexError')] === true &&
+      typeof branded.data === 'string'
+    ) {
+      return branded.data;
+    }
+    return error.message;
+  }
+  return String(error ?? '');
+}
 
 export interface UserFacingErrorDetails {
   message: string;

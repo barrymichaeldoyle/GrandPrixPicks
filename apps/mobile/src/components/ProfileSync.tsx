@@ -1,3 +1,5 @@
+import { getDeviceTimeZone } from '@grandprixpicks/shared/dates';
+
 import { api } from '../integrations/convex/api';
 import { useConvexAuth, useMutation } from 'convex/react';
 import { getLocales } from 'expo-localization';
@@ -33,7 +35,8 @@ export function ProfileSync() {
     }
     syncedRef.current = true;
     syncProfile({
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      // Undefined when the device reports a zone Intl rejects (Etc/Unknown).
+      timezone: getDeviceTimeZone(),
       locale: getLocales()[0]?.languageTag,
     })
       .then((result) => {

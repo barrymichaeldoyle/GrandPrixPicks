@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
 import { SessionConsensusSections } from '@/components/SessionConsensus';
 import type { RaceWriteupData } from '@/lib/raceWriteupLoader';
@@ -16,9 +18,12 @@ import { getSessionsForWeekend } from '@/lib/sessions';
 export function RaceWriteupFinishedResults({
   data,
   venueName,
+  afterResult,
 }: {
   data: Pick<RaceWriteupData, 'race' | 'top5' | 'consensus'>;
   venueName: string;
+  /** Rendered between the official result and the player consensus. */
+  afterResult?: ReactNode;
 }) {
   const { race, top5, consensus } = data;
   const sessions = getSessionsForWeekend(race.hasSprint ?? false).map(
@@ -34,6 +39,7 @@ export function RaceWriteupFinishedResults({
   return (
     <>
       <RaceWriteupOfficialResult sessions={sessions} venueName={venueName} />
+      {afterResult}
       <SessionConsensusSections sessions={consensusSessions} />
     </>
   );

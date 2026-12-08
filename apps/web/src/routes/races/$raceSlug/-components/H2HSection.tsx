@@ -23,6 +23,7 @@ import { encodeShareCardSearch } from '@/lib/og/shareCard';
 import { getRaceSessionLockAt } from '@/lib/raceSessions';
 import type { SessionType } from '@/lib/sessions';
 import { SESSION_LABELS } from '@/lib/sessions';
+import { topFivePositions } from '@/lib/topFivePositions';
 import { buildH2HPicksShareText } from '@/lib/share';
 import { siteConfig } from '@/lib/site';
 import { useNow } from '@/lib/testing/now';
@@ -358,7 +359,5 @@ function topFivePositionsFor(
   const picks =
     predictions?.[session] ??
     Object.values(predictions ?? {}).find((candidate) => candidate != null);
-  return picks
-    ? Object.fromEntries(picks.map((driverId, index) => [driverId, index + 1]))
-    : undefined;
+  return picks ? topFivePositions(picks) : undefined;
 }

@@ -23,6 +23,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { H2HDuelFormGuide } from '@/components/H2HDuelFormGuide';
+import { H2HPickerSkeleton } from '@/components/H2HPickerSkeleton';
 import type { H2HMatchup } from '@/components/H2HMatchupGrid';
 import { NoticeCard } from '@/components/NoticeCard';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
@@ -39,6 +40,12 @@ import {
   WeekendCardSkeleton,
 } from '@/components/WeekendCardSkeleton';
 import { deferUntilAfterLoad } from '@/lib/deferUntilAfterLoad';
+import { usePicksFunnel } from '@/hooks/usePicksFunnel';
+import {
+  initialPicksFunnelState,
+  type PicksFunnelStep,
+} from '@/lib/picksFunnel';
+import { topFivePositions } from '@/lib/topFivePositions';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import type { RaceWriteup } from '@/lib/raceWriteups';
 import { getRaceWriteup } from '@/lib/raceWriteups';
@@ -68,8 +75,6 @@ import {
 type CurrentWeekend = NonNullable<
   FunctionReturnType<typeof api.races.getCurrentWeekend>
 >;
-
-type PicksStep = 'top5' | 'h2h' | 'summary';
 
 type MyWeekendPredictions = FunctionReturnType<
   typeof api.predictions.myWeekendPredictions
@@ -243,21 +248,22 @@ export function DashboardWeekendPicksReady({
   );
   const existingH2H = firstWeekendH2H(myH2H, action?.sessionType);
 
-  const initialStep = resolveInitialStep(action);
-  const [step, setStep] = useState<PicksStep>(initialStep);
-  const [topFiveComplete, setTopFiveComplete] = useState(
-    Boolean(existingTop5?.length === 5) ||
-      action?.kind === 'finish_h2h' ||
-      action?.kind === 'review',
-  );
-  const [topFivePicks, setTopFivePicks] = useState<Id<'drivers'>[]>(
-    existingTop5 ?? [],
-  );
-  const [h2hVisited, setH2HVisited] = useState(
-    initialStep === 'h2h' || initialStep === 'summary',
-  );
+  const [funnel, { dispatch, setTopFiveComplete, setTopFivePicks }] =
+    usePicksFunnel(() => {
+      const initialStep = resolveInitialStep(action?.kind);
+      return initialPicksFunnelState({
+        step: initialStep,
+        topFiveComplete:
+          Boolean(existingTop5?.length === 5) ||
+          action?.kind === 'finish_h2h' ||
+          action?.kind === 'review',
+        topFivePicks: existingTop5 ?? [],
+        h2hVisited: initialStep === 'h2h' || initialStep === 'summary',
+      });
+    });
+  const { step, topFiveComplete, topFivePicks, h2hVisited, pickerGeneration } =
+    funnel;
   const [pickerOpen, setPickerOpen] = useState(Boolean(onModalClose));
-  const [pickerGeneration, setPickerGeneration] = useState(0);
   const [showResults, setShowResults] = useState(false);
   /**
    * Which session's saved card is on screen. Null follows the weekend's own
@@ -267,9 +273,6 @@ export function DashboardWeekendPicksReady({
   const [selectedSession, setSelectedSession] = useState<SessionType | null>(
     null,
   );
-  // Back to Top 5 must stick even when the backend already says "finish H2H"
-  // (otherwise the capability sync effect immediately re-advances to step 2).
-  const suppressStepAutoAdvanceRef = useRef(false);
   /**
    * Read by the capability sync effect, which deliberately does not depend on
    * the open state — a ref keeps the value fresh there without re-running the
@@ -283,33 +286,24 @@ export function DashboardWeekendPicksReady({
 
   // Advance with backend capabilities (e.g. after auto-save). Never pull the
   // player back from a summary they just reached — Edit owns that direction.
+  // Back to Top 5 sticks even when the backend already says "finish H2H", and
+  // while the picker is open the player drives the steps: the Top 5 saves the
+  // instant it is complete, so advancing on that save would snatch the
+  // finished card away and make the Continue button they were reaching for
+  // vanish under their thumb. Both rules live in `picksFunnelReducer`.
+  //
+  // `action` / `existingTop5` are new references most renders, so this syncs
+  // on the capability kind and the pick signature, and rebuilds both from them.
   useEffect(() => {
-    const next = resolveInitialStep(action);
-    setStep((current) => {
-      if (current === 'top5' && (next === 'h2h' || next === 'summary')) {
-        // While the picker is open the player drives the steps. The Top 5
-        // saves the instant it is complete, so this fires on the same beat as
-        // the celebration — advancing here would snatch the finished card away
-        // before they had looked at it, and make the Continue button they were
-        // reaching for vanish under their thumb.
-        if (suppressStepAutoAdvanceRef.current || pickerOpenRef.current) {
-          return current;
-        }
-        return next;
-      }
-      if (current === 'h2h' && next === 'summary') {
-        return 'summary';
-      }
-      return current;
+    dispatch({
+      type: 'capabilitiesChanged',
+      next: resolveInitialStep(actionKind),
+      pickerOpen: pickerOpenRef.current,
+      savedTopFive: existingTop5Key
+        ? (existingTop5Key.split(',') as Id<'drivers'>[])
+        : null,
     });
-    if (existingTop5?.length === 5) {
-      setTopFiveComplete(true);
-      setTopFivePicks(existingTop5);
-    }
-    // `action` / `existingTop5` are new references most renders; sync on the
-    // stable capability + pick signature instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-  }, [actionKind, existingTop5Key]);
+  }, [dispatch, actionKind, existingTop5Key]);
 
   // The last duel saves itself, and that save is what moves the weekend to
   // `summary` — it does not go through the form's `onSuccess`. Without this the
@@ -413,9 +407,7 @@ export function DashboardWeekendPicksReady({
   // session the card below is no longer showing.
   const clockSession = showInteractive ? defaultSession : activeSession;
 
-  const topFivePositions = Object.fromEntries(
-    topFivePicks.map((driverId, index) => [driverId, index + 1]),
-  );
+  const topFiveSlots = topFivePositions(topFivePicks);
 
   /**
    * Latch the tab the first time a saved card is on screen.
@@ -435,23 +427,17 @@ export function DashboardWeekendPicksReady({
   }, [showInteractive, selectedSession, defaultSessionType]);
 
   function continueToH2H() {
-    if (!topFiveComplete) {
-      return;
-    }
-    suppressStepAutoAdvanceRef.current = false;
-    setH2HVisited(true);
-    setStep('h2h');
+    dispatch({ type: 'continueToH2H' });
   }
 
   function goBackToTop5() {
-    suppressStepAutoAdvanceRef.current = true;
-    setStep('top5');
+    dispatch({ type: 'backToTop5' });
   }
 
   function openPicker() {
     setPickerOpen(true);
     if (step === 'h2h') {
-      setH2HVisited(true);
+      dispatch({ type: 'h2hVisited' });
     }
   }
 
@@ -463,7 +449,7 @@ export function DashboardWeekendPicksReady({
    */
   function closePicker() {
     setPickerOpen(false);
-    setPickerGeneration((generation) => generation + 1);
+    dispatch({ type: 'remountPickers' });
     onModalClose?.();
   }
 
@@ -522,16 +508,16 @@ export function DashboardWeekendPicksReady({
 
         {step === 'h2h' && h2hVisited ? (
           matchups === undefined ? (
-            <H2HPickerSkeleton />
+            <H2HPickerSkeleton variant="overlay" />
           ) : (
-            <Suspense fallback={<H2HPickerSkeleton />}>
+            <Suspense fallback={<H2HPickerSkeleton variant="overlay" />}>
               <LazyH2HPredictionForm
                 key={`h2h-${pickerGeneration}`}
                 raceId={weekend.race._id}
                 matchups={matchups}
                 existingPicks={existingH2H ?? undefined}
                 entryMethod="top5_handoff"
-                topFivePositions={topFivePositions}
+                topFivePositions={topFiveSlots}
                 onSuccess={closePicker}
                 onExitPrevious={goBackToTop5}
                 renderInsight={(matchup) => (
@@ -750,15 +736,17 @@ export function DashboardWeekendPicksReady({
 }
 
 function resolveInitialStep(
-  action: ReturnType<typeof getDashboardWeekendAction>,
-): PicksStep {
-  if (!action) {
+  actionKind:
+    | NonNullable<ReturnType<typeof getDashboardWeekendAction>>['kind']
+    | undefined,
+): PicksFunnelStep {
+  if (!actionKind) {
     return 'summary';
   }
-  if (action.kind === 'make_top5') {
+  if (actionKind === 'make_top5') {
     return 'top5';
   }
-  if (action.kind === 'finish_h2h') {
+  if (actionKind === 'finish_h2h') {
     return 'h2h';
   }
   return 'summary';
@@ -1027,7 +1015,7 @@ function PicksInvitation({
   drivers,
   onOpen,
 }: {
-  step: PicksStep;
+  step: PicksFunnelStep;
   topFivePicks: Id<'drivers'>[];
   drivers: Doc<'drivers'>[];
   onOpen: () => void;
@@ -1113,24 +1101,6 @@ function TopFiveStrip({
         ) : null}
       </div>
       <TopFivePicksBar picks={topFivePicks} drivers={drivers} />
-    </div>
-  );
-}
-
-function H2HPickerSkeleton() {
-  return (
-    <div
-      className="grid grid-cols-1 gap-2 pb-2 sm:grid-cols-2"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading team-mate matchups"
-    >
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-[88px] rounded-lg border border-border bg-surface-muted/40"
-        />
-      ))}
     </div>
   );
 }

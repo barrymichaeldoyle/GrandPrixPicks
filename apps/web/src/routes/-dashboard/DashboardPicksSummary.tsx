@@ -21,6 +21,7 @@ import { SharePicksButton } from '@/components/SharePicksButton';
 import { TopFivePicksBar } from '@/components/TopFivePicksBar';
 import { UsernamePrompt } from '@/components/UsernamePrompt';
 import { SESSION_LABELS } from '@/lib/sessions';
+import { topFivePositions } from '@/lib/topFivePositions';
 import { buildPicksMessageText, buildPicksSharePageUrl } from '@/lib/share';
 
 import type { DashboardSessionState } from './dashboardState';
@@ -92,9 +93,7 @@ export function DashboardPicksSummary({
   const h2hTotal = matchups?.length ?? 0;
   const h2hComplete = h2hTotal > 0 && h2hCalled === h2hTotal;
 
-  const topFivePositions = Object.fromEntries(
-    top5.map((driverId, index) => [driverId, index + 1]),
-  );
+  const topFiveSlots = topFivePositions(top5);
 
   const sessionLabel = SESSION_LABELS[session.sessionType];
   const activeDuel =
@@ -360,7 +359,7 @@ export function DashboardPicksSummary({
               raceId={raceId}
               sessionType={session.sessionType}
               matchups={matchups}
-              topFivePositions={topFivePositions}
+              topFivePositions={topFiveSlots}
               onSuccess={() => setH2HOverlayOpen(false)}
               // Eleven stacked rows in a full-screen takeover is a scroll, not
               // a decision.
@@ -388,7 +387,7 @@ export function DashboardPicksSummary({
         selectedDriverId={
           activeDuel ? h2hSelections[activeDuel._id] : undefined
         }
-        topFivePositions={topFivePositions}
+        topFivePositions={topFiveSlots}
         renderInsight={renderInsight}
       />
     </div>

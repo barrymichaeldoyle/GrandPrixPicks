@@ -14,6 +14,13 @@ import { GUEST_SAVE_NOTE } from '@/components/PredictionForm/SubmitRow';
 import type { H2HMatchup } from '@/components/H2HMatchupGrid';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { TopFivePicksBar } from '@/components/TopFivePicksBar';
+import { H2HPickerSkeleton } from '@/components/H2HPickerSkeleton';
+import { usePicksFunnel } from '@/hooks/usePicksFunnel';
+import {
+  initialPicksFunnelState,
+  type PicksFunnelStep,
+} from '@/lib/picksFunnel';
+import { topFivePositions } from '@/lib/topFivePositions';
 import { PICKS_ANCHOR, useRegisterPicksAnchor } from '@/lib/picksAnchor';
 import { resolvePicks } from '@/lib/roster';
 import {
@@ -28,6 +35,7 @@ import {
   clearPredictionDraft,
   loadPredictionDraft,
   setPendingSubmit,
+  type WebTop5Draft,
 } from '@/lib/predictionDrafts';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import {
@@ -35,7 +43,7 @@ import {
   loadH2HPredictionForm,
 } from '@/components/LazyH2HPredictionForm';
 
-type PicksStep = 'top5' | 'h2h';
+type PicksStep = Exclude<PicksFunnelStep, 'summary'>;
 export type LandingPicksInitialStep =
   | 'top5'
   | 'teammate-handoff'
@@ -129,30 +137,36 @@ export function LandingPicks({
   );
   const clerkRuntime = useClerkRuntimeControl();
   const warmHandlers = useClerkWarmHandlers();
-  const [activeStep, setActiveStep] = useState<PicksStep>(
-    rememberedState?.activeStep ?? (initialStep === 'top5' ? 'top5' : 'h2h'),
-  );
-  const [h2hVisited, setH2HVisited] = useState(
-    rememberedState?.h2hVisited ?? initialStep !== 'top5',
-  );
-  const [topFiveComplete, setTopFiveComplete] = useState(
-    rememberedState?.topFiveComplete ?? initialStep === 'teammate-handoff',
-  );
+  const [funnel, { dispatch, setTopFiveComplete, setTopFivePicks }] =
+    usePicksFunnel<PicksStep>(() =>
+      initialPicksFunnelState({
+        step:
+          rememberedState?.activeStep ??
+          (initialStep === 'top5' ? 'top5' : 'h2h'),
+        h2hVisited: rememberedState?.h2hVisited ?? initialStep !== 'top5',
+        topFiveComplete:
+          rememberedState?.topFiveComplete ??
+          initialStep === 'teammate-handoff',
+        topFivePicks: rememberedState?.topFivePicks ?? [],
+      }),
+    );
+  const {
+    step: activeStep,
+    h2hVisited,
+    topFiveComplete,
+    topFivePicks,
+    pickerGeneration,
+  } = funnel;
   const [h2hEntryMethod, setH2HEntryMethod] = useState<
     'manual' | 'top5_handoff'
   >(
     rememberedState?.h2hEntryMethod ??
       (initialStep === 'teammate-handoff' ? 'top5_handoff' : 'manual'),
   );
-  const [topFivePicks, setTopFivePicks] = useState<Id<'drivers'>[]>(
-    rememberedState?.topFivePicks ?? [],
-  );
   const [h2hComplete, setH2HComplete] = useState(
     rememberedState?.h2hComplete ?? false,
   );
   const [top5OverlayOpen, setTop5OverlayOpen] = useState(false);
-  /** Bumped by "Start over" to remount both pickers with empty state. */
-  const [pickerGeneration, setPickerGeneration] = useState(0);
   const [draftNoticeTarget, setDraftNoticeTarget] =
     useState<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -173,9 +187,7 @@ export function LandingPicks({
 
   // Slot number per driver, so a team-mate battle can show the call already
   // made about that driver upstairs instead of asking twice.
-  const topFivePositions = Object.fromEntries(
-    topFivePicks.map((driverId, index) => [driverId, index + 1]),
-  );
+  const topFiveSlots = topFivePositions(topFivePicks);
   // Set when the last duel is called during this visit, as opposed to a card
   // restored already complete: only the first is a moment to move the page.
   // A restored draft can report itself complete on load; only a card the
@@ -247,7 +259,7 @@ export function LandingPicks({
     if (rememberedState || initialStep !== 'top5') {
       return;
     }
-    const draft = loadPredictionDraft<{ picks?: Id<'drivers'>[] }>(
+    const draft = loadPredictionDraft<Partial<WebTop5Draft>>(
       getWebTop5DraftStorageKey(raceId),
     );
     if ((draft?.picks?.length ?? 0) < 5) {
@@ -256,8 +268,7 @@ export function LandingPicks({
     // These two are invisible on their own: they arm the matchups query and
     // mount the team-mate block behind `hidden`, so its chunk and its data load
     // out of sight while the Top 5 stays on screen.
-    setTopFiveComplete(true);
-    setH2HVisited(true);
+    dispatch({ type: 'topFiveDraftRestored' });
 
     // The step itself waits for the chunk. Flipping immediately swapped a real,
     // filled-in Top 5 for eleven skeleton boxes and then swapped those for the
@@ -266,13 +277,13 @@ export function LandingPicks({
     let cancelled = false;
     void loadH2HPredictionForm().then(() => {
       if (!cancelled) {
-        setActiveStep('h2h');
+        dispatch({ type: 'showH2H' });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [initialStep, raceId, rememberedState]);
+  }, [dispatch, initialStep, raceId, rememberedState]);
 
   // Everyone who finishes step 1 needs this chunk, and "Continue to team-mate
   // battles" is a click we can see coming from the moment the picker is on
@@ -301,7 +312,7 @@ export function LandingPicks({
   ]);
 
   function editTopFive() {
-    setActiveStep('top5');
+    dispatch({ type: 'backToTop5' });
     captureAnalyticsEvent('landing_picker_step_changed', {
       race_id: raceId,
       race_slug: raceSlug,
@@ -342,14 +353,10 @@ export function LandingPicks({
       clearPredictionDraft(key);
       clearPendingSubmit(key);
     }
-    setTopFivePicks([]);
-    setTopFiveComplete(false);
+    dispatch({ type: 'startOver' });
     setH2HComplete(false);
-    setH2HVisited(false);
     setTop5OverlayOpen(false);
     setH2HEntryMethod('manual');
-    setActiveStep('top5');
-    setPickerGeneration((generation) => generation + 1);
     captureAnalyticsEvent('landing_picks_started_over', {
       race_id: raceId,
       race_slug: raceSlug,
@@ -374,8 +381,7 @@ export function LandingPicks({
       return;
     }
     setH2HEntryMethod('top5_handoff');
-    setH2HVisited(true);
-    setActiveStep('h2h');
+    dispatch({ type: 'continueToH2H' });
     if (!handoffCompletedRef.current) {
       handoffCompletedRef.current = true;
       captureAnalyticsEvent('landing_top5_to_h2h_handoff_completed', {
@@ -603,9 +609,9 @@ export function LandingPicks({
             {h2hVisited ? (
               <>
                 {matchups === undefined ? (
-                  <H2HPickerSkeleton />
+                  <H2HPickerSkeleton variant="page" />
                 ) : (
-                  <Suspense fallback={<H2HPickerSkeleton />}>
+                  <Suspense fallback={<H2HPickerSkeleton variant="page" />}>
                     <LazyH2HPredictionForm
                       key={pickerGeneration}
                       raceId={raceId}
@@ -620,7 +626,7 @@ export function LandingPicks({
                       onSaveIntent={prepareCombinedSave}
                       onStartOver={startOver}
                       onSelectionProgress={handleSelectionProgress}
-                      topFivePositions={topFivePositions}
+                      topFivePositions={topFiveSlots}
                       draftNoticeTarget={
                         activeStep === 'h2h' ? draftNoticeTarget : null
                       }
@@ -807,24 +813,6 @@ function PredictionCardSaveWall({
         Save your picks
       </Button>
       <p className="text-sm text-text-muted">{GUEST_SAVE_NOTE}</p>
-    </div>
-  );
-}
-
-function H2HPickerSkeleton() {
-  return (
-    <div
-      className="grid grid-cols-1 gap-2 pb-2 lg:grid-cols-2 xl:grid-cols-3"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading team-mate matchups"
-    >
-      {Array.from({ length: 11 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-[88px] rounded-lg border border-border bg-surface"
-        />
-      ))}
     </div>
   );
 }

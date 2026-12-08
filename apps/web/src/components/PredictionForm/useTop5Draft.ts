@@ -1,17 +1,14 @@
 import type { Id } from '@convex-generated/dataModel';
 import { useEffect, useState } from 'react';
 
+import { picksSignature } from '@/lib/picksSignature';
 import {
   clearPredictionDraft,
   loadPredictionDraft,
   savePredictionDraft,
+  type WebTop5Draft,
 } from '@/lib/predictionDrafts';
 import { useIsomorphicLayoutEffect } from '@/lib/useIsomorphicLayoutEffect';
-
-type Top5Draft = {
-  picks: Id<'drivers'>[];
-  updatedAt: string;
-};
 
 /**
  * The picks on screen, restored from and written back to the device draft.
@@ -44,7 +41,7 @@ export function useTop5Draft({
   // cascades off it (up to and including the landing page jumping to step 2)
   // resolve inside the same frame as hydration.
   useIsomorphicLayoutEffect(() => {
-    const draft = loadPredictionDraft<Top5Draft>(draftKey);
+    const draft = loadPredictionDraft<WebTop5Draft>(draftKey);
     if (draft && draft.picks.length > 0) {
       setPicks(draft.picks);
       setRestoredDraftAt(suppressDraftRestoredNotice ? null : draft.updatedAt);
@@ -56,7 +53,7 @@ export function useTop5Draft({
   }, [draftKey, existingPicks, initialDraftPicks, suppressDraftRestoredNotice]);
 
   const hasChanges = existingPicks
-    ? JSON.stringify(picks) !== JSON.stringify(existingPicks)
+    ? picksSignature(picks) !== picksSignature(existingPicks)
     : picks.length > 0;
 
   useEffect(() => {
@@ -65,7 +62,7 @@ export function useTop5Draft({
     }
 
     if (hasChanges) {
-      savePredictionDraft<Top5Draft>(draftKey, {
+      savePredictionDraft<WebTop5Draft>(draftKey, {
         picks,
         updatedAt: new Date().toISOString(),
       });

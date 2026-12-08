@@ -1,32 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
-import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
-import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupArticle } from '@/components/race-writeups/RaceWriteupArticle';
-import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
-import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
-import {
-  finishedRaceSummary,
-  RaceWriteupFinishedResults,
-} from '@/components/race-writeups/RaceWriteupFinishedResults';
-import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
 import {
   RACE_WRITEUP_CIRCUIT_ANCHOR,
   RaceWriteupFigure as Figure,
   RaceWriteupSection,
 } from '@/components/race-writeups/RaceWriteupSection';
+import { StandardRaceWriteup } from '@/components/race-writeups/StandardRaceWriteup';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
-import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-  raceWriteupHeroSummary,
-} from '@/lib/raceWriteupPhase';
+import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
-import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 
 const RACE_SLUG = 'singapore-2026';
 
@@ -126,57 +111,25 @@ export const Route = createFileRoute(
 
 function SingaporeGrandPrixPredictionsPage() {
   const data = Route.useLoaderData();
-  const { race, weather, weatherNow, news, nextRace } = data;
-  const phase = getRaceWriteupPhase(race, weatherNow);
-  const isLive = isRaceWriteupLive(phase);
-  const canPick = isLive && (!nextRace || nextRace.slug === RACE_SLUG);
-  const picks = (
-    <RaceWriteupFinish
-      isLive={isLive}
-      phase={phase}
-      raceId={race._id}
-      round={race.round}
-      season={race.season}
-      raceSlug={RACE_SLUG}
-      venueName="Singapore"
-      nextRace={nextRace}
-      hasSprint={race.hasSprint}
-      loadImmediately
-    />
-  );
-
   return (
-    <RaceWriteupPage
-      hero={
-        <RaceWriteupHero
-          flagCode="SG"
-          eyebrow={`09–11 Oct · Marina Bay · Round ${race.round}`}
-          title="Singapore Grand Prix 2026 results"
-          summary={raceWriteupHeroSummary(
-            phase,
-            'The Singapore Grand Prix',
-            'Singapore hosts its first sprint weekend, with one practice session before Sprint Qualifying on Friday.',
-            finishedRaceSummary(data.top5),
-          )}
-          phase={phase}
-          raceSlug={RACE_SLUG}
-          primaryActionTargetId={
-            canPick ? RACE_WRITEUP_PICKS_ANCHOR : undefined
-          }
-          nextRace={phase === 'finished' ? nextRace : undefined}
-          venueName="Singapore"
-          signalsHeading={SIGNALS_HEADING}
-          schedule={{
-            race,
-            timeZone: 'Asia/Singapore',
-            timeZoneLabel: 'Singapore time',
-            weather,
-            now: weatherNow,
-          }}
-        />
-      }
-      storeLinkInFooter={news.items.length === 0}
+    <StandardRaceWriteup
+      data={data}
+      raceSlug={RACE_SLUG}
+      raceName="Singapore Grand Prix"
+      flagCode="SG"
+      venueName="Singapore"
+      signalsHeading={SIGNALS_HEADING}
+      timeZone="Asia/Singapore"
+      timeZoneLabel="Singapore time"
+      summary="Singapore hosts its first sprint weekend, with one practice session before Sprint Qualifying on Friday."
+      hero={{
+        eyebrow: `09–11 Oct · Marina Bay · Round ${data.race.round}`,
+      }}
+      // Race updates and shared story links remain useful after picks lock.
+      newsAfterLock
       reviewedAt={PROSE_REVIEWED_AT}
+      faqs={FAQS}
+      raceReport={<RaceReport />}
       sources={
         <>
           Schedule and circuit:{' '}
@@ -208,47 +161,16 @@ function SingaporeGrandPrixPredictionsPage() {
         </>
       }
     >
-      {/* The weekend's news opens the page, straight after the hero: it is
-          the one thing here that changes between visits, and the section a
-          returning reader is looking for. It can lead now because one column
-          wide the cards fold to their headlines (`WeekendNewsSection`), so the
-          block is a list of six lines rather than the three screens of full
-          cards and an advert it was until October 2026. Renders nothing until
-          there is an item. */}
-      {/* Race updates and shared story links remain useful after picks lock. */}
-      <WeekendNewsSection items={news.items} storePage={RACE_SLUG} />
-      {phase === 'finished' ? (
-        <>
-          <RaceWriteupFinishedResults data={data} venueName="Singapore" />
-          <RaceReport />
-        </>
-      ) : null}
-      <RaceWriteupArticle
-        actions={{
-          phase,
-          raceSlug: RACE_SLUG,
-          venueName: 'Singapore',
-          primaryActionTargetId: canPick
-            ? RACE_WRITEUP_PICKS_ANCHOR
-            : undefined,
-        }}
+      <article
+        aria-label="Singapore weekend preview"
+        className="max-w-[68ch] [&>section]:py-8 sm:[&>section]:py-10"
       >
-        <article
-          aria-label="Singapore weekend preview"
-          className="max-w-[68ch] [&>section]:py-8 sm:[&>section]:py-10"
-        >
-          <SaturdayEvidence />
-          <Circuit />
-          <TyreChoice />
-          <LastYear />
-        </article>
-      </RaceWriteupArticle>
-      {/* The picker directly after the prose: the article is what the page
-          ranks for, and finishing it is the moment a reader is ready to pick. */}
-      {picks}
-
-      <RaceFaqSection faqs={FAQS} />
-    </RaceWriteupPage>
+        <SaturdayEvidence />
+        <Circuit />
+        <TyreChoice />
+        <LastYear />
+      </article>
+    </StandardRaceWriteup>
   );
 }
 

@@ -1,5 +1,5 @@
 import { formatWeekendSpan } from '@/lib/weekendSpan';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
@@ -32,6 +32,11 @@ import { followingRound } from '@/lib/raceWriteups';
  * lost the gate that keeps the pick button off a round whose picks are not
  * open yet, which the others had gained after Austin's opened five days late.
  * A route now supplies its facts and its prose, and the page is built once.
+ *
+ * The five earlier write-ups (Monza, Madrid, Baku, Sepang, Singapore), which
+ * were laid out by hand, are built on it too. They were finished archives by
+ * the time they moved, so the options after `children` keep each page as it
+ * was rather than restyling it. A new write-up should need none of them.
  */
 export function StandardRaceWriteup({
   data,
@@ -48,6 +53,12 @@ export function StandardRaceWriteup({
   faqs,
   raceReport,
   children,
+  hero: heroOverrides,
+  finishedSummary,
+  raceReportBeforeConsensus = false,
+  newsAfterLock = false,
+  rail = true,
+  picksLast = false,
 }: {
   data: RaceWriteupData;
   raceSlug: string;
@@ -56,8 +67,11 @@ export function StandardRaceWriteup({
   flagCode: string;
   /** Where the race is, as players say it: "Las Vegas", "Lusail". */
   venueName: string;
-  /** The circuit section's heading, which the hero also links to. */
-  signalsHeading: string;
+  /**
+   * The circuit section's heading, which the hero also links to. Omit it on
+   * a page with no circuit section.
+   */
+  signalsHeading?: string;
   /** The track's IANA zone; the schedule and the eyebrow dates use it. */
   timeZone: string;
   timeZoneLabel: string;
@@ -74,6 +88,28 @@ export function StandardRaceWriteup({
   raceReport?: ReactNode;
   /** The article's sections. */
   children: ReactNode;
+  /**
+   * Hero props to use instead of the ones built here: a typed eyebrow or
+   * title, no next-race link, a schedule without weather.
+   */
+  hero?: Partial<ComponentProps<typeof RaceWriteupHero>>;
+  /**
+   * The hero's line once the race is finished. Defaults to the podium
+   * (`finishedRaceSummary`).
+   */
+  finishedSummary?: string;
+  /** Put `raceReport` between the official result and the player consensus. */
+  raceReportBeforeConsensus?: boolean;
+  /** Keep the weekend's news at the top after picks lock, not only while live. */
+  newsAfterLock?: boolean;
+  /** The sticky section list and action beside the article on wide screens. */
+  rail?: boolean;
+  /**
+   * End the page with the picker (once finished, the closing panel), after
+   * the FAQs and the next round, instead of putting it straight after the
+   * article.
+   */
+  picksLast?: boolean;
 }) {
   const {
     race,
@@ -93,6 +129,24 @@ export function StandardRaceWriteup({
   // on the day picks open. Austin's opened five days late for want of one.
   const canPick = isLive && (!nextRace || nextRace.slug === raceSlug);
   const primaryActionTargetId = canPick ? RACE_WRITEUP_PICKS_ANCHOR : undefined;
+  const showNews = isLive || newsAfterLock;
+
+  const finish = (
+    <RaceWriteupFinish
+      isLive={isLive}
+      phase={phase}
+      raceId={race._id}
+      round={race.round}
+      season={race.season}
+      raceSlug={raceSlug}
+      venueName={venueName}
+      // Last on the page, a finished weekend links the next round just above
+      // it instead, so the finish does not print it a second time.
+      nextRace={picksLast && isFinished ? undefined : nextRace}
+      hasSprint={race.hasSprint}
+      loadImmediately
+    />
+  );
 
   return (
     <RaceWriteupPage
@@ -105,7 +159,7 @@ export function StandardRaceWriteup({
             phase,
             `The ${raceName}`,
             summary,
-            finishedRaceSummary(data.top5),
+            finishedSummary ?? finishedRaceSummary(data.top5),
           )}
           phase={phase}
           raceSlug={raceSlug}
@@ -120,16 +174,17 @@ export function StandardRaceWriteup({
             weather,
             now: weatherNow,
           }}
+          {...heroOverrides}
         />
       }
-      storeLinkInFooter={!(isLive && news.items.length > 0)}
+      storeLinkInFooter={!(showNews && news.items.length > 0)}
       reviewedAt={reviewedAt}
       sources={sources}
     >
       {/* The weekend's news opens the page: see the Singapore route and
           `docs/race-writeup-lifecycle.md`. Renders nothing until there is an
           item. */}
-      {isLive ? (
+      {showNews ? (
         <WeekendNewsSection items={news.items} storePage={raceSlug} />
       ) : null}
       {/* A finished page leads with what it is an archive of: the result and
@@ -137,26 +192,23 @@ export function StandardRaceWriteup({
           the noindexed race page cannot rank with. Both render nothing until
           there is a scored or locked session. */}
       {isFinished ? (
-        <RaceWriteupFinishedResults data={data} venueName={venueName} />
+        <RaceWriteupFinishedResults
+          data={data}
+          venueName={venueName}
+          afterResult={raceReportBeforeConsensus ? raceReport : undefined}
+        />
       ) : null}
-      {isFinished ? raceReport : null}
-      <RaceWriteupArticle
-        actions={{ phase, raceSlug, venueName, primaryActionTargetId }}
-      >
-        {children}
-      </RaceWriteupArticle>
-      <RaceWriteupFinish
-        isLive={isLive}
-        phase={phase}
-        raceId={race._id}
-        round={race.round}
-        season={race.season}
-        raceSlug={raceSlug}
-        venueName={venueName}
-        nextRace={nextRace}
-        hasSprint={race.hasSprint}
-        loadImmediately
-      />
+      {isFinished && !raceReportBeforeConsensus ? raceReport : null}
+      {rail ? (
+        <RaceWriteupArticle
+          actions={{ phase, raceSlug, venueName, primaryActionTargetId }}
+        >
+          {children}
+        </RaceWriteupArticle>
+      ) : (
+        children
+      )}
+      {picksLast ? null : finish}
       {/* Practice follows the article and the call to pick. It renders
           nothing until there is a session. */}
       {isLive ? (
@@ -179,12 +231,16 @@ export function StandardRaceWriteup({
       <RaceFaqSection faqs={faqs} />
 
       {/* While live, `RaceWriteupFinish` holds the picker, so the next round
-          is linked here; once finished it prints the next round itself. */}
+          is linked here; once finished it prints the next round itself,
+          unless it comes last. */}
       {isLive ? (
         <RaceWriteupNextRound
           nextRace={followingRound(season.races, race.round)}
         />
+      ) : picksLast && isFinished ? (
+        <RaceWriteupNextRound nextRace={nextRace} />
       ) : null}
+      {picksLast ? finish : null}
     </RaceWriteupPage>
   );
 }

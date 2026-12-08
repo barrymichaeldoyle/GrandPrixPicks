@@ -19,6 +19,7 @@ import { HADJAR_DUTCH_GP_LINEUP_NOTE } from './lib/italy2026MonzaNewsCopy';
 import { successorPick } from './lib/lineups';
 import { getRaceTimeZoneFromSlug } from './lib/raceTimezones';
 import { scoreTopFive } from './lib/scoring';
+import { loadSeasonRaceIds, upsertSeasonStanding } from './lib/standings';
 import { scheduleReminder } from './notifications';
 
 type SessionType = 'quali' | 'sprint_quali' | 'sprint' | 'race';
@@ -2818,122 +2819,33 @@ export const backfillStandings = internalMutation({
   args: { season: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const season = args.season ?? 2026;
-    const now = Date.now();
 
-    // ── Top 5 standings ──
-    const allScores = await ctx.db.query('scores').collect();
-    const top5ByUser = new Map<
-      string,
-      { totalPoints: number; raceIds: Set<string> }
-    >();
-    for (const s of allScores) {
-      const entry = top5ByUser.get(s.userId) ?? {
-        totalPoints: 0,
-        raceIds: new Set(),
-      };
-      entry.totalPoints += s.points;
-      entry.raceIds.add(s.raceId);
-      top5ByUser.set(s.userId, entry);
-    }
-
-    let top5Count = 0;
-    for (const [userId, data] of top5ByUser) {
-      const user = await ctx.db.get(userId as Id<'users'>);
-      const existing = await ctx.db
-        .query('seasonStandings')
-        .withIndex('by_user_season', (q) =>
-          q.eq('userId', userId as Id<'users'>).eq('season', season),
-        )
-        .unique();
-
-      if (existing) {
-        await ctx.db.patch(existing._id, {
-          totalPoints: data.totalPoints,
-          raceCount: data.raceIds.size,
-          username: user?.username,
-          displayName: user?.displayName,
-          avatarUrl: user?.avatarUrl,
-          updatedAt: now,
-        });
-      } else {
-        await ctx.db.insert('seasonStandings', {
-          userId: userId as Id<'users'>,
-          season,
-          totalPoints: data.totalPoints,
-          raceCount: data.raceIds.size,
-          username: user?.username,
-          displayName: user?.displayName,
-          avatarUrl: user?.avatarUrl,
-          updatedAt: now,
-        });
+    // Only this season's races: `scores` and `h2hScores` carry no season, and
+    // summing every row a player has would fold earlier seasons into this one.
+    const raceIds = await loadSeasonRaceIds(ctx, season);
+    const top5UserIds = new Set<Id<'users'>>();
+    const h2hUserIds = new Set<Id<'users'>>();
+    for (const raceId of raceIds) {
+      for await (const score of ctx.db
+        .query('scores')
+        .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+        top5UserIds.add(score.userId);
       }
-      top5Count++;
-    }
-
-    // ── H2H standings ──
-    const allH2HScores = await ctx.db.query('h2hScores').collect();
-    const h2hByUser = new Map<
-      string,
-      {
-        totalPoints: number;
-        correctPicks: number;
-        totalPicks: number;
-        raceIds: Set<string>;
+      for await (const score of ctx.db
+        .query('h2hScores')
+        .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+        h2hUserIds.add(score.userId);
       }
-    >();
-    for (const s of allH2HScores) {
-      const entry = h2hByUser.get(s.userId) ?? {
-        totalPoints: 0,
-        correctPicks: 0,
-        totalPicks: 0,
-        raceIds: new Set(),
-      };
-      entry.totalPoints += s.points;
-      entry.correctPicks += s.correctPicks;
-      entry.totalPicks += s.totalPicks;
-      entry.raceIds.add(s.raceId);
-      h2hByUser.set(s.userId, entry);
     }
 
-    let h2hCount = 0;
-    for (const [userId, data] of h2hByUser) {
-      const user = await ctx.db.get(userId as Id<'users'>);
-      const existing = await ctx.db
-        .query('h2hSeasonStandings')
-        .withIndex('by_user_season', (q) =>
-          q.eq('userId', userId as Id<'users'>).eq('season', season),
-        )
-        .unique();
-
-      if (existing) {
-        await ctx.db.patch(existing._id, {
-          totalPoints: data.totalPoints,
-          raceCount: data.raceIds.size,
-          correctPicks: data.correctPicks,
-          totalPicks: data.totalPicks,
-          username: user?.username,
-          displayName: user?.displayName,
-          avatarUrl: user?.avatarUrl,
-          updatedAt: now,
-        });
-      } else {
-        await ctx.db.insert('h2hSeasonStandings', {
-          userId: userId as Id<'users'>,
-          season,
-          totalPoints: data.totalPoints,
-          raceCount: data.raceIds.size,
-          correctPicks: data.correctPicks,
-          totalPicks: data.totalPicks,
-          username: user?.username,
-          displayName: user?.displayName,
-          avatarUrl: user?.avatarUrl,
-          updatedAt: now,
-        });
-      }
-      h2hCount++;
+    for (const userId of top5UserIds) {
+      await upsertSeasonStanding(ctx, 'top5', userId, season, raceIds);
+    }
+    for (const userId of h2hUserIds) {
+      await upsertSeasonStanding(ctx, 'h2h', userId, season, raceIds);
     }
 
-    return { top5Count, h2hCount };
+    return { top5Count: top5UserIds.size, h2hCount: h2hUserIds.size };
   },
 });
 

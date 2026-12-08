@@ -1,3 +1,21 @@
+import type { Id } from '@convex-generated/dataModel';
+
+/*
+ * The stored shapes of the two web drafts, under the keys built by
+ * `getWebTop5DraftStorageKey` / `getWebH2HDraftStorageKey` in
+ * `@grandprixpicks/shared/picks`. Players have drafts saved in these shapes:
+ * changing either strands them.
+ */
+export type WebTop5Draft = {
+  picks: Id<'drivers'>[];
+  updatedAt: string;
+};
+
+export type WebH2HDraft = {
+  selections: Record<string, Id<'drivers'>>;
+  updatedAt: string;
+};
+
 function canUseStorage() {
   return (
     typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'

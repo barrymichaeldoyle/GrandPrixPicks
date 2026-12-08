@@ -8,10 +8,15 @@
  */
 
 import type { UserDateSettings } from '@grandprixpicks/shared/dates';
-import { getCountdownParts } from '@grandprixpicks/shared/dates';
+import { formatWithSettings } from '@grandprixpicks/shared/dates';
+import { formatLockCountdown } from '@grandprixpicks/shared/picks';
 import { useEffect, useState } from 'react';
 
 export type { UserDateSettings } from '@grandprixpicks/shared/dates';
+export {
+  getDeviceTimeZone,
+  isValidTimeZone,
+} from '@grandprixpicks/shared/dates';
 
 type DateLike = number | string | Date;
 
@@ -19,31 +24,18 @@ function toDateInput(value: DateLike): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
-/**
- * Merge `timeZone` into the base options only when settings.timezone is set —
- * keeps the options object identical when no user setting is provided, which
- * matters for tests that assert exact `toLocaleX` call shapes.
- */
-function withTimeZone(
-  base: Intl.DateTimeFormatOptions,
-  settings?: UserDateSettings,
-): Intl.DateTimeFormatOptions {
-  if (settings?.timezone) {
-    return { ...base, timeZone: settings.timezone };
-  }
-  return base;
-}
+// The formatters below go through the shared `formatWithSettings`, which
+// falls back to the device default when a saved zone or locale is one `Intl`
+// rejects. They used to call `toLocaleX` directly and threw instead.
 
 export function formatDate(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  return toDateInput(timestamp).toLocaleDateString(
-    settings?.locale,
-    withTimeZone(
-      { weekday: 'short', month: 'short', day: 'numeric' },
-      settings,
-    ),
+  return formatWithSettings(
+    timestamp,
+    { weekday: 'short', month: 'short', day: 'numeric' },
+    settings,
   );
 }
 
@@ -51,9 +43,10 @@ export function formatTime(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  return toDateInput(timestamp).toLocaleTimeString(
-    settings?.locale,
-    withTimeZone({ hour: 'numeric', minute: '2-digit' }, settings),
+  return formatWithSettings(
+    timestamp,
+    { hour: 'numeric', minute: '2-digit' },
+    settings,
   );
 }
 
@@ -61,12 +54,10 @@ export function formatDateLong(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  return toDateInput(timestamp).toLocaleDateString(
-    settings?.locale,
-    withTimeZone(
-      { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' },
-      settings,
-    ),
+  return formatWithSettings(
+    timestamp,
+    { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' },
+    settings,
   );
 }
 
@@ -74,22 +65,29 @@ export function formatMonthDay(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  return toDateInput(timestamp).toLocaleDateString(
-    settings?.locale,
-    withTimeZone({ month: 'short', day: 'numeric' }, settings),
+  return formatWithSettings(
+    timestamp,
+    { month: 'short', day: 'numeric' },
+    settings,
   );
 }
 
+/** Numeric date and time with seconds: what `toLocaleString()` prints. */
 export function formatDateTime(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  if (!settings || (!settings.timezone && !settings.locale)) {
-    return toDateInput(timestamp).toLocaleString();
-  }
-  return toDateInput(timestamp).toLocaleString(
-    settings.locale,
-    settings.timezone ? { timeZone: settings.timezone } : undefined,
+  return formatWithSettings(
+    timestamp,
+    {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    },
+    settings,
   );
 }
 
@@ -97,9 +95,10 @@ export function formatCalendarDate(
   timestamp: DateLike,
   settings?: UserDateSettings,
 ): string {
-  return toDateInput(timestamp).toLocaleDateString(
-    settings?.locale,
-    withTimeZone({ year: 'numeric', month: 'long', day: 'numeric' }, settings),
+  return formatWithSettings(
+    timestamp,
+    { year: 'numeric', month: 'long', day: 'numeric' },
+    settings,
   );
 }
 
@@ -183,52 +182,9 @@ export function formatSessionClockTime(
   );
 }
 
-/** Whether `Intl` accepts this zone name. */
-export function isValidTimeZone(timeZone: string): boolean {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The device's zone, or undefined when it has none `Intl` will take back.
- *
- * Headless Chrome reports `Etc/Unknown` from `resolvedOptions()`, a name the
- * same engine then rejects with a RangeError (Sentry GRAND-PRIX-PICKS-3C).
- */
-export function getDeviceTimeZone(): string | undefined {
-  if (typeof Intl === 'undefined') {
-    return undefined;
-  }
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return zone && isValidTimeZone(zone) ? zone : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /** Zero-padded countdown, omitting seconds while at least one day remains. */
 function getTimeUntil(timestamp: number): string {
-  const parts = getCountdownParts(timestamp - Date.now());
-
-  if (!parts) {
-    return 'Started';
-  }
-
-  const { days, hours, minutes, seconds } = parts;
-
-  function pad(value: number): string {
-    return String(value).padStart(2, '0');
-  }
-
-  if (days > 0) {
-    return `${pad(days)}d ${pad(hours)}h ${pad(minutes)}m`;
-  }
-  return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  return formatLockCountdown(timestamp - Date.now(), { endedLabel: 'Started' });
 }
 
 /** Live countdown that ticks every second. */

@@ -1,32 +1,20 @@
 import { api } from '@convex-generated/api';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import type { FunctionReturnType } from 'convex/server';
 
 import { DriverBadge } from '@/components/DriverBadge';
 import { Flag } from '@/components/Flag';
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
-import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
-import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
-import { RaceWriteupNextRound } from '@/components/race-writeups/RaceWriteupNextRound';
-import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
-import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
 import {
   RaceWriteupFigure as Figure,
   RaceWriteupSection,
 } from '@/components/race-writeups/RaceWriteupSection';
 import { RaceWriteupTrackMap } from '@/components/race-writeups/RaceWriteupTrackMap';
+import { StandardRaceWriteup } from '@/components/race-writeups/StandardRaceWriteup';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
-import { SessionConsensusSections } from '@/components/SessionConsensus';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import { bucketWeatherNow } from '@/lib/weatherNow';
-import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-  raceWriteupHeroSummary,
-} from '@/lib/raceWriteupPhase';
+import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import {
   FORMULA_THREE_WRITEUP_IMAGE,
@@ -34,9 +22,6 @@ import {
   PIRELLI_MEDIUM_WRITEUP_IMAGE,
 } from '@/lib/madrid2026WriteUpImages';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
-import { routeQuery } from '@/lib/routeQuery';
-
-import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 
 /** The date the hand-written prose on this page was last checked. */
 const PROSE_REVIEWED = getRaceWriteupReviewedAt('madrid-2026');
@@ -151,67 +136,7 @@ const FAQS = [
 
 export const Route = createFileRoute('/f1-2026-madrid-grand-prix-predictions')({
   component: MadridGrandPrixPredictionsPage,
-  loader: async ({ context }) => {
-    await setRaceDataCacheHeaders();
-    const weatherNow = Date.now();
-    const [race, championship, weather, news, consensus, top5, nextRace] =
-      await Promise.all([
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-        ),
-        // Live, for the Spanish drivers' championship places.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.f1Standings.getF1Championship, {}),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.weather.getForWriteup, {
-            raceSlug: RACE_SLUG,
-            now: bucketWeatherNow(weatherNow),
-          }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-        ),
-        // How the field picked each session that has locked: the one thing on
-        // this page no other publication can print. It joins this wave rather
-        // than waiting to learn a session has locked, because it is keyed on
-        // the slug alone, answers empty all week, and has to be in the SSR
-        // HTML — a client subscription would hide it from the crawler that
-        // this page exists for. The backend returns nothing before a lock, so
-        // it can never become an answer sheet.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        // The official top five per session, for the archive. Keyed on the slug
-        // and empty until results publish, so it joins this wave for the same
-        // reason the consensus does: it has to be in the SSR HTML.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        // Read only once this weekend is done, but keyed on nothing, so it
-        // costs this wave no round trip it was not already making.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.getNextRace, {}),
-        ),
-      ]);
-    if (!race) {
-      throw notFound();
-    }
-    return {
-      race,
-      championship,
-      weather,
-      weatherNow,
-      news,
-      consensus,
-      top5,
-      nextRace,
-    };
-  },
+  loader: ({ context }) => loadRaceWriteup(context.queryClient, RACE_SLUG),
   head: ({ loaderData, match }) =>
     raceWriteupPageHead({
       path: PATH,
@@ -237,76 +162,42 @@ export const Route = createFileRoute('/f1-2026-madrid-grand-prix-predictions')({
 });
 
 function MadridGrandPrixPredictionsPage() {
-  const { race, championship, weather, weatherNow, consensus, top5, nextRace } =
-    Route.useLoaderData();
-  const phase = getRaceWriteupPhase(race, weatherNow);
-  const isLive = isRaceWriteupLive(phase);
-  // Only point the hero at the picker once this round is the next on the
-  // calendar, as the standard write-ups do: a pick button on a round whose
-  // picks have not opened leads nowhere.
-  const canPick = isLive && (!nextRace || nextRace.slug === RACE_SLUG);
-  // Madrid is a regular weekend, so the sessions that can carry a consensus
-  // are qualifying and the race, in the order they run. Each one appears the
-  // moment it locks rather than waiting for the race to be scored: a reader
-  // picking their race Top 5 on Saturday evening can see what the field did
-  // with qualifying, which is the half of the game their own entry cannot
-  // show them.
-  const archiveSessions = (['quali', 'race'] as const).map((session) => ({
-    session,
-    classification: top5[session] ?? [],
-    consensus: consensus[session] ?? null,
-  }));
-  const consensusSessions = archiveSessions.flatMap((entry) =>
-    entry.consensus
-      ? [
-          {
-            session: entry.session,
-            consensus: entry.consensus,
-            classification: entry.classification,
-          },
-        ]
-      : [],
-  );
+  const data = Route.useLoaderData();
   // Read off the standings rather than hard-coded, so a seat change during the
   // season cannot leave this section naming a driver at their old team.
-  const spanishDrivers = championship.drivers.filter(
+  const spanishDrivers = data.championship.drivers.filter(
     (driver) => driver.nationality === 'ES',
   );
 
   return (
-    <RaceWriteupPage
-      hero={
-        // No secondary action. The hero's second link was the heading of
-        // "What to watch in practice", the driest section on the page, and
-        // that section came off on 2026-09-21: its figures moved into the
-        // lap section's prose.
-        <RaceWriteupHero
-          flagCode="ES"
-          eyebrow={`11–13 Sep · Madring · Round ${race.round}`}
-          title="2026 Spanish Grand Prix predictions"
-          summary={raceWriteupHeroSummary(
-            phase,
-            'The Spanish Grand Prix',
-            'Norris is on pole for the first Spanish Grand Prix at the Madring, 0.011 seconds ahead of Antonelli. The race is on Sunday.',
-            'Antonelli won the first Grand Prix at the Madring, after a Virtual Safety Car and a slow McLaren stop cost pole-sitter Norris the lead.',
-          )}
-          phase={phase}
-          raceSlug={RACE_SLUG}
-          venueName="Madrid"
-          primaryActionTargetId={
-            canPick ? RACE_WRITEUP_PICKS_ANCHOR : undefined
-          }
-          schedule={{
-            race,
-            timeZone: 'Europe/Madrid',
-            timeZoneLabel: 'Madrid time',
-            weather,
-            now: weatherNow,
-          }}
-        />
-      }
-      storeLinkInFooter
+    <StandardRaceWriteup
+      data={data}
+      raceSlug={RACE_SLUG}
+      raceName="Spanish Grand Prix"
+      flagCode="ES"
+      venueName="Madrid"
+      // No `signalsHeading`, so no secondary action. The hero's second link
+      // was the heading of "What to watch in practice", the driest section on
+      // the page, and that section came off on 2026-09-21: its figures moved
+      // into the lap section's prose.
+      timeZone="Europe/Madrid"
+      timeZoneLabel="Madrid time"
+      summary="Norris is on pole for the first Spanish Grand Prix at the Madring, 0.011 seconds ahead of Antonelli. The race is on Sunday."
+      finishedSummary="Antonelli won the first Grand Prix at the Madring, after a Virtual Safety Car and a slow McLaren stop cost pole-sitter Norris the lead."
+      hero={{
+        eyebrow: `11–13 Sep · Madring · Round ${data.race.round}`,
+        title: '2026 Spanish Grand Prix predictions',
+        nextRace: undefined,
+      }}
+      rail={false}
+      // The next round and the closing panel end the page, where a reader who
+      // has finished with this weekend looks for the next one. The next round
+      // sat between the race story and the preview material, a one-line
+      // section breaking the page in two.
+      picksLast
       reviewedAt={PROSE_REVIEWED_AT}
+      faqs={FAQS}
+      raceReport={<RaceReport />}
       sources={
         <>
           Race facts and schedule:{' '}
@@ -330,45 +221,12 @@ function MadridGrandPrixPredictionsPage() {
         </>
       }
     >
-      {/* The result leads a finished page: a reader arriving after Sunday
-          came for the classification, then how the field picked it and why
-          the two differ. */}
-      {phase === 'finished' ? (
-        <>
-          <RaceWriteupOfficialResult
-            sessions={archiveSessions}
-            venueName="Madrid"
-          />
-          <SessionConsensusSections sessions={consensusSessions} />
-          <RaceReport />
-        </>
-      ) : null}
       <FormulaThreeTest />
       <TrackMap />
       <LaMonumental />
       <TyreChoice />
       <SpanishDrivers drivers={spanishDrivers} />
-
-      <RaceFaqSection faqs={FAQS} />
-
-      {/* At the end, where a reader who has finished with this weekend looks
-          for the next one. It sat between the race story and the preview
-          material, a one-line section breaking the page in two. */}
-      {phase === 'finished' ? (
-        <RaceWriteupNextRound nextRace={nextRace} />
-      ) : null}
-
-      <RaceWriteupFinish
-        isLive={isLive}
-        phase={phase}
-        raceId={race._id}
-        round={race.round}
-        season={race.season}
-        raceSlug={RACE_SLUG}
-        venueName="Madrid"
-        nextRace={phase === 'finished' ? undefined : nextRace}
-      />
-    </RaceWriteupPage>
+    </StandardRaceWriteup>
   );
 }
 

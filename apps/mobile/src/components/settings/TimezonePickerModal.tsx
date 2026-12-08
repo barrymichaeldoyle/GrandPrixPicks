@@ -1,4 +1,5 @@
 import { Ionicons } from '../ui/Ionicons';
+import { getDeviceTimeZone } from '@grandprixpicks/shared/dates';
 import { useState } from 'react';
 
 import { timezoneOffsetLabel } from '../../lib/timezoneOffset';
@@ -116,7 +117,7 @@ export function TimezonePickerModal({
               Use device timezone
             </Text>
             <Text className="text-muted text-xs font-semibold">
-              {Intl.DateTimeFormat().resolvedOptions().timeZone}
+              {getDeviceTimeZone() ?? 'UTC'}
             </Text>
           </View>
           {!currentValue ? (

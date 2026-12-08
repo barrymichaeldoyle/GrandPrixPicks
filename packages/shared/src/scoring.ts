@@ -43,3 +43,23 @@ export function scoreTopFive<DriverId extends string>(params: {
 
   return { total, breakdown };
 }
+
+export type ScoreBand = 'exact' | 'near' | 'top5' | 'miss';
+
+/**
+ * Which scoring band a pick's points fall in: 5 exact, 3 off by one, 1 in the
+ * top five, anything else a miss. Each app maps the band to its own colour
+ * class, since Tailwind needs the class names written out literally.
+ */
+export function scoreBand(points: number): ScoreBand {
+  if (points === 5) {
+    return 'exact';
+  }
+  if (points === 3) {
+    return 'near';
+  }
+  if (points === 1) {
+    return 'top5';
+  }
+  return 'miss';
+}

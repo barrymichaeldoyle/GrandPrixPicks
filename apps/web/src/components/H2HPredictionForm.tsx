@@ -1,6 +1,5 @@
 import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
-import { inferH2HPicks } from '@grandprixpicks/shared/h2hInference';
 import {
   getWebH2HDraftStorageKey,
   getWebTop5DraftStorageKey,
@@ -8,7 +7,7 @@ import {
 import { useConvexAuth, useMutation } from 'convex/react';
 import { Check, Save } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useAutoSaveOnFirstComplete } from '@/hooks/useAutoSaveOnFirstComplete';
 import { useClerkRuntimeControl } from '@/integrations/clerk/runtime-control';
@@ -17,16 +16,15 @@ import {
   analyticsEvents,
   analyticsFailureReason,
 } from '@grandprixpicks/shared/analytics';
+import { deriveH2HSelection } from '@/lib/h2hSelection';
 import {
   clearPendingSubmit,
   clearPredictionDraft,
-  hasPendingSubmit,
-  loadPredictionDraft,
-  savePredictionDraft,
   setPendingSubmit,
 } from '@/lib/predictionDrafts';
 import { toUserFacingMessage } from '@/lib/userFacingError';
-import { useIsomorphicLayoutEffect } from '@/lib/useIsomorphicLayoutEffect';
+import { useH2HDraft } from '@/hooks/useH2HDraft';
+import { useSubmitLifecycle } from '@/hooks/useSubmitLifecycle';
 
 import type { SessionType } from '@/lib/sessions';
 import { Button } from './Button/Button';
@@ -100,33 +98,6 @@ interface H2HPredictionFormProps {
   renderInsight?: (matchup: H2HMatchup) => ReactNode;
 }
 
-type H2HDraft = {
-  selections: Record<string, Id<'drivers'>>;
-  updatedAt: string;
-};
-
-/** Key-order-free, so a merged object compares equal to a saved one. */
-function picksSignature(picks: Record<string, string>): string {
-  return JSON.stringify(
-    Object.keys(picks)
-      .sort()
-      .map((key) => [key, picks[key]]),
-  );
-}
-
-/** Driver ids in Top 5 order, from the slot-per-driver map. */
-function topFiveOrder(
-  positions: Record<string, number | undefined> | undefined,
-): string[] {
-  if (!positions) {
-    return [];
-  }
-  return Object.entries(positions)
-    .filter((entry): entry is [string, number] => entry[1] !== undefined)
-    .sort((a, b) => a[1] - b[1])
-    .map(([driverId]) => driverId);
-}
-
 /** Yield one tick so the final selection renders before its silent backup. */
 const AUTO_SAVE_DELAY_MS = 0;
 
@@ -155,10 +126,8 @@ export function H2HPredictionForm({
   const draftKey = getWebH2HDraftStorageKey(raceId, sessionType);
   const { isAuthenticated } = useConvexAuth();
   const clerkRuntime = useClerkRuntimeControl();
-  const autoSubmitFiredRef = useRef(false);
   const firstSelectionCapturedRef = useRef(false);
   const completedCapturedRef = useRef(false);
-  const authCompletedCapturedRef = useRef(false);
   const sequenceStartedAtRef = useRef<number | null>(null);
 
   /**
@@ -167,19 +136,15 @@ export function H2HPredictionForm({
    * copied in here, so they keep following the Top 5 until the player taps
    * one, and a draft only ever holds what the player actually chose.
    */
-  const [explicitPicks, setExplicitPicks] = useState<
-    Record<string, Id<'drivers'>>
-  >(existingPicks ?? {});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    'idle' | 'success' | 'error'
-  >('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [restoredDraftAt, setRestoredDraftAt] = useState<string | null>(null);
-  const [hasHydratedDraft, setHasHydratedDraft] = useState(false);
-  const [persistedSignature, setPersistedSignature] = useState(() =>
-    picksSignature(existingPicks ?? {}),
-  );
+  const {
+    explicitPicks,
+    setExplicitPicks,
+    restoredDraftAt,
+    setRestoredDraftAt,
+    hasHydratedDraft,
+    persistedSignature,
+    setPersistedSignature,
+  } = useH2HDraft({ draftKey, existingPicks });
   const reportDirtyChange = useEffectEvent((dirty: boolean) =>
     onDirtyChange?.(dirty),
   );
@@ -187,48 +152,51 @@ export function H2HPredictionForm({
     (selected: number, total: number) => onSelectionProgress?.(selected, total),
   );
 
-  // Before the paint, not after: eleven duels flipping from blank to answered
-  // one frame late is the most visible version of that flash on the page.
-  useIsomorphicLayoutEffect(() => {
-    const draft = loadPredictionDraft<H2HDraft>(draftKey);
-    if (draft && Object.keys(draft.selections).length > 0) {
-      setExplicitPicks(draft.selections);
-      setRestoredDraftAt(draft.updatedAt);
-    } else {
-      setExplicitPicks(existingPicks ?? {});
-      setRestoredDraftAt(null);
-    }
-    setPersistedSignature(picksSignature(existingPicks ?? {}));
-    setHasHydratedDraft(true);
-  }, [draftKey, existingPicks]);
+  const {
+    selections,
+    inferredMatchupIds,
+    inferredCount,
+    totalMatchups,
+    selectedCount,
+    allSelected,
+    selectionsSignature,
+    isFirstEntry,
+    hasPlayerChanges,
+    isUnchangedFromSaved,
+  } = deriveH2HSelection({
+    matchups,
+    explicitPicks,
+    topFivePositions,
+    existingPicks,
+    persistedSignature,
+  });
 
-  const inferredPicks = inferH2HPicks(
-    matchups.map((matchup) => ({
-      matchupId: matchup._id as string,
-      driver1Id: matchup.driver1._id,
-      driver2Id: matchup.driver2._id,
-    })),
-    topFiveOrder(topFivePositions),
-  ) as Record<string, Id<'drivers'>>;
-  const selections: Record<string, Id<'drivers'>> = {
-    ...inferredPicks,
-    ...explicitPicks,
-  };
-  /** Duels currently showing the Top 5's answer rather than a tap. */
-  const inferredMatchupIds = new Set(
-    Object.keys(inferredPicks).filter((id) => !(id in explicitPicks)),
-  );
-  const inferredCount = inferredMatchupIds.size;
+  const submission = useSubmitLifecycle({
+    draftKey,
+    isAuthenticated,
+    hasHydratedDraft,
+    canSubmit: allSelected,
+    submitAfterSignIn: () => void handleSubmit({ afterSignIn: true }),
+    // A Top 5 still waiting on the same sign-in has to reach the server
+    // first, and this form is in no position to send it. The ordering bug
+    // actually observed was in the drain (`PendingPickSubmitter`), and is
+    // fixed there; this is the other half of the same invariant. Wherever this
+    // form *is* mounted when auth lands (the race page, where it survives the
+    // transition) it would otherwise fire on its own and beat the ordered
+    // drain to the server.
+    waitForPendingDraftKey: getWebTop5DraftStorageKey(raceId, sessionType),
+    authCompletedEvent:
+      analyticsSource === 'landing'
+        ? {
+            source: analyticsSource,
+            prediction_type: 'h2h',
+            race_id: raceId,
+            session_type: sessionType ?? 'cascade',
+          }
+        : null,
+  });
+  const { isSubmitting, submitStatus, errorMessage } = submission;
 
-  const totalMatchups = matchups.length;
-  const selectedCount = matchups.filter(
-    (matchup) => selections[matchup._id] !== undefined,
-  ).length;
-  const allSelected = totalMatchups > 0 && selectedCount === totalMatchups;
-  const selectionsSignature = picksSignature(selections);
-  const explicitSignature = picksSignature(explicitPicks);
-  const isFirstEntry =
-    !existingPicks || Object.keys(existingPicks).length === 0;
   // Kept apart from `isFirstEntry` on purpose. That flag still means "nothing
   // is saved yet", which is what decides auto-save and confetti; this one only
   // decides what the picker looks like, so a caller can ask for the duel
@@ -243,13 +211,8 @@ export function H2HPredictionForm({
         isFirstEntry &&
         // Signed-out players explicitly choose when to save and create an
         // account; completing the grid must never open auth by surprise.
-        isAuthenticated &&
-        hasHydratedDraft &&
-        !autoSubmitFiredRef.current &&
-        !hasPendingSubmit(draftKey) &&
-        totalMatchups > 0 &&
-        !isSubmitting &&
-        submitStatus !== 'error',
+        submission.autoSaveAllowed &&
+        totalMatchups > 0,
       complete: allSelected,
       picksSignature: selectionsSignature,
       delayMs: AUTO_SAVE_DELAY_MS,
@@ -362,7 +325,7 @@ export function H2HPredictionForm({
     }
 
     setExplicitPicks({ ...explicitPicks, [matchupId]: driverId });
-    setSubmitStatus('idle');
+    submission.markEdited();
   }
 
   async function handleSubmit(options?: {
@@ -375,9 +338,7 @@ export function H2HPredictionForm({
 
     const isSilentBackup = Boolean(options?.autoSaved);
     if (!isSilentBackup) {
-      setIsSubmitting(true);
-      setSubmitStatus('idle');
-      setErrorMessage('');
+      submission.startSubmit();
     }
 
     try {
@@ -419,7 +380,7 @@ export function H2HPredictionForm({
       clearPredictionDraft(draftKey);
       clearPendingSubmit(draftKey);
       setRestoredDraftAt(null);
-      setSubmitStatus('success');
+      submission.succeed();
 
       if (!isSilentBackup) {
         void import('canvas-confetti').then(({ default: confetti }) => {
@@ -448,8 +409,7 @@ export function H2HPredictionForm({
       // Auto-save hides the submit bar; an error has to put it back so the
       // player can retry instead of staring at a finished card that never
       // landed.
-      setSubmitStatus('error');
-      setErrorMessage(
+      submission.fail(
         error instanceof Error
           ? toUserFacingMessage(
               error,
@@ -459,7 +419,7 @@ export function H2HPredictionForm({
       );
     } finally {
       if (!isSilentBackup) {
-        setIsSubmitting(false);
+        submission.finishSubmit();
       }
     }
   }
@@ -490,68 +450,6 @@ export function H2HPredictionForm({
     void handleSubmit();
   }
 
-  useEffect(() => {
-    if (
-      analyticsSource === 'landing' &&
-      isAuthenticated &&
-      hasPendingSubmit(draftKey) &&
-      !authCompletedCapturedRef.current
-    ) {
-      authCompletedCapturedRef.current = true;
-      captureAnalyticsEvent('landing_auth_completed', {
-        source: analyticsSource,
-        prediction_type: 'h2h',
-        race_id: raceId,
-        session_type: sessionType ?? 'cascade',
-      });
-    }
-  }, [analyticsSource, draftKey, isAuthenticated, raceId, sessionType]);
-
-  useEffect(() => {
-    if (
-      !isAuthenticated ||
-      !hasHydratedDraft ||
-      autoSubmitFiredRef.current ||
-      !hasPendingSubmit(draftKey) ||
-      !allSelected ||
-      isSubmitting
-    ) {
-      return;
-    }
-    // A Top 5 still waiting on the same sign-in has to reach the server first,
-    // and this form is in no position to send it: `submitH2HPredictions`
-    // refuses a card from someone with no Top 5 for the race, which is exactly
-    // the state a brand new player is in.
-    //
-    // The ordering bug actually observed was in the drain, not here, and is
-    // fixed there. This is the other half of the same invariant rather than a
-    // second fix for it: wherever this form *is* mounted when auth lands (the
-    // race page, where it survives the transition) it fires on its own and
-    // would beat an ordered drain to the server. Clearing the intent flag
-    // before submitting is what makes that unrecoverable, so the cheap move is
-    // not to start.
-    //
-    // Standing down is safe. `PendingPickSubmitter` is mounted app-wide inside
-    // the authenticated runtime, snapshots both keys at sign-in, and submits
-    // them in order.
-    if (hasPendingSubmit(getWebTop5DraftStorageKey(raceId, sessionType))) {
-      return;
-    }
-    autoSubmitFiredRef.current = true;
-    clearPendingSubmit(draftKey);
-    void handleSubmit({ afterSignIn: true });
-    // The ref guard ensures the pending save fires at most once after auth.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, hasHydratedDraft, draftKey, allSelected, isSubmitting]);
-
-  const hasChanges = selectionsSignature !== persistedSignature;
-  /**
-   * Whether the player has done anything worth keeping. Calls filled in from
-   * the Top 5 are re-derived on every open, so on their own they are neither a
-   * draft to restore nor unsaved work to warn about.
-   */
-  const hasPlayerChanges = explicitSignature !== persistedSignature;
-
   // Effect Events read current callbacks without notifying again just because
   // a parent supplied a new inline function.
   useEffect(() => {
@@ -561,31 +459,6 @@ export function H2HPredictionForm({
   useEffect(() => {
     reportSelectionProgress(selectedCount, totalMatchups);
   }, [selectedCount, totalMatchups]);
-
-  useEffect(() => {
-    if (!hasHydratedDraft) {
-      return;
-    }
-
-    if (hasPlayerChanges) {
-      savePredictionDraft<H2HDraft>(draftKey, {
-        selections: explicitPicks,
-        updatedAt: new Date().toISOString(),
-      });
-      return;
-    }
-
-    clearPredictionDraft(draftKey);
-  }, [draftKey, hasPlayerChanges, hasHydratedDraft, explicitPicks]);
-
-  const isUnchangedFromSaved = Boolean(
-    allSelected &&
-    !hasChanges &&
-    ((existingPicks && Object.keys(existingPicks).length === totalMatchups) ||
-      (isFirstEntry &&
-        persistedSignature === selectionsSignature &&
-        persistedSignature !== picksSignature({}))),
-  );
 
   const submitButtonProps = {
     variant: 'primary' as const,
@@ -635,8 +508,7 @@ export function H2HPredictionForm({
       matchup_count: totalMatchups,
     });
     setExplicitPicks(existingPicks ?? {});
-    setSubmitStatus('idle');
-    setErrorMessage('');
+    submission.reset();
     setRestoredDraftAt(null);
     clearPredictionDraft(draftKey);
     clearPendingSubmit(draftKey);

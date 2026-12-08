@@ -1,13 +1,8 @@
-import { api } from '@convex-generated/api';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
-import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
+import { StandardRaceWriteup } from '@/components/race-writeups/StandardRaceWriteup';
 import { TyreCompoundScale } from '@/components/race-writeups/TyreCompoundSection';
-import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
-import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
-import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
-import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
 import { RaceWriteupPhotoSection } from '@/components/race-writeups/RaceWriteupPhotoLayout';
 import {
   RACE_WRITEUP_CIRCUIT_ANCHOR,
@@ -15,19 +10,9 @@ import {
   RaceWriteupSection,
 } from '@/components/race-writeups/RaceWriteupSection';
 import { RaceWriteupTrackMap } from '@/components/race-writeups/RaceWriteupTrackMap';
-import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
-import { RaceWriteupNextRound } from '@/components/race-writeups/RaceWriteupNextRound';
-import { SessionConsensusSections } from '@/components/SessionConsensus';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import { bucketWeatherNow } from '@/lib/weatherNow';
-import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import { routeQuery } from '@/lib/routeQuery';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-  raceWriteupHeroSummary,
-} from '@/lib/raceWriteupPhase';
+import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import {
@@ -116,60 +101,7 @@ const FAQS = [
 export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
   {
     component: ItalianGrandPrixPredictionsPage,
-    loader: async ({ context }) => {
-      await setRaceDataCacheHeaders();
-      const weatherNow = Date.now();
-      const [race, weather, news, top5, consensus, nextRace] =
-        await Promise.all([
-          context.queryClient.ensureQueryData(
-            routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-          ),
-          context.queryClient.ensureQueryData(
-            routeQuery(api.weather.getForWriteup, {
-              raceSlug: RACE_SLUG,
-              now: bucketWeatherNow(weatherNow),
-            }),
-          ),
-          context.queryClient.ensureQueryData(
-            routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-          ),
-          // The archive half of the page, and the reason it joins this wave
-          // rather than waiting to learn the race is finished: both queries are
-          // keyed on the slug alone, both answer empty while the weekend is
-          // still ahead, and a second wave would cost every preview reader a
-          // round trip to be told nothing. What they must not be is a client
-          // subscription — this is the content a crawler arrives for, so it has
-          // to be in the SSR HTML.
-          context.queryClient.ensureQueryData(
-            routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
-              raceSlug: RACE_SLUG,
-            }),
-          ),
-          context.queryClient.ensureQueryData(
-            routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
-              raceSlug: RACE_SLUG,
-            }),
-          ),
-          // Only read on a finished page, but fetched on every one, because it
-          // is keyed on nothing and so costs this wave no round trip it was not
-          // already making.
-          context.queryClient.ensureQueryData(
-            routeQuery(api.races.getNextRace, {}),
-          ),
-        ]);
-      if (!race) {
-        throw notFound();
-      }
-      return {
-        race,
-        weather,
-        weatherNow,
-        news,
-        top5,
-        consensus,
-        nextRace,
-      };
-    },
+    loader: ({ context }) => loadRaceWriteup(context.queryClient, RACE_SLUG),
     head: ({ loaderData, match }) =>
       raceWriteupPageHead({
         title: '2026 Italian Grand Prix Predictions & Picks',
@@ -195,66 +127,31 @@ export const Route = createFileRoute('/f1-2026-italian-grand-prix-predictions')(
 );
 
 function ItalianGrandPrixPredictionsPage() {
-  const { race, weather, weatherNow, top5, consensus, nextRace } =
-    Route.useLoaderData();
-  const phase = getRaceWriteupPhase(race, weatherNow);
-  const isLive = isRaceWriteupLive(phase);
-  // Only point the hero at the picker once this round is the next on the
-  // calendar, as the standard write-ups do: a pick button on a round whose
-  // picks have not opened leads nowhere.
-  const canPick = isLive && (!nextRace || nextRace.slug === RACE_SLUG);
-  // Monza is a regular weekend, so the archive is qualifying and the race, in
-  // the order they ran. Both queries answer empty until something is
-  // published, which is what keeps this list empty on a preview page rather
-  // than needing its own gate.
-  const archiveSessions = (['quali', 'race'] as const).map((session) => ({
-    session,
-    classification: top5[session] ?? [],
-    consensus: consensus[session] ?? null,
-  }));
-  const consensusSessions = archiveSessions.flatMap((entry) =>
-    entry.consensus
-      ? [
-          {
-            session: entry.session,
-            consensus: entry.consensus,
-            classification: entry.classification,
-          },
-        ]
-      : [],
-  );
-
+  const data = Route.useLoaderData();
   return (
-    <RaceWriteupPage
-      hero={
-        <RaceWriteupHero
-          flagCode="IT"
-          eyebrow={`04–06 Sep · Monza · Round ${race.round}`}
-          title="Italian Grand Prix 2026 predictions"
-          summary={raceWriteupHeroSummary(
-            phase,
-            'The Italian Grand Prix',
-            'Straight-line speed, braking into the chicanes, and long-run pace decide a Monza Top 5.',
-            'The Italian Grand Prix is complete.',
-          )}
-          phase={phase}
-          raceSlug={RACE_SLUG}
-          venueName="Monza"
-          signalsHeading={SIGNALS_HEADING}
-          primaryActionTargetId={
-            canPick ? RACE_WRITEUP_PICKS_ANCHOR : undefined
-          }
-          schedule={{
-            race,
-            timeZone: 'Europe/Rome',
-            timeZoneLabel: 'Monza time',
-            weather,
-            now: weatherNow,
-          }}
-        />
-      }
-      storeLinkInFooter
+    <StandardRaceWriteup
+      data={data}
+      raceSlug={RACE_SLUG}
+      raceName="Italian Grand Prix"
+      flagCode="IT"
+      venueName="Monza"
+      signalsHeading={SIGNALS_HEADING}
+      timeZone="Europe/Rome"
+      timeZoneLabel="Monza time"
+      summary="Straight-line speed, braking into the chicanes, and long-run pace decide a Monza Top 5."
+      finishedSummary="The Italian Grand Prix is complete."
+      hero={{
+        eyebrow: `04–06 Sep · Monza · Round ${data.race.round}`,
+        title: 'Italian Grand Prix 2026 predictions',
+        nextRace: undefined,
+      }}
+      rail={false}
+      // At the end, after the next round, where a reader finished with this
+      // weekend looks for the next one, as on Madrid.
+      picksLast
       reviewedAt={PROSE_REVIEWED_AT}
+      faqs={FAQS}
+      raceReport={<RaceReport />}
       sources={
         <>
           Race facts and schedule:{' '}
@@ -267,43 +164,11 @@ function ItalianGrandPrixPredictionsPage() {
         </>
       }
     >
-      {/* The result leads a finished page. A reader arriving after Sunday
-            came for the classification, and everything below this point is
-            either the geography that was always here or the reasoning that
-            preceded a race that has now been run. */}
-      {phase === 'finished' ? (
-        <>
-          <RaceWriteupOfficialResult
-            sessions={archiveSessions}
-            venueName="Monza"
-          />
-          <SessionConsensusSections sessions={consensusSessions} />
-          <RaceReport />
-        </>
-      ) : null}
       <HeatHazard />
       <Circuit />
       <TrackMap />
       <TyreChoice />
-
-      <RaceFaqSection faqs={FAQS} />
-
-      {/* At the end, where a reader finished with this weekend looks for the
-          next one, as on Madrid. */}
-      {phase === 'finished' ? (
-        <RaceWriteupNextRound nextRace={nextRace} />
-      ) : null}
-
-      <RaceWriteupFinish
-        isLive={isLive}
-        phase={phase}
-        raceId={race._id}
-        round={race.round}
-        season={race.season}
-        raceSlug={RACE_SLUG}
-        venueName="Monza"
-      />
-    </RaceWriteupPage>
+    </StandardRaceWriteup>
   );
 }
 

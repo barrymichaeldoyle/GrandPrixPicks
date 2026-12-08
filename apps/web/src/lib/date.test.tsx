@@ -153,77 +153,70 @@ describe('formatSessionClockTime', () => {
 });
 
 describe('date formatting helpers', () => {
-  it('calls toLocaleDateString with expected short-date options', () => {
-    const dateSpy = vi
-      .spyOn(Date.prototype, 'toLocaleDateString')
-      .mockReturnValue('mock-date');
+  const timestamp = 1_700_000_000_000;
 
-    expect(formatDate(1_700_000_000_000)).toBe('mock-date');
-    expect(dateSpy).toHaveBeenCalledWith(undefined, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    });
+  function intl(options: Intl.DateTimeFormatOptions, locale?: string) {
+    return new Intl.DateTimeFormat(locale, options).format(timestamp);
+  }
+
+  it('formats each preset with its own option set', () => {
+    expect(formatDate(timestamp)).toBe(
+      intl({ weekday: 'short', month: 'short', day: 'numeric' }),
+    );
+    expect(formatTime(timestamp)).toBe(
+      intl({ hour: 'numeric', minute: '2-digit' }),
+    );
+    expect(formatDateLong(timestamp)).toBe(
+      intl({
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    );
+    expect(formatMonthDay(timestamp)).toBe(
+      intl({ month: 'short', day: 'numeric' }),
+    );
+    expect(formatCalendarDate(timestamp)).toBe(
+      intl({ year: 'numeric', month: 'long', day: 'numeric' }),
+    );
   });
 
-  it('calls toLocaleTimeString with expected time options', () => {
-    const timeSpy = vi
-      .spyOn(Date.prototype, 'toLocaleTimeString')
-      .mockReturnValue('mock-time');
-
-    expect(formatTime(1_700_000_000_000)).toBe('mock-time');
-    expect(timeSpy).toHaveBeenCalledWith(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+  it('formats date-time exactly as toLocaleString does', () => {
+    const date = new Date(timestamp);
+    expect(formatDateTime(timestamp)).toBe(date.toLocaleString());
+    expect(formatDateTime(timestamp, { locale: 'en-GB' })).toBe(
+      date.toLocaleString('en-GB'),
+    );
+    expect(
+      formatDateTime(timestamp, {
+        locale: 'en-US',
+        timezone: 'Asia/Tokyo',
+      }),
+    ).toBe(date.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
   });
 
-  it('calls toLocaleDateString with expected long-date options', () => {
-    const dateSpy = vi
-      .spyOn(Date.prototype, 'toLocaleDateString')
-      .mockReturnValue('mock-long-date');
-
-    expect(formatDateLong(1_700_000_000_000)).toBe('mock-long-date');
-    expect(dateSpy).toHaveBeenCalledWith(undefined, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+  it('applies saved settings', () => {
+    expect(
+      formatDate(timestamp, { locale: 'en-US', timezone: 'Asia/Tokyo' }),
+    ).toBe(
+      new Date(timestamp).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'Asia/Tokyo',
+      }),
+    );
   });
 
-  it('calls toLocaleDateString with expected month-day options', () => {
-    const dateSpy = vi
-      .spyOn(Date.prototype, 'toLocaleDateString')
-      .mockReturnValue('mock-calendar-date');
-
-    expect(formatMonthDay(1_700_000_000_000)).toBe('mock-calendar-date');
-    expect(dateSpy).toHaveBeenCalledWith(undefined, {
-      month: 'short',
-      day: 'numeric',
-    });
-  });
-
-  it('calls toLocaleDateString with expected calendar-date options', () => {
-    const dateSpy = vi
-      .spyOn(Date.prototype, 'toLocaleDateString')
-      .mockReturnValue('mock-calendar-date');
-
-    expect(formatCalendarDate(1_700_000_000_000)).toBe('mock-calendar-date');
-    expect(dateSpy).toHaveBeenCalledWith(undefined, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  });
-
-  it('calls toLocaleString for combined date-time values', () => {
-    const dateTimeSpy = vi
-      .spyOn(Date.prototype, 'toLocaleString')
-      .mockReturnValue('mock-datetime');
-
-    expect(formatDateTime(1_700_000_000_000)).toBe('mock-datetime');
-    expect(dateTimeSpy).toHaveBeenCalledWith();
+  it('falls back to the device default for a corrupt saved zone', () => {
+    // These used to throw a RangeError and take the page down with them.
+    expect(formatDate(timestamp, { timezone: 'Etc/Unknown' })).toBe(
+      intl({ weekday: 'short', month: 'short', day: 'numeric' }),
+    );
+    expect(() =>
+      formatDateTime(timestamp, { timezone: 'Not/AZone' }),
+    ).not.toThrow();
   });
 
   it('formats dates in an explicit time zone with a UTC fallback', () => {

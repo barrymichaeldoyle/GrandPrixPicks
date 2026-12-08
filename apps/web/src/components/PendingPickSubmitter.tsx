@@ -12,10 +12,13 @@ import {
   getPendingSubmitSource,
   listPendingSubmitDraftKeys,
   loadPredictionDraft,
+  type WebH2HDraft,
+  type WebTop5Draft,
 } from '@/lib/predictionDrafts';
 
-type Top5Draft = { picks?: Id<'drivers'>[] };
-type H2HDraft = { selections?: Record<string, Id<'drivers'>> };
+// Partial: whatever is in storage was written by an older build, or not by us.
+type Top5Draft = Partial<WebTop5Draft>;
+type H2HDraft = Partial<WebH2HDraft>;
 
 /**
  * Top 5 before Head-to-Head, always.

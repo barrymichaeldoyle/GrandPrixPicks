@@ -283,7 +283,11 @@ export function isAdmin(viewer: { isAdmin?: boolean } | null): boolean {
   return viewer?.isAdmin === true;
 }
 
-function isValidTimeZone(timeZone: string): boolean {
+/**
+ * Whether `Intl` can format in this IANA zone. Shared by the sign-in sync
+ * (which drops a bad detected zone) and the settings form (which refuses one).
+ */
+export function isValidTimeZone(timeZone: string): boolean {
   try {
     new Intl.DateTimeFormat('en', { timeZone });
     return true;

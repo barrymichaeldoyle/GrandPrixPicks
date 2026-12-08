@@ -1,5 +1,6 @@
 import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
+import { formatWeekendCount } from '@grandprixpicks/shared/counts';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
 import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import { useQuery } from '@tanstack/react-query';
@@ -49,9 +50,9 @@ export const Route = createFileRoute('/p/$username/season')({
     return pageMeta({
       title,
       description: recap
-        ? `${recap.combined.points} points from ${recap.combined.weekendsScored} ${
-            recap.combined.weekendsScored === 1 ? 'weekend' : 'weekends'
-          } of F1 predictions on Grand Prix Picks.`
+        ? `${recap.combined.points} points from ${formatWeekendCount(
+            recap.combined.weekendsScored,
+          )} of F1 predictions on Grand Prix Picks.`
         : `${name}'s F1 prediction season on Grand Prix Picks.`,
       path: seasonRecapPath(params.username),
       image: seasonRecapOgImageUrl(params.username, season),

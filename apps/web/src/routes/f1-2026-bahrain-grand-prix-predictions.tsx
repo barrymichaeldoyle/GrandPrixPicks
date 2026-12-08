@@ -1,21 +1,15 @@
-import { api } from '@convex-generated/api';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
-import { RACE_WRITEUP_PICKS_ANCHOR } from '@/components/race-writeups/DeferredRaceWriteupPicks';
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
-import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
-import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
-import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
-import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
 import {
   RACE_WRITEUP_CIRCUIT_ANCHOR,
   RaceWriteupFigure as Figure,
   RaceWriteupSection,
 } from '@/components/race-writeups/RaceWriteupSection';
 import { SepangLapMap } from '@/components/race-writeups/SepangLapMap';
+import { finishedRaceSummary } from '@/components/race-writeups/RaceWriteupFinishedResults';
+import { StandardRaceWriteup } from '@/components/race-writeups/StandardRaceWriteup';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
-import { SessionConsensusSections } from '@/components/SessionConsensus';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import {
@@ -24,13 +18,7 @@ import {
   SEPANG_VETTEL_WRITEUP_IMAGE,
 } from '@/lib/bahrain2026WriteUpImages';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import { routeQuery } from '@/lib/routeQuery';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-  raceWriteupHeroSummary,
-} from '@/lib/raceWriteupPhase';
+import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
 
@@ -99,46 +87,7 @@ const FAQS = [
 export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
   {
     component: BahrainGrandPrixPredictionsPage,
-    loader: async ({ context }) => {
-      await setRaceDataCacheHeaders();
-      const weatherNow = Date.now();
-      const race = await context.queryClient.ensureQueryData(
-        routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-      );
-      if (!race) {
-        throw notFound();
-      }
-      const [news, consensus, top5, nextRace] = await Promise.all([
-        context.queryClient.ensureQueryData(
-          routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-        ),
-        // How the field picked each session that has locked: the one thing
-        // on this page no other publication can print. It has to be in the
-        // SSR HTML — a client subscription would hide it from the crawler
-        // this page exists for. The backend returns nothing before a lock.
-        context.queryClient.ensureQueryData(
-          routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
-            raceSlug: RACE_SLUG,
-          }),
-        ),
-        context.queryClient.ensureQueryData(
-          routeQuery(api.races.getNextRace, {}),
-        ),
-      ]);
-      return {
-        race,
-        weatherNow,
-        news,
-        consensus,
-        top5,
-        nextRace,
-      };
-    },
+    loader: ({ context }) => loadRaceWriteup(context.queryClient, RACE_SLUG),
     head: ({ loaderData, match }) =>
       raceWriteupPageHead({
         path: PATH,
@@ -165,70 +114,52 @@ export const Route = createFileRoute('/f1-2026-bahrain-grand-prix-predictions')(
 );
 
 function BahrainGrandPrixPredictionsPage() {
-  const { race, weatherNow, news, consensus, top5, nextRace } =
-    Route.useLoaderData();
-  const phase = getRaceWriteupPhase(race, weatherNow);
-  const isLive = isRaceWriteupLive(phase);
-  // Only point the hero at the picker once this round is the next on the
-  // calendar, as the standard write-ups do: a pick button on a round whose
-  // picks have not opened leads nowhere.
-  const canPick = isLive && (!nextRace || nextRace.slug === RACE_SLUG);
-  const archiveSessions = (['quali', 'race'] as const).map((session) => ({
-    session,
-    classification: top5[session] ?? [],
-  }));
-  const consensusSessions = archiveSessions.flatMap(
-    ({ session, classification }) => {
-      const sessionConsensus = consensus[session];
-      return sessionConsensus
-        ? [{ session, classification, consensus: sessionConsensus }]
-        : [];
-    },
-  );
-  const podium = top5.race?.slice(0, 3) ?? [];
-  const finishedSummary =
-    podium.length === 3
-      ? `${podium[0]!.displayName} won ahead of ${podium[1]!.displayName} and ${podium[2]!.displayName}. Compare the official Top 5 with how players picked.`
-      : 'The Bahrain Grand Prix at Sepang is complete. Compare the official Top 5 with how players picked.';
-  const archiveNews = news.items.filter((item) =>
+  const data = Route.useLoaderData();
+  const archiveNews = data.news.items.filter((item) =>
     ARCHIVE_NEWS_KEYS.has(item.key),
   );
 
   return (
-    <RaceWriteupPage
-      hero={
-        // Bahrain's flag on a race run in Malaysia is not a bug. The race
-        // keeps its identity and the circuit is a separate fact, which is
-        // exactly the split `circuits.ts` exists to hold. The eyebrow names
-        // Sepang so the two are never read as one.
-        <RaceWriteupHero
-          flagCode="BH"
-          eyebrow={`02–04 Oct · Sepang · Round ${race.round}`}
-          title="2026 Bahrain Grand Prix results at Sepang"
-          summary={raceWriteupHeroSummary(
-            phase,
-            'The Bahrain Grand Prix',
-            'Formula 1 last raced at Sepang in 2017. The 2026 cars have never run here, and this year\u2019s Bahrain Grand Prix is being held in Malaysia.',
-            finishedSummary,
-          )}
-          phase={phase}
-          raceSlug={RACE_SLUG}
-          nextRace={phase === 'finished' ? nextRace : undefined}
-          venueName="Sepang"
-          signalsHeading={SIGNALS_HEADING}
-          primaryActionTargetId={
-            canPick ? RACE_WRITEUP_PICKS_ANCHOR : undefined
-          }
-          schedule={{
-            race,
-            timeZone: 'Asia/Kuala_Lumpur',
-            timeZoneLabel: 'Sepang time',
-            now: weatherNow,
-          }}
+    <StandardRaceWriteup
+      data={data}
+      raceSlug={RACE_SLUG}
+      raceName="Bahrain Grand Prix"
+      // Bahrain's flag on a race run in Malaysia is not a bug. The race keeps
+      // its identity and the circuit is a separate fact, which is exactly the
+      // split `circuits.ts` exists to hold. The eyebrow names Sepang so the
+      // two are never read as one.
+      flagCode="BH"
+      venueName="Sepang"
+      signalsHeading={SIGNALS_HEADING}
+      timeZone="Asia/Kuala_Lumpur"
+      timeZoneLabel="Sepang time"
+      summary="Formula 1 last raced at Sepang in 2017. The 2026 cars have never run here, and this year’s Bahrain Grand Prix is being held in Malaysia."
+      finishedSummary={
+        finishedRaceSummary(data.top5) ??
+        'The Bahrain Grand Prix at Sepang is complete. Compare the official Top 5 with how players picked.'
+      }
+      hero={{
+        eyebrow: `02–04 Oct · Sepang · Round ${data.race.round}`,
+        title: '2026 Bahrain Grand Prix results at Sepang',
+        // The schedule has never carried Sepang's weather.
+        schedule: {
+          race: data.race,
+          timeZone: 'Asia/Kuala_Lumpur',
+          timeZoneLabel: 'Sepang time',
+          now: data.weatherNow,
+        },
+      }}
+      rail={false}
+      raceReport={
+        <WeekendNewsSection
+          items={archiveNews}
+          heading="What decided the race"
+          showStoreCard={false}
         />
       }
-      storeLinkInFooter
+      raceReportBeforeConsensus
       reviewedAt={PROSE_REVIEWED_AT}
+      faqs={FAQS}
       sources={
         <>
           Calendar change:{' '}
@@ -246,40 +177,11 @@ function BahrainGrandPrixPredictionsPage() {
         </>
       }
     >
-      {phase === 'finished' ? (
-        <>
-          <RaceWriteupOfficialResult
-            sessions={archiveSessions}
-            venueName="Sepang"
-          />
-          <WeekendNewsSection
-            items={archiveNews}
-            heading="What decided the race"
-            showStoreCard={false}
-          />
-          <SessionConsensusSections sessions={consensusSessions} />
-        </>
-      ) : null}
       <WhyMalaysia />
       <NoCurrentForm />
       <Circuit />
       <TyreChoice />
-      {/* The picks follow the article and come before the reference material.
-          Most readers stop around two thirds of the way down, so a picker at
-          the foot of the page was one almost nobody reached. */}
-      <RaceWriteupFinish
-        isLive={isLive}
-        phase={phase}
-        raceId={race._id}
-        round={race.round}
-        season={race.season}
-        raceSlug={RACE_SLUG}
-        venueName="Sepang"
-        nextRace={nextRace}
-      />
-
-      <RaceFaqSection faqs={FAQS} />
-    </RaceWriteupPage>
+    </StandardRaceWriteup>
   );
 }
 

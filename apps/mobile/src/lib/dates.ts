@@ -1,4 +1,8 @@
 import type { UserDateSettings } from '@grandprixpicks/shared/dates';
+import {
+  formatWithSettings,
+  safeFormatDate,
+} from '@grandprixpicks/shared/dates';
 import { getRaceTimeZoneFromSlug } from '@grandprixpicks/shared/raceTimezones';
 import { useQuery } from '../integrations/convex/query';
 
@@ -18,44 +22,21 @@ export function formatRaceDate(
 ) {
   const date = new Date(isoDate);
   const raceTimeZone = getRaceTimeZoneFromSlug(raceSlug);
-  const locale = settings?.locale;
-  const tz = settings?.timezone;
 
   return {
-    local: safeFormat(date, locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: tz,
-    }),
-    track: safeFormat(date, locale, {
+    local: formatWithSettings(
+      date,
+      { dateStyle: 'medium', timeStyle: 'short' },
+      settings,
+    ),
+    // Corrupt saved prefs fall back to the device default rather than throw.
+    track: safeFormatDate(date, settings?.locale, {
       dateStyle: 'medium',
       timeStyle: 'short',
       timeZone: raceTimeZone ?? 'UTC',
     }),
     trackTimeZone: raceTimeZone ?? 'UTC',
   };
-}
-
-/**
- * `Intl.DateTimeFormat` throws if given a bad locale/timezone string. Falling
- * back to the device default keeps display alive when prefs are corrupt.
- */
-function safeFormat(
-  date: Date,
-  locale: string | undefined,
-  options: Intl.DateTimeFormatOptions,
-): string {
-  try {
-    return new Intl.DateTimeFormat(locale, options).format(date);
-  } catch {
-    // Drop the (possibly invalid) locale *and* timeZone and fall back to the
-    // device default — keeping timeZone here would re-throw on a corrupt
-    // saved timezone, defeating the whole point of this guard.
-    const { timeZone: _timeZone, ...deviceDefaultOptions } = options;
-    return new Intl.DateTimeFormat(undefined, deviceDefaultOptions).format(
-      date,
-    );
-  }
 }
 
 /**
@@ -76,26 +57,24 @@ export function useUserDateFormat() {
       formatRaceDate(isoDate, raceSlug, settings),
     /** Long form with date + time in the user's preferred zone/locale. */
     formatDateTime: (isoDate: string) =>
-      safeFormat(new Date(isoDate), settings.locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: settings.timezone,
-      }),
+      formatWithSettings(
+        isoDate,
+        { dateStyle: 'medium', timeStyle: 'short' },
+        settings,
+      ),
     /** Short date for calendar rows (e.g. "Sun, May 25"). */
     formatShortDate: (isoDate: string) =>
-      safeFormat(new Date(isoDate), settings.locale, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        timeZone: settings.timezone,
-      }),
+      formatWithSettings(
+        isoDate,
+        { weekday: 'short', month: 'short', day: 'numeric' },
+        settings,
+      ),
     /** Long date with year (e.g. "May 25, 2026"). */
     formatLongDate: (isoDate: string) =>
-      safeFormat(new Date(isoDate), settings.locale, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        timeZone: settings.timezone,
-      }),
+      formatWithSettings(
+        isoDate,
+        { year: 'numeric', month: 'long', day: 'numeric' },
+        settings,
+      ),
   };
 }

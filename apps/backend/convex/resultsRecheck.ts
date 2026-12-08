@@ -20,7 +20,7 @@ import {
   loadDriverNumberMap,
   sleep,
 } from './openF1Results';
-import { publishResultsCore } from './results';
+import { publishResultsCore } from './lib/publishResults';
 import { internalMutation } from './lib/standingsMutations';
 import { sessionTypeValidator } from './lib/validators';
 

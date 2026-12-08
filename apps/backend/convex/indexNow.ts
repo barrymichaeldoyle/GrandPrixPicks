@@ -95,15 +95,34 @@ export const submitPublishedPractice = internalAction({
     submitUrls((origin) => indexNowUrlsForPublishedPractice(origin, raceSlug)),
 });
 
-/** Every stamp the sweep has already announced, as the delta function wants it. */
+/**
+ * The stamps already announced for these URLs, as the delta function wants
+ * them.
+ *
+ * Keyed by the URLs the sweep is looking at, not a read of the whole table:
+ * the delta only ever asks about pages in the live sitemap, and a page that
+ * has left it keeps its row forever, so a full scan would only grow.
+ */
 export const knownSubmissions = internalQuery({
-  args: {},
+  args: { urls: v.array(v.string()) },
   returns: v.array(v.object({ url: v.string(), lastmod: v.string() })),
-  handler: async (ctx) => {
-    const rows = await ctx.db.query('indexNowSubmissions').collect();
-    return rows.map(({ url, lastmod }) => ({ url, lastmod }));
+  handler: async (ctx, { urls }) => {
+    const rows = await Promise.all(
+      [...new Set(urls)].map((url) =>
+        ctx.db
+          .query('indexNowSubmissions')
+          .withIndex('by_url', (q) => q.eq('url', url))
+          .unique(),
+      ),
+    );
+    return rows.flatMap((row) =>
+      row ? [{ url: row.url, lastmod: row.lastmod }] : [],
+    );
   },
 });
+
+/** URLs per `knownSubmissions` call, so a large sitemap stays in budget. */
+const KNOWN_SUBMISSIONS_CHUNK = 500;
 
 /** Bank the stamps a sweep announced, so the next one does not repeat them. */
 export const recordSubmissions = internalMutation({
@@ -179,7 +198,15 @@ export const sweepSitemap = internalAction({
       return { submitted: false, reason: 'sitemap parsed empty' };
     }
 
-    const known = await ctx.runQuery(internal.indexNow.knownSubmissions, {});
+    const urls = entries.map((entry) => entry.loc);
+    const known: Array<{ url: string; lastmod: string }> = [];
+    for (let i = 0; i < urls.length; i += KNOWN_SUBMISSIONS_CHUNK) {
+      known.push(
+        ...(await ctx.runQuery(internal.indexNow.knownSubmissions, {
+          urls: urls.slice(i, i + KNOWN_SUBMISSIONS_CHUNK),
+        })),
+      );
+    }
     const { submit, record } = indexNowSitemapDelta(
       entries,
       new Map(known.map(({ url, lastmod }) => [url, lastmod])),

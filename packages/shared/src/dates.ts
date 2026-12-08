@@ -1,9 +1,10 @@
 /**
  * Date/time primitives shared between web and mobile.
  *
- * Note: the locale-aware *formatters* deliberately live per-app - web builds on
- * `toLocaleX` (its tests assert exact call shapes) while mobile builds on
- * `Intl.DateTimeFormat`. Only the genuinely platform-agnostic pieces live here.
+ * Each app keeps its own named formatters, because their option sets differ
+ * (web's short date is "Sun, May 25", mobile's long one has no weekday). They
+ * all format through `formatWithSettings` here, so a corrupt saved timezone or
+ * locale degrades to the device default on both instead of throwing.
  */
 
 export type UserDateSettings = {
@@ -82,4 +83,71 @@ export function formatRelativeTime(
       ? {}
       : { year: 'numeric' }),
   });
+}
+
+/** Whether `Intl` accepts this zone name. */
+export function isValidTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The device's zone, or undefined when it has none `Intl` will take back.
+ *
+ * Headless Chrome reports `Etc/Unknown` from `resolvedOptions()`, a name the
+ * same engine then rejects with a RangeError (Sentry GRAND-PRIX-PICKS-3C).
+ */
+export function getDeviceTimeZone(): string | undefined {
+  if (typeof Intl === 'undefined') {
+    return undefined;
+  }
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return zone && isValidTimeZone(zone) ? zone : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * `Intl.DateTimeFormat(locale, options).format(date)`, falling back to the
+ * device default when the locale or zone is one `Intl` rejects.
+ *
+ * The fallback drops the locale *and* the zone: keeping a corrupt saved zone
+ * would throw again and defeat the guard.
+ */
+export function safeFormatDate(
+  date: Date,
+  locale: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  } catch {
+    const { timeZone: _timeZone, ...deviceDefaultOptions } = options;
+    return new Intl.DateTimeFormat(undefined, deviceDefaultOptions).format(
+      date,
+    );
+  }
+}
+
+/**
+ * Format with the viewer's saved settings. `timeZone` is added to `options`
+ * only when a zone is saved, so an unset zone means the device's.
+ */
+export function formatWithSettings(
+  value: number | string | Date,
+  options: Intl.DateTimeFormatOptions,
+  settings?: UserDateSettings,
+): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return safeFormatDate(
+    date,
+    settings?.locale,
+    settings?.timezone ? { ...options, timeZone: settings.timezone } : options,
+  );
 }

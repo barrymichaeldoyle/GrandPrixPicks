@@ -1,12 +1,5 @@
-import { parseAmendmentSourceUrl } from '@grandprixpicks/shared/amendmentSource';
-import type { DriverStatus } from '@grandprixpicks/shared/driverStatus';
 import { didParticipate } from '@grandprixpicks/shared/driverStatus';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
-import {
-  getMissingEarlierSessions,
-  getSessionsForWeekend,
-  SESSION_LABELS_FULL,
-} from '@grandprixpicks/shared/sessions';
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
@@ -26,408 +19,28 @@ import {
 } from './lib/auth';
 import type { Stint } from './lib/lineups';
 import { coversRound, loadStintsForSeason, teamForRound } from './lib/lineups';
-import { nextRecheckAt } from './lib/recheckSchedule';
+import {
+  publishResultsCore,
+  requireAmendmentSourceUrl,
+  rollbackResultsCore,
+} from './lib/publishResults';
+import {
+  pushUniqueBatchItem,
+  SCORING_BATCH_SIZE,
+  summarizeH2HScore,
+  type UniqueBatchState,
+  upsertSessionScore,
+} from './lib/resultScoring';
 import { scoreTopFive } from './lib/scoring';
+import {
+  type StandingsKind,
+  upsertSeasonStandingsForUsers,
+} from './lib/standings';
 import { toUserIdentity } from './lib/userIdentity';
 import { rankWithinRace } from './lib/weekendRank';
 import { sessionTypeValidator } from './lib/validators';
 
 type ScoreBreakdownItem = NonNullable<Doc<'scores'>['breakdown']>[number];
-
-const BATCH_SIZE = 20;
-
-export type UniqueBatchState<T extends string> = {
-  seen: Set<T>;
-  batch: T[];
-};
-
-export function pushUniqueBatchItem<T extends string>(
-  state: UniqueBatchState<T>,
-  item: T,
-  batchSize: number,
-): T[] | null {
-  if (state.seen.has(item)) {
-    return null;
-  }
-
-  state.seen.add(item);
-  state.batch.push(item);
-
-  if (state.batch.length < batchSize) {
-    return null;
-  }
-
-  const completed = state.batch;
-  state.batch = [];
-  return completed;
-}
-
-/**
- * Score a user's H2H picks for one session.
- *
- * A matchup with no published result is void — both drivers failed to start,
- * so there is no order to read — and drops out of the total rather than
- * counting against the player. That is what turns an 11-matchup weekend into
- * "9/10" instead of an unwinnable "9/11".
- */
-/**
- * Whether a publish should fire the "your results are in" email and push.
- *
- * Only a session's first publication announces it. Every republish (silent
- * correction, reconciliation against the official classification, or a
- * stewards' amendment, which notifies through its own path) must stay quiet.
- * Exported so the rule is pinned by a test: getting this wrong emails the
- * entire user base.
- */
-export function shouldSuppressResultNotifications(args: {
-  requested?: boolean;
-  isRepublish: boolean;
-}): boolean {
-  return (args.requested ?? false) || args.isRepublish;
-}
-
-export function summarizeH2HScore(
-  predictions: Array<
-    Pick<Doc<'h2hPredictions'>, 'matchupId' | 'predictedWinnerId'>
-  >,
-  h2hResultMap: Map<string, Id<'drivers'>>,
-) {
-  let correctPicks = 0;
-  let totalPicks = 0;
-
-  for (const prediction of predictions) {
-    const actualWinner = h2hResultMap.get(prediction.matchupId.toString());
-    if (!actualWinner) {
-      continue;
-    }
-    totalPicks++;
-    if (prediction.predictedWinnerId === actualWinner) {
-      correctPicks++;
-    }
-  }
-
-  return {
-    correctPicks,
-    totalPicks,
-    points: correctPicks,
-  };
-}
-
-async function rollbackResultsCore(
-  ctx: MutationCtx,
-  args: {
-    raceId: Id<'races'>;
-    sessionType: SessionType;
-    restoreRaceStatus?: 'upcoming' | 'locked' | 'finished';
-  },
-) {
-  const race = await ctx.db.get(args.raceId);
-  if (!race) {
-    throw new Error('Race not found');
-  }
-
-  const season = race.season;
-  const affectedUserIds = new Set<Id<'users'>>();
-  let deletedTop5Scores = 0;
-  let deletedH2HScores = 0;
-  let deletedH2HResults = 0;
-
-  for await (const score of ctx.db
-    .query('scores')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-    )) {
-    affectedUserIds.add(score.userId);
-    await ctx.db.delete(score._id);
-    deletedTop5Scores += 1;
-  }
-
-  for await (const score of ctx.db
-    .query('h2hScores')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-    )) {
-    affectedUserIds.add(score.userId);
-    await ctx.db.delete(score._id);
-    deletedH2HScores += 1;
-  }
-
-  for await (const result of ctx.db
-    .query('h2hResults')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-    )) {
-    await ctx.db.delete(result._id);
-    deletedH2HResults += 1;
-  }
-
-  const result = await ctx.db
-    .query('results')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-    )
-    .unique();
-  if (result) {
-    await ctx.db.delete(result._id);
-  }
-
-  if (args.sessionType === 'race' && args.restoreRaceStatus) {
-    await ctx.db.patch(args.raceId, {
-      status: args.restoreRaceStatus,
-      updatedAt: Date.now(),
-    });
-  }
-
-  // Clean up feed events for this session
-  await ctx.scheduler.runAfter(0, internal.feed.deleteFeedEventsForSession, {
-    raceId: args.raceId,
-    sessionType: args.sessionType,
-  });
-
-  for (const userId of affectedUserIds) {
-    await upsertStandings(ctx, userId, season);
-    await upsertH2HStandings(ctx, userId, season);
-  }
-
-  return {
-    ok: true,
-    deleted: {
-      result: result ? 1 : 0,
-      top5Scores: deletedTop5Scores,
-      h2hResults: deletedH2HResults,
-      h2hScores: deletedH2HScores,
-    },
-    raceStatus:
-      args.sessionType === 'race'
-        ? (args.restoreRaceStatus ?? race.status)
-        : race.status,
-  };
-}
-
-/** Blank means no link; anything else must be an https fia.com URL. */
-function requireAmendmentSourceUrl(value: string | undefined) {
-  if (value === undefined || value.trim() === '') {
-    return undefined;
-  }
-  const url = parseAmendmentSourceUrl(value);
-  if (!url) {
-    throw new Error('The FIA decision link must be an https fia.com URL');
-  }
-  return url;
-}
-
-/** Keep a driver's known status (DNS/DSQ) when an admin re-ticks them as DNF. */
-function existingStatusFor(
-  existing: Doc<'results'> | null,
-  driverId: Id<'drivers'>,
-): DriverStatus | undefined {
-  return existing?.driverStatuses?.find((entry) => entry.driverId === driverId)
-    ?.status;
-}
-
-export async function publishResultsCore(
-  ctx: MutationCtx,
-  args: {
-    raceId: Id<'races'>;
-    classification: Array<Id<'drivers'>>;
-    sessionType?: SessionType;
-    dnfDriverIds?: Array<Id<'drivers'>>;
-    driverStatuses?: Array<{ driverId: Id<'drivers'>; status: DriverStatus }>;
-    suppressNotifications?: boolean;
-    // Controls the automatic reconciliation passes against the official
-    // classification (see lib/recheckSchedule):
-    //   restart — begin the pass schedule from now (default)
-    //   keep    — leave the stored schedule alone; used by the re-check itself
-    //   pause   — stop reconciling, for an admin who has entered results by
-    //             hand and does not want the feed overwriting them
-    recheckSchedule?: 'restart' | 'keep' | 'pause';
-    // When set, this republish is an official amendment (stewards' decision
-    // etc.): the result is stamped with the note and, once rescoring
-    // completes, everyone who predicted the session gets a results_amended
-    // notification. Republishing without a note is a silent correction.
-    amendmentNote?: string;
-    // The FIA decision behind the amendment. Only read with a note; a new
-    // amendment without one clears the previous decision's link.
-    amendmentSourceUrl?: string;
-    /** Notify about a correction without resurfacing score cards in the feed. */
-    suppressFeedAmendment?: boolean;
-    // Admin publishes must follow the weekend session order (quali before
-    // race, etc.) — entering them out of order is a pain to undo. Emergency
-    // internal mutations skip this so they can fix exactly that mistake.
-    enforceSessionOrder?: boolean;
-  },
-) {
-  if (args.classification.length < 5) {
-    throw new Error('Classification must include at least top 5');
-  }
-  // A driver classified twice scores both positions for every player who
-  // picked them. Every path in (admin form, OpenF1, emergency fixes) lands
-  // here, so this is where it is refused.
-  if (new Set(args.classification).size !== args.classification.length) {
-    throw new Error('Classification lists the same driver more than once');
-  }
-
-  const sessionType = args.sessionType ?? 'race';
-  const now = Date.now();
-  const amendmentNote = args.amendmentNote?.trim();
-  const amendmentSourceUrl = amendmentNote
-    ? requireAmendmentSourceUrl(args.amendmentSourceUrl)
-    : undefined;
-
-  const race = await ctx.db.get(args.raceId);
-
-  const existing = await ctx.db
-    .query('results')
-    .withIndex('by_race_session', (q) =>
-      q.eq('raceId', args.raceId).eq('sessionType', sessionType),
-    )
-    .unique();
-
-  if (amendmentNote && !existing) {
-    throw new Error(
-      'Cannot amend a result that has not been published yet. Publish it normally first',
-    );
-  }
-
-  // Republishing an existing result (correction/amendment) is always allowed;
-  // the order check only applies when publishing a session for the first time.
-  if (args.enforceSessionOrder && !existing && race) {
-    const hasSprint = race.hasSprint ?? false;
-    const weekendSessions = getSessionsForWeekend(hasSprint);
-    if (!weekendSessions.includes(sessionType)) {
-      throw new Error(
-        `${SESSION_LABELS_FULL[sessionType]} is not part of this race weekend`,
-      );
-    }
-
-    const publishedSessions: SessionType[] = [];
-    for await (const result of ctx.db
-      .query('results')
-      .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))) {
-      publishedSessions.push(result.sessionType);
-    }
-
-    const missing = getMissingEarlierSessions(
-      hasSprint,
-      sessionType,
-      publishedSessions,
-    );
-    if (missing.length > 0) {
-      const missingLabels = missing
-        .map((session) => SESSION_LABELS_FULL[session])
-        .join(' and ');
-      throw new Error(
-        `Results must be published in session order. Publish ${missingLabels} results before ${SESSION_LABELS_FULL[sessionType]}.`,
-      );
-    }
-  }
-
-  // Manual admin entry only knows "did not classify" (one checkbox), so derive
-  // plain DNFs from it rather than dropping the richer statuses the official
-  // feed gave us. Never write undefined here: that would wipe them.
-  const driverStatuses =
-    args.driverStatuses ??
-    (args.dnfDriverIds
-      ? args.dnfDriverIds.map((driverId) => ({
-          driverId,
-          status: existingStatusFor(existing, driverId) ?? ('dnf' as const),
-        }))
-      : undefined);
-
-  // "Your results are in" emails and pushes announce a session for the first
-  // time. A republish is a correction, a reconciliation or an amendment, and
-  // must never re-send them: an amendment has its own separate notification.
-  // Relying on the stored notificationsSent flag was not enough, because a
-  // result published before that flag existed re-armed the whole send.
-  const suppressNotifications = shouldSuppressResultNotifications({
-    requested: args.suppressNotifications,
-    isRepublish: existing !== null,
-  });
-
-  const recheckMode = args.recheckSchedule ?? 'restart';
-  const recheckFields =
-    recheckMode === 'keep'
-      ? {}
-      : recheckMode === 'pause'
-        ? { nextRecheckAt: undefined, recheckStage: undefined }
-        : { nextRecheckAt: nextRecheckAt(0, now), recheckStage: 0 };
-
-  let resultId: Id<'results'>;
-  if (existing) {
-    await ctx.db.patch(existing._id, {
-      classification: args.classification,
-      dnfDriverIds: args.dnfDriverIds,
-      ...(driverStatuses ? { driverStatuses } : {}),
-      scoringStatus: 'scoring',
-      ...(amendmentNote
-        ? {
-            amendedAt: now,
-            amendmentNote,
-            amendmentSourceUrl,
-            amendmentNotificationPending: true,
-          }
-        : {}),
-      ...recheckFields,
-      updatedAt: now,
-    });
-    resultId = existing._id;
-  } else {
-    resultId = await ctx.db.insert('results', {
-      raceId: args.raceId,
-      sessionType,
-      classification: args.classification,
-      dnfDriverIds: args.dnfDriverIds,
-      ...(driverStatuses ? { driverStatuses } : {}),
-      scoringStatus: 'scoring',
-      ...recheckFields,
-      publishedAt: now,
-      updatedAt: now,
-    });
-  }
-
-  const season = race?.season ?? 2026;
-
-  if (sessionType === 'race') {
-    if (race && race.status !== 'finished') {
-      await ctx.db.patch(args.raceId, { status: 'finished', updatedAt: now });
-    }
-  }
-
-  await ctx.scheduler.runAfter(0, internal.results.scoreTopFiveForSession, {
-    raceId: args.raceId,
-    sessionType,
-    classification: args.classification,
-    season,
-    resultId,
-    suppressNotifications,
-    suppressFeedAmendment: args.suppressFeedAmendment,
-  });
-
-  await ctx.scheduler.runAfter(0, internal.results.scoreH2HForSession, {
-    raceId: args.raceId,
-    sessionType,
-    classification: args.classification,
-    season,
-    resultId,
-    suppressNotifications,
-  });
-
-  // Tell the search engines the race page and both championship tables just
-  // changed, rather than waiting to be crawled. Unlike the player-facing
-  // notifications above this deliberately also fires on a silent republish:
-  // the pages really did change, and a search engine is not someone we can
-  // spam. No-ops unless INDEXNOW_HOST is set, so only prod submits.
-  if (race) {
-    await ctx.scheduler.runAfter(0, internal.indexNow.submitPublishedResult, {
-      raceSlug: race.slug,
-    });
-  }
-
-  return {
-    ok: true,
-    message: 'Results published. Scoring in progress.',
-  };
-}
 
 export const getMyScoreForRace = query({
   args: {
@@ -836,104 +449,6 @@ export const getRaceRank = query({
   },
 });
 
-// ============ Helper functions ============
-
-async function upsertStandings(
-  ctx: MutationCtx,
-  userId: Id<'users'>,
-  season: number,
-) {
-  const now = Date.now();
-  let totalPoints = 0;
-  const raceIds = new Set<string>();
-  for await (const s of ctx.db
-    .query('scores')
-    .withIndex('by_user', (q) => q.eq('userId', userId))) {
-    totalPoints += s.points;
-    raceIds.add(s.raceId);
-  }
-
-  // Read user doc for denormalized fields
-  const user = await ctx.db.get(userId);
-
-  const existing = await ctx.db
-    .query('seasonStandings')
-    .withIndex('by_user_season', (q) =>
-      q.eq('userId', userId).eq('season', season),
-    )
-    .unique();
-
-  if (existing) {
-    await ctx.db.patch(existing._id, {
-      totalPoints,
-      raceCount: raceIds.size,
-      ...toUserIdentity(user),
-      updatedAt: now,
-    });
-  } else {
-    await ctx.db.insert('seasonStandings', {
-      userId,
-      season,
-      totalPoints,
-      raceCount: raceIds.size,
-      ...toUserIdentity(user),
-      updatedAt: now,
-    });
-  }
-}
-
-async function upsertH2HStandings(
-  ctx: MutationCtx,
-  userId: Id<'users'>,
-  season: number,
-) {
-  const now = Date.now();
-  let totalPoints = 0;
-  let correctPicks = 0;
-  let totalPicks = 0;
-  const raceIds = new Set<string>();
-  for await (const s of ctx.db
-    .query('h2hScores')
-    .withIndex('by_user', (q) => q.eq('userId', userId))) {
-    totalPoints += s.points;
-    correctPicks += s.correctPicks;
-    totalPicks += s.totalPicks;
-    raceIds.add(s.raceId);
-  }
-
-  // Read user doc for denormalized fields
-  const user = await ctx.db.get(userId);
-
-  const existing = await ctx.db
-    .query('h2hSeasonStandings')
-    .withIndex('by_user_season', (q) =>
-      q.eq('userId', userId).eq('season', season),
-    )
-    .unique();
-
-  if (existing) {
-    await ctx.db.patch(existing._id, {
-      totalPoints,
-      raceCount: raceIds.size,
-      correctPicks,
-      totalPicks,
-      ...toUserIdentity(user),
-      updatedAt: now,
-    });
-  } else {
-    await ctx.db.insert('h2hSeasonStandings', {
-      userId,
-      season,
-      totalPoints,
-      raceCount: raceIds.size,
-      correctPicks,
-      totalPicks,
-      ...toUserIdentity(user),
-      updatedAt: now,
-    });
-  }
-}
-
 // ============ Admin publish (lightweight) ============
 
 export const adminPublishResults = mutation({
@@ -1283,37 +798,26 @@ export const emergencyReviseAmendmentNote = internalMutation({
     // Only `results_amended` rows carry the note. A `score_published` event for
     // the same session belongs to a player whose points did not move, and it
     // never showed the sentence in the first place.
-    const feedEvents = await ctx.db
-      .query('feedEvents')
-      .withIndex('by_race_session', (q) =>
-        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-      )
-      .collect();
-
-    let feedEventsUpdated = 0;
-    for (const event of feedEvents) {
-      if (event.amendmentNote === undefined) {
-        continue;
-      }
-      await ctx.db.patch(event._id, { amendmentNote });
-      feedEventsUpdated += 1;
-    }
-
-    const notifications = await ctx.db
-      .query('inAppNotifications')
-      .withIndex('by_raceId_and_sessionType', (q) =>
-        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-      )
-      .collect();
-
-    let notificationsUpdated = 0;
-    for (const notification of notifications) {
-      if (notification.amendmentNote === undefined) {
-        continue;
-      }
-      await ctx.db.patch(notification._id, { amendmentNote });
-      notificationsUpdated += 1;
-    }
+    //
+    // Bounded: one page of each table here, the rest in scheduled
+    // continuations, so a session with a large field cannot push this past
+    // the transaction limits.
+    const feed = await reviseAmendmentNotePage(ctx, {
+      raceId: args.raceId,
+      sessionType: args.sessionType,
+      amendmentNote,
+      table: 'feedEvents',
+      afterCreationTime: null,
+    });
+    const notifications = await reviseAmendmentNotePage(ctx, {
+      raceId: args.raceId,
+      sessionType: args.sessionType,
+      amendmentNote,
+      table: 'inAppNotifications',
+      afterCreationTime: null,
+    });
+    const feedEventsUpdated = feed.updated;
+    const notificationsUpdated = notifications.updated;
 
     return {
       ok: true,
@@ -1323,9 +827,107 @@ export const emergencyReviseAmendmentNote = internalMutation({
         'amendmentSourceUrl' in sourceUrlPatch
           ? sourceUrlPatch.amendmentSourceUrl
           : result.amendmentSourceUrl,
+      // Counts cover the first page of each table. When true, the rest are
+      // being reworded by `reviseAmendmentNoteBatch` in the background.
       feedEventsUpdated,
       notificationsUpdated,
+      continuesInBackground: feed.continued || notifications.continued,
     };
+  },
+});
+
+/** Rows reworded per transaction by `emergencyReviseAmendmentNote`. */
+const AMENDMENT_NOTE_PAGE_SIZE = 200;
+
+type AmendmentNotePage = {
+  raceId: Id<'races'>;
+  sessionType: SessionType;
+  amendmentNote: string;
+  table: 'feedEvents' | 'inAppNotifications';
+  afterCreationTime: number | null;
+};
+
+/**
+ * Reword one page of a session's denormalised amendment notes, walking the
+ * session's rows in creation order, and schedule the next page if there is
+ * one. Returns how many rows on this page carried the note.
+ */
+async function reviseAmendmentNotePage(
+  ctx: MutationCtx,
+  args: AmendmentNotePage,
+): Promise<{ updated: number; continued: boolean }> {
+  const after = args.afterCreationTime;
+  const rows =
+    args.table === 'feedEvents'
+      ? await ctx.db
+          .query('feedEvents')
+          .withIndex('by_race_session', (q) => {
+            const session = q
+              .eq('raceId', args.raceId)
+              .eq('sessionType', args.sessionType);
+            return after === null
+              ? session
+              : session.gt('_creationTime', after);
+          })
+          .take(AMENDMENT_NOTE_PAGE_SIZE)
+      : await ctx.db
+          .query('inAppNotifications')
+          .withIndex('by_raceId_and_sessionType', (q) => {
+            const session = q
+              .eq('raceId', args.raceId)
+              .eq('sessionType', args.sessionType);
+            return after === null
+              ? session
+              : session.gt('_creationTime', after);
+          })
+          .take(AMENDMENT_NOTE_PAGE_SIZE);
+
+  let updated = 0;
+  for (const row of rows) {
+    if (row.amendmentNote === undefined) {
+      continue;
+    }
+    await ctx.db.patch(row._id, { amendmentNote: args.amendmentNote });
+    updated += 1;
+  }
+
+  const last = rows.at(-1);
+  if (rows.length < AMENDMENT_NOTE_PAGE_SIZE || !last) {
+    return { updated, continued: false };
+  }
+  await ctx.scheduler.runAfter(0, internal.results.reviseAmendmentNoteBatch, {
+    ...args,
+    afterCreationTime: last._creationTime,
+  });
+  return { updated, continued: true };
+}
+
+/**
+ * Continuation of `emergencyReviseAmendmentNote` for sessions with more rows
+ * than one page. Stops if the note has been reworded again since it was
+ * scheduled, so a stale page can never overwrite a newer sentence.
+ */
+export const reviseAmendmentNoteBatch = internalMutation({
+  args: {
+    raceId: v.id('races'),
+    sessionType: sessionTypeValidator,
+    amendmentNote: v.string(),
+    table: v.union(v.literal('feedEvents'), v.literal('inAppNotifications')),
+    afterCreationTime: v.union(v.number(), v.null()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const result = await ctx.db
+      .query('results')
+      .withIndex('by_race_session', (q) =>
+        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
+      )
+      .unique();
+    if (result?.amendmentNote !== args.amendmentNote) {
+      return null;
+    }
+    await reviseAmendmentNotePage(ctx, args);
+    return null;
   },
 });
 
@@ -1342,6 +944,20 @@ export const scoreTopFiveForSession = internalMutation({
     suppressFeedAmendment: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    const suppressNotifications = args.suppressNotifications ?? false;
+    function scheduleBatch(predictionIds: Array<Id<'predictions'>>) {
+      return ctx.scheduler.runAfter(0, internal.results.scoreTopFiveBatch, {
+        predictionIds,
+        classification: args.classification,
+        raceId: args.raceId,
+        sessionType: args.sessionType,
+        season: args.season,
+        resultId: args.resultId,
+        suppressNotifications,
+        suppressFeedAmendment: args.suppressFeedAmendment,
+      });
+    }
+
     let hasPredictions = false;
     let batch: Id<'predictions'>[] = [];
 
@@ -1353,20 +969,11 @@ export const scoreTopFiveForSession = internalMutation({
       hasPredictions = true;
       batch.push(prediction._id);
 
-      if (batch.length < BATCH_SIZE) {
+      if (batch.length < SCORING_BATCH_SIZE) {
         continue;
       }
 
-      await ctx.scheduler.runAfter(0, internal.results.scoreTopFiveBatch, {
-        predictionIds: batch,
-        classification: args.classification,
-        raceId: args.raceId,
-        sessionType: args.sessionType,
-        season: args.season,
-        resultId: args.resultId,
-        suppressNotifications: args.suppressNotifications ?? false,
-        suppressFeedAmendment: args.suppressFeedAmendment,
-      });
+      await scheduleBatch(batch);
       batch = [];
     }
 
@@ -1376,23 +983,14 @@ export const scoreTopFiveForSession = internalMutation({
         resultId: args.resultId,
         raceId: args.raceId,
         sessionType: args.sessionType,
-        suppressNotifications: args.suppressNotifications ?? false,
+        suppressNotifications,
         suppressFeedAmendment: args.suppressFeedAmendment,
       });
       return;
     }
 
     if (batch.length > 0) {
-      await ctx.scheduler.runAfter(0, internal.results.scoreTopFiveBatch, {
-        predictionIds: batch,
-        classification: args.classification,
-        raceId: args.raceId,
-        sessionType: args.sessionType,
-        season: args.season,
-        resultId: args.resultId,
-        suppressNotifications: args.suppressNotifications ?? false,
-        suppressFeedAmendment: args.suppressFeedAmendment,
-      });
+      await scheduleBatch(batch);
     }
   },
 });
@@ -1410,57 +1008,44 @@ export const scoreTopFiveBatch = internalMutation({
   },
   handler: async (ctx, args) => {
     const now = Date.now();
-    const userIds = new Set<Id<'users'>>();
 
-    for (const predId of args.predictionIds) {
-      const pred = await ctx.db.get(predId);
-      if (!pred) {
-        continue;
-      }
+    // Reads first and in parallel: every prediction, then each distinct
+    // player once for the names denormalised onto their score row.
+    const predictions = (
+      await Promise.all(args.predictionIds.map((id) => ctx.db.get(id)))
+    ).filter((pred): pred is Doc<'predictions'> => pred !== null);
+    const userIds = [...new Set(predictions.map((pred) => pred.userId))];
+    const users = await Promise.all(userIds.map((id) => ctx.db.get(id)));
+    const userById = new Map(userIds.map((id, index) => [id, users[index]]));
 
+    // Writes stay sequential and in batch order, so two rows for one player
+    // could never race each other into a duplicate score.
+    for (const pred of predictions) {
       const { total, breakdown } = scoreTopFive({
         picks: pred.picks,
         classification: args.classification,
       });
-
-      const predUser = await ctx.db.get(pred.userId);
-      userIds.add(pred.userId);
-
-      const existingScore = await ctx.db
-        .query('scores')
-        .withIndex('by_user_race_session', (q) =>
-          q
-            .eq('userId', pred.userId)
-            .eq('raceId', args.raceId)
-            .eq('sessionType', args.sessionType),
-        )
-        .unique();
-
-      if (existingScore) {
-        await ctx.db.patch(existingScore._id, {
-          points: total,
-          breakdown,
-          ...toUserIdentity(predUser),
-          updatedAt: now,
-        });
-      } else {
-        await ctx.db.insert('scores', {
+      await upsertSessionScore(
+        ctx,
+        'scores',
+        {
           userId: pred.userId,
           raceId: args.raceId,
           sessionType: args.sessionType,
+        },
+        {
           points: total,
           breakdown,
-          ...toUserIdentity(predUser),
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
+          ...toUserIdentity(userById.get(pred.userId)),
+        },
+        now,
+      );
     }
 
     // Schedule standings update for users in this batch
-    if (userIds.size > 0) {
+    if (userIds.length > 0) {
       await ctx.scheduler.runAfter(0, internal.results.updateStandingsBatch, {
-        userIds: [...userIds],
+        userIds,
         season: args.season,
       });
     }
@@ -1476,16 +1061,24 @@ export const scoreTopFiveBatch = internalMutation({
   },
 });
 
+const standingsBatchArgs = {
+  userIds: v.array(v.id('users')),
+  season: v.number(),
+};
+
+/** Season standings for a batch of players, counting only `season`'s races. */
+function updateStandingsBatchHandler(kind: StandingsKind) {
+  return async (
+    ctx: MutationCtx,
+    args: { userIds: Array<Id<'users'>>; season: number },
+  ) => {
+    await upsertSeasonStandingsForUsers(ctx, [kind], args.userIds, args.season);
+  };
+}
+
 export const updateStandingsBatch = internalMutation({
-  args: {
-    userIds: v.array(v.id('users')),
-    season: v.number(),
-  },
-  handler: async (ctx, args) => {
-    for (const userId of args.userIds) {
-      await upsertStandings(ctx, userId, args.season);
-    }
-  },
+  args: standingsBatchArgs,
+  handler: updateStandingsBatchHandler('top5'),
 });
 
 // ============ H2H scoring fan-out ============
@@ -1600,7 +1193,7 @@ export const scoreH2HForSession = internalMutation({
       const batch = pushUniqueBatchItem(
         userBatchState,
         prediction.userId,
-        BATCH_SIZE,
+        SCORING_BATCH_SIZE,
       );
 
       if (batch) {
@@ -1640,24 +1233,24 @@ export const scoreH2HBatch = internalMutation({
   },
   handler: async (ctx, args) => {
     const now = Date.now();
-    const race = await ctx.db.get(args.raceId);
 
     // Load H2H results for this session
-    const h2hResultMap = new Map<string, Id<'drivers'>>();
-    for await (const result of ctx.db
-      .query('h2hResults')
-      .withIndex('by_race_session', (q) =>
-        q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
-      )) {
-      h2hResultMap.set(result.matchupId.toString(), result.winnerId);
+    async function loadResultMap() {
+      const map = new Map<string, Id<'drivers'>>();
+      for await (const result of ctx.db
+        .query('h2hResults')
+        .withIndex('by_race_session', (q) =>
+          q.eq('raceId', args.raceId).eq('sessionType', args.sessionType),
+        )) {
+        map.set(result.matchupId.toString(), result.winnerId);
+      }
+      return map;
     }
 
-    const userIds = new Set<Id<'users'>>();
-
-    for (const userId of args.userIds) {
-      userIds.add(userId);
-
-      const userPredictions: Array<
+    // Each player's duel picks, and whether they made a Top 5 for the
+    // session. Pure reads, so every player in the batch is read in parallel.
+    async function loadPlayer(userId: Id<'users'>) {
+      const predictions: Array<
         Pick<Doc<'h2hPredictions'>, 'matchupId' | 'predictedWinnerId'>
       > = [];
       for await (const prediction of ctx.db
@@ -1668,46 +1261,8 @@ export const scoreH2HBatch = internalMutation({
             .eq('raceId', args.raceId)
             .eq('sessionType', args.sessionType),
         )) {
-        userPredictions.push(prediction);
+        predictions.push(prediction);
       }
-      const { correctPicks, totalPicks, points } = summarizeH2HScore(
-        userPredictions,
-        h2hResultMap,
-      );
-
-      const existingH2HScore = await ctx.db
-        .query('h2hScores')
-        .withIndex('by_user_race_session', (q) =>
-          q
-            .eq('userId', userId)
-            .eq('raceId', args.raceId)
-            .eq('sessionType', args.sessionType),
-        )
-        .unique();
-
-      if (existingH2HScore) {
-        await ctx.db.patch(existingH2HScore._id, {
-          points,
-          correctPicks,
-          totalPicks,
-          updatedAt: now,
-        });
-      } else {
-        await ctx.db.insert('h2hScores', {
-          userId,
-          raceId: args.raceId,
-          sessionType: args.sessionType,
-          points,
-          correctPicks,
-          totalPicks,
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
-
-      // A player with no Top 5 for this session gets no notice from the Top 5
-      // path (it walks Top 5 scores), so the duel score raises it here. On a
-      // republish this stays quiet like every other notice.
       const madeTopFive = await ctx.db
         .query('predictions')
         .withIndex('by_user_race_session', (q) =>
@@ -1717,6 +1272,37 @@ export const scoreH2HBatch = internalMutation({
             .eq('sessionType', args.sessionType),
         )
         .first();
+      return { userId, predictions, madeTopFive: madeTopFive !== null };
+    }
+
+    const [race, h2hResultMap, players] = await Promise.all([
+      ctx.db.get(args.raceId),
+      loadResultMap(),
+      Promise.all(args.userIds.map(loadPlayer)),
+    ]);
+
+    const userIds = new Set<Id<'users'>>();
+
+    // Writes and notices stay sequential, in batch order: the notice reads
+    // the score row written just before it.
+    for (const { userId, predictions, madeTopFive } of players) {
+      userIds.add(userId);
+
+      const { correctPicks, totalPicks, points } = summarizeH2HScore(
+        predictions,
+        h2hResultMap,
+      );
+      await upsertSessionScore(
+        ctx,
+        'h2hScores',
+        { userId, raceId: args.raceId, sessionType: args.sessionType },
+        { points, correctPicks, totalPicks },
+        now,
+      );
+
+      // A player with no Top 5 for this session gets no notice from the Top 5
+      // path (it walks Top 5 scores), so the duel score raises it here. On a
+      // republish this stays quiet like every other notice.
       if (!madeTopFive && !args.suppressNotifications && race) {
         await upsertResultsNotification(ctx, {
           userId,
@@ -1752,15 +1338,8 @@ export const scoreH2HBatch = internalMutation({
 });
 
 export const updateH2HStandingsBatch = internalMutation({
-  args: {
-    userIds: v.array(v.id('users')),
-    season: v.number(),
-  },
-  handler: async (ctx, args) => {
-    for (const userId of args.userIds) {
-      await upsertH2HStandings(ctx, userId, args.season);
-    }
-  },
+  args: standingsBatchArgs,
+  handler: updateStandingsBatchHandler('h2h'),
 });
 
 // ============ Scoring completion check ============

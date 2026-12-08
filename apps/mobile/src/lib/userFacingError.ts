@@ -1,5 +1,7 @@
-import { userFacingErrorFromMessage } from '@grandprixpicks/shared/userFacingError';
-import { ConvexError } from 'convex/values';
+import {
+  errorMessageText,
+  userFacingErrorFromMessage,
+} from '@grandprixpicks/shared/userFacingError';
 
 /**
  * Thrown instead of calling a save mutation while Convex is disconnected.
@@ -25,13 +27,5 @@ export function userFacingMessage(error: unknown, fallback: string): string {
   if (error instanceof OfflineSaveError) {
     return error.message;
   }
-  // A ConvexError's data is the plain server message; `message` adds the
-  // client's stack and request id.
-  const message =
-    error instanceof ConvexError && typeof error.data === 'string'
-      ? error.data
-      : error instanceof Error
-        ? error.message
-        : String(error ?? '');
-  return userFacingErrorFromMessage(message, fallback).message;
+  return userFacingErrorFromMessage(errorMessageText(error), fallback).message;
 }

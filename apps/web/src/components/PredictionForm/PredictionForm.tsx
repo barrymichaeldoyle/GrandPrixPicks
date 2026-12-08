@@ -28,10 +28,11 @@ import {
   analyticsEvents,
   analyticsFailureReason,
 } from '@grandprixpicks/shared/analytics';
+import { useSubmitLifecycle } from '@/hooks/useSubmitLifecycle';
+import { picksSignature } from '@/lib/picksSignature';
 import {
   clearPendingSubmit,
   clearPredictionDraft,
-  hasPendingSubmit,
   setPendingSubmit,
 } from '@/lib/predictionDrafts';
 import { toUserFacingMessage } from '@/lib/userFacingError';
@@ -197,8 +198,6 @@ export function PredictionForm({
   // — waiting on this avoids the token-propagation race right after sign-in.
   const { isAuthenticated } = useConvexAuth();
   const clerkRuntime = useClerkRuntimeControl();
-  const autoSubmitFiredRef = useRef(false);
-  const authCompletedCapturedRef = useRef(false);
   const saveWallCapturedRef = useRef(false);
   const firstPickCapturedRef = useRef(false);
   const topFiveCapturedRef = useRef(false);
@@ -218,11 +217,6 @@ export function PredictionForm({
     initialDraftPicks,
     suppressDraftRestoredNotice,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    'idle' | 'success' | 'error'
-  >('idle');
-  const [errorMessage, setErrorMessage] = useState('');
   const now = useNow();
   // Effect Events read current callbacks without retriggering notifications.
   const reportCompletionState = useEffectEvent((complete: boolean) =>
@@ -327,7 +321,7 @@ export function PredictionForm({
     if (next.length > picks.length) {
       trackPickProgress(next.length);
     }
-    setSubmitStatus('idle');
+    submission.markEdited();
   }
 
   const driverSlotTooltip = useDriverSlotTooltip(mobileActionFirst);
@@ -399,25 +393,43 @@ export function PredictionForm({
   // `dirty` is what keeps that affordable: it is false whenever the picks
   // already match the server, so a remount, a reorder that lands back where it
   // started, or simply re-opening the card never writes at all.
-  const savedSignature = JSON.stringify(existingPicks ?? []);
-  const picksSignature = JSON.stringify(picks);
+  const savedSignature = picksSignature(existingPicks ?? []);
+  const currentSignature = picksSignature(picks);
+
+  // Try-before-signup: a signed-out visitor can build their picks (kept as a
+  // device draft), then hit save, which prompts sign-in; the draft submits
+  // itself once Convex auth lands, so their picks are saved the moment they
+  // finish signing up.
+  const submission = useSubmitLifecycle({
+    draftKey,
+    isAuthenticated,
+    hasHydratedDraft,
+    canSubmit: picks.length === 5 && !isSubmissionBlocked,
+    recheckOn: picks,
+    submitAfterSignIn: () => void handleSubmit({ afterSignIn: true }),
+    authCompletedEvent:
+      analyticsSource === 'landing'
+        ? {
+            source: analyticsSource,
+            race_id: raceId,
+            race_slug: race?.slug,
+            session_type: sessionType ?? 'cascade',
+          }
+        : null,
+  });
+  const { isSubmitting, submitStatus, errorMessage } = submission;
+
   const { markInteraction, pending: autoSavePending } =
     useAutoSaveOnFirstComplete({
       enabled:
         // Signed-out users drive the save explicitly (which opens sign-in); we
-        // never want the auto-save timer to pop a modal on its own.
-        isAuthenticated &&
-        hasHydratedDraft &&
-        !autoSubmitFiredRef.current &&
-        !hasPendingSubmit(draftKey) &&
-        !isSubmitting &&
-        !isSubmissionBlocked &&
-        // A failed save falls back to the manual button rather than retrying on
-        // a loop the player cannot see or stop.
-        submitStatus !== 'error',
+        // never want the auto-save timer to pop a modal on its own. A failed
+        // save falls back to the manual button rather than retrying on a loop
+        // the player cannot see or stop. Both live in `autoSaveAllowed`.
+        submission.autoSaveAllowed && !isSubmissionBlocked,
       complete: picks.length === 5,
-      dirty: picksSignature !== savedSignature,
-      picksSignature,
+      dirty: currentSignature !== savedSignature,
+      picksSignature: currentSignature,
       delayMs: FIRST_SAVE_DELAY_MS,
       subsequentDelayMs: EDIT_SAVE_DEBOUNCE_MS,
       save: () => void handleSubmit({ autoSaved: true }),
@@ -466,7 +478,7 @@ export function PredictionForm({
     const nextCount = picks.length + 1;
     setPicks([...picks, driverId]);
     trackPickProgress(nextCount);
-    setSubmitStatus('idle');
+    submission.markEdited();
     announce(
       nextCount === 5
         ? `${driverName(driverId)} added at P5. Top 5 complete.`
@@ -516,7 +528,7 @@ export function PredictionForm({
   function removeDriver(driverId: Id<'drivers'>) {
     markInteraction();
     setPicks(picks.filter((id) => id !== driverId));
-    setSubmitStatus('idle');
+    submission.markEdited();
     announce(`${driverName(driverId)} removed. ${6 - picks.length} left.`);
   }
 
@@ -563,7 +575,7 @@ export function PredictionForm({
       newPicks[index - 1],
     ];
     setPicks(newPicks);
-    setSubmitStatus('idle');
+    submission.markEdited();
     announce(`${driverName(picks[index]!)} moved to P${index}.`);
   }
 
@@ -578,7 +590,7 @@ export function PredictionForm({
       newPicks[index],
     ];
     setPicks(newPicks);
-    setSubmitStatus('idle');
+    submission.markEdited();
     announce(`${driverName(picks[index]!)} moved to P${index + 2}.`);
   }
 
@@ -593,9 +605,7 @@ export function PredictionForm({
 
     const wasFirstSave = !existingPicks || existingPicks.length === 0;
 
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-    setErrorMessage('');
+    submission.startSubmit();
 
     try {
       await submitPrediction({ raceId, picks, sessionType });
@@ -617,7 +627,7 @@ export function PredictionForm({
           after_sign_in: Boolean(options?.afterSignIn),
         });
       }
-      setSubmitStatus('success');
+      submission.succeed();
       // The celebration marks "your picks are in", so it belongs to the save
       // that first puts them there rather than to every later adjustment.
       if (wasFirstSave) {
@@ -648,22 +658,19 @@ export function PredictionForm({
         session_type: sessionType ?? 'cascade',
         is_edit: Boolean(existingPicks && existingPicks.length > 0),
       });
-      setSubmitStatus('error');
-      setErrorMessage(
+      submission.fail(
         error instanceof Error
           ? toUserFacingMessage(error, 'Your Top 5 wasn’t saved. Try again.')
           : 'Your Top 5 wasn’t saved. Try again.',
       );
       return false;
     } finally {
-      setIsSubmitting(false);
+      submission.finishSubmit();
     }
   }
 
-  // Try-before-signup: a signed-out visitor can build their picks (kept as a
-  // device draft), then hit save. Instead of the auth-gated mutation, prompt
-  // sign-in; the draft auto-submits once Convex auth lands (see the effect
-  // below), so their picks are saved the moment they finish signing up.
+  // Try-before-signup: instead of the auth-gated mutation, a signed-out save
+  // prompts sign-in; `useSubmitLifecycle` submits the draft once auth lands.
   function requestSubmit(options?: { autoSaved?: boolean }) {
     if (picks.length !== 5 || isSubmitting || isSubmissionBlocked) {
       return;
@@ -684,57 +691,6 @@ export function PredictionForm({
     }
     void handleSubmit(options);
   }
-
-  useEffect(() => {
-    if (
-      analyticsSource === 'landing' &&
-      isAuthenticated &&
-      hasPendingSubmit(draftKey) &&
-      !authCompletedCapturedRef.current
-    ) {
-      authCompletedCapturedRef.current = true;
-      captureAnalyticsEvent('landing_auth_completed', {
-        source: analyticsSource,
-        race_id: raceId,
-        race_slug: race?.slug,
-        session_type: sessionType ?? 'cascade',
-      });
-    }
-  }, [
-    analyticsSource,
-    draftKey,
-    isAuthenticated,
-    race?.slug,
-    raceId,
-    sessionType,
-  ]);
-
-  useEffect(() => {
-    if (
-      !isAuthenticated ||
-      !hasHydratedDraft ||
-      autoSubmitFiredRef.current ||
-      !hasPendingSubmit(draftKey) ||
-      picks.length !== 5 ||
-      isSubmitting ||
-      isSubmissionBlocked
-    ) {
-      return;
-    }
-    autoSubmitFiredRef.current = true;
-    clearPendingSubmit(draftKey);
-    void handleSubmit({ afterSignIn: true });
-    // handleSubmit is a stable closure recreated each render; the ref guard
-    // ensures this fires at most once regardless.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    isAuthenticated,
-    hasHydratedDraft,
-    draftKey,
-    picks,
-    isSubmitting,
-    isSubmissionBlocked,
-  ]);
 
   /**
    * The save-wall only replaces the submit row for a signed-out visitor with a
@@ -835,8 +791,7 @@ export function PredictionForm({
       session_type: sessionType ?? 'cascade',
     });
     setPicks(existingPicks ?? []);
-    setSubmitStatus('idle');
-    setErrorMessage('');
+    submission.reset();
     setRestoredDraftAt(null);
     clearPredictionDraft(draftKey);
     // The parent may own a wider reset (and may remount this form to do it),

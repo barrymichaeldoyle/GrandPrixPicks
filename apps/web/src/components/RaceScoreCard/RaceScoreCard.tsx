@@ -1,3 +1,4 @@
+import { ordinal } from '@grandprixpicks/shared/counts';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ChevronDown, EyeOff } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -378,12 +379,6 @@ function CompactSummaryCard({
       {body}
     </Link>
   );
-}
-
-function ordinal(n: number): string {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
 // ───────────────────────── Full (Race Detail Page) ─────────────────────────

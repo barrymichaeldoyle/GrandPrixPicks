@@ -1,38 +1,24 @@
-import { api } from '@convex-generated/api';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 import { BakuCrashMap } from '@/components/race-writeups/BakuCrashMap';
-import { RaceFaqSection } from '@/components/race-writeups/RaceFaqSection';
-import { RaceWriteupFinish } from '@/components/race-writeups/RaceWriteupFinish';
-import { RaceWriteupHero } from '@/components/race-writeups/RaceWriteupHero';
-import { RaceWriteupNextRound } from '@/components/race-writeups/RaceWriteupNextRound';
-import { RaceWriteupOfficialResult } from '@/components/race-writeups/RaceWriteupOfficialResult';
-import { RaceWriteupPage } from '@/components/race-writeups/RaceWriteupPage';
 import {
   RACE_WRITEUP_CIRCUIT_ANCHOR,
   RaceWriteupFigure as Figure,
   RaceWriteupSection,
 } from '@/components/race-writeups/RaceWriteupSection';
+import { StandardRaceWriteup } from '@/components/race-writeups/StandardRaceWriteup';
 import { TyreCompoundSection } from '@/components/race-writeups/TyreCompoundSection';
-import { SessionConsensusSections } from '@/components/SessionConsensus';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
 import { lastReviewedAt } from '@/lib/lastReviewed';
-import { bucketWeatherNow } from '@/lib/weatherNow';
-import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-  raceWriteupHeroSummary,
-} from '@/lib/raceWriteupPhase';
 import {
   BAKU_FERRARI_WRITEUP_IMAGE,
   BAKU_START_WRITEUP_IMAGE,
 } from '@/lib/azerbaijan2026WriteUpImages';
 import { bakuCrashDatasetSchema } from '@/lib/bakuDataset';
+import { loadRaceWriteup } from '@/lib/raceWriteupLoader';
 import { raceWriteupPageHead } from '@/lib/raceWriteupSeo';
 import { getRaceWriteupReviewedAt } from '@/lib/raceWriteups';
-import { routeQuery } from '@/lib/routeQuery';
 
 const RACE_SLUG = 'azerbaijan-2026';
 
@@ -90,51 +76,7 @@ export const Route = createFileRoute(
   '/f1-2026-azerbaijan-grand-prix-predictions',
 )({
   component: AzerbaijanGrandPrixPredictionsPage,
-  loader: async ({ context }) => {
-    await setRaceDataCacheHeaders();
-    const weatherNow = Date.now();
-    const [race, weather, news, consensus, top5, nextRace] = await Promise.all([
-      context.queryClient.ensureQueryData(
-        routeQuery(api.races.getRaceBySlug, { slug: RACE_SLUG }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.weather.getForWriteup, {
-          raceSlug: RACE_SLUG,
-          now: bucketWeatherNow(weatherNow),
-        }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.raceNews.list, { raceSlug: RACE_SLUG }),
-      ),
-      // Both are keyed on the slug and empty until a session locks or
-      // results publish, so they have to be in the SSR HTML.
-      context.queryClient.ensureQueryData(
-        routeQuery(api.consensus.getWeekendConsensusForRaceSlug, {
-          raceSlug: RACE_SLUG,
-        }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.results.getEnrichedTop5BySessionForRaceSlug, {
-          raceSlug: RACE_SLUG,
-        }),
-      ),
-      context.queryClient.ensureQueryData(
-        routeQuery(api.races.getNextRace, {}),
-      ),
-    ]);
-    if (!race) {
-      throw notFound();
-    }
-    return {
-      race,
-      weather,
-      weatherNow,
-      news,
-      consensus,
-      top5,
-      nextRace,
-    };
-  },
+  loader: ({ context }) => loadRaceWriteup(context.queryClient, RACE_SLUG),
   head: ({ loaderData, match }) =>
     raceWriteupPageHead({
       path: PATH,
@@ -160,54 +102,29 @@ export const Route = createFileRoute(
 });
 
 function AzerbaijanGrandPrixPredictionsPage() {
-  const { race, weather, weatherNow, consensus, top5, nextRace } =
-    Route.useLoaderData();
-  const phase = getRaceWriteupPhase(race, weatherNow);
-  const isLive = isRaceWriteupLive(phase);
-  const archiveSessions = (['quali', 'race'] as const).map((session) => ({
-    session,
-    classification: top5[session] ?? [],
-    consensus: consensus[session] ?? null,
-  }));
-  const consensusSessions = archiveSessions.flatMap((entry) =>
-    entry.consensus
-      ? [
-          {
-            session: entry.session,
-            consensus: entry.consensus,
-            classification: entry.classification,
-          },
-        ]
-      : [],
-  );
-
+  const data = Route.useLoaderData();
   return (
-    <RaceWriteupPage
-      hero={
-        <RaceWriteupHero
-          flagCode="AZ"
-          eyebrow={`24–26 Sep · Baku · Round ${race.round}`}
-          title="Azerbaijan Grand Prix 2026 predictions"
-          summary={raceWriteupHeroSummary(
-            phase,
-            'The Azerbaijan Grand Prix',
-            'The Grand Prix moved to Saturday this year, so practice starts on Thursday and qualifying is on Friday.',
-          )}
-          phase={phase}
-          raceSlug={RACE_SLUG}
-          venueName="Baku"
-          signalsHeading={SIGNALS_HEADING}
-          schedule={{
-            race,
-            timeZone: 'Asia/Baku',
-            timeZoneLabel: 'Baku time',
-            weather,
-            now: weatherNow,
-          }}
-        />
-      }
-      storeLinkInFooter
+    <StandardRaceWriteup
+      data={data}
+      raceSlug={RACE_SLUG}
+      raceName="Azerbaijan Grand Prix"
+      flagCode="AZ"
+      venueName="Baku"
+      signalsHeading={SIGNALS_HEADING}
+      timeZone="Asia/Baku"
+      timeZoneLabel="Baku time"
+      summary="The Grand Prix moved to Saturday this year, so practice starts on Thursday and qualifying is on Friday."
+      finishedSummary="The Azerbaijan Grand Prix is complete. Official results and scores are on the race page."
+      hero={{
+        eyebrow: `24–26 Sep · Baku · Round ${data.race.round}`,
+        title: 'Azerbaijan Grand Prix 2026 predictions',
+        nextRace: undefined,
+      }}
+      rail={false}
+      picksLast
       reviewedAt={PROSE_REVIEWED_AT}
+      faqs={FAQS}
+      raceReport={<RaceReport />}
       sources={
         <>
           Schedule and circuit:{' '}
@@ -231,40 +148,10 @@ function AzerbaijanGrandPrixPredictionsPage() {
         </>
       }
     >
-      {/* The result leads a finished page: a reader arriving after the race
-          came for the classification, then how the field picked it. */}
-      {phase === 'finished' ? (
-        <>
-          <RaceWriteupOfficialResult
-            sessions={archiveSessions}
-            venueName="Baku"
-          />
-          <SessionConsensusSections sessions={consensusSessions} />
-          <RaceReport />
-        </>
-      ) : null}
-
       <Circuit />
       <BakuCrashMap />
       <TyreChoice />
-
-      <RaceFaqSection faqs={FAQS} />
-
-      {phase === 'finished' ? (
-        <RaceWriteupNextRound nextRace={nextRace} />
-      ) : null}
-
-      <RaceWriteupFinish
-        isLive={isLive}
-        phase={phase}
-        raceId={race._id}
-        round={race.round}
-        season={race.season}
-        raceSlug={RACE_SLUG}
-        venueName="Baku"
-        nextRace={phase === 'finished' ? undefined : nextRace}
-      />
-    </RaceWriteupPage>
+    </StandardRaceWriteup>
   );
 }
 

@@ -1,12 +1,16 @@
 /// <reference types="vite/client" />
 
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { internal } from './_generated/api';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
+
+function makeTest() {
+  return convexTest(schema, modules);
+}
 
 const PUBLISHED_AT = 1_780_857_459_945;
 const AMENDED_AT = 1_788_525_329_417;
@@ -308,6 +312,116 @@ describe('emergencyReviseAmendmentNote', () => {
         amendmentNote: REVISED_NOTE,
       }),
     ).rejects.toThrow('No result found');
+  });
+});
+
+describe('emergencyReviseAmendmentNote on a large session', () => {
+  async function seedManyAmendedEvents(
+    t: ReturnType<typeof convexTest>,
+    count: number,
+  ) {
+    const seeded = await seedAmendedRace(t);
+    await t.run(async (ctx) => {
+      for (let index = 0; index < count; index += 1) {
+        const userId = await ctx.db.insert('users', {
+          clerkUserId: `user_bulk_${index}`,
+          createdAt: 100,
+          updatedAt: 100,
+        });
+        await ctx.db.insert('feedEvents', {
+          type: 'results_amended',
+          userId,
+          raceId: seeded.raceId,
+          sessionType: 'race',
+          points: 12,
+          previousPoints: 18,
+          amendmentNote: ORIGINAL_NOTE,
+          raceName: 'Monaco Grand Prix',
+          raceSlug: 'monaco-2026',
+          createdAt: AMENDED_AT,
+        });
+      }
+    });
+    return seeded;
+  }
+
+  async function notesInFeed(
+    t: ReturnType<typeof makeTest>,
+    raceId: Awaited<ReturnType<typeof seedAmendedRace>>['raceId'],
+  ) {
+    return await t.run(async (ctx) => {
+      const notes = new Map<string | undefined, number>();
+      for await (const event of ctx.db
+        .query('feedEvents')
+        .withIndex('by_race_session', (q) =>
+          q.eq('raceId', raceId).eq('sessionType', 'race'),
+        )) {
+        notes.set(
+          event.amendmentNote,
+          (notes.get(event.amendmentNote) ?? 0) + 1,
+        );
+      }
+      return Object.fromEntries(notes);
+    });
+  }
+
+  it('rewords the first page now and the rest in the background', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = convexTest(schema, modules);
+      // 450 bulk rows plus the 2 from the base seed: three pages of 200.
+      const seeded = await seedManyAmendedEvents(t, 450);
+
+      const outcome = await t.mutation(
+        internal.results.emergencyReviseAmendmentNote,
+        {
+          raceId: seeded.raceId,
+          sessionType: 'race',
+          amendmentNote: REVISED_NOTE,
+        },
+      );
+      expect(outcome.continuesInBackground).toBe(true);
+      expect(outcome.notificationsUpdated).toBe(1);
+
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+      // Every amended row has the new sentence; the score_published row
+      // still has none.
+      expect(await notesInFeed(t, seeded.raceId)).toEqual({
+        [REVISED_NOTE]: 451,
+        undefined: 1,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('lets a newer rewording win over a page still queued from an older one', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = convexTest(schema, modules);
+      const seeded = await seedManyAmendedEvents(t, 450);
+      const NEWEST_NOTE = 'Hadjar takes third after the appeal.';
+
+      await t.mutation(internal.results.emergencyReviseAmendmentNote, {
+        raceId: seeded.raceId,
+        sessionType: 'race',
+        amendmentNote: REVISED_NOTE,
+      });
+      await t.mutation(internal.results.emergencyReviseAmendmentNote, {
+        raceId: seeded.raceId,
+        sessionType: 'race',
+        amendmentNote: NEWEST_NOTE,
+      });
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+      expect(await notesInFeed(t, seeded.raceId)).toEqual({
+        [NEWEST_NOTE]: 451,
+        undefined: 1,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

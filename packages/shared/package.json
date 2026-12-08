@@ -19,6 +19,7 @@
     "./circuitLaps": "./src/circuitLaps.ts",
     "./circuits": "./src/circuits.ts",
     "./contact": "./src/contact.ts",
+    "./counts": "./src/counts.ts",
     "./dates": "./src/dates.ts",
     "./weatherNow": "./src/weatherNow.ts",
     "./displayName": "./src/displayName.ts",

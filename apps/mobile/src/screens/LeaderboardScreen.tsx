@@ -39,6 +39,7 @@ import { colors } from '../theme/tokens';
 import { PublicProfileView } from './PublicProfileScreen';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
 import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
+import { formatWeekendCount, ordinal } from '@grandprixpicks/shared/counts';
 import { isRaceSelectableForLeaderboard } from '@grandprixpicks/shared/sessions';
 import { SeasonPicksBoard } from '../components/seasonPicks/SeasonPicksBoard';
 import { seasonPicksBoardVisible } from '../lib/seasonPicks';
@@ -107,7 +108,7 @@ function entrySubline(entry: Entry): string | null {
   // used to split the total back into "x Top 5 · y H2H", which is the one
   // thing a combined board is for not doing.
   if (entry.raceCount) {
-    return `${entry.raceCount} ${entry.raceCount === 1 ? 'weekend' : 'weekends'}`;
+    return formatWeekendCount(entry.raceCount);
   }
   return null;
 }
@@ -701,7 +702,9 @@ function PodiumRow({
         ? colors.podiumSilver
         : colors.podiumBronze;
   const iconName = entry.rank === 1 ? 'trophy' : 'medal';
-  const ordinal = ['1st', '2nd', '3rd'][entry.rank - 1] ?? `#${entry.rank}`;
+  // A podium slot holding a rank below third (a filtered board) shows "#n".
+  const place =
+    entry.rank >= 1 && entry.rank <= 3 ? ordinal(entry.rank) : `#${entry.rank}`;
   const subline = entrySubline(entry);
 
   return (
@@ -737,7 +740,7 @@ function PodiumRow({
           className="text-[13px] font-extrabold"
           style={{ color: placeColor }}
         >
-          {ordinal}
+          {place}
         </Text>
       </View>
       <Avatar

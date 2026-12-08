@@ -1,3 +1,5 @@
+import type { ScoreBand } from '@grandprixpicks/shared/scoring';
+import { scoreBand } from '@grandprixpicks/shared/scoring';
 import type { CSSProperties } from 'react';
 
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
@@ -13,18 +15,18 @@ import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
  * the frame around the code. Separated by a hairline of background it reads as
  * a mark *about* the box, which is what a sector band is.
  *
- * Colours are the scoring bands from lib/scoring.ts. Note the 0-point bar is
+ * Colours are the scoring bands from `scoreBand` in shared/scoring.ts. Note the 0-point bar is
  * red here rather than the system's usual grey miss — a deliberate exception so
  * the five slots read as a sector row (purple / green / yellow / red).
  *
  * That red is `racing-red`, not `error`: the `error` token is amber in this
  * palette, which put a miss one hue away from the 1-point yellow beside it.
  */
-const SCORE_BAND: Record<number, string> = {
-  5: 'bg-result-exact',
-  3: 'bg-result-near',
-  1: 'bg-result-top5',
-  0: 'bg-racing-red',
+const SCORE_BAND: Record<ScoreBand, string> = {
+  exact: 'bg-result-exact',
+  near: 'bg-result-near',
+  top5: 'bg-result-top5',
+  miss: 'bg-racing-red',
 };
 
 /*
@@ -91,7 +93,7 @@ export function PickSlot({
         <span className={PICK_CODE}>{code}</span>
       </span>
       <span
-        className={`${BAND} ${points === undefined ? 'bg-border' : (SCORE_BAND[points] ?? SCORE_BAND[0])}`}
+        className={`${BAND} ${points === undefined ? 'bg-border' : SCORE_BAND[scoreBand(points)]}`}
         aria-hidden
       />
     </span>

@@ -51,10 +51,16 @@ export function getLockUrgencyBadgeTone(urgency: LockUrgency): LockBadgeTone {
  * "<session> locks in {…}" must branch on `msRemaining <= 0` themselves, or
  * they render "Sprint locks in Locked". Both landing-page callers do; the
  * dashboard's did not, which is how that shipped once already.
+ *
+ * `endedLabel` replaces "Locked" for a countdown to something other than a
+ * lock (web's race-start countdown reads "Started").
  */
-export function formatLockCountdown(msRemaining: number): string {
+export function formatLockCountdown(
+  msRemaining: number,
+  { endedLabel = 'Locked' }: { endedLabel?: string } = {},
+): string {
   if (msRemaining <= 0) {
-    return 'Locked';
+    return endedLabel;
   }
 
   const totalSeconds = Math.floor(msRemaining / 1000);

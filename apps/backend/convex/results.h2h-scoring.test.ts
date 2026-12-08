@@ -5,7 +5,7 @@ import {
   pushUniqueBatchItem,
   shouldSuppressResultNotifications,
   summarizeH2HScore,
-} from './results';
+} from './lib/resultScoring';
 
 function driver(id: string): Id<'drivers'> {
   return id as Id<'drivers'>;

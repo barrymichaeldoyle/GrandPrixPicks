@@ -16,6 +16,13 @@ describe('formatLockCountdown', () => {
     expect(formatLockCountdown(-1)).toBe('Locked');
   });
 
+  it('takes another label for the elapsed state', () => {
+    expect(formatLockCountdown(0, { endedLabel: 'Started' })).toBe('Started');
+    expect(formatLockCountdown(1000, { endedLabel: 'Started' })).toBe(
+      '00h 00m 01s',
+    );
+  });
+
   it('formats hour-minute-second countdown for sub-day windows', () => {
     const ms = (1 * 60 * 60 + 2 * 60 + 3) * 1000;
     expect(formatLockCountdown(ms)).toBe('01h 02m 03s');

@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Trophy } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { DevNowPanel } from '@/components/DevNowPanel';
@@ -61,6 +60,7 @@ import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
 import { RaceEventPage } from './-components/RaceEventPage/RaceEventPage';
 import { useRaceWeekendData } from './-hooks/useRaceWeekendData';
+import { usePicksEditing } from './-hooks/usePicksEditing';
 
 /**
  * Swallow a loader query the page can render without.
@@ -669,12 +669,8 @@ function RaceDetailPage() {
     search.session && weekendSessions.includes(search.session)
       ? search.session
       : defaultSession;
-  const [top5EditingSession, setTop5EditingSession] =
-    useState<SessionType | null>(null);
-  const [h2hEditingSession, setH2hEditingSession] =
-    useState<SessionType | null>(null);
-  const [top5HasUnsavedChanges, setTop5HasUnsavedChanges] = useState(false);
-  const [h2hHasUnsavedChanges, setH2hHasUnsavedChanges] = useState(false);
+  const top5Editing = usePicksEditing();
+  const h2hEditing = usePicksEditing();
 
   function handleSessionTabChange(nextSession: SessionType) {
     if (nextSession === selectedSession) {
@@ -684,10 +680,8 @@ function RaceDetailPage() {
     // No unsaved-changes guard needed here: picks are only edited inside the
     // focus overlay, which covers the tab bar — the overlay's own close
     // confirm handles dirty state before tabs are reachable again.
-    setTop5EditingSession(null);
-    setH2hEditingSession(null);
-    setTop5HasUnsavedChanges(false);
-    setH2hHasUnsavedChanges(false);
+    top5Editing.close();
+    h2hEditing.close();
     void navigate({
       to: '/races/$raceSlug',
       params: { raceSlug: race?.slug ?? '' },
@@ -698,22 +692,6 @@ function RaceDetailPage() {
       replace: true,
     });
   }
-
-  useEffect(() => {
-    if (!top5EditingSession) {
-      // Closing this editor discards its local dirty marker.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setTop5HasUnsavedChanges(false);
-    }
-  }, [top5EditingSession]);
-
-  useEffect(() => {
-    if (!h2hEditingSession) {
-      // Closing this editor discards its local dirty marker.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setH2hHasUnsavedChanges(false);
-    }
-  }, [h2hEditingSession]);
 
   const hasSprintWeekend = race?.hasSprint ?? false;
 
@@ -857,18 +835,8 @@ function RaceDetailPage() {
         cardData={cardData}
         h2hScoresBySession={h2hScoresBySession}
         liveSnapshot={liveSnapshot}
-        top5Editing={{
-          session: top5EditingSession,
-          onSessionChange: setTop5EditingSession,
-          hasUnsavedChanges: top5HasUnsavedChanges,
-          onDirtyChange: setTop5HasUnsavedChanges,
-        }}
-        h2hEditing={{
-          session: h2hEditingSession,
-          onSessionChange: setH2hEditingSession,
-          hasUnsavedChanges: h2hHasUnsavedChanges,
-          onDirtyChange: setH2hHasUnsavedChanges,
-        }}
+        top5Editing={top5Editing}
+        h2hEditing={h2hEditing}
         existingTop5PicksBySession={weekendPredictions?.predictions}
         randomizeControl={
           <RandomizeButton

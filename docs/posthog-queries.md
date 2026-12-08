@@ -95,8 +95,9 @@ included) and `miss`. Read it against `$web_vitals` LCP for signed-in `/`.
 went out under `DASHBOARD_SSR_KEY` with no mint; `trusted` and `minted` both
 true means that read failed and the mint ran inside `dashboard_ms`. `stale_s`
 is how many seconds ago the cookie's token expired (null when live): a mint
-with `stale_s` over 86400 is the 24-hour grace doing its job, a mint under it
-means the key is missing on the web server. Before
+with `stale_s` over 604800 is the 7-day grace doing its job (24 hours, so
+86400, until 2026-12-08), a mint under it means the key is missing on the web
+server. Before
 then every load minted: `token_ms` p50 893, `total_ms` p50 1696, `ttfb_ms`
 p50 2276 (26 loads), all from a worker running in Johannesburg, because
 Smart Placement was not on (`/wrangler.toml`). Events before 2026-12-01 can

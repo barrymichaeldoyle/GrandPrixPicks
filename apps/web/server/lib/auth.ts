@@ -168,12 +168,13 @@ async function getClerkSessionToken(request: Request): Promise<string | null> {
 const STALE_SESSION_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 /**
  * How long after it expires a session token is taken at its word for one
- * read, with no call to Clerk at all (`getDashboardViewerCredential`). Far
- * shorter than the grace above because nothing checks that the session still
- * exists: a session revoked at Clerk can have its own dashboard rendered until
- * this runs out. Older than this, the mint below asks Clerk as before.
+ * read, with no call to Clerk at all (`getDashboardViewerCredential`).
+ * Nothing checks that the session still exists, so a session revoked at Clerk
+ * can have its own dashboard rendered until this runs out. It was 24 hours
+ * until 2026-12-08, when 7 of 31 signed-in loads since 2026-12-02 still minted,
+ * every one with a token 24 to 156 hours stale; now it matches the grace above.
  */
-const TRUSTED_STALE_SESSION_MS = 24 * 60 * 60 * 1000;
+const TRUSTED_STALE_SESSION_MS = STALE_SESSION_GRACE_MS;
 /** A token this close to expiry would expire on the way to Convex. */
 const EXPIRY_MARGIN_MS = 10_000;
 

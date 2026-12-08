@@ -17,5 +17,10 @@ compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 # lived only in apps/web/wrangler.toml from October to December 2026 and so
 # never applied to a normal deploy. Confirm with the `cf-placement` response
 # header on an uncached request: absent means placement is off.
+#
+# Smart Placement moved the worker to IAD on 2026-12-01 but was back on
+# local-JNB by 2026-12-08 (off-season traffic, several deploys), so the region
+# is pinned next to Convex instead. If cf-placement still reads local-JNB after
+# a deploy, Pages ignores `region`: go back to mode = "smart".
 [placement]
-mode = "smart"
+region = "aws:us-east-1"

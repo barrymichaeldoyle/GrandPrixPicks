@@ -223,14 +223,14 @@ describe('getDashboardViewerCredential', () => {
     expect(onMint).toHaveBeenCalledTimes(1);
   });
 
-  it('asks Clerk once the token expired more than a day ago', async () => {
+  it('asks Clerk once the token expired more than 7 days ago', async () => {
     const { getDashboardViewerCredential } = await import('../lib/auth');
     clerk.getToken.mockResolvedValue({ jwt: 'fresh.jwt.value' });
     const onStale = vi.fn();
 
     expect(
       await getDashboardViewerCredential(
-        requestWith(expiredFor(24 * 60 * 60 + 60)),
+        requestWith(expiredFor(7 * 24 * 60 * 60 + 60)),
         undefined,
         undefined,
         onStale,
@@ -238,7 +238,7 @@ describe('getDashboardViewerCredential', () => {
     ).toEqual({ kind: 'token', token: 'fresh.jwt.value' });
     expect(clerk.getToken).toHaveBeenCalledWith('sess_1');
     // How stale it was is reported, so a mint can be told from a missing key.
-    expect(onStale).toHaveBeenCalledWith((24 * 60 * 60 + 60) * 1000);
+    expect(onStale).toHaveBeenCalledWith((7 * 24 * 60 * 60 + 60) * 1000);
   });
 
   it('mints as before while no server key is configured', async () => {
@@ -273,7 +273,7 @@ describe('getDashboardViewerCredential', () => {
       sid: 'sess_1',
       sub: 'user_1',
       iss: ISSUER,
-      exp: Date.now() / 1000 - 3 * 24 * 60 * 60,
+      exp: Date.now() / 1000 - 8 * 24 * 60 * 60,
     });
 
     expect(await getDashboardViewerCredential(requestWith(cookie))).toEqual({

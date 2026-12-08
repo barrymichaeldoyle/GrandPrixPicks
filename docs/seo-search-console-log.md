@@ -358,3 +358,28 @@ shown separately.
 
 After Abu Dhabi (6 December): did Qatar and Abu Dhabi rank in their race weeks,
 and what are the console clicks for `/f1-team-mate-battles`.
+
+## 2026-12-08: checkpoint after Abu Dhabi
+
+Impressions and position from the PostHog GSC sync, which ran to 5 December
+(race weeks: Qatar 23 to 29 November, Abu Dhabi 30 November to 5 December).
+Clicks are Google-referred visitors in PostHog since 10 November, because the
+sync's clicks column under-counts.
+
+| Page                                        | Impr (own race week)  | Position (own race week) | Google visitors |
+| ------------------------------------------- | --------------------- | ------------------------ | --------------- |
+| `/f1-2026-qatar-grand-prix-predictions`     | 8                     | 23.9                     | 40              |
+| `/f1-2026-abu-dhabi-grand-prix-predictions` | 32                    | 12.2                     | 21              |
+| `/f1-team-mate-battles`                     | 319 / 297 (two weeks) | 7.0 / 6.4                | 30              |
+
+- Neither write-up reached the top 10 in its race week. Abu Dhabi was at 8.9
+  the week before and slipped to 12.2; Qatar fell from about 11 to 24.
+- They still sent people: Qatar 40 Google visitors and Abu Dhabi 21, far more
+  than the sync's impressions allow. The sync drops anonymised queries, so on
+  these pages it misses most of the traffic. Read clicks from PostHog
+  referrers or the console, never from the sync.
+- `/f1-team-mate-battles` went from about 60 impressions a week to about 300
+  at position 6 to 7, and 30 people arrived from Google. The snippet is
+  working: no change.
+- The season is over, so the next write-up checkpoint is Bahrain 2027, with a
+  write-up published 4 to 6 weeks ahead (see the 2027 rollover).

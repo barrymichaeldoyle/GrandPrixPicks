@@ -155,7 +155,10 @@ GROUP BY path ORDER BY views DESC LIMIT 30
 
 Search Console, per page (the warehouse sync). **Do not trust its `clicks`
 column**: over its whole history it held 2 clicks, against the console's 17.
-Impressions and position are sound.
+Position is sound. Impressions are a floor: the per-query table drops
+anonymised queries, and in its race week the Qatar write-up showed 8
+impressions while 40 people arrived from Google. For visits from search, count
+`$pageview` by `$referring_domain` instead.
 
 ```sql
 SELECT page, sum(impressions) AS impr, round(avg(position), 1) AS pos,

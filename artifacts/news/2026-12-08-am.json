@@ -1,0 +1,26 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "abu-dhabi-test-verstappen-skips-sainz-stays",
+    "category": "general",
+    "affectsSessions": [],
+    "headline": "Verstappen skips the Abu Dhabi test; Sainz and Albon share Williams' 2027-tyre car",
+    "body": "Verstappen, Bearman, Gasly and both the Cadillac and Aston Martin pairings are not driving in Tuesday's post-season test. Hadjar runs a full day in the Red Bull, with Iwasa in the rookie car. Sainz and Albon share the Williams running Pirelli's 2027 prototype tyres, with Browning in the other car.",
+    "driverCodes": ["VER", "SAI", "ALB", "HAD"],
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/sainz-surprised-f1-drivers-are-skipping-abu-dhabi-test/",
+    "sourcePublishedAt": "2026-12-07T07:26:37Z"
+  },
+  {
+    "global": true,
+    "key": "leclerc-maranello-winter-move-2027",
+    "headline": "Leclerc will move his family to Maranello over the winter to work on the 2027 car",
+    "body": "Leclerc says he will bring his family to Maranello during the break, to work on next year's car while keeping some time off. He named Mercedes as the car to beat in 2027, with Red Bull having made big steps forward.",
+    "topic": "team",
+    "team": "Ferrari",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/charles-leclerc-plans-maranello-winter-move-with-family-to-help-ferrari-prepare-for-2027/10881352/",
+    "sourcePublishedAt": "2026-12-07T17:12:17Z"
+  }
+]

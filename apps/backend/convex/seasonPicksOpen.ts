@@ -17,12 +17,17 @@ import { wantsEmailSeasonUpdates } from './lib/notificationChannels';
  * emails on, the moment a season's season picks open (`SEASON_PICKS_OPEN_AT`
  * in `packages/shared/src/seasonPicks.ts`, 1 January for 2027).
  *
- * The season recap and its page promise this email, so it is sent by a cron
- * and not by hand: once per season, guarded by its own key in
- * `notificationCampaigns`, like the recap (`seasonWrapUp.ts`).
+ * Sent by hand, not by a cron: season picks may open before the rest of the
+ * new season's work is ready, and the email should not go out until it is.
+ * `send` refuses before the picks open and after they lock, and fires once
+ * per season, guarded by its own key in `notificationCampaigns`, like the
+ * recap (`seasonWrapUp.ts`). Check the audience first with `inspect`:
+ *   scripts/gpp.mjs run seasonPicksOpen:inspect '{"season":2027}' --prod
+ *   scripts/gpp.mjs run seasonPicksOpen:send '{"season":2027}' --prod --apply
  *
  * The waiting list from the off-season hero (`seasonReminders`) is separate:
- * those addresses have no account and get their own one email.
+ * those addresses have no account and get their own one email, sent by hand
+ * the same day with `seasonReminders:sendPicksOpen`.
  */
 
 /** More rounds than any season has had; the calendar read is bounded by it. */
@@ -32,20 +37,6 @@ const FANOUT_PAGE_SIZE = 100;
 
 export function seasonPicksOpenCampaignKey(season: number): string {
   return `season_picks_open:${season}`;
-}
-
-/**
- * The season whose season picks are open at `now` and not yet locked. Read
- * from the calendar year: season picks open on 1 January of their season.
- */
-export function seasonWithOpenSeasonPicks(now: number): number | null {
-  const season = new Date(now).getUTCFullYear();
-  const openAt = seasonPicksOpenAt(season);
-  const lockAt = seasonPicksLockAt(season);
-  if (openAt === null || lockAt === null || now < openAt || now >= lockAt) {
-    return null;
-  }
-  return season;
 }
 
 /**
@@ -79,39 +70,56 @@ export function wantsSeasonPicksOpenEmail(user: Doc<'users'>): boolean {
   );
 }
 
-/** Hourly cron. Does nothing until season picks open, then fires once. */
-export const announceIfDue = internalMutation({
-  args: {},
-  returns: v.null(),
-  handler: async (ctx) => {
-    const season = seasonWithOpenSeasonPicks(Date.now());
-    if (season === null) {
-      return null;
+/**
+ * Start the email for `season`. Run by hand once the season's work is ready
+ * (see the module comment). Safe to run twice: the second run finds the
+ * campaign row and sends nothing.
+ */
+export const send = internalMutation({
+  args: { season: v.number() },
+  returns: v.object({
+    status: v.union(
+      v.literal('not_open'),
+      v.literal('locked'),
+      v.literal('already_sent'),
+      v.literal('no_previous_season'),
+      v.literal('started'),
+    ),
+  }),
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const openAt = seasonPicksOpenAt(args.season);
+    const lockAt = seasonPicksLockAt(args.season);
+    if (openAt === null || lockAt === null || now < openAt) {
+      return { status: 'not_open' as const };
     }
-    const key = seasonPicksOpenCampaignKey(season);
+    if (now >= lockAt) {
+      return { status: 'locked' as const };
+    }
+    const key = seasonPicksOpenCampaignKey(args.season);
     if (
       await ctx.db
         .query('notificationCampaigns')
         .withIndex('by_key', (q) => q.eq('key', key))
         .unique()
     ) {
-      return null;
+      return { status: 'already_sent' as const };
     }
-    const race = await previousFinalRace(ctx, season);
+    const race = await previousFinalRace(ctx, args.season);
     if (!race) {
-      return null;
+      return { status: 'no_previous_season' as const };
     }
     // The campaign row is the once-only guard, written in the same
     // transaction that schedules the first page.
     await ctx.db.insert('notificationCampaigns', {
       key,
       cancelled: false,
-      createdAt: Date.now(),
+      createdAt: now,
     });
     await ctx.scheduler.runAfter(0, internal.seasonPicksOpen.fanout, {
       raceId: race._id,
     });
-    return null;
+    return { status: 'started' as const };
   },
 });
 

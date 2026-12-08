@@ -5,7 +5,7 @@ import { render } from 'react-email';
 
 import { internalAction } from '../_generated/server';
 import { sendEmail } from '../lib/email';
-import { SeasonOpenEmail } from './SeasonOpenEmail';
+import { SeasonOpenEmail, seasonOpenEmailCopy } from './SeasonOpenEmail';
 
 /**
  * Renders and sends the one `seasonReminders` email. Scheduled by
@@ -21,7 +21,10 @@ export const send = internalAction({
     reminderId: v.id('seasonReminders'),
     to: v.string(),
     season: v.number(),
-    raceName: v.string(),
+    /** The first race, when the email is about weekend picks. */
+    raceName: v.optional(v.string()),
+    /** Set instead when the email is about season picks: when they lock. */
+    seasonPicksLockAt: v.optional(v.number()),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -32,23 +35,27 @@ export const send = internalAction({
     url.searchParams.set('utm_campaign', `season_open_${args.season}`);
     const picksUrl = url.toString();
 
+    const copy = seasonOpenEmailCopy(args);
+
     await sendEmail(ctx, {
       from:
         process.env.EMAIL_FROM ??
         'Grand Prix Picks <noreply@grandprixpicks.com>',
       to: args.to,
-      subject: `${args.season} picks are open: ${args.raceName}`,
+      subject: copy.subject,
       html: await render(
         <SeasonOpenEmail
-          season={args.season}
-          raceName={args.raceName}
+          headline={copy.headline}
+          body={copy.body}
+          action={copy.action}
+          preview={copy.body}
           picksUrl={picksUrl}
           logoUrl={`${appUrl}/logo-email.png`}
         />,
       ),
       text: [
-        `${args.season} picks are open.`,
-        `Pick your Top 5 for the ${args.raceName}. Each session is scored when it finishes.`,
+        copy.headline,
+        copy.body,
         '',
         picksUrl,
         '',

@@ -19,13 +19,23 @@ come back:
 - The off-season hero (`offSeasonPicksCtaCopy`).
 
 The **season picks open email** (`seasonPicksOpen.ts`, `SeasonPicksOpenEmail`)
-is the promise kept: an hourly cron (`announceIfDue`) inserts the
-`season_picks_open:<season>` campaign row once `seasonPicksOpenAt` has passed,
-and fans out a `season_open` notification email to every player with an email
-and season update emails on (family players never). It links to the dashboard,
-where season picks are made. A queued email still unsent at the lock is
-cancelled. Unsubscribe category: `season_updates`. Inspect it with
-`seasonPicksOpen:inspect '{"season":2027}'`.
+is the promise kept. It is **sent by hand**, not by a cron, so it cannot go
+out before the season's work is ready:
+
+    scripts/gpp.mjs run seasonPicksOpen:inspect '{"season":2027}' --prod
+    scripts/gpp.mjs run seasonPicksOpen:send '{"season":2027}' --prod --apply
+
+`send` refuses before `seasonPicksOpenAt` (`not_open`) and from the lock
+(`locked`), and fires once: it inserts the `season_picks_open:<season>`
+campaign row and fans out a `season_open` notification email to every player
+with an email and season update emails on (family players never). It links to
+the dashboard, where season picks are made. A queued email still unsent at the
+lock is cancelled. Unsubscribe category: `season_updates`.
+
+The waiting list gets its one email the same day, also by hand:
+`seasonReminders:sendPicksOpen '{"season":2027}'`. Run between the opening and
+the lock, that email is about season picks; an address it reaches is not
+written to again when round 1 opens.
 
 Product terms: **season picks** is the pre-season prediction; **default picks**
 is a player's standing pick for any session they do not pick themselves.
@@ -269,9 +279,7 @@ either.
 
 ## Still to do
 
-- The waiting list (`seasonReminders`, signed-out players who left an
-  email) hears only when round 1 opens, after season picks lock; it gets no
-  picks-open email. The surfaces do not wait for any email: they appear at
+- The surfaces do not wait for either email: they appear at
   `SEASON_PICKS_ANNOUNCED_AT`. The grid needs nothing seeded (season picks
   resolve `TEAMMATE_PAIRINGS_2027` against the roster by code); the 2027
   stints and matchups were seeded on 2026-12-06 for round 1's duels.

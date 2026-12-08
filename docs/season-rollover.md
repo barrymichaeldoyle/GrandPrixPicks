@@ -100,11 +100,13 @@ file that owns it, so a change there knows to update this.
 2. **Web constants.** `CURRENT_SEASON` in `apps/web/src/lib/site.ts` (titles,
    descriptions, JSON-LD) and `SEASON` in `apps/web/src/routes/f1-standings.tsx`.
    Move the standings page only once the new season has a result to show.
-3. **Tell the waiting list.**
+3. **Tell the waiting list**, if season picks did not already
+   (`docs/season-picks.md`: the waiting list's one email goes out with the
+   season picks email when that is sent before the lock).
    `scripts/gpp.mjs run seasonReminders:sendPicksOpen '{"season":2027}' --prod --apply`.
-   It refuses until the next race open for picks is in that season, sends 100
-   at a time, and never writes to an address twice. Run it again while it
-   returns `remaining: true`.
+   It refuses until season picks or the next race are open for that season,
+   sends 100 at a time, and never writes to an address twice. Run it again
+   while it returns `remaining: true`.
 
 ## Known gaps
 

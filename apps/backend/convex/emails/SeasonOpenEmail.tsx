@@ -15,11 +15,49 @@ import {
 import { SANS } from './fonts';
 
 export type SeasonOpenEmailProps = {
-  season: number;
-  raceName: string;
+  headline: string;
+  body: string;
+  action: string;
+  preview: string;
   picksUrl: string;
   logoUrl: string;
 };
+
+/** "24 February", in UTC: these addresses have no timezone on file. */
+function dayAndMonth(at: number): string {
+  return new Date(at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
+/**
+ * What the one email says. Sent while the season's season picks are open
+ * (`seasonPicksLockAt` set), it is about them; after they lock, about the
+ * first race.
+ */
+export function seasonOpenEmailCopy(args: {
+  season: number;
+  raceName?: string;
+  seasonPicksLockAt?: number;
+}): { subject: string; headline: string; body: string; action: string } {
+  if (args.seasonPicksLockAt !== undefined) {
+    return {
+      subject: `${args.season} season picks are open`,
+      headline: `${args.season} season picks are open`,
+      body: `Predict the ${args.season} drivers' championship Top 5 and who finishes ahead at every team. Picks lock when pre-season testing starts on ${dayAndMonth(args.seasonPicksLockAt)}.`,
+      action: 'Make my season picks',
+    };
+  }
+  const raceName = args.raceName ?? 'first race';
+  return {
+    subject: `${args.season} picks are open: ${raceName}`,
+    headline: `${args.season} picks are open`,
+    body: `Pick your Top 5 for the ${raceName}. Each session is scored when it finishes.`,
+    action: 'Make my picks',
+  };
+}
 
 /**
  * The one email a `seasonReminders` address gets: picks are open for the
@@ -27,8 +65,10 @@ export type SeasonOpenEmailProps = {
  * to unsubscribe from, and the footer says so.
  */
 export function SeasonOpenEmail({
-  season = 2027,
-  raceName = 'Bahrain Grand Prix',
+  headline = '2027 season picks are open',
+  body: bodyText = "Predict the 2027 drivers' championship Top 5 and who finishes ahead at every team. Picks lock when pre-season testing starts on 24 February.",
+  action = 'Make my season picks',
+  preview = bodyText,
   picksUrl = 'https://grandprixpicks.com/',
   logoUrl = 'https://grandprixpicks.com/logo-email.png',
 }: SeasonOpenEmailProps) {
@@ -41,7 +81,7 @@ export function SeasonOpenEmail({
           }
         `}</style>
       </Head>
-      <Preview>{`Pick your Top 5 for the ${raceName}.`}</Preview>
+      <Preview>{preview}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Section style={logoRow}>
@@ -50,14 +90,10 @@ export function SeasonOpenEmail({
           </Section>
           <Hr style={hr} />
           <Section style={section}>
-            <Text style={headline}>{season} picks are open</Text>
-            <Text style={text}>
-              Pick your Top 5 for the{' '}
-              <strong style={{ color: email.text }}>{raceName}</strong>. Each
-              session is scored when it finishes.
-            </Text>
+            <Text style={headlineStyle}>{headline}</Text>
+            <Text style={text}>{bodyText}</Text>
             <Button className="cta-button" style={button} href={picksUrl}>
-              Make my picks
+              {action}
             </Button>
           </Section>
           <Hr style={hr} />
@@ -103,7 +139,7 @@ const hr = { borderColor: email.border, margin: '20px 0' };
 
 const section = { textAlign: 'center' as const };
 
-const headline = {
+const headlineStyle = {
   color: email.text,
   fontSize: '20px',
   fontWeight: '600' as const,

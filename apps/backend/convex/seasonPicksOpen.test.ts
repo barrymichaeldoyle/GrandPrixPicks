@@ -9,7 +9,6 @@ import {
   seasonRecapNextSeasonLine,
 } from './emails/deliverNotificationEmail';
 import schema from './schema';
-import { seasonWithOpenSeasonPicks } from './seasonPicksOpen';
 
 const modules = import.meta.glob('./**/*.{ts,tsx}');
 
@@ -63,16 +62,7 @@ async function seed() {
   return { t, ...ids };
 }
 
-describe('seasonWithOpenSeasonPicks', () => {
-  it('is 2027 from the opening to the lock, and nothing either side', () => {
-    expect(seasonWithOpenSeasonPicks(OPEN_AT - 1)).toBeNull();
-    expect(seasonWithOpenSeasonPicks(OPEN_AT)).toBe(2027);
-    expect(seasonWithOpenSeasonPicks(LOCK_AT - 1)).toBe(2027);
-    expect(seasonWithOpenSeasonPicks(LOCK_AT)).toBeNull();
-  });
-});
-
-describe('seasonPicksOpen.announceIfDue', () => {
+describe('seasonPicksOpen.send', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -81,10 +71,16 @@ describe('seasonPicksOpen.announceIfDue', () => {
     vi.unstubAllEnvs();
   });
 
-  it('sends nothing before season picks open', async () => {
+  it('refuses before season picks open and after they lock', async () => {
     vi.setSystemTime(OPEN_AT - 60_000);
     const { t } = await seed();
-    await t.mutation(internal.seasonPicksOpen.announceIfDue, {});
+    expect(
+      await t.mutation(internal.seasonPicksOpen.send, { season: 2027 }),
+    ).toEqual({ status: 'not_open' });
+    vi.setSystemTime(LOCK_AT);
+    expect(
+      await t.mutation(internal.seasonPicksOpen.send, { season: 2027 }),
+    ).toEqual({ status: 'locked' });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(
       await t.run((ctx) => ctx.db.query('notificationEmails').collect()),
@@ -94,10 +90,12 @@ describe('seasonPicksOpen.announceIfDue', () => {
   it('queues one email per eligible player, once', async () => {
     vi.setSystemTime(OPEN_AT + 60_000);
     const { t, users, finalRace } = await seed();
-    await t.mutation(internal.seasonPicksOpen.announceIfDue, {});
+    await t.mutation(internal.seasonPicksOpen.send, { season: 2027 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    // A second tick finds the campaign and does nothing.
-    await t.mutation(internal.seasonPicksOpen.announceIfDue, {});
+    // A second run finds the campaign and sends nothing.
+    expect(
+      await t.mutation(internal.seasonPicksOpen.send, { season: 2027 }),
+    ).toEqual({ status: 'already_sent' });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     const emails = await t.run((ctx) =>
@@ -116,7 +114,7 @@ describe('seasonPicksOpen.announceIfDue', () => {
     vi.stubEnv('CONVEX_SITE_URL', 'https://test.convex.site');
     vi.setSystemTime(OPEN_AT + 60_000);
     const { t } = await seed();
-    await t.mutation(internal.seasonPicksOpen.announceIfDue, {});
+    await t.mutation(internal.seasonPicksOpen.send, { season: 2027 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const [job] = await t.run((ctx) =>
       ctx.db.query('notificationEmails').collect(),
@@ -150,7 +148,7 @@ describe('seasonPicksOpen.announceIfDue', () => {
     vi.stubEnv('CONVEX_SITE_URL', 'https://test.convex.site');
     vi.setSystemTime(OPEN_AT + 60_000);
     const { t } = await seed();
-    await t.mutation(internal.seasonPicksOpen.announceIfDue, {});
+    await t.mutation(internal.seasonPicksOpen.send, { season: 2027 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const [job] = await t.run((ctx) =>
       ctx.db.query('notificationEmails').collect(),

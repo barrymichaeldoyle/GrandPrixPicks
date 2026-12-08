@@ -93,13 +93,6 @@ crons.interval(
 );
 
 crons.interval(
-  'announce season picks open',
-  { hours: 1 },
-  internal.seasonPicksOpen.announceIfDue,
-  {},
-);
-
-crons.interval(
   'deliver notifications',
   { minutes: 1 },
   internal.notificationDelivery.dispatchDue,

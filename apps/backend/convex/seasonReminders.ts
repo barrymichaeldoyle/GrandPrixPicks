@@ -1,4 +1,8 @@
 import { HOUR, RateLimiter } from '@convex-dev/rate-limiter';
+import {
+  seasonPicksLockAt,
+  seasonPicksOpenAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import { ConvexError, v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
@@ -12,8 +16,9 @@ import { getCurrentSeason } from './lib/season';
  * From the last race of a season to the first of the next there is no picker,
  * so a visitor who would have played has nothing to do and no reason to come
  * back. The landing page's `OffSeasonHero` takes an address instead, and
- * `sendPicksOpen` writes to it once, when the next season's first race is
- * open for picks. One email per address per season, and nothing else is ever
+ * `sendPicksOpen` writes to it once, when the next season's picks open: its
+ * season picks (1 January for 2027) if it is run before they lock, else its
+ * first race. One email per address per season, and nothing else is ever
  * sent to it.
  */
 
@@ -121,12 +126,15 @@ export const list = internalQuery({
 /**
  * Send the one email to everyone still waiting for `season`.
  *
- * Run by hand once the season's first race is seeded and its picks are open
- * (`docs/season-rollover.md`):
+ * Run by hand, never by a cron (`docs/season-rollover.md`):
  *   scripts/gpp.mjs run seasonReminders:sendPicksOpen '{"season":2027}' --prod --apply
  *
- * It refuses while the next race open for picks is not in that season, so an
- * early run sends nothing. Each row is marked in the same transaction that
+ * While the season's season picks are open (1 January to the start of
+ * testing, for 2027) the email is about them, and it is sent on the same day
+ * as the players' own (`seasonPicksOpen:send`). After they lock it is about
+ * the first race, once that is open for picks. Either way an address gets
+ * one: a row sent in January is not sent again in February. Before either is
+ * open it refuses, so an early run sends nothing. Each row is marked in the same transaction that
  * schedules its email, so a second run never writes to the same address
  * twice. It hands over `SEND_BATCH` at a time: run it again while `remaining`
  * is true.
@@ -143,9 +151,17 @@ export const sendPicksOpen = internalMutation({
   ),
   handler: async (ctx, args) => {
     const now = Date.now();
-    const race = await loadNextUpcomingRace(ctx, now);
-    if (!race || race.season !== args.season) {
-      return { status: 'not_open' as const };
+    const openAt = seasonPicksOpenAt(args.season);
+    const lockAt = seasonPicksLockAt(args.season);
+    let about: { seasonPicksLockAt: number } | { raceName: string };
+    if (openAt !== null && lockAt !== null && now >= openAt && now < lockAt) {
+      about = { seasonPicksLockAt: lockAt };
+    } else {
+      const race = await loadNextUpcomingRace(ctx, now);
+      if (!race || race.season !== args.season) {
+        return { status: 'not_open' as const };
+      }
+      about = { raceName: race.name };
     }
     const waiting = await ctx.db
       .query('seasonReminders')
@@ -163,7 +179,7 @@ export const sendPicksOpen = internalMutation({
           reminderId: row._id,
           to: row.email,
           season: args.season,
-          raceName: race.name,
+          ...about,
         },
       );
     }

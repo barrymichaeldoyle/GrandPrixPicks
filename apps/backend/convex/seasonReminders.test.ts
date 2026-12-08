@@ -1,10 +1,14 @@
 /// <reference types="vite/client" />
 
 import rateLimiter from '@convex-dev/rate-limiter/test';
-import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
+import {
+  seasonPicksLockAt,
+  seasonPicksOpenAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, internal } from './_generated/api';
+import { seasonOpenEmailCopy } from './emails/SeasonOpenEmail';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
@@ -131,5 +135,69 @@ describe('seasonReminders', () => {
     expect(
       await t.query(internal.seasonReminders.list, { season: 2027 }),
     ).toMatchObject({ waiting: 0, sent: 2 });
+  });
+
+  it('sends about season picks while they are open, and never twice', async () => {
+    const t = setup();
+    await insertRace(
+      t,
+      { season: 2026, slug: 'abu-dhabi-2026', status: 'finished' },
+      NOW - 14 * DAY,
+    );
+    await t.mutation(api.seasonReminders.join, { email: 'fan@example.com' });
+
+    vi.setSystemTime(seasonPicksOpenAt(2027)!);
+    expect(
+      await t.mutation(internal.seasonReminders.sendPicksOpen, {
+        season: 2027,
+      }),
+    ).toEqual({ status: 'sent', scheduled: 1, remaining: false });
+    const [scheduled] = await t.run((ctx) =>
+      ctx.db.system.query('_scheduled_functions').collect(),
+    );
+    expect(scheduled!.args[0]).toMatchObject({
+      to: 'fan@example.com',
+      season: 2027,
+      seasonPicksLockAt: seasonPicksLockAt(2027),
+    });
+
+    // Round 1 opening in February finds nobody left to write to.
+    await insertRace(
+      t,
+      { season: 2027, slug: 'australia-2027', status: 'upcoming' },
+      NOW + 90 * DAY,
+    );
+    vi.setSystemTime(seasonPicksLockAt(2027)!);
+    expect(
+      await t.mutation(internal.seasonReminders.sendPicksOpen, {
+        season: 2027,
+      }),
+    ).toEqual({ status: 'sent', scheduled: 0, remaining: false });
+  });
+});
+
+describe('seasonOpenEmailCopy', () => {
+  it('is about season picks when they are open, else the first race', () => {
+    expect(
+      seasonOpenEmailCopy({
+        season: 2027,
+        seasonPicksLockAt: seasonPicksLockAt(2027)!,
+      }),
+    ).toMatchObject({
+      subject: '2027 season picks are open',
+      action: 'Make my season picks',
+    });
+    expect(
+      seasonOpenEmailCopy({
+        season: 2027,
+        seasonPicksLockAt: seasonPicksLockAt(2027)!,
+      }).body,
+    ).toContain('testing starts on 24 February');
+    expect(
+      seasonOpenEmailCopy({ season: 2027, raceName: 'Bahrain Grand Prix' }),
+    ).toMatchObject({
+      subject: '2027 picks are open: Bahrain Grand Prix',
+      action: 'Make my picks',
+    });
   });
 });

@@ -18,9 +18,9 @@ compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 # never applied to a normal deploy. Confirm with the `cf-placement` response
 # header on an uncached request: absent means placement is off.
 #
-# Smart Placement moved the worker to IAD on 2026-12-01 but was back on
-# local-JNB by 2026-12-08 (off-season traffic, several deploys), so the region
-# is pinned next to Convex instead. If cf-placement still reads local-JNB after
-# a deploy, Pages ignores `region`: go back to mode = "smart".
+# A pinned region is not an option here: Pages rejected `region` without
+# `mode` ("placement.mode is a required field") on 2026-12-08. Smart
+# Placement moved the worker to IAD on 2026-12-01 and was back on local-JNB
+# by 2026-12-08, so it does not always hold.
 [placement]
-region = "aws:us-east-1"
+mode = "smart"

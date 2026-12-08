@@ -17,6 +17,5 @@ compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 # makes several sequential Convex reads, and from a far edge (JNB) each one is
 # a ~300ms trip to the US: race pages took 1.7s to first byte uncached. The
 # edge cache still answers at the visitor's location; only misses move.
-# Pinned to the region beside Convex since 2026-12-08, to match /wrangler.toml.
 [placement]
-region = "aws:us-east-1"
+mode = "smart"

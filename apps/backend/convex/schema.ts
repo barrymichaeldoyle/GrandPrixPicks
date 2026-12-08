@@ -870,6 +870,9 @@ export default defineSchema({
       v.literal('signup'),
       // The season-end recap mail; raceId is the season's final race.
       v.literal('season_recap'),
+      // "Season picks are open" (`seasonPicksOpen.ts`); raceId is the
+      // previous season's final race, because the new one is not seeded yet.
+      v.literal('season_open'),
     ),
     status: v.union(
       v.literal('queued'),

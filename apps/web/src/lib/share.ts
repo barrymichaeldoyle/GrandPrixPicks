@@ -55,7 +55,12 @@ export function buildSeasonRecapShareText({
   points: number;
   rank: number | null;
   players: number;
-  bestWeekend: { raceName: string; points: number } | null;
+  bestWeekend: {
+    raceName: string;
+    points: number;
+    rank: number | null;
+    players: number;
+  } | null;
   seasonComplete: boolean;
   accountHandle: string;
 }) {
@@ -70,7 +75,11 @@ export function buildSeasonRecapShareText({
   ];
   if (bestWeekend) {
     lines.push(
-      `Best weekend: ${bestWeekend.raceName}, ${bestWeekend.points} pts`,
+      bestWeekend.rank === 1
+        ? `Won the ${bestWeekend.raceName} weekend`
+        : bestWeekend.rank !== null
+          ? `Best weekend: ${bestWeekend.raceName}, P${bestWeekend.rank} of ${bestWeekend.players}`
+          : `Best weekend: ${bestWeekend.raceName}, ${bestWeekend.points} pts`,
     );
   }
   lines.push('', '#F1');

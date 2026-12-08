@@ -64,6 +64,17 @@ export function buildSeasonRecapEmailUrl(params: {
   );
 }
 
+/**
+ * The dashboard, where a signed-in player makes their season picks
+ * (`DashboardSeasonPicksCard`). Signed out, the same URL is the landing page.
+ */
+export function buildDashboardEmailUrl(params: {
+  appUrl: string;
+  campaign: string;
+}) {
+  return withCampaign(new URL('/', params.appUrl), params.campaign);
+}
+
 /** The default picks editor in `/settings` (`DefaultPicksSection`). */
 export function buildDefaultPicksEmailUrl(params: {
   appUrl: string;

@@ -52,6 +52,8 @@ const base: OffSeasonRecap = {
       raceName: 'Monaco Grand Prix',
       round: 8,
       points: 41,
+      rank: 1,
+      players: 2,
     },
   },
 };
@@ -92,7 +94,7 @@ describe('DashboardSeasonCard', () => {
     expect(labels).toEqual(['Rank', 'Points', 'Best weekend']);
     expect(card.textContent).not.toContain('Top 5');
     expect(card.textContent).toContain('Monaco Grand Prix');
-    expect(card.textContent).toContain('41 pts');
+    expect(card.textContent).toContain('P1 of 2');
     const recapLink = [...card.querySelectorAll('a')].find(
       (link) => link.textContent === 'View your season recap',
     );

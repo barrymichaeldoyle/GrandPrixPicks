@@ -46,6 +46,17 @@ type OffSeasonRecap = NonNullable<
  * guest), so a guest gets `NoUpcomingRaceCard`. Nothing renders while a signed-in answer loads, so
  * the no-race card does not flash before the season card replaces it.
  */
+/** Where the player finished that weekend, or its points when unranked. */
+function bestWeekendFigure(weekend: {
+  points: number;
+  rank: number | null;
+  players: number;
+}): string {
+  return weekend.rank !== null
+    ? `P${weekend.rank} of ${weekend.players}`
+    : `${weekend.points} pts`;
+}
+
 export function NoRaceHome() {
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
@@ -169,7 +180,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
             {bestWeekend ? (
               <Row label="Best weekend">
                 <Pressable
-                  accessibilityLabel={`${bestWeekend.raceName}, ${bestWeekend.points} points`}
+                  accessibilityLabel={`${bestWeekend.raceName}, ${bestWeekendFigure(bestWeekend)}`}
                   accessibilityRole="link"
                   className="min-h-11 flex-row items-center gap-2"
                   onPress={() =>
@@ -186,7 +197,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
                     {bestWeekend.raceName}
                   </Text>
                   <Text className="text-foreground text-sm">
-                    {`${bestWeekend.points} pts`}
+                    {bestWeekendFigure(bestWeekend)}
                   </Text>
                 </Pressable>
               </Row>

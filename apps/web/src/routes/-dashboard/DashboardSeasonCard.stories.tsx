@@ -23,6 +23,8 @@ function offSeason(overrides: Partial<OffSeasonRecap> = {}): OffSeasonRecap {
         raceName: 'Monaco Grand Prix',
         round: 8,
         points: 47,
+        rank: 2,
+        players: 46,
       },
     },
     ...overrides,

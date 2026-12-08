@@ -115,7 +115,9 @@ export function DashboardSeasonCard({
                     <span className="truncate">{bestWeekend.raceName}</span>
                   </Link>
                   <span className="gpp-mono shrink-0 text-text">
-                    {bestWeekend.points} pts
+                    {bestWeekend.rank !== null
+                      ? `P${bestWeekend.rank} of ${bestWeekend.players}`
+                      : `${bestWeekend.points} pts`}
                   </span>
                 </span>
               </Row>

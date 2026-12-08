@@ -2954,7 +2954,12 @@ export interface SeasonRecapOgData {
   /** Top 5 detail. */
   exactPicks: number;
   winnerCalls: number;
-  bestWeekend: { raceName: string; points: number } | null;
+  bestWeekend: {
+    raceName: string;
+    points: number;
+    rank: number | null;
+    players: number;
+  } | null;
 }
 
 /**
@@ -3051,7 +3056,9 @@ export function seasonRecapTemplate(
         data.bestWeekend
           ? recapStat(
               `best weekend · ${data.bestWeekend.raceName}`,
-              `${data.bestWeekend.points} pts`,
+              data.bestWeekend.rank !== null
+                ? `P${data.bestWeekend.rank} of ${data.bestWeekend.players}`
+                : `${data.bestWeekend.points} pts`,
             )
           : null,
       ),

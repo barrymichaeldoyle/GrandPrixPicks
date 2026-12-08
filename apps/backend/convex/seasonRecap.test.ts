@@ -383,17 +383,21 @@ describe('seasonRecap.getSeasonRecap', () => {
       weekendsScored: 2,
     });
     expect(duels!.topFive.weekendsScored).toBe(0);
-    expect(duels!.bestWeekend).toMatchObject({ round: 1, points: 6 });
+    // Equal points both weekends: the better finish on the weekend board wins.
+    const [w1, w2] = duels!.weekends;
+    expect(w2!.rank! < w1!.rank! || w2!.players > w1!.players).toBe(true);
+    expect(duels!.bestWeekend).toMatchObject({ round: 2, points: 6 });
     expect(duels!.weekends.map((w) => [w.round, w.points])).toEqual([
       [1, 6],
       [2, 6],
     ]);
   });
-  it('picks the best weekend on qualifying and race points, sprints left out', async () => {
+  it('picks the best weekend on finishing position, not points', async () => {
     const t = convexTest(schema, modules);
     await t.run(async (ctx) => {
       const ver = await addDriver(ctx, 'VER', 'Red Bull Racing');
       const me = await addUser(ctx, 'me');
+      const rival = await addUser(ctx, 'rival');
       const r1 = await addRace(ctx, 1, 'finished');
       const r2 = await addRace(ctx, 2, 'finished');
       function pick(points: number) {
@@ -401,13 +405,15 @@ describe('seasonRecap.getSeasonRecap', () => {
           { driverId: ver, predictedPosition: 1, actualPosition: 1, points },
         ];
       }
-      // Round 1, a sprint weekend: 30 in all, 10 of it outside the sprints.
-      await addScore(ctx, me, r1, 'sprint_quali', pick(10));
+      // Round 1, a sprint weekend: 30 points, but second to a rival's 40.
       await addScore(ctx, me, r1, 'sprint', pick(10));
+      await addScore(ctx, me, r1, 'quali', pick(10));
       await addScore(ctx, me, r1, 'race', pick(10));
-      // Round 2, a regular weekend: 15.
+      await addScore(ctx, rival, r1, 'race', pick(40));
+      // Round 2, a regular weekend: 15 points, and first.
       await addScore(ctx, me, r2, 'quali', pick(5));
       await addScore(ctx, me, r2, 'race', pick(10));
+      await addScore(ctx, rival, r2, 'race', pick(3));
     });
 
     const recap = await t.query(api.seasonRecap.getSeasonRecap, {
@@ -417,12 +423,12 @@ describe('seasonRecap.getSeasonRecap', () => {
     expect(recap!.bestWeekend).toMatchObject({
       round: 2,
       points: 15,
-      top5Points: 15,
+      rank: 1,
+      players: 2,
     });
-    // The weekend list still counts every session.
-    expect(recap!.weekends.map((w) => [w.round, w.points])).toEqual([
-      [1, 30],
-      [2, 15],
+    expect(recap!.weekends.map((w) => [w.round, w.points, w.rank])).toEqual([
+      [1, 30, 2],
+      [2, 15, 1],
     ]);
   });
 });

@@ -2,10 +2,30 @@
 
 Two features for the 2027 season, built on 2026-12-05. Both are **unannounced**
 until 2027-01-01T00:00:00Z (`SEASON_PICKS_ANNOUNCED_AT`), when they appear by
-themselves with no deploy: the backend exists and is tested, but no page, email,
-push, bell or feed event mentions them or is triggered by them until a player
-has a 2027 default (the default picks lines in the weekend emails and on the
+themselves with no deploy: the backend exists and is tested, but no page, push,
+bell or feed event links to them or is triggered by them until a player has a
+2027 default (the default picks lines in the weekend emails and on the
 dashboard), and nothing about 2026 behaves differently.
+
+Three places say when they open, without linking to them, so players know to
+come back:
+
+- The season recap email (`SeasonRecapEmail`, `nextSeasonLine`) adds "2027
+  season picks open on 1 January ... We'll email you when they open" for a
+  player with season update emails on (`wantsSeasonPicksOpenEmail`).
+- The recap page (`/p/:username/season`, `NextSeasonPicks`) says when they
+  open and lock once the season is complete; only the signed-in owner is told
+  about the email, or pointed at settings if season update emails are off.
+- The off-season hero (`offSeasonPicksCtaCopy`).
+
+The **season picks open email** (`seasonPicksOpen.ts`, `SeasonPicksOpenEmail`)
+is the promise kept: an hourly cron (`announceIfDue`) inserts the
+`season_picks_open:<season>` campaign row once `seasonPicksOpenAt` has passed,
+and fans out a `season_open` notification email to every player with an email
+and season update emails on (family players never). It links to the dashboard,
+where season picks are made. A queued email still unsent at the lock is
+cancelled. Unsubscribe category: `season_updates`. Inspect it with
+`seasonPicksOpen:inspect '{"season":2027}'`.
 
 Product terms: **season picks** is the pre-season prediction; **default picks**
 is a player's standing pick for any session they do not pick themselves.
@@ -249,8 +269,9 @@ either.
 
 ## Still to do
 
-- The announcement email (a New Year email and a picks-open email, both
-  planned, neither built). The surfaces do not wait for it: they appear at
+- The waiting list (`seasonReminders`, signed-out players who left an
+  email) hears only when round 1 opens, after season picks lock; it gets no
+  picks-open email. The surfaces do not wait for any email: they appear at
   `SEASON_PICKS_ANNOUNCED_AT`. The grid needs nothing seeded (season picks
   resolve `TEAMMATE_PAIRINGS_2027` against the roster by code); the 2027
   stints and matchups were seeded on 2026-12-06 for round 1's duels.

@@ -9,6 +9,7 @@ import { internalAction } from '../_generated/server';
 import { sendEmail } from '../lib/email';
 import { PredictionReminderEmail } from './PredictionReminderEmail';
 import { ResultsEmailShell } from './ResultsEmail.shared';
+import { SeasonPicksOpenEmail } from './SeasonPicksOpenEmail';
 import { SeasonRecapEmail } from './SeasonRecapEmail';
 import { SignupNudgeEmail } from './SignupNudgeEmail';
 import { buildCalendarLinks } from './urls';
@@ -72,6 +73,23 @@ const payload = v.union(
     rank: v.union(v.number(), v.null()),
     players: v.number(),
     weekends: v.number(),
+    /**
+     * The next season's season picks, when they are still to open and the
+     * reader will get the email that says so (`seasonPicksOpen.ts`).
+     */
+    nextSeasonPicks: v.optional(
+      v.object({ season: v.number(), openAt: v.number(), lockAt: v.number() }),
+    ),
+  }),
+  /**
+   * "Season picks are open" (`seasonPicksOpen.ts`). `raceUrl` is the
+   * dashboard, where season picks are made.
+   */
+  v.object({
+    kind: v.literal('season_open'),
+    season: v.number(),
+    raceUrl: v.string(),
+    lockAt: v.number(),
   }),
   /**
    * The results mail for a player who has scored this season but sat this
@@ -280,6 +298,45 @@ export function seasonRecapEmailCopy(recap: {
   };
 }
 
+/** "1 January", in the reader's own time zone. */
+function dayAndMonth(at: number, timezone: string | undefined): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: safeTimeZone(timezone),
+    day: 'numeric',
+    month: 'long',
+  }).format(at);
+}
+
+/**
+ * The recap's line about next season, for a reader who will get the
+ * "season picks are open" email. Dates in their own zone: the 2027 lock is
+ * 24 February in UTC and still the 23rd across the Americas.
+ */
+export function seasonRecapNextSeasonLine(
+  next: { season: number; openAt: number; lockAt: number },
+  timezone: string | undefined,
+): string {
+  return `${next.season} season picks open on ${dayAndMonth(next.openAt, timezone)}: the championship Top 5 and every team-mate battle, until testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
+}
+
+/** Subject and body for "season picks are open". */
+export function seasonPicksOpenEmailCopy(
+  open: { season: number; lockAt: number },
+  timezone: string | undefined,
+): { subject: string; headline: string; intro: string; detail: string } {
+  const [lock] = formatSessionSchedule(
+    [{ label: 'Lock', startAt: open.lockAt, isSprint: false }],
+    timezone,
+  );
+  return {
+    subject: `${open.season} season picks are open`,
+    headline: `${open.season} season picks are open`,
+    intro: `Predict the ${open.season} drivers' championship Top 5 and who finishes ahead at every team. Picks lock when pre-season testing starts: ${lock.date}, ${lock.time}.`,
+    detail:
+      "Your season picks also become your default picks, used for any weekend session you don't pick yourself.",
+  };
+}
+
 /** "Qualifying", "Sprint and Race", "Sprint Qualifying, Sprint and Race". */
 function listLabels(labels: ReadonlyArray<string>): string {
   if (labels.length <= 1) {
@@ -427,8 +484,18 @@ export const deliver = internalAction({
         );
       } else if (args.payload.kind === 'season_recap') {
         const copy = seasonRecapEmailCopy(args.payload);
+        const nextSeasonLine = args.payload.nextSeasonPicks
+          ? seasonRecapNextSeasonLine(
+              args.payload.nextSeasonPicks,
+              args.timezone,
+            )
+          : undefined;
         subject = copy.subject;
-        lines = [copy.headline, copy.intro];
+        lines = [
+          copy.headline,
+          copy.intro,
+          ...(nextSeasonLine ? ['', nextSeasonLine] : []),
+        ];
         body = (
           <SeasonRecapEmail
             {...shared}
@@ -436,6 +503,21 @@ export const deliver = internalAction({
             recapUrl={args.payload.raceUrl}
             headline={copy.headline}
             intro={copy.intro}
+            nextSeasonLine={nextSeasonLine}
+          />
+        );
+      } else if (args.payload.kind === 'season_open') {
+        const copy = seasonPicksOpenEmailCopy(args.payload, args.timezone);
+        subject = copy.subject;
+        lines = [copy.headline, copy.intro, copy.detail];
+        body = (
+          <SeasonPicksOpenEmail
+            {...shared}
+            season={args.payload.season}
+            picksUrl={args.payload.raceUrl}
+            headline={copy.headline}
+            intro={copy.intro}
+            detail={copy.detail}
           />
         );
       } else if (args.payload.kind === 'recap') {

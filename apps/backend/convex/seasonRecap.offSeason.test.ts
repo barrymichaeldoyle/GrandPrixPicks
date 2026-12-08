@@ -178,6 +178,8 @@ describe('seasonRecap.getMyOffSeasonRecap', () => {
           raceName: 'Round 2 Grand Prix',
           round: 2,
           points: 41,
+          rank: 1,
+          players: 2,
         },
       },
     });

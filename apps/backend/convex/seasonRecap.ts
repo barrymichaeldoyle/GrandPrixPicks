@@ -16,10 +16,6 @@ import { combinedRankWithinRace } from './lib/weekendRank';
 /** More rounds than any season has had; the calendar read is bounded by it. */
 const MAX_ROUNDS = 40;
 
-function isSprintSession(sessionType: SessionType): boolean {
-  return sessionType === 'sprint' || sessionType === 'sprint_quali';
-}
-
 type WeekendRecap = {
   raceId: Id<'races'>;
   raceSlug: string;
@@ -37,6 +33,38 @@ type WeekendRecap = {
   players: number;
 };
 
+/**
+ * The best weekend: the highest place on a weekend's board, then the larger
+ * field (P1 of 20 beats P1 of 12), then more points, then the earlier round.
+ * Points alone would crown a sprint weekend nearly every time. A weekend with
+ * no rank (`rankWeekends: false`) ranks below any with one.
+ */
+export function pickBestWeekend(
+  weekends: ReadonlyArray<WeekendRecap>,
+): WeekendRecap | null {
+  let best: WeekendRecap | null = null;
+  for (const weekend of weekends) {
+    if (best === null) {
+      best = weekend;
+      continue;
+    }
+    const rank = weekend.rank ?? Number.POSITIVE_INFINITY;
+    const bestRank = best.rank ?? Number.POSITIVE_INFINITY;
+    const better =
+      rank !== bestRank
+        ? rank < bestRank
+        : weekend.players !== best.players
+          ? weekend.players > best.players
+          : weekend.points !== best.points
+            ? weekend.points > best.points
+            : weekend.round < best.round;
+    if (better) {
+      best = weekend;
+    }
+  }
+  return best;
+}
+
 type SessionRecap = {
   raceSlug: string;
   raceName: string;
@@ -44,6 +72,8 @@ type SessionRecap = {
   sessionType: SessionType;
   /** Top 5 plus H2H points for the one session. */
   points: number;
+  top5Points: number;
+  h2hPoints: number;
 };
 
 type DriverRecap = {
@@ -106,10 +136,9 @@ export type SeasonRecap = {
     total: number;
   } | null;
   /**
-   * The weekend with the most qualifying plus race points, its points
-   * counting only those two sessions. Sprint sessions are left out so a
-   * sprint weekend, with twice the sessions to score in, does not win on
-   * volume. `rank` and `players` are still that weekend's full board.
+   * The weekend the player finished highest on that weekend's board
+   * (`pickBestWeekend`). Ranked on position rather than points, because a
+   * sprint weekend has twice the sessions to score in.
    */
   bestWeekend: WeekendRecap | null;
   bestSession: SessionRecap | null;
@@ -250,14 +279,15 @@ export async function loadSeasonRecap(
     Id<'races'>,
     { top5Points: number; h2hPoints: number }
   >();
-  /** Qualifying and race points only, for the best weekend. */
-  const grandPrixPointsByRace = new Map<
-    Id<'races'>,
-    { top5Points: number; h2hPoints: number }
-  >();
   const pointsBySession = new Map<
     string,
-    { race: Doc<'races'>; sessionType: SessionType; points: number }
+    {
+      race: Doc<'races'>;
+      sessionType: SessionType;
+      points: number;
+      top5Points: number;
+      h2hPoints: number;
+    }
   >();
   function addPoints(
     race: Doc<'races'>,
@@ -271,21 +301,16 @@ export async function loadSeasonRecap(
     };
     weekend[board] += points;
     pointsByRace.set(race._id, weekend);
-    if (!isSprintSession(sessionType)) {
-      const grandPrix = grandPrixPointsByRace.get(race._id) ?? {
-        top5Points: 0,
-        h2hPoints: 0,
-      };
-      grandPrix[board] += points;
-      grandPrixPointsByRace.set(race._id, grandPrix);
-    }
     const key = `${race._id}:${sessionType}`;
     const session = pointsBySession.get(key) ?? {
       race,
       sessionType,
       points: 0,
+      top5Points: 0,
+      h2hPoints: 0,
     };
     session.points += points;
+    session[board] += points;
     pointsBySession.set(key, session);
   }
   for (const score of h2hScores) {
@@ -351,6 +376,8 @@ export async function loadSeasonRecap(
         round: session.race.round,
         sessionType: session.sessionType,
         points: session.points,
+        top5Points: session.top5Points,
+        h2hPoints: session.h2hPoints,
       };
     }
   }
@@ -375,19 +402,7 @@ export async function loadSeasonRecap(
   }
   weekends.sort((a, b) => a.round - b.round);
 
-  // On qualifying and race points alone: a sprint weekend has four sessions
-  // to score in, a regular one two. Earliest round wins a tie.
-  let bestWeekend: WeekendRecap | null = null;
-  for (const weekend of weekends) {
-    const grandPrix = grandPrixPointsByRace.get(weekend.raceId);
-    if (!grandPrix) {
-      continue;
-    }
-    const points = grandPrix.top5Points + grandPrix.h2hPoints;
-    if (bestWeekend === null || points > bestWeekend.points) {
-      bestWeekend = { ...weekend, ...grandPrix, points };
-    }
-  }
+  const bestWeekend = pickBestWeekend(weekends);
 
   let mostBacked: DriverRecap | null = null;
   let mostBackedCount: { timesPicked: number; timesInTopFive: number } | null =
@@ -539,6 +554,9 @@ export type OffSeasonRecap = {
       raceName: string;
       round: number;
       points: number;
+      /** Place on that weekend's board. */
+      rank: number | null;
+      players: number;
     } | null;
   } | null;
 };
@@ -578,10 +596,9 @@ export async function loadOffSeasonRecap(
   }
 
   const boardRows = await loadCombinedSeasonRows(ctx, { season });
-  const recap = await loadSeasonRecap(ctx, viewer, season, {
-    rankWeekends: false,
-    boardRows,
-  });
+  // Weekend ranks too, so the card names the same best weekend as the recap
+  // page. Between seasons nothing writes scores, so the query stays cached.
+  const recap = await loadSeasonRecap(ctx, viewer, season, { boardRows });
 
   const champions = boardRows
     .filter((row) => row.rank === 1)
@@ -610,6 +627,8 @@ export async function loadOffSeasonRecap(
                   raceName: bestWeekend.raceName,
                   round: bestWeekend.round,
                   points: bestWeekend.points,
+                  rank: bestWeekend.rank,
+                  players: bestWeekend.players,
                 }
               : null,
           },

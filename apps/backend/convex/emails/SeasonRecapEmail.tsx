@@ -13,13 +13,19 @@ import {
   Text,
 } from 'react-email';
 
-import { MONO, SANS } from './fonts';
+import { SANS } from './fonts';
 
 export type SeasonRecapEmailProps = {
   season: number;
   recapUrl: string;
   headline: string;
   intro: string;
+  /**
+   * The next season's season picks, for a reader who will get the email when
+   * they open (`seasonPicksOpen.ts`). Absent once they have opened, and for a
+   * reader with season update emails off, because the line promises that email.
+   */
+  nextSeasonLine?: string;
   settingsUrl: string;
   unsubscribeUrl?: string;
   logoUrl: string;
@@ -34,6 +40,7 @@ export function SeasonRecapEmail({
   recapUrl,
   headline,
   intro,
+  nextSeasonLine,
   settingsUrl,
   unsubscribeUrl,
   logoUrl,
@@ -76,13 +83,17 @@ export function SeasonRecapEmail({
           <Hr style={hr} />
 
           <Section style={section}>
-            <Text style={eyebrow}>{season} season</Text>
             <Text style={headlineStyle}>{headline}</Text>
             <Text style={text}>{intro}</Text>
             <Button className="cta-button" style={button} href={recapUrl}>
-              See my season recap
+              See my {season} recap
             </Button>
           </Section>
+          {nextSeasonLine ? (
+            <Section style={nextSeason}>
+              <Text style={nextSeasonText}>{nextSeasonLine}</Text>
+            </Section>
+          ) : null}
           <Hr style={hr} />
           <Text style={footer}>
             You&apos;re receiving this because you have result notifications
@@ -151,12 +162,18 @@ const section = {
   textAlign: 'center' as const,
 };
 
-const eyebrow = {
-  color: email.textMuted,
-  fontFamily: MONO,
-  fontSize: '12px',
-  letterSpacing: '0.08em',
-  margin: '0 0 8px',
+const nextSeason = {
+  borderTop: `1px solid ${email.border}`,
+  margin: '16px 0 0',
+  padding: '20px 0 4px',
+  textAlign: 'center' as const,
+};
+
+const nextSeasonText = {
+  color: email.text,
+  fontSize: '15px',
+  lineHeight: '1.5',
+  margin: '0',
 };
 
 const headlineStyle = {
@@ -208,6 +225,7 @@ export default function SeasonRecapPreview() {
       recapUrl="https://grandprixpicks.com/p/overcut/season"
       headline="That's the 2026 season"
       intro="You finished 7th of 43 with 412 points from 18 weekends. Your recap has your best weekend, your most-backed driver and every round you played."
+      nextSeasonLine="2027 season picks open on 1 January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open."
       settingsUrl="https://grandprixpicks.com/settings"
       unsubscribeUrl="https://grandprixpicks.com/settings"
       logoUrl="https://grandprixpicks.com/logo-email.png"

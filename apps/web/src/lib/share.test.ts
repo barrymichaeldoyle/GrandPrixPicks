@@ -229,13 +229,37 @@ describe('buildSeasonRecapShareText', () => {
         points: 212,
         rank: 4,
         players: 61,
-        bestWeekend: { raceName: 'Monaco Grand Prix', points: 31 },
+        bestWeekend: {
+          raceName: 'Monaco Grand Prix',
+          points: 31,
+          rank: 3,
+          players: 61,
+        },
         seasonComplete: true,
         accountHandle: '@GrandPrixPicks',
       }),
     ).toBe(
-      'My 2026 season on @GrandPrixPicks 🏆\n\n212 points · P4 of 61\nBest weekend: Monaco Grand Prix, 31 pts\n\n#F1',
+      'My 2026 season on @GrandPrixPicks 🏆\n\n212 points · P4 of 61\nBest weekend: Monaco Grand Prix, P3 of 61\n\n#F1',
     );
+  });
+
+  it('says a weekend win outright', () => {
+    expect(
+      buildSeasonRecapShareText({
+        season: 2026,
+        points: 212,
+        rank: 4,
+        players: 61,
+        bestWeekend: {
+          raceName: 'Monaco Grand Prix',
+          points: 31,
+          rank: 1,
+          players: 40,
+        },
+        seasonComplete: true,
+        accountHandle: '@GrandPrixPicks',
+      }),
+    ).toContain('\nWon the Monaco Grand Prix weekend\n');
   });
 
   it('drops the rank and best weekend before the first scored weekend', () => {

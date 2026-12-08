@@ -1,5 +1,4 @@
 import { api } from '@convex-generated/api';
-import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
 
 import { renderOgImage } from '../../../src/lib/og/renderer';
 import { seasonRecapTemplate } from '../../../src/lib/og/templates';
@@ -45,7 +44,8 @@ export default async function handler(event: RouteEvent) {
       () =>
         renderOgImage(
           seasonRecapTemplate({
-            by: resolveDisplayName(recap.player),
+            // Public names are usernames.
+            by: recap.player.username ?? username,
             season: recap.season,
             seasonComplete: recap.seasonComplete,
             // The season board, Top 5 plus H2H, as the recap page leads.
@@ -59,6 +59,8 @@ export default async function handler(event: RouteEvent) {
               ? {
                   raceName: recap.bestWeekend.raceName,
                   points: recap.bestWeekend.points,
+                  rank: recap.bestWeekend.rank,
+                  players: recap.bestWeekend.players,
                 }
               : null,
           }),

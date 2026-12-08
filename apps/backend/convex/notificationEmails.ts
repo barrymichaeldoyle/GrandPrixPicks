@@ -3,7 +3,11 @@ import { v } from 'convex/values';
 import { vOnEmailEventArgs } from '@convex-dev/resend';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
-import { defaultPicksApplyTo } from '@grandprixpicks/shared/seasonPicks';
+import {
+  defaultPicksApplyTo,
+  seasonPicksLockAt,
+  seasonPicksOpenAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import {
   getSessionsForWeekend,
   SESSION_LABELS_FULL,
@@ -27,6 +31,7 @@ import type {
   LapsedLead,
 } from './emails/deliverNotificationEmail';
 import {
+  buildDashboardEmailUrl,
   buildDefaultPicksEmailUrl,
   buildRaceEmailUrl,
   buildSeasonRecapEmailUrl,
@@ -46,6 +51,10 @@ import {
   shouldEmailReminder,
   wantsEmailResults,
 } from './lib/notificationChannels';
+import {
+  seasonPicksOpenCampaignKey,
+  wantsSeasonPicksOpenEmail,
+} from './seasonPicksOpen';
 import { rankWithinRace } from './lib/weekendRank';
 import { loadCombinedStanding } from './seasonRecap';
 import { seasonRecapCampaignKey } from './seasonWrapUp';
@@ -55,6 +64,7 @@ const kind = v.union(
   v.literal('summary'),
   v.literal('signup'),
   v.literal('season_recap'),
+  v.literal('season_open'),
 );
 /**
  * Tries before a job is abandoned. The dispatch cron re-runs every `queued`
@@ -200,13 +210,17 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
     const campaignKey =
       job.kind === 'season_recap'
         ? seasonRecapCampaignKey(race.season)
-        : `summary:${race._id}`;
+        : job.kind === 'season_open'
+          ? seasonPicksOpenCampaignKey(race.season + 1)
+          : `summary:${race._id}`;
     const campaign = await ctx.db
       .query('notificationCampaigns')
       .withIndex('by_key', (q) => q.eq('key', campaignKey))
       .unique();
     if (
-      (job.kind === 'summary' || job.kind === 'season_recap') &&
+      (job.kind === 'summary' ||
+        job.kind === 'season_recap' ||
+        job.kind === 'season_open') &&
       campaign?.cancelled
     ) {
       return await cancel();
@@ -215,7 +229,27 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
     const appUrl = process.env.APP_URL ?? 'https://grandprixpicks.com';
     const countryCode = getCountryCodeForRaceSlug(race.slug);
     let payload: DeliverPayload;
-    if (job.kind === 'season_recap') {
+    if (job.kind === 'season_open') {
+      // The race is the previous season's last; the picks are for the next.
+      const season = race.season + 1;
+      const lockAt = seasonPicksLockAt(season);
+      if (
+        !wantsSeasonPicksOpenEmail(user) ||
+        lockAt === null ||
+        now >= lockAt
+      ) {
+        return await cancel();
+      }
+      payload = {
+        kind: 'season_open',
+        season,
+        raceUrl: buildDashboardEmailUrl({
+          appUrl,
+          campaign: 'season_picks_open',
+        }),
+        lockAt,
+      };
+    } else if (job.kind === 'season_recap') {
       // Same opt-out as the weekly results mail: it is the season's results.
       if (!wantsEmailResults(user) || !user.username) {
         return await cancel();
@@ -232,6 +266,11 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       // The recap page's own figures, so the mail and the page it links to
       // say the same thing: the season board, Top 5 plus H2H.
       const combined = await loadCombinedStanding(ctx, user._id, race.season);
+      // Promised only to a reader the "season picks are open" email will
+      // reach, and only while that email is still to come.
+      const nextSeason = race.season + 1;
+      const nextOpenAt = seasonPicksOpenAt(nextSeason);
+      const nextLockAt = seasonPicksLockAt(nextSeason);
       payload = {
         kind: 'season_recap',
         season: race.season,
@@ -244,6 +283,18 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
         rank: combined.rank,
         players: combined.players,
         weekends: combined.weekendsScored,
+        ...(nextOpenAt !== null &&
+        nextLockAt !== null &&
+        now < nextOpenAt &&
+        wantsSeasonPicksOpenEmail(user)
+          ? {
+              nextSeasonPicks: {
+                season: nextSeason,
+                openAt: nextOpenAt,
+                lockAt: nextLockAt,
+              },
+            }
+          : {}),
       };
     } else if (job.kind === 'summary') {
       if (!wantsEmailResults(user)) {
@@ -429,9 +480,11 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       throw new Error('CONVEX_SITE_URL is required for email unsubscribe');
     }
     const category =
-      job.kind === 'summary' || job.kind === 'season_recap'
-        ? 'results'
-        : 'reminders';
+      job.kind === 'season_open'
+        ? 'season_updates'
+        : job.kind === 'summary' || job.kind === 'season_recap'
+          ? 'results'
+          : 'reminders';
     const unsubscribeUrl = `${site}/notifications/unsubscribe?token=${encodeURIComponent(token)}&category=${category}`;
     // Scheduling commits with this mutation, so flipping the job to `accepted`
     // here cannot hand the same job to Resend twice.

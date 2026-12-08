@@ -1,11 +1,14 @@
 import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
 import { formatWeekendCount } from '@grandprixpicks/shared/counts';
-import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
+import {
+  seasonPicksLockAt,
+  seasonPicksOpenAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ArrowLeft, User } from 'lucide-react';
+import { ArrowLeft, Trophy, User } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { Avatar } from '@/components/Avatar';
@@ -15,6 +18,8 @@ import { PageLoader } from '@/components/PageLoader';
 import { RaceFlag } from '@/components/RaceFlag';
 import { ShareOnXButton } from '@/components/ShareOnXButton';
 import { SharePicksButton } from '@/components/SharePicksButton';
+import { useViewerSession } from '@/integrations/clerk/useViewerSession';
+import { useQuery as useConvexQuery } from '@/integrations/convex/query';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { SESSION_LABELS } from '@/lib/sessions';
 import { buildSeasonRecapShareText } from '@/lib/share';
@@ -43,7 +48,8 @@ export const Route = createFileRoute('/p/$username/season')({
   },
   head: ({ loaderData, params }) => {
     const recap = loaderData?.recap;
-    const name = recap ? resolveDisplayName(recap.player) : params.username;
+    // Public names are usernames, never the name on the account.
+    const name = recap?.player.username ?? params.username;
     const season = recap?.season ?? new Date().getUTCFullYear();
     const suffix = recap && !recap.seasonComplete ? ' so far' : '';
     const title = `${name}'s ${season} season${suffix} | Grand Prix Picks`;
@@ -160,6 +166,77 @@ function PickBands({
   );
 }
 
+/**
+ * How much of the weekend board a finish beat, 0 to 1: P1 of 15 is all of it,
+ * P15 of 15 none. A bar of points would rank a sprint weekend above a better
+ * finish on a normal one, because it has twice the sessions to score from.
+ */
+function shareOfFieldBeaten(rank: number | null, players: number): number {
+  if (rank === null) {
+    return 0;
+  }
+  if (players <= 1) {
+    return 1;
+  }
+  return (players - rank) / (players - 1);
+}
+
+/** "1 January", in UTC so the server and the browser agree on the day. */
+function dayAndMonth(at: number): string {
+  return new Date(at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
+/**
+ * Next season's picks, once this one is over and before they open. Only the
+ * player whose recap it is, signed in, is told about the email, and only if
+ * season update emails are on: anyone else would be promised mail nobody
+ * sends them.
+ */
+function NextSeasonPicks({
+  season,
+  username,
+}: {
+  season: number;
+  username: string;
+}) {
+  const openAt = seasonPicksOpenAt(season);
+  const lockAt = seasonPicksLockAt(season);
+  const { confirmedSignedIn } = useViewerSession();
+  const me = useConvexQuery(api.users.me, confirmedSignedIn ? {} : 'skip');
+  if (openAt === null || lockAt === null || Date.now() >= openAt) {
+    return null;
+  }
+  const isOwner = me != null && me.username === username;
+  return (
+    <section className="mb-7 border-y border-border py-4">
+      <SectionHeading>{`${season} season picks`}</SectionHeading>
+      <p className="text-sm text-text">
+        Open on {dayAndMonth(openAt)}: the championship Top 5 and every
+        team-mate battle, until testing starts on {dayAndMonth(lockAt)}.
+      </p>
+      {isOwner ? (
+        me.emailSeasonUpdates ? (
+          <p className="mt-2 text-sm text-text-muted">
+            We&rsquo;ll email you when they open.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-text-muted">
+            Turn on season update emails in{' '}
+            <Link to="/settings" className="text-accent hover:underline">
+              settings
+            </Link>{' '}
+            to hear when they open.
+          </p>
+        )
+      ) : null}
+    </section>
+  );
+}
+
 function SeasonRecapPage() {
   const { username } = Route.useParams();
   const { season } = Route.useSearch();
@@ -198,7 +275,7 @@ function SeasonRecapPage() {
     );
   }
 
-  const name = resolveDisplayName(recap.player);
+  const name = recap.player.username ?? username;
   const {
     combined,
     topFive,
@@ -219,10 +296,7 @@ function SeasonRecapPage() {
     seasonComplete: recap.seasonComplete,
     accountHandle: siteConfig.social.x.handle,
   });
-  const maxWeekendPoints = Math.max(
-    1,
-    ...weekends.map((weekend) => weekend.points),
-  );
+  const isChampion = recap.seasonComplete && combined.rank === 1;
   const bestWeekendCountry = bestWeekend
     ? getCountryCodeForRace({ slug: bestWeekend.raceSlug })
     : undefined;
@@ -257,11 +331,16 @@ function SeasonRecapPage() {
               <h1 className="font-title text-xl font-semibold text-text sm:text-2xl lg:text-3xl">
                 {title}
               </h1>
-              <p className="text-sm text-text-muted">
-                {recap.seasonComplete
-                  ? `${recap.roundsInSeason} rounds`
-                  : `${recap.roundsFinished} of ${recap.roundsInSeason} rounds run`}
-              </p>
+              {isChampion ? (
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+                  <Trophy className="h-4 w-4" aria-hidden="true" />
+                  {recap.season} champion
+                </p>
+              ) : recap.seasonComplete ? null : (
+                <p className="text-sm text-text-muted">
+                  {recap.roundsFinished} of {recap.roundsInSeason} rounds run
+                </p>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -272,6 +351,7 @@ function SeasonRecapPage() {
               analyticsProps={{ surface: 'season_recap' }}
             />
             <ShareOnXButton
+              label="Post"
               text={shareText}
               url={pageUrl}
               analyticsEvent="season_recap_shared_x"
@@ -294,14 +374,14 @@ function SeasonRecapPage() {
             label={`of ${recap.roundsInSeason} weekends`}
           />
           <Stat
-            value={h2h ? `${h2h.correct}/${h2h.total}` : '—'}
-            label={
-              h2h && h2h.rank !== null
-                ? `Duels · P${h2h.rank} of ${h2h.players}`
-                : 'Duels'
-            }
+            value={h2h ? h2h.correct : '—'}
+            label={h2h ? `of ${h2h.total} duels right` : 'Duels'}
           />
         </div>
+
+        {recap.seasonComplete ? (
+          <NextSeasonPicks season={recap.season + 1} username={username} />
+        ) : null}
 
         {weekends.length === 0 ? (
           <p className="text-sm text-text-muted">No scored weekends yet.</p>
@@ -324,17 +404,20 @@ function SeasonRecapPage() {
                         {bestWeekend.raceName}
                       </span>
                       <span className="block text-xs text-text-muted">
-                        Round {bestWeekend.round}
-                        {bestWeekend.rank !== null
-                          ? ` · P${bestWeekend.rank} of ${bestWeekend.players} that weekend`
-                          : ''}
+                        Round {bestWeekend.round} · {bestWeekend.points} pts
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="gpp-mono block text-xl font-semibold text-accent">
-                        {bestWeekend.points}
+                        {bestWeekend.rank !== null
+                          ? `P${bestWeekend.rank}`
+                          : bestWeekend.points}
                       </span>
-                      <span className="block text-xs text-text-muted">pts</span>
+                      <span className="block text-xs text-text-muted">
+                        {bestWeekend.rank !== null
+                          ? `of ${bestWeekend.players}`
+                          : 'pts'}
+                      </span>
                     </span>
                   </Link>
                   {bestSession ? (
@@ -342,6 +425,9 @@ function SeasonRecapPage() {
                       Best session: {bestSession.raceName}{' '}
                       {SESSION_LABELS[bestSession.sessionType]},{' '}
                       {bestSession.points} pts
+                      {bestSession.h2hPoints > 0
+                        ? ` (${bestSession.top5Points} Top 5, ${bestSession.h2hPoints} duels)`
+                        : ''}
                     </p>
                   ) : null}
                 </section>
@@ -421,22 +507,28 @@ function SeasonRecapPage() {
                             {weekend.raceName}
                           </span>
                           <span
-                            className="mt-1 block h-1 rounded-xs bg-accent"
+                            className={`mt-1 block h-1 rounded-xs ${weekend.rank === 1 ? 'bg-accent' : 'bg-accent/40'}`}
                             style={{
-                              width: `${Math.max(2, (weekend.points / maxWeekendPoints) * 100)}%`,
+                              width: `${Math.max(2, shareOfFieldBeaten(weekend.rank, weekend.players) * 100)}%`,
                             }}
                             aria-hidden="true"
                           />
                         </span>
                         <span className="shrink-0 text-right">
-                          <span className="gpp-mono block text-sm font-semibold text-text">
-                            {weekend.points}
-                          </span>
                           {weekend.rank !== null ? (
-                            <span className="block text-xs text-text-muted">
-                              P{weekend.rank} of {weekend.players}
+                            <span
+                              className={`gpp-mono block text-sm font-semibold ${weekend.rank === 1 ? 'text-accent' : 'text-text'}`}
+                            >
+                              P{weekend.rank}
+                              <span className="font-normal text-text-muted">
+                                {' '}
+                                of {weekend.players}
+                              </span>
                             </span>
                           ) : null}
+                          <span className="block text-xs text-text-muted">
+                            {weekend.points} pts
+                          </span>
                         </span>
                       </Link>
                     </li>

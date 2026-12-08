@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/global-2026-12-08-evening.json",
+  "startAt": "2026-12-08T20:00:00+02:00",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["ben-sulayem-cadillac-gm-majority-stake"],
+      "text": "The FIA president wants General Motors to take the majority of Cadillac. Ben Sulayem says the FIA's lawyers are talking to GM and he has spoken to its president, Mark Reuss.",
+      "link": "https://www.crash.net/f1/news/1112269/1/fia-president-backs-zak-brown-cadillac-f1-ownership-talks-revealed",
+      "expiresAt": "2026-12-10T12:00:00Z"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries'
 import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
 import {
   defaultPicksApplyTo,
+  seasonPicksAnnounced,
   seasonPicksLockAt,
   seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
@@ -285,7 +286,10 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
         weekends: combined.weekendsScored,
         ...(nextOpenAt !== null &&
         nextLockAt !== null &&
-        now < nextOpenAt &&
+        // Until they are announced, which is by hand and may come after the
+        // opening day: the line says the month, never the day.
+        now < nextLockAt &&
+        !seasonPicksAnnounced(now) &&
         wantsSeasonPicksOpenEmail(user)
           ? {
               nextSeasonPicks: {

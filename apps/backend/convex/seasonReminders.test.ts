@@ -13,6 +13,24 @@ import schema from './schema';
 
 const modules = import.meta.glob('./**/*.ts');
 
+/**
+ * The announcement switch (`SEASON_PICKS_ANNOUNCED_AT`) is off in the code, so
+ * the tests throw it themselves: `switchAt.at` is the time it is set to.
+ */
+const switchAt = vi.hoisted(() => ({ at: null as number | null }));
+vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/seasonPicks')>();
+  return {
+    ...actual,
+    get SEASON_PICKS_ANNOUNCED_AT() {
+      return switchAt.at;
+    },
+    seasonPicksAnnounced: (now: number, at: number | null = switchAt.at) =>
+      at !== null && now >= at,
+  };
+});
+
 const NOW = Date.UTC(2026, 11, 20);
 const DAY = 86_400_000;
 
@@ -138,6 +156,7 @@ describe('seasonReminders', () => {
   });
 
   it('sends about season picks while they are open, and never twice', async () => {
+    switchAt.at = seasonPicksOpenAt(2027);
     const t = setup();
     await insertRace(
       t,
@@ -173,6 +192,23 @@ describe('seasonReminders', () => {
         season: 2027,
       }),
     ).toEqual({ status: 'sent', scheduled: 0, remaining: false });
+    switchAt.at = null;
+  });
+
+  it('waits for the round 1 email while the switch is off', async () => {
+    const t = setup();
+    await insertRace(
+      t,
+      { season: 2026, slug: 'abu-dhabi-2026', status: 'finished' },
+      NOW - 14 * DAY,
+    );
+    await t.mutation(api.seasonReminders.join, { email: 'fan@example.com' });
+    vi.setSystemTime(seasonPicksOpenAt(2027)! + DAY);
+    expect(
+      await t.mutation(internal.seasonReminders.sendPicksOpen, {
+        season: 2027,
+      }),
+    ).toEqual({ status: 'not_open' });
   });
 });
 

@@ -6,6 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { nextOpener, OffSeasonHero } from './OffSeasonHero';
 
+/**
+ * The announcement switch (`SEASON_PICKS_ANNOUNCED_AT`) is off in the code;
+ * these tests throw it for 1 January, the day 2027 season picks open.
+ */
+vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/seasonPicks')>();
+  const at = Date.UTC(2027, 0, 1);
+  return {
+    ...actual,
+    SEASON_PICKS_ANNOUNCED_AT: at,
+    seasonPicksAnnounced: (now: number, announcedAt: number | null = at) =>
+      announcedAt !== null && now >= announcedAt,
+  };
+});
+
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,

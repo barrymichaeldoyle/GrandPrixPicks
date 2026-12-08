@@ -115,7 +115,7 @@ function offSeasonOpening(now: number) {
       : `${roundOne} picks open soon`;
   const line =
     picks?.phase === 'soon'
-      ? `${season} season picks open on ${picks.opens}: predict the championship Top 5 and every team-mate battle. ${roundOneOpens}.`
+      ? `${season} season picks open ${picks.opens ? `on ${picks.opens}` : 'soon'}: predict the championship Top 5 and every team-mate battle. ${roundOneOpens}.`
       : picks?.phase === 'open'
         ? `${season} season picks are open until ${picks.locks}: predict the championship Top 5 and every team-mate battle. ${roundOneOpens}.`
         : `${roundOneOpens}.`;

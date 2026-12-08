@@ -225,7 +225,7 @@ export default function SeasonRecapPreview() {
       recapUrl="https://grandprixpicks.com/p/overcut/season"
       headline="That's the 2026 season"
       intro="You finished 7th of 43 with 412 points from 18 weekends. Your recap has your best weekend, your most-backed driver and every round you played."
-      nextSeasonLine="2027 season picks open on 1 January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open."
+      nextSeasonLine="2027 season picks open in January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open."
       settingsUrl="https://grandprixpicks.com/settings"
       unsubscribeUrl="https://grandprixpicks.com/settings"
       logoUrl="https://grandprixpicks.com/logo-email.png"

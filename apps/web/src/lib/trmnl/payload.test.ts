@@ -1,5 +1,5 @@
 import type { Id } from '@convex-generated/dataModel';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { TrmnlInput } from './payload';
 import {
@@ -13,6 +13,22 @@ import {
   weatherIconUrl,
 } from './payload';
 import { sampleForecast, TRMNL_SCENARIOS } from './scenarios';
+
+/**
+ * The announcement switch (`SEASON_PICKS_ANNOUNCED_AT`) is off in the code;
+ * these tests throw it for 1 January, the day 2027 season picks open.
+ */
+vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/seasonPicks')>();
+  const at = Date.UTC(2027, 0, 1);
+  return {
+    ...actual,
+    SEASON_PICKS_ANNOUNCED_AT: at,
+    seasonPicksAnnounced: (now: number, announcedAt: number | null = at) =>
+      announcedAt !== null && now >= announcedAt,
+  };
+});
 
 const HOUR = 60 * 60 * 1000;
 function at(iso: string): number {

@@ -39,7 +39,7 @@ developers since November 2025 (creator fund).
 F1 news screen and never mentions weekend picks. A reader who wants more scans
 the QR code and lands on the weekend's write-up or race page, where the site's
 own picks CTA does the converting. The one exception is the off-season while
-season picks are open (1 January to the start of testing), when there is no
+season picks are open (from their announcement, on or after 1 January, to the start of testing), when there is no
 weekend to send a reader to and the screen asks for them by name (section 4). The QR link is tagged for PostHog (section 7), so the path is
 measurable.
 
@@ -164,8 +164,8 @@ a track map. So:
   corners and the chequered flag in portrait and on the X, where the map is
   big enough to read them. It takes the space the timeline takes on a
   weekend. A circuit with no map simply has none.
-- **Season picks**, while they are open (`seasonPicksPhase`, 1 January to the
-  lock at the start of testing): "Make your season picks", "Predict the 2027
+- **Season picks**, while they are open (`seasonPicksPhase`, from their
+  announcement to the lock at the start of testing): "Make your season picks", "Predict the 2027
   championship before 24 Feb", under the lap. The date is its own field
   (`closes`) so the template keeps it on one line.
 - **News** in the other column, at the weekend screen's sizes (smaller past

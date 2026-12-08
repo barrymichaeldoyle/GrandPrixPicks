@@ -96,7 +96,9 @@ export function offSeasonPicksCtaCopy(
   }
   if (picks?.phase === 'soon') {
     return {
-      heading: `Season picks open on ${picks.opens}`,
+      heading: picks.opens
+        ? `Season picks open on ${picks.opens}`
+        : 'Season picks open soon',
       body: `${what} before testing starts on ${picks.locks}.`,
       action: signedIn
         ? null

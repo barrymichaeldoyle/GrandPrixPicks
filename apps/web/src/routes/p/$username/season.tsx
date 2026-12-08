@@ -2,6 +2,7 @@ import { convexQuery } from '@convex-dev/react-query';
 import { api } from '@convex-generated/api';
 import { formatWeekendCount } from '@grandprixpicks/shared/counts';
 import {
+  seasonPicksAnnounced,
   seasonPicksLockAt,
   seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
@@ -190,6 +191,14 @@ function dayAndMonth(at: number): string {
   });
 }
 
+/** "January": the opening is announced by hand, on or after its day. */
+function monthOf(at: number): string {
+  return new Date(at).toLocaleDateString('en-GB', {
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
 /**
  * Next season's picks, once this one is over and before they open. Only the
  * player whose recap it is, signed in, is told about the email, and only if
@@ -207,7 +216,12 @@ function NextSeasonPicks({
   const lockAt = seasonPicksLockAt(season);
   const { confirmedSignedIn } = useViewerSession();
   const me = useConvexQuery(api.users.me, confirmedSignedIn ? {} : 'skip');
-  if (openAt === null || lockAt === null || Date.now() >= openAt) {
+  if (
+    openAt === null ||
+    lockAt === null ||
+    seasonPicksAnnounced(Date.now()) ||
+    Date.now() >= lockAt
+  ) {
     return null;
   }
   const isOwner = me != null && me.username === username;
@@ -215,8 +229,8 @@ function NextSeasonPicks({
     <section className="mb-7 border-y border-border py-4">
       <SectionHeading>{`${season} season picks`}</SectionHeading>
       <p className="text-sm text-text">
-        Open on {dayAndMonth(openAt)}: the championship Top 5 and every
-        team-mate battle, until testing starts on {dayAndMonth(lockAt)}.
+        Open in {monthOf(openAt)}: the championship Top 5 and every team-mate
+        battle, until testing starts on {dayAndMonth(lockAt)}.
       </p>
       {isOwner ? (
         me.emailSeasonUpdates ? (

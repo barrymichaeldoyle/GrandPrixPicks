@@ -17,6 +17,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { api } from '../../integrations/convex/api';
+import { useQuery } from '../../integrations/convex/query';
+import { announcedAtFromStatus } from '../../lib/seasonPicks';
+import { useMobileConfig } from '../../providers/mobile-config';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
 
@@ -48,10 +52,16 @@ export function StartLights() {
   const [now] = useState(() => Date.now());
   const { titleFontFamily } = useTypography();
   const opener = NEXT_SEASON_OPENER;
-  const lights = startLights(now, opener.season, opener);
+  // The announcement is the backend's (the bundle's switch only moves with a
+  // store release), so guests ask too: the gantry is theirs as well.
+  const { convexEnabled } = useMobileConfig();
+  const announcedAt = announcedAtFromStatus(
+    useQuery(api.seasonPicks.getSeasonPicksStatus, convexEnabled ? {} : 'skip'),
+  );
+  const lights = startLights(now, opener.season, opener, announcedAt);
   const days = daysUntilRaceDay(opener.raceDate, now);
   const sentence = seasonPicksSentence(
-    seasonPicksPhase(now, opener.season),
+    seasonPicksPhase(now, opener.season, announcedAt),
     opener.season,
   );
   const raceDay = new Intl.DateTimeFormat('en-GB', {

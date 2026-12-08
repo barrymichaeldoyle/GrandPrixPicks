@@ -5,6 +5,7 @@
  * on the way to the next season's round 1, lit once that milestone has passed.
  */
 import {
+  SEASON_PICKS_ANNOUNCED_AT,
   seasonPicksAnnounced,
   seasonPicksLockAt,
   seasonPicksOpenAt,
@@ -77,6 +78,7 @@ export function startLights(
   now: number,
   season: number,
   opener: Pick<SeasonOpener, 'name' | 'raceDate'> | null,
+  announcedAt: number | null = SEASON_PICKS_ANNOUNCED_AT,
 ): StartLight[] {
   const lights: StartLight[] = [
     { key: 'calendar', label: 'Calendar out', date: null, lit: true },
@@ -84,11 +86,12 @@ export function startLights(
   ];
   const openAt = seasonPicksOpenAt(season);
   if (openAt !== null) {
+    const opensAt = seasonPicksOpensAt(now, openAt, announcedAt);
     lights.push({
       key: 'picks',
       label: 'Season picks',
-      date: formatDayMonth(openAt),
-      lit: now >= openAt,
+      date: opensAt === null ? null : formatDayMonth(opensAt),
+      lit: now >= openAt && seasonPicksAnnounced(now, announcedAt),
     });
   }
   const lockAt = seasonPicksLockAt(season);
@@ -112,12 +115,28 @@ export function startLights(
   return lights;
 }
 
+/**
+ * When season picks will appear: the later of their opening and the
+ * announcement (`SEASON_PICKS_ANNOUNCED_AT`). Null when the opening has passed
+ * and the switch has not been thrown, as nobody can say the day.
+ */
+function seasonPicksOpensAt(
+  now: number,
+  openAt: number,
+  announcedAt: number | null,
+): number | null {
+  if (announcedAt !== null) {
+    return Math.max(openAt, announcedAt);
+  }
+  return now < openAt ? openAt : null;
+}
+
 /** Where a season's season picks stand between seasons. */
 export type SeasonPicksPhase = {
   /** `soon` until they open (and are announced), `open` until they lock. */
   phase: 'soon' | 'open';
-  /** "1 Jan" */
-  opens: string;
+  /** "1 Jan", or null once that day has passed without the announcement. */
+  opens: string | null;
   /** "24 Feb" */
   locks: string;
 };
@@ -129,15 +148,18 @@ export type SeasonPicksPhase = {
 export function seasonPicksPhase(
   now: number,
   season: number,
+  announcedAt: number | null = SEASON_PICKS_ANNOUNCED_AT,
 ): SeasonPicksPhase | null {
   const openAt = seasonPicksOpenAt(season);
   const lockAt = seasonPicksLockAt(season);
   if (openAt === null || lockAt === null || now >= lockAt) {
     return null;
   }
+  const opensAt = seasonPicksOpensAt(now, openAt, announcedAt);
   return {
-    phase: now >= openAt && seasonPicksAnnounced(now) ? 'open' : 'soon',
-    opens: formatDayMonth(openAt),
+    phase:
+      now >= openAt && seasonPicksAnnounced(now, announcedAt) ? 'open' : 'soon',
+    opens: opensAt === null ? null : formatDayMonth(opensAt),
     locks: formatDayMonth(lockAt),
   };
 }
@@ -153,7 +175,9 @@ export function seasonPicksSentence(
 ): { lead: string; rest: string } | null {
   if (phase?.phase === 'soon') {
     return {
-      lead: `Season picks open on ${phase.opens}`,
+      lead: phase.opens
+        ? `Season picks open on ${phase.opens}`
+        : 'Season picks open soon',
       rest: `: predict the ${season} championship Top 5 and every team-mate battle before testing.`,
     };
   }

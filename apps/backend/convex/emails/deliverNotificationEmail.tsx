@@ -316,7 +316,13 @@ export function seasonRecapNextSeasonLine(
   next: { season: number; openAt: number; lockAt: number },
   timezone: string | undefined,
 ): string {
-  return `${next.season} season picks open on ${dayAndMonth(next.openAt, timezone)}: the championship Top 5 and every team-mate battle, until testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
+  // The month, not the day: they open when they are announced
+  // (`SEASON_PICKS_ANNOUNCED_AT`), which is thrown by hand on or after it.
+  const month = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC',
+    month: 'long',
+  }).format(next.openAt);
+  return `${next.season} season picks open in ${month}: the championship Top 5 and every team-mate battle, until testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
 }
 
 /** Subject and body for "season picks are open". */

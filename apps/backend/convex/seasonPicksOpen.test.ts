@@ -12,6 +12,24 @@ import schema from './schema';
 
 const modules = import.meta.glob('./**/*.{ts,tsx}');
 
+/**
+ * The announcement switch (`SEASON_PICKS_ANNOUNCED_AT`) is off in the code, so
+ * the tests throw it themselves: `switchAt.at` is the time it is set to.
+ */
+const switchAt = vi.hoisted(() => ({ at: null as number | null }));
+vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/seasonPicks')>();
+  return {
+    ...actual,
+    get SEASON_PICKS_ANNOUNCED_AT() {
+      return switchAt.at;
+    },
+    seasonPicksAnnounced: (now: number, at: number | null = switchAt.at) =>
+      at !== null && now >= at,
+  };
+});
+
 const OPEN_AT = Date.parse('2027-01-01T00:00:00Z');
 const LOCK_AT = Date.parse('2027-02-24T00:00:00Z');
 
@@ -65,10 +83,21 @@ async function seed() {
 describe('seasonPicksOpen.send', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    switchAt.at = OPEN_AT;
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
+    switchAt.at = null;
+  });
+
+  it('refuses while the switch is off', async () => {
+    switchAt.at = null;
+    vi.setSystemTime(OPEN_AT + 60_000);
+    const { t } = await seed();
+    expect(
+      await t.mutation(internal.seasonPicksOpen.send, { season: 2027 }),
+    ).toEqual({ status: 'not_announced' });
   });
 
   it('refuses before season picks open and after they lock', async () => {
@@ -175,7 +204,7 @@ describe('season picks copy', () => {
         'Europe/London',
       ),
     ).toBe(
-      "2027 season picks open on 1 January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open.",
+      "2027 season picks open in January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open.",
     );
   });
 });

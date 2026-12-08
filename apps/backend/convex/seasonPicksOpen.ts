@@ -1,4 +1,5 @@
 import {
+  seasonPicksAnnounced,
   seasonPicksLockAt,
   seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
@@ -19,7 +20,8 @@ import { wantsEmailSeasonUpdates } from './lib/notificationChannels';
  *
  * Sent by hand, not by a cron: season picks may open before the rest of the
  * new season's work is ready, and the email should not go out until it is.
- * `send` refuses before the picks open and after they lock, and fires once
+ * `send` refuses before the picks open, before they are announced
+ * (`SEASON_PICKS_ANNOUNCED_AT`) and after they lock, and fires once
  * per season, guarded by its own key in `notificationCampaigns`, like the
  * recap (`seasonWrapUp.ts`). Check the audience first with `inspect`:
  *   scripts/gpp.mjs run seasonPicksOpen:inspect '{"season":2027}' --prod
@@ -80,6 +82,7 @@ export const send = internalMutation({
   returns: v.object({
     status: v.union(
       v.literal('not_open'),
+      v.literal('not_announced'),
       v.literal('locked'),
       v.literal('already_sent'),
       v.literal('no_previous_season'),
@@ -95,6 +98,11 @@ export const send = internalMutation({
     }
     if (now >= lockAt) {
       return { status: 'locked' as const };
+    }
+    // The email sends players to the dashboard's season picks card, which
+    // does not exist until the switch is thrown (`SEASON_PICKS_ANNOUNCED_AT`).
+    if (!seasonPicksAnnounced(now)) {
+      return { status: 'not_announced' as const };
     }
     const key = seasonPicksOpenCampaignKey(args.season);
     if (

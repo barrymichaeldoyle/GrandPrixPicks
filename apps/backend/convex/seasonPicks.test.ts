@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 import {
-  SEASON_PICKS_ANNOUNCED_AT,
   seasonPicksLockAt,
   seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
@@ -250,23 +249,29 @@ describe('the 2027 grid against the roster', () => {
 });
 
 describe('getSeasonPicksStatus', () => {
-  it('says not yet before the announcement, with the time to watch for', () => {
-    expect(seasonPicksStatus(SEASON_PICKS_ANNOUNCED_AT - 1)).toEqual({
+  it('stays off until the switch is thrown, however late it gets', () => {
+    expect(seasonPicksStatus(LOCK - 1)).toEqual({
       announced: false,
-      announcedAt: SEASON_PICKS_ANNOUNCED_AT,
+      // No installed app's clock reaches it.
+      announcedAt: Number.MAX_SAFE_INTEGER,
       season: SEASON,
       lockAt: LOCK,
       isLocked: false,
     });
   });
 
-  it('announces by itself at the time, and locks at testing', () => {
-    expect(seasonPicksStatus(SEASON_PICKS_ANNOUNCED_AT)).toMatchObject({
+  it('announces from the time set, and locks at testing', () => {
+    const at = Date.UTC(2027, 0, 3, 8);
+    expect(seasonPicksStatus(at - 1, at)).toMatchObject({
+      announced: false,
+      announcedAt: at,
+    });
+    expect(seasonPicksStatus(at, at)).toMatchObject({
       announced: true,
       season: SEASON,
       isLocked: false,
     });
-    expect(seasonPicksStatus(LOCK)).toMatchObject({
+    expect(seasonPicksStatus(LOCK, at)).toMatchObject({
       announced: true,
       season: SEASON,
       isLocked: true,

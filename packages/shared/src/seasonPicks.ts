@@ -7,21 +7,26 @@
  */
 
 /**
- * When season picks and default picks are announced to players: New Year's
- * Day 2027, the moment 2027 season picks open (`SEASON_PICKS_OPEN_AT`).
+ * When season picks and default picks are announced to players, or null while
+ * they are not. **This is the switch, and it is thrown by hand**: set it to a
+ * time (now, or a moment to come) and push. Nothing turns them on by the date
+ * alone, because the season's work may not be ready on the day its season
+ * picks open (1 January for 2027).
  *
- * Before it no surface on web may show or link to either feature: the season
- * picks card on the dashboard, the season picks board on `/leaderboard` and
- * the default picks section in `/settings` all check `seasonPicksAnnounced`,
- * and so does the dashboard's SSR read (`home.getDashboardPageData`). From it
- * on they all appear by themselves: nobody has to deploy on the day.
+ * Until it is set and has passed no surface may show or link to either
+ * feature: the season picks card on the dashboard, the season picks board on
+ * `/leaderboard`, the default picks section in `/settings`, the dashboard's
+ * SSR read (`home.getDashboardPageData`), the "season picks are open" copy and
+ * light on the off-season gantry, and the two picks-open emails
+ * (`seasonPicksOpen:send`, `seasonReminders:sendPicksOpen`), which refuse.
  *
- * It is a time, not a flag, so every reader compares it with its own clock.
- * A Convex query re-runs when the data it read changes, not when time passes,
+ * Once set it is a time, so every reader compares it with its own clock. A
+ * Convex query re-runs when the data it read changes, not when time passes,
  * so a cached server answer can still say "not yet" after the moment; that is
  * why `seasonPicks.getSeasonPicksStatus` returns this time as well, and the
  * mobile app (which never reads this module from its bundle, as a binary only
- * changes with a store release) compares it with the device clock.
+ * changes with a store release) compares it with the device clock. While it
+ * is null that answer carries a time no clock reaches.
  *
  * Web components read it through `useSeasonPicksAnnounced()`
  * (`apps/web/src/lib/seasonPicksFlag.tsx`), whose provider lets tests and
@@ -31,13 +36,17 @@
  * `DEFAULT_PICKS_FIRST_SEASON` regardless, and the "picked by default" marker
  * on picks is shown whenever such a pick exists.
  */
-export const SEASON_PICKS_ANNOUNCED_AT: number = Date.parse(
-  '2027-01-01T00:00:00Z',
-);
+export const SEASON_PICKS_ANNOUNCED_AT: number | null = null;
 
-/** Whether season picks and default picks are announced at `now`. */
-export function seasonPicksAnnounced(now: number): boolean {
-  return now >= SEASON_PICKS_ANNOUNCED_AT;
+/**
+ * Whether season picks and default picks are announced at `now`. Tests pass
+ * `announcedAt` to see the announced state while the switch is off.
+ */
+export function seasonPicksAnnounced(
+  now: number,
+  announcedAt: number | null = SEASON_PICKS_ANNOUNCED_AT,
+): boolean {
+  return announcedAt !== null && now >= announcedAt;
 }
 
 /**

@@ -140,11 +140,16 @@ export const getSeasonPicksStatus = query({
 });
 
 /** The body of {@link getSeasonPicksStatus}, with the clock passed in for tests. */
-export function seasonPicksStatus(now: number) {
+export function seasonPicksStatus(
+  now: number,
+  announcedAt: number | null = SEASON_PICKS_ANNOUNCED_AT,
+) {
   const target = resolveSeason(undefined, now);
   return {
-    announced: seasonPicksAnnounced(now),
-    announcedAt: SEASON_PICKS_ANNOUNCED_AT,
+    announced: seasonPicksAnnounced(now, announcedAt),
+    // While the switch is off, a time no clock reaches: installed apps
+    // compare this with the device clock, and must never pass it.
+    announcedAt: announcedAt ?? Number.MAX_SAFE_INTEGER,
     season: target?.season ?? null,
     lockAt: target?.lockAt ?? null,
     isLocked: target?.isLocked ?? false,

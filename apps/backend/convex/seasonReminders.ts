@@ -1,5 +1,6 @@
 import { HOUR, RateLimiter } from '@convex-dev/rate-limiter';
 import {
+  seasonPicksAnnounced,
   seasonPicksLockAt,
   seasonPicksOpenAt,
 } from '@grandprixpicks/shared/seasonPicks';
@@ -129,8 +130,9 @@ export const list = internalQuery({
  * Run by hand, never by a cron (`docs/season-rollover.md`):
  *   scripts/gpp.mjs run seasonReminders:sendPicksOpen '{"season":2027}' --prod --apply
  *
- * While the season's season picks are open (1 January to the start of
- * testing, for 2027) the email is about them, and it is sent on the same day
+ * While the season's season picks are open and announced (from 1 January,
+ * once `SEASON_PICKS_ANNOUNCED_AT` is set, to the start of testing, for 2027)
+ * the email is about them, and it is sent on the same day
  * as the players' own (`seasonPicksOpen:send`). After they lock it is about
  * the first race, once that is open for picks. Either way an address gets
  * one: a row sent in January is not sent again in February. Before either is
@@ -154,7 +156,13 @@ export const sendPicksOpen = internalMutation({
     const openAt = seasonPicksOpenAt(args.season);
     const lockAt = seasonPicksLockAt(args.season);
     let about: { seasonPicksLockAt: number } | { raceName: string };
-    if (openAt !== null && lockAt !== null && now >= openAt && now < lockAt) {
+    if (
+      openAt !== null &&
+      lockAt !== null &&
+      now >= openAt &&
+      now < lockAt &&
+      seasonPicksAnnounced(now)
+    ) {
       about = { seasonPicksLockAt: lockAt };
     } else {
       const race = await loadNextUpcomingRace(ctx, now);

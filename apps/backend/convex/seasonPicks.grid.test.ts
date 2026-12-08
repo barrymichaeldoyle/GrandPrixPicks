@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-import { SEASON_PICKS_ANNOUNCED_AT } from '@grandprixpicks/shared/seasonPicks';
 import { pairingsForRound } from '@grandprixpicks/shared/teams';
 import { convexTest } from 'convex-test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +8,24 @@ import { insertPlayer, insertRoster } from './lib/testing/seasonPicksFixture';
 import schema from './schema';
 
 const modules = import.meta.glob('./**/*.{ts,tsx}');
+
+/**
+ * The announcement switch (`SEASON_PICKS_ANNOUNCED_AT`) is off in the code, so
+ * the tests throw it themselves: `switchAt.at` is the time it is set to.
+ */
+const switchAt = vi.hoisted(() => ({ at: null as number | null }));
+vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@grandprixpicks/shared/seasonPicks')>();
+  return {
+    ...actual,
+    get SEASON_PICKS_ANNOUNCED_AT() {
+      return switchAt.at;
+    },
+    seasonPicksAnnounced: (now: number, at: number | null = switchAt.at) =>
+      at !== null && now >= at,
+  };
+});
 
 describe('seasonPicks.getSeasonPicksGrid', () => {
   it('returns the declared round-1 grid with each driver in their declared team', async () => {
@@ -72,11 +89,15 @@ describe('home.getDashboardPageData: season picks', () => {
     return data?.seasonPicks;
   }
 
-  it('reads no season picks before they are announced', async () => {
-    expect(await seasonPicksAt(SEASON_PICKS_ANNOUNCED_AT - 1)).toBeNull();
+  it('reads no season picks while the switch is off, however late', async () => {
+    switchAt.at = null;
+    expect(await seasonPicksAt(Date.UTC(2027, 1, 20))).toBeNull();
   });
 
-  it('shows the card by itself from the announcement on', async () => {
-    expect(await seasonPicksAt(SEASON_PICKS_ANNOUNCED_AT)).not.toBeNull();
+  it('shows the card from the time the switch is set to', async () => {
+    switchAt.at = Date.UTC(2027, 0, 3);
+    expect(await seasonPicksAt(switchAt.at - 1)).toBeNull();
+    expect(await seasonPicksAt(switchAt.at)).not.toBeNull();
+    switchAt.at = null;
   });
 });

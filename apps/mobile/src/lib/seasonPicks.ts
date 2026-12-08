@@ -19,6 +19,19 @@ export type SeasonPicksStatus = {
 };
 
 /**
+ * The announcement time the backend reports, or null while the switch is off
+ * (the backend then sends a time no clock reaches) or the answer is loading.
+ * For the shared gantry helpers, which take it in place of the bundle's own.
+ */
+export function announcedAtFromStatus(
+  status: Pick<SeasonPicksStatus, 'announcedAt'> | null | undefined,
+): number | null {
+  return status && status.announcedAt < Number.MAX_SAFE_INTEGER
+    ? status.announcedAt
+    : null;
+}
+
+/**
  * Whether the announced surfaces may render. False while the status is
  * loading, unannounced, or for a guest: nothing shows and no space is kept.
  */

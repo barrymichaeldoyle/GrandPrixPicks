@@ -62,18 +62,28 @@ function TermsPage() {
             </p>
           </section>
 
-          <section>
+          <section id="age">
             <h2 className="mb-2 text-xl font-semibold text-text">
               3. Eligibility and account
             </h2>
             <p>
-              You must be old enough to form a binding contract in your
-              jurisdiction to use the app. You are responsible for keeping your
-              account credentials secure and for all activity under your
-              account. One account per person; do not create multiple accounts
-              to gain an unfair advantage. Your username, display name,
+              You must be 13 or older to create an account, or older if the law
+              in your country sets a higher age. If you are under 18, you need
+              the permission of a parent or guardian. You are responsible for
+              keeping your account credentials secure and for all activity under
+              your account. One account per person; do not create multiple
+              accounts to gain an unfair advantage. Your username, display name,
               predictions, and scores are publicly visible on your profile page
               and the leaderboard.
+            </p>
+            <p className="mt-3">
+              Anyone too young for an account, or who would rather not have one,
+              can play as a family player in someone else&apos;s account. The
+              account holder chooses a nickname, makes or enters the picks, and
+              is responsible for that player. A family player has no login, no
+              profile page, and does not appear on public leaderboards or in the
+              feed. Their nickname, picks and scores are visible only to members
+              of private leagues the account holder adds them to.
             </p>
           </section>
 

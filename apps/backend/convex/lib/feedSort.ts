@@ -1,3 +1,4 @@
+import { isFamilyPlayerId } from './familyPlayers';
 import type { WithoutSystemFields } from 'convex/server';
 
 import type { Doc, Id } from '../_generated/dataModel';
@@ -83,4 +84,20 @@ export async function insertFeedEvent(
 ): Promise<Id<'feedEvents'>> {
   const feedSort = await feedSortFor(ctx, event);
   return await ctx.db.insert('feedEvents', { ...event, feedSort });
+}
+
+/**
+ * {@link insertFeedEvent} for an event about a player. Family players are
+ * never public, so nothing about them reaches the feed: null for one.
+ */
+export async function insertPlayerFeedEvent(
+  ctx: MutationCtx,
+  event: Omit<WithoutSystemFields<Doc<'feedEvents'>>, 'feedSort'> & {
+    userId: Id<'users'>;
+  },
+): Promise<Id<'feedEvents'> | null> {
+  if (await isFamilyPlayerId(ctx, event.userId)) {
+    return null;
+  }
+  return await insertFeedEvent(ctx, event);
 }

@@ -1,3 +1,4 @@
+import { isPublicRow } from './lib/familyPlayers';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { pendingEntryNoteForSlug } from '@grandprixpicks/shared/pendingEntry';
 import { v } from 'convex/values';
@@ -86,6 +87,9 @@ async function loadRacePointsByUser(
   for await (const score of ctx.db
     .query('scores')
     .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+    if (!isPublicRow(score)) {
+      continue;
+    }
     pointsByUser.set(
       score.userId,
       (pointsByUser.get(score.userId) ?? 0) + score.points,
@@ -94,6 +98,9 @@ async function loadRacePointsByUser(
   for await (const score of ctx.db
     .query('h2hScores')
     .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+    if (!isPublicRow(score)) {
+      continue;
+    }
     pointsByUser.set(
       score.userId,
       (pointsByUser.get(score.userId) ?? 0) + score.points,
@@ -529,11 +536,17 @@ async function loadRaceScoreRows(
   for await (const score of ctx.db
     .query('scores')
     .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+    if (!isPublicRow(score)) {
+      continue;
+    }
     add(score.userId, 'top5Points', score.points);
   }
   for await (const score of ctx.db
     .query('h2hScores')
     .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+    if (!isPublicRow(score)) {
+      continue;
+    }
     add(score.userId, 'h2hPoints', score.points);
   }
 

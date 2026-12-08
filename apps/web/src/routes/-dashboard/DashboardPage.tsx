@@ -29,6 +29,7 @@ import { WeekendCardSkeleton } from '@/components/WeekendCardSkeleton';
 import { useConvexAuth } from 'convex/react';
 import { useState } from 'react';
 
+import { DashboardFamilyPicks } from './DashboardFamilyPicks';
 import { DashboardPracticeCard } from './DashboardPracticeCard';
 import { DashboardSeasonCard } from './DashboardSeasonCard';
 import { DashboardSeasonPicksCard } from './DashboardSeasonPicksCard';
@@ -370,6 +371,15 @@ export function DashboardPage({
       />
     );
 
+  // Picks for the viewer's family players: nothing when they have none.
+  const familyCard = currentWeekend ? (
+    <DashboardFamilyPicks
+      key={`family-${currentWeekend.race._id}`}
+      weekend={currentWeekend}
+      drivers={initialDrivers}
+    />
+  ) : null;
+
   const gridCard = currentWeekend ? (
     <DashboardStartingGridCard
       key={currentWeekend.race._id}
@@ -490,6 +500,7 @@ export function DashboardPage({
           <>
             {seasonPicksLeads ? seasonPicksCard : null}
             {picksCard}
+            {familyCard}
             {seasonPicksLeads ? null : seasonPicksCard}
             {gridCard}
           </>

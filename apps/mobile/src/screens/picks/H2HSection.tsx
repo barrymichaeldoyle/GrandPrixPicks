@@ -64,6 +64,7 @@ export function H2HEditor({
   visibleMatchupId,
   topFivePositions,
   race,
+  draftScope,
   matchups,
   selectedSession,
   cascadeMode,
@@ -75,6 +76,11 @@ export function H2HEditor({
   visibleMatchupId?: string;
   topFivePositions?: Record<string, number>;
   race: RaceDoc;
+  /**
+   * Keeps this editor's device draft apart from the account holder's, for a
+   * family player (`docs/family-players.md`). Defaults to the race alone.
+   */
+  draftScope?: string;
   matchups: ReadonlyArray<Matchup>;
   selectedSession: SessionType;
   cascadeMode: boolean;
@@ -86,6 +92,7 @@ export function H2HEditor({
     sessionType: SessionType | undefined,
   ) => Promise<void>;
 }) {
+  const draftSlug = draftScope ? `${race.slug}:${draftScope}` : race.slug;
   const { showToast } = useToast();
   const { formatDateTime } = useUserDateFormat();
   const isSignedIn = useIsSignedIn();
@@ -154,13 +161,13 @@ export function H2HEditor({
   }, []);
 
   useEffect(() => {
-    const key = `${race.slug}:${draftSession}`;
+    const key = `${draftSlug}:${draftSession}`;
     if (hydratedRef.current === key) {
       return;
     }
     let cancelled = false;
     void (async () => {
-      const draft = await loadConnectedDraft(race.slug, draftSession);
+      const draft = await loadConnectedDraft(draftSlug, draftSession);
       if (cancelled) {
         return;
       }
@@ -179,14 +186,14 @@ export function H2HEditor({
     return () => {
       cancelled = true;
     };
-  }, [draftSession, existingPicks, race.slug]);
+  }, [draftSession, existingPicks, draftSlug]);
 
   useEffect(() => {
-    const key = `${race.slug}:${draftSession}`;
+    const key = `${draftSlug}:${draftSession}`;
     if (!isDirty || hydratedRef.current !== key) {
       return;
     }
-    void patchConnectedDraft(race.slug, draftSession, {
+    void patchConnectedDraft(draftSlug, draftSession, {
       h2hByMatchup: explicitPicks,
       awaitingAccount: !isSignedIn,
       scope: cascadeMode ? 'cascade' : 'session',
@@ -196,7 +203,7 @@ export function H2HEditor({
     draftSession,
     isDirty,
     isSignedIn,
-    race.slug,
+    draftSlug,
     explicitPicks,
   ]);
 
@@ -237,7 +244,7 @@ export function H2HEditor({
     setIsSubmitting(true);
     try {
       if (!isSignedIn) {
-        await patchConnectedDraft(race.slug, draftSession, {
+        await patchConnectedDraft(draftSlug, draftSession, {
           h2hByMatchup: picks,
           awaitingAccount: true,
           scope: cascadeMode ? 'cascade' : 'session',
@@ -251,7 +258,7 @@ export function H2HEditor({
       }
       await onSubmit(picks, cascadeMode ? undefined : selectedSession);
       // Only clear the H2H portion of the draft — preserve any in-progress Top 5.
-      await patchConnectedDraft(race.slug, draftSession, { h2hByMatchup: {} });
+      await patchConnectedDraft(draftSlug, draftSession, { h2hByMatchup: {} });
       setIsDirty(false);
       setRestoredDraftAt(null);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -307,7 +314,7 @@ export function H2HEditor({
   }
 
   async function handleDiscardDraft() {
-    await patchConnectedDraft(race.slug, draftSession, { h2hByMatchup: {} });
+    await patchConnectedDraft(draftSlug, draftSession, { h2hByMatchup: {} });
     setSelections({ ...existingPicks });
     setIsDirty(false);
     setRestoredDraftAt(null);

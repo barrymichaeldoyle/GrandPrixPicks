@@ -41,6 +41,7 @@ This document defines product scope and behavior. `docs/mobile-api-contract.md` 
 - Full global and Following leaderboards for weekend and season, split by Combined, Top 5, and H2H.
 - Lightweight player views needed by feed and leaderboard navigation.
 - In-app notifications and native push notifications.
+- Picks for the player's family players on Home (`screens/picks/FamilyPicks.tsx`). Adding and managing family players stays on web (`docs/family-players.md`).
 - Basic app settings and links to legal/support pages, opened with `?app=1` so the site drops its shell (`lib/siteUrl.ts`; web `isInAppView`).
 
 ### Explicitly excluded

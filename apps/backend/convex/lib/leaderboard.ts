@@ -4,6 +4,7 @@ const ANONYMOUS = 'Anonymous';
 
 type RowBase = {
   userId: Id<'users'>;
+  familyPlayer?: boolean;
   username?: string;
   displayName?: string;
   avatarUrl?: string;
@@ -132,9 +133,20 @@ export async function streamRankedLeaderboardRows<T extends RowBase>(
     limit: number;
     viewerId?: Id<'users'>;
     includeRow?: (row: T) => boolean;
+    /**
+     * Family players are left out unless this is set, so every public board
+     * and rank drops them by default. Only league boards set it.
+     */
+    includeFamilyPlayers?: boolean;
   },
 ): Promise<RankedStreamResult<T>> {
-  const includeRow = params.includeRow ?? (() => true);
+  const extraFilter = params.includeRow ?? (() => true);
+  function includeRow(row: T) {
+    return (
+      (params.includeFamilyPlayers || row.familyPlayer !== true) &&
+      extraFilter(row)
+    );
+  }
   const pageRows: Array<RankedRow<T>> = [];
   let totalCount = 0;
   let viewerRank: number | null = null;

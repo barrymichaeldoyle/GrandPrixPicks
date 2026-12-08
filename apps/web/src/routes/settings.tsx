@@ -14,6 +14,7 @@ import { useNow } from '@/lib/testing/now';
 import { useSeasonPicksAnnounced } from '@/lib/seasonPicksFlag';
 
 import { NotificationsSection } from './settings/-components/NotificationsSection';
+import { FamilySection } from './settings/-components/FamilySection';
 import { DefaultPicksSettings } from './settings/-components/DefaultPicksSection';
 import { ProfileSection } from './settings/-components/ProfileSection';
 import { RegionalSection } from './settings/-components/RegionalSection';
@@ -42,6 +43,7 @@ const SETTINGS_NAV = [
   { href: '#profile', label: 'Profile' },
   { href: '#regional', label: 'Regional' },
   { href: '#notifications', label: 'Notifications' },
+  { href: '#family', label: 'Family' },
 ] as const;
 /** Joins the nav after Profile once season picks are announced. */
 const DEFAULT_PICKS_NAV = { href: '#default-picks', label: 'Default picks' };
@@ -205,7 +207,8 @@ function SettingsPage() {
             Settings
           </h1>
           <p className="gpp-reading-copy mt-2 text-text-muted">
-            Manage your identity, regional preferences, and alerts.
+            Manage your identity, regional preferences, alerts and family
+            players.
           </p>
         </header>
 
@@ -268,6 +271,8 @@ function SettingsPage() {
               onUnsubscribePush={() => void pushNotifications.unsubscribe()}
               onUpdateSetting={updateNotificationSetting}
             />
+
+            <FamilySection />
           </div>
         </div>
       </div>

@@ -12,8 +12,12 @@ describe('startUserDeletion', () => {
   it('patches the user and schedules the first deletion batch', async () => {
     const patch = vi.fn().mockResolvedValue(undefined);
     const runAfter = vi.fn().mockResolvedValue(undefined);
+    // No family players to remove alongside them.
+    function query() {
+      return { withIndex: () => ({ take: async () => [] }) };
+    }
     const ctx = {
-      db: { patch },
+      db: { patch, query },
       scheduler: { runAfter },
     };
 

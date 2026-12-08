@@ -1,3 +1,4 @@
+import { loadFamilyPlayerIds } from './lib/familyPlayers';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { getSessionsForWeekend } from '@grandprixpicks/shared/sessions';
 import { v } from 'convex/values';
@@ -132,7 +133,7 @@ export async function sessionConsensus(
 
   // Picks written from default picks at the lock are not the crowd's
   // choices for this weekend, so they are neither counted nor entrants.
-  const predictions = (
+  const allPredictions = (
     await ctx.db
       .query('predictions')
       .withIndex('by_race_session', (q) =>
@@ -140,6 +141,15 @@ export async function sessionConsensus(
       )
       .take(MAX_PREDICTIONS)
   ).filter(isOwnPick);
+  // A family player's picks are made by the account holder: one opinion,
+  // counted once.
+  const familyPlayerIds = await loadFamilyPlayerIds(
+    ctx,
+    allPredictions.map((prediction) => prediction.userId),
+  );
+  const predictions = allPredictions.filter(
+    (prediction) => !familyPlayerIds.has(prediction.userId),
+  );
 
   const entrants = predictions.length;
   if (entrants < MIN_ENTRANTS) {

@@ -2,6 +2,7 @@ import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { toUserIdentity } from './userIdentity';
+import { isFamilyPlayer } from './familyPlayers';
 
 export const STANDINGS_SYNC_BATCH_SIZE = 200;
 export const STANDINGS_SYNC_STEPS = [
@@ -180,7 +181,10 @@ export async function upsertSeasonStanding(
     ctx.db.get(userId),
   ]);
   const now = Date.now();
-  const identity = toUserIdentity(user);
+  const identity = {
+    ...toUserIdentity(user),
+    familyPlayer: isFamilyPlayer(user) ? true : undefined,
+  };
 
   if (kind === 'top5') {
     const fields = {

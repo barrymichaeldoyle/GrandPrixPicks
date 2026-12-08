@@ -1,3 +1,9 @@
+import {
+  isFamilyPlayer,
+  isFamilyPlayerId,
+  loadFamilyPlayers,
+  removeLeagueMembership,
+} from './lib/familyPlayers';
 import { ConvexError, v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
@@ -390,6 +396,10 @@ export const getLeagueMembers = query({
           joinedAt: m.joinedAt,
           displayName: user?.displayName ?? user?.username ?? ANONYMOUS_NAME,
           username: user?.username ?? ANONYMOUS_NAME,
+          /** A family player: a nickname, no profile to link to. */
+          familyPlayer: isFamilyPlayer(user),
+          /** Managed by the viewer, who can remove them from the league. */
+          managedByViewer: user?.managedBy === viewer._id,
           avatarUrl: user?.avatarUrl,
           top5Picked:
             args.raceId !== undefined
@@ -804,11 +814,19 @@ export const leaveLeague = mutation({
       throw new Error('Not a member of this league');
     }
 
+    // The viewer's family players leave with them: they are only in the
+    // league through the viewer.
+    const ownFamilyIds = new Set(
+      (await loadFamilyPlayers(ctx, viewer._id)).map((player) => player._id),
+    );
+
     if (membership.role === 'admin') {
-      const admins = await ctx.db
-        .query('leagueMembers')
-        .withIndex('by_league', (q) => q.eq('leagueId', args.leagueId))
-        .take(MAX_LEAGUE_MEMBERS);
+      const admins = (
+        await ctx.db
+          .query('leagueMembers')
+          .withIndex('by_league', (q) => q.eq('leagueId', args.leagueId))
+          .take(MAX_LEAGUE_MEMBERS)
+      ).filter((member) => !ownFamilyIds.has(member.userId));
       const adminCount = countAdmins(admins);
       const memberCount = admins.length;
 
@@ -816,6 +834,18 @@ export const leaveLeague = mutation({
         throw new ConvexError(
           'You are the last admin. Make another member an admin before leaving.',
         );
+      }
+    }
+
+    for (const playerId of ownFamilyIds) {
+      const familyMembership = await ctx.db
+        .query('leagueMembers')
+        .withIndex('by_league_user', (q) =>
+          q.eq('leagueId', args.leagueId).eq('userId', playerId),
+        )
+        .unique();
+      if (familyMembership) {
+        await removeLeagueMembership(ctx, familyMembership);
       }
     }
 
@@ -951,6 +981,9 @@ export const promoteMember = mutation({
     }
     if (membership.role === 'admin') {
       throw new ConvexError('That player is already an admin.');
+    }
+    if (await isFamilyPlayerId(ctx, args.userId)) {
+      throw new ConvexError('Family players can’t be admins.');
     }
 
     await ctx.db.patch(membership._id, { role: 'admin' });

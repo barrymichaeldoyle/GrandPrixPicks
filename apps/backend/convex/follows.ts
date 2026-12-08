@@ -1,3 +1,4 @@
+import { isFamilyPlayer } from './lib/familyPlayers';
 import { ConvexError, v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
@@ -202,7 +203,7 @@ export const follow = mutation({
     }
 
     const target = await ctx.db.get(args.followeeId);
-    if (!target) {
+    if (!target || isFamilyPlayer(target)) {
       throw new Error('User not found');
     }
     if (await isBlockedEitherWay(ctx, viewer._id, args.followeeId)) {

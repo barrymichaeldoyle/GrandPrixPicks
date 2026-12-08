@@ -23,6 +23,7 @@ import { userFacingMessage } from '../../lib/userFacingError';
 
 export function Top5Editor({
   race,
+  draftScope,
   drivers,
   selectedSession,
   selectedLockAt,
@@ -34,6 +35,11 @@ export function Top5Editor({
   onSubmit,
 }: {
   race: RaceDoc;
+  /**
+   * Keeps this editor's device draft apart from the account holder's, for a
+   * family player (`docs/family-players.md`). Defaults to the race alone.
+   */
+  draftScope?: string;
   drivers: Array<DriverDoc>;
   selectedSession: SessionType;
   selectedLockAt: number | undefined;
@@ -47,6 +53,7 @@ export function Top5Editor({
     sessionType: SessionType | undefined,
   ) => Promise<void>;
 }) {
+  const draftSlug = draftScope ? `${race.slug}:${draftScope}` : race.slug;
   const { showToast } = useToast();
   const isSignedIn = useIsSignedIn();
   const { formatDateTime } = useUserDateFormat();
@@ -68,13 +75,13 @@ export function Top5Editor({
   }, []);
 
   useEffect(() => {
-    const key = `${race.slug}:${draftSession}`;
+    const key = `${draftSlug}:${draftSession}`;
     if (hydratedRef.current === key) {
       return;
     }
     let cancelled = false;
     void (async () => {
-      const draft = await loadConnectedDraft(race.slug, draftSession);
+      const draft = await loadConnectedDraft(draftSlug, draftSession);
       if (cancelled) {
         return;
       }
@@ -92,19 +99,19 @@ export function Top5Editor({
     return () => {
       cancelled = true;
     };
-  }, [draftSession, existingPicks, race.slug]);
+  }, [draftSession, existingPicks, draftSlug]);
 
   useEffect(() => {
-    const key = `${race.slug}:${draftSession}`;
+    const key = `${draftSlug}:${draftSession}`;
     if (!isDirty || hydratedRef.current !== key) {
       return;
     }
-    void patchConnectedDraft(race.slug, draftSession, {
+    void patchConnectedDraft(draftSlug, draftSession, {
       top5: picks,
       awaitingAccount: !isSignedIn,
       scope: cascadeMode ? 'cascade' : 'session',
     });
-  }, [cascadeMode, draftSession, isDirty, isSignedIn, picks, race.slug]);
+  }, [cascadeMode, draftSession, isDirty, isSignedIn, picks, draftSlug]);
 
   // No auto-save here, unlike H2H: picking the 5th driver is where
   // reordering STARTS, not where the interaction ends, and a timer-based
@@ -128,7 +135,7 @@ export function Top5Editor({
     setIsSubmitting(true);
     try {
       if (!isSignedIn) {
-        await patchConnectedDraft(race.slug, draftSession, {
+        await patchConnectedDraft(draftSlug, draftSession, {
           top5: picks,
           awaitingAccount: true,
           scope: cascadeMode ? 'cascade' : 'session',
@@ -139,7 +146,7 @@ export function Top5Editor({
       }
       await onSubmit(picks, cascadeMode ? undefined : selectedSession);
       // Only clear the Top 5 portion of the draft — preserve any in-progress H2H.
-      await patchConnectedDraft(race.slug, draftSession, { top5: [] });
+      await patchConnectedDraft(draftSlug, draftSession, { top5: [] });
       setIsDirty(false);
       setRestoredDraftAt(null);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -163,7 +170,7 @@ export function Top5Editor({
   }
 
   async function handleDiscardDraft() {
-    await patchConnectedDraft(race.slug, draftSession, { top5: [] });
+    await patchConnectedDraft(draftSlug, draftSession, { top5: [] });
     setPicks([...existingPicks]);
     setIsDirty(false);
     setRestoredDraftAt(null);

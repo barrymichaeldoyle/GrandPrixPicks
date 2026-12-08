@@ -1,3 +1,4 @@
+import { isFamilyPlayer } from './lib/familyPlayers';
 import { missingPicks } from './lib/notificationEligibility';
 import schema from './schema';
 import { v } from 'convex/values';
@@ -126,7 +127,11 @@ async function enqueue(
 ) {
   const user = await ctx.db.get(userId);
   const category = message.category ?? inferCategory(message.url);
-  if (!user || !allowed(user, category, message.newsCategory)) {
+  if (
+    !user ||
+    isFamilyPlayer(user) ||
+    !allowed(user, category, message.newsCategory)
+  ) {
     return;
   }
   const now = Date.now();

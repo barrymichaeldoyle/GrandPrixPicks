@@ -1,6 +1,7 @@
 import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import {
+  forFamilyPlayerDraft,
   getWebH2HDraftStorageKey,
   getWebTop5DraftStorageKey,
 } from '@grandprixpicks/shared/picks';
@@ -96,6 +97,8 @@ interface H2HPredictionFormProps {
    * {@link H2HDuelPicker}. The grid has no room for one and does not take it.
    */
   renderInsight?: (matchup: H2HMatchup) => ReactNode;
+  /** A family player the viewer manages. See `PredictionForm`'s prop. */
+  playerId?: Id<'users'>;
 }
 
 /** Yield one tick so the final selection renders before its silent backup. */
@@ -121,9 +124,13 @@ export function H2HPredictionForm({
   layout = 'auto',
   collapsedEdit = 'inline',
   renderInsight,
+  playerId,
 }: H2HPredictionFormProps) {
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
-  const draftKey = getWebH2HDraftStorageKey(raceId, sessionType);
+  const draftKey = forFamilyPlayerDraft(
+    getWebH2HDraftStorageKey(raceId, sessionType),
+    playerId,
+  );
   const { isAuthenticated } = useConvexAuth();
   const clerkRuntime = useClerkRuntimeControl();
   const firstSelectionCapturedRef = useRef(false);
@@ -184,7 +191,10 @@ export function H2HPredictionForm({
     // form *is* mounted when auth lands (the race page, where it survives the
     // transition) it would otherwise fire on its own and beat the ordered
     // drain to the server.
-    waitForPendingDraftKey: getWebTop5DraftStorageKey(raceId, sessionType),
+    waitForPendingDraftKey: forFamilyPlayerDraft(
+      getWebTop5DraftStorageKey(raceId, sessionType),
+      playerId,
+    ),
     authCompletedEvent:
       analyticsSource === 'landing'
         ? {
@@ -348,7 +358,7 @@ export function H2HPredictionForm({
           predictedWinnerId,
         }),
       );
-      await submitH2H({ raceId, picks, sessionType });
+      await submitH2H({ raceId, picks, sessionType, playerId });
       captureAnalyticsEvent(analyticsEvents.predictionSaved, {
         prediction_type: 'h2h',
         scope: sessionType ? 'session' : 'cascade',

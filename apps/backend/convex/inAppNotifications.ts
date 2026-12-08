@@ -1,3 +1,5 @@
+import type { WithoutSystemFields } from 'convex/server';
+import { isFamilyPlayerId } from './lib/familyPlayers';
 import { sanitizeInternalPath } from '@grandprixpicks/shared/internalPath';
 import {
   NOTIFICATION_FILTER_VALUES,
@@ -50,6 +52,20 @@ const notificationFilterValidator = v.union(
  * The filters belong here rather than on the client so an empty result means
  * empty, and `isDone` means there is genuinely no more of this category.
  */
+/**
+ * Every bell write goes through here. A family player has no login, so
+ * nobody would ever read one: none is written.
+ */
+async function insertInAppNotification(
+  ctx: MutationCtx,
+  notification: WithoutSystemFields<Doc<'inAppNotifications'>>,
+) {
+  if (await isFamilyPlayerId(ctx, notification.userId)) {
+    return null;
+  }
+  return await ctx.db.insert('inAppNotifications', notification);
+}
+
 export const getMyNotifications = query({
   args: {
     paginationOpts: paginationOptsValidator,
@@ -217,7 +233,7 @@ export async function createNewFollowerNotification(
   ) {
     return;
   }
-  await ctx.db.insert('inAppNotifications', {
+  await insertInAppNotification(ctx, {
     userId: followee._id,
     type: 'new_follower',
     createdAt: Date.now(),
@@ -390,7 +406,7 @@ export async function upsertResultsNotification(
     // themselves through a dedicated results_amended notification instead.
     await ctx.db.patch(existing._id, { points });
   } else {
-    await ctx.db.insert('inAppNotifications', {
+    await insertInAppNotification(ctx, {
       userId: args.userId,
       type: 'results_published',
       raceId: args.raceId,
@@ -480,7 +496,7 @@ export const notifyResultsAmended = internalMutation({
           createdAt: now,
         });
       } else {
-        await ctx.db.insert('inAppNotifications', {
+        await insertInAppNotification(ctx, {
           userId: userId,
           type: 'results_amended',
           raceId: args.raceId,
@@ -574,7 +590,7 @@ export const notifyUsersSessionLocked = internalMutation({
         continue;
       }
 
-      await ctx.db.insert('inAppNotifications', {
+      await insertInAppNotification(ctx, {
         userId: prediction.userId,
         type: 'session_locked',
         raceId: args.raceId,
@@ -703,7 +719,7 @@ export const broadcastAnnouncement = internalMutation({
       if (user.deletingAt !== undefined) {
         continue;
       }
-      await ctx.db.insert('inAppNotifications', {
+      await insertInAppNotification(ctx, {
         userId: user._id,
         type: 'announcement',
         title: args.title,

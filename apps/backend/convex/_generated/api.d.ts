@@ -27,6 +27,7 @@ import type * as emails_sendSeasonReminderEmail from "../emails/sendSeasonRemind
 import type * as emails_sendSupportEmail from "../emails/sendSupportEmail.js";
 import type * as emails_urls from "../emails/urls.js";
 import type * as f1Standings from "../f1Standings.js";
+import type * as familyPlayers from "../familyPlayers.js";
 import type * as feed from "../feed.js";
 import type * as follows from "../follows.js";
 import type * as globalNews from "../globalNews.js";
@@ -43,6 +44,7 @@ import type * as lib_calendarRaces from "../lib/calendarRaces.js";
 import type * as lib_classificationDiff from "../lib/classificationDiff.js";
 import type * as lib_email from "../lib/email.js";
 import type * as lib_entitlements from "../lib/entitlements.js";
+import type * as lib_familyPlayers from "../lib/familyPlayers.js";
 import type * as lib_feedSort from "../lib/feedSort.js";
 import type * as lib_fetchWithTimeout from "../lib/fetchWithTimeout.js";
 import type * as lib_followCounts from "../lib/followCounts.js";
@@ -154,6 +156,7 @@ declare const fullApi: ApiFromModules<{
   "emails/sendSupportEmail": typeof emails_sendSupportEmail;
   "emails/urls": typeof emails_urls;
   f1Standings: typeof f1Standings;
+  familyPlayers: typeof familyPlayers;
   feed: typeof feed;
   follows: typeof follows;
   globalNews: typeof globalNews;
@@ -170,6 +173,7 @@ declare const fullApi: ApiFromModules<{
   "lib/classificationDiff": typeof lib_classificationDiff;
   "lib/email": typeof lib_email;
   "lib/entitlements": typeof lib_entitlements;
+  "lib/familyPlayers": typeof lib_familyPlayers;
   "lib/feedSort": typeof lib_feedSort;
   "lib/fetchWithTimeout": typeof lib_fetchWithTimeout;
   "lib/followCounts": typeof lib_followCounts;

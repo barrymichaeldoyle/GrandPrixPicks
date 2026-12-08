@@ -1,5 +1,6 @@
 import type { Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
+import { isPublicRow } from './familyPlayers';
 
 type WeekendRank = { position: number; totalPlayers: number };
 
@@ -18,6 +19,9 @@ async function rankFromScores(
     for await (const score of ctx.db
       .query(table)
       .withIndex('by_race_session', (q) => q.eq('raceId', raceId))) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       pointsByUser.set(
         score.userId,
         (pointsByUser.get(score.userId) ?? 0) + score.points,

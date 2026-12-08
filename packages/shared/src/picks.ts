@@ -160,6 +160,19 @@ export function getWebH2HDraftStorageKey(
   return `gpp:web:h2h:${raceId}:${sessionType ?? 'cascade'}`;
 }
 
+/**
+ * A draft made for a family player (`docs/family-players.md`) lives under its
+ * own key. The suffix is deliberately outside the pattern
+ * {@link parseWebDraftStorageKey} reads, so the sign-in drain never submits a
+ * family player's draft as the account holder's picks.
+ */
+export function forFamilyPlayerDraft(
+  draftKey: string,
+  playerId: string | undefined,
+): string {
+  return playerId ? `${draftKey}:player:${playerId}` : draftKey;
+}
+
 export type WebDraftKind = 'top5' | 'h2h';
 
 export type ParsedWebDraftStorageKey = {

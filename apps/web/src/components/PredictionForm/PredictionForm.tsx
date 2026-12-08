@@ -7,7 +7,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
-import { getWebTop5DraftStorageKey } from '@grandprixpicks/shared/picks';
+import {
+  forFamilyPlayerDraft,
+  getWebTop5DraftStorageKey,
+} from '@grandprixpicks/shared/picks';
 import { useBlocker } from '@tanstack/react-router';
 import { useConvexAuth, useMutation } from 'convex/react';
 import { useQuery } from '@/integrations/convex/query';
@@ -138,6 +141,11 @@ interface PredictionFormProps {
    * (the landing card resets both prediction steps, not just the Top 5).
    */
   onStartOver?: () => void;
+  /**
+   * A family player the viewer manages (`docs/family-players.md`). The picks
+   * save as theirs, and the local draft is kept apart from the viewer's.
+   */
+  playerId?: Id<'users'>;
 }
 
 /**
@@ -178,6 +186,7 @@ export function PredictionForm({
   onCompletionStateChange,
   onPicksChange,
   onStartOver,
+  playerId,
 }: PredictionFormProps) {
   const race = useQuery(api.races.getRace, { raceId });
   // Pinned to this race's round once it resolves, so the pool is the grid that
@@ -192,7 +201,10 @@ export function PredictionForm({
   const drivers = liveDrivers ?? initialDrivers;
   const nextPredictionRace = useQuery(api.races.getNextRace, {});
   const submitPrediction = useMutation(api.predictions.submitPrediction);
-  const draftKey = getWebTop5DraftStorageKey(raceId, sessionType);
+  const draftKey = forFamilyPlayerDraft(
+    getWebTop5DraftStorageKey(raceId, sessionType),
+    playerId,
+  );
   // Convex-level auth (not just Clerk's isSignedIn): a signed-out visitor can
   // build a full set of picks, and we only submit once Convex has the identity
   // — waiting on this avoids the token-propagation race right after sign-in.
@@ -608,7 +620,7 @@ export function PredictionForm({
     submission.startSubmit();
 
     try {
-      await submitPrediction({ raceId, picks, sessionType });
+      await submitPrediction({ raceId, picks, sessionType, playerId });
       captureAnalyticsEvent(analyticsEvents.predictionSaved, {
         prediction_type: 'top5',
         scope: sessionType ? 'session' : 'cascade',

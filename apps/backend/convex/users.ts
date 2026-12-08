@@ -1,3 +1,8 @@
+import {
+  loadFamilyPlayerIds,
+  loadFamilyPlayers,
+  removeFromAllLeagues,
+} from './lib/familyPlayers';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import type { FunctionReference } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
@@ -496,6 +501,12 @@ export async function startUserDeletion(
     deletingAt: Date.now(),
     updatedAt: Date.now(),
   });
+  // An account holder's family players go with them. Out of their leagues
+  // first, so the league clean-up below never hands a league to one.
+  for (const player of await loadFamilyPlayers(ctx, user._id)) {
+    await removeFromAllLeagues(ctx, player._id);
+    await startUserDeletion(ctx, player);
+  }
   await scheduleDeletionBatch(ctx, {
     userId: user._id,
     clerkUserId: user.clerkUserId,
@@ -536,8 +547,14 @@ async function cleanupLeagueStateForDeletedUser(
     let adminCount = otherMembers.filter((m) => m.role === 'admin').length;
 
     if (membership.role === 'admin' && otherMembers.length > 0) {
-      if (adminCount === 0) {
-        const promote = [...otherMembers].sort(
+      // A family player cannot run a league: promote an account holder.
+      const familyIds = await loadFamilyPlayerIds(
+        ctx,
+        otherMembers.map((m) => m.userId),
+      );
+      const promotable = otherMembers.filter((m) => !familyIds.has(m.userId));
+      if (adminCount === 0 && promotable.length > 0) {
+        const promote = [...promotable].sort(
           (a, b) => a.joinedAt - b.joinedAt,
         )[0];
         if (promote.role !== 'admin') {

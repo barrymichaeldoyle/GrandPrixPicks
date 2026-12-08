@@ -1,3 +1,4 @@
+import { isFamilyPlayer, loadFamilyPlayerIds } from './lib/familyPlayers';
 import { didParticipate } from '@grandprixpicks/shared/driverStatus';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { v } from 'convex/values';
@@ -1037,6 +1038,9 @@ export const scoreTopFiveBatch = internalMutation({
           points: total,
           breakdown,
           ...toUserIdentity(userById.get(pred.userId)),
+          familyPlayer: isFamilyPlayer(userById.get(pred.userId))
+            ? true
+            : undefined,
         },
         now,
       );
@@ -1275,10 +1279,11 @@ export const scoreH2HBatch = internalMutation({
       return { userId, predictions, madeTopFive: madeTopFive !== null };
     }
 
-    const [race, h2hResultMap, players] = await Promise.all([
+    const [race, h2hResultMap, players, familyPlayerIds] = await Promise.all([
       ctx.db.get(args.raceId),
       loadResultMap(),
       Promise.all(args.userIds.map(loadPlayer)),
+      loadFamilyPlayerIds(ctx, args.userIds),
     ]);
 
     const userIds = new Set<Id<'users'>>();
@@ -1296,7 +1301,12 @@ export const scoreH2HBatch = internalMutation({
         ctx,
         'h2hScores',
         { userId, raceId: args.raceId, sessionType: args.sessionType },
-        { points, correctPicks, totalPicks },
+        {
+          points,
+          correctPicks,
+          totalPicks,
+          familyPlayer: familyPlayerIds.has(userId) ? true : undefined,
+        },
         now,
       );
 

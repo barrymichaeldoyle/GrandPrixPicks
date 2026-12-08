@@ -151,6 +151,9 @@ export default defineSchema({
     units: v.optional(unitSystemValidator),
     isAdmin: v.optional(v.boolean()),
     deletingAt: v.optional(v.number()),
+    // Set on a family player: a nickname-only player the account holder
+    // picks for. No login, no email, never public. See docs/family-players.md.
+    managedBy: v.optional(v.id('users')),
     // Denormalized social-graph counts, kept in sync by follow/unfollow and
     // account deletion so a profile view is a single read instead of scanning
     // every follows edge. Optional so pre-backfill documents stay valid; treat
@@ -172,7 +175,8 @@ export default defineSchema({
     .index('by_clerkSubject', ['clerkSubject'])
     .index('by_username', ['username'])
     .index('by_email', ['email'])
-    .index('by_unsubscribeToken', ['unsubscribeToken']),
+    .index('by_unsubscribeToken', ['unsubscribeToken'])
+    .index('by_managedBy', ['managedBy']),
 
   drivers: defineTable({
     code: v.string(), // "VER"
@@ -555,6 +559,8 @@ export default defineSchema({
   // Top 5 scores per session
   scores: defineTable({
     userId: v.id('users'),
+    // Copied from `users.managedBy`: family players stay off public boards.
+    familyPlayer: v.optional(v.boolean()),
     raceId: v.id('races'),
     sessionType: sessionType,
     points: v.number(),
@@ -674,6 +680,8 @@ export default defineSchema({
   // H2H scores
   h2hScores: defineTable({
     userId: v.id('users'),
+    // Copied from `users.managedBy`: family players stay off public boards.
+    familyPlayer: v.optional(v.boolean()),
     raceId: v.id('races'),
     sessionType: sessionType,
     points: v.number(), // 1 point per correct pick, or could weight differently
@@ -692,6 +700,8 @@ export default defineSchema({
   // Pre-aggregated season standings (upserted at result publish time)
   seasonStandings: defineTable({
     userId: v.id('users'),
+    // Copied from `users.managedBy`: family players stay off public boards.
+    familyPlayer: v.optional(v.boolean()),
     season: v.number(),
     totalPoints: v.number(),
     raceCount: v.number(),
@@ -706,6 +716,8 @@ export default defineSchema({
 
   h2hSeasonStandings: defineTable({
     userId: v.id('users'),
+    // Copied from `users.managedBy`: family players stay off public boards.
+    familyPlayer: v.optional(v.boolean()),
     season: v.number(),
     totalPoints: v.number(),
     raceCount: v.number(),

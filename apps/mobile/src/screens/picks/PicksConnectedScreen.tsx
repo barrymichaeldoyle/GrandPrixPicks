@@ -38,6 +38,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { useToast } from '../../providers/ToastProvider';
 import { View } from '../../tw';
 import { H2HEditor, h2hEditorTitle, toTopFivePositions } from './H2HSection';
+import { FamilyPicks } from './FamilyPicks';
 import { PickEditorModal } from './PicksStates';
 import { Top5Editor } from './Top5Section';
 import {
@@ -72,10 +73,16 @@ export function PicksConnectedScreen() {
       {weekend === null ? (
         <NoRaceHome />
       ) : (
-        <PredictForRace
-          capabilities={weekend.sessions as SessionCapability[]}
-          race={weekend.race}
-        />
+        <>
+          <PredictForRace
+            capabilities={weekend.sessions as SessionCapability[]}
+            race={weekend.race}
+          />
+          <FamilyPicks
+            capabilities={weekend.sessions as SessionCapability[]}
+            race={weekend.race}
+          />
+        </>
       )}
       <SeasonPicksCard slot="follow" weekendRace={weekendRace} />
     </View>

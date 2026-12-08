@@ -1,3 +1,4 @@
+import { isPublicRow } from './lib/familyPlayers';
 import { v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
@@ -116,16 +117,23 @@ export async function loadCombinedSeasonRows(
   params: {
     season: number;
     includeRow?: (userId: Id<'users'>) => boolean;
+    /** League boards only: see `streamRankedLeaderboardRows`. */
+    includeFamilyPlayers?: boolean;
   },
 ) {
-  const includeRow = params.includeRow ?? (() => true);
+  const extraFilter = params.includeRow ?? (() => true);
+  function includeRow(userId: Id<'users'>, row: { familyPlayer?: boolean }) {
+    return (
+      (params.includeFamilyPlayers || isPublicRow(row)) && extraFilter(userId)
+    );
+  }
   const userMap = new Map<string, CombinedRow>();
 
   for await (const row of ctx.db
     .query('seasonStandings')
     .withIndex('by_season_points', (q) => q.eq('season', params.season))
     .order('desc')) {
-    if (!includeRow(row.userId)) {
+    if (!includeRow(row.userId, row)) {
       continue;
     }
     userMap.set(row.userId, {
@@ -141,7 +149,7 @@ export async function loadCombinedSeasonRows(
     .query('h2hSeasonStandings')
     .withIndex('by_season_points', (q) => q.eq('season', params.season))
     .order('desc')) {
-    if (!includeRow(row.userId)) {
+    if (!includeRow(row.userId, row)) {
       continue;
     }
     const existing = userMap.get(row.userId);
@@ -382,6 +390,7 @@ export const getLeagueLeaderboard = query({
         limit,
         viewerId: viewer._id,
         includeRow: (row) => memberIds.has(row.userId),
+        includeFamilyPlayers: true,
       },
     );
 
@@ -571,6 +580,9 @@ export const getCombinedRaceLeaderboard = query({
           ? q.eq('raceId', args.raceId).eq('sessionType', sessionType)
           : q.eq('raceId', args.raceId),
       )) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       const existing = userMap.get(score.userId);
       if (existing) {
         existing.top5Points += score.points;
@@ -591,6 +603,9 @@ export const getCombinedRaceLeaderboard = query({
           ? q.eq('raceId', args.raceId).eq('sessionType', sessionType)
           : q.eq('raceId', args.raceId),
       )) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       const existing = userMap.get(score.userId);
       if (existing) {
         existing.h2hPoints += score.points;
@@ -696,6 +711,9 @@ export const getH2HRaceLeaderboard = query({
     for await (const score of ctx.db
       .query('h2hScores')
       .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       const existing = userMap.get(score.userId);
       if (existing) {
         existing.points += score.points;
@@ -803,6 +821,7 @@ export const getLeagueCombinedSeasonLeaderboard = query({
     const allRows = await loadCombinedSeasonRows(ctx, {
       season: league.season,
       includeRow: (userId) => memberIds.has(userId),
+      includeFamilyPlayers: true,
     });
     const viewerEntry = buildCombinedViewerEntry(allRows, viewer);
 
@@ -856,6 +875,7 @@ export const getLeagueH2HSeasonLeaderboard = query({
         limit,
         viewerId: viewer._id,
         includeRow: (row) => memberIds.has(row.userId),
+        includeFamilyPlayers: true,
       },
     );
 
@@ -1186,6 +1206,9 @@ export async function getRaceLeaderboardForViewer(
   for await (const score of ctx.db
     .query('scores')
     .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))) {
+    if (!isPublicRow(score)) {
+      continue;
+    }
     const existing = userMap.get(score.userId);
     if (existing) {
       existing.points += score.points;
@@ -1250,6 +1273,9 @@ export const getRaceSessionBreakdown = query({
     for await (const score of ctx.db
       .query('scores')
       .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       record(score.sessionType, score.userId);
     }
     // A player can have team-mate points in a session without a Top 5 there,
@@ -1258,6 +1284,9 @@ export const getRaceSessionBreakdown = query({
     for await (const score of ctx.db
       .query('h2hScores')
       .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))) {
+      if (!isPublicRow(score)) {
+        continue;
+      }
       record(score.sessionType, score.userId);
     }
 

@@ -21,6 +21,7 @@ import {
   feedSortWeekend,
   formatFeedSort,
   insertFeedEvent,
+  insertPlayerFeedEvent,
 } from './lib/feedSort';
 import { loadConstructorPoints } from './f1Standings';
 import { sortByConstructorStanding } from './lib/teammateBattles';
@@ -244,7 +245,7 @@ async function backfillScorePublishedFeedEventsForRace(
         });
         updated++;
       } else {
-        await insertFeedEvent(ctx, {
+        await insertPlayerFeedEvent(ctx, {
           type: 'score_published',
           userId: score.userId,
           ...toUserIdentity(user),
@@ -305,7 +306,7 @@ async function writeSessionLockFeedEvents(
       continue;
     }
 
-    await insertFeedEvent(ctx, {
+    await insertPlayerFeedEvent(ctx, {
       type: 'session_locked',
       userId: prediction.userId,
       ...toUserIdentity(user),
@@ -404,7 +405,7 @@ export const writeFeedEventsForSession = internalMutation({
             : {}),
         });
       } else {
-        await insertFeedEvent(ctx, {
+        await insertPlayerFeedEvent(ctx, {
           type: 'score_published',
           userId: score.userId,
           ...toUserIdentity(user),
@@ -602,7 +603,7 @@ export const writeStreakEventsForRaceSession = internalMutation({
         continue;
       }
 
-      await insertFeedEvent(ctx, {
+      await insertPlayerFeedEvent(ctx, {
         type: 'streak_milestone',
         userId: score.userId,
         ...toUserIdentity(user),

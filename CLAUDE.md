@@ -320,6 +320,11 @@ is one `scoreTopFive()` and no per-session branching in the point math.
   stale row makes an incomplete weekend read as complete and disables Save.
 - **Leagues**: private leagues with a shareable slug; members get a league-scoped
   leaderboard and feed.
+- **Family players**: nickname-only players an account holder picks for
+  (children, or someone who doesn't use apps). They are `users` rows with
+  `managedBy` set: no login, email or username, kept off every public board,
+  feed and notification, visible only in private leagues. Any new public list
+  or notification path over users must skip them. `docs/family-players.md`.
 - **Season pass**: shelved on 2026-12-06. The per-season entitlement
   (`userSeasonPasses`, `resolvePlan`) and the Paddle webhook remain as dormant
   infrastructure, but nothing is sold and `/pricing`, `/pay` and

@@ -25,6 +25,7 @@ import { buildXShareIntentUrl } from '@/lib/share';
 import { siteConfig } from '@/lib/site';
 import { toUserFacingMessage } from '@/lib/userFacingError';
 
+import { LeagueFamilyPlayers } from './LeagueFamilyPlayers';
 import { LeagueFeed } from './LeagueFeed';
 import { LeagueMembers } from './LeagueMembers';
 import { leagueRouteApi } from './routeApi';
@@ -102,6 +103,10 @@ export function LeagueDetailContent({ league }: { league: League }) {
         {/* Share link — visible to all members */}
         {isMember && (
           <ShareLinkSection slug={league.slug} leagueName={league.name} />
+        )}
+
+        {isMember && league.visibility === 'private' && (
+          <LeagueFamilyPlayers leagueId={league._id} />
         )}
 
         {isMember && (

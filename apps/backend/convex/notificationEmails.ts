@@ -1,3 +1,4 @@
+import { isFamilyPlayerId } from './lib/familyPlayers';
 import { v } from 'convex/values';
 import { vOnEmailEventArgs } from '@convex-dev/resend';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
@@ -79,6 +80,10 @@ export const queue = internalMutation({
   handler: async (ctx, args) => {
     // The session belongs in the key, not just its lock time: two sessions
     // sharing a timestamp would otherwise dedupe each other away.
+    // A family player has no email address.
+    if (await isFamilyPlayerId(ctx, args.userId)) {
+      return null;
+    }
     const key = `${args.kind}:${args.raceId}:${args.userId}:${args.expectedLockAt ?? ''}:${args.sessionType ?? ''}`;
     if (
       await ctx.db

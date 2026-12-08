@@ -41,6 +41,9 @@ vi.mock('./settings/-components/RegionalSection', () => ({
 vi.mock('./settings/-components/NotificationsSection', () => ({
   NotificationsSection: () => <section id="notifications" />,
 }));
+vi.mock('./settings/-components/FamilySection', () => ({
+  FamilySection: () => <section id="family" />,
+}));
 vi.mock('./settings/-components/DefaultPicksSection', () => ({
   DefaultPicksSettings: () => <section id="default-picks" />,
 }));
@@ -96,8 +99,8 @@ describe('/settings: default picks', () => {
 
   it('is unchanged while season picks are unannounced', () => {
     const before = {
-      nav: ['Profile', 'Regional', 'Notifications'],
-      sections: ['profile', 'regional', 'notifications'],
+      nav: ['Profile', 'Regional', 'Notifications', 'Family'],
+      sections: ['profile', 'regional', 'notifications', 'family'],
     };
     expect(render(null)).toEqual(before);
     const markup = container.innerHTML;
@@ -107,8 +110,14 @@ describe('/settings: default picks', () => {
 
   it('adds the default picks section and its nav entry once announced', () => {
     expect(render(true)).toEqual({
-      nav: ['Profile', 'Default picks', 'Regional', 'Notifications'],
-      sections: ['profile', 'default-picks', 'regional', 'notifications'],
+      nav: ['Profile', 'Default picks', 'Regional', 'Notifications', 'Family'],
+      sections: [
+        'profile',
+        'default-picks',
+        'regional',
+        'notifications',
+        'family',
+      ],
     });
   });
 });

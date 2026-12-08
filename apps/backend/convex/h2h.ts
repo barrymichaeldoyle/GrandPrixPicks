@@ -7,6 +7,7 @@ import type { QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
 import { recordFirstWeekendDuels } from './defaultPicks';
 import { getOrCreateViewer, getViewer, requireViewer } from './lib/auth';
+import { resolvePlayer, resolvePlayerOrNull } from './lib/familyPlayers';
 import { hasOwnTop5ForRace, isOwnPick } from './lib/ownPicks';
 import {
   MAX_H2H_PREDICTIONS_PER_RACE,
@@ -163,18 +164,22 @@ export const getMatchupsForSeason = query({
  */
 export async function loadMyH2HPredictionsForRace(
   ctx: QueryCtx,
-  args: { raceId: Id<'races'> },
+  args: { raceId: Id<'races'>; playerId?: Id<'users'> },
 ) {
   {
-    const viewer = await getViewer(ctx);
-    if (!viewer) {
+    const player = await resolvePlayerOrNull(
+      ctx,
+      await getViewer(ctx),
+      args.playerId,
+    );
+    if (!player) {
       return null;
     }
 
     const predictions = await ctx.db
       .query('h2hPredictions')
       .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', viewer._id).eq('raceId', args.raceId),
+        q.eq('userId', player._id).eq('raceId', args.raceId),
       )
       .take(MAX_H2H_PREDICTIONS_PER_RACE);
 
@@ -199,7 +204,7 @@ export async function loadMyH2HPredictionsForRace(
 }
 
 export const myH2HPredictionsForRace = query({
-  args: { raceId: v.id('races') },
+  args: { raceId: v.id('races'), playerId: v.optional(v.id('users')) },
   handler: async (ctx, args) => await loadMyH2HPredictionsForRace(ctx, args),
 });
 
@@ -912,6 +917,8 @@ export function picksOnThisWeekend<P>(
 export const submitH2HPredictions = mutation({
   args: {
     raceId: v.id('races'),
+    /** A family player the viewer manages. Omitted: the viewer. */
+    playerId: v.optional(v.id('users')),
     picks: v.array(
       v.object({
         matchupId: v.id('h2hMatchups'),
@@ -921,7 +928,11 @@ export const submitH2HPredictions = mutation({
     sessionType: v.optional(sessionTypeValidator),
   },
   handler: async (ctx, args) => {
-    const viewer = requireViewer(await getOrCreateViewer(ctx));
+    const player = await resolvePlayer(
+      ctx,
+      requireViewer(await getOrCreateViewer(ctx)),
+      args.playerId,
+    );
     const race = await ctx.db.get(args.raceId);
 
     if (!race) {
@@ -939,7 +950,7 @@ export const submitH2HPredictions = mutation({
 
     // Gate: user must have main predictions submitted first. A Top 5 written
     // from default picks at a lock is not one the player submitted.
-    if (!(await hasOwnTop5ForRace(ctx, viewer._id, args.raceId))) {
+    if (!(await hasOwnTop5ForRace(ctx, player._id, args.raceId))) {
       throw new ConvexError('Submit your top 5 predictions first');
     }
 
@@ -968,7 +979,7 @@ export const submitH2HPredictions = mutation({
     const existingForRace = await ctx.db
       .query('h2hPredictions')
       .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', viewer._id).eq('raceId', args.raceId),
+        q.eq('userId', player._id).eq('raceId', args.raceId),
       )
       .take(MAX_H2H_PREDICTIONS_PER_RACE);
     // Rows written from default picks (only ever in locked sessions) are not
@@ -1010,7 +1021,7 @@ export const submitH2HPredictions = mutation({
           .query('h2hPredictions')
           .withIndex('by_user_race_session_matchup', (q) =>
             q
-              .eq('userId', viewer._id)
+              .eq('userId', player._id)
               .eq('raceId', args.raceId)
               .eq('sessionType', sessionType)
               .eq('matchupId', pick.matchupId),
@@ -1024,7 +1035,7 @@ export const submitH2HPredictions = mutation({
           });
         } else {
           await ctx.db.insert('h2hPredictions', {
-            userId: viewer._id,
+            userId: player._id,
             raceId: args.raceId,
             sessionType,
             matchupId: pick.matchupId,
@@ -1044,7 +1055,7 @@ export const submitH2HPredictions = mutation({
     // The first duel picks saved in a season fill a default made from the
     // first weekend Top 5. A no-op before DEFAULT_PICKS_FIRST_SEASON.
     await recordFirstWeekendDuels(ctx, {
-      userId: viewer._id,
+      userId: player._id,
       race,
       picks: picks.map((pick) => ({
         matchup: matchups[args.picks.indexOf(pick)]!,

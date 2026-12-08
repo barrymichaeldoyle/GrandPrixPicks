@@ -18,7 +18,8 @@ export const countUsersPage = internalQuery({
   handler: async (ctx, { paginationOpts }) => {
     const page = await ctx.db.query('users').paginate(paginationOpts);
     return {
-      count: page.page.length,
+      // Family players are not registrations.
+      count: page.page.filter((user) => user.managedBy === undefined).length,
       isDone: page.isDone,
       continueCursor: page.continueCursor,
     };

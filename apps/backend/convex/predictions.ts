@@ -5,6 +5,7 @@ import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { mutation, query } from './_generated/server';
 import { getOrCreateViewer, getViewer, requireViewer } from './lib/auth';
+import { resolvePlayer, resolvePlayerOrNull } from './lib/familyPlayers';
 import {
   isRaceAcceptingPredictions,
   loadNextUpcomingRace,
@@ -439,11 +440,15 @@ export const myPredictionForRace = query({
  */
 export async function loadMyWeekendPredictions(
   ctx: QueryCtx,
-  args: { raceId: Id<'races'> },
+  args: { raceId: Id<'races'>; playerId?: Id<'users'> },
 ) {
   {
-    const viewer = await getViewer(ctx);
-    if (!viewer) {
+    const player = await resolvePlayerOrNull(
+      ctx,
+      await getViewer(ctx),
+      args.playerId,
+    );
+    if (!player) {
       return null;
     }
 
@@ -456,7 +461,7 @@ export async function loadMyWeekendPredictions(
     const allPredictions = await ctx.db
       .query('predictions')
       .withIndex('by_user_race_session', (q) =>
-        q.eq('userId', viewer._id).eq('raceId', args.raceId),
+        q.eq('userId', player._id).eq('raceId', args.raceId),
       )
       .take(8);
 
@@ -489,7 +494,7 @@ export async function loadMyWeekendPredictions(
 }
 
 export const myWeekendPredictions = query({
-  args: { raceId: v.id('races') },
+  args: { raceId: v.id('races'), playerId: v.optional(v.id('users')) },
   handler: async (ctx, args) => await loadMyWeekendPredictions(ctx, args),
 });
 
@@ -542,11 +547,17 @@ export const myWeekendPickCodes = query({
 export const submitPrediction = mutation({
   args: {
     raceId: v.id('races'),
+    /** A family player the viewer manages. Omitted: the viewer. */
+    playerId: v.optional(v.id('users')),
     picks: v.array(v.id('drivers')),
     sessionType: v.optional(sessionTypeValidator),
   },
   handler: async (ctx, args) => {
-    const viewer = requireViewer(await getOrCreateViewer(ctx));
+    const player = await resolvePlayer(
+      ctx,
+      requireViewer(await getOrCreateViewer(ctx)),
+      args.playerId,
+    );
     const race = await ctx.db.get(args.raceId);
 
     if (!race) {
@@ -599,7 +610,7 @@ export const submitPrediction = mutation({
         .query('predictions')
         .withIndex('by_user_race_session', (q) =>
           q
-            .eq('userId', viewer._id)
+            .eq('userId', player._id)
             .eq('raceId', args.raceId)
             .eq('sessionType', sessionType),
         )
@@ -607,7 +618,7 @@ export const submitPrediction = mutation({
 
       if (existing) {
         await followTopFiveInH2H(ctx, {
-          userId: viewer._id,
+          userId: player._id,
           raceId: args.raceId,
           sessionType,
           previousTopFive: existing.picks,
@@ -621,7 +632,7 @@ export const submitPrediction = mutation({
         results.push(existing._id);
       } else {
         const id = await ctx.db.insert('predictions', {
-          userId: viewer._id,
+          userId: player._id,
           raceId: args.raceId,
           sessionType,
           picks: args.picks,
@@ -639,7 +650,7 @@ export const submitPrediction = mutation({
     // The first Top 5 saved in a season becomes the default when there is
     // none. A no-op before DEFAULT_PICKS_FIRST_SEASON and once one exists.
     await recordFirstWeekendTopFive(ctx, {
-      userId: viewer._id,
+      userId: player._id,
       race,
       picks: args.picks,
       now,
@@ -717,9 +728,14 @@ function shuffleArray<T>(array: Array<T>): Array<T> {
 export const randomizePredictions = mutation({
   args: {
     raceId: v.id('races'),
+    playerId: v.optional(v.id('users')),
   },
   handler: async (ctx, args) => {
-    const viewer = requireViewer(await getOrCreateViewer(ctx));
+    const player = await resolvePlayer(
+      ctx,
+      requireViewer(await getOrCreateViewer(ctx)),
+      args.playerId,
+    );
     const race = await ctx.db.get(args.raceId);
 
     if (!race) {
@@ -763,7 +779,7 @@ export const randomizePredictions = mutation({
         .query('predictions')
         .withIndex('by_user_race_session', (q) =>
           q
-            .eq('userId', viewer._id)
+            .eq('userId', player._id)
             .eq('raceId', args.raceId)
             .eq('sessionType', sessionType),
         )
@@ -774,7 +790,7 @@ export const randomizePredictions = mutation({
         results.push(existing._id);
       } else {
         const id = await ctx.db.insert('predictions', {
-          userId: viewer._id,
+          userId: player._id,
           raceId: args.raceId,
           sessionType,
           picks,

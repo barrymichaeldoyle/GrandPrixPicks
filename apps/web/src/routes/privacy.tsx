@@ -79,9 +79,37 @@ function PrivacyPage() {
             </p>
           </section>
 
+          <section id="children">
+            <h2 className="mb-2 text-xl font-semibold text-text">
+              3. Children and family players
+            </h2>
+            <p>
+              Accounts are for people aged 13 or older, or older where the law
+              in your country requires it. We do not knowingly collect personal
+              information from children under 13. If you believe a child under
+              13 has created an account, email{' '}
+              <a href={SUPPORT_MAILTO} className="text-accent underline">
+                {SUPPORT_EMAIL}
+              </a>{' '}
+              and we will delete it.
+            </p>
+            <p className="mt-3">
+              An account holder can add family players: people, such as
+              children, who play through their account. For a family player we
+              store only the nickname the account holder chooses, and that
+              player&apos;s picks and scores. A family player has no email
+              address, login or profile picture, is never shown on public
+              leaderboards, profiles or the feed, and is visible only to members
+              of private leagues the account holder adds them to. Analytics
+              record the account holder, never the family player. Removing a
+              family player, or deleting the account that manages them, deletes
+              their picks and scores.
+            </p>
+          </section>
+
           <section>
             <h2 className="mb-2 text-xl font-semibold text-text">
-              3. How we use your information
+              4. How we use your information
             </h2>
             <p>
               Your information is used to run the game: to associate your
@@ -107,7 +135,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 text-xl font-semibold text-text">
-              4. Data storage and security
+              5. Data storage and security
             </h2>
             <p>
               Account and authentication data are handled by Clerk. Prediction
@@ -118,7 +146,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 text-xl font-semibold text-text">
-              5. Your rights and choices
+              6. Your rights and choices
             </h2>
             <p>
               You can update your display name and account details through your
@@ -129,7 +157,7 @@ function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 text-xl font-semibold text-text">6. Cookies</h2>
+            <h2 className="mb-2 text-xl font-semibold text-text">7. Cookies</h2>
             <p>
               We do not show advertising. Cookies and similar browser storage
               are used to keep you signed in (Clerk) and, outside the European
@@ -142,7 +170,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 text-xl font-semibold text-text">
-              7. Changes to this policy
+              8. Changes to this policy
             </h2>
             <p>
               We may update this privacy policy from time to time. The
@@ -153,7 +181,7 @@ function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 text-xl font-semibold text-text">8. Contact</h2>
+            <h2 className="mb-2 text-xl font-semibold text-text">9. Contact</h2>
             {/* A privacy policy has to name a way to exercise data rights.
                 Pointing at the footer's social links made the reader hunt for
                 one, and DM'ing a public account is a poor channel for it. */}

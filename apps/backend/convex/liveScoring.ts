@@ -1,3 +1,4 @@
+import { isPublicRow, loadFamilyPlayerIds } from './lib/familyPlayers';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { coversRound } from '@grandprixpicks/shared/teams';
 import { v } from 'convex/values';
@@ -284,6 +285,14 @@ export const getLiveInput = internalQuery({
         .withIndex('by_race_session', (q) => q.eq('raceId', args.raceId))
         .take(MAX_FIELD_PREDICTIONS)
     ).filter((score) => score.sessionType !== args.sessionType);
+    // Live standings are a public field: family players are left out.
+    const familyPlayerIds = await loadFamilyPlayerIds(ctx, [
+      ...topFivePredictions.map((row) => row.userId),
+      ...h2hPredictions.map((row) => row.userId),
+    ]);
+    function isPublic(row: { userId: Id<'users'> }) {
+      return !familyPlayerIds.has(row.userId);
+    }
     return {
       race,
       snapshot,
@@ -295,11 +304,11 @@ export const getLiveInput = internalQuery({
           race.round,
         ),
       ].map(([driverNumber, driverId]) => ({ driverNumber, driverId })),
-      topFivePredictions,
-      h2hPredictions,
+      topFivePredictions: topFivePredictions.filter(isPublic),
+      h2hPredictions: h2hPredictions.filter(isPublic),
       matchups,
-      publishedTopFiveScores,
-      publishedH2HScores,
+      publishedTopFiveScores: publishedTopFiveScores.filter(isPublicRow),
+      publishedH2HScores: publishedH2HScores.filter(isPublicRow),
     };
   },
 });

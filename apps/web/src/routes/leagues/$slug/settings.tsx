@@ -400,15 +400,22 @@ function MemberManagement({ league }: { league: League }) {
                     username={member.username}
                     size="xs"
                   />
-                  <Link
-                    to="/p/$username"
-                    params={{ username: member.username }}
-                    search={{ from: undefined, fromLabel: undefined }}
-                    className="min-w-0 flex-1 truncate text-sm font-medium text-text hover:underline"
-                  >
-                    {member.username}
-                    {isViewer ? ' (you)' : ''}
-                  </Link>
+                  {member.familyPlayer ? (
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
+                      {member.displayName}
+                      <span className="text-text-muted"> · Family player</span>
+                    </span>
+                  ) : (
+                    <Link
+                      to="/p/$username"
+                      params={{ username: member.username }}
+                      search={{ from: undefined, fromLabel: undefined }}
+                      className="min-w-0 flex-1 truncate text-sm font-medium text-text hover:underline"
+                    >
+                      {member.username}
+                      {isViewer ? ' (you)' : ''}
+                    </Link>
+                  )}
                   {member.role === 'admin' ? (
                     <span className="text-xs text-text-muted">
                       {isCreator ? 'Creator' : 'Admin'}
@@ -418,7 +425,11 @@ function MemberManagement({ league }: { league: League }) {
                     member.userId ? (
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-text">
-                        Remove {member.username}?
+                        Remove{' '}
+                        {member.familyPlayer
+                          ? member.displayName
+                          : member.username}
+                        ?
                       </span>
                       <Button
                         size="sm"
@@ -439,23 +450,27 @@ function MemberManagement({ league }: { league: League }) {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        loading={
-                          pending === `promote:${member.userId}` ||
-                          pending === `demote:${member.userId}`
-                        }
-                        disabled={pending !== null && !busy}
-                        onClick={() =>
-                          void run(
-                            member.role === 'admin' ? 'demote' : 'promote',
-                            member.userId,
-                          )
-                        }
-                      >
-                        {member.role === 'admin' ? 'Make member' : 'Make admin'}
-                      </Button>
+                      {member.familyPlayer ? null : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          loading={
+                            pending === `promote:${member.userId}` ||
+                            pending === `demote:${member.userId}`
+                          }
+                          disabled={pending !== null && !busy}
+                          onClick={() =>
+                            void run(
+                              member.role === 'admin' ? 'demote' : 'promote',
+                              member.userId,
+                            )
+                          }
+                        >
+                          {member.role === 'admin'
+                            ? 'Make member'
+                            : 'Make admin'}
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="text"

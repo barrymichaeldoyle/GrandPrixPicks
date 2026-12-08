@@ -58,6 +58,19 @@ const STORE_PRODUCT_PAGES: Record<string, StoreProductPageConfig> = {
     name: /las vegas/i,
     season: 2026,
   },
+  // The 2026 champion, on /f1-standings once the title is settled.
+  'kimi-antonelli': {
+    keyword: 'Kimi Antonelli',
+    name: /Antonelli/,
+    subCategory: 'Mercedes-AMG Petronas F1 Team',
+  },
+  // F1's and the teams' wall calendars, on /f1-2027-calendar. Each catalog
+  // names them in its own language.
+  'calendars-2027': {
+    keyword: '2027',
+    name: /calendar|kalender|calendrier|calendario/i,
+    season: 2027,
+  },
 };
 
 /** Impact's largest page; three pages covers any one race's merch. */

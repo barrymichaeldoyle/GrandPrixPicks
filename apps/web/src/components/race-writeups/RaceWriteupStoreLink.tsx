@@ -13,7 +13,7 @@ import { TEAM_COLORS } from '@/lib/teamColors';
  */
 export const F1_STORE_LINK = '/go/f1-store';
 
-type StorePlacement = 'news' | 'footer' | 'guide';
+type StorePlacement = 'news' | 'footer' | 'guide' | 'standings' | 'calendar';
 
 /**
  * Store pages the redirect will open, mirroring `F1_STORE_PAGES` in
@@ -21,6 +21,17 @@ type StorePlacement = 'news' | 'footer' | 'guide';
  * front page, so a mismatch costs the deep link, never the click.
  */
 export type F1StorePage = 'esteban-ocon';
+
+/**
+ * Every key with synced product tiles (`STORE_PRODUCT_PAGES` in
+ * `apps/backend/convex/storeProducts.ts`). The ones that are not also an
+ * {@link F1StorePage} have no store page we could confirm, so their button
+ * opens the store's front page and the tiles carry the deep links.
+ */
+export type StoreProductPage =
+  | F1StorePage
+  | 'kimi-antonelli'
+  | 'calendars-2027';
 
 /**
  * Shared by both placements. `rel="sponsored"` is Google's required marking for
@@ -31,7 +42,7 @@ export type F1StorePage = 'esteban-ocon';
  * says which of the two placements earned it. The event has no race property
  * because PostHog already records the page's URL on it.
  */
-function storeLinkProps(placement: StorePlacement, page?: F1StorePage) {
+function storeLinkProps(placement: StorePlacement, page?: StoreProductPage) {
   return {
     href: page ? `${F1_STORE_LINK}?page=${page}` : F1_STORE_LINK,
     target: '_blank',
@@ -364,10 +375,12 @@ export function F1StorePageLink({
   page,
   text,
   label,
+  placement = 'guide',
 }: {
-  page: F1StorePage;
+  page: StoreProductPage;
   text: string;
   label: string;
+  placement?: StorePlacement;
 }) {
   const products = useStoreProducts(page);
 
@@ -378,7 +391,7 @@ export function F1StorePageLink({
         className="mb-4 grid gap-3"
         onClick={() =>
           captureAnalyticsEvent('race_writeup_store_link_clicked', {
-            placement: 'guide',
+            placement,
             page,
             product: true,
           })
@@ -387,7 +400,7 @@ export function F1StorePageLink({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-text">{text}</p>
         <a
-          {...storeLinkProps('guide', page)}
+          {...storeLinkProps(placement, page)}
           className={`${secondaryButtonStyles('sm')} shrink-0`}
         >
           {label}

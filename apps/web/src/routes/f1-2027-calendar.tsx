@@ -13,6 +13,7 @@ import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries'
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
 import { RaceFlag } from '@/components/RaceFlag';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
+import { F1StorePageLink } from '@/components/race-writeups/RaceWriteupStoreLink';
 import {
   SUPPORT_CALENDAR_2027,
   SUPPORT_CALENDAR_2027_SOURCES,
@@ -419,6 +420,13 @@ function F1Calendar2027Page() {
             ))}
           </dl>
         </section>
+
+        <F1StorePageLink
+          page="calendars-2027"
+          text="The 2027 wall calendars from F1 and the teams are on the F1 Store."
+          label="Shop the F1 Store"
+          placement="calendar"
+        />
 
         <aside
           aria-labelledby="this-season"

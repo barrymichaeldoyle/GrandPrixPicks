@@ -35,8 +35,20 @@ import {
   tieGroups,
 } from '@/lib/standings';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
+import { F1StorePageLink } from '@/components/race-writeups/RaceWriteupStoreLink';
 
 const SEASON = 2026;
+
+/**
+ * The champion's merch, shown once the title is settled. Keyed to the driver
+ * so a wrong result can never put one driver's shop under another's title.
+ */
+const CHAMPION_STORE_LINK = {
+  code: 'ANT',
+  page: 'kimi-antonelli',
+  text: 'Kimi Antonelli’s Mercedes merch is on the F1 Store.',
+  label: 'Shop the F1 Store',
+} as const;
 const PATH = '/f1-standings';
 
 /**
@@ -487,6 +499,10 @@ function F1StandingsPage() {
   } = standings;
   const hasResults = drivers.length > 0 && roundsScored > 0;
   const summary = summarySentence(standings);
+  const showChampionStore =
+    hasResults &&
+    isSeasonComplete(standings) &&
+    drivers[0]?.code === CHAMPION_STORE_LINK.code;
 
   return (
     <div className="min-h-full bg-page">
@@ -537,6 +553,14 @@ function F1StandingsPage() {
                 <ConstructorsSection standings={standings} />
               )}
             </div>
+            {showChampionStore ? (
+              <F1StorePageLink
+                page={CHAMPION_STORE_LINK.page}
+                text={CHAMPION_STORE_LINK.text}
+                label={CHAMPION_STORE_LINK.label}
+                placement="standings"
+              />
+            ) : null}
           </>
         ) : (
           <NoticeCard

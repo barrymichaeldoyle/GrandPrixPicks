@@ -1,21 +1,27 @@
+import type { UnitSystem } from '@grandprixpicks/shared/units';
 import { Globe } from 'lucide-react';
 
 import { SettingsSection } from '@/components/SettingsSection';
 import { TimeFormatSelect } from '@/components/TimeFormatSelect';
 import { TimezoneSelect } from '@/components/TimezoneSelect';
 
+import { UnitsSelect } from './UnitsSelect';
+
 export function RegionalSection({
   timezone,
   locale,
+  units,
   loading,
   onUpdate,
 }: {
   timezone?: string;
   locale?: string;
+  units?: UnitSystem;
   loading: boolean;
   onUpdate: (settings: {
     timezone?: string | null;
     locale?: string | null;
+    units?: UnitSystem | null;
   }) => void;
 }) {
   const displayTimezone =
@@ -40,8 +46,8 @@ export function RegionalSection({
     >
       <div className="space-y-4">
         <p className="text-sm text-text-muted">
-          Emails, the race calendar and race pages use these settings. The
-          dashboard and race write-ups follow your browser.
+          Emails, the race calendar and race pages use your timezone and time
+          format. The dashboard and race write-ups follow your browser.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -73,6 +79,10 @@ export function RegionalSection({
                 value={locale}
                 timezone={displayTimezone}
                 onChange={handleLocaleChange}
+              />
+              <UnitsSelect
+                value={units}
+                onChange={(value) => onUpdate({ units: value })}
               />
             </>
           )}

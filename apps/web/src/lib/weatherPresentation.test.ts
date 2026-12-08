@@ -8,7 +8,6 @@ import {
   sessionWeatherLine,
   summarizeSessionWindow,
   weatherForSession,
-  windCompassPoint,
   windFigure,
   type WeatherForecast,
 } from './weatherPresentation';
@@ -256,14 +255,6 @@ describe('wind', () => {
       })),
     };
   }
-
-  it('reads the direction the wind blows from on an eight-point compass', () => {
-    expect(windCompassPoint(0)).toBe('N');
-    expect(windCompassPoint(350)).toBe('N');
-    expect(windCompassPoint(44)).toBe('NE');
-    expect(windCompassPoint(200)).toBe('S');
-    expect(windCompassPoint(-90)).toBe('W');
-  });
 
   it('gives sustained wind in km/h with its direction', () => {
     const summary = summarizeSessionWindow(forecast(gusting(6)), race);

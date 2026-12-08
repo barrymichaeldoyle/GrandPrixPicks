@@ -18,6 +18,7 @@ import {
   startTransition,
   Suspense,
   useEffect,
+  useReducer,
   useRef,
   useState,
 } from 'react';
@@ -42,6 +43,9 @@ import {
   type InitialAuth,
 } from '@/integrations/clerk/initial-auth';
 import { loadInitialAuth } from '@/integrations/clerk/load-initial-auth';
+import { loadSsrUnitSystem } from '@/lib/ssrUnitSystem';
+import { UnitSystemProvider } from '@/lib/useUnitSystem';
+import type { UnitSystem } from '@grandprixpicks/shared/units';
 import { isClerkFreeRoute } from '@/integrations/clerk/clerk-free-routes';
 import { preloadClerkRuntime } from '@/integrations/clerk/preload';
 import {
@@ -67,6 +71,11 @@ import { ViewerSessionProvider } from '@/integrations/clerk/viewer-session-conte
 import { convex } from '@/integrations/convex/client';
 import { AppConvexQueryCache } from '@/integrations/convex/queryCache';
 import TanStackQueryDevtools from '@/integrations/tanstack-query/devtools';
+import {
+  authLifecycleReducer,
+  INITIAL_AUTH_LIFECYCLE,
+} from '@/lib/authLifecycle';
+import { detectClerkArrival, hasClerkCallbackParam } from '@/lib/clerkArrival';
 import { clerkFrontendApiOrigin } from '@/lib/clerkOrigin';
 import { deferUntilAfterLoad } from '@/lib/deferUntilAfterLoad';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -130,6 +139,8 @@ interface MyRouterContext {
 
 type RootLoaderData = {
   initialAuth: InitialAuth;
+  /** Units for the server render; see `resolveServerUnitSystem`. */
+  units: UnitSystem;
   weekendRace: { slug: string } | null;
   /** When this document was rendered; seeds every clock for hydration. */
   serverNow: number;
@@ -335,11 +346,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   // made it into the document. Both halves swallow failure, so a Convex blip
   // or a dropped auth request cannot take down every route on the site.
   loader: async ({ context }): Promise<RootLoaderData> => {
-    const [initialAuth, weekendRace] = await Promise.all([
+    const [initialAuth, weekendRace, units] = await Promise.all([
       loadInitialAuth(),
       loadWeekendRace(context.queryClient),
+      loadSsrUnitSystem(),
     ]);
-    return { initialAuth, weekendRace, serverNow: Date.now() };
+    return { initialAuth, weekendRace, units, serverNow: Date.now() };
   },
 
   notFoundComponent: NotFoundPage,
@@ -347,7 +359,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: PropsWithChildren) {
-  const { initialAuth, serverNow } = Route.useLoaderData();
+  const { initialAuth, serverNow, units } = Route.useLoaderData();
   const pathname = useLocation({ select: (location) => location.pathname });
   const inApp = useInAppView();
   const bare = isBareRoute(pathname) || inApp;
@@ -421,56 +433,58 @@ function RootDocument({ children }: PropsWithChildren) {
                     <UnreadTabIndicator />
                   </AuthenticatedDeferredFeature>
                 )}
-                <AppShell>
-                  <a
-                    href="#main-content"
-                    className="sr-only focus:not-sr-only focus:absolute focus:z-[9999] focus:rounded-sm focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2 focus:text-text"
-                  >
-                    Skip to main content
-                  </a>
-                  {bare ? null : <NavigationProgress />}
-                  {bare ? null : <ShellHeader />}
-                  {/* Shell chrome like the rest: the app's in-app browser read a
+                <UnitSystemProvider ssrUnits={units}>
+                  <AppShell>
+                    <a
+                      href="#main-content"
+                      className="sr-only focus:not-sr-only focus:absolute focus:z-[9999] focus:rounded-sm focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2 focus:text-text"
+                    >
+                      Skip to main content
+                    </a>
+                    {bare ? null : <NavigationProgress />}
+                    {bare ? null : <ShellHeader />}
+                    {/* Shell chrome like the rest: the app's in-app browser read a
                     false "No internet connection" over the privacy policy. */}
-                  {bare ? null : (
-                    <Suspense fallback={null}>
-                      <OfflineBanner />
-                    </Suspense>
-                  )}
-                  {bare ? null : (
-                    <DeferredFeaturesBoundary>
-                      <DeferredShellFeatures />
-                    </DeferredFeaturesBoundary>
-                  )}
-                  <div className="flex min-h-0 flex-1 flex-col">
                     {bare ? null : (
-                      <AuthenticatedDeferredFeature>
-                        <DeferredPredictionBanner />
-                      </AuthenticatedDeferredFeature>
+                      <Suspense fallback={null}>
+                        <OfflineBanner />
+                      </Suspense>
                     )}
-                    <main id="main-content" className="min-h-0 flex-1">
-                      <ErrorBoundary>{children}</ErrorBoundary>
-                    </main>
-                    {bare ? null : <ShellFooter />}
-                    {/* Signed-in only, and only below 844px — see MobileTabBar.
+                    {bare ? null : (
+                      <DeferredFeaturesBoundary>
+                        <DeferredShellFeatures />
+                      </DeferredFeaturesBoundary>
+                    )}
+                    <div className="flex min-h-0 flex-1 flex-col">
+                      {bare ? null : (
+                        <AuthenticatedDeferredFeature>
+                          <DeferredPredictionBanner />
+                        </AuthenticatedDeferredFeature>
+                      )}
+                      <main id="main-content" className="min-h-0 flex-1">
+                        <ErrorBoundary>{children}</ErrorBoundary>
+                      </main>
+                      {bare ? null : <ShellFooter />}
+                      {/* Signed-in only, and only below 844px — see MobileTabBar.
                       Inside AppShell so the sign-in curtain makes it inert
                       along with everything else behind the loader. */}
-                    {bare ? null : <MobileTabBar />}
-                    <TanStackDevtools
-                      config={{
-                        position: 'bottom-right',
-                        openHotkey: ['CtrlOrMeta', 'A'],
-                      }}
-                      plugins={[
-                        {
-                          name: 'Tanstack Router',
-                          render: <TanStackRouterDevtoolsPanel />,
-                        },
-                        TanStackQueryDevtools,
-                      ]}
-                    />
-                  </div>
-                </AppShell>
+                      {bare ? null : <MobileTabBar />}
+                      <TanStackDevtools
+                        config={{
+                          position: 'bottom-right',
+                          openHotkey: ['CtrlOrMeta', 'A'],
+                        }}
+                        plugins={[
+                          {
+                            name: 'Tanstack Router',
+                            render: <TanStackRouterDevtoolsPanel />,
+                          },
+                          TanStackQueryDevtools,
+                        ]}
+                      />
+                    </div>
+                  </AppShell>
+                </UnitSystemProvider>
               </AppRuntimeBoundary>
             </InitialAuthProvider>
           </ServerNowProvider>
@@ -567,11 +581,16 @@ function AppRuntimeBoundary({
   initialSignedIn: boolean;
   pathname: string;
 }>) {
-  /** A Clerk redirect landed back on this page; the handshake needs the runtime. */
-  const [returningFromClerk, setReturningFromClerk] = useState(false);
   /**
-   * The browser holds a session this document was not rendered with, so the
-   * page on screen is the logged-out one and is about to be replaced.
+   * One sign-in lifecycle, one reducer (`lib/authLifecycle.ts`). Every flag
+   * starts `false` on the server and the client alike.
+   *
+   * `returningFromClerk`: a Clerk redirect landed back on this page; the
+   * handshake needs the runtime.
+   *
+   * `sessionMissedByServer`: the browser holds a session this document was
+   * not rendered with, so the page on screen is the logged-out one and is
+   * about to be replaced.
    *
    * This used to be inferred from a `__clerk*` callback parameter or an
    * `accounts.dev` referrer, and both readings were wrong on production. Signing
@@ -587,11 +606,19 @@ function AppRuntimeBoundary({
    * about which host redirected here; and sign-out clears it before returning,
    * so a departure can never raise a sign-in curtain.
    */
-  const [sessionMissedByServer, setSessionMissedByServer] = useState(false);
-  /** The modal reported a session, so the page becomes the signed-in app. */
-  const [signedInViaModal, setSignedInViaModal] = useState(false);
-  /** Provider mounted but idle: pays the Clerk boot cost before the click. */
-  const [runtimeWarm, setRuntimeWarm] = useState(false);
+  const [lifecycle, dispatch] = useReducer(
+    authLifecycleReducer,
+    INITIAL_AUTH_LIFECYCLE,
+  );
+  const {
+    returningFromClerk,
+    sessionMissedByServer,
+    signedInViaModal,
+    runtimeWarm,
+    signInOpen,
+    emailSaveOpen,
+    signInPending,
+  } = lifecycle;
   /**
    * The server rendered this viewer's page without their data, so what is on
    * screen is a skeleton that the client is about to replace. Unlike the two
@@ -599,11 +626,6 @@ function AppRuntimeBoundary({
    * ships in the HTML rather than being applied to it.
    */
   const ssrViewerDataMissing = useSsrViewerDataMissing();
-  const [signInOpen, setSignInOpen] = useState(false);
-  /** The email-and-code save is open (Clerk-free routes only). */
-  const [emailSaveOpen, setEmailSaveOpen] = useState(false);
-  /** Clicked, modal not on screen yet. Drives the button's own pending state. */
-  const [signInPending, setSignInPending] = useState(false);
 
   // Signed-out visitors to public content render without Clerk on the page at
   // all; everyone else renders inside it from the first paint, exactly as
@@ -624,18 +646,9 @@ function AppRuntimeBoundary({
     }
     hasHandledArrivalRef.current = true;
 
-    const fromClerk =
-      document.referrer.length > 0 &&
-      (() => {
-        try {
-          return new URL(document.referrer).hostname.endsWith('accounts.dev');
-        } catch {
-          return false;
-        }
-      })();
-    const hasClerkCallback = Array.from(
-      new URLSearchParams(window.location.search).keys(),
-    ).some((key) => key.startsWith('__clerk'));
+    // Read before anything below can touch the page, as they always were.
+    const referrer = document.referrer;
+    const search = window.location.search;
 
     // Report a pre-paint curtain that had to time itself out, and clear the
     // mark so a client-side navigation does not report it twice. The script
@@ -650,16 +663,22 @@ function AppRuntimeBoundary({
 
     // Read once, here, rather than during render: the cookie is not a React
     // input, and the pre-paint script has already acted on the same read.
-    const missedSession = !initialSignedIn && hasClerkSessionCookie();
+    // `initialSignedIn` short-circuits the cookie read, as it always has.
+    const arrival = detectClerkArrival({
+      referrer,
+      search,
+      initialSignedIn,
+      hasSessionCookie: !initialSignedIn && hasClerkSessionCookie(),
+    });
+    const { fromClerk, hasClerkCallback } = arrival;
 
-    if (fromClerk || hasClerkCallback || missedSession) {
+    if (arrival.returningFromClerk) {
       // Redirect/cookie state is an external browser handoff signal.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setReturningFromClerk(true);
+      dispatch({ type: 'RETURNING_FROM_CLERK' });
     }
-    if (missedSession) {
-      setSessionMissedByServer(true);
-    } else if (initialSignedIn || !hasClerkCallback) {
+    if (arrival.handoff === 'session-missed') {
+      dispatch({ type: 'SESSION_MISSED_BY_SERVER' });
+    } else if (arrival.handoff === 'nothing-to-hand-off') {
       // Nothing to hand off to. Whatever the pre-paint script concluded from
       // the cookie, it is not true any more (a session that ended between the
       // two reads), and its curtain has to come down here or it stays up until
@@ -681,8 +700,8 @@ function AppRuntimeBoundary({
       const poll = window.setInterval(() => {
         if (hasClerkSessionCookie()) {
           window.clearInterval(poll);
-          setReturningFromClerk(true);
-          setSessionMissedByServer(true);
+          dispatch({ type: 'RETURNING_FROM_CLERK' });
+          dispatch({ type: 'SESSION_MISSED_BY_SERVER' });
         } else if (Date.now() - startedAt > SESSION_ARRIVAL_WINDOW_MS) {
           // Past this point a curtain would be an interruption rather than a
           // cover: whatever is on screen has been on screen long enough to read.
@@ -735,7 +754,7 @@ function AppRuntimeBoundary({
    */
   function warmSignIn() {
     void preloadClerkRuntime();
-    setRuntimeWarm(true);
+    dispatch({ type: 'RUNTIME_WARMED' });
   }
 
   /**
@@ -757,35 +776,32 @@ function AppRuntimeBoundary({
     if (clerkRequired) {
       return;
     }
-    const midClerkRedirect = Array.from(
-      new URLSearchParams(window.location.search).keys(),
-    ).some((key) => key.startsWith('__clerk'));
+    const midClerkRedirect = hasClerkCallbackParam(window.location.search);
     if (midClerkRedirect) {
       return;
     }
     if (hasClerkSessionCookie()) {
       // Browser cookie state is an external signal, read once per transition.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setReturningFromClerk(true);
+      dispatch({ type: 'RETURNING_FROM_CLERK' });
       return;
     }
     if (hasReturningPlayerHint() && isClerkSessionCookieAbsent()) {
       warmSignIn();
     }
-    // `warmSignIn` only calls stable setters and a module-level preload.
+    // `warmSignIn` only calls the stable `dispatch` and a module-level preload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerkRequired, pathname]);
 
   function requestSignIn() {
     markSignInRequested();
     void preloadClerkRuntime();
-    setRuntimeWarm(true);
-    setSignInPending(true);
+    dispatch({ type: 'RUNTIME_WARMED' });
+    dispatch({ type: 'SIGN_IN_PENDING' });
     // Opening is a background handoff, not a navigation. A transition keeps the
     // page interactive underneath instead of letting the lazy boundary swap in
     // a fallback while the chunk resolves.
     startTransition(() => {
-      setSignInOpen(true);
+      dispatch({ type: 'SIGN_IN_OPEN' });
     });
   }
 
@@ -801,15 +817,15 @@ function AppRuntimeBoundary({
     // Boots Clerk beside the page while the visitor types their email; the
     // dialog waits for it only when they send.
     void preloadClerkRuntime();
-    setRuntimeWarm(true);
+    dispatch({ type: 'RUNTIME_WARMED' });
     captureAnalyticsEvent('email_save_opened', {
       path: window.location.pathname,
     });
-    setEmailSaveOpen(true);
+    dispatch({ type: 'EMAIL_SAVE_OPEN' });
   }
 
   function signInOpened() {
-    setSignInPending(false);
+    dispatch({ type: 'SIGN_IN_OPENED' });
   }
 
   /**
@@ -832,16 +848,12 @@ function AppRuntimeBoundary({
       return;
     }
     signedOutRef.current = false;
-    setSignedInViaModal(false);
-    setReturningFromClerk(false);
-    setSessionMissedByServer(false);
-    setSignInOpen(false);
-    setSignInPending(false);
-    setRuntimeWarm(false);
+    // Everything but `emailSaveOpen`.
+    dispatch({ type: 'SIGN_OUT_RESET' });
   }
   useEffect(
     () => router.subscribe('onResolved', () => resetAfterSignOut()),
-    // `resetAfterSignOut` only touches a ref and state setters, all stable.
+    // `resetAfterSignOut` only touches a ref and the stable `dispatch`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [router],
   );
@@ -891,9 +903,9 @@ function AppRuntimeBoundary({
               <Suspense fallback={null}>
                 <EmailSaveDialog
                   open
-                  onClose={() => setEmailSaveOpen(false)}
+                  onClose={() => dispatch({ type: 'EMAIL_SAVE_CLOSE' })}
                   onUseModal={() => {
-                    setEmailSaveOpen(false);
+                    dispatch({ type: 'EMAIL_SAVE_CLOSE' });
                     requestSignIn();
                   }}
                 />
@@ -904,7 +916,7 @@ function AppRuntimeBoundary({
                 <ClerkSignInOverlay
                   open={signInOpen}
                   onOpened={signInOpened}
-                  onSignedIn={() => setSignedInViaModal(true)}
+                  onSignedIn={() => dispatch({ type: 'SIGNED_IN_VIA_MODAL' })}
                   onNoSession={clearReturningPlayerHint}
                 />
               </Suspense>

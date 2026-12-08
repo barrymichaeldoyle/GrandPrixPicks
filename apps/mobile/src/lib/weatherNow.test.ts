@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bucketWeatherNow,
   pickForecastHour,
+  temperatureLabel,
   WEATHER_NOW_BUCKET_MS,
   windLabel,
 } from './weatherNow';
@@ -62,5 +63,22 @@ describe('windLabel', () => {
 
   it('leaves the direction off when the forecast has none', () => {
     expect(windLabel({ windSpeedMps: 4.4 })).toBe('16 km/h');
+  });
+});
+
+describe('windLabel units', () => {
+  it('gives mph for the UK and US systems', () => {
+    expect(
+      windLabel({ windSpeedMps: 4.4, windDirectionDegrees: 45 }, 'uk'),
+    ).toBe('NE 10 mph');
+    expect(windLabel({ windSpeedMps: 4.4 }, 'us')).toBe('10 mph');
+  });
+});
+
+describe('temperatureLabel', () => {
+  it('rounds to the degree in the chosen units', () => {
+    expect(temperatureLabel({ temperatureC: 21.4 })).toBe('21°C');
+    expect(temperatureLabel({ temperatureC: 21.4 }, 'uk')).toBe('21°C');
+    expect(temperatureLabel({ temperatureC: 21.4 }, 'us')).toBe('70°F');
   });
 });

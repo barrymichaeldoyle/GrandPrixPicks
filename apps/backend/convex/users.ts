@@ -12,6 +12,7 @@ import {
   getOrCreateViewer,
   getViewer,
   isAdmin,
+  isValidTimeZone,
   requireAdmin,
   requireViewer,
 } from './lib/auth';
@@ -37,6 +38,7 @@ import {
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
 import { toUserIdentity } from './lib/userIdentity';
+import { unitSystemValidator } from './lib/validators';
 import {
   emailReminderModePatch,
   resolvedNotificationSettings,
@@ -677,6 +679,7 @@ export async function loadMe(ctx: QueryCtx) {
       ...resolvedNotificationSettings(viewer),
       timezone: viewer.timezone,
       locale: viewer.locale,
+      units: viewer.units,
       isAdmin: viewer.isAdmin ?? false,
     };
   }
@@ -1123,6 +1126,8 @@ export const updateRegionalSettings = mutation({
   args: {
     timezone: v.optional(v.union(v.string(), v.null())),
     locale: v.optional(v.union(v.string(), v.null())),
+    /** A unit system, or null to go back to the detected default. */
+    units: v.optional(v.union(unitSystemValidator, v.null())),
   },
   handler: async (ctx, args) => {
     const viewer = requireViewer(await getOrCreateViewer(ctx));
@@ -1131,9 +1136,7 @@ export const updateRegionalSettings = mutation({
       if (args.timezone === null) {
         patch.timezone = undefined; // Clear to use browser default
       } else {
-        try {
-          Intl.DateTimeFormat(undefined, { timeZone: args.timezone });
-        } catch {
+        if (!isValidTimeZone(args.timezone)) {
           throw new Error(`Invalid timezone: ${args.timezone}`);
         }
         patch.timezone = args.timezone;
@@ -1150,6 +1153,9 @@ export const updateRegionalSettings = mutation({
         }
         patch.locale = args.locale;
       }
+    }
+    if (args.units !== undefined) {
+      patch.units = args.units ?? undefined;
     }
     await ctx.db.patch(viewer._id, patch);
   },

@@ -5,6 +5,12 @@ import { useMutation } from 'convex/react';
 import { useQuery } from '../integrations/convex/query';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
+import { getDeviceTimeZone } from '@grandprixpicks/shared/dates';
+import {
+  UNIT_SYSTEMS,
+  unitSystemLabel,
+  type UnitSystem,
+} from '@grandprixpicks/shared/units';
 import { useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
@@ -12,6 +18,7 @@ import { SignedOutState } from '../components/SignedOutState';
 import { TimezonePickerModal } from '../components/settings/TimezonePickerModal';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
+import { useDeviceUnitSystem } from '../hooks/useUnitSystem';
 import { useSignOutWithCleanup } from '../hooks/useSignOutWithCleanup';
 import { api } from '../integrations/convex/api';
 import {
@@ -215,6 +222,7 @@ export function SettingsScreen() {
           timezone: args.timezone ?? undefined,
         }),
         ...(args.locale !== undefined && { locale: args.locale ?? undefined }),
+        ...(args.units !== undefined && { units: args.units ?? undefined }),
       },
     );
   });
@@ -232,7 +240,9 @@ export function SettingsScreen() {
     getAnalyticsConsent() === true,
   );
 
-  const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const deviceTz = getDeviceTimeZone() ?? 'UTC';
+  const deviceUnits = useDeviceUnitSystem();
+  const currentUnits: UnitSystem = me?.units ?? deviceUnits;
   const detectedLocaleHour12 = (() => {
     try {
       return new Intl.DateTimeFormat(undefined, {
@@ -348,6 +358,26 @@ export function SettingsScreen() {
           userFacingMessage(err, 'Could not update time format'),
           'error',
         );
+      });
+  }
+
+  function handleUnitsSelect(units: UnitSystem | null) {
+    if (units !== null && units === me?.units) {
+      return;
+    }
+    void Haptics.selectionAsync();
+    updateRegional({ units })
+      .then(() => {
+        showToast(
+          units === null
+            ? 'Units set to device default'
+            : `Units set to ${unitSystemLabel(units)}`,
+          'success',
+        );
+      })
+      .catch((err) => {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        showToast(userFacingMessage(err, 'Could not update units'), 'error');
       });
   }
 
@@ -561,6 +591,39 @@ export function SettingsScreen() {
               </Text>
             </Pressable>
           </View>
+        </View>
+
+        <View className="gap-1.5">
+          <Text className="text-muted text-xs font-medium">Units</Text>
+          <View className="flex-row rounded-md border border-border bg-surface-elevated p-[3px]">
+            {UNIT_SYSTEMS.map((system) => (
+              <Pressable
+                key={system}
+                accessibilityRole="button"
+                accessibilityState={{ selected: currentUnits === system }}
+                onPress={() => handleUnitsSelect(system)}
+                className={`flex-1 items-center rounded-md py-2 ${currentUnits === system ? 'bg-accent-muted' : ''}`}
+              >
+                <Text
+                  className={`text-[13px] font-bold ${currentUnits === system ? 'text-accent' : 'text-muted'}`}
+                >
+                  {unitSystemLabel(system)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {me?.units ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => handleUnitsSelect(null)}
+            >
+              <Text className="text-xs font-semibold text-accent">
+                Use device default
+              </Text>
+            </Pressable>
+          ) : (
+            <Text className="text-muted text-xs">Using device default</Text>
+          )}
         </View>
       </SettingsSection>
 

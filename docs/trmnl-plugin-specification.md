@@ -268,7 +268,8 @@ site says "Practice 1".
 **Weather is per session.** Each timeline row carries its own forecast: one of
 TRMNL's weather icons, the temperature, the chance of rain when it is 20%
 or more (the race pages' cut-off), and the session's accumulated rain. The
-user's Metric / Imperial setting selects °C, km/h and mm, or °F, mph and in.
+user's Metric / Imperial setting selects °C, km/h and mm, or °F, mph and in
+(the site's metric and US unit systems, via `unitSystemForTrmnl`).
 It comes from the same per-session window
 the race pages use (`buildWeatherSessions` and `summarizeSessionWindow` in
 `weatherPresentation.ts`). A stale forecast shows nothing anywhere, and a

@@ -13,6 +13,7 @@ import {
 import { raceNewsWriteUpImageValidator } from './lib/raceNewsWriteUpImage';
 import { weatherDayValidator, weatherHourValidator } from './lib/weather';
 import { raceVideoKind } from './lib/raceVideos';
+import { unitSystemValidator } from './lib/validators';
 import {
   defaultPicksSourceValidator,
   pickSourceValidator,
@@ -145,6 +146,9 @@ export default defineSchema({
     pushSeasonUpdates: v.optional(v.boolean()),
     timezone: v.optional(v.string()),
     locale: v.optional(v.string()),
+    // Units for weather figures. Absent means automatic: each app detects
+    // them from the browser or device (`@grandprixpicks/shared/units`).
+    units: v.optional(unitSystemValidator),
     isAdmin: v.optional(v.boolean()),
     deletingAt: v.optional(v.number()),
     // Denormalized social-graph counts, kept in sync by follow/unfollow and

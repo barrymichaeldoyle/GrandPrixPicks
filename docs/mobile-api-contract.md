@@ -100,7 +100,9 @@ Mobile should treat these as paginated/derived views and not infer table interna
     `emailReminderMode: 'when_no_push' | 'always' | 'off'`. Older builds' `pushNews`
     and `emailPredictionReminders` + `preferPushReminders` are still accepted.
 - `api.users.updateRegionalSettings` (mutation)
-  - Args: `{ timezone?: string | null, locale?: string | null }`
+  - Args: `{ timezone?: string | null, locale?: string | null, units?: 'metric' | 'uk' | 'us' | null }`
+    (`units: null` returns to the device default; `users.me` returns `units`
+    only when the player has chosen)
 - `api.users.updatePrivacySettings` (mutation)
   - Args: `{ showOnLeaderboard: boolean }`
 
@@ -195,7 +197,7 @@ Use this as the implementation sequence and definition-of-done list.
 ### 9) Notifications & Regional Settings Screen
 
 - [ ] Toggle reminders/results with `api.users.updateNotificationSettings`.
-- [ ] Update timezone/locale with `api.users.updateRegionalSettings`.
+- [ ] Update timezone/locale/units with `api.users.updateRegionalSettings`.
 - [ ] Update leaderboard privacy via `api.users.updatePrivacySettings`.
 
 ### 10) Leagues Screens

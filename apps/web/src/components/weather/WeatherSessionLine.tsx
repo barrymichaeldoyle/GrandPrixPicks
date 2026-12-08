@@ -5,6 +5,8 @@ import {
   type WeatherWindowSummary,
 } from '@/lib/weatherPresentation';
 
+import { useUnitSystem } from '@/lib/useUnitSystem';
+
 import { WeatherIcon } from './WeatherIcon';
 
 type RaceSchedule = Parameters<typeof weatherForSession>[1] & {
@@ -23,7 +25,8 @@ export function SessionWeatherFact({
   label: string;
   className?: string;
 }) {
-  const line = sessionWeatherLine(summary);
+  const units = useUnitSystem();
+  const line = sessionWeatherLine(summary, { units });
   return (
     // The spoken version is hidden text rather than an `aria-label`: a label on
     // a plain span is not allowed (axe `aria-prohibited-attr`) and screen

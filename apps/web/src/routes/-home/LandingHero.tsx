@@ -14,6 +14,7 @@ import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { getRaceWriteup } from '@/lib/raceWriteups';
 import { formatWeekendSpan } from '@/lib/weekendSpan';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
+import { useUnitSystem } from '@/lib/useUnitSystem';
 import { readableTeamFill, TEAM_COLORS } from '@/lib/teamColors';
 import {
   buildWeatherSessions,
@@ -408,6 +409,7 @@ function HeroSchedule({
   trackTimeZone: string;
   locality: string | null;
 }) {
+  const units = useUnitSystem();
   const {
     activeTimeZone,
     showViewerTime,
@@ -533,7 +535,7 @@ function HeroSchedule({
                       className="h-4 w-4 shrink-0 text-text-muted"
                     />
                     <span className="sr-only">
-                      {sessionWeatherLine(summary)}
+                      {sessionWeatherLine(summary, { units })}
                     </span>
                     {/* Stacked on a phone: "Showers 11°C" on one line is
                         wider than the column and ran over the start time. */}
@@ -543,7 +545,10 @@ function HeroSchedule({
                     >
                       <span>{weatherWord(summary)}</span>
                       <span className="gpp-mono text-xs text-text-muted sm:text-sm sm:text-text">
-                        {temperatureFigure(Math.round(summary.temperatureC))}
+                        {temperatureFigure(
+                          Math.round(summary.temperatureC),
+                          units,
+                        )}
                       </span>
                     </span>
                   </p>

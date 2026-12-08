@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
 import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
+import type { UnitSystem } from '@grandprixpicks/shared/units';
 
 import { PageLoader } from '@/components/PageLoader';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -75,6 +76,9 @@ function SettingsPage() {
   const [optimisticLocale, setOptimisticLocale] = useState<
     string | null | undefined
   >(undefined);
+  const [optimisticUnits, setOptimisticUnits] = useState<
+    UnitSystem | null | undefined
+  >(undefined);
 
   const profileForm = useProfileForm({
     user: me,
@@ -108,6 +112,14 @@ function SettingsPage() {
     optimisticLocale !== undefined && !localeUpdateSettled
       ? (optimisticLocale ?? undefined)
       : me?.locale;
+  const unitsUpdateSettled =
+    optimisticUnits !== undefined &&
+    (me?.units === optimisticUnits ||
+      (me?.units === undefined && optimisticUnits === null));
+  const displayUnits =
+    optimisticUnits !== undefined && !unitsUpdateSettled
+      ? (optimisticUnits ?? undefined)
+      : me?.units;
 
   function updateNotificationSetting(patch: Partial<NotificationSettings>) {
     setOptimisticNotificationSettings((prev) => ({ ...prev, ...patch }));
@@ -142,6 +154,7 @@ function SettingsPage() {
   function updateRegionalSettings(settings: {
     timezone?: string | null;
     locale?: string | null;
+    units?: UnitSystem | null;
   }) {
     if (settings.timezone !== undefined) {
       setOptimisticTimezone(settings.timezone);
@@ -149,8 +162,13 @@ function SettingsPage() {
     if (settings.locale !== undefined) {
       setOptimisticLocale(settings.locale);
     }
+    if (settings.units !== undefined) {
+      setOptimisticUnits(settings.units);
+    }
 
-    trackRegionalPreference(settings);
+    if (settings.timezone !== undefined || settings.locale !== undefined) {
+      trackRegionalPreference(settings);
+    }
 
     updateRegional(settings).catch(() => {
       if (settings.timezone !== undefined) {
@@ -158,6 +176,9 @@ function SettingsPage() {
       }
       if (settings.locale !== undefined) {
         setOptimisticLocale(undefined);
+      }
+      if (settings.units !== undefined) {
+        setOptimisticUnits(undefined);
       }
     });
   }
@@ -226,6 +247,7 @@ function SettingsPage() {
             <RegionalSection
               timezone={displayTimezone}
               locale={displayLocale}
+              units={displayUnits}
               loading={false}
               onUpdate={updateRegionalSettings}
             />

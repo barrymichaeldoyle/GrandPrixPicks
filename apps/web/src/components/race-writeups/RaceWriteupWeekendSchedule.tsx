@@ -4,6 +4,7 @@ import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { WeekendWeatherDetail } from '@/components/weather/WeekendWeatherDetail';
 import { formatSessionClockTime, formatTimeZoneAbbreviation } from '@/lib/date';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
+import { useUnitSystem } from '@/lib/useUnitSystem';
 import {
   buildWeatherSessions,
   forecastAlert,
@@ -116,6 +117,7 @@ export function RaceWriteupWeekendSchedule({
   /** Required alongside `weather`: decides which session is the next one. */
   now?: number;
 }) {
+  const units = useUnitSystem();
   const sessions: readonly (readonly [string, number | undefined])[] =
     race.hasSprint
       ? [
@@ -267,7 +269,7 @@ export function RaceWriteupWeekendSchedule({
                         screen reader hears, since it cannot open the hours
                         on a glance. */}
                     <span className="sr-only">
-                      {sessionWeatherLine(summary, { wind: true })}
+                      {sessionWeatherLine(summary, { wind: true, units })}
                     </span>
                     <span aria-hidden>{weatherWord(summary)}</span>
                   </dd>

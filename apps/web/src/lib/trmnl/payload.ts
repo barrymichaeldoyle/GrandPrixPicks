@@ -22,15 +22,18 @@ import {
 import { siteConfig } from '@/lib/site';
 import type {
   MeasurementUnits,
+  UnitSystem,
   WeatherForecast,
 } from '@/lib/weatherPresentation';
 import {
   buildWeatherSessions,
   conditionLabel,
   normalizeConditionCode,
+  rainfallFigure,
   sessionWeatherLine,
   summarizeSessionWindow,
   temperatureFigure,
+  unitSystemForTrmnl,
   windFigure,
 } from '@/lib/weatherPresentation';
 import {
@@ -1074,7 +1077,7 @@ function sessionForecasts(
   if (!weather || weather.isStale) {
     return forecasts;
   }
-  const units = input.units ?? 'metric';
+  const units = unitSystemForTrmnl(input.units ?? 'metric');
   for (const session of buildWeatherSessions(race)) {
     const summary = summarizeSessionWindow(weather.forecast, session);
     if (!summary) {
@@ -1106,16 +1109,11 @@ function sessionForecasts(
 
 function precipitationFigure(
   amountMm: number,
-  units: MeasurementUnits,
+  units: UnitSystem,
   meaningfulRainChance: boolean,
 ): string {
-  if (amountMm > 0) {
-    return units === 'imperial'
-      ? `${(amountMm / 25.4).toFixed(2)} in`
-      : `${amountMm.toFixed(1)} mm`;
-  }
-  if (meaningfulRainChance) {
-    return units === 'imperial' ? '0.00 in' : '0.0 mm';
+  if (amountMm > 0 || meaningfulRainChance) {
+    return rainfallFigure(amountMm, units);
   }
   return 'Dry';
 }

@@ -5,11 +5,15 @@ import {
   buildWeatherTimeline,
   conditionLabel,
   localDateKey,
+  rainfallFigure,
+  temperatureFigure,
   windFigure,
-  windKmh,
+  windSpeedFigure,
   type RaceWeather,
   type WeatherTimelineDay,
 } from '@/lib/weatherPresentation';
+
+import { useUnitSystem } from '@/lib/useUnitSystem';
 
 import { WeatherIcon } from './WeatherIcon';
 
@@ -46,6 +50,7 @@ export function WeekendWeatherHours({
   now: number;
   timeZone?: string;
 }) {
+  const units = useUnitSystem();
   const { forecast } = weather;
   const sessions = buildWeatherSessions(race);
   // Keep the model's periods intact; only their displayed date and time change.
@@ -152,14 +157,14 @@ export function WeekendWeatherHours({
                       {conditionLabel(period.conditionCode)}
                     </div>
                     <p className="gpp-mono col-start-2 row-start-1 text-right text-base text-text sm:col-start-3">
-                      {period.temperatureC}°C
+                      {temperatureFigure(period.temperatureC, units)}
                     </p>
                     <p className="col-start-2 row-start-2 text-right text-xs text-text-muted sm:col-start-4 sm:row-start-1">
                       <span className="block">
                         {period.precipitationProbability != null
                           ? `${Math.round(period.precipitationProbability)}% chance of rain`
                           : period.precipitationAmountMm > 0
-                            ? `${period.precipitationAmountMm.toFixed(1)} mm rain`
+                            ? `${rainfallFigure(period.precipitationAmountMm, units)} rain`
                             : 'Dry'}
                       </span>
                       {period.windSpeedMps != null && (
@@ -168,13 +173,14 @@ export function WeekendWeatherHours({
                         <span className="gpp-mono mt-0.5 block">
                           <span className="inline-flex items-center gap-1 whitespace-nowrap">
                             <Wind className="h-3 w-3 shrink-0" aria-hidden />
-                            {windFigure(period)}
+                            {windFigure(period, units)}
                           </span>
                           {period.maxWindGustMps != null && (
                             <>
                               {' · '}
                               <span className="whitespace-nowrap">
-                                gusts {windKmh(period.maxWindGustMps)} km/h
+                                gusts{' '}
+                                {windSpeedFigure(period.maxWindGustMps, units)}
                               </span>
                             </>
                           )}

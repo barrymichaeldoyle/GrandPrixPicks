@@ -15,8 +15,10 @@ import { getCountryCodeForRaceSlug } from '../../lib/raceFlags';
 import {
   bucketWeatherNow,
   pickForecastHour,
+  temperatureLabel,
   windLabel,
 } from '../../lib/weatherNow';
+import { useUnitSystem } from '../../hooks/useUnitSystem';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
@@ -464,6 +466,7 @@ function ForecastRow({
   startAt: number | null | undefined;
 }) {
   const { convexEnabled } = useMobileConfig();
+  const units = useUnitSystem();
   // The query argument is bucketed, so a minute is plenty.
   const now = useNow(60_000);
   const weather = useQuery(
@@ -497,7 +500,7 @@ function ForecastRow({
         {weather.isStale ? 'Forecast (last available)' : 'Forecast'}
       </Text>
       <Text className="text-foreground ml-auto text-xs">
-        {`${forecastLabel(hour.conditionCode)} · ${Math.round(hour.temperatureC)}°C · ${windLabel(hour)}`}
+        {`${forecastLabel(hour.conditionCode)} · ${temperatureLabel(hour, units)} · ${windLabel(hour, units)}`}
       </Text>
     </View>
   );

@@ -206,6 +206,18 @@ that is not the next upcoming race.
 Displayed times use the browser's local timezone and time format. Account
 regional settings affect email rendering, not web page time rendering.
 
+Weather figures (temperature, wind, gusts, rain) use the player's units:
+metric (°C, km/h, mm), UK (°C, mph, mm) or US (°F, mph, in). A player who has
+not chosen gets their browser language's region (`detectUnitSystem` in
+`packages/shared/src/units.ts`: US, Liberia and Myanmar are US; the UK and
+Crown Dependencies are UK; everything else is metric). Signed-out pages are
+always metric, because Cloudflare caches one copy of them for every
+signed-out visitor. Signed-in server renders use the `gpp_units` cookie the
+client writes, else `Accept-Language` (`resolveServerUnitSystem` in
+`apps/web/src/lib/unitSystem.ts`), and `UnitSystemProvider` holds that value
+through hydration. Mobile reads the phone's measurement system
+(`detectDeviceUnitSystem`), guests included.
+
 ## 6. Prediction games
 
 ### 6.1 Top 5
@@ -732,7 +744,8 @@ settings.
 The authenticated settings page contains:
 
 - **Profile:** display name and username editing.
-- **Regional:** email timezone and 12/24-hour locale preference.
+- **Regional:** email timezone, 12/24-hour locale preference, and weather
+  units (`UnitsSelect`: three choices, or browser default).
 - **Notifications:** in-app information, per-device push subscription/settings,
   and email preferences.
 

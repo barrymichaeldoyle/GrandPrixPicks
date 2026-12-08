@@ -1,3 +1,23 @@
+import type { UnitSystem } from '@grandprixpicks/shared/units';
+import {
+  nearestHour,
+  rainfallFigure,
+  temperatureFigure,
+  windFigure,
+  windKmh,
+  windSpeedFigure,
+} from '@grandprixpicks/shared/weather';
+
+export type { UnitSystem } from '@grandprixpicks/shared/units';
+export type { MeasurementUnits } from '@grandprixpicks/shared/weather';
+export {
+  rainfallFigure,
+  temperatureFigure,
+  unitSystemForTrmnl,
+  windFigure,
+  windSpeedFigure,
+} from '@grandprixpicks/shared/weather';
+
 export type WeatherHour = {
   at: number;
   localDate: string;
@@ -88,8 +108,6 @@ export type WeatherWindowSummary = {
   windGustMps?: number;
   windDirectionDegrees?: number;
 };
-
-export type MeasurementUnits = 'metric' | 'imperial';
 
 type RaceSchedule = {
   fp1StartAt?: number;
@@ -196,15 +214,6 @@ function interpolatedAt(
   return read(before) + progress * (read(after) - read(before));
 }
 
-/** The reading closest to a moment, for values that cannot be averaged. */
-function nearestHour(hours: WeatherHour[], at: number): WeatherHour | null {
-  return (
-    [...hours].sort(
-      (a, b) => Math.abs(a.at - at) - Math.abs(b.at - at) || a.at - b.at,
-    )[0] ?? null
-  );
-}
-
 function summarizeWeatherHours(
   hours: WeatherHour[],
   /** The moment the temperature should describe, and the points to read it from. */
@@ -293,60 +302,6 @@ export function conditionLabel(code: string): string {
     return 'Clear';
   }
   return 'Changeable';
-}
-
-const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
-
-/**
- * The eight-point compass direction a wind blows *from*, which is how the
- * provider reports it and how a forecast is read: "a northerly" comes from the
- * north.
- */
-export function windCompassPoint(degrees: number): string {
-  const normalized = ((degrees % 360) + 360) % 360;
-  return COMPASS_POINTS[Math.round(normalized / 45) % 8]!;
-}
-
-/** The provider speaks metres per second; a forecast is read in km/h. */
-export function windKmh(mps: number): number {
-  return Math.round(mps * 3.6);
-}
-
-export function temperatureFigure(
-  temperatureC: number,
-  units: MeasurementUnits = 'metric',
-): string {
-  if (units === 'imperial') {
-    return `${Math.round((temperatureC * 9) / 5 + 32)}°F`;
-  }
-  return `${temperatureC}°C`;
-}
-
-function windSpeedFigure(mps: number, units: MeasurementUnits): string {
-  return units === 'imperial'
-    ? `${Math.round(mps * 2.236936)} mph`
-    : `${windKmh(mps)} km/h`;
-}
-
-/**
- * Sustained wind with its direction, e.g. "NE 16 km/h". Null when the
- * forecast carries no wind for the window.
- */
-export function windFigure(
-  wind: {
-    windSpeedMps?: number;
-    windDirectionDegrees?: number;
-  },
-  units: MeasurementUnits = 'metric',
-): string | null {
-  if (wind.windSpeedMps == null) {
-    return null;
-  }
-  const direction =
-    wind.windDirectionDegrees == null
-      ? ''
-      : `${windCompassPoint(wind.windDirectionDegrees)} `;
-  return `${direction}${windSpeedFigure(wind.windSpeedMps, units)}`;
 }
 
 /**
@@ -673,7 +628,7 @@ export function sessionWeatherLine(
   {
     wind = false,
     units = 'metric',
-  }: { wind?: boolean; units?: MeasurementUnits } = {},
+  }: { wind?: boolean; units?: UnitSystem } = {},
 ): string {
   const label = conditionLabel(summary.conditionCode);
   const parts = [label, temperatureFigure(summary.temperatureC, units)];
@@ -688,11 +643,7 @@ export function sessionWeatherLine(
       normalized.includes('snow');
     parts.push(`${Math.round(probability)}%${wet ? '' : ' rain'}`);
   } else if (probability == null && summary.precipitationAmountMm > 0) {
-    parts.push(
-      units === 'imperial'
-        ? `${(summary.precipitationAmountMm / 25.4).toFixed(2)} in`
-        : `${summary.precipitationAmountMm.toFixed(1)} mm`,
-    );
+    parts.push(rainfallFigure(summary.precipitationAmountMm, units));
   }
 
   const sustained = wind ? windFigure(summary, units) : null;

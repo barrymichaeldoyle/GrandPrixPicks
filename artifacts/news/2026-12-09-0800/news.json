@@ -1,0 +1,26 @@
+[
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "norris-russell-track-limits-investigation-abu-dhabi",
+    "headline": "McLaren asks the stewards to review Norris's Abu Dhabi penalty",
+    "body": "McLaren has lodged a right of review petition against the five-second penalty that dropped Norris from fourth to fifth and cost the team third in the constructors' standings, a point behind Red Bull. The review only goes ahead if the stewards accept it rests on a significant new element that was not available at the time. The gap between third and fourth is worth around $10 million.",
+    "category": "general",
+    "affectsSessions": [],
+    "driverCodes": ["NOR"],
+    "topic": "penalty",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/mclaren-launches-bid-to-overturn-abu-dhabi-gp-result-and-reclaim-third-in-f1-standings/10881648/",
+    "sourcePublishedAt": "2026-12-08T20:15:35Z"
+  },
+  {
+    "global": true,
+    "key": "mclaren-junior-programme-2027-overhaul",
+    "headline": "McLaren moves its junior programme down the ladder for 2027",
+    "body": "McLaren's 2027 programme is Dries van Langendonck, Christian Costoya, Ella Hakkinen, Bosco Arias and Harry Williams, with no driver in F2. Hakkinen, 15, joins the F1 Academy grid in a Rodin car. The programme is now led by Chloe Todd, who takes over from Alessandro Alunni Bravi.",
+    "topic": "driver",
+    "team": "McLaren",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/mclaren-overhauls-f1-junior-programme-for-2027-pivots-away-from-f2/10881495/",
+    "sourcePublishedAt": "2026-12-08T11:21:08Z"
+  }
+]

@@ -2175,6 +2175,24 @@
       "expiresAt": "2026-12-10T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b182b3b2bade811fe7c9968"
+    },
+    {
+      "id": "ec098053d2f90c680d4ddf85fea686bf59863fdf107c4a5f4fb21d6e6271c35f",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "f1-2027-session-start-times",
+          "revision": "6c328da12487f8a5123ee2d667ec181334dae722cc7d38a6ddb94bb6f53ab696"
+        }
+      ],
+      "text": "2027 session times are out. Canada's race moves an hour earlier to 15:00 local, Jeddah goes to 21:00, and the season finishes at Yas Marina on 12 December with a record 10 sprint weekends.",
+      "link": "https://www.motorsport.com/f1/news/f1-2027-race-start-times-in-full/10881745/",
+      "dueAt": "2026-12-09T16:20:00.000Z",
+      "expiresAt": "2026-12-10T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

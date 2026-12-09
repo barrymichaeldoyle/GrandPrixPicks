@@ -1,5 +1,6 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { getCircuitPieceForRace } from '@grandprixpicks/shared/raceContent';
+import { F1_RACES_2027 } from '@grandprixpicks/shared/raceCalendar2027';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { NEXT_SEASON_OPENER } from '@grandprixpicks/shared/startLights';
@@ -8,6 +9,28 @@ import { describe, expect, it } from 'vitest';
 import { CALENDAR_2027, TESTING_2027 } from './calendar2027';
 
 describe('CALENDAR_2027', () => {
+  // The game is seeded from `F1_RACES_2027`; this file prints the dates. A
+  // round moved in one and not the other would show players one date and lock
+  // picks on another.
+  it('matches the seeded session times round for round', () => {
+    expect(
+      F1_RACES_2027.map((race) => ({
+        round: race.round,
+        slug: race.slug,
+        raceDay: race.raceDate.slice(0, 10),
+        sprint: race.hasSprint ?? false,
+      })),
+    ).toEqual(
+      CALENDAR_2027.map((round) => ({
+        round: round.round,
+        slug: `${round.slug}-2027`,
+        // Las Vegas races on Saturday night, which is Sunday in UTC.
+        raceDay: round.slug === 'las-vegas' ? '2027-11-21' : round.raceDate,
+        sprint: round.sprint,
+      })),
+    );
+  });
+
   // The rounds are seeded from this list (`docs/season-rollover.md`). A round
   // with no circuit has no timezone and no forecast; Türkiye had none until
   // 2026-12-02.

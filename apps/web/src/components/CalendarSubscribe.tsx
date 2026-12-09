@@ -30,6 +30,7 @@ function markDone(reason: 'subscribed' | 'dismissed') {
  * New players saved one card and never came back for a second weekend, and
  * neither email nor push was reaching them. A calendar alert needs no
  * permission and lands where they already look. Shown once a card is saved,
+ * and on the off-season dashboard's next-season card (`NextSeasonCalendarCard`),
  * until they subscribe or close it; client-only, so the server render never
  * guesses at a choice it cannot see.
  */

@@ -4,6 +4,7 @@ import { CalendarDays } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
 
+import { CalendarSubscribe } from '@/components/CalendarSubscribe';
 import { railCardActionClass } from '@/components/dashboard/RailCardAction';
 import { RaceFlag } from '@/components/RaceFlag';
 import { useUserDateFormat } from '@/lib/useUserDateFormat';
@@ -89,6 +90,10 @@ export function NextSeasonCalendarCard() {
             );
           })}
         </ul>
+        {/* The lock feed already carries next season, so a winter subscriber
+            gets every 2027 lock without coming back. Shares its "done" flag
+            with the offer under the weekend card: once is enough. */}
+        <CalendarSubscribe surface="next_season_calendar" />
       </div>
       <Link to="/races" className={railCardActionClass}>
         Full calendar

@@ -21,6 +21,7 @@
     "./contact": "./src/contact.ts",
     "./counts": "./src/counts.ts",
     "./dates": "./src/dates.ts",
+    "./raceCalendar2027": "./src/raceCalendar2027.ts",
     "./weather": "./src/weather.ts",
     "./weatherNow": "./src/weatherNow.ts",
     "./units": "./src/units.ts",

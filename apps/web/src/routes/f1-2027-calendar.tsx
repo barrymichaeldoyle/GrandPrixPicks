@@ -9,7 +9,10 @@ import {
   CALENDAR_2027_REVIEWED_AT,
   CALENDAR_2027_REVIEWED_LABEL,
 } from '@/lib/reviewedDates';
+import { F1_RACES_2027 } from '@grandprixpicks/shared/raceCalendar2027';
+import type { RaceSeed } from '@grandprixpicks/shared/raceCalendar2027';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
+import { getRaceTimeZoneFromSlug } from '@grandprixpicks/shared/raceTimezones';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
 import { RaceFlag } from '@/components/RaceFlag';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
@@ -32,9 +35,57 @@ import {
  * This file only decides how they are shown.
  */
 
-const PAGE_TITLE = 'F1 2027 Calendar: All 24 Races | Grand Prix Picks';
+const PAGE_TITLE = 'F1 2027 Calendar and Start Times | Grand Prix Picks';
 const PAGE_DESCRIPTION =
-  'The confirmed 2027 F1 calendar: 24 races from Bahrain on 14 March to Abu Dhabi on 12 December, ten sprint weekends, and Portugal and Türkiye back.';
+  'The confirmed 2027 F1 calendar and start times: 24 races from Bahrain on 14 March to Abu Dhabi on 12 December, with ten sprint weekends.';
+
+/**
+ * A session's start as the FIA prints it: weekday and 24-hour clock in the
+ * circuit's own time zone. The zone is explicit, so the server and the browser
+ * print the same thing.
+ */
+function localStart(iso: string, slug: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: getRaceTimeZoneFromSlug(slug) ?? 'UTC',
+  }).format(new Date(iso));
+}
+
+/** The race's name as the tables print it: "Saudi Arabian GP". */
+function shortName(race: RaceSeed): string {
+  return race.name.replace(/ Grand Prix$/, ' GP');
+}
+
+/**
+ * The FAQ's answer on race start times, built from the same data as the
+ * table so the two cannot disagree: the usual local start, then every race
+ * off it ("Las Vegas GP Sat 20:00" when it is not a Sunday).
+ */
+function raceStartsAnswer(): string {
+  const starts = F1_RACES_2027.map((race) => {
+    const [day, clock] = localStart(race.raceDate, race.slug).split(' ');
+    return { race, day, clock };
+  });
+  const counts = new Map<string, number>();
+  for (const { clock } of starts) {
+    counts.set(clock, (counts.get(clock) ?? 0) + 1);
+  }
+  const usual = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const others = starts
+    .filter((start) => start.clock !== usual || start.day !== 'Sun')
+    .map(
+      ({ race, day, clock }) =>
+        `${shortName(race)} ${day === 'Sun' ? '' : `${day} `}${clock}`,
+    );
+  const listed =
+    others.length > 1
+      ? `${others.slice(0, -1).join(', ')} and ${others.at(-1)}`
+      : others.join('');
+  return `${starts.length - others.length} of the ${starts.length} races start at ${usual} local time on Sunday. The others: ${listed}.`;
+}
 
 const FAQS = [
   {
@@ -70,6 +121,10 @@ const FAQS = [
     question: 'Which races are not on the 2027 F1 calendar?',
     answer:
       'Barcelona-Catalunya and the Dutch Grand Prix at Zandvoort. Barcelona shares a slot with Belgium and returns in 2028, 2030 and 2032. Zandvoort held its last Grand Prix in 2026. Madrid keeps the Spanish Grand Prix name on 10 to 12 September.',
+  },
+  {
+    question: 'What time do 2027 F1 races start?',
+    answer: raceStartsAnswer(),
   },
   {
     question: 'When is 2027 pre-season testing?',
@@ -247,9 +302,96 @@ function F1Calendar2027Page() {
               </tbody>
             </table>
           </div>
-          <p className="gpp-reading-meta mt-4 rounded-lg border border-border/70 bg-surface-muted/30 px-4 py-3 text-text-muted">
-            Session times are not published this far out. Dates can still be
-            amended before the season starts, as they are most years.
+        </section>
+
+        <section aria-labelledby="start-times" className="mt-12 sm:mt-16">
+          <h2
+            id="start-times"
+            className="font-title text-2xl font-semibold text-text sm:text-3xl"
+          >
+            Start times
+          </h2>
+          <p className="gpp-reading-copy mt-3 max-w-3xl text-text-muted">
+            The FIA published start times for every session on 9 December 2026.
+            These are local times at each circuit. Practice times are on each
+            round&rsquo;s page.
+          </p>
+          <div
+            role="region"
+            aria-label="2027 start times"
+            tabIndex={0}
+            className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <table className="w-full min-w-[36rem] border-collapse text-sm">
+              <caption className="sr-only">
+                2027 Formula 1 start times in local time: sprint qualifying,
+                sprint, qualifying and race for every round.
+              </caption>
+              <thead>
+                <tr className="bg-surface-muted/40 text-left">
+                  {[
+                    'Grand Prix',
+                    'Sprint qualifying',
+                    'Sprint',
+                    'Qualifying',
+                    'Race',
+                  ].map((label) => (
+                    <th
+                      key={label}
+                      scope="col"
+                      className="gpp-label px-3 py-3 sm:px-4"
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {F1_RACES_2027.map((race) => (
+                  <tr key={race.slug} className="border-t border-border/70">
+                    <th
+                      scope="row"
+                      className="px-3 py-3 text-left align-top font-medium sm:px-4"
+                    >
+                      <Link
+                        to="/races/$raceSlug"
+                        params={{ raceSlug: race.slug }}
+                        className="inline-flex items-center gap-2.5 text-text hover:text-accent"
+                      >
+                        <RoundFlag slug={race.slug} />
+                        {shortName(race)}
+                      </Link>
+                    </th>
+                    {[race.sprintQualiDate, race.sprintDate].map(
+                      (iso, index) => (
+                        <td
+                          key={index}
+                          className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4"
+                        >
+                          {iso ? (
+                            localStart(iso, race.slug)
+                          ) : (
+                            <span aria-label="No sprint">—</span>
+                          )}
+                        </td>
+                      ),
+                    )}
+                    <td className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4">
+                      {localStart(race.qualiDate, race.slug)}
+                    </td>
+                    <td className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text sm:px-4">
+                      {localStart(race.raceDate, race.slug)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="gpp-reading-meta mt-4 max-w-3xl text-text-muted">
+            Las Vegas runs a day early, so its race is on Saturday night.
+            Daylight saving ends in Australia overnight before the race. Dates
+            and times can still be amended before the season starts, as they are
+            most years.
           </p>
         </section>
 
@@ -436,7 +578,7 @@ function F1Calendar2027Page() {
             id="this-season"
             className="font-title text-lg font-semibold text-text"
           >
-            The 2026 season and the 2027 grid
+            The 2027 rounds and grid
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             <li>
@@ -446,14 +588,14 @@ function F1Calendar2027Page() {
               >
                 <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
                   <Flag className="h-4 w-4 text-accent" aria-hidden />
-                  The 2026 race calendar
+                  The 2027 race pages
                   <ChevronRight
                     className="h-4 w-4 text-text-muted group-hover:text-accent"
                     aria-hidden
                   />
                 </span>
                 <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Results and session times for every 2026 round.
+                  Every round with its session times. Picks open on 24 February.
                 </span>
               </Link>
             </li>

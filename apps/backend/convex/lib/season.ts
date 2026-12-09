@@ -18,9 +18,11 @@ const FALLBACK_SEASON = 2026;
  * The next race that has not locked yet is the best answer: during a season it
  * is that season, and the moment the first race of the next one is scheduled
  * the whole app rolls over on its own. Between the last race of a season and
- * the first of the next there is no upcoming race, so it falls back to the
- * latest race that exists, which keeps a completed season showing its own
- * standings through the winter instead of an empty next one.
+ * the first of the next there is no open race, so it falls back to the latest
+ * race that exists. Once next year's calendar is seeded that is next year:
+ * right for the calendar, picks and leagues, wrong for anything that reports
+ * results, which would read an empty season all winter. Those use
+ * `getReportingSeason`.
  *
  * Deliberately not a hardcoded year. A constant has to be remembered every
  * January, and the thing that gets forgotten is never the obvious page.
@@ -35,6 +37,26 @@ export async function getCurrentSeason(
 
   const latestRace = await loadLatestCalendarRace(ctx);
   return latestRace?.season ?? FALLBACK_SEASON;
+}
+
+/**
+ * The season whose standings and stats are worth showing now: the open
+ * round's season while one is open, otherwise the season that raced last.
+ *
+ * Every board, championship and stat that defaults its season reads this, so
+ * seeding next year's calendar in December leaves them on the season that just
+ * finished instead of an empty one. They move when round 1 opens for picks
+ * (`loadNextUpcomingRace`), the same moment the picker takes over.
+ */
+export async function getReportingSeason(
+  ctx: Pick<QueryCtx, 'db'>,
+): Promise<number> {
+  const now = Date.now();
+  const nextUpcomingRace = await loadNextUpcomingRace(ctx, now);
+  if (nextUpcomingRace) {
+    return nextUpcomingRace.season;
+  }
+  return (await getLastRacedSeason(ctx, now)) ?? (await getCurrentSeason(ctx));
 }
 
 /**

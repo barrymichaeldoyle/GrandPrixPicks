@@ -68,7 +68,7 @@ export type TeammatePairing = {
  * one the seeders write when not told otherwise. Moved by hand when the next
  * season's list is declared and seeded (`docs/season-rollover.md`).
  */
-export const LINEUP_SEASON = 2026;
+export const LINEUP_SEASON = 2027;
 
 export const TEAMMATE_PAIRINGS_2026: ReadonlyArray<TeammatePairing> = [
   { team: 'McLaren', driver1Code: 'NOR', driver2Code: 'PIA', fromRound: 1 },

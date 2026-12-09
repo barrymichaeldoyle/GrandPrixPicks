@@ -27,7 +27,7 @@ import {
   decrementFollowingCount,
 } from './lib/followCounts';
 import { streamRankedLeaderboardRows } from './lib/leaderboard';
-import { getCurrentSeason } from './lib/season';
+import { getReportingSeason } from './lib/season';
 import {
   STANDINGS_SYNC_BATCH_SIZE,
   STANDINGS_SYNC_STEPS,
@@ -1051,7 +1051,7 @@ export const getUserStats = query({
     );
 
     // Read from materialized standings instead of full table scans
-    const season = await getCurrentSeason(ctx);
+    const season = await getReportingSeason(ctx);
 
     // Top 5 rank from seasonStandings
     const userStanding = await ctx.db
@@ -1191,7 +1191,7 @@ export const getProfileOgData = query({
       return null;
     }
 
-    const season = await getCurrentSeason(ctx);
+    const season = await getReportingSeason(ctx);
 
     // OG cards are fully public, so only count locked/finished weekends to
     // avoid leaking pre-lock participation for the open weekend.

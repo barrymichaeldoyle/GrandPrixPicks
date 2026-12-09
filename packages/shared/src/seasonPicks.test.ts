@@ -52,10 +52,12 @@ describe('the 2027 grid', () => {
     );
   });
 
-  it('does not move the grid the app is on', () => {
-    expect(LINEUP_SEASON).toBe(2026);
-    // currentPairings answers for 2026: Câmara's seat opened at round 20.
+  it('is the grid the app is on, once the 2027 rounds are seeded', () => {
+    // Moved on 2026-12-09 with the 2027 seed (`docs/season-rollover.md`).
+    // currentPairings answers for 2027: every seat runs from round 1, where
+    // 2026's Haas pairing started at round 20 with Câmara.
+    expect(LINEUP_SEASON).toBe(2027);
     const haas = currentPairings().find((p) => p.team === 'Haas');
-    expect(haas?.fromRound).toBe(20);
+    expect(haas?.fromRound).toBe(1);
   });
 });

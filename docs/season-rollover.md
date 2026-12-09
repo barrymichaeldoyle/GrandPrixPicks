@@ -10,6 +10,14 @@ file that owns it, so a change there knows to update this.
   (`apps/backend/convex/lib/season.ts`) is the season of the next race still
   to lock, or of the latest race when there is none. Seeding the first race of
   a new season moves picks, leagues and the season board to it.
+- **Boards and stats.** `getReportingSeason` (same file) is the open round's
+  season while one is open, otherwise the season that raced last. The season,
+  friends and H2H leaderboards, the qualifying championship, team-mate
+  battles, profile stats and the recap's default season read it, so seeding
+  next year in December leaves them on the finished season instead of an
+  empty one. They move when round 1 opens for picks. Before 2026-12-09 they
+  read `getCurrentSeason`, and seeding 2027 emptied the season board on prod
+  for an hour.
 - **What has already happened.** `getLastRacedSeason` (same file) is the
   season of the race that started most recently. The season recap
   (`seasonWrapUp.ts`), the default championship table
@@ -89,7 +97,7 @@ file that owns it, so a change there knows to update this.
    the calendar exists. Seeded on dev and prod on 2026-12-06
    (`seed:applyLineup '{"season":2027}'`: 22 stints, 11 matchups, no feed
    events because nobody moves seat), so round 1's duels need nothing more.
-   `LINEUP_SEASON` is still 2026: it moves when the 2027 races are seeded.
+   `LINEUP_SEASON` moved to 2027 on 2026-12-09, with the 2027 seed.
 4. **Circuits.** Every round of `calendar2027.ts` resolves to a circuit and a
    flag (`calendar2027.test.ts`). A new venue needs an entry in
    `packages/shared/src/circuits.ts` and `raceCountries.ts`.
@@ -97,6 +105,7 @@ file that owns it, so a change there knows to update this.
 ## When the new season's races are seeded
 
 1. Seed the new season, on dev first: `seed:seedRaces '{"season":2027}'`
+   (**done on dev and prod on 2026-12-09**, 24 rounds)
    (round 1 stays closed until testing starts, however early this runs:
    `weekendPicksOpenAt`). For 2027 `seed:applyLineup` has already run; it is
    safe to re-run. Then move `LINEUP_SEASON` to the new season so the defaults and

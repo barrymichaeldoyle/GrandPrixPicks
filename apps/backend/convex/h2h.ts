@@ -21,7 +21,11 @@ import { streamRankedLeaderboardRows } from './lib/leaderboard';
 import { loadConstructorPoints } from './f1Standings';
 import type { TeammateSessionOutcome } from './lib/teammateBattles';
 import { coversRound, loadStintsForSeason, teamForRound } from './lib/lineups';
-import { getCurrentSeason, getCurrentSeasonAndRound } from './lib/season';
+import {
+  getCurrentSeason,
+  getCurrentSeasonAndRound,
+  getReportingSeason,
+} from './lib/season';
 import {
   emptyTally,
   sortByConstructorStanding,
@@ -330,7 +334,7 @@ export const getH2HSeasonLeaderboard = query({
   },
   handler: async (ctx, args) => {
     const viewer = await getViewer(ctx);
-    const season = args.season ?? (await getCurrentSeason(ctx));
+    const season = args.season ?? (await getReportingSeason(ctx));
     const MAX_LIMIT = 100;
     const limit = Math.min(MAX_LIMIT, Math.max(1, args.limit ?? 50));
     const offset = Math.max(0, args.offset ?? 0);
@@ -1079,7 +1083,7 @@ export const submitH2HPredictions = mutation({
 export const getTeammateBattles = query({
   args: { season: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const season = args.season ?? (await getCurrentSeason(ctx));
+    const season = args.season ?? (await getReportingSeason(ctx));
 
     // Every pairing the season has had, retired ones included: a swap creates
     // a second record rather than continuing the first, so Verstappen's battle

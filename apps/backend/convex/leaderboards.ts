@@ -5,10 +5,7 @@ import type { Doc, Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { query } from './_generated/server';
 import { getViewer } from './lib/auth';
-import {
-  loadLatestCalendarRace,
-  loadNextUpcomingRace,
-} from './lib/calendarRaces';
+import { getReportingSeason } from './lib/season';
 import {
   assignCompetitionRanks,
   clampLeaderboardPagination,
@@ -103,13 +100,7 @@ export async function getFollowedUserIds(
 }
 
 export async function getDefaultLeaderboardSeason(ctx: QueryCtx) {
-  const nextUpcomingRace = await loadNextUpcomingRace(ctx, Date.now());
-  if (nextUpcomingRace) {
-    return nextUpcomingRace.season;
-  }
-
-  const latestRace = await loadLatestCalendarRace(ctx);
-  return latestRace?.season ?? 2026;
+  return await getReportingSeason(ctx);
 }
 
 export async function loadCombinedSeasonRows(

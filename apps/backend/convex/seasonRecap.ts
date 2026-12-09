@@ -9,7 +9,7 @@ import { getViewer } from './lib/auth';
 import { calendarRaces, loadNextUpcomingRace } from './lib/calendarRaces';
 import { streamRankedLeaderboardRows } from './lib/leaderboard';
 import { loadStintsForSeason, teamForRound } from './lib/lineups';
-import { getCurrentSeason, getLastRacedSeason } from './lib/season';
+import { getLastRacedSeason, getReportingSeason } from './lib/season';
 import { toUserIdentity } from './lib/userIdentity';
 import { combinedRankWithinRace } from './lib/weekendRank';
 
@@ -520,7 +520,7 @@ export const getSeasonRecap = query({
     if (!user || user.deletingAt !== undefined) {
       return null;
     }
-    const season = args.season ?? (await getCurrentSeason(ctx));
+    const season = args.season ?? (await getReportingSeason(ctx));
     return await loadSeasonRecap(ctx, user, season);
   },
 });

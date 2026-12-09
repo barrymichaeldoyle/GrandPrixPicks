@@ -32,10 +32,10 @@ const PAGES = [
    */
   { path: '/f1-qualifying-standings', name: 'qualifying standings deltas' },
   {
-    // Three status pills whose colour is backed by their own text, plus a
-    // table header row that only exists for screen readers.
+    // Text on eleven team-colour fills, the one page where every livery
+    // carries black-weight type, so axe's contrast rule checks each fill.
     path: '/f1-2027-driver-line-up',
-    name: '2027 line-up statuses',
+    name: '2027 line-up team fills',
   },
   {
     path: '/f1-2026-italian-grand-prix-predictions',

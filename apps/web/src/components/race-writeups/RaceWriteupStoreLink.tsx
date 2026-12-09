@@ -13,7 +13,13 @@ import { TEAM_COLORS } from '@/lib/teamColors';
  */
 export const F1_STORE_LINK = '/go/f1-store';
 
-type StorePlacement = 'news' | 'footer' | 'guide' | 'standings' | 'calendar';
+type StorePlacement =
+  | 'news'
+  | 'footer'
+  | 'guide'
+  | 'standings'
+  | 'calendar'
+  | 'line_up';
 
 /**
  * Store pages the redirect will open, mirroring `F1_STORE_PAGES` in
@@ -83,9 +89,12 @@ export function RaceWriteupStoreCard({
   wide = false,
   storePage,
   leanClassName = '',
+  placement = 'news',
 }: {
   wide?: boolean;
   storePage?: string;
+  /** Where the card sits, for the click event. */
+  placement?: StorePlacement;
   /** Which way the edge bar leans, from the grid that places this card. */
   leanClassName?: string;
 }) {
@@ -118,7 +127,7 @@ export function RaceWriteupStoreCard({
           onAccent
           onClick={() =>
             captureAnalyticsEvent('race_writeup_store_link_clicked', {
-              placement: 'news',
+              placement,
               page: storePage,
               product: true,
             })
@@ -152,7 +161,7 @@ export function RaceWriteupStoreCard({
         }
       >
         <a
-          {...storeLinkProps('news')}
+          {...storeLinkProps(placement)}
           // Dark on the chartreuse field, so the field stays the colour and
           // the button is the thing to press.
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-page px-4 text-sm font-semibold text-text transition-colors hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page sm:w-auto"

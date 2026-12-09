@@ -9,7 +9,7 @@
  * based on instead of asserting an outcome.
  *
  * When a seat is announced: move it to `signed`, rewrite the note to name the
- * announcement and its date, drop the driver from any `contenders` list, and
+ * announcement and its date, and
  * bump `LINE_UP_2027_REVIEWED_AT` in `reviewedDates.ts`. The reviewed date is the page's
  * honesty stamp and the sitemap's `lastmod`; a data edit without it tells a
  * crawler nothing changed.
@@ -24,17 +24,15 @@
  * called "open": a driver without a deal can still be kept, as Alonso was by
  * Aston Martin, so the label says what is missing rather than who is out.
  */
-export type SeatStatus = 'signed' | 'expected' | 'out-of-contract';
+type SeatStatus = 'signed' | 'expected' | 'out-of-contract';
 
-export const SEAT_STATUS_LABELS: Record<SeatStatus, string> = {
-  signed: 'Signed',
-  expected: 'Expected',
-  'out-of-contract': 'Out of contract',
-};
-
-export type Seat = {
+type Seat = {
   /** The driver holding or contesting the seat, as they are billed on a grid. */
   driver: string;
+  /** The three-letter code the timing screens use, matching `TEAMMATE_PAIRINGS_2027`. */
+  code: string;
+  /** ISO 3166-1 alpha-2, for the flag beside the name. */
+  nationality: string;
   status: SeatStatus;
   /** What the status rests on. One sentence, dated where a date exists. */
   note: string;
@@ -43,25 +41,36 @@ export type Seat = {
 export type TeamLineUp = {
   /** Matches a key in `TEAM_COLORS`, so the colour bar needs no second list. */
   team: string;
+  /**
+   * Final 2026 constructors' position (`/f1-standings`, 7 December 2026). The
+   * page orders the teams by it; it is not shown.
+   */
+  finish2026: number;
   seats: [Seat, Seat];
 };
 
 /**
- * Alphabetical by team. A championship order would be more flattering and
- * would go stale every Sunday; this page is looked up, not read top to bottom,
- * and a reader scanning for one team should not have to know where it sits.
+ * Stored alphabetically by team, so a seat edit is easy to find. The page shows
+ * the teams in their 2026 constructors' order ({@link lineUpByFinish2026}),
+ * which no longer moves: in-season a championship order went stale every
+ * Sunday, but 2026 is finished.
  */
 export const LINE_UP_2027: TeamLineUp[] = [
   {
     team: 'Alpine',
+    finish2026: 6,
     seats: [
       {
         driver: 'Pierre Gasly',
+        code: 'GAS',
+        nationality: 'FR',
         status: 'signed',
         note: 'Under contract to the end of 2028.',
       },
       {
         driver: 'Franco Colapinto',
+        code: 'COL',
+        nationality: 'AR',
         status: 'signed',
         note: 'Extended on 27 August 2026, which made Alpine the first team with both 2027 seats announced.',
       },
@@ -69,14 +78,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Aston Martin',
+    finish2026: 10,
     seats: [
       {
         driver: 'Lance Stroll',
+        code: 'STR',
+        nationality: 'CA',
         status: 'signed',
         note: 'Extended his contract on 29 September 2026, the Tuesday of the Bahrain Grand Prix week.',
       },
       {
         driver: 'Fernando Alonso',
+        code: 'ALO',
+        nationality: 'ES',
         status: 'signed',
         note: 'Confirmed in the same announcement, having extended his contract on 29 September 2026.',
       },
@@ -84,14 +98,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Audi',
+    finish2026: 8,
     seats: [
       {
         driver: 'Nico Hulkenberg',
+        code: 'HUL',
+        nationality: 'DE',
         status: 'signed',
         note: 'Audi team principal Mattia Binotto said on 24 September 2026 that he is contracted for 2027, under the multi-year deal he signed in 2024.',
       },
       {
         driver: 'Gabriel Bortoleto',
+        code: 'BOR',
+        nationality: 'BR',
         status: 'signed',
         note: 'Says his contract covers 2027 and the years after it, with no performance clauses in it.',
       },
@@ -99,14 +118,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Cadillac',
+    finish2026: 11,
     seats: [
       {
         driver: 'Sergio Perez',
+        code: 'PER',
+        nationality: 'MX',
         status: 'signed',
         note: "Signed a multi-year deal for the team's first season, covering 2027.",
       },
       {
         driver: 'Valtteri Bottas',
+        code: 'BOT',
+        nationality: 'FI',
         status: 'signed',
         note: 'Signed alongside Perez on the same multi-year terms.',
       },
@@ -114,14 +138,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Ferrari',
+    finish2026: 2,
     seats: [
       {
         driver: 'Charles Leclerc',
+        code: 'LEC',
+        nationality: 'MC',
         status: 'signed',
         note: 'Under contract well beyond 2027.',
       },
       {
         driver: 'Lewis Hamilton',
+        code: 'HAM',
+        nationality: 'GB',
         status: 'signed',
         note: 'Said in Canada in June 2026 that his deal runs to at least the end of 2027.',
       },
@@ -129,14 +158,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Haas',
+    finish2026: 7,
     seats: [
       {
         driver: 'Oliver Bearman',
+        code: 'BEA',
+        nationality: 'GB',
         status: 'signed',
         note: 'Haas announced on 26 November 2026, the Thursday of the Qatar Grand Prix, that he stays for a third season.',
       },
       {
         driver: 'Rafael Câmara',
+        code: 'CAM',
+        nationality: 'BR',
         status: 'signed',
         note: 'Haas announced a multi-year deal on 14 October 2026, replacing Esteban Ocon. He raced the last four rounds of 2026 in Ocon’s place.',
       },
@@ -144,14 +178,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'McLaren',
+    finish2026: 4,
     seats: [
       {
         driver: 'Lando Norris',
+        code: 'NOR',
+        nationality: 'GB',
         status: 'signed',
         note: 'Extended on 29 August 2026 to at least the end of 2030, with an option beyond that.',
       },
       {
         driver: 'Oscar Piastri',
+        code: 'PIA',
+        nationality: 'AU',
         status: 'signed',
         note: 'Under contract to the end of 2028.',
       },
@@ -159,14 +198,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Mercedes',
+    finish2026: 1,
     seats: [
       {
         driver: 'George Russell',
+        code: 'RUS',
+        nationality: 'GB',
         status: 'signed',
         note: 'Said in June 2026 that he will "100%" race for Mercedes in 2027. Toto Wolff said at the Austrian Grand Prix that the team does not want to change its line-up.',
       },
       {
         driver: 'Kimi Antonelli',
+        code: 'ANT',
+        nationality: 'IT',
         status: 'signed',
         note: 'Wolff said in Austria that he is "very happy with the two of them", and Mercedes has told PlanetF1 its line-up stays for 2027. The team has issued no press release.',
       },
@@ -174,14 +218,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Racing Bulls',
+    finish2026: 5,
     seats: [
       {
         driver: 'Liam Lawson',
+        code: 'LAW',
+        nationality: 'NZ',
         status: 'signed',
         note: 'Extended his contract on 12 November 2026, when Racing Bulls confirmed an unchanged line-up.',
       },
       {
         driver: 'Arvid Lindblad',
+        code: 'LIN',
+        nationality: 'GB',
         status: 'signed',
         note: 'Confirmed in the same announcement, having extended his contract on 12 November 2026.',
       },
@@ -189,14 +238,19 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Red Bull Racing',
+    finish2026: 3,
     seats: [
       {
         driver: 'Max Verstappen',
+        code: 'VER',
+        nationality: 'NL',
         status: 'signed',
         note: 'Extended to the end of 2030 on 20 August 2026, four days before his home race.',
       },
       {
         driver: 'Isack Hadjar',
+        code: 'HAD',
+        nationality: 'FR',
         status: 'signed',
         note: 'Extended on 23 September 2026, the week he returned from his wrist injury in Baku.',
       },
@@ -204,48 +258,25 @@ export const LINE_UP_2027: TeamLineUp[] = [
   },
   {
     team: 'Williams',
+    finish2026: 9,
     seats: [
       {
         driver: 'Alex Albon',
+        code: 'ALB',
+        nationality: 'TH',
         status: 'signed',
         note: 'Confirmed for 2027 on the eve of the Dutch Grand Prix.',
       },
       {
         driver: 'Carlos Sainz',
+        code: 'SAI',
+        nationality: 'ES',
         status: 'signed',
         note: 'Confirmed in the same announcement, ending the Audi rumours around him.',
       },
     ],
   },
 ];
-
-/**
- * The drivers Haas considered for the seat Câmara now holds.
- *
- * Câmara is signed, so he is not listed here. Komatsu named five on
- * 4 September 2026, Ocon among them; Ocon left the list when he announced his
- * exit on 30 September, and Câmara left it when Haas announced him on
- * 14 October. Retain the others as dated context of who was in the contest.
- * Ordered by where they stood when Haas decided, because the page numbers
- * them and a number that means nothing is worse than no number.
- */
-export const HAAS_2027_CONTENDERS = [
-  {
-    driver: 'Jack Doohan',
-    claim:
-      'The Haas reserve, with 2025 races for Alpine behind him. RacingNews365 reported that he and Câmara were the final two candidates after testing.',
-  },
-  {
-    driver: 'Leonardo Fornaroli',
-    claim:
-      "The 2025 Formula 2 champion and McLaren's reserve, and the driver Câmara was measured against at Portimão. McLaren announced on 19 October that he races its WEC Hypercar in 2027 and stays its Formula 1 reserve.",
-  },
-  {
-    driver: 'Ryo Hirakawa',
-    claim:
-      'Friday practice runs for Haas in 2025 and 2026, a world endurance title, and Toyota, a Haas partner, behind him. He raced in Ocon’s place at the 2026 Mexico City Grand Prix and finished 10th. Diario Motor reported on 16 October that he stays in Toyota’s WEC programme for 2027.',
-  },
-] as const;
 
 export type SeatCounts = Record<SeatStatus, number>;
 
@@ -263,4 +294,11 @@ export function countSeats(lineUp: TeamLineUp[] = LINE_UP_2027): SeatCounts {
 /** Total seats on the grid, from the data rather than from the number 22. */
 export function totalSeats(lineUp: TeamLineUp[] = LINE_UP_2027): number {
   return lineUp.length * 2;
+}
+
+/** The teams in their final 2026 constructors' order, champions first. */
+export function lineUpByFinish2026(
+  lineUp: TeamLineUp[] = LINE_UP_2027,
+): TeamLineUp[] {
+  return [...lineUp].sort((a, b) => a.finish2026 - b.finish2026);
 }

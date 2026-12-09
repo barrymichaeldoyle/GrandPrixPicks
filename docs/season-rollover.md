@@ -71,8 +71,12 @@ file that owns it, so a change there knows to update this.
 2. **Session times.** Add the season's list beside `F1_RACES_2026` in
    `apps/backend/convex/seed.ts` and register it in `RACE_CALENDARS`: every
    session of every round as a UTC timestamp, every slug ending in the
-   season. The calendar in `calendar2027.ts` has race dates only, so this
-   waits on F1 publishing session times (not out as of 2026-12-05).
+   season. The FIA publishes local start times for every session as one
+   graphic; convert each with the circuit's zone (`getRaceTimeZoneFromSlug`)
+   and watch the footnotes (daylight saving changing mid-weekend, Las Vegas
+   running a day early). **Done for 2027 on 2026-12-09** (`F1_RACES_2027`);
+   `seed.seasons.test.ts` holds its rounds, slugs, race days and sprint
+   weekends to `calendar2027.ts`.
 3. **The grid.** Declare the new season's pairings beside
    `TEAMMATE_PAIRINGS_2026` in `packages/shared/src/teams.ts` and register
    them in `PAIRINGS_BY_SEASON`. Add any new driver to `F1_DRIVERS_2026` in

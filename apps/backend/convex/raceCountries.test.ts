@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 
-import { F1_RACES_2026 } from './seed';
+import { RACE_CALENDARS } from './seed';
 
 /**
  * Every round on the calendar has to fly a flag.
@@ -13,10 +13,11 @@ import { F1_RACES_2026 } from './seed';
  * makes adding a round without a flag fail rather than ship.
  */
 describe('race flags', () => {
-  it.each(F1_RACES_2026.map((race) => race.slug))(
-    'resolves a country code for %s',
-    (slug) => {
-      expect(getCountryCodeForRaceSlug(slug)).toMatch(/^[a-z]{2}$/);
-    },
-  );
+  it.each(
+    Object.values(RACE_CALENDARS).flatMap((calendar) =>
+      calendar.map((race) => race.slug),
+    ),
+  )('resolves a country code for %s', (slug) => {
+    expect(getCountryCodeForRaceSlug(slug)).toMatch(/^[a-z]{2}$/);
+  });
 });

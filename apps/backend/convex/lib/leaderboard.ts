@@ -1,6 +1,5 @@
+import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import type { Id } from '../_generated/dataModel';
-
-const ANONYMOUS = 'Anonymous';
 
 type RowBase = {
   userId: Id<'users'>;
@@ -102,7 +101,7 @@ export function buildViewerEntryFromRows<T extends RowBase>(
   return {
     rank: viewerRanked.rank,
     userId: viewer._id,
-    username: viewer.username ?? ANONYMOUS,
+    username: viewer.username ?? ANONYMOUS_NAME,
     displayName: viewer.displayName,
     points: viewerRanked.totalPoints,
     raceCount: viewerRanked.raceCount,
@@ -117,7 +116,7 @@ export function mapRowsToLeaderboardEntries<T extends RowBase>(
   return rows.map((row) => ({
     rank: row.rank,
     userId: row.userId,
-    username: row.username ?? ANONYMOUS,
+    username: row.username ?? ANONYMOUS_NAME,
     displayName: row.displayName,
     avatarUrl: row.avatarUrl,
     points: row.totalPoints,
@@ -225,7 +224,7 @@ export function mapRaceScoresToLeaderboardEntries<T extends RaceScoreRowBase>(
   return ranked.map((score) => ({
     rank: score.rank,
     userId: score.userId,
-    username: score.username ?? ANONYMOUS,
+    username: score.username ?? ANONYMOUS_NAME,
     displayName: score.displayName,
     avatarUrl: score.avatarUrl,
     points: score.points,

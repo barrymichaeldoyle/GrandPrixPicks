@@ -109,7 +109,7 @@ export const Route = createFileRoute('/trmnl')({
     pageMeta({
       title: 'Formula 1 Race Weekend for TRMNL | Grand Prix Picks',
       description:
-        'A free TRMNL plugin for the Formula 1 race weekend: session times in your time zone, forecasts, results, the starting grid and news on your e-ink display, and the news between seasons.',
+        'A free TRMNL plugin for the Formula 1 race weekend: session times in your time zone, forecasts, results, the starting grid and news on your e-ink display.',
       path: '/trmnl',
     }),
 });

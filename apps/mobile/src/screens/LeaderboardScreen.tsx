@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useConvex } from 'convex/react';
 import { useQuery } from '../integrations/convex/query';
 import * as Haptics from 'expo-haptics';
+import { hasProfile } from '@grandprixpicks/shared/displayName';
 // Manual memo on purpose: mobile has no React Compiler.
 // oxlint-disable-next-line no-restricted-imports
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -284,7 +285,8 @@ export function LeaderboardScreen() {
   // Stable, for the memoised season picks rows (no React Compiler here).
   const handleRowPress = useCallback(
     (username?: string) => {
-      if (!username) {
+      // A player without a username has no profile to open.
+      if (!hasProfile(username)) {
         return;
       }
       void Haptics.selectionAsync();

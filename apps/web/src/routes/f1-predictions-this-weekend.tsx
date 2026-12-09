@@ -155,7 +155,12 @@ function offSeasonDates(
 
 function descriptionFor(race: NextRace, now: number): string {
   if (!race) {
-    return `${offSeasonOpening(now).line} Free to play, with a global leaderboard.`;
+    const { line } = offSeasonOpening(now);
+    // The season picks line already runs to 150-160 characters; the tagline
+    // took it past 190 and Google cut it mid-sentence.
+    return line.length > 100
+      ? line
+      : `${line} Free to play, with a global leaderboard.`;
   }
   return `Pick your top 5 for the ${race.name} before the first session locks. Free to play, with a global leaderboard and private leagues.`;
 }

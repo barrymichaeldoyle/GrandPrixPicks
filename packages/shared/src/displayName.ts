@@ -20,3 +20,14 @@ export function resolveDisplayName(user: {
 }): string {
   return user.displayName ?? user.username ?? ANONYMOUS_NAME;
 }
+
+/**
+ * Whether a board row's `username` names a real profile. Leaderboard queries
+ * fill a missing username with {@link ANONYMOUS_NAME}, and linking that string
+ * sent players and crawlers to `/p/Anonymous`, a 404. Real usernames are
+ * lowercase only (`USERNAME_REGEX` in `users.ts`), so the capitalised
+ * placeholder can never collide with one.
+ */
+export function hasProfile(username?: string | null): username is string {
+  return !!username && username !== ANONYMOUS_NAME;
+}

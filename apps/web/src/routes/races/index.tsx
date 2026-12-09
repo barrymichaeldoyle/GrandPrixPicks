@@ -52,7 +52,7 @@ export const Route = createFileRoute('/races/')({
     const meta = pageMeta({
       title: `${season} F1 Race Calendar & Predictions | Grand Prix Picks`,
       description: seasonOver
-        ? `The full ${season} Formula 1 calendar, with the results of every round.`
+        ? `All ${loaderData.races.length} rounds of the ${season} Formula 1 season, sprint weekends included. Open any Grand Prix for its session times and results.`
         : `Browse the full ${season} Formula 1 calendar. Make your top 5 predictions for upcoming Grands Prix, track results, and climb the season leaderboard.`,
       path: '/races',
     });

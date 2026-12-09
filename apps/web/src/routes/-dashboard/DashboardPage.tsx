@@ -6,6 +6,7 @@ import { AppPageLayout, RailItem } from '@/components/AppPageLayout';
 import { FeedbackCard } from '@/components/dashboard/FeedbackCard';
 import { LatestResultCard } from '@/components/dashboard/LatestResultCard';
 import { MyLeaguesCard } from '@/components/dashboard/MyLeaguesCard';
+import { NextSeasonCalendarCard } from '@/components/dashboard/NextSeasonCalendarCard';
 import { ProfileCard } from '@/components/dashboard/ProfileCard';
 import { QuickLinksCard } from '@/components/dashboard/QuickLinksCard';
 import { RailFooterLinks } from '@/components/dashboard/RailFooterLinks';
@@ -448,6 +449,13 @@ export function DashboardPage({
       rightLabel="Leagues and latest result"
       right={
         <>
+          {/* The winter only: the same condition that puts the season card
+              in the centre. Round 1 opening for picks ends both. */}
+          {currentWeekend === null && offSeason ? (
+            <RailItem order={1}>
+              <NextSeasonCalendarCard />
+            </RailItem>
+          ) : null}
           <RailItem order={2}>
             <MyLeaguesCard leagues={leagues} />
           </RailItem>

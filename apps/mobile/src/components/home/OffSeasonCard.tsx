@@ -27,6 +27,7 @@ import { Pressable, Text, View } from '../../tw';
 import { Avatar } from '../ui/Avatar';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
+import { NextSeasonCalendar } from './NextSeasonCalendar';
 import { Numeral } from '../ui/Numeral';
 import { SlantedStripe } from '../ui/SlantedStripe';
 import { StartLights, startLightsDue } from './StartLights';
@@ -73,12 +74,20 @@ export function NoRaceHome() {
     return (
       <>
         <StartLights />
-        {offSeason ? <OffSeasonCard offSeason={offSeason} /> : null}
+        {offSeason ? (
+          <>
+            <OffSeasonCard offSeason={offSeason} />
+            <NextSeasonCalendar />
+          </>
+        ) : null}
       </>
     );
   }
   return offSeason ? (
-    <OffSeasonCard offSeason={offSeason} />
+    <>
+      <OffSeasonCard offSeason={offSeason} />
+      <NextSeasonCalendar />
+    </>
   ) : (
     <NoUpcomingRaceCard />
   );

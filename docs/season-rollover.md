@@ -48,6 +48,12 @@ file that owns it, so a change there knows to update this.
   The mobile app's Home does the same from the same query (`OffSeasonCard`,
   `apps/mobile/src/components/home/OffSeasonCard.tsx`); a guest there keeps
   `NoUpcomingRaceCard`.
+  Beside it, once next season is seeded, `NextSeasonCalendarCard`
+  (`apps/web/src/components/dashboard/NextSeasonCalendarCard.tsx`) lists
+  next season's first five rounds from `races.listCurrentSeason`, each linking
+  to its race page, with "Full calendar" to `/races`. Mobile shows the same
+  list under `OffSeasonCard` (`NextSeasonCalendar`). Both go when round 1
+  opens and the picker takes over.
   The news under it is the dashboard feed (`FeedContent`): `globalNews`
   stories are authorless `race_news` feed events, which every viewer's feed
   carries, so there is no separate news list. The card is in the SSR payload

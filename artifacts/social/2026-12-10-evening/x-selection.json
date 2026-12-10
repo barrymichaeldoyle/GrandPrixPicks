@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/2026-12-10-evening-sweep.json",
+  "startAt": "2026-12-10T18:30:00+02:00",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["wmsc-ratifies-2030-v8-power-unit"],
+      "text": "The FIA has ratified F1's 2030 engine: a 2.1-litre turbo V8 with a 150 kg minimum, about 100 kW of electrical power and another 100 kW in Overtake Mode.",
+      "link": "https://www.autosport.com/f1/news/wmsc-approves-f1-return-to-v8-in-2030/10881992/",
+      "expiresAt": "2026-12-11T16:00:00Z"
+    }
+  ]
+}

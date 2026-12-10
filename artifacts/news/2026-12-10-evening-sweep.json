@@ -1,0 +1,35 @@
+[
+  {
+    "global": true,
+    "key": "wmsc-ratifies-2030-v8-power-unit",
+    "headline": "The FIA ratifies a 2.1-litre turbo V8 for 2030",
+    "body": "The World Motor Sport Council has approved the new power unit: a 2.1-litre turbocharged V8 on advanced sustainable fuel with a minimum mass of 150 kg. It deploys about 100 kW of electrical power, with another 100 kW in Overtake Mode. The Power Unit Advisory Committee now settles the details, and the finalised proposals go back to the council in June.",
+    "topic": "regulation",
+    "sourceName": "Autosport",
+    "sourceUrl": "https://www.autosport.com/f1/news/wmsc-approves-f1-return-to-v8-in-2030/10881992/",
+    "sourcePublishedAt": "2026-12-10T12:09:56Z"
+  },
+  {
+    "global": true,
+    "key": "perez-last-contract-ends-2029",
+    "headline": "Perez will retire from F1 when his Cadillac contract ends in 2029",
+    "body": "Perez says his deal through 2029 is his last in Formula 1. He is 36 and has made 304 grand prix starts. He wants Cadillac to move faster than its original long-term plan allowed.",
+    "topic": "driver",
+    "sourceName": "Autosport",
+    "sourceUrl": "https://www.autosport.com/f1/news/perez-to-end-f1-career-in-2029/10881959/",
+    "sourcePublishedAt": "2026-12-10T13:00:02Z"
+  },
+  {
+    "raceSlug": "abu-dhabi-2026",
+    "key": "norris-russell-track-limits-investigation-abu-dhabi",
+    "category": "general",
+    "affectsSessions": [],
+    "headline": "McLaren asks the stewards to review Norris's Abu Dhabi penalty",
+    "body": "McLaren has lodged a right of review petition against the five-second penalty that dropped Norris from fourth to fifth and cost the team third in the constructors' standings, a point behind Red Bull. It has asked for the 360-degree camera footage from the Norris and Russell cars, which was not used at the original hearing. The review only goes ahead if the stewards accept it as a significant new element that was unavailable at the time. The gap between third and fourth is worth around $10 million.",
+    "driverCodes": ["NOR"],
+    "topic": "penalty",
+    "sourceName": "BBC Sport",
+    "sourceUrl": "https://www.bbc.co.uk/sport/formula1/articles/c68082p21rzdo",
+    "sourcePublishedAt": "2026-12-10T15:45:56Z"
+  }
+]

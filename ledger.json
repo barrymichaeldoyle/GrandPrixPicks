@@ -2211,7 +2211,8 @@
       "link": "https://www.autosport.com/f1/news/wmsc-approves-f1-return-to-v8-in-2030/10881992/",
       "dueAt": "2026-12-10T16:30:00.000Z",
       "expiresAt": "2026-12-11T16:00:00.000Z",
-      "status": "creating"
+      "status": "creating",
+      "bufferPostId": "6b1ace3ac242fbdc9243bdea"
     }
   ]
 }

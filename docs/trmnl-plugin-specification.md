@@ -291,8 +291,10 @@ weekend timeline (sessions with local times, weather, as many of each one's
 finishers as fit on its row, and a filled "Next" marker on the first session that has not started). Right
 column: the grid on race morning, otherwise whichever is newer of the latest
 session result ("Race result", "Qualifying result") and the headlines. It
-offers seven headlines on the OG, eleven on the X in landscape, and ten on the
-X in portrait; more than six headlines steps the type down once. On a thin
+offers seven headlines on the OG, eleven on the X in landscape, sixteen on
+the Frame in landscape (its wider column fits a headline to a line), and ten on
+the X in portrait; more than six headlines steps the type down once. The
+off-season screen's news column takes twelve, or sixteen on the Frame. On a thin
 news day (fewer than four headlines, none at all between rounds) the
 headlines keep their natural height and the circuit's map (`race.lap`, from
 `circuitLaps.ts`) fills the rest of the column. In portrait the stacked
@@ -572,7 +574,10 @@ replaces the pixel fonts. Two consequences:
 - The panel has no gray ink, so every Framework gray prints as a dot pattern,
   and the title bar and headline markers came out as speckle. The same block
   draws the title bar as a rule above the logo and the markers (headlines and
-  result positions) solid. On Spectra 6 the markers and the Next badge are
+  result positions) solid. The rule is a top border, not an inset shadow, and
+  the logo there drops the Framework's white stroke: on the device the logo is
+  drawn as an opaque square, and with the shadow and stroke it cut a gap into
+  the rule above it, leaving a stray dash at the left edge. On Spectra 6 the markers and the Next badge are
   red, the one colour the plugin adds; on the Frame's black and white palette
   they are black, or white in the dark theme.
 

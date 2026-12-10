@@ -77,6 +77,9 @@
 {% elsif has_race and race %}
 {% assign full_news_size = "title--base lg:title--large" %}
 {% if news.size > 6 %}{% assign full_news_size = "title--small lg:title--base" %}{% endif %}
+{% comment %}The Frame's wide news column fits a headline to a line, so it takes more of them.{% endcomment %}
+{% assign full_wide_news_limit = 11 %}
+{% if on_frame %}{% assign full_wide_news_limit = 16 %}{% endif %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
   <div class="flex flex--row flex--center-y gap--medium">
     <div class="grow">
@@ -243,7 +246,7 @@
             {% render "news", news: news, limit: 7, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
           </div>
           <div class="grow hidden lg:block lg:portrait:hidden">
-            {% render "news", news: news, limit: 11, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
+            {% render "news", news: news, limit: full_wide_news_limit, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
           </div>
           <div class="grow hidden lg:portrait:block">
             {% render "news", news: news, limit: 10, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
@@ -276,6 +279,8 @@
 {% comment %}The weekend's headline sizes: half a screen wide, full-size headlines ran past the overflow check on the X.{% endcomment %}
 {% assign off_season_news_size = "title--base lg:title--large" %}
 {% if news.size > 6 %}{% assign off_season_news_size = "title--small lg:title--base" %}{% endif %}
+{% assign off_season_news_limit = 12 %}
+{% if on_frame %}{% assign off_season_news_limit = 16 %}{% endif %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
   <div class="flex flex--row flex--center-y gap--medium">
     <div class="grow">
@@ -305,7 +310,7 @@
       set number of headlines, as the weekend screen does.
     {% endcomment %}
     <div class="h--full portrait:hidden">
-      {% render "news", news: news, limit: 12, headline_size: off_season_news_size, fill: true, empty_size: "lg:label--large" %}
+      {% render "news", news: news, limit: off_season_news_limit, headline_size: off_season_news_size, fill: true, empty_size: "lg:label--large" %}
     </div>
     <div class="hidden portrait:block lg:portrait:hidden">
       {% render "news", news: news, limit: 4, headline_size: "title--small" %}

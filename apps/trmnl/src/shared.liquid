@@ -52,7 +52,8 @@
 <style>
   .screen--frame .gpp-frame { width: calc(100% / 1.8); height: calc(100% / 1.8); transform: scale(1.8); transform-origin: 0 0; }
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
-  .screen--frame .gpp-frame .title_bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: inset 0 2px 0 currentColor; }
+  .screen--frame .gpp-frame .title_bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
+  .screen--frame .gpp-frame .title_bar .image { filter: none; }
   .screen--frame .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: currentColor; --framework-slot-item-meta-bg-image: none; }
   .screen--frame.screen--color-6a .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: var(--bg-red-color); }
   .screen--frame.screen--color-6a .gpp-frame .label--filled { background: var(--bg-red-color); }

@@ -558,7 +558,21 @@ turned) sized to the slot divided by 1.8 and scaled up 1.8, which is how the
 Framework draws the X itself. Every slot is then an X slot of the same height,
 only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
 520x390), so the `lg:` rules tuned on the X apply unchanged and the X's Inter
-replaces the pixel fonts. Two consequences:
+replaces the pixel fonts.
+
+TRMNL's previews do not report the Frame. Its editor, its MCP server's
+screenshots and possibly its listing draw a Frame screen with the viewer's own
+device in `trmnl.device` (an X, `v2`, on 10 December 2026), so `on_frame` was
+false and the X layout came out at the OG's size, tiny on the big screen. Each
+layout therefore ends, off the Frame, with `frame_fallback`: a script that does
+nothing unless TRMNL's screen has `screen--frame`, and then builds the same
+wrapper around what the layout drew, before TRMNL's fitting scripts run. The
+Frame's own portrait layout and its 16 headlines need `on_frame`, so a preview
+shows the X's layouts, scaled. A real Frame reports `frame`, the model's name
+in TRMNL's `/api/models`. The `<style>` block is emitted on every device for
+the fallback's sake; all its rules are scoped to `.screen--frame`.
+
+Two consequences:
 
 - The wrapper's size is the one `<style>` block in the plugin, scoped to
   `.screen--frame .gpp-frame`. Inline it would exceed the linter's cap on

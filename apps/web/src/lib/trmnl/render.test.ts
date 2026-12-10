@@ -476,8 +476,28 @@ describe('the TRMNL Frame', () => {
         palette: device === 'og' ? '2bit' : '4bit',
       });
       expect(html).not.toContain('class="screen');
-      expect(html).not.toContain('<style');
-      expect(html).not.toContain('<script');
+      // Only the Frame's rules and the preview fallback, both inert off a Frame.
+      const rest = withoutFrameFallback(html);
+      expect(rest).not.toContain('<style');
+      expect(rest).not.toContain('<script');
+      for (const rules of html.match(/<style>[\s\S]*?<\/style>/g) ?? []) {
+        for (const rule of rules
+          .split('\n')
+          .filter((line) => line.includes('{'))) {
+          expect(rule.trim()).toMatch(/^\.screen--frame/);
+        }
+      }
+    }
+  });
+
+  it('builds the Frame wrapper in previews that report another device', () => {
+    // TRMNL's previews draw a Frame with the viewer's device in trmnl.device.
+    for (const { id } of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(id, friday.payload);
+      expect(html).toContain("outer.classList.contains('screen--frame')");
+      expect(html).toContain(
+        "'screen screen--lg screen--density-2x gpp-frame m--0 p--0'",
+      );
     }
   });
 });
@@ -514,7 +534,7 @@ describe('the Theme setting', () => {
 
   it('is light unless dark is chosen', () => {
     for (const { id } of TRMNL_LAYOUTS) {
-      const light = renderTrmnlMarkup(id, friday.payload);
+      const light = withoutFrameFallback(renderTrmnlMarkup(id, friday.payload));
       expect(light).not.toContain('inverse');
       expect(light).not.toContain(' invert');
       expect(light).not.toContain('<script');
@@ -698,3 +718,14 @@ describe('the preview Framework', () => {
     );
   });
 });
+
+/** Markup without the Frame's rules and preview fallback, which every layout carries. */
+function withoutFrameFallback(html: string) {
+  return html
+    .replace(/<style>[\s\S]*?<\/style>/g, (block) =>
+      block.includes('.screen--frame') ? '' : block,
+    )
+    .replace(/<script>[\s\S]*?<\/script>/g, (block) =>
+      block.includes("contains('screen--frame')") ? '' : block,
+    );
+}

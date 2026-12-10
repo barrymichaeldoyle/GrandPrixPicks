@@ -126,4 +126,4 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
-{% if on_frame %}{% render "frame_close" %}{% endif %}
+{% if on_frame %}{% render "frame_close" %}{% else %}{% render "frame_fallback" %}{% endif %}

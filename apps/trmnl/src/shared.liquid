@@ -48,7 +48,6 @@
   takes the Framework's m--0 p--0 and these rules use the longhand corner
   radii and the background shorthand. Its lint passes on 10 December 2026.
 {% endcomment %}
-{% if on_frame %}
 <style>
   .screen--frame .gpp-frame { width: calc(100% / 1.8); height: calc(100% / 1.8); transform: scale(1.8); transform-origin: 0 0; }
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
@@ -58,7 +57,6 @@
   .screen--frame.screen--color-6a .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: var(--bg-red-color); }
   .screen--frame.screen--color-6a .gpp-frame .label--filled { background: var(--bg-red-color); }
 </style>
-{% endif %}
 
 {% comment %}
   Secondary labels are gray only on the 2-bit and 4-bit palettes, the ones
@@ -756,6 +754,40 @@
 </script>
 {% endtemplate %}
 {% template frame_close %}</div></div>{% endtemplate %}
+
+{% comment %}
+  TRMNL's previews (the editor, and the screenshots its MCP server and
+  listing take) draw a Frame screen with the viewer's own device in
+  `trmnl.device`, so `on_frame` is false there and the X layout came out at
+  the OG's size: a tiny screen on a huge one, seen on 10 December 2026. This
+  script, at the end of every layout off the Frame, spots TRMNL's
+  `screen--frame` and builds the same wrapper `frame_open` does around what
+  the layout drew, before TRMNL's fitting scripts run. The Frame's portrait
+  layout needs `on_frame` itself, so a turned preview shows the X's portrait
+  layout, scaled.
+{% endcomment %}
+{% template frame_fallback %}<script>
+  (function (script) {
+    var view = script.closest('.view');
+    var outer = view && view.closest('.screen');
+    if (!outer || !outer.classList.contains('screen--frame')) return;
+    var screen = document.createElement('div');
+    screen.className = 'screen screen--lg screen--density-2x gpp-frame m--0 p--0';
+    outer.classList.forEach(function (name) {
+      if (/^screen--(\d+bit|color-|theme-|dark-mode$|portrait$)/.test(name)) screen.classList.add(name);
+    });
+    var inner = document.createElement('div');
+    inner.className = 'view';
+    view.classList.forEach(function (name) {
+      if (/^view--/.test(name)) inner.classList.add(name);
+      if (name === 'inverse' || name === 'bg--canvas') inner.classList.add(name);
+    });
+    view.classList.remove('inverse', 'bg--canvas');
+    while (view.firstChild) inner.appendChild(view.firstChild);
+    screen.appendChild(inner);
+    view.appendChild(screen);
+  })(document.currentScript);
+</script>{% endtemplate %}
 
 {% comment %}
   The icon is inline, as TRMNL's guide asks: a URL can fail to load when the

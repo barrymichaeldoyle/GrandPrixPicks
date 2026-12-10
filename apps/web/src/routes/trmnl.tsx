@@ -90,7 +90,7 @@ export const Route = createFileRoute('/trmnl')({
     // A number, so the URL reads `news=20`: TanStack quotes a string that
     // looks like one.
     news: ([0, 1, 2, 20] as const).find((count) => count === search.news),
-    device: oneOf<Device>(search.device, ['og', 'x']),
+    device: oneOf<Device>(search.device, ['og', 'x', 'frame']),
     orientation: oneOf<Orientation>(search.orientation, [
       'landscape',
       'portrait',
@@ -100,6 +100,7 @@ export const Route = createFileRoute('/trmnl')({
       '2bit',
       '4bit',
       'color-4bwry',
+      'color-6a',
       'color-7a',
       'color-full',
     ]),
@@ -117,6 +118,7 @@ export const Route = createFileRoute('/trmnl')({
 const DEVICE_OPTIONS: { value: Device; label: string }[] = [
   { value: 'og', label: 'TRMNL OG' },
   { value: 'x', label: 'TRMNL X' },
+  { value: 'frame', label: 'TRMNL Frame' },
 ];
 
 const ORIENTATION_OPTIONS: { value: Orientation; label: string }[] = [
@@ -505,7 +507,7 @@ const SPINNER_DELAY_MS = 400;
 
 /**
  * One TRMNL screen at the device's own pixel size (800x480 for the OG,
- * 1872x1404 for the X), scaled down to the column. In an iframe because
+ * 1872x1404 for the X, 2560x1440 for the Frame), scaled down to the column. In an iframe because
  * TRMNL's Framework CSS is global and would restyle the site, and because its
  * JS (value fitting, headline clamping) expects a whole document.
  *

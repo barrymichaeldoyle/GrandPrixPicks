@@ -5,6 +5,7 @@ import {
   DITHER_SOURCE,
   qrCodeSvg,
   renderTrmnlMarkup,
+  TRMNL_FRAMEWORK_VERSION,
   TRMNL_LAYOUTS,
   trmnlScreenDocument,
   trmnlScreenProfile,
@@ -30,6 +31,13 @@ vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
       announcedAt !== null && now >= announcedAt,
   };
 });
+
+const DARK_OG = {
+  device: 'og',
+  orientation: 'landscape',
+  palette: '2bit',
+  theme: 'dark',
+} as const;
 
 describe('TRMNL layouts', () => {
   it('falls back to news for missing or unknown focus', () => {
@@ -57,7 +65,16 @@ describe('TRMNL layouts', () => {
     for (const layout of TRMNL_LAYOUTS) {
       expect(() => renderTrmnlMarkup(layout.id, payload)).not.toThrow();
     }
-    expect(renderTrmnlMarkup('full', payload)).toContain('No news yet.');
+    // The circuit's map takes the empty news column; without one it says so.
+    expect(renderTrmnlMarkup('full', payload)).toContain(
+      'id="gpp-lap-full-race"',
+    );
+    expect(
+      renderTrmnlMarkup('full', {
+        ...payload,
+        race: { ...payload.race!, lap: null },
+      } as typeof payload),
+    ).toContain('No news yet.');
   });
 
   for (const scenario of TRMNL_SCENARIOS) {
@@ -211,7 +228,7 @@ describe('TRMNL layouts', () => {
       ...sampleNewsVariant(buildUp.input, 0),
     };
     const full = renderTrmnlMarkup('full', empty);
-    expect(full).toContain('No news yet.');
+    expect(full).toContain('id="gpp-lap-full-race"');
     expect(full).toContain('class="qr-code w--[56px]');
     const halfVertical = renderTrmnlMarkup('half_vertical', empty);
     expect(halfVertical).not.toContain('No news yet.');
@@ -258,18 +275,21 @@ describe('TRMNL layouts', () => {
       ...buildUp.payload,
       ...variant,
     });
-    expect(halfHorizontal.match(/data-clamp="2"/g)).toHaveLength(5);
-    expect(halfHorizontal.match(/class="divider divider--h"/g)).toHaveLength(3);
+    // One headline on the landscape OG, up to
+    // ten elsewhere, filling the height under the schedule.
+    expect(halfHorizontal.match(/data-clamp="2"/g)).toHaveLength(11);
+    expect(halfHorizontal.match(/class="divider divider--h"/g)).toHaveLength(9);
     expect(halfHorizontal).toContain('FP1');
     expect(halfHorizontal).toContain('Race');
     const halfVertical = renderTrmnlMarkup('half_vertical', {
       ...buildUp.payload,
       ...variant,
     });
-    // One headline on the landscape OG, three each on the portrait OG and on
-    // the X in landscape and in portrait.
-    expect(halfVertical.match(/data-clamp="2"/g)).toHaveLength(10);
-    expect(halfVertical.match(/class="divider divider--h"/g)).toHaveLength(6);
+    // One headline on the landscape OG; six on the portrait OG, eight on the
+    // landscape X and fourteen on the portrait X fill the height under the
+    // schedule.
+    expect(halfVertical.match(/data-clamp="2"/g)).toHaveLength(29);
+    expect(halfVertical.match(/class="divider divider--h"/g)).toHaveLength(25);
     expect(halfVertical).toContain('Race');
     expect(halfVertical).toContain('Quali');
   });
@@ -281,14 +301,30 @@ describe('TRMNL layouts', () => {
       ...buildUp.payload,
       ...variant,
     });
-    expect(quadrant.match(/data-clamp="2"/g)).toHaveLength(4);
-    expect(quadrant.match(/data-clamp="3"/g)).toHaveLength(1);
-    expect(quadrant.match(/class="divider divider--h"/g)).toHaveLength(1);
+    // One headline on the landscape OG, up to eight in portrait and six on
+    // the landscape X and Frame, each list filling the height under the lead.
+    expect(quadrant.match(/data-clamp="2"/g)).toHaveLength(15);
+    expect(quadrant.match(/class="divider divider--h"/g)).toHaveLength(12);
     expect(quadrant).toContain('flex--col flex--stretch-x gap--auto');
     expect(quadrant).toContain(buildUp.payload.lead!.value);
     expect(quadrant.indexOf(buildUp.payload.lead!.value)).toBeLessThan(
       quadrant.indexOf(variant.news[0]!.headline),
     );
+  });
+
+  it('fills a thin news day with the circuit map', () => {
+    const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
+    function render(count: 1 | 20) {
+      return renderTrmnlMarkup('quadrant', {
+        ...buildUp.payload,
+        ...sampleNewsVariant(buildUp.input, count),
+      });
+    }
+    expect(buildUp.payload.race?.lap).toBeTruthy();
+    expect(render(1)).toContain('id="gpp-lap-quadrant"');
+    expect(render(1)).toContain('id="gpp-lap-quadrant-portrait"');
+    expect(render(20)).not.toContain('id="gpp-lap-quadrant"');
+    expect(render(20)).not.toContain('id="gpp-lap-quadrant-portrait"');
   });
 
   it('keeps the starting grid when the news is swapped for samples', () => {
@@ -366,6 +402,13 @@ describe('trmnlScreenDocument', () => {
         palette: 'color-4bwry',
       }),
     ).toBe('screen--og screen--md screen--color-4bwry');
+    expect(
+      screen({
+        device: 'frame',
+        orientation: 'landscape',
+        palette: 'color-6a',
+      }),
+    ).toBe('screen--frame screen--md screen--density-1x screen--color-6a');
   });
 
   it('swaps the frame for portrait', () => {
@@ -376,6 +419,66 @@ describe('trmnlScreenDocument', () => {
         palette: '4bit',
       }),
     ).toMatchObject({ width: 1404, height: 1872 });
+  });
+});
+
+describe('the TRMNL Frame', () => {
+  const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
+  const FRAME = {
+    device: 'frame',
+    orientation: 'landscape',
+    palette: 'color-6a',
+  } as const;
+  const OPEN =
+    /^\s*<style>[\s\S]*?\.screen--frame \.gpp-frame \{[^}]*transform: scale\(1\.8\);[\s\S]*?<\/style>\s*<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0"><div class="view view--(\w+)">/;
+
+  it('draws every layout as a TRMNL X slot scaled up 1.8', () => {
+    for (const { id } of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(id, friday.payload, FRAME);
+      expect(html.match(OPEN)?.[1]).toBe(id);
+      expect(html.trimEnd()).toMatch(/<\/div><\/div>$/);
+      // Balanced: the wrapper closes after the title bar, not inside it.
+      const opened = html.match(/<div\b/g)!.length;
+      expect(html.match(/<\/div>/g)!.length).toBe(opened);
+    }
+  });
+
+  it('turns the wrapper with the screen, for the lg:portrait: classes', () => {
+    const html = renderTrmnlMarkup('full', friday.payload, {
+      ...FRAME,
+      orientation: 'portrait',
+    });
+    expect(html).toContain(
+      '<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0 screen--portrait">',
+    );
+  });
+
+  it('draws the full screen as one column when turned', () => {
+    const portrait = { ...FRAME, orientation: 'portrait' } as const;
+    for (const scenario of TRMNL_SCENARIOS) {
+      const html = renderTrmnlMarkup('full', scenario.payload, portrait);
+      expect(html, scenario.id).toContain('lg:text--xxlarge');
+      expect(html, scenario.id).not.toContain('col--span');
+      expect(html.match(/<\/div>/g)!.length, scenario.id).toBe(
+        html.match(/<div\b/g)!.length,
+      );
+    }
+    expect(renderTrmnlMarkup('full', friday.payload, FRAME)).not.toContain(
+      'lg:text--xxlarge',
+    );
+  });
+
+  it('leaves the OG and the X to the Framework', () => {
+    for (const device of ['og', 'x'] as const) {
+      const html = renderTrmnlMarkup('full', friday.payload, {
+        device,
+        orientation: 'landscape',
+        palette: device === 'og' ? '2bit' : '4bit',
+      });
+      expect(html).not.toContain('class="screen');
+      expect(html).not.toContain('<style');
+      expect(html).not.toContain('<script');
+    }
   });
 });
 
@@ -421,7 +524,7 @@ describe('the Theme setting', () => {
 
   it('darkens every layout, its title bar and its weather icons', () => {
     for (const { id } of TRMNL_LAYOUTS) {
-      const dark = renderTrmnlMarkup(id, friday.payload, 'dark');
+      const dark = renderTrmnlMarkup(id, friday.payload, { ...DARK_OG });
       expect(dark).toMatch(/class="inverse bg--canvas layout /);
       expect(dark).toContain('class="title_bar inverse bg--canvas"');
       expect(dark).toContain('class="bg--gray-55 p--0.5');
@@ -443,7 +546,9 @@ describe('the Theme setting', () => {
     expect(logo(renderTrmnlMarkup('full', friday.payload))).toContain(
       '<g fill="#000"',
     );
-    const dark = logo(renderTrmnlMarkup('full', friday.payload, 'dark'));
+    const dark = logo(
+      renderTrmnlMarkup('full', friday.payload, { ...DARK_OG }),
+    );
     expect(dark).toContain('<rect width="32" height="32" fill="#000"/>');
     expect(dark).toContain('<g fill="#fff"');
   });
@@ -560,5 +665,36 @@ describe('the Liquid templates', () => {
         );
       }
     }
+  });
+
+  it("stay within the released trmnlp's inline style count", () => {
+    // trmnlp 0.13.2 counts these words anywhere in the source, comments and
+    // the Frame's <style> block included, and fails the plugin past six.
+    const words = [
+      'justify-content',
+      'padding',
+      'margin',
+      'background-color',
+      'border-radius',
+      'text-align',
+      'object-fit',
+      'font-size',
+    ];
+    const all = Object.values(sources).join('\n');
+    const count = words.reduce(
+      (sum, word) => sum + all.split(word).length - 1,
+      0,
+    );
+    expect(count).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('the preview Framework', () => {
+  it('loads the version the plugin pins, not latest', () => {
+    expect(TRMNL_FRAMEWORK_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
+    const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
+    expect(trmnlScreenDocument('full', friday.payload)).toContain(
+      `trmnl.com/css/${TRMNL_FRAMEWORK_VERSION}/plugins.css`,
+    );
   });
 });

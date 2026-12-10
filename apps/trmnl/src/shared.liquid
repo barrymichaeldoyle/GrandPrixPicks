@@ -10,6 +10,56 @@
 {% endcase %}
 
 {% comment %}
+  The TRMNL Frame (2560x1440, Spectra 6 colour) takes the OG's `md` size
+  class at a pixel ratio of 1, so the Framework draws it at the OG's type
+  sizes on ten times the area: small text on an empty wall. On the Frame each
+  layout opens `frame_open` instead, which draws this plugin's slot as a TRMNL
+  X draws a screen: laid out at 1/1.8 of the slot with the X's `lg` size class
+  and 2x density (Inter rather than the pixel fonts), then scaled up 1.8. Every
+  slot is then an X slot of the same height, only wider: the full screen
+  1411x789 against the X's 1040x780, a quarter 705x395 against 520x390. So the
+  `lg:` rules tuned on the X apply as they are. A 3x3 mashup cell is smaller
+  than an X quarter; TRMNL scales those down itself.
+{% endcomment %}
+{% assign on_frame = false %}
+{% if trmnl.device.model == "frame" %}{% assign on_frame = true %}{% endif %}
+{% comment %}
+  Turned on end, every Frame slot is as wide as the X's in portrait and a
+  third taller, so the full screen has a layout of its own (`full.liquid`):
+  the X's portrait layout, which drops blocks to fit, left that third empty.
+{% endcomment %}
+{% assign frame_portrait = false %}
+{% if on_frame and trmnl.device.orientation == "portrait" %}{% assign frame_portrait = true %}{% endif %}
+{% comment %}
+  The wrapper's size, in a block rather than inline: TRMNL's linter caps a
+  recipe's inline styles, and leaves rules under `.screen--frame` alone, since
+  the Frame is one fixed screen. The `.screen` and `.view` classes size
+  themselves from the device's `--screen-w`, which here is the whole Frame;
+  percentages of the slot TRMNL gives this view fit every layout and every
+  mashup cell. These rules are unlayered, so they win over the Framework's.
+
+  The Frame's panel has no gray ink, so the Framework draws every gray as a
+  dot pattern, and the title bar and headline markers printed as speckle.
+  Here the title bar is a rule above the logo, and the markers are solid:
+  red on the Spectra 6 palette, as is the Next badge, black (or white in the
+  dark theme) on black and white.
+  The released trmnlp (0.13.2) counts CSS property names anywhere in the
+  source, comments included, and fails the plugin past six, so the wrapper
+  takes the Framework's m--0 p--0 and these rules use the longhand corner
+  radii and the background shorthand. Its lint passes on 10 December 2026.
+{% endcomment %}
+{% if on_frame %}
+<style>
+  .screen--frame .gpp-frame { width: calc(100% / 1.8); height: calc(100% / 1.8); transform: scale(1.8); transform-origin: 0 0; }
+  .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
+  .screen--frame .gpp-frame .title_bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: inset 0 2px 0 currentColor; }
+  .screen--frame .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: currentColor; --framework-slot-item-meta-bg-image: none; }
+  .screen--frame.screen--color-6a .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: var(--bg-red-color); }
+  .screen--frame.screen--color-6a .gpp-frame .label--filled { background: var(--bg-red-color); }
+</style>
+{% endif %}
+
+{% comment %}
   Secondary labels are gray only on the 2-bit and 4-bit palettes, the ones
   with real gray ink. Elsewhere they stay black: a 1-bit screen dithers gray
   text into speckle (TRMNL's reviewers flag it), and so does every colour
@@ -308,6 +358,28 @@
 {% endtemplate %}
 
 {% comment %}
+  Headlines in the height a slot has left, for a parent that gives it a fixed
+  height (`grow h--0` in a flex column). Up to `limit` headlines, and TRMNL's
+  overflow script drops those that do not fit. On a thin news day (fewer than
+  `thin`, default 6) the circuit's map (`lap`, the race's `lap`) takes the
+  height the headlines leave, where the slot used to end in white space: the
+  headlines shrink to make room for it (`flex-initial h--min-0`) but the map
+  never goes below 96px (`h--min-24`), so it is never a speck. `lap_class` can
+  hide the map where a slot is too small for it; `id` keeps its mask unique.
+{% endcomment %}
+{% template news_fill %}
+{% assign news_fill_thin = thin | default: 6 %}
+{% if lap and news.size < news_fill_thin %}
+<div class="flex flex--col flex--stretch-x gap--medium h--full">
+  {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: limit, headline_size: headline_size, fill: true, top: true %}</div>{% endif %}
+  <div class="grow h--0 h--min-24 {{ lap_class }}">{% render "lap_outline", lap: lap, id: id, track: 40, inner: 15, box_class: "h--full" %}</div>
+</div>
+{% elsif news.size > 0 %}
+{% render "news", news: news, limit: limit, headline_size: headline_size, fill: true, top: true %}
+{% endif %}
+{% endtemplate %}
+
+{% comment %}
   A session result, up to `limit` rows. `split` lays ten rows out as two
   columns of five, where one column of ten would not fit. Both are always
   passed.
@@ -351,8 +423,8 @@
   <span class="title title--small lg:title--base">Starting grid</span>
   {% assign half = grid.size | plus: 1 | divided_by: 2 %}
   <div class="columns">
-    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: 0 %}</div>
-    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: half %}</div>
+    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: 0, table_size: table_size, code_size: code_size %}</div>
+    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: half, table_size: table_size, code_size: code_size %}</div>
   </div>
 </div>
 {% endtemplate %}
@@ -360,14 +432,16 @@
 {% comment %}
   `lg:portrait:table--xsmall`: stacked under the timeline on a portrait X,
   eleven rows per column need the same compact height as the OG.
+  `table_size` replaces those, and `code_size` the codes' size, where a slot
+  has the room (the portrait Frame).
 {% endcomment %}
 {% template grid_rows %}
-<table class="table table--xsmall lg:table--base lg:portrait:table--xsmall">
+<table class="table {{ table_size | default: "table--xsmall lg:table--base lg:portrait:table--xsmall" }}">
   <tbody>
     {% for row in rows limit: limit offset: offset %}
     <tr>
       <td><span class="label label--small value--tnums">{{ row.pos }}</span></td>
-      <td><span class="title title--small">{{ row.code }}</span></td>
+      <td><span class="title {{ code_size | default: "title--small" }}">{{ row.code }}</span></td>
       <td><span class="label label--small">{{ row.note }}</span></td>
     </tr>
     {% endfor %}
@@ -662,6 +736,27 @@
 {% endtemplate %}
 
 {% comment %}
+  Sized by the `gpp-frame` rules at the top of this file. `screen--portrait`
+  again because `lg:portrait:` needs it on the same element as `screen--lg`. The script copies the palette, theme and dark
+  mode classes from TRMNL's screen, because the Framework sets each palette's
+  ink colours on the `.screen` that carries them, and this inner `.screen`
+  would otherwise reset them to the defaults.
+{% endcomment %}
+{% template frame_open %}<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0{% if orientation == "portrait" %} screen--portrait{% endif %}"><div class="view view--{{ layout }}">
+<script>
+  (function (script) {
+    var inner = script.closest('.screen');
+    var outer = inner && inner.parentElement && inner.parentElement.closest('.screen');
+    if (!outer) return;
+    outer.classList.forEach(function (name) {
+      if (/^screen--(\d+bit|color-|theme-|dark-mode$)/.test(name)) inner.classList.add(name);
+    });
+  })(document.currentScript);
+</script>
+{% endtemplate %}
+{% template frame_close %}</div></div>{% endtemplate %}
+
+{% comment %}
   The icon is inline, as TRMNL's guide asks: a URL can fail to load when the
   screen is drawn. Captured inside the template because a rendered template
   cannot see variables from outside it.
@@ -692,8 +787,10 @@
     if (!view) return;
     view.querySelectorAll(':scope > .inverse').forEach(function (el) { el.classList.remove('inverse', 'bg--canvas'); });
     var screen = view.closest('.screen');
-    if (screen && view.classList.contains('view--full')) screen.classList.add('screen--dark-mode');
-    else view.classList.add('inverse', 'bg--canvas');
+    // On a TRMNL Frame the view sits in frame_open's screen, inside TRMNL's own.
+    if (screen && view.classList.contains('view--full')) {
+      for (; screen; screen = screen.parentElement && screen.parentElement.closest('.screen')) screen.classList.add('screen--dark-mode');
+    } else view.classList.add('inverse', 'bg--canvas');
   })(document.currentScript);
 </script>
 {% endif %}

@@ -9,8 +9,9 @@ Choose metric or imperial units. No account required.
 
 From [GrandPrixPicks.com](https://grandprixpicks.com).
 
-**[Preview the screens](https://grandprixpicks.com/trmnl)** on TRMNL OG and
-TRMNL X, in landscape or portrait, with different palettes and headline counts.
+**[Preview the screens](https://grandprixpicks.com/trmnl)** on TRMNL OG,
+TRMNL X and TRMNL Frame, in landscape or portrait, with different palettes and
+headline counts.
 [Install it from the TRMNL Recipes directory](https://trmnl.com/recipes/485545).
 
 ## Source files

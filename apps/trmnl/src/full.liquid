@@ -1,7 +1,80 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
+{% if on_frame %}{% render "frame_open", layout: "full", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
-{% if has_race and race %}
+{% if frame_portrait and has_race and race %}
+{% comment %}
+  The Frame on end: 800x1422 after the 1.8 scale, the X's portrait width and a
+  third taller. One column, at the landscape X's sizes rather than the portrait
+  X's: the header, the lead, the checkered band and the whole timeline, then
+  the block the weekend is about (the grid, a result, the table or the news)
+  in all the height that is left. News fills that height through TRMNL's
+  overflow script, which drops the headlines that do not fit; on a thin news
+  day the circuit map takes what the headlines leave.
+{% endcomment %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
+  <div class="flex flex--row flex--center-y gap--medium">
+    <div class="grow">{% render "race_header", race: race, name_size: "lg:text--xxlarge", detail_size: "lg:label--xlarge", flag_size: "h--[72px] w--max-36", compact_details: true, theme: theme %}</div>
+    <div class="flex-none">{% render "qr", url: race.url, size_class: "w--[112px] h--[112px]" %}</div>
+  </div>
+  {% if race_finished %}
+  <div class="flex flex--col flex--center gap--xsmall">{% render "lead", lead: lead, size: "value--xxlarge", label_size: "title--xlarge" %}</div>
+  {% render "checker" %}
+  {% render "classification", result: result, size: "table--base" %}
+  {% comment %}A thin news day leaves the rest to the circuit's map, not to a "No news yet." floating mid-screen.{% endcomment %}
+  {% if news.size < 3 and race.lap %}
+  {% if news.size > 0 %}<div class="flex-none">{% render "news", news: news, limit: 2, headline_size: "title--large" %}</div>{% endif %}
+  <div class="grow h--0">{% render "lap_outline", lap: race.lap, id: "frame-full-finished", corners: true, box_class: "h--full" %}</div>
+  {% else %}
+  <div class="grow h--0">{% render "news", news: news, limit: 8, headline_size: "title--large", fill: true, top: true, empty_size: "label--large" %}</div>
+  {% endif %}
+  {% if next_race %}{% render "next_race", next_race: next_race, theme: theme %}{% endif %}
+  {% else %}
+  {% if between_rounds and upcoming.size > 0 %}
+  {% render "upcoming", upcoming: upcoming, limit: 5, size: "table--large", title_size: "title--large" %}
+  {% else %}
+  <div class="flex flex--col flex--center gap--xsmall">
+    {% render "lead", lead: lead, size: "value--xxlarge", label_size: "lg:text--mega" %}
+    {% render "lead_weather", weather: lead.weather, text_size: "label--xlarge", stack: "lg:", theme: theme %}
+  </div>
+  {% endif %}
+  {% render "checker" %}
+  {% render "schedule", schedule: schedule, size: "table--large", name: "label", aligned: true, fill: true, forecast_size: "label--large", no_next: between_rounds, theme: theme %}
+  <div class="grow h--0 flex flex--col flex--stretch-x gap--medium">
+    {% if focus == "result" %}
+      {% render "classification", result: result, size: "table--base" %}
+      {% if news.size > 0 %}<div class="grow h--0">{% render "news", news: news, limit: 6, headline_size: "title--base", clamp: 1, fill: true, top: true %}</div>
+      {% elsif race.lap %}<div class="grow h--0">{% render "lap_outline", lap: race.lap, id: "frame-full-result", corners: true, box_class: "h--full" %}</div>{% endif %}
+    {% elsif focus == "standings" %}
+      {% render "championship", rows: standings.drivers, cols: 2, size: "table--base" %}
+    {% elsif focus == "grid" %}
+      {% render "grid", grid: grid, table_size: "table--base", code_size: "title--base" %}
+      {% if grid_news.size > 0 %}<div class="grow h--0">{% render "news", news: grid_news, limit: 4, headline_size: "title--base", clamp: 2, fill: true, top: true %}</div>{% endif %}
+    {% elsif news.size < 4 and race.lap %}
+      {% if news.size > 0 %}<div class="flex-none">{% render "news", news: news, limit: 3, headline_size: "title--large" %}</div>{% endif %}
+      <div class="grow h--0">{% render "lap_outline", lap: race.lap, id: "frame-full-race", corners: true, box_class: "h--full" %}</div>
+    {% else %}
+      {% render "news", news: news, limit: 12, headline_size: "title--large", fill: true, top: true, empty_size: "label--large" %}
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% elsif frame_portrait and off_season %}
+{% comment %}The off-season on the Frame on end: the weekend column's parts, with round 1's map taking the spare height.{% endcomment %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
+  <div class="flex flex--row flex--center-y gap--medium">
+    <div class="grow">{% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "lg:text--xxlarge", detail_size: "lg:label--xlarge", flag_size: "h--[72px] w--max-36", compact_details: true, theme: theme %}{% endif %}</div>
+    {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url, size_class: "w--[112px] h--[112px]" %}</div>{% endunless %}
+  </div>
+  {% if off_season.lead %}
+  <div class="flex flex--col flex--center gap--xsmall">{% render "lead", lead: off_season.lead, size: "value--xxlarge", label_size: "title--xlarge" %}</div>
+  {% render "checker" %}
+  {% endif %}
+  {% render "lap_outline", lap: off_season.lap, id: "frame-full", corners: true, box_class: "grow h--0" %}
+  {% render "season_picks", off_season: off_season, title_size: "title--large", detail_size: "label--base", qr_size: "w--[112px] h--[112px]" %}
+  {% if news.size > 0 %}{% render "news", news: news, limit: 5, headline_size: "title--base" %}{% endif %}
+</div>
+{% elsif has_race and race %}
 {% assign full_news_size = "title--base lg:title--large" %}
 {% if news.size > 6 %}{% assign full_news_size = "title--small lg:title--base" %}{% endif %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
@@ -32,8 +105,15 @@
     halves: at two fifths of its 800px the gap column wrapped "+1 lap". The
     winner's name fits either column through value fitting.
   {% endcomment %}
-  <div class="grid grid--cols-2 portrait:grid--cols-1 lg:landscape:grid--cols-12 gap--large grow lg:h--0 lg:portrait:h--auto">
-    <div class="flex flex--col flex--stretch-x gap--medium lg:landscape:col--span-7">
+  {% comment %}
+    With no news, portrait stacks the columns as a flex column and the
+    circuit map takes the height between the next race and the
+    classification, which was a blank band.
+  {% endcomment %}
+  {% assign finished_map = false %}
+  {% if news.size == 0 and race.lap %}{% assign finished_map = true %}{% endif %}
+  <div class="grid grid--cols-2 portrait:grid--cols-1 lg:landscape:grid--cols-12 gap--large grow lg:h--0 lg:portrait:h--auto{% if finished_map %} portrait:flex portrait:flex--col portrait:h--0 lg:portrait:h--0{% endif %}">
+    <div class="flex flex--col flex--stretch-x gap--medium lg:landscape:col--span-7{% if finished_map %} portrait:grow portrait:h--0{% endif %}">
       <div class="flex flex--col flex--center gap--xsmall">
         {% comment %}"Race winner" a step below the build-up's lead label on the X, for a fifth headline.{% endcomment %}
         {% render "lead", lead: lead, size: "value--large lg:value--xxlarge", label_size: "lg:title--xlarge" %}
@@ -48,16 +128,28 @@
         <div class="hidden lg:portrait:block flex-none">{% render "news", news: news, limit: 3, headline_size: "lg:title--base" %}</div>
       </div>
       {% endif %}
+      {% if finished_map %}<div class="hidden portrait:block grow h--0 h--min-24">{% render "lap_outline", lap: race.lap, id: "full-finished", track: 40, inner: 15, box_class: "h--full" %}</div>{% endif %}
       {% if next_race %}{% render "next_race", next_race: next_race, theme: theme %}{% endif %}
     </div>
-    <div class="flex flex--col flex--stretch-x flex--center-y h--full portrait:h--auto lg:landscape:col--span-5">
+    <div class="flex flex--col flex--stretch-x flex--center-y h--full portrait:h--auto lg:landscape:col--span-5{% if finished_map %} portrait:flex-none{% endif %}">
       <div class="portrait:hidden">{% render "classification", result: result, size: "table--xsmall lg:table--base" %}</div>
       <div class="hidden portrait:block">{% render "classification", result: result, size: "table--xsmall lg:table--small" %}</div>
     </div>
   </div>
   {% else %}
-  <div class="grid grid--cols-2 portrait:grid--cols-1 gap--large grow">
-    <div class="flex flex--col flex--stretch-x gap--auto">
+  {% comment %}
+    A thin news day in portrait: the columns stack as a flex column, so the
+    right one gets a fixed height (grow h--0) and the circuit map fills what
+    the headlines leave. Stacked as grid rows the map had no height to fit
+    and ran under the title bar on the X, so portrait used to leave the
+    bottom quarter blank.
+  {% endcomment %}
+  {% assign full_thin_map = false %}
+  {% if focus == "news" and race.lap %}{% if news.size < 4 %}{% assign full_thin_map = true %}{% endif %}{% endif %}
+  {% if news.size == 0 and race.lap %}{% assign full_thin_map = true %}{% endif %}
+  {% if focus == "result" or focus == "standings" or focus == "grid" %}{% assign full_thin_map = false %}{% endif %}
+  <div class="grid grid--cols-2 portrait:grid--cols-1 gap--large grow{% if full_thin_map %} portrait:flex portrait:flex--col portrait:h--0{% endif %}">
+    <div class="flex flex--col flex--stretch-x gap--auto{% if full_thin_map %} portrait:flex-none{% endif %}">
       {% if between_rounds and upcoming.size > 0 %}
         <div class="portrait:hidden">{% render "upcoming", upcoming: upcoming, limit: 3, size: "table--small lg:table--large", title_size: "lg:title--large" %}</div>
         <div class="hidden portrait:block">{% render "upcoming", upcoming: upcoming, limit: 5, size: "table--small lg:table--large", title_size: "lg:title--large" %}</div>
@@ -87,7 +179,7 @@
       {% render "schedule", schedule: schedule, size: "table--small lg:table--large", name: "label", aligned: true, fill: true, forecast_size: "lg:label--base lg:portrait:label--large", no_next: between_rounds, theme: theme %}
       {% endif %}
     </div>
-    <div class="flex flex--col flex--stretch-x gap--small h--full">
+    <div class="flex flex--col flex--stretch-x gap--small h--full{% if full_thin_map %} portrait:grow portrait:h--0{% endif %}">
       {% comment %}
         The focus block takes the column's spare height. TRMNL's overflow
         script hides news items that do not fit, and a separate spacer would
@@ -134,13 +226,13 @@
           {% comment %}
             A thin news day: the headlines at their natural height, then the
             circuit's map in the rest of the column, where an empty half
-            screen used to be. Landscape only: stacked under the timeline in
-            portrait, it ran under the title bar on the X.
+            screen used to be. In portrait the column has a fixed height
+            (`full_thin_map`, above), so the map shrinks to fit, never below
+            96px.
           {% endcomment %}
           <div class="flex flex--col flex--stretch-x gap--medium h--full">
             {% if news.size > 0 %}<div class="flex-none">{% render "news", news: news, limit: 3, headline_size: full_news_size %}</div>{% endif %}
-            <div class="grow h--0 portrait:hidden">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
-            {% if news.size == 0 %}<div class="hidden portrait:block">{% render "news", news: news, limit: 1, headline_size: full_news_size, empty_size: "lg:label--large" %}</div>{% endif %}
+            <div class="grow h--0 h--min-24">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
           </div>
         {% elsif focus == "news" %}
           {% comment %}
@@ -157,8 +249,7 @@
             {% render "news", news: news, limit: 10, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
           </div>
         {% elsif news.size == 0 and race.lap %}
-          <div class="h--full portrait:hidden">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
-          <div class="hidden portrait:block">{% render "news", news: news, limit: 1, headline_size: full_news_size, empty_size: "lg:label--large" %}</div>
+          <div class="h--full">{% render "lap_outline", lap: race.lap, id: "full-race", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
         {% elsif news.size == 0 %}
           {% render "news", news: news, limit: 1, headline_size: full_news_size, fill: true, empty_size: "lg:label--large" %}
         {% endif %}
@@ -230,3 +321,4 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
+{% if on_frame %}{% render "frame_close" %}{% endif %}

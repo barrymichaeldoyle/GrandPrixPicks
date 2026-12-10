@@ -1,4 +1,5 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
+{% if on_frame %}{% render "frame_open", layout: "quadrant", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% if has_race and race %}
@@ -32,16 +33,20 @@
       <div class="portrait:hidden lg:hidden">
         {% render "news", news: news, limit: 1, headline_size: "title--small" %}
       </div>
-      <div class="hidden portrait:block lg:portrait:hidden">
-        {% render "news", news: news, limit: 1, headline_size: "title--small", clamp: 3 %}
-      </div>
-      <div class="hidden lg:block lg:portrait:hidden">
-        {% render "news", news: news, limit: 1, headline_size: "title--small lg:title--base" %}
-      </div>
-      <div class="hidden lg:portrait:block">
-        {% render "news", news: news, limit: 2, headline_size: "title--small lg:title--base" %}
-      </div>
     {% endif %}
+    {% comment %}
+      Every quarter but the landscape OG's has height under the lead: the
+      headlines that fit, or on a thin news day the circuit's map, where the
+      quarter used to end in white space. A landscape quarter on the X or the
+      Frame has room for the map beside no more than one headline; portrait,
+      beside four.
+    {% endcomment %}
+    <div class="hidden portrait:block grow h--0">
+      {% render "news_fill", news: news, lap: race.lap, id: "quadrant-portrait", limit: 8, thin: 5, headline_size: "title--small lg:title--base" %}
+    </div>
+    <div class="hidden lg:block lg:portrait:hidden grow h--0">
+      {% render "news_fill", news: news, lap: race.lap, id: "quadrant", limit: 6, thin: 3, headline_size: "title--small lg:title--base" %}
+    </div>
   </div>
 </div>
 {% elsif off_season %}
@@ -60,9 +65,15 @@
     {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
   </div>
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-  <div class="hidden portrait:block w--full">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--[72px] lg:h--36" %}</div>
-  <div class="hidden portrait:block grow h--0 w--full">
-    {% render "news", news: news, limit: 4, headline_size: "title--small lg:title--base", fill: true, top: true %}
+  {% comment %}
+    Under the lead: the headlines that fit, then round 1's map in the height
+    they leave (in portrait never less than it had as a fixed block; in
+    landscape only where there is room, and never on the OG's, which has
+    room for one headline at most).
+  {% endcomment %}
+  <div class="grow h--0 w--full flex flex--col flex--stretch-x gap--small">
+    {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: 4, headline_size: "title--small lg:title--base", fill: true, top: true %}</div>{% endif %}
+    <div class="hidden portrait:block lg:block grow h--0 portrait:h--min-16 lg:portrait:h--min-36">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--full" %}</div>
   </div>
 </div>
 {% else %}
@@ -71,3 +82,4 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
+{% if on_frame %}{% render "frame_close" %}{% endif %}

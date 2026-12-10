@@ -1,4 +1,5 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
+{% if on_frame %}{% render "frame_open", layout: "half_horizontal", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% if has_race and race %}
@@ -7,9 +8,11 @@
 {% comment %}
   Landscape gives the headline or result the remaining column; portrait stacks
   it below the compact header and lead. The QR code sits beside the lead so
-  the forecast stays above the title bar on the short OG half.
+  the forecast stays above the title bar on the short OG half. On the X and
+  the Frame both columns start at the top: centred, the header sat lower than
+  the timeline beside it. The OG's short half stays centred.
 {% endcomment %}
-<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y layout--stretch-x gap--large">
+<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y lg:layout--top layout--stretch-x gap--large">
   <div class="flex flex--col flex--stretch-x gap--small flex-none portrait:w--full">
     {% render "race_header", race: race, name_size: "title--small lg:title--base", detail_size: "lg:label--base", flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", inline_flag: true, split_dates: true, theme: theme %}
     {% comment %}`gap--medium`: a winner's name ran into the QR code.{% endcomment %}
@@ -25,7 +28,7 @@
       <div class="flex-none">{% render "qr", url: race.url %}</div>
     </div>
   </div>
-  <div class="grow flex flex--col flex--stretch-x gap--auto h--full portrait:h--auto portrait:w--full">
+  <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">
     {% if focus == "result" %}
       {% render "result", result: result, limit: 5, split: false, compact: true %}
     {% else %}
@@ -42,11 +45,18 @@
         <div class="grow portrait:hidden lg:hidden">
           {% render "news", news: news, limit: 1, headline_size: half_horizontal_news_size, fill: true %}
         </div>
-        <div class="grow hidden lg:block lg:portrait:hidden">
-          {% render "news", news: news, limit: 4, headline_size: half_horizontal_news_size, fill: true %}
-        </div>
       {% endif %}
     {% endif %}
+    {% comment %}
+      Under the timeline or result, in portrait and on the X and Frame: the
+      headlines that fit, or on a thin news day the circuit's map under
+      them. A third column for the map pushed the header off the X's left
+      edge, and on the Frame left the two text columns ending two thirds of
+      the way down. The OG's short landscape half keeps one headline.
+    {% endcomment %}
+    <div class="hidden portrait:block lg:block grow h--0">
+      {% render "news_fill", news: news, lap: race.lap, id: "half-horizontal", limit: 10, thin: 3, headline_size: half_horizontal_news_size %}
+    </div>
   </div>
 </div>
 {% elsif off_season %}
@@ -55,7 +65,7 @@
   testing as the lead beside the QR code; the news fills the other column,
   under the season picks call while it is open.
 {% endcomment %}
-<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y layout--stretch-x gap--large">
+<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y lg:layout--top layout--stretch-x gap--large">
   <div class="flex flex--col flex--stretch-x gap--small flex-none portrait:w--full">
     {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--base", detail_size: "lg:label--base", flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
     <div class="flex flex--row flex--center-y gap--medium w--full">
@@ -68,7 +78,7 @@
   <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">
     {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
     <div class="grow h--0 w--full">
-      {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true, top: true %}
+      {% render "news_fill", news: news, lap: off_season.lap, id: "half-horizontal-off", limit: 10, thin: 4, headline_size: "title--small lg:title--base", lap_class: "hidden portrait:block lg:block" %}
     </div>
   </div>
 </div>
@@ -78,3 +88,4 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
+{% if on_frame %}{% render "frame_close" %}{% endif %}

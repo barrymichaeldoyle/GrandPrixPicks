@@ -18,7 +18,8 @@ spent on being found.
 **Parent product:** [Grand Prix Picks](https://grandprixpicks.com)
 
 TRMNL is an e-ink display (7.5" 800x480 2-bit grayscale on the OG, 10.3"
-1872x1404 4-bit on the X) that wakes on a timer, asks a server for a PNG,
+1872x1404 4-bit on the X, 31.5" 2560x1440 Spectra 6 colour on the Frame) that
+wakes on a timer, asks a server for a PNG,
 renders it, and sleeps. This plugin puts the current Formula 1 race weekend on
 that screen: session times, results as they are published, the confirmed
 grid, and the news behind them.
@@ -176,13 +177,18 @@ them a day earlier. The QR code is `/t/off`, or `/t/picks` while season picks
 are open; both land on the home page, which between seasons shows the same
 dates and, while they are open, the season picks button. The screen hands
 over by itself: the lock is also when round 1 becomes the next race
-(`loadNextUpcomingRace` holds it back until then), so seeding the 2027
-calendar early does not end the off-season screen, and the call never
-outlives it.
+(`loadNextUpcomingRace` holds it back until then, and `selectTrmnlRace` does
+the same through `weekendPicksOpenAt`), so seeding the 2027 calendar early
+does not end the off-season screen, and the call never outlives it. Until
+9 December 2026 `selectTrmnlRace` had no such hold: once 2027 was seeded the
+endpoint served "Coming up" for round 1, three months out. With next season
+seeded, the endpoint's season is already next year's, so the off-season
+`standings` and the `/trmnl` page's replays use the season before it.
 
 The half and quarter layouts put the QR code beside the lead, not the header:
 beside the header, "Bahrain Grand Prix" wrapped onto three lines in portrait.
-The quarter shows the lap and news only in portrait. Portrait full stacks the
+The quarter shows the lap only in portrait, and the news in portrait and on
+the X and the Frame (landscape OG has no room for it). Portrait full stacks the
 columns as a flex column, so the lap takes the spare height, and the news is a
 fixed count, as on the weekend screen. The payload still carries `standings`
 for the season just run when there is no race, for installed markup from
@@ -289,8 +295,11 @@ offers seven headlines on the OG, eleven on the X in landscape, and ten on the
 X in portrait; more than six headlines steps the type down once. On a thin
 news day (fewer than four headlines, none at all between rounds) the
 headlines keep their natural height and the circuit's map (`race.lap`, from
-`circuitLaps.ts`) fills the rest of the column, in landscape only: stacked
-under the timeline in portrait it ran under the title bar on the X. A horizontal divider
+`circuitLaps.ts`) fills the rest of the column. In portrait the stacked
+columns become a flex column on those days (`full_thin_map`), so the map has
+a fixed height to fit: as a grid row it had none, and ran under the title bar
+on the X. The finished screen does the same with no news (`finished_map`),
+putting the map between the winner and the next race. A horizontal divider
 separates each adjacent headline. Every layout takes headlines in one order
 (`formatNews` in `apps/web/src/lib/trmnl/payload.ts`): news that changes a
 session (non-empty `affectsSessions`, such as a grid penalty) first, then the
@@ -412,11 +421,18 @@ top five or ten.
 
 **Half horizontal:** the compact race header sits above the lead and its
 weather, with the QR code beside the lead, the whole block centred vertically
-in the slot. Beside them, it shows the latest
+in the slot on the OG (`layout--center-y`) and at the top on the X and the
+Frame (`lg:layout--top`), where the right column's news reaches the bottom.
+Beside them, it shows the latest
 result or, before results, the short weekend schedule followed by one headline
-on the OG or four on the X. In portrait the schedule uses the available height
-without news: the OG shows the last four sessions, including qualifying and
-the race, while the X shows five. Result names use a smaller size on the X so
+on the landscape OG. Everywhere else `news_fill` takes the rest of the column
+under the schedule or result (up to ten headlines, which the overflow engine
+trims to fit, and the circuit map under them on a day with fewer than
+three). In portrait the OG's schedule shows the last four sessions, including
+qualifying and the race, while the X shows five. A third column for the map,
+tried on 10 December 2026, pushed the header off the X's left edge and left
+the Frame's two text columns ending two thirds of the way down. Off-season,
+the news and the map share the column the same way. Result names use a smaller size on the X so
 all five remain above the title bar.
 
 **Half vertical:** the compact race header and QR code sit above the lead and
@@ -431,15 +447,20 @@ session, and pads its columns a little less (`tight`), which buys its third
 driver.
 Keeping the tail of the schedule preserves the qualifying and race times in
 the narrow view. With no headline, or with a result in focus, the lead and
-what follows it are centred together as one block. Headlines stay at the base
-size on the X: the slot never shows more than three.
+what follows it are centred together as one block, but only when there is
+neither news nor a map to fill the slot. Otherwise the schedule or result is
+followed by `news_fill` in the remaining height: up to six headlines on the
+portrait OG, eight on the landscape X, fourteen on the portrait X, and the
+circuit map under them on a thin news day.
 
 **Quadrant:** the compact race header and QR code sit above the lead and its
 weather, and stack in portrait. Its forecast adds the session's rainfall
-unless it is "Dry", which only repeated the condition. One headline fits on the OG and X in
-landscape and the OG in portrait; two fit on the X in portrait. The OG
-portrait headline may take three lines. The lead and news share the available
-space evenly. A divider separates two headlines. Like every layout, its title bar reads
+unless it is "Dry", which only repeated the condition. One headline fits on the OG in
+landscape. Elsewhere the news is a `news_fill` in the height under the lead:
+up to eight headlines in portrait (the circuit map under them when there are
+fewer than five) and up to six on the landscape X and Frame (the map under
+fewer than three). Off-season, the news sits above the circuit map, which is
+shown in portrait and on the X and Frame. A divider separates two headlines. Like every layout, its title bar reads
 "GrandPrixPicks.com".
 
 **The lead's weather** is the lead session's own forecast (`lead.weather`),
@@ -511,7 +532,8 @@ Notes on news:
 
 ## 6. Layout and design
 
-**TRMNL's Framework classes, no CSS of our own.** Recipe markup lives in
+**TRMNL's Framework classes, no CSS of our own** beyond the Frame's wrapper
+(below). Recipe markup lives in
 TRMNL, and their publishing linter (Chef) flags inline `padding`, `margin`,
 `color`, `font-size`, `display` and similar. Only the 2-bit-safe shades
 (`black`, `white`, `gray-30`, `gray-55`) are used, and the icon is a black
@@ -522,6 +544,72 @@ grayscale. It is inline in the `title_bar` template, base64-encoded with
 listing uses the colour icon instead (see "The icon" below). The flag's frame is a black box with 2px of padding
 (`bg--black p--0.5`) rather than an inline border: TRMNL's rules allow no
 inline styles, and the Framework has no all-sides border class.
+
+**The TRMNL Frame is drawn as a wide X.** TRMNL gives the Frame
+(`screen--frame screen--md screen--density-1x`, 2560x1440 at a pixel ratio of
+1, read from `trmnl.com/api/models` on 9 December 2026) the OG's `md` size
+class, so the Framework alone draws it at the OG's type sizes on ten times the
+area, and no `lg:` class applies. Each layout therefore opens with
+`frame_open` from `shared.liquid` when `trmnl.device.model` is `frame`: a
+`screen screen--lg screen--density-2x` wrapper (plus `screen--portrait` when
+turned) sized to the slot divided by 1.8 and scaled up 1.8, which is how the
+Framework draws the X itself. Every slot is then an X slot of the same height,
+only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
+520x390), so the `lg:` rules tuned on the X apply unchanged and the X's Inter
+replaces the pixel fonts. Two consequences:
+
+- The wrapper's size is the one `<style>` block in the plugin, scoped to
+  `.screen--frame .gpp-frame`. Inline it would exceed the linter's cap on
+  inline styles, and trmnlp's style check leaves `.screen--frame` rules alone
+  because the Frame is one fixed screen. The released trmnlp (0.13.2) counts
+  CSS property names anywhere in the source instead, comments included, and
+  fails past six: the wrapper takes the Framework's `m--0 p--0` and the block
+  avoids the counted names, which a test in `render.test.ts` holds.
+- The Framework sets a palette's inks on the `.screen` that carries the
+  palette class, so a script in `frame_open` copies the palette, theme and dark
+  mode classes from TRMNL's screen onto the wrapper; without it the dark theme
+  drew black text on black in a mashup slot.
+- The panel has no gray ink, so every Framework gray prints as a dot pattern,
+  and the title bar and headline markers came out as speckle. The same block
+  draws the title bar as a rule above the logo and the markers (headlines and
+  result positions) solid. On Spectra 6 the markers and the Next badge are
+  red, the one colour the plugin adds; on the Frame's black and white palette
+  they are black, or white in the dark theme.
+
+**The Frame in portrait has its own full layout.** Turned, the full slot is
+800x1422 at the X's scale, 37% taller than a portrait X, and the X's two
+stacked columns left a third of it empty. `full.liquid` checks `frame_portrait`
+(set in `shared.liquid` from `on_frame` and `trmnl.device.orientation`) first
+and draws one column at larger type (`lg:text--xxlarge` race name,
+`value--xxlarge` lead): header and QR code, the lead and its weather (or the
+next rounds between races), the checkered band, the timeline, then the focus
+(result, championship, grid or news) in the remaining height. With fewer than
+four headlines the circuit map fills the space under them. Once the race is
+finished it shows the winner, the classification, the news (or the map) and
+the next race. Off-season it shows the lead, the map, the season picks call and
+five headlines. Plain `text--*` sizes lose to `.title` in the Framework, so the
+Frame markup uses the `lg:` variants. The other layouts keep the X's markup in
+portrait: their gaps were spacing, fixed below.
+
+**`news_fill` fills the spare height.** In the halves and the quarter the
+news used to be a fixed count, so a quiet week left the bottom third of a
+Frame or X slot blank. The `news_fill` template in `shared.liquid` takes the
+height it is given (a `grow h--0` parent) and lets the overflow engine keep as
+many headlines as fit. Below a threshold (`thin`, six by default) the
+headlines keep their natural height (`flex-initial h--min-0`) and the circuit
+map grows into what is left, never below 96px. Measured by rendering every
+moment at every size and news count (none, the live set, twenty) and taking
+the largest empty band as a share of the slot (a map counts by its drawn
+track, not its box), the average worst band on the X and Frame dropped from
+about a quarter of the slot to under a tenth. The exception is the Frame's
+tall, narrow portrait halves: a map is as tall as the column's width allows,
+so a quiet week still leaves space above and below it.
+
+Our slot is drawn larger than the other plugins in a Frame mashup, which keep
+the OG's sizes: on a 31.5" screen read across a room, that is the point. A
+3x3 Fluid Mashup cell is smaller than an X quarter; TRMNL scales those down
+with `screen--scale-xxsmall`, which the wrapper inherits. Flags print in
+colour on Spectra 6 (`image-dither` maps them to its six inks).
 
 Timing Sheet Minimal (`project_timing_sheet_minimal`) suits e-ink as it is:
 flat, shadowless, no livery colour. Every livery-coloured competitor turns to
@@ -603,10 +691,11 @@ authentication mechanism for a future paid API.
 
 `apps/web/src/routes/trmnl.tsx` shows every screen, for each sample moment of
 a weekend, with all four sizes side by side, on any screen, with the payload
-behind it. Three switches pick the screen: the device (`?device=og|x`), the
-orientation (`?orientation=landscape|portrait`) and the palette (`?palette=`,
-one of `1bit`, `2bit`, `4bit`, `color-4bwry`, `color-7a`, `color-full`; the
-default is each device's own, 2-bit on the OG and 4-bit on the X). A fourth,
+behind it. Three switches pick the screen: the device (`?device=og|x|frame`),
+the orientation (`?orientation=landscape|portrait`) and the palette
+(`?palette=`, one of `1bit`, `2bit`, `4bit`, `color-4bwry`, `color-6a`,
+`color-7a`, `color-full`; the default is each device's own, 2-bit on the OG,
+4-bit on the X and Spectra 6 on the Frame). A fourth,
 `?news=`, shows any moment with 0, 1, 2 or 20 sample headlines instead of the
 news as published (`sampleNewsVariant` in `scenarios.ts`; the server builds
 each moment's variants, since news can change the focus block too). The
@@ -688,12 +777,18 @@ a layout change, and the plugin's "learn more" link from the TRMNL directory.
   Before these classes were set the page rendered the Framework's default
   screen, which is 1-bit and neither device. Larger sizes on the X come from
   `lg:` prefixes in the templates (`lg:title--large`, `lg:table--large` and
-  so on), which leave the OG untouched.
+  so on), which leave the OG untouched. The Frame is
+  `screen--frame screen--md screen--density-1x screen--color-6a`, 2560x1440;
+  `renderTrmnlMarkup` passes `trmnl.device` (model, the panel's own width and
+  height, orientation) as TRMNL does, which is what turns on `frame_open`.
 - **Rendering** is `apps/web/src/lib/trmnl/render.ts`: the real `.liquid` files
   (imported raw), rendered with liquidjs, plus shims for TRMNL's two
   extensions (`{% template %}` and `qr_code`). Half and quarter layouts are
   shown inside their mashup beside "Another plugin" slots, with TRMNL's
-  Framework CSS and JS loaded from trmnl.com in a sandboxed iframe.
+  Framework CSS and JS loaded from trmnl.com in a sandboxed iframe. The
+  version is the one `settings.yml` pins (`framework_version`,
+  `TRMNL_FRAMEWORK_VERSION`), never `latest`: 3.4 drew the dark theme's mashup
+  slots black on black on every device, which the pinned version does not.
 - **Palettes include the platform's image treatment.** `image-dither` only
   marks an image: TRMNL's renderer dithers it to the device's inks, and the
   Framework CSS and JS do not, so the OG flags showed in full colour on every

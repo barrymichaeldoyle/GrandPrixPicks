@@ -36,21 +36,23 @@ export const TRMNL_LAYOUTS: readonly { id: TrmnlLayout; label: string }[] = [
   { id: 'quadrant', label: 'Quarter' },
 ];
 
-export type TrmnlDevice = 'og' | 'x';
+export type TrmnlDevice = 'og' | 'x' | 'frame';
 type TrmnlOrientation = 'landscape' | 'portrait';
 /**
  * The Framework's rendering modes (trmnl.com/framework/docs/3.3/color_palettes).
  * Grayscale: 1-bit (black and white), 2-bit (4 grays, the OG's own) and 4-bit
  * (16 grays, the X's own); an owner can choose a lower one per playlist item.
- * Colour: the OG's black/white/red/yellow panel, 7-colour e-paper (Inkplate,
- * Inky Impression) and full colour (tablets and other colour screens), which
- * TRMNL serves through bring-your-own-device.
+ * Colour: the OG's black/white/red/yellow panel, the Frame's Spectra 6
+ * (`color-6a`: black, white, red, yellow, green, blue), 7-colour e-paper
+ * (Inkplate, Inky Impression) and full colour (tablets and other colour
+ * screens), which TRMNL serves through bring-your-own-device.
  */
 export type TrmnlPalette =
   | '1bit'
   | '2bit'
   | '4bit'
   | 'color-4bwry'
+  | 'color-6a'
   | 'color-7a'
   | 'color-full';
 
@@ -59,17 +61,18 @@ export const TRMNL_PALETTES: readonly { id: TrmnlPalette; label: string }[] = [
   { id: '2bit', label: '4 grays' },
   { id: '4bit', label: '16 grays' },
   { id: 'color-4bwry', label: 'B/W/R/Y' },
+  { id: 'color-6a', label: 'Spectra 6' },
   { id: 'color-7a', label: '7 colours' },
   { id: 'color-full', label: 'Full colour' },
 ];
 
 /** Each device's own palette, when an owner has not chosen another. */
 export function defaultTrmnlPalette(device: TrmnlDevice): TrmnlPalette {
-  return device === 'og' ? '2bit' : '4bit';
+  return { og: '2bit', x: '4bit', frame: 'color-6a' }[device] as TrmnlPalette;
 }
 
 /** The plugin's Theme setting (`theme` in `settings.yml`); light by default. */
-export type TrmnlTheme = 'light' | 'dark';
+type TrmnlTheme = 'light' | 'dark';
 
 export type TrmnlScreenConfig = {
   device: TrmnlDevice;
@@ -97,6 +100,12 @@ const DEFAULT_SCREEN_CONFIG: TrmnlScreenConfig = {
  *   whole screen by its 1.8 pixel ratio to the panel's 1872x1404, so the size
  *   returned is the panel's, the size the frame has to be. Its 2x density
  *   swaps TRMNL's pixel fonts for Inter.
+ * - The Frame is 2560x1440 at a pixel ratio of 1 and takes the OG's `md` size
+ *   class, so the Framework alone would draw it at the OG's type sizes on ten
+ *   times the area. The templates scale their own slot up instead
+ *   (`frame_open` in `shared.liquid`). Its own palette is Spectra 6
+ *   (`color-6a`), with black and white as the alternative. Read from TRMNL's
+ *   `/api/models` on 9 December 2026, before the device shipped.
  * - `screen--portrait` swaps the dimensions. TRMNL's reviewers check every
  *   layout on the X in portrait, and on the OG and X in landscape.
  * - The palette is the rendering-mode class (`screen--2bit`,
@@ -108,19 +117,35 @@ export function trmnlScreenProfile(config: TrmnlScreenConfig): {
   width: number;
   height: number;
 } {
-  const og = config.device === 'og';
   const portrait = config.orientation === 'portrait';
-  const classes = og
-    ? [config.palette === '2bit' ? 'screen--ogv2' : 'screen--og', 'screen--md']
-    : ['screen--v2', 'screen--lg', 'screen--density-2x'];
-  classes.push(`screen--${config.palette}`);
+  const device = {
+    og: {
+      name: 'TRMNL OG',
+      classes: [
+        config.palette === '2bit' ? 'screen--ogv2' : 'screen--og',
+        'screen--md',
+      ],
+      size: [800, 480],
+    },
+    x: {
+      name: 'TRMNL X',
+      classes: ['screen--v2', 'screen--lg', 'screen--density-2x'],
+      size: [1872, 1404],
+    },
+    frame: {
+      name: 'TRMNL Frame',
+      classes: ['screen--frame', 'screen--md', 'screen--density-1x'],
+      size: [2560, 1440],
+    },
+  }[config.device];
+  const classes = [...device.classes, `screen--${config.palette}`];
   if (portrait) {
     classes.push('screen--portrait');
   }
-  const [long, short] = og ? [800, 480] : [1872, 1404];
+  const [long, short] = device.size as [number, number];
   return {
     label: [
-      og ? 'TRMNL OG' : 'TRMNL X',
+      device.name,
       portrait ? 'portrait' : null,
       // Mid-sentence: "black & white", but "B/W/R/Y" keeps its capitals.
       TRMNL_PALETTES.find((p) => p.id === config.palette)?.label.replace(
@@ -210,16 +235,37 @@ function getEngine() {
 export function renderTrmnlMarkup(
   layout: TrmnlLayout,
   payload: TrmnlPayload,
-  theme: TrmnlTheme = 'light',
+  config: TrmnlScreenConfig = DEFAULT_SCREEN_CONFIG,
 ): string {
   const { liquid, sharedRest } = getEngine();
   return liquid.parseAndRenderSync(`${sharedRest}\n${source(layout)}`, {
     ...payload,
     trmnl: {
       user: { time_zone_iana: 'Europe/London', locale: 'en' },
-      plugin_settings: { custom_fields_values: { theme } },
+      device: trmnlDeviceVariables(config),
+      plugin_settings: {
+        custom_fields_values: { theme: config.theme ?? 'light' },
+      },
     },
   }) as string;
+}
+
+/**
+ * The `trmnl.device` fields the templates read. TRMNL fills them from the
+ * device record: the model's name in its `/api/models`, and the panel's own
+ * width and height whichever way it is turned.
+ */
+function trmnlDeviceVariables(config: TrmnlScreenConfig) {
+  const { width, height } = trmnlScreenProfile({
+    ...config,
+    orientation: 'landscape',
+  });
+  const model = {
+    og: config.palette === '1bit' ? 'og_png' : 'og_plus',
+    x: 'v2',
+    frame: 'frame',
+  }[config.device];
+  return { model, width, height, orientation: config.orientation };
 }
 
 /**
@@ -236,6 +282,14 @@ const PALETTE_INKS: Record<TrmnlPalette, number[][] | null> = {
     [255, 255, 255],
     [255, 0, 0],
     [255, 255, 0],
+  ],
+  'color-6a': [
+    [0, 0, 0],
+    [255, 255, 255],
+    [255, 0, 0],
+    [255, 255, 0],
+    [0, 255, 0],
+    [0, 0, 255],
   ],
   'color-7a': [
     [0, 0, 0],
@@ -373,7 +427,7 @@ export function trmnlScreenMarkup(
   config: TrmnlScreenConfig = DEFAULT_SCREEN_CONFIG,
 ): string {
   const { screenClass } = trmnlScreenProfile(config);
-  const ours = `<div class="view view--${layout}">${renderTrmnlMarkup(layout, payload, config.theme)}</div>`;
+  const ours = `<div class="view view--${layout}">${renderTrmnlMarkup(layout, payload, config)}</div>`;
   const { mashup, slots } = MASHUPS[layout];
   const other = `<div class="view view--${layout}"><div class="layout layout--col layout--center"><span class="label label--gray">Another plugin</span></div></div>`;
   const screen = mashup
@@ -382,8 +436,26 @@ export function trmnlScreenMarkup(
   return `<div class="screen ${screenClass}">${screen}</div>`;
 }
 
-const FRAMEWORK_HEAD =
-  '<meta charset="utf-8"><link rel="stylesheet" href="https://trmnl.com/css/latest/plugins.css"><script src="https://trmnl.com/js/latest/plugins.js"></script>';
+const SETTINGS = import.meta.glob<string>(
+  '../../../../trmnl/src/settings.yml',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+
+/**
+ * The Framework version the plugin pins (`framework_version` in
+ * `settings.yml`), so a preview draws with the CSS the device gets. `latest`
+ * drifted from it: 3.4 drew the dark theme's mashup slots black on black.
+ */
+export const TRMNL_FRAMEWORK_VERSION =
+  /^framework_version:\s*['"]?([\w.]+)/m.exec(
+    Object.values(SETTINGS)[0] ?? '',
+  )?.[1] ?? 'latest';
+
+const FRAMEWORK_HEAD = `<meta charset="utf-8"><link rel="stylesheet" href="https://trmnl.com/css/${TRMNL_FRAMEWORK_VERSION}/plugins.css"><script src="https://trmnl.com/js/${TRMNL_FRAMEWORK_VERSION}/plugins.js"></script>`;
 
 /**
  * One screen as a standalone document, for the render harness and tests.

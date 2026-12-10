@@ -1,7 +1,10 @@
 import type { Doc } from '@convex-generated/dataModel';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
-import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
+import {
+  seasonPicksLockAt,
+  weekendPicksOpenAt,
+} from '@grandprixpicks/shared/seasonPicks';
 import {
   raceDayAt,
   seasonPicksPhase,
@@ -444,6 +447,11 @@ export type TrmnlPayload = {
  * `races.getQuickPickRace`: that one keeps a locked weekend for 72 hours
  * because the picks UI needs it, but drops a race the moment it is marked
  * finished, which is exactly when a wall display wants to show it.
+ *
+ * A round whose season has not opened yet (`weekendPicksOpenAt`, the season
+ * picks lock) is not next, the same hold `loadNextUpcomingRace` puts on the
+ * site: next year's calendar is seeded in December, and without the hold the
+ * off-season screen gave way to "Coming up" for a round three months off.
  */
 export function selectTrmnlRace<T extends RaceForTrmnl>(
   races: T[],
@@ -462,9 +470,14 @@ export function selectTrmnlRace<T extends RaceForTrmnl>(
   }
   return (
     live
-      .filter((race) => race.raceStartAt > now)
+      .filter((race) => race.raceStartAt > now && seasonOpen(race.season, now))
       .sort((a, b) => a.raceStartAt - b.raceStartAt)[0] ?? null
   );
+}
+
+function seasonOpen(season: number, now: number): boolean {
+  const opensAt = weekendPicksOpenAt(season);
+  return opensAt === null || now >= opensAt;
 }
 
 /**

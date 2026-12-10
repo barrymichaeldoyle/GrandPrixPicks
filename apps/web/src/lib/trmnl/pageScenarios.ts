@@ -87,9 +87,22 @@ export const fetchTrmnlPageScenarios = createServerFn({
   method: 'GET',
 }).handler(async (): Promise<TrmnlPageScenario[]> => {
   const now = Date.now();
-  const { season, races } = await withRetry(() =>
+  const current = await withRetry(() =>
     convexHttp.query(api.races.listCurrentSeason, {}),
   );
+  // From the day next year's calendar is seeded to its first race, the
+  // current season has raced nothing: the moments replay the season just run.
+  const reporting = current.races.some((race) => race.raceStartAt <= now)
+    ? current
+    : {
+        season: current.season - 1,
+        races: await withRetry(() =>
+          convexHttp.query(api.races.listRaces, {
+            season: current.season - 1,
+          }),
+        ),
+      };
+  const { season, races } = reporting;
 
   const picks = TRMNL_MOMENTS.map((moment) => ({
     moment,

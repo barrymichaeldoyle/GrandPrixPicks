@@ -1,10 +1,12 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
+{% if on_frame %}{% render "frame_open", layout: "half_vertical", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% if has_race and race %}
 {% assign half_vertical_news_size = "title--small lg:title--base" %}
 {% assign half_vertical_body_center = "" %}
-{% if news.size == 0 or focus == "result" %}{% assign half_vertical_body_center = "flex--center-y" %}{% endif %}
+{% comment %}Centred only with nothing to fill the height: a thin news day otherwise gets the circuit's map below.{% endcomment %}
+{% if news.size == 0 and race.lap == nil %}{% assign half_vertical_body_center = "flex--center-y" %}{% endif %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
   <div class="flex flex--row flex--center-y gap--medium w--full portrait:hidden">
     <div class="grow">{% render "race_header", race: race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}</div>
@@ -40,6 +42,8 @@
     {% endcomment %}
     <div class="flex flex--col flex--stretch-x portrait:hidden">{% render "result", result: result, limit: 10, split: true %}</div>
     <div class="hidden portrait:block">{% render "result", result: result, limit: 10, split: false %}</div>
+    {% comment %}Under the result, the news or the map in the height left: on the landscape OG, a headline.{% endcomment %}
+    <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-result", limit: 8, headline_size: half_vertical_news_size %}</div>
   {% else %}
     {% comment %}
       The landscape OG has room for three schedule rows and one headline, or
@@ -57,28 +61,32 @@
         {% if news.size > 0 %}{% render "news", news: news, limit: 1, headline_size: half_vertical_news_size %}{% endif %}
       </div>
     </div>
-    <div class="{% if news.size > 0 %}grow {% endif %}hidden portrait:block lg:portrait:hidden">
-      <div class="flex flex--col flex--stretch-x gap--auto h--full {{ half_vertical_body_center }}">
+    {% comment %}
+      Below the timeline, the news or the map in the height that is left
+      (`news_fill`), on every slot but the landscape OG's, which has none.
+    {% endcomment %}
+    <div class="grow hidden portrait:block lg:portrait:hidden">
+      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
         {% comment %}
           Four rows even without news: the fifth, with its Next badge, crushed
           the columns together. No badge either: the lead above names the next
           session, and the badge pushed the table up to 15px past the slot.
         {% endcomment %}
         {% render "schedule", schedule: schedule, limit: 4, tail: true, size: "table--small", name: "short", no_rainfall: true, no_next: true, tight: true, fill: true, theme: theme %}
-        {% if news.size > 0 %}{% render "news", news: news, limit: 3, headline_size: half_vertical_news_size %}{% endif %}
+        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-ogp", limit: 6, headline_size: half_vertical_news_size %}</div>
       </div>
     </div>
-    <div class="{% if news.size > 0 %}grow {% endif %}hidden lg:block lg:portrait:hidden">
-      <div class="flex flex--col flex--stretch-x gap--auto h--full {{ half_vertical_body_center }}">
+    <div class="grow hidden lg:block lg:portrait:hidden">
+      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
         {% render "schedule", schedule: schedule, limit: 5, tail: true, size: "table--base", name: "short", fill: true, no_next: between_rounds, theme: theme %}
-        {% if news.size > 0 %}{% render "news", news: news, limit: 3, headline_size: half_vertical_news_size %}{% endif %}
+        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-x", limit: 8, headline_size: half_vertical_news_size %}</div>
       </div>
     </div>
     {% comment %}The portrait X drops the rain columns, as the portrait OG does: with them the table ran up to 29px past the slot.{% endcomment %}
-    <div class="{% if news.size > 0 %}grow {% endif %}hidden lg:portrait:block">
-      <div class="flex flex--col flex--stretch-x gap--auto h--full {{ half_vertical_body_center }}">
+    <div class="grow hidden lg:portrait:block">
+      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
         {% render "schedule", schedule: schedule, limit: 5, tail: true, size: "table--base", name: "short", no_rainfall: true, fill: true, no_next: between_rounds, theme: theme %}
-        {% if news.size > 0 %}{% render "news", news: news, limit: 3, headline_size: half_vertical_news_size %}{% endif %}
+        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-xp", limit: 14, headline_size: half_vertical_news_size %}</div>
       </div>
     </div>
   {% endif %}
@@ -99,11 +107,17 @@
     </div>
     {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
   </div>
-  {% render "lap_outline", lap: off_season.lap, id: "half-vertical", track: 40, inner: 15, box_class: "h--[64px] portrait:h--[120px] lg:h--[110px] lg:portrait:h--56" %}
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-  {% comment %}h--0 with grow fixes the news's height before overflow measures it, so headlines that do not fit are dropped rather than drawn under the title bar.{% endcomment %}
-  <div class="grow h--0 w--full">
-    {% render "news", news: news, limit: 6, headline_size: "title--small lg:title--base", fill: true, top: true %}
+  {% comment %}
+    h--0 with grow fixes the height before overflow measures the news, so
+    headlines that do not fit are dropped rather than drawn under the title
+    bar. The headlines shrink to the height they need; round 1's map takes
+    the rest, never less than it had as a fixed block, so a thin news day no
+    longer ends in white space.
+  {% endcomment %}
+  <div class="grow h--0 w--full flex flex--col flex--stretch-x gap--medium">
+    {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: 8, headline_size: "title--small lg:title--base", fill: true, top: true %}</div>{% endif %}
+    <div class="grow h--0 h--min-16 portrait:h--min-28 lg:h--min-28 lg:portrait:h--min-56">{% render "lap_outline", lap: off_season.lap, id: "half-vertical", track: 40, inner: 15, box_class: "h--full" %}</div>
   </div>
 </div>
 {% else %}
@@ -112,3 +126,4 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
+{% if on_frame %}{% render "frame_close" %}{% endif %}

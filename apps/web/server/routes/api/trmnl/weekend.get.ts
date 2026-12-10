@@ -109,7 +109,12 @@ export default async function handler(event: RouteEvent) {
             results: {},
             practice: [],
             weather: null,
-            ...(await loadTrmnlOffSeason(convex, season)),
+            // With next season seeded but held back, `season` is already
+            // next year's; the season just run is the one before.
+            ...(await loadTrmnlOffSeason(
+              convex,
+              races.some((r) => r.raceStartAt <= now) ? season : season - 1,
+            )),
           });
         }
 

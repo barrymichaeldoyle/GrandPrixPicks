@@ -185,6 +185,20 @@ describe('selectTrmnlRace', () => {
       null,
     );
   });
+
+  it('holds next season back until its season picks lock', () => {
+    const bahrain = {
+      ...race,
+      _id: 'bahrain-2027' as Id<'races'>,
+      slug: 'bahrain-2027',
+      season: 2027,
+      raceStartAt: at('2027-03-14T15:00:00Z'),
+    };
+    expect(selectTrmnlRace([bahrain], at('2026-12-09T09:00:00Z'))).toBe(null);
+    expect(selectTrmnlRace([bahrain], at('2027-02-25T09:00:00Z'))?.slug).toBe(
+      'bahrain-2027',
+    );
+  });
 });
 
 describe('buildTrmnlPayload', () => {

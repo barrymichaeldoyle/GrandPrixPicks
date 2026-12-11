@@ -798,15 +798,15 @@
     // flex column the Framework makes them, which stretches the layout down
     // to the title bar. TRMNL sometimes sizes the window after the page has
     // loaded (the same render filled the slot on one try and not the next),
-    // so this measures again on every resize and after load.
+    // so this measures again on every resize and after load. A full view
+    // previewed alone always fills its window, so it is always fitted: a
+    // check for a short screen missed the renders where the window grew late.
     if (lone) {
       var layout = inner.querySelector(':scope > .layout');
-      var fitted = false;
       var fit = function () {
         var at = view.getBoundingClientRect();
         var tall = window.innerHeight - at.top - at.left;
-        if (!fitted && outer.getBoundingClientRect().height >= window.innerHeight - 2 * at.left - 1) return;
-        fitted = true;
+        if (tall <= 0) return;
         screen.style.setProperty('height', tall / 1.8 + 'px', 'important');
         inner.style.setProperty('height', '100%', 'important');
         inner.style.setProperty('display', 'flex', 'important');
@@ -823,6 +823,7 @@
       if (window.requestAnimationFrame) requestAnimationFrame(fit);
       window.addEventListener('load', fit);
       window.addEventListener('resize', fit);
+      if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(document.documentElement);
     }
   })(document.currentScript);
 </script>{% endtemplate %}

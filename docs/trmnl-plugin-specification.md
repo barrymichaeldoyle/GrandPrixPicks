@@ -462,7 +462,9 @@ landscape. Elsewhere the news is a `news_fill` in the height under the lead:
 up to eight headlines in portrait (the circuit map under them when there are
 fewer than five) and up to six on the landscape X and Frame (the map under
 fewer than three). Off-season, the news sits above the circuit map, which is
-shown in portrait and on the X and Frame. A divider separates two headlines. Like every layout, its title bar reads
+shown in portrait and on the X and Frame, never below 96px: in landscape the
+headlines that do not fit above it are dropped, where before a full news day
+squeezed the map to a speck. A divider separates two headlines. Like every layout, its title bar reads
 "GrandPrixPicks.com".
 
 **The lead's weather** is the lead session's own forecast (`lead.weather`),

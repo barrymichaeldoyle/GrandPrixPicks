@@ -68,12 +68,13 @@
   {% comment %}
     Under the lead: the headlines that fit, then round 1's map in the height
     they leave (in portrait never less than it had as a fixed block; in
-    landscape only where there is room, and never on the OG's, which has
-    room for one headline at most).
+    landscape never below 96px, so a full news day drops a headline rather
+    than shrink it to a speck, and never on the OG's, which has room for one
+    headline at most).
   {% endcomment %}
   <div class="grow h--0 w--full flex flex--col flex--stretch-x gap--small">
     {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: 4, headline_size: "title--small lg:title--base", fill: true, top: true %}</div>{% endif %}
-    <div class="hidden portrait:block lg:block grow h--0 portrait:h--min-16 lg:portrait:h--min-36">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--full" %}</div>
+    <div class="hidden portrait:block lg:block grow h--0 portrait:h--min-16 lg:h--min-24 lg:portrait:h--min-36">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--full" %}</div>
   </div>
 </div>
 {% else %}

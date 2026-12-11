@@ -2230,7 +2230,8 @@
       "link": "https://www.motorsport.com/f1/news/official-aston-martin-announces-jonathan-wheatley-as-new-f1-team-principal/10882045/",
       "dueAt": "2026-12-11T16:40:00.000Z",
       "expiresAt": "2026-12-12T09:00:00.000Z",
-      "status": "creating"
+      "status": "creating",
+      "bufferPostId": "6b1c1fb28f298016c64d1509"
     }
   ]
 }

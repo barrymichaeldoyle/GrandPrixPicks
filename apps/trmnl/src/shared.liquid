@@ -798,9 +798,13 @@
       var tall = window.innerHeight - at.top - at.left;
       if (outer.getBoundingClientRect().height < window.innerHeight - 2 * at.left - 1) {
         // Important, and on the view too: the preview page sizes its views to
-        // their content, and the view inside the wrapper is one of them.
+        // their content and draws them as blocks, and the view inside the
+        // wrapper is one of them. The Framework's own view is a flex column,
+        // which is what stretches the layout down to the title bar.
         screen.style.setProperty('height', tall / 1.8 + 'px', 'important');
         inner.style.setProperty('height', '100%', 'important');
+        inner.style.setProperty('display', 'flex', 'important');
+        inner.style.setProperty('flex-direction', 'column', 'important');
       }
     }
   })(document.currentScript);

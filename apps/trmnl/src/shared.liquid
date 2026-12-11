@@ -797,7 +797,10 @@
       var at = view.getBoundingClientRect();
       var tall = window.innerHeight - at.top - at.left;
       if (outer.getBoundingClientRect().height < window.innerHeight - 2 * at.left - 1) {
-        screen.style.height = tall / 1.8 + 'px';
+        // Important, and on the view too: the preview page sizes its views to
+        // their content, and the view inside the wrapper is one of them.
+        screen.style.setProperty('height', tall / 1.8 + 'px', 'important');
+        inner.style.setProperty('height', '100%', 'important');
       }
     }
   })(document.currentScript);

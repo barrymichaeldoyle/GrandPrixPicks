@@ -771,7 +771,6 @@
     var view = script.closest('.view');
     var outer = view && view.closest('.screen');
     if (!outer || !outer.classList.contains('screen--frame')) return;
-    var lone = outer.querySelectorAll('.view').length === 1;
     var screen = document.createElement('div');
     screen.className = 'screen screen--lg screen--density-2x gpp-frame m--0 p--0';
     outer.classList.forEach(function (name) {
@@ -787,15 +786,6 @@
     while (view.firstChild) inner.appendChild(view.firstChild);
     screen.appendChild(inner);
     view.appendChild(screen);
-    // A preview of one slot alone (TRMNL's screenshot of a turned half) can
-    // leave the view without a set height, so the wrapper's percentage fell
-    // back to its content. Size it from the screen the slot fills instead.
-    if (lone) {
-      var box = outer.getBoundingClientRect();
-      var at = view.getBoundingClientRect();
-      var inset = at.left - box.left;
-      screen.style.height = (box.bottom - at.top - inset) / 1.8 + 'px';
-    }
   })(document.currentScript);
 </script>{% endtemplate %}
 

@@ -569,10 +569,11 @@ false and the X layout came out at the OG's size, tiny on the big screen. Each
 layout therefore ends, off the Frame, with `frame_fallback`: a script that does
 nothing unless TRMNL's screen has `screen--frame`, and then builds the same
 wrapper around what the layout drew, before TRMNL's fitting scripts run.
-When the screen holds one slot alone (TRMNL's screenshot of a single half), the
-script sizes the wrapper from the screen's own height: TRMNL's preview of a
-turned half_vertical left the view without a set height, so the percentage fell
-back to the content and the layout filled only the top 45% of the slot. The
+One preview is still wrong: TRMNL's screenshot of a turned half_vertical on its
+own fills only the top 45% of the slot, which no local page reproduces. Sizing
+the wrapper from the screen's measured height (tried 11 December 2026) broke
+the other previews, because TRMNL draws the preview at a scale the script
+cannot see, so the percentages stay. The
 Frame's own portrait layout and its 16 headlines need `on_frame`, so a preview
 shows the X's layouts, scaled. A real Frame reports `frame`, the model's name
 in TRMNL's `/api/models`. The `<style>` block is emitted on every device for

@@ -1,0 +1,35 @@
+[
+  {
+    "global": true,
+    "key": "wheatley-aston-martin-team-principal",
+    "headline": "Aston Martin names Jonathan Wheatley as team principal",
+    "body": "Wheatley joins on 1 January after his gardening leave, taking the team principal role Adrian Newey held on a temporary basis. Newey stays as managing technical partner, and Enrico Cardile becomes managing director: performance and technical. Wheatley and Cardile both report to Newey.",
+    "topic": "team",
+    "team": "Aston Martin",
+    "sourceName": "Motorsport.com",
+    "sourceUrl": "https://www.motorsport.com/f1/news/official-aston-martin-announces-jonathan-wheatley-as-new-f1-team-principal/10882045/",
+    "sourcePublishedAt": "2026-12-10T16:29:09Z",
+    "notDuplicateOf": ["krack-leaves-aston-martin"]
+  },
+  {
+    "global": true,
+    "key": "herta-explains-cadillac-reserve-refusal",
+    "headline": "Herta turned down Cadillac's reserve role to keep racing",
+    "body": "Colton Herta says he did not want to attend 24 races as a reserve with nothing confirmed beyond 2027, and that he expects to find a full-time IndyCar seat for 2028. He returns to the Indy 500 with Team Penske in 2027 and is no longer part of TWG's programme. He called his F2 season \"a complete failure\".",
+    "topic": "driver",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/formula-1/why-herta-turned-down-2027-cadillac-f1-reserve-offer/",
+    "sourcePublishedAt": "2026-12-11T15:15:35Z",
+    "notDuplicateOf": ["herta-not-cadillac-2027-reserve"]
+  },
+  {
+    "global": true,
+    "key": "f2-oreca-replaces-mecachrome-2027",
+    "headline": "ORECA replaces Mecachrome as F2 and F3 engine supplier in 2027",
+    "body": "Mecachrome leaves Formula 2 after 22 seasons, having supplied the series since GP2 began in 2005. ORECA will supply and service the 52 engines used across F2 and F3. The change comes with the heavily updated F2 car for 2027-29, which adds an onboard starter.",
+    "topic": "other",
+    "sourceName": "The Race",
+    "sourceUrl": "https://www.the-race.com/business/f2-splits-with-original-engine-manufacturer-after-22-seasons/",
+    "sourcePublishedAt": "2026-12-11T10:35:45Z"
+  }
+]

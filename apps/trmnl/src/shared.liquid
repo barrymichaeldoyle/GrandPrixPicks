@@ -788,39 +788,41 @@
     while (view.firstChild) inner.appendChild(view.firstChild);
     screen.appendChild(inner);
     view.appendChild(screen);
-    // TRMNL draws a preview of one slot in a window the slot's size, but its
-    // screen there is only as tall as what it holds, so the wrapper's
-    // percentage came out at the content's height: a turned half filled the
-    // top 45% of its slot (measured on TRMNL, 11 December 2026). There the
-    // window is the slot, so size the wrapper from it.
+    // TRMNL draws a preview of one slot as a full view in a window the
+    // slot's size, but its screen there is only as tall as what it holds,
+    // and it draws views as blocks with the layout fixed at the height it
+    // measured before the wrapper existed (all measured on TRMNL, 11 December
+    // 2026). So the wrapper's percentage came out at the content's height and
+    // a turned half filled the top 45% of its slot. There the window is the
+    // slot, so size the wrapper from it, and make the view and layout the
+    // flex column the Framework makes them, which stretches the layout down
+    // to the title bar. TRMNL sometimes sizes the window after the page has
+    // loaded (the same render filled the slot on one try and not the next),
+    // so this measures again on every resize and after load.
     if (lone) {
-      var at = view.getBoundingClientRect();
-      var tall = window.innerHeight - at.top - at.left;
-      if (outer.getBoundingClientRect().height < window.innerHeight - 2 * at.left - 1) {
-        var layout = inner.querySelector(':scope > .layout');
-        // Important, and on the view and layout too: the preview page sizes
-        // its views to their content and draws them as blocks, and had fixed
-        // the layout at the height it measured before the wrapper existed
-        // (718px of 1413, measured on TRMNL). The Framework's own view is a
-        // flex column, which is what stretches the layout to the title bar.
-        var fit = function () {
-          screen.style.setProperty('height', tall / 1.8 + 'px', 'important');
-          inner.style.setProperty('height', '100%', 'important');
-          inner.style.setProperty('display', 'flex', 'important');
-          inner.style.setProperty('flex-direction', 'column', 'important');
-          if (layout) {
-            layout.style.setProperty('display', 'flex', 'important');
-            layout.style.setProperty('flex', '1 1 auto', 'important');
-            layout.style.setProperty('height', 'auto', 'important');
-          }
-          // Read a size back, so the page lays out again now. Without it
-          // TRMNL's screenshot kept the old layout; with it, it did not.
-          return screen.offsetHeight;
-        };
-        fit();
-        setTimeout(fit, 0);
-        window.addEventListener('load', fit);
-      }
+      var layout = inner.querySelector(':scope > .layout');
+      var fitted = false;
+      var fit = function () {
+        var at = view.getBoundingClientRect();
+        var tall = window.innerHeight - at.top - at.left;
+        if (!fitted && outer.getBoundingClientRect().height >= window.innerHeight - 2 * at.left - 1) return;
+        fitted = true;
+        screen.style.setProperty('height', tall / 1.8 + 'px', 'important');
+        inner.style.setProperty('height', '100%', 'important');
+        inner.style.setProperty('display', 'flex', 'important');
+        inner.style.setProperty('flex-direction', 'column', 'important');
+        if (layout) {
+          layout.style.setProperty('display', 'flex', 'important');
+          layout.style.setProperty('flex', '1 1 auto', 'important');
+          layout.style.setProperty('height', 'auto', 'important');
+        }
+        return screen.offsetHeight;
+      };
+      fit();
+      setTimeout(fit, 0);
+      if (window.requestAnimationFrame) requestAnimationFrame(fit);
+      window.addEventListener('load', fit);
+      window.addEventListener('resize', fit);
     }
   })(document.currentScript);
 </script>{% endtemplate %}

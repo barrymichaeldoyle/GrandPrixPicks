@@ -771,6 +771,7 @@
     var view = script.closest('.view');
     var outer = view && view.closest('.screen');
     if (!outer || !outer.classList.contains('screen--frame')) return;
+    var lone = outer.querySelectorAll('.view').length === 1;
     var screen = document.createElement('div');
     screen.className = 'screen screen--lg screen--density-2x gpp-frame m--0 p--0';
     outer.classList.forEach(function (name) {
@@ -786,6 +787,18 @@
     while (view.firstChild) inner.appendChild(view.firstChild);
     screen.appendChild(inner);
     view.appendChild(screen);
+    // TRMNL draws a preview of one slot in a window the slot's size, but its
+    // screen there is only as tall as what it holds, so the wrapper's
+    // percentage came out at the content's height: a turned half filled the
+    // top 45% of its slot (measured on TRMNL, 11 December 2026). There the
+    // window is the slot, so size the wrapper from it.
+    if (lone) {
+      var at = view.getBoundingClientRect();
+      var tall = window.innerHeight - at.top - at.left;
+      if (outer.getBoundingClientRect().height < window.innerHeight - 2 * at.left - 1) {
+        screen.style.height = tall / 1.8 + 'px';
+      }
+    }
   })(document.currentScript);
 </script>{% endtemplate %}
 

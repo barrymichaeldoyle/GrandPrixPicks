@@ -771,7 +771,8 @@
     var view = script.closest('.view');
     var outer = view && view.closest('.screen');
     if (!outer || !outer.classList.contains('screen--frame')) return;
-    var lone = outer.querySelectorAll('.view').length === 1;
+    // TRMNL draws a slot previewed alone as a full view, whatever its size.
+    var lone = view.classList.contains('view--full');
     var screen = document.createElement('div');
     screen.className = 'screen screen--lg screen--density-2x gpp-frame m--0 p--0';
     outer.classList.forEach(function (name) {

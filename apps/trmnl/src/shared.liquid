@@ -805,6 +805,14 @@
         inner.style.setProperty('height', '100%', 'important');
         inner.style.setProperty('display', 'flex', 'important');
         inner.style.setProperty('flex-direction', 'column', 'important');
+        // The page had also fixed the layout at the height it measured before
+        // the wrapper existed (718px of 1413, measured on TRMNL): let it grow.
+        var layout = inner.querySelector(':scope > .layout');
+        if (layout) {
+          layout.style.setProperty('display', 'flex', 'important');
+          layout.style.setProperty('flex', '1 1 auto', 'important');
+          layout.style.setProperty('height', 'auto', 'important');
+        }
       }
     }
   })(document.currentScript);

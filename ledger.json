@@ -2213,6 +2213,24 @@
       "expiresAt": "2026-12-11T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b1ace3ac242fbdc9243bdea"
+    },
+    {
+      "id": "6bffb8c2ed2a948b8d93658e78eac216502a02731205a274fcc35a45a1a38675",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "wheatley-aston-martin-team-principal",
+          "revision": "14da8c18f66b92bc1cc98083f8db5a87ddb0e593e852fe4915169ca06343b3b2"
+        }
+      ],
+      "text": "Aston Martin will have its fourth team principal in four years in 2027. Jonathan Wheatley starts on 1 January, so Adrian Newey can go back to the technical side.",
+      "link": "https://www.motorsport.com/f1/news/official-aston-martin-announces-jonathan-wheatley-as-new-f1-team-principal/10882045/",
+      "dueAt": "2026-12-11T16:40:00.000Z",
+      "expiresAt": "2026-12-12T09:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

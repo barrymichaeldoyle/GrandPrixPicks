@@ -1,18 +1,8 @@
 import { DriverBadge } from '@/components/DriverBadge';
 import { RankDelta } from '@/components/RankDelta';
-import { PointsBar } from '@/components/standings/PointsBar';
-import {
-  gapColumnLabel,
-  type GapMode,
-  StandingsTableFrame,
-} from '@/components/standings/StandingsTableFrame';
+import { StandingsTableFrame } from '@/components/standings/StandingsTableFrame';
 import { displayTeamName } from '@/lib/display';
 import { gapLabel, type DriverRow } from '@/lib/standings';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
-
-function teamColor(team: string | null): string {
-  return (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR;
-}
 
 /**
  * The drivers' championship table.
@@ -28,31 +18,21 @@ export function DriverStandingsTable({
   drivers,
   season,
   roundsScored,
-  gapMode,
   footnoteIds,
 }: {
   drivers: readonly DriverRow[];
   season: number;
   roundsScored: number;
-  gapMode: GapMode;
   /** Drivers that carry a mid-season move footnote, by driver id. */
   footnoteIds: ReadonlyMap<string, string>;
 }) {
-  const leaderPoints = drivers[0]?.points ?? 0;
-
   return (
     <StandingsTableFrame label={`${season} drivers' championship table`}>
-      {/*
-        Fixed layout at every width, not just on phones. Sized to its content
-        the table re-measures every column when the Gap toggle swaps "+54" for
-        "—", and the whole row shifts under the reader's eye for a change that
-        should move nothing but one cell.
-      */}
       <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Drivers' Championship standings after round{' '}
           {roundsScored}, with each driver's position change since the previous
-          round, team, race wins, podium finishes, points and gap.
+          round, team, race wins, podium finishes, points and gap to the leader.
         </caption>
         <thead>
           <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
@@ -96,7 +76,7 @@ export function DriverStandingsTable({
             </th>
             <th
               scope="col"
-              aria-label={gapColumnLabel(gapMode, 'driver')}
+              aria-label="Points behind the leader"
               className="w-12 px-2 py-2.5 text-right sm:w-20 sm:px-3"
             >
               Gap
@@ -106,8 +86,7 @@ export function DriverStandingsTable({
         <tbody>
           {drivers.map((driver) => {
             const footnoteId = footnoteIds.get(driver.driverId as string);
-            const gap =
-              gapMode === 'leader' ? driver.gapToLeader : driver.gapToAhead;
+            const gap = driver.gapToLeader;
             return (
               <tr key={driver.driverId} className="border-t border-border/70">
                 <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
@@ -161,11 +140,6 @@ export function DriverStandingsTable({
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
                   {driver.points}
-                  <PointsBar
-                    points={driver.points}
-                    leaderPoints={leaderPoints}
-                    color={teamColor(driver.team)}
-                  />
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right text-text-muted sm:px-3">
                   {gapLabel(gap)}

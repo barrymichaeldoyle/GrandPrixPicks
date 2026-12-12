@@ -1,10 +1,5 @@
 import { RankDelta } from '@/components/RankDelta';
-import { PointsBar } from '@/components/standings/PointsBar';
-import {
-  gapColumnLabel,
-  type GapMode,
-  StandingsTableFrame,
-} from '@/components/standings/StandingsTableFrame';
+import { StandingsTableFrame } from '@/components/standings/StandingsTableFrame';
 import { displayTeamName } from '@/lib/display';
 import { gapLabel, type ConstructorRow } from '@/lib/standings';
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
@@ -18,24 +13,19 @@ export function ConstructorStandingsTable({
   constructors,
   season,
   roundsScored,
-  gapMode,
 }: {
   constructors: readonly ConstructorRow[];
   season: number;
   roundsScored: number;
-  gapMode: GapMode;
 }) {
-  const leaderPoints = constructors[0]?.points ?? 0;
-
   return (
     <StandingsTableFrame label={`${season} constructors' championship table`}>
-      {/* Fixed layout for the same reason as the drivers' table above: the
-          Gap toggle must move one cell, not every column. */}
       <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Constructors' Championship standings after
           round {roundsScored}, with each team's position change since the
-          previous round, race wins, podium finishes, points and gap.
+          previous round, race wins, podium finishes, points and gap to the
+          leader.
         </caption>
         <thead>
           <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
@@ -71,7 +61,7 @@ export function ConstructorStandingsTable({
             </th>
             <th
               scope="col"
-              aria-label={gapColumnLabel(gapMode, 'team')}
+              aria-label="Points behind the leader"
               className="w-12 px-2 py-2.5 text-right sm:w-20 sm:px-3"
             >
               Gap
@@ -80,8 +70,7 @@ export function ConstructorStandingsTable({
         </thead>
         <tbody>
           {constructors.map((team) => {
-            const gap =
-              gapMode === 'leader' ? team.gapToLeader : team.gapToAhead;
+            const gap = team.gapToLeader;
             return (
               <tr key={team.team} className="border-t border-border/70">
                 <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
@@ -115,11 +104,6 @@ export function ConstructorStandingsTable({
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
                   {team.points}
-                  <PointsBar
-                    points={team.points}
-                    leaderPoints={leaderPoints}
-                    color={teamColor(team.team)}
-                  />
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right text-text-muted sm:px-3">
                   {gapLabel(gap)}

@@ -1,10 +1,4 @@
-import { displayTeamName } from '@/lib/display';
-import {
-  type CalendarRound,
-  type ConstructorRow,
-  type DriverRow,
-  roundCode,
-} from '@/lib/standings';
+import { type CalendarRound, type DriverRow, roundCode } from '@/lib/standings';
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 /** One line on a chart: an entrant, their colour, and their season so far. */
@@ -77,19 +71,4 @@ export function driverSeries(
       rounds: driver.pointsByRound,
     };
   });
-}
-
-export function constructorSeries(
-  constructors: readonly ConstructorRow[],
-): ChartSeries[] {
-  return constructors.map((team) => ({
-    key: team.team,
-    label: displayTeamName(team.team),
-    shortLabel: displayTeamName(team.team),
-    color: color(team.team),
-    dashed: false,
-    position: team.position,
-    points: team.points,
-    rounds: team.pointsByRound,
-  }));
 }

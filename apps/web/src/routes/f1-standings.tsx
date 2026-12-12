@@ -1,8 +1,6 @@
 import { api } from '@convex-generated/api';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Flag, Trophy } from 'lucide-react';
-import { useState } from 'react';
 
 import { FaqItem } from '@/components/Faq';
 import { NoticeCard } from '@/components/NoticeCard';
@@ -11,14 +9,9 @@ import { ConstructorStandingsTable } from '@/components/standings/ConstructorSta
 import { DriverStandingsTable } from '@/components/standings/DriverStandingsTable';
 import {
   chartRounds,
-  constructorSeries,
   driverSeries,
 } from '@/components/standings/charts/series';
 import { StandingsChartsSection } from '@/components/standings/StandingsChartsSection';
-import {
-  GapModeToggle,
-  type GapMode,
-} from '@/components/standings/StandingsTableFrame';
 import { setChampionshipCacheHeaders } from '@/lib/championshipCacheHeaders';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { abbreviateGrandPrix, displayTeamName } from '@/lib/display';
@@ -52,13 +45,10 @@ const CHAMPION_STORE_LINK = {
 const PATH = '/f1-standings';
 
 /**
- * How many entries each chart draws before the legend has to be used.
- *
- * A bump chart of all 22 drivers is a ball of wool, and a progression chart of
- * it is worse; the tables above already serve the reader who wants everybody.
- * Constructors are drawn in full because eleven lines is still readable.
+ * How many drivers the points chart draws. Twenty-two lines is a ball of wool,
+ * and the table above already serves the reader who wants everybody.
  */
-const CHART_LIMITS = { gap: 10, progression: 6, bump: 10 };
+const CHART_DRIVER_LIMIT = 6;
 
 /**
  * Questions this page is asked in search, answered from the same rules the
@@ -320,7 +310,6 @@ function StandingsNotes({
 }
 
 function DriversSection({ standings }: { standings: Championship }) {
-  const [gapMode, setGapMode] = useState<GapMode>('leader');
   const { drivers, roundsScored, season } = standings;
   const complete = isSeasonComplete(standings);
 
@@ -351,31 +340,20 @@ function DriversSection({ standings }: { standings: Championship }) {
     drivers[0]?.pointsByRound.map((row) => row.round) ?? [],
   );
   const leader = drivers[0];
-  const second = drivers[1];
 
   return (
     <section aria-labelledby="drivers-championship">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id="drivers-championship"
-          className="flex items-center gap-2 text-lg font-semibold text-text"
-        >
-          <Trophy className="h-5 w-5 text-accent" />
-          Drivers' Championship
-        </h2>
-        <GapModeToggle
-          id="drivers-gap-mode"
-          value={gapMode}
-          onChange={setGapMode}
-          aheadLabel="Car ahead"
-        />
-      </div>
+      <h2
+        id="drivers-championship"
+        className="mb-3 text-lg font-semibold text-text"
+      >
+        Drivers' Championship
+      </h2>
 
       <DriverStandingsTable
         drivers={drivers}
         season={season}
         roundsScored={roundsScored}
-        gapMode={gapMode}
         footnoteIds={footnoteIds}
       />
       <StandingsNotes notes={notes} />
@@ -383,27 +361,16 @@ function DriversSection({ standings }: { standings: Championship }) {
       <StandingsChartsSection
         idPrefix="drivers"
         unit="driver"
-        gapSeries={driverSeries(drivers, CHART_LIMITS.gap)}
-        lineSeries={driverSeries(drivers, CHART_LIMITS.progression)}
-        bumpSeries={driverSeries(drivers, CHART_LIMITS.bump)}
+        series={driverSeries(drivers, CHART_DRIVER_LIMIT)}
         rounds={rounds}
-        summaries={{
-          gap:
-            leader && second
-              ? `Points scored by the top ${CHART_LIMITS.gap} drivers. ${leader.displayName} ${complete ? 'finished ahead of' : 'leads'} ${second.displayName} by ${second.gapToLeader} points after ${roundsScored} rounds.`
-              : `Points scored by the leading drivers after ${roundsScored} rounds.`,
-          progression: `Championship points after every round for the top ${CHART_LIMITS.progression} drivers, ${leader ? `${complete ? 'won by' : 'led by'} ${leader.displayName}` : 'this season'}.`,
-          bump: `Championship position after every round for the top ${CHART_LIMITS.bump} drivers.`,
-        }}
+        summary={`Championship points after every round for the top ${CHART_DRIVER_LIMIT} drivers, ${leader ? `${complete ? 'won by' : 'led by'} ${leader.displayName}` : 'this season'}.`}
       />
     </section>
   );
 }
 
 function ConstructorsSection({ standings }: { standings: Championship }) {
-  const [gapMode, setGapMode] = useState<GapMode>('leader');
   const { constructors, drivers, roundsScored, season } = standings;
-  const complete = isSeasonComplete(standings);
 
   const notes: { id?: string; text: string }[] = [];
   for (const group of tieGroups(constructors, (team) =>
@@ -418,60 +385,25 @@ function ConstructorsSection({ standings }: { standings: Championship }) {
   }
   if (drivers.some((driver) => driver.teamHistory.length > 1)) {
     notes.push({
-      text: 'A driver who changes team mid-season keeps his own points, but each round of them stays with the team he scored it for. That is why a driver total and a team total do not always add up.',
+      text: 'A driver who changes team mid-season keeps their points, but each round’s points stay with the team they scored them for. That is why driver and team totals don’t always add up.',
     });
   }
 
-  const rounds = chartRounds(
-    standings.calendar,
-    constructors[0]?.pointsByRound.map((row) => row.round) ?? [],
-  );
-  const leader = constructors[0];
-  const second = constructors[1];
-  const series = constructorSeries(constructors);
-
   return (
     <section aria-labelledby="constructors-championship">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id="constructors-championship"
-          className="flex items-center gap-2 text-lg font-semibold text-text"
-        >
-          <Flag className="h-5 w-5 text-accent" />
-          Constructors' Championship
-        </h2>
-        <GapModeToggle
-          id="constructors-gap-mode"
-          value={gapMode}
-          onChange={setGapMode}
-          aheadLabel="Team ahead"
-        />
-      </div>
+      <h2
+        id="constructors-championship"
+        className="mb-3 text-lg font-semibold text-text"
+      >
+        Constructors' Championship
+      </h2>
 
       <ConstructorStandingsTable
         constructors={constructors}
         season={season}
         roundsScored={roundsScored}
-        gapMode={gapMode}
       />
       <StandingsNotes notes={notes} />
-
-      <StandingsChartsSection
-        idPrefix="constructors"
-        unit="team"
-        gapSeries={series}
-        lineSeries={series}
-        bumpSeries={series}
-        rounds={rounds}
-        summaries={{
-          gap:
-            leader && second
-              ? `Points scored by every team. ${displayTeamName(leader.team)} ${complete ? 'finished ahead of' : 'lead'} ${displayTeamName(second.team)} by ${second.gapToLeader} points after ${roundsScored} rounds.`
-              : `Points scored by every team after ${roundsScored} rounds.`,
-          progression: `Championship points after every round for all ${constructors.length} teams.`,
-          bump: `Championship position after every round for all ${constructors.length} teams.`,
-        }}
-      />
     </section>
   );
 }
@@ -529,24 +461,6 @@ function F1StandingsPage() {
 
         {hasResults ? (
           <>
-            <nav
-              aria-label="Championship tables"
-              className="mb-10 flex gap-x-5 text-sm text-text-muted"
-            >
-              <a
-                href="#drivers-championship"
-                className="underline-offset-4 hover:text-text hover:underline"
-              >
-                Drivers
-              </a>
-              <a
-                href="#constructors-championship"
-                className="underline-offset-4 hover:text-text hover:underline"
-              >
-                Constructors
-              </a>
-            </nav>
-
             <div className="space-y-14">
               <DriversSection standings={standings} />
               {standings.constructors.length > 0 && (
@@ -564,7 +478,7 @@ function F1StandingsPage() {
           </>
         ) : (
           <NoticeCard
-            description={`No ${season} results have been published yet. Championship standings will appear here after the first Grand Prix.`}
+            description={`No ${season} results yet. The standings start after the first race.`}
           />
         )}
 

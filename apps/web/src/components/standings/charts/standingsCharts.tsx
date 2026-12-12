@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { PLOT_HEIGHT, type GapChartMode } from './chartLayout';
+import { PLOT_HEIGHT } from './chartLayout';
 import type { ChartRound, ChartSeries } from './series';
 
 /**
- * The standings charts: a gap chart, a points progression and a bump chart.
+ * The standings chart: championship points, round by round.
  *
  * Hand-drawn SVG rather than a charting library, which is what keeps the
- * charts inside the page's JavaScript budget: three charts of this shape cost
+ * charts inside the page's JavaScript budget: a chart of this shape costs
  * a few kilobytes here against tens of kilobytes for a general-purpose
  * renderer, and nothing in them needs a general-purpose renderer.
  *
  * This module is only ever reached through a dynamic import, once the charts
  * scroll into view. Everything a reader needs without JavaScript (the tables,
- * and the same numbers in a disclosure under each chart) is server-rendered by
+ * and the same numbers in a disclosure under the chart) is server-rendered by
  * `StandingsChartsSection` and does not import this file.
  *
  * No transitions or animated draws anywhere, so `prefers-reduced-motion` has
@@ -167,81 +167,13 @@ function visibleSeries(
   return series.filter((entry) => !hidden.has(entry.key));
 }
 
-/**
- * Chart A: the championship as bar lengths, either points scored or points
- * behind the leader. The one chart that states the size of a lead without a
- * reader having to compare two numbers.
- */
-export function GapChart({
-  series,
-  summary,
-  mode,
-}: {
-  series: readonly ChartSeries[];
-  summary: string;
-  /** Bar length: points scored, or points behind the leader. */
-  mode: GapChartMode;
-}) {
-  const leaderPoints = series[0]?.points ?? 0;
-  const maxGap = Math.max(
-    ...series.map((entry) => leaderPoints - entry.points),
-    1,
-  );
-
-  return (
-    <div>
-      {/* A plain container, not a list: `role="img"` on a <ul> strips the
-          list role its children need, and the bars are one picture anyway. */}
-      <div role="img" aria-label={summary} className="mt-3 space-y-1.5">
-        {series.map((entry) => {
-          const gap = leaderPoints - entry.points;
-          const value = mode === 'points' ? entry.points : gap;
-          const share =
-            mode === 'points'
-              ? leaderPoints > 0
-                ? entry.points / leaderPoints
-                : 0
-              : gap / maxGap;
-          return (
-            <div
-              key={entry.key}
-              // A fixed row height, so the section can hold the chart's space
-              // before it loads: `GAP_CHART_ROW` is this row plus its gap.
-              className="grid h-6 grid-cols-[2.5rem_1fr_2.75rem] items-center gap-2 text-xs sm:grid-cols-[8rem_1fr_3rem]"
-            >
-              <span className="truncate text-text-muted">
-                <span className="sm:hidden">{entry.shortLabel}</span>
-                <span className="hidden sm:inline">{entry.label}</span>
-              </span>
-              {/* No track behind the bar: eleven grey rails the length of the
-                  chart carry no information and are the loudest thing on it. */}
-              <span className="block h-2 w-full">
-                <span
-                  className="block h-full rounded-xs"
-                  style={{
-                    width: `${Math.max(share * 100, value === 0 ? 0 : 1.5).toFixed(1)}%`,
-                    backgroundColor: entry.color,
-                  }}
-                />
-              </span>
-              <span className="gpp-mono text-right text-text">
-                {mode === 'gap' && gap === 0 ? '—' : value}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 type PlotProps = {
   series: readonly ChartSeries[];
   rounds: readonly ChartRound[];
   summary: string;
 };
 
-/** Chart B: cumulative points, round by round. */
+/** Cumulative points, round by round. */
 export function ProgressionChart({ series, rounds, summary }: PlotProps) {
   const { ref, width } = useChartWidth();
   const { hidden, toggle } = useHidden();
@@ -398,147 +330,6 @@ function progressionReadout(
           ? `${row.points - row.sprintPoints} in the race and ${row.sprintPoints} in the sprint`
           : `${row.points} this round`;
       return `${entry.label} ${row.cumulative} points, P${row.position}, ${weekend}`;
-    })
-    .filter((line): line is string => line !== null);
-  const sprint = round.hasSprint ? ' (sprint weekend)' : '';
-  return `Round ${round.round}, ${round.name}${sprint}: ${values.join('; ')}.`;
-}
-
-/** Chart C: championship position by round, with P1 at the top. */
-export function BumpChart({ series, rounds, summary }: PlotProps) {
-  const { ref, width } = useChartWidth();
-  const { hidden, toggle } = useHidden();
-  const cursor = useRoundCursor(rounds.length);
-  const shown = visibleSeries(series, hidden);
-
-  const plotWidth = Math.max(width - PAD.left - PAD.right, 40);
-  const plotHeight = CHART_HEIGHT - PAD.top - PAD.bottom;
-  const step = rounds.length > 1 ? plotWidth / (rounds.length - 1) : 0;
-  const maxPosition = Math.max(
-    ...series.flatMap((entry) => entry.rounds.map((row) => row.position)),
-    2,
-  );
-
-  function x(index: number) {
-    return PAD.left + index * step;
-  }
-  function y(position: number) {
-    return PAD.top + ((position - 1) / (maxPosition - 1)) * plotHeight;
-  }
-
-  const ticks = [1, ...Array.from({ length: maxPosition }, (_, i) => i + 1)]
-    .filter((position, index, all) => all.indexOf(position) === index)
-    .filter(
-      (position) =>
-        position === 1 || position === maxPosition || position % 5 === 0,
-    );
-
-  return (
-    <div>
-      <div ref={ref}>
-        <svg
-          width={width}
-          height={CHART_HEIGHT}
-          role="img"
-          aria-label={summary}
-          tabIndex={0}
-          onKeyDown={cursor.onKeyDown}
-          onPointerMove={(event) => {
-            const box = event.currentTarget.getBoundingClientRect();
-            const offset = event.clientX - box.left - PAD.left;
-            cursor.setIndex(
-              Math.min(
-                Math.max(step > 0 ? Math.round(offset / step) : 0, 0),
-                rounds.length - 1,
-              ),
-            );
-          }}
-          onPointerLeave={() => cursor.setIndex(null)}
-          className="touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {ticks.map((position) => (
-            <text
-              key={position}
-              x={PAD.left - 6}
-              y={y(position) + 3}
-              textAnchor="end"
-              fontSize={10}
-              fill="currentColor"
-              className="gpp-mono text-text-muted"
-            >
-              P{position}
-            </text>
-          ))}
-
-          <RoundAxis
-            rounds={rounds}
-            x={x}
-            top={PAD.top}
-            bottom={PAD.top + plotHeight}
-            active={cursor.index}
-          />
-
-          {shown.map((entry) => {
-            const path = rounds
-              .map((round, index) => {
-                const row = entry.rounds.find(
-                  (item) => item.round === round.round,
-                );
-                return row
-                  ? `${index === 0 ? 'M' : 'L'}${x(index).toFixed(1)} ${y(row.position).toFixed(1)}`
-                  : null;
-              })
-              .filter((command): command is string => command !== null)
-              .join(' ');
-            return (
-              <g key={entry.key}>
-                <path
-                  d={path}
-                  fill="none"
-                  stroke={entry.color}
-                  strokeWidth={2}
-                  strokeDasharray={entry.dashed ? '5 3' : undefined}
-                  strokeLinejoin="round"
-                />
-                {rounds.map((round, index) => {
-                  const row = entry.rounds.find(
-                    (item) => item.round === round.round,
-                  );
-                  return row ? (
-                    <circle
-                      key={round.round}
-                      cx={x(index)}
-                      cy={y(row.position)}
-                      r={3}
-                      fill={entry.dashed ? 'var(--color-page)' : entry.color}
-                      stroke={entry.color}
-                      strokeWidth={1.5}
-                    />
-                  ) : null;
-                })}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <Legend series={series} hidden={hidden} onToggle={toggle} />
-      <Readout>
-        {cursor.index === null
-          ? KEYBOARD_HINT
-          : bumpReadout(shown, rounds[cursor.index])}
-      </Readout>
-    </div>
-  );
-}
-
-function bumpReadout(
-  series: readonly ChartSeries[],
-  round: ChartRound,
-): string {
-  const values = series
-    .map((entry) => {
-      const row = entry.rounds.find((item) => item.round === round.round);
-      return row ? `${entry.label} P${row.position}` : null;
     })
     .filter((line): line is string => line !== null);
   const sprint = round.hasSprint ? ' (sprint weekend)' : '';

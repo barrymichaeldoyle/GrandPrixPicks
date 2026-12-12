@@ -429,10 +429,10 @@ December, against the 28 days before). Google visitors are PostHog
   102 character descriptions (now 121 to 145), and the qualifying page had
   no BreadcrumbList.
 - Left alone: cold (uncached) SSR takes 0.7 to 1.3 seconds against about 0.1
-  seconds from the HTML cache, which serves most crawler visits. Cloudflare
-  Email Obfuscation rewrites the `mailto:` links on `/privacy` and `/terms` to
-  `/cdn-cgi/l/email-protection`, a 404 that `robots.txt` already blocks. That
-  is a zone setting (Scrape Shield), and the wrangler login is zone read-only.
+  seconds from the HTML cache, which serves most crawler visits. The crawl
+  also flagged the `/cdn-cgi/l/email-protection` 404 on `/privacy` and
+  `/terms`: that is Cloudflare Email Obfuscation, kept on deliberately, and
+  `robots.txt` has disallowed `/cdn-cgi/` for it since 2026-09-05. No action.
 
 ### Next checkpoint
 

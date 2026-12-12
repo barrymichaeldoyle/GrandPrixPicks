@@ -148,6 +148,13 @@ function offSeasonDates(
             date: light.date,
             label: labels[light.key] ?? light.label,
             past: light.lit,
+            // The opener's row links to its race page. This hub ranks for
+            // "f1 predictions" all winter, and that page is the one that has
+            // to be indexed and ranking a week before round 1.
+            raceSlug:
+              light.key === 'round-1' && opener
+                ? `${opener.slug}-${opener.season}`
+                : null,
           },
         ],
   );
@@ -460,7 +467,17 @@ function PredictionsThisWeekendPage() {
                           : 'text-base text-text'
                       }
                     >
-                      {row.label}
+                      {row.raceSlug ? (
+                        <Link
+                          to="/races/$raceSlug"
+                          params={{ raceSlug: row.raceSlug }}
+                          className="underline decoration-border-strong underline-offset-4 hover:decoration-text"
+                        >
+                          {row.label}
+                        </Link>
+                      ) : (
+                        row.label
+                      )}
                     </span>
                   </li>
                 ),

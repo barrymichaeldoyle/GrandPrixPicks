@@ -113,8 +113,8 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
     // Opens with what H2H means: `h2h f1 meaning` ranked 4.6 in October 2026
     // with 0 clicks from 48 impressions while the snippet never said.
     const description = biggestGap
-      ? `H2H is head-to-head: F1 drivers against their team-mates. ${biggestGap.drivers[0].displayName} ${battles?.seasonComplete ? 'beat' : 'leads'} ${biggestGap.drivers[1].displayName} ${biggestGap.drivers[0].total}-${biggestGap.drivers[1].total}. Qualifying, sprint and race records for every pairing.`
-      : `H2H is head-to-head: F1 drivers against their team-mates. Qualifying, sprint and race records for every ${SEASON} Formula 1 pairing.`;
+      ? `H2H is head-to-head: F1 drivers against their team-mates. ${biggestGap.drivers[0].displayName} ${battles?.seasonComplete ? 'beat' : 'leads'} ${biggestGap.drivers[1].displayName} ${biggestGap.drivers[0].total}-${biggestGap.drivers[1].total}. Qualifying and Grand Prix records for every pairing.`
+      : `H2H is head-to-head: F1 drivers against their team-mates. Qualifying and Grand Prix records for every ${SEASON} Formula 1 pairing.`;
 
     const meta = pageMeta({
       // "H2H in F1" first: `h2h f1 meaning` ranked 4.4 in October 2026 and

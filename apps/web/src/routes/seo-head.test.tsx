@@ -290,7 +290,7 @@ describe('SEO head metadata', () => {
 
     expect(title?.title.length).toBeLessThanOrEqual(60);
     expect(description?.content?.length).toBeLessThanOrEqual(160);
-    expect(description?.content).toContain('Qualifying, sprint and race');
+    expect(description?.content).toContain('Qualifying and Grand Prix records');
     expect(head.links).toEqual([
       {
         rel: 'canonical',

@@ -1,7 +1,7 @@
 import { api } from '@convex-generated/api';
 import { useQuery } from '@tanstack/react-query';
+import type { FunctionReturnType } from 'convex/server';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Flag, Timer } from 'lucide-react';
 
 import { DriverBadge } from '@/components/DriverBadge';
 import { NoticeCard } from '@/components/NoticeCard';
@@ -104,6 +104,11 @@ export const Route = createFileRoute('/f1-qualifying-standings')({
   },
 });
 
+type QualifyingChampionship = FunctionReturnType<
+  typeof api.qualifyingChampionship.getQualifyingChampionship
+>;
+type DriverRow = QualifyingChampionship['drivers'][number];
+
 /**
  * Pinned to a fixed locale and time zone, like `/f1-standings`: this document
  * is identical for every crawler and signed-out visitor, so a device-default
@@ -114,16 +119,30 @@ const LAST_UPDATED_FORMAT: UserDateSettings = {
   timezone: 'UTC',
 };
 
+/**
+ * The tables the page explains in "How scoring works". The source of truth is
+ * `RACE_POINTS` / `SPRINT_POINTS` in `apps/backend/convex/f1Standings.ts`;
+ * these only render them, and change when the sport changes them.
+ */
+const QUALIFYING_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] as const;
+const SPRINT_QUALIFYING_POINTS = [8, 7, 6, 5, 4, 3, 2, 1] as const;
+
+/** How many drivers each side of the Saturday/Sunday split names. */
+const GAP_LIMIT = 3;
+
+const linkClass = 'font-medium text-accent underline-offset-2 hover:underline';
+const sectionHeadingClass = 'font-title text-xl font-semibold text-text';
+
 function teamColor(team: string | null): string {
   return (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR;
 }
 
-/** "P4 in qualifying, P8 in the championship" — the fact both surfaces state. */
-function positionsSentence(entry: {
-  displayName: string;
-  qualifyingPosition: number;
-  championshipPosition: number;
-}): string {
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** "P4 in the qualifying championship, P8 in the World Championship." */
+function positionsSentence(entry: DriverRow): string {
   return `${entry.displayName}: P${entry.qualifyingPosition} in the qualifying championship, P${entry.championshipPosition} in the World Championship.`;
 }
 
@@ -131,74 +150,252 @@ function positionsSentence(entry: {
  * The secondary line under a driver's name on phones, carrying the Team and
  * Poles columns that only become columns once the viewport can afford them.
  */
-function driverSubline(driver: { team: string | null; wins: number }): string {
+function driverSubline(driver: DriverRow): string {
   const parts = [driver.team ? displayTeamName(driver.team) : '—'];
   if (driver.wins > 0) {
-    parts.push(`${driver.wins} ${driver.wins === 1 ? 'pole' : 'poles'}`);
+    parts.push(plural(driver.wins, 'pole', 'poles'));
   }
   return parts.join(' · ');
 }
 
-type Mover = {
-  driverId: string;
-  code: string;
-  displayName: string;
-  team: string | null;
-  nationality: string | null;
-  number: number | null;
-  qualifyingPosition: number;
-  championshipPosition: number;
-  delta: number;
-};
+/**
+ * The leader's line under the podium. Says who won or leads and where they
+ * stand in the real championship, because that comparison is the page.
+ */
+function leaderSentence(
+  leader: DriverRow,
+  roundsScored: number,
+  seasonComplete: boolean,
+): string {
+  const rounds = plural(roundsScored, 'round', 'rounds');
+  if (seasonComplete) {
+    return leader.championshipPosition === 1
+      ? `${leader.displayName} won on ${leader.qualifyingPoints} points after ${rounds}, and won the real championship too.`
+      : `${leader.displayName} won on ${leader.qualifyingPoints} points after ${rounds}, and finished P${leader.championshipPosition} in the real championship.`;
+  }
+  return leader.championshipPosition === 1
+    ? `${leader.displayName} leads on ${leader.qualifyingPoints} points after ${rounds}, and leads the real championship too.`
+    : `${leader.displayName} leads on ${leader.qualifyingPoints} points after ${rounds}, and is P${leader.championshipPosition} in the real championship.`;
+}
+
+function byGap(a: DriverRow, b: DriverRow): number {
+  return (
+    Math.abs(b.delta) - Math.abs(a.delta) ||
+    a.qualifyingPosition - b.qualifyingPosition
+  );
+}
+
+/**
+ * The drivers each table flatters most: the qualifying table first, then the
+ * real one. Split rather than one list ranked by size, because "who is better
+ * on Saturday" and "who is better on Sunday" are the two questions a reader
+ * brings, and one list sorted by distance mixed the answers together.
+ */
+function splitGaps(drivers: readonly DriverRow[]) {
+  return {
+    qualifying: drivers
+      .filter((d) => d.delta > 0)
+      .sort(byGap)
+      .slice(0, GAP_LIMIT),
+    races: drivers
+      .filter((d) => d.delta < 0)
+      .sort(byGap)
+      .slice(0, GAP_LIMIT),
+  };
+}
+
+/**
+ * A points share of the leader, in the row's team colour. Decorative: the
+ * number beside it is the fact, so the bar is hidden from assistive tech and
+ * from phones, where the column has no room for it.
+ */
+function PointsBar({
+  points,
+  max,
+  color,
+}: {
+  points: number;
+  max: number;
+  color: string;
+}) {
+  const share = max > 0 ? Math.max(0, Math.min(1, points / max)) : 0;
+  return (
+    <span
+      aria-hidden
+      className="hidden h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-surface-muted sm:block lg:w-28"
+    >
+      <span
+        className="block h-full rounded-full"
+        style={{ width: `${share * 100}%`, backgroundColor: color }}
+      />
+    </span>
+  );
+}
+
+/**
+ * The top three as a flat strip on the page background, each column topped
+ * with its team colour. The tables below repeat these rows, so this is the
+ * page's visual anchor rather than extra information: the one place a
+ * driver's poles, front rows and real position sit together in large type.
+ */
+function Podium({ drivers }: { drivers: readonly DriverRow[] }) {
+  return (
+    <ol className="grid gap-5 sm:grid-cols-3 sm:gap-8">
+      {drivers.map((driver) => (
+        <li
+          key={driver.driverId}
+          className="border-t-4 pt-3 sm:pt-4"
+          style={{ borderTopColor: teamColor(driver.team) }}
+        >
+          {/* Side by side on phones, so three drivers do not fill the
+              first screen; stacked once the three sit in a row. */}
+          <div className="flex items-end justify-between gap-4 sm:block">
+            <div className="min-w-0">
+              <p className="gpp-mono text-sm font-semibold text-text-muted">
+                P{driver.qualifyingPosition}
+              </p>
+              <p className="mt-1 truncate text-lg font-semibold text-text">
+                {driver.displayName}
+              </p>
+              <p className="text-sm text-text-muted">
+                {driver.team ? displayTeamName(driver.team) : '—'}
+              </p>
+            </div>
+            <p className="flex shrink-0 items-baseline gap-1.5 sm:mt-4">
+              <span className="font-title gpp-mono text-3xl font-semibold text-text sm:text-4xl">
+                {driver.qualifyingPoints}
+              </span>
+              <span className="text-sm text-text-muted">points</span>
+            </p>
+          </div>
+          <dl className="mt-3 grid grid-cols-3 gap-3 text-sm sm:mt-4">
+            <div>
+              <dt className="gpp-label">Poles</dt>
+              <dd className="gpp-mono mt-0.5 text-text">{driver.wins}</dd>
+            </div>
+            <div>
+              <dt className="gpp-label">Front rows</dt>
+              <dd className="gpp-mono mt-0.5 text-text">{driver.podiums}</dd>
+            </div>
+            <div>
+              <dt className="gpp-label">Championship</dt>
+              <dd className="gpp-mono mt-0.5 text-text">
+                P{driver.championshipPosition}
+              </dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /**
  * One driver whose two championship positions disagree.
  *
- * The delta glyph is decorative here: the line under it states both positions
- * in full, so a screen reader gets the fact rather than "up 4 places" with no
- * indication of up from what.
+ * The visible figures are decorative: the sr-only sentence states both
+ * positions in full, so a screen reader gets the fact rather than "+4" with
+ * no indication of up from what.
  */
-function MoverCard({ mover }: { mover: Mover }) {
+function GapRow({ driver }: { driver: DriverRow }) {
+  const up = driver.delta > 0;
   return (
-    <li className="flex items-center gap-3 border-t border-border/70 py-3 first:border-t-0 sm:border-t sm:first:border-t">
+    <li className="flex items-center gap-3 border-t border-border/70 py-3">
       <span aria-hidden className="shrink-0">
-        {/* The badge already carries the team colour, which is why these rows
-            have no colour bar of their own: it is the same mechanism the two
-            tables below use, at the same 3px.
-
-            `tooltipFocusable={false}` because this whole span is aria-hidden:
+        {/* `tooltipFocusable={false}` because this whole span is aria-hidden:
             a focusable trigger inside it would be reachable by keyboard and
-            invisible to a screen reader at the same time. The sr-only sentence
-            below carries what the badge shows. */}
+            invisible to a screen reader at the same time. */}
         <DriverBadge
-          code={mover.code}
-          team={mover.team}
-          displayName={mover.displayName}
-          number={mover.number}
-          nationality={mover.nationality}
+          code={driver.code}
+          team={driver.team}
+          displayName={driver.displayName}
+          number={driver.number}
+          nationality={driver.nationality}
           size="sm"
           prerenderTooltip={false}
           tooltipFocusable={false}
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
-          <span className="truncate font-medium text-text">
-            {mover.displayName}
-          </span>
-          <span aria-hidden className="shrink-0">
-            <RankDelta delta={mover.delta} />
-          </span>
+        <span className="block truncate font-medium text-text">
+          {driver.displayName}
         </span>
         <span className="mt-0.5 block text-xs text-text-muted">
           <span aria-hidden>
-            P{mover.qualifyingPosition} qualifying · P
-            {mover.championshipPosition} championship
+            P{driver.qualifyingPosition} qualifying · P
+            {driver.championshipPosition} championship
           </span>
-          <span className="sr-only">{positionsSentence(mover)}</span>
+          <span className="sr-only">{positionsSentence(driver)}</span>
         </span>
       </span>
+      <span
+        aria-hidden
+        className={`gpp-mono shrink-0 text-xl font-semibold ${
+          up ? 'text-delta-up' : 'text-delta-down'
+        }`}
+      >
+        {up ? '+' : '−'}
+        {Math.abs(driver.delta)}
+      </span>
     </li>
+  );
+}
+
+function GapList({
+  id,
+  title,
+  drivers,
+}: {
+  id: string;
+  title: string;
+  drivers: readonly DriverRow[];
+}) {
+  return (
+    <div>
+      <h3 id={id} className="mb-1 text-sm font-semibold text-text">
+        {title}
+      </h3>
+      {drivers.length > 0 ? (
+        <ul aria-labelledby={id}>
+          {drivers.map((driver) => (
+            <GapRow key={driver.driverId} driver={driver} />
+          ))}
+        </ul>
+      ) : (
+        <p className="border-t border-border/70 py-3 text-sm text-text-muted">
+          No one yet.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PointsScale({
+  label,
+  points,
+}: {
+  label: string;
+  points: readonly number[];
+}) {
+  return (
+    <div>
+      <p className="gpp-label mb-2">{label}</p>
+      <ol className="flex flex-wrap gap-1.5">
+        {points.map((value, index) => (
+          <li
+            key={index}
+            className="flex min-w-11 flex-col items-center rounded-md border border-border px-2 py-1.5"
+          >
+            <span className="gpp-mono text-xs text-text-muted">
+              P{index + 1}
+            </span>
+            <span className="gpp-mono text-sm font-semibold text-text">
+              {value}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -214,84 +411,75 @@ function F1QualifyingStandingsPage() {
     constructors,
     drivers,
     lastUpdated,
-    movers,
     roundsScored,
     season,
     seasonComplete,
   } = standings;
   const hasResults = drivers.length > 0 && roundsScored > 0;
   const leader = drivers[0];
+  const gaps = splitGaps(drivers);
+  const maxDriverPoints = leader?.qualifyingPoints ?? 0;
+  const maxTeamPoints = constructors[0]?.qualifyingPoints ?? 0;
 
   return (
     <div className="min-h-full bg-page">
       <div className="mx-auto max-w-4xl px-4 py-6">
         <PageHeader
           title={`${season} F1 Qualifying Championship`}
-          subtitle={
-            <>
-              {seasonComplete
-                ? `Who would have won the ${season} championship if only qualifying counted.`
-                : `Who would be leading the ${season} championship if only qualifying counted.`}{' '}
-              Qualifying is scored with the Grand Prix points table and sprint
-              qualifying with the sprint table.{' '}
-              {hasResults && leader ? (
-                seasonComplete ? (
-                  <>
-                    {leader.displayName} won on {leader.qualifyingPoints} points
-                    after {roundsScored}{' '}
-                    {roundsScored === 1 ? 'round' : 'rounds'}, and finished P
-                    {leader.championshipPosition} in the real championship.
-                  </>
-                ) : (
-                  <>
-                    {leader.displayName} leads on {leader.qualifyingPoints}{' '}
-                    points after {roundsScored}{' '}
-                    {roundsScored === 1 ? 'round' : 'rounds'}, and is P
-                    {leader.championshipPosition} in the real championship.
-                  </>
-                )
-              ) : null}
-            </>
-          }
-          actions={
-            hasResults && lastUpdated ? (
-              <p className="text-xs text-text-muted">
-                Last updated{' '}
-                <time dateTime={new Date(lastUpdated).toISOString()}>
-                  {formatDateLong(lastUpdated, LAST_UPDATED_FORMAT)}
-                </time>
-              </p>
-            ) : null
-          }
+          subtitle={`The ${season} season scored on qualifying alone, with every driver's real championship position alongside.`}
         />
 
-        {hasResults ? (
-          <div className="space-y-10">
-            {movers.length > 0 && (
-              <section aria-labelledby="biggest-movers">
+        {hasResults && leader ? (
+          <div className="mt-8 space-y-12">
+            <section aria-labelledby="qualifying-top-three">
+              <h2 id="qualifying-top-three" className="sr-only">
+                Top three
+              </h2>
+              <Podium drivers={drivers.slice(0, 3)} />
+              <div className="mt-4 flex flex-col gap-1 text-sm text-text-muted sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <p>{leaderSentence(leader, roundsScored, seasonComplete)}</p>
+                {lastUpdated ? (
+                  <p className="shrink-0 text-xs">
+                    Updated{' '}
+                    <time dateTime={new Date(lastUpdated).toISOString()}>
+                      {formatDateLong(lastUpdated, LAST_UPDATED_FORMAT)}
+                    </time>
+                  </p>
+                ) : null}
+              </div>
+            </section>
+
+            {gaps.qualifying.length > 0 || gaps.races.length > 0 ? (
+              <section aria-labelledby="qualifying-gaps">
                 <h2
-                  id="biggest-movers"
-                  className="mb-4 text-lg font-semibold text-text"
+                  id="qualifying-gaps"
+                  className={`${sectionHeadingClass} mb-4`}
                 >
-                  Drivers furthest from their championship position
+                  Biggest gaps to the real championship
                 </h2>
-                <ul className="grid gap-x-6 sm:grid-cols-2 sm:gap-y-4 lg:grid-cols-3">
-                  {movers.map((mover) => (
-                    <MoverCard key={mover.driverId} mover={mover} />
-                  ))}
-                </ul>
+                <div className="grid gap-8 sm:grid-cols-2">
+                  <GapList
+                    id="gaps-qualifying"
+                    title="Higher in qualifying"
+                    drivers={gaps.qualifying}
+                  />
+                  <GapList
+                    id="gaps-races"
+                    title="Higher in the championship"
+                    drivers={gaps.races}
+                  />
+                </div>
               </section>
-            )}
+            ) : null}
 
             <section aria-labelledby="qualifying-drivers">
               <h2
                 id="qualifying-drivers"
-                className="mb-3 flex items-center gap-2 text-lg font-semibold text-text"
+                className={`${sectionHeadingClass} mb-4`}
               >
-                <Timer className="h-5 w-5 text-accent" />
                 Drivers
               </h2>
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div className="overflow-x-auto border-y border-border">
                 {/*
                   Narrow columns are pinned on phones for the same reason as
                   `/f1-standings`: left to size itself the table hands slack to
@@ -305,14 +493,14 @@ function F1QualifyingStandingsPage() {
                     comparison.
                   </caption>
                   <thead>
-                    <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
+                    <tr className="text-left text-xs font-medium text-text-muted">
                       <th
                         scope="col"
-                        className="w-11 px-2 py-2.5 sm:w-auto sm:px-3"
+                        className="w-11 px-2 py-3 sm:w-auto sm:px-3 sm:pl-0"
                       >
                         Pos
                       </th>
-                      <th scope="col" className="px-2 py-2.5 sm:px-3">
+                      <th scope="col" className="px-2 py-3 sm:px-3">
                         Driver
                       </th>
                       {/* Team and the Saturday counts fold into the driver cell
@@ -320,25 +508,25 @@ function F1QualifyingStandingsPage() {
                           document still carries every team name. */}
                       <th
                         scope="col"
-                        className="hidden px-3 py-2.5 sm:table-cell"
+                        className="hidden px-3 py-3 sm:table-cell"
                       >
                         Team
                       </th>
                       <th
                         scope="col"
-                        className="hidden px-3 py-2.5 text-right sm:table-cell"
+                        className="hidden px-3 py-3 text-right sm:table-cell"
                       >
                         Poles
                       </th>
                       <th
                         scope="col"
-                        className="hidden px-3 py-2.5 text-right md:table-cell"
+                        className="hidden px-3 py-3 text-right md:table-cell"
                       >
                         Front rows
                       </th>
                       <th
                         scope="col"
-                        className="hidden px-3 py-2.5 text-right sm:table-cell"
+                        className="hidden px-3 py-3 text-right sm:table-cell"
                       >
                         <abbr title="World Drivers' Championship position">
                           WDC
@@ -346,7 +534,7 @@ function F1QualifyingStandingsPage() {
                       </th>
                       <th
                         scope="col"
-                        className="w-14 px-2 py-2.5 text-right sm:w-auto sm:px-3"
+                        className="w-14 px-2 py-3 text-right sm:w-auto sm:px-3"
                       >
                         {/* Named after what it compares rather than "Change":
                             the delta is this table against the World
@@ -358,7 +546,7 @@ function F1QualifyingStandingsPage() {
                       </th>
                       <th
                         scope="col"
-                        className="w-12 px-2 py-2.5 text-right sm:w-auto sm:px-3"
+                        className="w-12 px-2 py-3 text-right sm:w-auto sm:px-3 sm:pr-0"
                       >
                         <span className="sm:hidden">Pts</span>
                         <span className="hidden sm:inline">Points</span>
@@ -371,7 +559,7 @@ function F1QualifyingStandingsPage() {
                         key={driver.driverId}
                         className="border-t border-border/70"
                       >
-                        <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
+                        <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3 sm:pl-0">
                           {driver.qualifyingPosition}
                         </td>
                         <th
@@ -415,8 +603,17 @@ function F1QualifyingStandingsPage() {
                             <RankDelta delta={driver.delta} />
                           </span>
                         </td>
-                        <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
-                          {driver.qualifyingPoints}
+                        <td className="px-2 py-2.5 sm:px-3 sm:pr-0">
+                          <span className="flex items-center justify-end gap-3">
+                            <PointsBar
+                              points={driver.qualifyingPoints}
+                              max={maxDriverPoints}
+                              color={teamColor(driver.team)}
+                            />
+                            <span className="gpp-mono w-8 text-right font-semibold text-text">
+                              {driver.qualifyingPoints}
+                            </span>
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -429,12 +626,11 @@ function F1QualifyingStandingsPage() {
               <section aria-labelledby="qualifying-constructors">
                 <h2
                   id="qualifying-constructors"
-                  className="mb-3 flex items-center gap-2 text-lg font-semibold text-text"
+                  className={`${sectionHeadingClass} mb-4`}
                 >
-                  <Flag className="h-5 w-5 text-accent" />
                   Constructors
                 </h2>
-                <div className="overflow-x-auto rounded-xl border border-border">
+                <div className="overflow-x-auto border-y border-border">
                   <table className="w-full min-w-[19rem] border-collapse text-sm">
                     <caption className="sr-only">
                       {season} Formula 1 constructors scored on qualifying
@@ -442,16 +638,16 @@ function F1QualifyingStandingsPage() {
                       Constructors' Championship for comparison.
                     </caption>
                     <thead>
-                      <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
-                        <th scope="col" className="px-2 py-2.5 sm:px-3">
+                      <tr className="text-left text-xs font-medium text-text-muted">
+                        <th scope="col" className="px-2 py-3 sm:px-3 sm:pl-0">
                           Pos
                         </th>
-                        <th scope="col" className="px-2 py-2.5 sm:px-3">
+                        <th scope="col" className="px-2 py-3 sm:px-3">
                           Team
                         </th>
                         <th
                           scope="col"
-                          className="hidden px-2 py-2.5 text-right sm:table-cell sm:px-3"
+                          className="hidden px-2 py-3 text-right sm:table-cell sm:px-3"
                         >
                           <abbr title="World Constructors' Championship position">
                             WCC
@@ -459,14 +655,14 @@ function F1QualifyingStandingsPage() {
                         </th>
                         <th
                           scope="col"
-                          className="px-2 py-2.5 text-right sm:px-3"
+                          className="px-2 py-3 text-right sm:px-3"
                         >
                           <span className="sm:hidden">+/−</span>
                           <span className="hidden sm:inline">vs WCC</span>
                         </th>
                         <th
                           scope="col"
-                          className="px-2 py-2.5 text-right sm:px-3"
+                          className="px-2 py-3 text-right sm:px-3 sm:pr-0"
                         >
                           <span className="sm:hidden">Pts</span>
                           <span className="hidden sm:inline">Points</span>
@@ -479,7 +675,7 @@ function F1QualifyingStandingsPage() {
                           key={team.team}
                           className="border-t border-border/70"
                         >
-                          <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
+                          <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3 sm:pl-0">
                             {team.qualifyingPosition}
                           </td>
                           <th
@@ -509,8 +705,17 @@ function F1QualifyingStandingsPage() {
                               <RankDelta delta={team.delta} />
                             </span>
                           </td>
-                          <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
-                            {team.qualifyingPoints}
+                          <td className="px-2 py-2.5 sm:px-3 sm:pr-0">
+                            <span className="flex items-center justify-end gap-3">
+                              <PointsBar
+                                points={team.qualifyingPoints}
+                                max={maxTeamPoints}
+                                color={teamColor(team.team)}
+                              />
+                              <span className="gpp-mono w-8 text-right font-semibold text-text">
+                                {team.qualifyingPoints}
+                              </span>
+                            </span>
                           </td>
                         </tr>
                       ))}
@@ -520,80 +725,73 @@ function F1QualifyingStandingsPage() {
               </section>
             )}
 
-            <section aria-labelledby="how-this-is-scored">
+            <section aria-labelledby="how-scoring-works">
               <h2
-                id="how-this-is-scored"
-                className="mb-3 text-lg font-semibold text-text"
+                id="how-scoring-works"
+                className={`${sectionHeadingClass} mb-4`}
               >
-                How this is scored
+                How scoring works
               </h2>
-              <div className="gpp-reading-copy space-y-3 text-sm text-text-muted">
+              <div className="gpp-reading-copy space-y-4 text-sm text-text-muted">
                 <p>
-                  Formula 1 awards no points for qualifying, so this table
-                  borrows the ones it awards on Sunday: the Grand Prix points
-                  (25-18-15-12-10-8-6-4-2-1) go to the qualifying
-                  classification, and the sprint points (8-7-6-5-4-3-2-1) to
-                  sprint qualifying.
+                  Formula 1 gives no points for qualifying, so this table uses
+                  the race points. Qualifying scores like a Grand Prix and
+                  sprint qualifying scores like a sprint.
+                </p>
+                <div className="space-y-4 py-1">
+                  <PointsScale label="Qualifying" points={QUALIFYING_POINTS} />
+                  <PointsScale
+                    label="Sprint qualifying"
+                    points={SPRINT_QUALIFYING_POINTS}
+                  />
+                </div>
+                <p>
+                  Poles and front rows count qualifying only. A driver who sets
+                  no time scores nothing, and everyone behind them moves up a
+                  place.
                 </p>
                 <p>
-                  Poles and front rows count qualifying only, never sprint
-                  qualifying. A driver who sets no time scores nothing, and
-                  everyone behind them moves up a place. Points stay with the
-                  team a driver qualified for at that round, so a mid-season
-                  move takes nothing to the new team.
+                  Points stay with the team a driver qualified for at that
+                  round, so a mid-season move takes nothing to the new team.
                 </p>
                 <p>
-                  Positions come from the same published classifications that
-                  score the prediction game, so grid penalties do not change
-                  them.{' '}
-                  <Link
-                    to="/results-policy"
-                    className="font-medium text-accent underline-offset-2 hover:underline"
-                  >
-                    Read the results and penalties policy
+                  Grid penalties don’t change qualifying results.{' '}
+                  <Link to="/results-policy" className={linkClass}>
+                    Results and penalties policy
                   </Link>
-                  .
                 </p>
               </div>
             </section>
           </div>
         ) : (
           <NoticeCard
-            description={`No ${season} qualifying results yet. This table starts after the first qualifying session of the season.`}
+            className="mt-8"
+            description={`No ${season} qualifying results yet. The table starts after the first qualifying session.`}
           />
         )}
 
         <PicksCallToAction
-          className="mt-10"
+          className="mt-12"
           placement="f1_qualifying_standings"
         />
 
-        <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
-          <Link
-            to="/f1-standings"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+        <nav
+          aria-label="More F1 data"
+          className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm"
+        >
+          <Link to="/f1-standings" className={linkClass}>
             {season} F1 championship standings
           </Link>
-          <Link
-            to="/f1-team-mate-battles"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+          <Link to="/f1-team-mate-battles" className={linkClass}>
             Team-mate qualifying battles
           </Link>
-          <Link
-            to="/races"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+          <Link to="/races" className={linkClass}>
             {season} race calendar
           </Link>
-          <Link
-            to="/f1-predictions-this-weekend"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
-            Predict this weekend's qualifying
+          <Link to="/f1-predictions-this-weekend" className={linkClass}>
+            F1 predictions this weekend
           </Link>
-        </div>
+        </nav>
       </div>
     </div>
   );

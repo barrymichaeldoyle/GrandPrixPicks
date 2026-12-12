@@ -12,18 +12,28 @@ file that owns it, so a change there knows to update this.
   a new season moves picks, leagues and the season board to it.
 - **Boards and stats.** `getReportingSeason` (same file) is the open round's
   season while one is open, otherwise the season that raced last. The season,
-  friends and H2H leaderboards, the qualifying championship, team-mate
-  battles, profile stats and the recap's default season read it, so seeding
+  friends and H2H leaderboards, profile stats and the recap's default season
+  read it, so seeding
   next year in December leaves them on the finished season instead of an
   empty one. They move when round 1 opens for picks. Before 2026-12-09 they
   read `getCurrentSeason`, and seeding 2027 emptied the season board on prod
   for an hour.
 - **What has already happened.** `getLastRacedSeason` (same file) is the
   season of the race that started most recently. The season recap
-  (`seasonWrapUp.ts`), the default championship table
-  (`f1Standings.getF1Championship`) and the weekend board
+  (`seasonWrapUp.ts`) and the weekend board
   (`races.getWeekendLeaderboardRace`) use it, so they stay on the old season
   until the new one has raced.
+- **Results tables.** `getClassifiedSeason` (same file) is the newest season
+  with a published result for the sessions a table counts. The team-mate
+  battles (`h2h.getTeammateBattles`, every session), the qualifying
+  championship (qualifying and sprint qualifying) and the championship table
+  (`f1Standings.getF1Championship`, races and sprints) read it, and their
+  pages take the year for titles and copy from the payload. They keep last
+  season's final tables through the weeks round 1 is open but unrun (24
+  February to Bahrain qualifying in 2027), then each moves with the first
+  session it counts. Before 2026-12-12 the first two read
+  `getReportingSeason` and would have shown an empty 2027 from the day picks
+  opened, and `/f1-standings` was pinned to 2026 by a constant.
 - **The landing page.** With no upcoming race it shows `OffSeasonHero`, a
   start gantry whose lights mark the milestones to the opener in
   `apps/web/src/lib/calendar2027.ts`, and takes addresses for one email

@@ -1,5 +1,9 @@
+import type { SessionType } from '@grandprixpicks/shared/sessions';
+
+import type { Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import {
+  calendarRaces,
   loadLastStartedRace,
   loadLatestCalendarRace,
   loadNextUpcomingRace,
@@ -101,4 +105,61 @@ export async function getCurrentSeasonAndRound(
     season: latestRace?.season ?? FALLBACK_SEASON,
     round: latestRace?.round ?? 1,
   };
+}
+
+/**
+ * How many of the latest published results `getClassifiedSeason` reads. A
+ * season's opening weekend publishes at most four sessions, so this always
+ * reaches back past the boundary into the season before.
+ */
+const RECENT_RESULTS = 40;
+
+/**
+ * The newest season with a published result for one of `sessionTypes`: the
+ * season a results table has something to show for.
+ *
+ * `getReportingSeason` moves to next year the moment round 1 opens for picks,
+ * which is right for the boards players compete on and wrong for a table of
+ * what has happened: from then until the first session, the team-mate
+ * battles, the qualifying championship and the standings would show an empty
+ * season for weeks. Those read this instead, so they keep last season's final
+ * tables until the new one has something in it, then move on their own.
+ *
+ * Each table passes the sessions it counts. The standings move with the first
+ * race or sprint, not with qualifying: a qualifying result scores no points,
+ * and moving on it would show a table of zeros for a day.
+ *
+ * Read from results rather than the clock, so it updates the moment a result
+ * is published and needs no `Date.now()` unless nothing is published at all.
+ */
+export async function getClassifiedSeason(
+  ctx: Pick<QueryCtx, 'db'>,
+  sessionTypes: readonly SessionType[],
+): Promise<number> {
+  const recent = await ctx.db
+    .query('results')
+    .withIndex('by_publishedAt')
+    .order('desc')
+    .take(RECENT_RESULTS);
+  const raceIds = new Set<Id<'races'>>();
+  for (const result of recent) {
+    if (sessionTypes.includes(result.sessionType)) {
+      raceIds.add(result.raceId);
+    }
+  }
+  const races = [];
+  for (const raceId of raceIds) {
+    const race = await ctx.db.get('races', raceId);
+    if (race) {
+      races.push(race);
+    }
+  }
+  // Scenario fixtures in dev carry results too; they belong to no season.
+  const seasons = calendarRaces(races).map((race) => race.season);
+  if (seasons.length > 0) {
+    return Math.max(...seasons);
+  }
+  return (
+    (await getLastRacedSeason(ctx, Date.now())) ?? (await getCurrentSeason(ctx))
+  );
 }

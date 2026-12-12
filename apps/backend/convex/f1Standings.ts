@@ -5,7 +5,7 @@ import type { Doc } from './_generated/dataModel';
 import type { DatabaseReader } from './_generated/server';
 import { query } from './_generated/server';
 import { loadStintsForSeason, teamForRound } from './lib/lineups';
-import { getCurrentSeason, getLastRacedSeason } from './lib/season';
+import { getClassifiedSeason, getCurrentSeason } from './lib/season';
 import { sortByConstructorStanding } from './lib/teammateBattles';
 
 type ReadCtx = { db: DatabaseReader };
@@ -919,12 +919,11 @@ export const getF1Championship = query({
     includeHistory: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    // The table is about races that have been run, so the default is the
-    // season that last raced, not the one the calendar points at next.
+    // The table is about points that have been scored, so the default is the
+    // newest season with a race or sprint result, not the one the calendar
+    // points at next: a new season's qualifying alone would read as zeros.
     const season =
-      args.season ??
-      (await getLastRacedSeason(ctx, Date.now())) ??
-      (await getCurrentSeason(ctx));
+      args.season ?? (await getClassifiedSeason(ctx, CHAMPIONSHIP_SESSIONS));
     return await loadChampionship(ctx, season, args.includeHistory ?? false);
   },
 });

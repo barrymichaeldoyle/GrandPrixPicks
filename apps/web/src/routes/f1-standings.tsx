@@ -16,7 +16,12 @@ import { setChampionshipCacheHeaders } from '@/lib/championshipCacheHeaders';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { abbreviateGrandPrix, displayTeamName } from '@/lib/display';
 import { routeQuery } from '@/lib/routeQuery';
-import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
+import {
+  breadcrumbSchema,
+  CURRENT_SEASON,
+  pageMeta,
+  siteConfig,
+} from '@/lib/site';
 import {
   isSeasonComplete,
   partialRoundLabel,
@@ -29,8 +34,6 @@ import {
 } from '@/lib/standings';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 import { F1StorePageLink } from '@/components/race-writeups/RaceWriteupStoreLink';
-
-const SEASON = 2026;
 
 /**
  * The champion's merch, shown once the title is settled. Keyed to the driver
@@ -84,7 +87,6 @@ export const Route = createFileRoute('/f1-standings')({
     const [standings] = await Promise.all([
       context.queryClient.ensureQueryData(
         routeQuery(api.f1Standings.getF1Championship, {
-          season: SEASON,
           includeHistory: true,
         }),
       ),
@@ -97,6 +99,9 @@ export const Route = createFileRoute('/f1-standings')({
     const leader = standings?.drivers[0];
     const second = standings?.drivers[1];
     const lastRound = standings?.lastRound;
+    // From the data, never a constant: the query picks the newest season with
+    // a race or sprint result, so the page rolls over on its own after round 1.
+    const tableSeason = standings?.season ?? CURRENT_SEASON;
 
     // The race name earns its place in the title: "updated after the Dutch GP"
     // is the freshness signal a reader is looking for in the result. It is
@@ -105,7 +110,7 @@ export const Route = createFileRoute('/f1-standings')({
     // Once the last round is scored the table is final, and "(Final)" is
     // the freshness signal instead.
     const complete = standings ? isSeasonComplete(standings) : false;
-    const base = `${SEASON} F1 Standings: Drivers & Constructors`;
+    const base = `${tableSeason} F1 Standings: Drivers & Constructors`;
     const partial = standings ? partialRoundLabel(standings) : null;
     const dated = complete
       ? `${base} (Final)`
@@ -122,10 +127,10 @@ export const Route = createFileRoute('/f1-standings')({
         : 0;
     const description =
       leader && second && complete
-        ? `${SEASON} Formula 1 final championship standings: ${leader.displayName} won the title by ${second.gapToLeader} ${second.gapToLeader === 1 ? 'point' : 'points'} from ${second.displayName}. Full drivers' and constructors' tables.`
+        ? `${tableSeason} Formula 1 final championship standings: ${leader.displayName} won the title by ${second.gapToLeader} ${second.gapToLeader === 1 ? 'point' : 'points'} from ${second.displayName}. Full drivers' and constructors' tables.`
         : leader && second
-          ? `${SEASON} Formula 1 championship standings: ${leader.displayName} leads by ${second.gapToLeader} points after ${standings?.roundsScored} rounds, with ${roundsLeft} to go. Full drivers' and constructors' tables.`
-          : `${SEASON} Formula 1 championship standings: the full drivers' and constructors' points tables, updated after every race of the season.`;
+          ? `${tableSeason} Formula 1 championship standings: ${leader.displayName} leads by ${second.gapToLeader} points after ${standings?.roundsScored} rounds, with ${roundsLeft} to go. Full drivers' and constructors' tables.`
+          : `${tableSeason} Formula 1 championship standings: the full drivers' and constructors' points tables, updated after every race of the season.`;
 
     const pageUrl = `${siteConfig.url}${PATH}`;
     const graph: Record<string, unknown>[] = [
@@ -133,7 +138,7 @@ export const Route = createFileRoute('/f1-standings')({
         '@type': 'WebPage',
         '@id': `${pageUrl}#page`,
         url: pageUrl,
-        name: `${SEASON} F1 Championship Standings`,
+        name: `${tableSeason} F1 Championship Standings`,
         description,
         inLanguage: 'en',
         // Signals to crawlers how current the table is: this page's whole
@@ -158,8 +163,8 @@ export const Route = createFileRoute('/f1-standings')({
       graph.push({
         '@type': 'ItemList',
         '@id': `${pageUrl}#drivers`,
-        name: `${SEASON} F1 Drivers' Championship Standings`,
-        description: `Formula 1 ${SEASON} World Drivers' Championship standings.`,
+        name: `${tableSeason} F1 Drivers' Championship Standings`,
+        description: `Formula 1 ${tableSeason} World Drivers' Championship standings.`,
         url: pageUrl,
         numberOfItems: standings.drivers.length,
         // Positions are emitted 1, 2, 3… — ascending, in schema.org's sense,
@@ -414,7 +419,6 @@ function F1StandingsPage() {
   // it the entry would sit unwatched behind an infinite stale time.
   const { data: liveStandings } = useQuery(
     routeQuery(api.f1Standings.getF1Championship, {
-      season: SEASON,
       includeHistory: true,
     }),
   );
@@ -506,7 +510,7 @@ function F1StandingsPage() {
             to="/f1-qualifying-standings"
             className="font-medium text-accent underline-offset-2 hover:underline"
           >
-            {SEASON} qualifying championship
+            Qualifying championship
           </Link>
           <Link
             to="/f1-2027-driver-line-up"

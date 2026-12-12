@@ -23,11 +23,6 @@ import {
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 
-/**
- * Falls back only until the loader answers. `getTeammateBattles` derives the
- * season itself, so the page follows a rollover without an edit here.
- */
-const SEASON = CURRENT_SEASON;
 const PATH = '/f1-team-mate-battles';
 
 /**
@@ -44,28 +39,30 @@ const PATH = '/f1-team-mate-battles';
  * disqualifications, and grid penalties; repeating any of it here would be the
  * same idea said twice on one page.
  */
-const FAQS = [
-  {
-    question: 'What does H2H mean in Formula 1?',
-    answer:
-      'Head-to-head, usually shortened to H2H. It compares two drivers directly rather than placing them in the championship. On this page it always means the two drivers in the same team.',
-  },
-  {
-    question: 'What happens when a team changes its line-up mid-season?',
-    answer:
-      'The old pairing keeps the rounds it actually ran and the replacement starts a record of its own, each labelled with the rounds it covers. The two are never merged, because they are different contests.',
-  },
-  {
-    question: 'Do these records reset each season?',
-    answer: `Yes. Every record on this page covers the ${SEASON} season only.`,
-  },
-  {
-    question:
-      'Can a driver lead the head-to-head and still be behind on points?',
-    answer:
-      'Yes. The head-to-head counts sessions won, not points scored. A retirement from the lead costs a driver a full race win in points while changing only one session in this table.',
-  },
-] as const;
+function faqs(season: number) {
+  return [
+    {
+      question: 'What does H2H mean in Formula 1?',
+      answer:
+        'Head-to-head, usually shortened to H2H. It compares two drivers directly rather than placing them in the championship. On this page it always means the two drivers in the same team.',
+    },
+    {
+      question: 'What happens when a team changes its line-up mid-season?',
+      answer:
+        'The old pairing keeps the rounds it actually ran and the replacement starts a record of its own, each labelled with the rounds it covers. The two are never merged, because they are different contests.',
+    },
+    {
+      question: 'Do these records reset each season?',
+      answer: `Yes. Every record on this page covers the ${season} season only.`,
+    },
+    {
+      question:
+        'Can a driver lead the head-to-head and still be behind on points?',
+      answer:
+        'Yes. The head-to-head counts sessions won, not points scored. A retirement from the lead costs a driver a full race win in points while changing only one session in this table.',
+    },
+  ] as const;
+}
 type TeammateBattles = FunctionReturnType<typeof api.h2h.getTeammateBattles>;
 type BattleTeam = TeammateBattles['teams'][number];
 type BattleDriver = BattleTeam['drivers'][number];
@@ -102,6 +99,9 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
   },
   head: ({ loaderData }) => {
     const battles = loaderData?.battles;
+    // From the data, never a constant: the query stays on last season until
+    // the new one has a classified session, and the title must follow it.
+    const season = battles?.season ?? CURRENT_SEASON;
     const pairingCounts = pairingCountByTeam(battles?.teams ?? []);
     const biggestGap = [...(battles?.teams ?? [])].sort(
       (a, b) =>
@@ -114,12 +114,12 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
     // with 0 clicks from 48 impressions while the snippet never said.
     const description = biggestGap
       ? `H2H is head-to-head: F1 drivers against their team-mates. ${biggestGap.drivers[0].displayName} ${battles?.seasonComplete ? 'beat' : 'leads'} ${biggestGap.drivers[1].displayName} ${biggestGap.drivers[0].total}-${biggestGap.drivers[1].total}. Qualifying and Grand Prix records for every pairing.`
-      : `H2H is head-to-head: F1 drivers against their team-mates. Qualifying and Grand Prix records for every ${SEASON} Formula 1 pairing.`;
+      : `H2H is head-to-head: F1 drivers against their team-mates. Qualifying and Grand Prix records for every ${season} Formula 1 pairing.`;
 
     const meta = pageMeta({
       // "H2H in F1" first: `h2h f1 meaning` ranked 4.4 in October 2026 and
       // took 1 click from 56 impressions while the title read as a table.
-      title: `H2H in F1: ${SEASON} Team-mate Records | Grand Prix Picks`,
+      title: `H2H in F1: ${season} Team-mate Records | Grand Prix Picks`,
       description,
       path: PATH,
     });
@@ -136,7 +136,7 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
                 '@type': 'WebPage',
                 '@id': `${siteConfig.url}${PATH}#page`,
                 url: `${siteConfig.url}${PATH}`,
-                name: `${SEASON} F1 team-mate head-to-head records`,
+                name: `${season} F1 team-mate head-to-head records`,
                 description,
                 inLanguage: 'en',
                 isPartOf: { '@id': `${siteConfig.url}/#app` },
@@ -149,7 +149,7 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
               {
                 '@type': 'FAQPage',
                 '@id': `${siteConfig.url}${PATH}#faq`,
-                mainEntity: FAQS.map((faq) => ({
+                mainEntity: faqs(season).map((faq) => ({
                   '@type': 'Question',
                   name: faq.question,
                   acceptedAnswer: { '@type': 'Answer', text: faq.answer },
@@ -163,7 +163,7 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
                     {
                       '@type': 'ItemList',
                       '@id': `${siteConfig.url}${PATH}#matchups`,
-                      name: `${SEASON} F1 team-mate head-to-head records`,
+                      name: `${season} F1 team-mate head-to-head records`,
                       numberOfItems: battles.teams.length,
                       itemListOrder:
                         'https://schema.org/ItemListOrderUnordered',
@@ -285,6 +285,7 @@ function TeammateBattlesPage() {
     routeQuery(api.h2h.getTeammateBattles, {}),
   );
   const battles = liveBattles ?? initialBattles;
+  const season = battles.season;
   const hasData = battles.teams.some((team) => team.sessionsSettled > 0);
   const counts = battles.sessionCounts;
   const sprintSessions = counts.sprintQualifying + counts.sprint;
@@ -331,7 +332,7 @@ function TeammateBattlesPage() {
             // The hyphen is a break opportunity, and on a phone the heading
             // split as "team- / mate".
             <>
-              {SEASON} F1 <span className="whitespace-nowrap">team-mate</span>{' '}
+              {season} F1 <span className="whitespace-nowrap">team-mate</span>{' '}
               head-to-head
             </>
           }
@@ -359,7 +360,7 @@ function TeammateBattlesPage() {
           <>
             <table className="mt-8 w-full border-collapse text-sm">
               <caption className="sr-only">
-                {SEASON} Formula 1 team-mate head-to-head records: sessions won
+                {season} Formula 1 team-mate head-to-head records: sessions won
                 by each driver against their team-mate, in total, in qualifying
                 and in Grands Prix.
               </caption>
@@ -484,7 +485,7 @@ function TeammateBattlesPage() {
             Common questions
           </h2>
           <dl className="border-t border-border">
-            {FAQS.map((faq) => (
+            {faqs(season).map((faq) => (
               <div key={faq.question} className="border-b border-border py-4">
                 <dt className="font-medium text-text">{faq.question}</dt>
                 <dd className="gpp-reading-copy mt-1.5 text-sm text-text-muted">

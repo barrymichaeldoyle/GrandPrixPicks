@@ -9,7 +9,7 @@ import {
   loadSeasonResults,
   rankChampionship,
 } from './f1Standings';
-import { getReportingSeason } from './lib/season';
+import { getClassifiedSeason } from './lib/season';
 
 type ReadCtx = { db: DatabaseReader };
 
@@ -212,7 +212,8 @@ export async function loadQualifyingChampionship(ctx: ReadCtx, season: number) {
 export const getQualifyingChampionship = query({
   args: { season: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const season = args.season ?? (await getReportingSeason(ctx));
+    const season =
+      args.season ?? (await getClassifiedSeason(ctx, QUALIFYING_SESSIONS));
     return await loadQualifyingChampionship(ctx, season);
   },
 });

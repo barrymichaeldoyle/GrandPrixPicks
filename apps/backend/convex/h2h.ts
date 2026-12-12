@@ -24,6 +24,7 @@ import { coversRound, loadStintsForSeason, teamForRound } from './lib/lineups';
 import {
   getCurrentSeason,
   getCurrentSeasonAndRound,
+  getClassifiedSeason,
   getReportingSeason,
 } from './lib/season';
 import {
@@ -1083,7 +1084,16 @@ export const submitH2HPredictions = mutation({
 export const getTeammateBattles = query({
   args: { season: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const season = args.season ?? (await getReportingSeason(ctx));
+    // A results table: it stays on last season until the new one has a
+    // classified session, rather than reading empty from the day picks open.
+    const season =
+      args.season ??
+      (await getClassifiedSeason(ctx, [
+        'quali',
+        'sprint_quali',
+        'sprint',
+        'race',
+      ]));
 
     // Every pairing the season has had, retired ones included: a swap creates
     // a second record rather than continuing the first, so Verstappen's battle

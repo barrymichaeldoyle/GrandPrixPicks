@@ -4,7 +4,11 @@ import { convexTest } from 'convex-test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import schema from '../schema';
-import { getCurrentSeason, getReportingSeason } from './season';
+import {
+  getClassifiedSeason,
+  getCurrentSeason,
+  getReportingSeason,
+} from './season';
 
 const modules = import.meta.glob('../**/*.ts');
 
@@ -90,5 +94,65 @@ describe('getReportingSeason', () => {
     const reporting = await t.run(async (ctx) => await getReportingSeason(ctx));
 
     expect(reporting).toBe(2027);
+  });
+});
+
+describe('getClassifiedSeason', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function publish(
+    t: ReturnType<typeof convexTest>,
+    slug: string,
+    sessionType: 'quali' | 'race',
+    publishedAt: number,
+  ) {
+    await t.run(async (ctx) => {
+      const race = (await ctx.db.query('races').take(10)).find(
+        (row) => row.slug === slug,
+      );
+      await ctx.db.insert('results', {
+        raceId: race!._id,
+        sessionType,
+        classification: [],
+        publishedAt,
+        updatedAt: publishedAt,
+      });
+    });
+  }
+
+  it('keeps last season through the weeks round 1 is open but unrun', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(AFTER_TESTING);
+    const t = convexTest(schema, modules);
+    await seedBothSeasons(t);
+    await publish(t, 'round-23-2026', 'race', Date.UTC(2026, 11, 6, 15));
+
+    const seasons = await t.run(async (ctx) => ({
+      reporting: await getReportingSeason(ctx),
+      battles: await getClassifiedSeason(ctx, ['quali', 'race']),
+    }));
+
+    // Picks have moved to 2027; the results tables have nothing from it yet.
+    expect(seasons).toEqual({ reporting: 2027, battles: 2026 });
+  });
+
+  it('moves each table with the first session it counts', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(AFTER_TESTING);
+    const t = convexTest(schema, modules);
+    await seedBothSeasons(t);
+    await publish(t, 'round-23-2026', 'race', Date.UTC(2026, 11, 6, 15));
+    await publish(t, 'round-1-2027', 'quali', Date.UTC(2027, 2, 13, 17));
+
+    const seasons = await t.run(async (ctx) => ({
+      qualifying: await getClassifiedSeason(ctx, ['quali']),
+      standings: await getClassifiedSeason(ctx, ['race']),
+    }));
+
+    // Qualifying has a 2027 result to show; the points table waits for the
+    // race rather than reading as zeros.
+    expect(seasons).toEqual({ qualifying: 2027, standings: 2026 });
   });
 });

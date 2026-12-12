@@ -383,3 +383,44 @@ sync's clicks column under-counts.
   working: no change.
 - The season is over, so the next write-up checkpoint is Bahrain 2027, with a
   write-up published 4 to 6 weeks ahead (see the 2027 rollover).
+
+## 2026-12-12: off-season audit
+
+Impressions and position from the PostHog GSC sync (14 November to 9
+December, against the 28 days before). Google visitors are PostHog
+`$pageview`s with a Google referrer, because the sync drops anonymised queries.
+
+| Page                                 | Impr 28d / prior | Position 28d / prior | Google views 28d / prior |
+| ------------------------------------ | ---------------- | -------------------- | ------------------------ |
+| `/guides/f1-points-system-explained` | 1336 / 1176      | 39.4 / 40.0          | 0 / 2                    |
+| `/f1-predictions-this-weekend`       | 893 / 329        | 19.3 / 23.7          | 46 / 37                  |
+| `/f1-team-mate-battles`              | 855 / 507        | 7.0 / 7.1            | 33 / 25                  |
+| `/f1-standings`                      | 674 / 1034       | 42.1 / 38.6          | 6 / 9                    |
+| `/`                                  | 429 / 276        | 17.3 / 21.6          | 58 / 98                  |
+| `/f1-2027-calendar`                  | 307 / 93         | 44.6 / 54.8          | 6 / 2                    |
+| `/f1-qualifying-standings`           | 162 / 15         | 35.3 / 48.1          | 15 / 6                   |
+| `/f1-2027-driver-line-up`            | 86 / 30          | 14.4 / 25.6          | n/a                      |
+
+- Site-wide, weekly impressions rose from about 300 in September to about
+  1,800 in the week of 30 November, and the average position went from about
+  55 to about 24. Google visitors run 55 to 70 a week in race weeks.
+- Working: `/f1-team-mate-battles` (position 4 to 5 on "h2h f1 meaning" and
+  "race h2h meaning") and `/f1-predictions-this-weekend` ("free f1 predictions
+  this weekend" 2.9, "who will win f1 this weekend" 6.8, "f1 predictions" 18).
+  The Qatar and Abu Dhabi write-ups sent 50 and 27 Google views.
+- Not working: the points guide and `/f1-standings` hold page-four positions
+  on head terms ("f1 points system" 41, "f1 standings" 50). As before, that is
+  authority, not content. The 2027 calendar sits at 44 to 47 for "f1 calendar
+  2027" against formula1.com.
+- Fixed today: after the 2027 rollover, `/races` listed only 2027, so the
+  eleven 2026 write-ups and the other 2026 race pages had no inbound link. A
+  crawl of all 68 sitemap URLs found nothing else wrong: every page returns
+  200 with a self canonical, one h1, valid JSON-LD and unique titles and
+  descriptions.
+- The team-mate battles, standings and qualifying pages were redesigned the
+  same day (cards and bars replaced by tables). Their titles stayed the same.
+
+### Next checkpoint
+
+Mid-January: has `/f1-team-mate-battles` held position 7 after the redesign,
+and is the Bahrain 2027 race page indexed 4 to 6 weeks before 14 March.

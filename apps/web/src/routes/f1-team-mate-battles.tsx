@@ -335,7 +335,9 @@ function TeammateBattlesPage() {
               head-to-head
             </>
           }
-          subtitle={`Head-to-head (H2H) counts the sessions each driver finished ahead of their team-mate.${intro ? ` ${intro}` : ''}`}
+          // Opens with a definition: the page's biggest queries are "h2h f1
+          // meaning" and its variants, ranked 4 to 5 on this sentence.
+          subtitle={`Head-to-head (H2H) is which driver finished ahead of their team-mate in a session.${intro ? ` ${intro}` : ''}`}
           actions={
             battles.lastUpdated ? (
               <p className="text-xs text-text-muted">
@@ -400,27 +402,32 @@ function TeammateBattlesPage() {
                     className="border-b border-border/60"
                   >
                     <tr>
-                      <th
-                        id={headingId}
-                        scope="rowgroup"
-                        colSpan={4}
-                        className="scroll-mt-20 pt-4 pb-1 text-left text-xs font-medium text-text-muted"
-                      >
-                        {/* The team name is the pairing's permalink, so a
-                            record can be cited without a separate "#" link. */}
-                        <a
-                          href={`#${headingId}`}
-                          className="inline-flex items-center gap-2 hover:text-text"
+                      {/* A heading per team, as the cards had: "ferrari h2h
+                          2026" and its variants rank 5 to 7. A <th> may not
+                          hold a heading, so this row is a <td>. The team name
+                          doubles as the pairing's permalink. */}
+                      {/* The team name is three levels down (h2 > a > text),
+                          past the depth this rule looks. */}
+                      {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+                      <td colSpan={4} className="pt-4 pb-1">
+                        <h2
+                          id={headingId}
+                          className="scroll-mt-20 text-xs font-medium text-text-muted"
                         >
-                          <span
-                            aria-hidden
-                            className="h-3 w-1 rounded-full"
-                            style={{ backgroundColor: teamColor(team.team) }}
-                          />
-                          {displayTeamName(team.team)}
-                          {spanLabel ? ` · ${spanLabel}` : ''}
-                        </a>
-                      </th>
+                          <a
+                            href={`#${headingId}`}
+                            className="inline-flex items-center gap-2 hover:text-text"
+                          >
+                            <span
+                              aria-hidden
+                              className="h-3 w-1 rounded-full"
+                              style={{ backgroundColor: teamColor(team.team) }}
+                            />
+                            {displayTeamName(team.team)}
+                            {spanLabel ? ` · ${spanLabel}` : ''}
+                          </a>
+                        </h2>
+                      </td>
                     </tr>
                     <DriverRow driver={lead} rival={trail} team={team.team} />
                     <DriverRow driver={trail} rival={lead} team={team.team} />
@@ -429,13 +436,15 @@ function TeammateBattlesPage() {
                 );
               })}
             </table>
-            {sprintSessions > 0 ? (
-              <p className="mt-3 text-xs text-text-muted">
-                Totals also count {counts.sprintQualifying} sprint qualifying
-                sessions and {counts.sprint}{' '}
-                {counts.sprint === 1 ? 'sprint' : 'sprints'}.
-              </p>
-            ) : null}
+            <p className="mt-3 text-xs text-text-muted">
+              Totals count all {battles.sessionsCounted} classified sessions:{' '}
+              {counts.qualifying} qualifying, {counts.race}{' '}
+              {counts.race === 1 ? 'Grand Prix' : 'Grands Prix'}
+              {sprintSessions > 0
+                ? `, ${counts.sprintQualifying} sprint qualifying and ${counts.sprint} ${counts.sprint === 1 ? 'sprint' : 'sprints'}`
+                : ''}
+              .
+            </p>
           </>
         )}
 
@@ -449,9 +458,11 @@ function TeammateBattlesPage() {
           <div className="gpp-reading-copy space-y-3 text-sm text-text-muted">
             <p>
               A driver wins a session by finishing ahead of their team-mate in
-              the official classification. Retirements and disqualifications
-              still count, because the classification still orders those
-              drivers. A session neither driver started isn’t counted.
+              the official classification. Qualifying H2H counts qualifying
+              sessions and race H2H counts Grands Prix. Retirements and
+              disqualifications still count, because the classification still
+              orders those drivers. A session neither driver started isn’t
+              counted.
             </p>
             <p>
               Grid penalties don’t change qualifying results.{' '}

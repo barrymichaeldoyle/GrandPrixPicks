@@ -66,7 +66,11 @@ scripts/gpp.mjs usage [--days N] [--skill name] [--session id,...]
   race-only field. `topic` is checked against `NEWS_TOPICS`
   (`packages/shared/src/newsTopics.ts`, which the CLI imports directly) before
   any call, each result line shows the story's topic, and a story that would
-  have none gets a `NO TOPIC` line. Editorial rules live in the
+  have none gets a `NO TOPIC` line. A story that would render without a team
+  colour (no `team`, stored or given, and no `driverCodes`) but whose text
+  names exactly one team, or a roster driver of one team, gets a
+  `NO TEAM: it names ... Add "team": "..."` line (`scripts/news-team.mjs`).
+  The global result line shows the team a real run would store. Editorial rules live in the
   `publish-race-news` skill.
 - **`news list`** shows each item's topic first among its tags (`no topic`
   when it has none); `news show` prints the whole row, `topic` included.

@@ -82,6 +82,14 @@ the same on the feed, the write-up and the landing hero:
 
 `team` is kept on a republish that omits it.
 
+Global news has no `driverCodes`, so its only colour is `team`. Set it whenever
+the story belongs to one team, including a story about a driver who is not on
+the grid ("Herta turned down Cadillac's reserve role" is Cadillac) or one that
+names a single driver in passing ("Global Kart, with Antonelli as ambassador"
+is Mercedes). Leave a story about F1 as a whole neutral. The dry run prints
+`NO TEAM: it names ...` when a story with no colour names exactly one team or
+its driver. Follow it unless the story is not really that team's.
+
 ## Give every story a topic
 
 `topic` is what the story is about, and the news API serves and filters on

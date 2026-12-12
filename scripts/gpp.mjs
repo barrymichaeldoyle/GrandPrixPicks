@@ -17,8 +17,10 @@ import { pathToFileURL } from 'node:url';
 
 // The one list of story topics. Node runs the TypeScript file directly.
 import { NEWS_TOPICS } from '../packages/shared/src/newsTopics.ts';
+import { teams as TEAM_COLORS } from '../packages/shared/src/tokens.ts';
 import { checkCall } from './convex-args.mjs';
 import { findDuplicates } from './news-duplicates.mjs';
+import { suggestTeam } from './news-team.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const backendDir = path.join(repoRoot, 'apps/backend');
@@ -732,6 +734,9 @@ function newsPublish(file, flags) {
       );
     }
     warnNoTopic(res.topic);
+    if (!res.team && (res.driverCodes ?? []).length === 0) {
+      warnNoTeam(item, flags);
+    }
   }
   if (!apply) {
     console.log('dry run. Re-run with --apply to publish.');
@@ -755,8 +760,11 @@ function publishGlobalNews(item, apply, flags) {
   // A real run returns the row's id, so the topic is read from the item.
   const topic = typeof res === 'object' && res ? res.topic : item.topic;
   bits.push(topic ?? 'no topic');
-  if (item.team) {
-    bits.push(item.team);
+  // A dry run reports the team a real run would store, the stored one
+  // included; a real run returns only the id.
+  const team = item.team ?? (typeof res === 'object' ? res?.team : undefined);
+  if (team) {
+    bits.push(team);
   }
   bits.push(
     `source ${
@@ -770,6 +778,31 @@ function publishGlobalNews(item, apply, flags) {
     console.log('  VALIDATION: globalNews:publish would reject this item');
   }
   warnNoTopic(topic);
+  if (!team) {
+    warnNoTeam(item, flags);
+  }
+}
+
+// A story with no team renders grey. Most stories name their team, so say
+// which one when the text points at exactly one. See `scripts/news-team.mjs`.
+let rosterForTeams;
+function warnNoTeam(item, flags) {
+  rosterForTeams ??= (convexRun('drivers:listDrivers', {}, flags) ?? []).map(
+    (d) => ({
+      name: d.familyName ?? d.displayName?.split(' ').pop(),
+      team: d.team,
+    }),
+  );
+  const hint = suggestTeam(
+    `${item.headline ?? ''}\n${item.body ?? ''}`,
+    Object.keys(TEAM_COLORS),
+    rosterForTeams,
+  );
+  if (hint) {
+    console.log(
+      `  NO TEAM: it names ${hint.names.join(', ')}. Add "team": "${hint.team}" for its colours.`,
+    );
+  }
 }
 
 // Every story gets a topic: the news API serves it and filters on it. A

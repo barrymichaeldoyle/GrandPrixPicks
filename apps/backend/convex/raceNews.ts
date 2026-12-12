@@ -781,6 +781,9 @@ export const publish = internalMutation({
         headline: args.headline,
         affectsSessions: affectsSessions,
         driverCodes,
+        // The explicit team a real run would store, so the CLI can tell a
+        // story that will render grey from one that keeps its stored team.
+        team: args.team ?? existing?.team,
         topic,
         gridPositions: grid?.resolved.length,
         // Must be empty before the real run: each entry is a row linking to a

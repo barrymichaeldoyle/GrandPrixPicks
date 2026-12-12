@@ -2232,6 +2232,25 @@
       "expiresAt": "2026-12-12T09:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b1c1fb28f298016c64d1509"
+    },
+    {
+      "id": "329e3fd0c78cd4925b532cb34c6095eaa7903c5410a74754b6236366f6ba1771",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": "abu-dhabi-2026",
+          "key": "norris-russell-track-limits-investigation-abu-dhabi",
+          "revision": "21b68c27a6e2a1e3737a64c1e4d2db714ff5dbeec8a2925154aaeabb123bcf15"
+        }
+      ],
+      "text": "The FIA has thrown out McLaren's review of Norris's Abu Dhabi penalty. The five seconds stand, and Red Bull keeps third in the constructors' by a point, worth around $10m.",
+      "link": "https://grandprixpicks.com/f1-2026-abu-dhabi-grand-prix-predictions?story=norris-russell-track-limits-investigation-abu-dhabi",
+      "imageUrl": "https://grandprixpicks.com/og/news?race=abu-dhabi-2026&story=norris-russell-track-limits-investigation-abu-dhabi&v=21b68c27a6e2",
+      "dueAt": "2026-12-12T16:30:00.000Z",
+      "expiresAt": "2026-12-13T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

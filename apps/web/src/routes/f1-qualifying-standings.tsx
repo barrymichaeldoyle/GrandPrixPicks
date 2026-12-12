@@ -11,7 +11,7 @@ import { setChampionshipCacheHeaders } from '@/lib/championshipCacheHeaders';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { displayTeamName } from '@/lib/display';
 import { routeQuery } from '@/lib/routeQuery';
-import { pageMeta, siteConfig } from '@/lib/site';
+import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 
@@ -59,6 +59,12 @@ export const Route = createFileRoute('/f1-qualifying-standings')({
                   }
                 : {}),
             },
+            breadcrumbSchema('/f1-qualifying-standings', [
+              {
+                name: 'Qualifying championship',
+                path: '/f1-qualifying-standings',
+              },
+            ]),
             {
               '@type': 'ItemList',
               name: `${standings.season} F1 Qualifying Championship Standings`,

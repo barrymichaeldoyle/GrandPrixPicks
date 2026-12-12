@@ -488,11 +488,16 @@ function raceDescription(
 
   // For a race nobody has run yet, the differentiator is the venue: how hard
   // it is to pass there is exactly the judgement a player is about to make.
-  const facts = getCircuitSeoFacts(getCircuitForRace(race.slug)?.slug ?? '');
+  const circuit = getCircuitForRace(race.slug);
+  const facts = getCircuitSeoFacts(circuit?.slug ?? '');
   if (facts) {
     return `Pick your top 5 for the ${race.season} ${race.name} at ${facts.shortName}, where overtaking is ${facts.overtaking} and upset risk is ${facts.upsetRisk}. Free to play.`;
   }
-  return `Pick your top 5 finishers for the ${race.season} ${race.name} and compete on the season leaderboard.`;
+  // A venue with no guide yet (Sakhir, Jeddah, Portimão and Istanbul Park in
+  // 2027) has no judgement to quote, so name the circuit and the second game
+  // instead: the old one-liner was 96 characters, too short to fill a snippet.
+  const venue = circuit ? ` at ${circuit.name}` : '';
+  return `Pick your top 5 for the ${race.season} ${race.name}${venue}, and the winner of every team-mate battle. Free to play.`;
 }
 
 /**

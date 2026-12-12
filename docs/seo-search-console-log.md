@@ -419,6 +419,20 @@ December, against the 28 days before). Google visitors are PostHog
   descriptions.
 - The team-mate battles, standings and qualifying pages were redesigned the
   same day (cards and bars replaced by tables). Their titles stayed the same.
+- A same-day check against the battles page's queries found the redesign had
+  dropped what it ranks on: the "H2H is..." definition ("h2h f1 meaning",
+  position 4 to 5), the per-team h2 headings ("ferrari h2h 2026", 5 to 7) and
+  the session counts. All three are back, plus a line saying what race H2H
+  counts. Standings and qualifying rank on their titles and tables, which
+  stayed.
+- Also fixed: the 2027 race pages at venues with no circuit guide had 96 to
+  102 character descriptions (now 121 to 145), and the qualifying page had
+  no BreadcrumbList.
+- Left alone: cold (uncached) SSR takes 0.7 to 1.3 seconds against about 0.1
+  seconds from the HTML cache, which serves most crawler visits. Cloudflare
+  Email Obfuscation rewrites the `mailto:` links on `/privacy` and `/terms` to
+  `/cdn-cgi/l/email-protection`, a 404 that `robots.txt` already blocks. That
+  is a zone setting (Scrape Shield), and the wrangler login is zone read-only.
 
 ### Next checkpoint
 

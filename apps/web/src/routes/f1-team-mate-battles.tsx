@@ -7,13 +7,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { FunctionReturnType } from 'convex/server';
 
 import { DriverBadge } from '@/components/DriverBadge';
+import { NoticeCard } from '@/components/NoticeCard';
 import { PageHeader } from '@/components/PageHeader';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { displayTeamName, pairingRoundSpanLabel } from '@/lib/display';
 import { hashId } from '@/lib/hashId';
 import { pairingAnchorAliases, pairingAnchorIds } from '@/lib/pairingAnchors';
 import { routeQuery } from '@/lib/routeQuery';
-import { teammateBattleSummary } from '@/lib/teammateBattleSummary';
 import {
   breadcrumbSchema,
   CURRENT_SEASON,
@@ -39,7 +39,7 @@ const PATH = '/f1-team-mate-battles';
  * answered in words: "h2h f1 meaning" (11.0), "f1 head to head" (51.0), "race
  * h2h" (52.0), "f1 team mate head to head" (53.0).
  *
- * Each answer covers ground the "How these records are counted" section below
+ * Each answer covers ground the "How records are counted" section below
  * does not. That section owns what a session win is, retirements and
  * disqualifications, and grid penalties; repeating any of it here would be the
  * same idea said twice on one page.
@@ -194,80 +194,86 @@ function teamColor(team: string): string {
   return TEAM_COLORS[team] || FALLBACK_TEAM_COLOR;
 }
 
-function TallyBar({ lead, trail }: { lead: number; trail: number }) {
-  const total = lead + trail;
-  const leadShare = total === 0 ? 50 : Math.round((lead / total) * 100);
-
-  return (
-    <div
-      className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
-      aria-hidden
-    >
-      <div className="bg-accent" style={{ width: `${leadShare}%` }} />
-      <div className="bg-border" style={{ width: `${100 - leadShare}%` }} />
-    </div>
-  );
+function margin(team: BattleTeam): number {
+  return team.drivers[0].total - team.drivers[1].total;
 }
 
-function Driver({
+/** A score cell: the higher of the two numbers in a pairing is the bright one. */
+function scoreClass(mine: number, theirs: number): string {
+  return `gpp-mono px-2 py-1.5 text-right ${
+    mine > theirs ? 'font-semibold text-text' : 'text-text-muted'
+  }`;
+}
+
+/**
+ * The opening lines: the most one-sided record and the closest one, which are
+ * the two a reader scans the table for. The closest only counts pairings that
+ * have run at least half the season's sessions, so a one-round stand-in pair
+ * at 1-1 does not outrank a full season at 30-28.
+ */
+function summary(battles: TeammateBattles): string | null {
+  const settled = battles.teams.filter((team) => team.sessionsSettled > 0);
+  const widest = [...settled].sort((a, b) => margin(b) - margin(a))[0];
+  if (!widest) {
+    return null;
+  }
+  const closest = settled
+    .filter(
+      (team) =>
+        team !== widest && team.sessionsSettled * 2 >= battles.sessionsCounted,
+    )
+    .sort((a, b) => margin(a) - margin(b))[0];
+  const done = battles.seasonComplete;
+
+  const [a, b] = widest.drivers;
+  const lines = [
+    `${a.displayName} ${done ? 'beat' : 'leads'} ${b.displayName} ${a.total}-${b.total}, the most one-sided record ${done ? 'of the season' : 'so far'}.`,
+  ];
+  if (closest) {
+    const [c, d] = closest.drivers;
+    lines.push(
+      c.total === d.total
+        ? `${c.displayName} and ${d.displayName} ${done ? 'finished' : 'are'} level at ${c.total}-${d.total}.`
+        : `The closest ${done ? 'was' : 'is'} at ${displayTeamName(closest.team)}, where ${c.displayName} ${done ? 'beat' : 'leads'} ${d.displayName} ${c.total}-${d.total}.`,
+    );
+  }
+  return lines.join(' ');
+}
+
+/** One driver's line in a pairing. The leader's numbers are the bright ones. */
+function DriverRow({
   driver,
+  rival,
   team,
-  align,
 }: {
   driver: BattleDriver;
+  rival: BattleDriver;
   team: string;
-  align: 'left' | 'right';
-}) {
-  const name = (
-    <span className="hidden truncate text-base text-text-muted sm:inline">
-      {driver.displayName}
-    </span>
-  );
-  const badge = (
-    // Every Driver here renders inside the `aria-hidden` half of the card,
-    // whose content the `sr-only` summary above it already states in prose.
-    // Leaving the tooltip trigger focusable put 22 tab stops on this page
-    // inside a region assistive tech is told is not there.
-    <DriverBadge
-      code={driver.code}
-      team={team}
-      displayName={driver.displayName}
-      number={driver.number}
-      nationality={driver.nationality}
-      tooltipFocusable={false}
-    />
-  );
-
-  return (
-    <div
-      className={`flex min-w-0 flex-1 items-center gap-2 ${
-        align === 'right' ? 'justify-end' : ''
-      }`}
-    >
-      {align === 'left' ? badge : name}
-      {align === 'left' ? name : badge}
-    </div>
-  );
-}
-
-function ScoreBreakdown({
-  label,
-  lead,
-  trail,
-  sprint = false,
-}: {
-  label: string;
-  lead: number;
-  trail: number;
-  sprint?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-center gap-1.5">
-      <dt className={sprint ? 'text-sprint-text' : undefined}>{label}</dt>
-      <dd className="gpp-mono font-semibold text-text">
-        {lead}-{trail}
-      </dd>
-    </div>
+    <tr>
+      <th scope="row" className="py-1.5 pr-2 pl-3 text-left font-normal">
+        <span className="flex items-center gap-2">
+          <DriverBadge
+            code={driver.code}
+            team={team}
+            displayName={driver.displayName}
+            number={driver.number}
+            nationality={driver.nationality}
+            size="sm"
+            prerenderTooltip={false}
+          />
+          <span className="truncate text-text">{driver.displayName}</span>
+        </span>
+      </th>
+      <td className={scoreClass(driver.total, rival.total)}>{driver.total}</td>
+      <td className={scoreClass(driver.qualifying, rival.qualifying)}>
+        {driver.qualifying}
+      </td>
+      <td className={`${scoreClass(driver.race, rival.race)} pr-0`}>
+        {driver.race}
+      </td>
+    </tr>
   );
 }
 
@@ -280,11 +286,11 @@ function TeammateBattlesPage() {
   );
   const battles = liveBattles ?? initialBattles;
   const hasData = battles.teams.some((team) => team.sessionsSettled > 0);
-  const sprintSessions =
-    battles.sessionCounts.sprintQualifying + battles.sessionCounts.sprint;
-  const includeSprints = sprintSessions > 0;
+  const counts = battles.sessionCounts;
+  const sprintSessions = counts.sprintQualifying + counts.sprint;
   const pairingCounts = pairingCountByTeam(battles.teams);
   const anchorIds = pairingAnchorIds(battles.teams);
+  const intro = summary(battles);
   // A pairing heading is keyed alphabetically so the anchor survives the duel
   // flipping, but someone quoting the record writes it in the order they said
   // it ("Verstappen leads Hadjar" -> #verstappen-hadjar). The browser does
@@ -319,7 +325,7 @@ function TeammateBattlesPage() {
 
   return (
     <div className="min-h-full bg-page">
-      <div className="mx-auto max-w-5xl px-4 py-6">
+      <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title={
             // The hyphen is a break opportunity, and on a phone the heading
@@ -329,226 +335,132 @@ function TeammateBattlesPage() {
               head-to-head
             </>
           }
-          subtitle={
-            <p className="text-base">
-              Head-to-head (H2H) is which driver finished ahead of their
-              team-mate in a session. The season-long record for every pairing,
-              based on official qualifying, sprint and race classifications.
-            </p>
-          }
+          subtitle={`Head-to-head (H2H) counts the sessions each driver finished ahead of their team-mate.${intro ? ` ${intro}` : ''}`}
           actions={
             battles.lastUpdated ? (
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
-                <span>
-                  Updated{' '}
-                  <time dateTime={new Date(battles.lastUpdated).toISOString()}>
-                    {formatDateLong(battles.lastUpdated, LAST_UPDATED_FORMAT)}
-                  </time>
-                </span>
-                <span aria-hidden>·</span>
-                <span>{battles.sessionsCounted} classified sessions</span>
-                <span>
-                  ({battles.sessionCounts.qualifying} qualifying ·{' '}
-                  {battles.sessionCounts.race}{' '}
-                  {battles.sessionCounts.race === 1 ? 'race' : 'races'}
-                  {includeSprints ? (
-                    <>
-                      {' '}
-                      ·{' '}
-                      <span className="text-sprint-text">
-                        {battles.sessionCounts.sprintQualifying} sprint
-                        qualifying · {battles.sessionCounts.sprint}{' '}
-                        {battles.sessionCounts.sprint === 1
-                          ? 'sprint'
-                          : 'sprints'}
-                      </span>
-                    </>
-                  ) : null}
-                  )
-                </span>
+              <p className="text-xs text-text-muted">
+                Updated{' '}
+                <time dateTime={new Date(battles.lastUpdated).toISOString()}>
+                  {formatDateLong(battles.lastUpdated, LAST_UPDATED_FORMAT)}
+                </time>
               </p>
             ) : null
           }
         />
 
         {!hasData ? (
-          <p className="rounded-sm border border-border bg-surface px-4 py-6 text-base text-text-muted">
-            No sessions have been classified yet this season. Records appear
-            here once the first qualifying session is published.
-          </p>
+          <NoticeCard
+            className="mt-8"
+            description="No sessions classified yet this season."
+          />
         ) : (
-          <div className="grid gap-x-10 gap-y-3 border-y border-border py-3 lg:grid-cols-2">
-            {battles.teams.map((team, index) => {
-              const [lead, trail] = team.drivers;
-              const drawn = lead.total === trail.total;
-              const headingId = anchorIds.get(team.matchupId)!;
-              const spanLabel =
-                pairingCounts.get(team.team)! > 1 && team.fromRound != null
-                  ? pairingRoundSpanLabel(team.fromRound, team.toRound)
-                  : null;
-              const isUnpairedLastTeam =
-                battles.teams.length % 2 === 1 &&
-                index === battles.teams.length - 1;
-
-              return (
-                <section
-                  key={team.matchupId}
-                  aria-labelledby={headingId}
-                  className={`group py-4 ${
-                    isUnpairedLastTeam
-                      ? 'lg:col-span-2 lg:mx-auto lg:w-[calc(50%-1.25rem)]'
-                      : ''
-                  }`}
-                >
-                  <div className="mb-4 flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className="h-3 w-1 rounded-full"
-                      style={{ backgroundColor: teamColor(team.team) }}
-                    />
-                    <h2
-                      id={headingId}
-                      className="text-base font-semibold text-text"
-                    >
-                      {displayTeamName(team.team)}
-                      {/* A real space, not only a margin, so the heading's
-                          text reads "Red Bull Rounds 1–11" and not
-                          "Red BullRounds 1–11". */}
-                      {spanLabel ? ' ' : null}
-                      {spanLabel ? (
-                        <span className="ml-1 font-normal text-text-muted">
-                          {spanLabel}
-                        </span>
-                      ) : null}
-                    </h2>
-                    {/*
-                      An anchor nobody can see is an anchor nobody cites, so the
-                      link has to be reachable — but a permalink is a background
-                      affordance, not a call to action, so it stays quiet until
-                      the pairing is hovered and appears on keyboard focus.
-                      A touch screen has no hover, so there it is always shown,
-                      with a finger-sized hit area: invisible, it still caught
-                      taps and jumped the page.
-                    */}
-                    <a
-                      href={`#${headingId}`}
-                      className="rounded-sm px-1 text-sm text-text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-accent focus-visible:opacity-100 pointer-coarse:-my-3 pointer-coarse:min-w-11 pointer-coarse:py-3 pointer-coarse:text-center pointer-coarse:opacity-100"
-                    >
-                      <span aria-hidden>#</span>
-                      <span className="sr-only">
-                        Link to {displayTeamName(team.team)} head-to-head
-                      </span>
-                    </a>
-                  </div>
-
-                  <p className="sr-only">
-                    {teammateBattleSummary(
-                      lead,
-                      trail,
-                      includeSprints,
-                      battles.seasonComplete,
-                    )}
-                  </p>
-
-                  <div aria-hidden>
-                    <div className="flex items-center gap-3 sm:gap-5">
-                      <Driver driver={lead} team={team.team} align="left" />
-
-                      <div className="shrink-0 text-center">
-                        <p className="font-title gpp-mono text-xl font-semibold text-text">
-                          {lead.total}
-                          <span className="mx-1 text-text-muted">-</span>
-                          {trail.total}
-                        </p>
-                        <p className="text-sm text-text-muted">
-                          {drawn ? 'All square' : 'Sessions won'}
-                        </p>
-                      </div>
-
-                      <Driver driver={trail} team={team.team} align="right" />
-                    </div>
-
-                    <div className="mt-3">
-                      <TallyBar lead={lead.total} trail={trail.total} />
-                      <dl
-                        className={`mt-2 grid gap-x-4 gap-y-1 text-base text-text-muted ${
-                          includeSprints
-                            ? 'grid-cols-2'
-                            : 'grid-cols-2 sm:flex sm:justify-center sm:gap-6'
-                        }`}
+          <>
+            <table className="mt-8 w-full border-collapse text-sm">
+              <caption className="sr-only">
+                {SEASON} Formula 1 team-mate head-to-head records: sessions won
+                by each driver against their team-mate, in total, in qualifying
+                and in Grands Prix.
+              </caption>
+              <thead className="border-b border-border text-left text-xs font-medium text-text-muted">
+                <tr>
+                  <th scope="col" className="py-2.5 pr-2 font-medium">
+                    Driver
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-16 px-2 py-2.5 text-right font-medium sm:w-24"
+                  >
+                    Total
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-16 px-2 py-2.5 text-right font-medium sm:w-24"
+                  >
+                    <span className="sm:hidden">Quali</span>
+                    <span className="hidden sm:inline">Qualifying</span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-14 py-2.5 pl-2 text-right font-medium sm:w-24"
+                  >
+                    Race
+                  </th>
+                </tr>
+              </thead>
+              {battles.teams.map((team) => {
+                const [lead, trail] = team.drivers;
+                const headingId = anchorIds.get(team.matchupId)!;
+                const spanLabel =
+                  pairingCounts.get(team.team)! > 1 && team.fromRound != null
+                    ? pairingRoundSpanLabel(team.fromRound, team.toRound)
+                    : null;
+                return (
+                  <tbody
+                    key={team.matchupId}
+                    className="border-b border-border/60"
+                  >
+                    <tr>
+                      <th
+                        id={headingId}
+                        scope="rowgroup"
+                        colSpan={4}
+                        className="scroll-mt-20 pt-4 pb-1 text-left text-xs font-medium text-text-muted"
                       >
-                        <ScoreBreakdown
-                          label="Qualifying"
-                          lead={lead.qualifying}
-                          trail={trail.qualifying}
-                        />
-                        <ScoreBreakdown
-                          label="Race"
-                          lead={lead.race}
-                          trail={trail.race}
-                        />
-                        {includeSprints ? (
-                          <>
-                            <ScoreBreakdown
-                              label="Sprint quali"
-                              lead={lead.sprintQualifying}
-                              trail={trail.sprintQualifying}
-                              sprint
-                            />
-                            <ScoreBreakdown
-                              label="Sprint"
-                              lead={lead.sprint}
-                              trail={trail.sprint}
-                              sprint
-                            />
-                          </>
-                        ) : null}
-                      </dl>
-                    </div>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+                        {/* The team name is the pairing's permalink, so a
+                            record can be cited without a separate "#" link. */}
+                        <a
+                          href={`#${headingId}`}
+                          className="inline-flex items-center gap-2 hover:text-text"
+                        >
+                          <span
+                            aria-hidden
+                            className="h-3 w-1 rounded-full"
+                            style={{ backgroundColor: teamColor(team.team) }}
+                          />
+                          {displayTeamName(team.team)}
+                          {spanLabel ? ` · ${spanLabel}` : ''}
+                        </a>
+                      </th>
+                    </tr>
+                    <DriverRow driver={lead} rival={trail} team={team.team} />
+                    <DriverRow driver={trail} rival={lead} team={team.team} />
+                    <tr className="h-3" aria-hidden />
+                  </tbody>
+                );
+              })}
+            </table>
+            {sprintSessions > 0 ? (
+              <p className="mt-3 text-xs text-text-muted">
+                Totals also count {counts.sprintQualifying} sprint qualifying
+                sessions and {counts.sprint}{' '}
+                {counts.sprint === 1 ? 'sprint' : 'sprints'}.
+              </p>
+            ) : null}
+          </>
         )}
 
-        <section className="mt-10 pt-8">
-          <h2 className="font-title text-xl font-semibold text-text">
-            How these records are counted
+        <section className="mt-10" aria-labelledby="how-records-count">
+          <h2
+            id="how-records-count"
+            className="mb-3 text-lg font-semibold text-text"
+          >
+            How records are counted
           </h2>
-          <div className="mt-3 max-w-4xl space-y-3 text-lg leading-7 text-text-muted">
+          <div className="gpp-reading-copy space-y-3 text-sm text-text-muted">
             <p>
-              A driver wins a session when they are classified ahead of their
-              team-mate in the official result. Qualifying, sprint qualifying,
-              Grands Prix and sprints are shown separately; the headline score
-              is the sum of all four.
+              A driver wins a session by finishing ahead of their team-mate in
+              the official classification. Retirements and disqualifications
+              still count, because the classification still orders those
+              drivers. A session neither driver started isn’t counted.
             </p>
             <p>
-              Retirements and disqualifications still count, because the
-              official classification still orders those drivers. A session
-              where neither driver started is not counted at all, so the totals
-              only reflect battles that actually happened. Grid penalties never
-              affect a qualifying record, since they change the starting grid
-              rather than the qualifying classification.{' '}
+              Grid penalties don’t change qualifying results.{' '}
               <Link
                 to="/results-policy"
-                className="font-medium text-accent hover:underline"
+                className="font-medium text-accent underline-offset-2 hover:underline"
               >
-                Read the full results policy
+                Results and penalties policy
               </Link>
-              .
-            </p>
-            <p>
-              You can also make team-mate picks on Grand Prix Picks. Choose who
-              finishes ahead in each team before a session and score one point
-              for every correct pick.{' '}
-              <Link
-                to="/how-to-play"
-                className="font-medium text-accent hover:underline"
-              >
-                See how scoring works
-              </Link>
-              .
             </p>
           </div>
         </section>
@@ -556,17 +468,15 @@ function TeammateBattlesPage() {
         <section className="mt-10" aria-labelledby="common-questions">
           <h2
             id="common-questions"
-            className="font-title text-xl font-semibold text-text"
+            className="mb-1 text-lg font-semibold text-text"
           >
             Common questions
           </h2>
-          <dl className="mt-4 max-w-4xl border-t border-border">
+          <dl className="border-t border-border">
             {FAQS.map((faq) => (
               <div key={faq.question} className="border-b border-border py-4">
-                <dt className="text-base font-semibold text-text">
-                  {faq.question}
-                </dt>
-                <dd className="mt-2 text-lg leading-7 text-text-muted">
+                <dt className="font-medium text-text">{faq.question}</dt>
+                <dd className="gpp-reading-copy mt-1.5 text-sm text-text-muted">
                   {faq.answer}
                 </dd>
               </div>
@@ -574,7 +484,7 @@ function TeammateBattlesPage() {
           </dl>
         </section>
 
-        <PicksCallToAction className="mt-8" placement="team_mate_battles" />
+        <PicksCallToAction className="mt-10" placement="team_mate_battles" />
       </div>
     </div>
   );

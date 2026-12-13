@@ -39,6 +39,7 @@
     "./pendingEntry": "./src/pendingEntry.ts",
     "./picks": "./src/picks.ts",
     "./practice": "./src/practice.ts",
+    "./preSeasonTesting": "./src/preSeasonTesting.ts",
     "./raceContent": "./src/raceContent/index.ts",
     "./raceCountries": "./src/raceCountries.ts",
     "./raceRecap": "./src/raceRecap.ts",

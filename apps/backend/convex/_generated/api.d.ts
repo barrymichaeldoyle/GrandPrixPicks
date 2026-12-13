@@ -105,6 +105,7 @@ import type * as openF1LiveTiming from "../openF1LiveTiming.js";
 import type * as openF1Results from "../openF1Results.js";
 import type * as ops from "../ops.js";
 import type * as practiceResults from "../practiceResults.js";
+import type * as preSeasonTesting from "../preSeasonTesting.js";
 import type * as predictions from "../predictions.js";
 import type * as push from "../push.js";
 import type * as pushNotifications from "../pushNotifications.js";
@@ -236,6 +237,7 @@ declare const fullApi: ApiFromModules<{
   openF1Results: typeof openF1Results;
   ops: typeof ops;
   practiceResults: typeof practiceResults;
+  preSeasonTesting: typeof preSeasonTesting;
   predictions: typeof predictions;
   push: typeof push;
   pushNotifications: typeof pushNotifications;

@@ -73,6 +73,8 @@ type RaceEventPageLayoutProps = {
   circuitGuideContent?: ReactNode;
   /** Weekend page only: the standings, in the weeks before the race. */
   championshipContent?: ReactNode;
+  /** Season opener's weekend page only: pre-season testing. */
+  preSeasonTestingContent?: ReactNode;
   /** Weekend page only: the header's line on where the weekend is. */
   headerStatusLine?: string | null;
   /**
@@ -122,6 +124,7 @@ export function RaceEventPageLayout({
   headerStatusLine,
   headerMapContent,
   championshipContent,
+  preSeasonTestingContent,
 }: RaceEventPageLayoutProps) {
   const { isAuthLoaded, isSignedIn } = viewer;
   const {
@@ -383,6 +386,8 @@ export function RaceEventPageLayout({
         {consensusContent}
 
         {!leadWithCircuitGuide && circuitGuideContent}
+
+        {preSeasonTestingContent}
 
         {championshipContent}
 

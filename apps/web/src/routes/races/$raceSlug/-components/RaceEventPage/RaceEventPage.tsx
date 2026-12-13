@@ -148,6 +148,8 @@ type RaceEventPageProps = {
     /** The circuit map, beside the header. */
     map: ReactNode;
     championship: ReactNode;
+    /** Pre-season testing, on the season opener only. */
+    testing?: ReactNode;
   } | null;
   PredictionFormComponent?: ComponentType<PredictionFormSlotProps>;
   H2HSectionComponent?: ComponentType<H2HSectionSlotProps>;
@@ -677,6 +679,7 @@ export function RaceEventPage({
         weekendScheduleContent={weekendContent?.schedule}
         headerStatusLine={weekendContent?.status}
         headerMapContent={weekendContent?.map}
+        preSeasonTestingContent={weekendContent?.testing}
         championshipContent={weekendContent?.championship}
         newsContent={weekendContent?.news}
       />

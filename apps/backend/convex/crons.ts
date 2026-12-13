@@ -27,6 +27,15 @@ crons.interval(
   {},
 );
 
+// Returns at once outside January to March, so it costs nothing most of the
+// year. In testing season it fetches each day an hour or so after it ends.
+crons.interval(
+  'poll OpenF1 pre-season testing',
+  { hours: 1 },
+  internal.preSeasonTesting.pollPreSeasonTesting,
+  {},
+);
+
 crons.interval(
   'backfill historical practice results',
   { hours: 1 },

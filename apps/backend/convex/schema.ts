@@ -435,6 +435,36 @@ export default defineSchema({
     .index('by_raceId_and_sessionType', ['raceId', 'sessionType'])
     .index('by_nextRecheckAt', ['nextRecheckAt']),
 
+  // One row per day of pre-season testing, as OpenF1 lists it. Testing is no
+  // race weekend, so the rows hang off the season rather than a race; the
+  // season opener's page reads them (`preSeasonTesting.ts`). A day OpenF1 has
+  // scheduled but not yet run is stored with no entries, so the page knows how
+  // many days the test has.
+  preSeasonTestDays: defineTable({
+    season: v.number(),
+    openF1MeetingKey: v.number(),
+    openF1SessionKey: v.number(),
+    /** 1 for the first test of the season, 2 for a second one. */
+    testNumber: v.number(),
+    /** Day within its test, from OpenF1's "Day 2". */
+    dayNumber: v.number(),
+    startsAt: v.number(),
+    endsAt: v.number(),
+    entries: v.array(
+      v.object({
+        driverNumber: v.number(),
+        code: v.string(),
+        displayName: v.string(),
+        team: v.optional(v.string()),
+        bestLapSeconds: v.optional(v.number()),
+        lapCount: v.optional(v.number()),
+      }),
+    ),
+    updatedAt: v.number(),
+  })
+    .index('by_season_and_startsAt', ['season', 'startsAt'])
+    .index('by_openF1SessionKey', ['openF1SessionKey']),
+
   // Bounded operational state for practice ingestion. Keeping failures out of
   // the result document means an unavailable old session cannot monopolise
   // every polling batch, and gives admins a concise audit trail.

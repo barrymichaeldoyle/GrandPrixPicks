@@ -56,6 +56,7 @@ import {
 import { TrackStory } from '@/components/race-weekend/TrackStory';
 import { CircuitLapMap } from '@/components/race-writeups/CircuitLapMap';
 import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
+import { PreSeasonTesting } from '@/components/race-weekend/PreSeasonTesting';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
 import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
 import { RaceEventPage } from './-components/RaceEventPage/RaceEventPage';
@@ -170,6 +171,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         weekendNews,
         weekendPractice,
         weekendChampionship,
+        weekendTesting,
       ] = await Promise.all([
         context.queryClient.ensureQueryData(
           routeQuery(api.races.getRaceBySlug, { slug: params.raceSlug }),
@@ -209,6 +211,17 @@ export const Route = createFileRoute('/races/$raceSlug/')({
               .ensureQueryData(
                 routeQuery(api.f1Standings.getF1Championship, {
                   season: weekendSeason,
+                }),
+              )
+              .catch(nonEssential)
+          : null,
+        // Null on every page but a season opener's, which the query decides
+        // from the slug so this needs no wait for the race document.
+        isWeekendPageSlug
+          ? context.queryClient
+              .ensureQueryData(
+                routeQuery(api.preSeasonTesting.getForRaceSlug, {
+                  raceSlug: params.raceSlug,
                 }),
               )
               .catch(nonEssential)
@@ -352,6 +365,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
               news: weekendNews,
               practice: weekendPractice,
               championship: weekendChampionship,
+              testing: weekendTesting,
               now: weatherNow,
             }
           : null,
@@ -616,6 +630,10 @@ function RaceDetailPage() {
     }),
     enabled: weekend !== null,
   });
+  const { data: liveTesting } = useQuery({
+    ...routeQuery(api.preSeasonTesting.getForRaceSlug, { raceSlug }),
+    enabled: weekend !== null,
+  });
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
   const { from } = search;
@@ -785,6 +803,7 @@ function RaceDetailPage() {
         news: liveNews ?? weekend.news,
         now: weekend.now,
         championship: weekend.championship,
+        testing: liveTesting ?? weekend.testing ?? null,
         status: weekendStatusLine({
           race: currentRace,
           now,
@@ -877,8 +896,10 @@ function buildWeekendContent({
   outcomes,
   status,
   championship,
+  testing,
 }: {
   status: string | null;
+  testing: Parameters<typeof PreSeasonTesting>[0]['testing'] | null;
   championship:
     | Parameters<typeof RaceWriteupChampionshipContext>[0]['championship']
     | null;
@@ -921,6 +942,12 @@ function buildWeekendContent({
         corners={getNamedCornersForRace(race.slug)}
       />
     ) : null,
+    // Testing until the opener is run. After that its own result says more
+    // about the order than three days of unpublished fuel loads did.
+    testing:
+      testing && race.status !== 'finished' && race.status !== 'cancelled' ? (
+        <PreSeasonTesting testing={testing} />
+      ) : null,
     // Standings only in the three weeks before the race, while they are what
     // the weekend is being fought over. Outside that window the block is the
     // text consecutive rounds' pages share most (`docs/race-weekend-page.md`).

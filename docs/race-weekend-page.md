@@ -120,14 +120,23 @@ and cancelled; a clock crossing the race start only means picks are locked.
 6. **How players picked** (`SessionConsensus`). Per session, only once that
    session has locked. Never before: product rule, outranks everything.
 
-7. **Championship** (`RaceWriteupChampionshipContext`, the race's own
+7. **Pre-season testing** (`PreSeasonTesting`, web
+   `components/race-weekend/` and mobile `components/races/`; sentences from
+   `packages/shared/src/preSeasonTesting.ts`). Round 1 only, until it is
+   finished. The fastest lap and which teams ran the most and fewest laps,
+   then every driver's best lap and laps behind a disclosure, with no
+   positions: a testing order is not a classification. Data from OpenF1's
+   "Pre-Season Testing" meetings, fetched hourly from January to March by
+   `preSeasonTesting.pollPreSeasonTesting` into `preSeasonTestDays`.
+
+8. **Championship** (`RaceWriteupChampionshipContext`, the race's own
    season from `f1Standings.getF1Championship`). Standings going into the
    weekend, shown only in the last 21 days before the race and gone once it
    is finished.
    Outside that window this block is the main text two pages share, which is
    the duplication the SEO policy measures.
 
-8. **Next round.** Link to the following race's page.
+9. **Next round.** Link to the following race's page.
 
 No FAQ section. The 2026 FAQs mostly restated the page, and FAQ rich results
 are no longer shown for sites like this one.

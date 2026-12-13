@@ -17,6 +17,7 @@ import { hasWeekendPage } from '@grandprixpicks/shared/raceContent';
 import { GuestWeekendNews } from '../components/home/GuestWeekendNews';
 import { RaceDetailHero } from '../components/races/RaceDetailHero';
 import { CircuitLapMap } from '../components/races/CircuitLapMap';
+import { PreSeasonTesting } from '../components/races/PreSeasonTesting';
 import { TrackStory } from '../components/races/TrackStory';
 import { SessionResultsCard } from '../components/races/SessionResultsCard';
 import { CountdownText } from '../components/ui/CountdownText';
@@ -209,11 +210,18 @@ export function RaceDetailScreen({ route }: Props) {
       ) : null}
 
       {/* The race weekend page's sections, as on web (2027 on,
-          `docs/race-weekend-page.md`): the weekend's news, then the track. */}
+          `docs/race-weekend-page.md`): the weekend's news, the track, then
+          the season opener's pre-season testing. */}
       {raceDoc && hasWeekendPage(raceDoc) ? (
         <>
           <GuestWeekendNews raceName={race.name} raceSlug={race.slug} />
           <TrackStory raceSlug={race.slug} />
+          <PreSeasonTesting
+            raceSlug={race.slug}
+            raceFinished={
+              raceDoc.status === 'finished' || raceDoc.status === 'cancelled'
+            }
+          />
         </>
       ) : null}
 

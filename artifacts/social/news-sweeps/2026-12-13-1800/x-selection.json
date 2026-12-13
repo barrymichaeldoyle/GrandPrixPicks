@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../../news/2026-12-13-1800.json",
+  "startAt": "2026-12-13T17:30:00Z",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["honda-2027-slow-start-battery-reliability"],
+      "text": "Honda is not promising much for early 2027: its big engine upgrade is planned for around round eight, and it does not think it has fixed the battery failures from late 2026.",
+      "link": "https://www.the-race.com/formula-1/why-hondas-2027-f1-engine-is-already-in-trouble/",
+      "expiresAt": "2026-12-15T16:00:00Z"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import {
   wantsPushPredictionReminders,
   wantsPushPredictionLockReminders,
   wantsPushResults,
+  wantsPushSeasonUpdates,
   wantsPushSessionLocked,
 } from './lib/notificationChannels';
 
@@ -23,6 +24,7 @@ export const categoryValidator = v.union(
   v.literal('results'),
   v.literal('session_locked'),
   v.literal('news'),
+  v.literal('season_update'),
 );
 export const messageFields = {
   title: v.string(),
@@ -90,6 +92,7 @@ export function allowed(
     results: wantsPushResults,
     session_locked: wantsPushSessionLocked,
     news: wantsPushNews,
+    season_update: wantsPushSeasonUpdates,
   }[category](user);
 }
 export function quietUntil(now: number, timezone?: string): number {

@@ -118,6 +118,7 @@ import type * as races from "../races.js";
 import type * as results from "../results.js";
 import type * as resultsRecheck from "../resultsRecheck.js";
 import type * as seasonPicks from "../seasonPicks.js";
+import type * as seasonPicksLock from "../seasonPicksLock.js";
 import type * as seasonPicksOpen from "../seasonPicksOpen.js";
 import type * as seasonRecap from "../seasonRecap.js";
 import type * as seasonReminders from "../seasonReminders.js";
@@ -250,6 +251,7 @@ declare const fullApi: ApiFromModules<{
   results: typeof results;
   resultsRecheck: typeof resultsRecheck;
   seasonPicks: typeof seasonPicks;
+  seasonPicksLock: typeof seasonPicksLock;
   seasonPicksOpen: typeof seasonPicksOpen;
   seasonRecap: typeof seasonRecap;
   seasonReminders: typeof seasonReminders;

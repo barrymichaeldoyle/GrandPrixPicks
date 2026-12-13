@@ -903,6 +903,9 @@ export default defineSchema({
       // "Season picks are open" (`seasonPicksOpen.ts`); raceId is the
       // previous season's final race, because the new one is not seeded yet.
       v.literal('season_open'),
+      // "Season picks lock in 24 hours" (`seasonPicksLock.ts`), to a player
+      // who has not made theirs; raceId as for `season_open`.
+      v.literal('season_lock'),
     ),
     status: v.union(
       v.literal('queued'),
@@ -947,6 +950,9 @@ export default defineSchema({
       v.literal('results'),
       v.literal('session_locked'),
       v.literal('news'),
+      // Season announcements (`seasonPicksLock.ts`), gated by
+      // `wantsPushSeasonUpdates`.
+      v.literal('season_update'),
     ),
     newsCategory: v.optional(
       v.union(v.literal('pick_related'), v.literal('general')),

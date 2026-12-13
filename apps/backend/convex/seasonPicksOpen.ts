@@ -46,7 +46,7 @@ export function seasonPicksOpenCampaignKey(season: number): string {
  * (`notificationEmails.raceId`), and the new season is usually not seeded on
  * 1 January, so this mail hangs off the race the season recap used.
  */
-async function previousFinalRace(
+export async function previousFinalRace(
   ctx: Pick<QueryCtx, 'db'>,
   season: number,
 ): Promise<Doc<'races'> | null> {

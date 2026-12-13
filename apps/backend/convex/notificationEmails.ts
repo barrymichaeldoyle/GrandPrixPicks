@@ -56,6 +56,7 @@ import {
   seasonPicksOpenCampaignKey,
   wantsSeasonPicksOpenEmail,
 } from './seasonPicksOpen';
+import { seasonPicksLockCampaignKey } from './seasonPicksLock';
 import { rankWithinRace } from './lib/weekendRank';
 import { loadCombinedStanding } from './seasonRecap';
 import { seasonRecapCampaignKey } from './seasonWrapUp';
@@ -66,6 +67,7 @@ const kind = v.union(
   v.literal('signup'),
   v.literal('season_recap'),
   v.literal('season_open'),
+  v.literal('season_lock'),
 );
 /**
  * Tries before a job is abandoned. The dispatch cron re-runs every `queued`
@@ -213,7 +215,9 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
         ? seasonRecapCampaignKey(race.season)
         : job.kind === 'season_open'
           ? seasonPicksOpenCampaignKey(race.season + 1)
-          : `summary:${race._id}`;
+          : job.kind === 'season_lock'
+            ? seasonPicksLockCampaignKey(race.season + 1)
+            : `summary:${race._id}`;
     const campaign = await ctx.db
       .query('notificationCampaigns')
       .withIndex('by_key', (q) => q.eq('key', campaignKey))
@@ -221,7 +225,8 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
     if (
       (job.kind === 'summary' ||
         job.kind === 'season_recap' ||
-        job.kind === 'season_open') &&
+        job.kind === 'season_open' ||
+        job.kind === 'season_lock') &&
       campaign?.cancelled
     ) {
       return await cancel();
@@ -230,7 +235,34 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
     const appUrl = process.env.APP_URL ?? 'https://grandprixpicks.com';
     const countryCode = getCountryCodeForRaceSlug(race.slug);
     let payload: DeliverPayload;
-    if (job.kind === 'season_open') {
+    if (job.kind === 'season_lock') {
+      // As `season_open`, and also cancelled for a player who has made their
+      // season picks since it was queued.
+      const season = race.season + 1;
+      const lockAt = seasonPicksLockAt(season);
+      if (
+        !wantsSeasonPicksOpenEmail(user) ||
+        lockAt === null ||
+        now >= lockAt ||
+        (await ctx.db
+          .query('seasonPicks')
+          .withIndex('by_user_season', (q) =>
+            q.eq('userId', user._id).eq('season', season),
+          )
+          .unique())
+      ) {
+        return await cancel();
+      }
+      payload = {
+        kind: 'season_lock',
+        season,
+        raceUrl: buildDashboardEmailUrl({
+          appUrl,
+          campaign: 'season_picks_lock',
+        }),
+        lockAt,
+      };
+    } else if (job.kind === 'season_open') {
       // The race is the previous season's last; the picks are for the next.
       const season = race.season + 1;
       const lockAt = seasonPicksLockAt(season);
@@ -484,7 +516,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       throw new Error('CONVEX_SITE_URL is required for email unsubscribe');
     }
     const category =
-      job.kind === 'season_open'
+      job.kind === 'season_open' || job.kind === 'season_lock'
         ? 'season_updates'
         : job.kind === 'summary' || job.kind === 'season_recap'
           ? 'results'

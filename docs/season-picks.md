@@ -56,6 +56,21 @@ The waiting list gets its one email the same day, also by hand:
 the lock, that email is about season picks; an address it reaches is not
 written to again when round 1 opens.
 
+The **lock reminder** (`seasonPicksLock.ts`) is the last call: "2027 season
+picks lock in 24 hours", to every account that has not made season picks for
+the season (family players never). Unlike the opening email it is **not** sent
+by hand: a 15-minute cron (`seasonPicksLock.tick`) starts it 24 hours before
+`SEASON_PICKS_LOCK_AT`, refusing while the switch is off and from two hours
+before the lock, once per season behind the `season_picks_lock:<season>`
+campaign. A player with an app or web push and season update pushes on
+(`wantsPushSeasonUpdates`) gets a push; everyone else with season update
+emails on gets a `season_lock` notification email, cancelled at send time if
+they have picked since. Both link to the dashboard. Check the audience, or
+start it by hand if the cron missed its window:
+
+    scripts/gpp.mjs run seasonPicksLock:inspect '{"season":2027}' --prod
+    scripts/gpp.mjs run seasonPicksLock:send '{"season":2027}' --prod --apply
+
 Product terms: **season picks** is the pre-season prediction; **default picks**
 is a player's standing pick for any session they do not pick themselves.
 

@@ -1,6 +1,8 @@
 'use node';
 
 import { type Infer, v } from 'convex/values';
+
+import { seasonPicksLockTitle } from '../seasonPicksLock';
 import type { ReactElement } from 'react';
 import { render } from 'react-email';
 
@@ -87,6 +89,16 @@ const payload = v.union(
    */
   v.object({
     kind: v.literal('season_open'),
+    season: v.number(),
+    raceUrl: v.string(),
+    lockAt: v.number(),
+  }),
+  /**
+   * "Season picks lock in 24 hours" (`seasonPicksLock.ts`), to a player with
+   * no season picks. `raceUrl` is the dashboard.
+   */
+  v.object({
+    kind: v.literal('season_lock'),
     season: v.number(),
     raceUrl: v.string(),
     lockAt: v.number(),
@@ -343,6 +355,29 @@ export function seasonPicksOpenEmailCopy(
   };
 }
 
+/**
+ * The last call before season picks lock. The hours are counted at render,
+ * so a send that runs late still says how long is left.
+ */
+export function seasonPicksLockEmailCopy(
+  lock: { season: number; lockAt: number },
+  timezone: string | undefined,
+  now: number,
+): { subject: string; headline: string; intro: string; detail: string } {
+  const [at] = formatSessionSchedule(
+    [{ label: 'Lock', startAt: lock.lockAt, isSprint: false }],
+    timezone,
+  );
+  const headline = seasonPicksLockTitle(lock.season, lock.lockAt, now);
+  return {
+    subject: headline,
+    headline,
+    intro: `You haven't made your ${lock.season} season picks. They lock when pre-season testing starts: ${at.date}, ${at.time}.`,
+    detail:
+      "Your season picks also become your default picks, used for any weekend session you don't pick yourself.",
+  };
+}
+
 /** "Qualifying", "Sprint and Race", "Sprint Qualifying, Sprint and Race". */
 function listLabels(labels: ReadonlyArray<string>): string {
   if (labels.length <= 1) {
@@ -510,6 +545,24 @@ export const deliver = internalAction({
             headline={copy.headline}
             intro={copy.intro}
             nextSeasonLine={nextSeasonLine}
+          />
+        );
+      } else if (args.payload.kind === 'season_lock') {
+        const copy = seasonPicksLockEmailCopy(
+          args.payload,
+          args.timezone,
+          Date.now(),
+        );
+        subject = copy.subject;
+        lines = [copy.headline, copy.intro, copy.detail];
+        body = (
+          <SeasonPicksOpenEmail
+            {...shared}
+            season={args.payload.season}
+            picksUrl={args.payload.raceUrl}
+            headline={copy.headline}
+            intro={copy.intro}
+            detail={copy.detail}
           />
         );
       } else if (args.payload.kind === 'season_open') {

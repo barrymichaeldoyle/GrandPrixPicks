@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../../news/vasseur-resigns-2026-12-14.json",
+  "startAt": "2026-12-14T16:16:00Z",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["vasseur-resigns-ferrari-team-principal"],
+      "text": "Fred Vasseur has resigned as Ferrari team principal, effective immediately. CEO Benedetto Vigna covers on an interim basis and a successor is due before the 2027 season starts.",
+      "link": "https://www.skysports.com/f1/news/13623639/fred-vasseur-announces-resignation-as-ferrari-team-principal",
+      "expiresAt": "2026-12-15T16:00:00Z"
+    }
+  ]
+}

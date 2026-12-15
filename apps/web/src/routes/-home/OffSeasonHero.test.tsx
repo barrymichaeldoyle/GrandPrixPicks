@@ -46,13 +46,71 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@/lib/analytics', () => ({ captureAnalyticsEvent: () => {} }));
 
 const requestSignIn = vi.fn();
+const requestPickSaveSignIn = vi.fn();
 vi.mock('@/integrations/clerk/runtime-control', () => ({
-  useClerkRuntimeControl: () => ({ requestSignIn, signInPending: false }),
+  useClerkRuntimeControl: () => ({
+    requestSignIn,
+    requestPickSaveSignIn,
+    signInPending: false,
+  }),
   useClerkWarmHandlers: () => ({}),
 }));
 
+const PICKED_TOP_FIVE = ['d1', 'd2', 'd3', 'd4', 'd5'];
+const PICKED_TEAM_MATES = [{ team: 'Ferrari', driverId: 'd1' }];
+
+/** Rendered inline, and only while open, so the test sees what it holds. */
+vi.mock('@/components/PicksFocusOverlay', () => ({
+  PicksFocusOverlay: ({
+    open,
+    children,
+  }: {
+    open: boolean;
+    children: ReactNode;
+  }) => (open ? <div data-testid="picks-overlay">{children}</div> : null),
+}));
+
+/**
+ * The editor itself is the dashboard's and has its own tests. This stands in
+ * for a visitor who completes both steps and presses save.
+ */
+vi.mock('@/components/seasonPicks/PicksEditor', () => ({
+  PicksEditor: ({
+    initialTopFive,
+    saveNote,
+    onSave,
+  }: {
+    initialTopFive: string[];
+    saveNote?: string;
+    onSave: (
+      topFive: string[],
+      choices: { team: string; driverId: string }[],
+    ) => Promise<void>;
+  }) => (
+    <div>
+      <p data-testid="editor-start">{initialTopFive.join(',')}</p>
+      <p>{saveNote}</p>
+      <button
+        type="button"
+        onClick={() => void onSave(PICKED_TOP_FIVE, PICKED_TEAM_MATES)}
+      >
+        Save season picks
+      </button>
+    </div>
+  ),
+}));
+
 const join = vi.fn(async (_args: { email: string }) => null);
-vi.mock('convex/react', () => ({ useMutation: () => join }));
+/**
+ * Under Vitest `@/integrations/convex/query` is `convex/react`
+ * (`vite.config.ts`), so the season-picks grid, read once the overlay opens,
+ * comes from here too.
+ */
+vi.mock('convex/react', () => ({
+  useMutation: () => join,
+  useQuery: (_query: unknown, args: unknown) =>
+    args === 'skip' ? undefined : { season: 2027, teams: [], drivers: [] },
+}));
 
 const now = Date.UTC(2026, 11, 14, 12);
 
@@ -165,6 +223,53 @@ describe('OffSeasonHero', () => {
     ]);
   });
 
+  it('lets a signed-out visitor make season picks, then asks for an email to keep them', () => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    act(() =>
+      root.render(
+        <OffSeasonHero now={Date.UTC(2027, 0, 10, 12)} podium={null} />,
+      ),
+    );
+    function start() {
+      const button = container.querySelector<HTMLButtonElement>(
+        '[data-testid="guest-season-picks-start"]',
+      );
+      act(() => button?.click());
+    }
+
+    start();
+    // No account asked for before the first pick.
+    expect(requestSignIn).not.toHaveBeenCalled();
+    expect(requestPickSaveSignIn).not.toHaveBeenCalled();
+    expect(
+      container.querySelector('[data-testid="editor-start"]')?.textContent,
+    ).toBe('');
+    expect(container.textContent).toContain('Free with an email.');
+
+    const save = [...container.querySelectorAll('button')].find(
+      (candidate) => candidate.textContent === 'Save season picks',
+    );
+    act(() => save?.click());
+
+    expect(requestPickSaveSignIn).toHaveBeenCalledTimes(1);
+    const overlay = container.querySelector('[data-testid="picks-overlay"]');
+    expect(overlay).toBeNull();
+    const draft = window.localStorage.getItem('gpp:web:season-picks:2027');
+    expect(JSON.parse(draft ?? 'null')).toMatchObject({
+      topFive: PICKED_TOP_FIVE,
+      teammatePicks: PICKED_TEAM_MATES,
+    });
+    const flag = 'gpp:web:season-picks:2027:pending-submit';
+    expect(window.sessionStorage.getItem(flag)).toBe('landing_season_picks');
+
+    // Closing the email dialog and coming back finds the picks where they were.
+    start();
+    expect(
+      container.querySelector('[data-testid="editor-start"]')?.textContent,
+    ).toBe('d1,d2,d3,d4,d5');
+  });
+
   it('asks for season picks while they are open, then goes back to the reminder', () => {
     act(() =>
       root.render(
@@ -177,11 +282,9 @@ describe('OffSeasonHero', () => {
     expect(
       container.querySelector('[data-testid="season-reminder-form"]'),
     ).toBeNull();
-    const button = [...container.querySelectorAll('button')].find(
-      (candidate) => candidate.textContent === 'Make your season picks',
-    );
-    act(() => button?.click());
-    expect(requestSignIn).toHaveBeenCalledTimes(1);
+    expect(
+      container.querySelector('[data-testid="guest-season-picks-start"]'),
+    ).not.toBeNull();
 
     act(() =>
       root.render(

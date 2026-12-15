@@ -13,6 +13,7 @@ import type { SeasonGrid } from '@/components/seasonPicks/grid';
 import { PicksEditor } from '@/components/seasonPicks/PicksEditor';
 import { PicksSummary } from '@/components/seasonPicks/PicksSummary';
 import { weekendCardShell } from '@/components/WeekendCardSkeleton';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 import { formatDateLong, formatTime } from '@/lib/date';
 import { useIsBefore } from '@/lib/testing/now';
 
@@ -55,6 +56,16 @@ export function DashboardSeasonPicksCard({
 
   const lockLabel = `${formatDateLong(lockAt)}, ${formatTime(lockAt)}`;
 
+  function startEditing() {
+    setEditing(true);
+    captureAnalyticsEvent('season_picks_editor_opened', {
+      season,
+      signed_in: true,
+      surface: 'dashboard',
+      has_picks: picks !== null,
+    });
+  }
+
   return (
     <section
       className={weekendCardShell(leading)}
@@ -82,7 +93,7 @@ export function DashboardSeasonPicksCard({
             variant="text"
             size="inline"
             leftIcon={Pencil}
-            onClick={() => setEditing(true)}
+            onClick={startEditing}
             data-testid="season-picks-edit"
           >
             Edit
@@ -106,7 +117,7 @@ export function DashboardSeasonPicksCard({
             <Button
               size="sm"
               variant="primary"
-              onClick={() => setEditing(true)}
+              onClick={startEditing}
               data-testid="season-picks-start"
             >
               Make your season picks
@@ -146,6 +157,11 @@ export function DashboardSeasonPicksCard({
             onCancel={() => setEditing(false)}
             onSave={async (topFive, teammatePicks) => {
               await save({ season, topFive, teammatePicks });
+              captureAnalyticsEvent('season_picks_saved', {
+                season,
+                surface: 'dashboard',
+                after_sign_in: false,
+              });
               setEditing(false);
             }}
           />

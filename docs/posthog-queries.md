@@ -74,6 +74,19 @@ A new player's first username is `username_chosen` (`surface`).
 Between seasons the landing hero takes an address for one email when picks
 open: `season_reminder_joined` (`season`), since 2026-12-02. The list itself
 is `scripts/gpp.mjs run seasonReminders:list '{"season":2027}' --prod`.
+Since December 2026 the panel that closes the public pages takes addresses too,
+and the event carries `placement` (`home` for the hero, otherwise the panel's
+placement, such as `f1_standings` or `team_mate_battles`); an event without
+it is from the hero.
+Season picks report `season_picks_editor_opened` (`season`, `signed_in`,
+`surface`: `landing` or `dashboard`, `has_picks` on the dashboard),
+`season_picks_signin_prompted` (`season`, `surface`: a signed-out visitor
+pressed save in the landing hero) and `season_picks_saved` (`season`,
+`surface`, `after_sign_in`: true when `PendingPickSubmitter` saved a guest's
+picks, with `surface` `landing_season_picks`). A guest save that is refused
+reports `pending_pick_draft_recovery_failed` with `prediction_type`
+`season_picks`. All added in December 2026: read the first event's date
+before reading a zero.
 The signed-out save buttons said "Sign in to save your picks" until
 2026-12-02 and "Save your picks" from then, with "Free with an email. Scored
 after each session." beside them (`GUEST_SAVE_NOTE` in `SubmitRow`). Baseline

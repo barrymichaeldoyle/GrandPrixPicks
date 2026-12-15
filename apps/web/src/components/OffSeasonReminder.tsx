@@ -11,7 +11,8 @@ import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
 const FAILED = 'Your email wasn’t saved. Try again.';
 
 /**
- * "Email me when picks open", in `OffSeasonHero`.
+ * "Email me when picks open", in `OffSeasonHero` and, before season picks
+ * open, in the `PicksCallToAction` panel that closes the public pages.
  *
  * Between seasons there is no picker, so this is the only thing a visitor who
  * would have played can do. No account: the address is all it needs, and
@@ -21,10 +22,24 @@ const FAILED = 'Your email wasn’t saved. Try again.';
 export function OffSeasonReminder({
   season,
   className = 'mt-7 max-w-md',
+  placement = 'home',
+  marksPageCta = true,
 }: {
   season: number;
   /** Placement: margin and width. */
   className?: string;
+  /**
+   * Which page the form sits on, sent with `season_reminder_joined` so the
+   * landing page and each public page can be compared.
+   */
+  placement?: string;
+  /**
+   * Whether the form counts as the page's lead action, which hides the
+   * header's own button (see `.gpp-public-header-cta` in styles.css). True on
+   * the landing page, where the header points here. False at the foot of a
+   * public page, where the header button is the reader's way in at the top.
+   */
+  marksPageCta?: boolean;
 }) {
   const join = useMutation(api.seasonReminders.join);
   const inputId = useId();
@@ -48,7 +63,7 @@ export function OffSeasonReminder({
     setIsSubmitting(true);
     try {
       await join({ email });
-      captureAnalyticsEvent('season_reminder_joined', { season });
+      captureAnalyticsEvent('season_reminder_joined', { season, placement });
       setJoinedEmail(email);
     } catch (err) {
       // An expected refusal carries its own sentence; anything else is ours.
@@ -69,7 +84,7 @@ export function OffSeasonReminder({
         className={`${className} text-text`}
         aria-live="polite"
         data-testid="season-reminder-joined"
-        data-page-cta="true"
+        data-page-cta={marksPageCta ? 'true' : undefined}
       >
         We’ll email <span className="break-all">{joinedEmail}</span> when{' '}
         {season} picks open.
@@ -85,7 +100,7 @@ export function OffSeasonReminder({
       data-testid="season-reminder-form"
       // The hero leads with this, so the header's own button, which points
       // here between seasons, hides while it is on the page.
-      data-page-cta="true"
+      data-page-cta={marksPageCta ? 'true' : undefined}
     >
       <label htmlFor={inputId} className="block text-sm text-text-muted">
         Get one email when {season} picks open

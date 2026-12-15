@@ -37,7 +37,11 @@ file that owns it, so a change there knows to update this.
 - **The landing page.** With no upcoming race it shows `OffSeasonHero`, a
   start gantry whose lights mark the milestones to the opener in
   `apps/web/src/lib/calendar2027.ts`, and takes addresses for one email
-  (`seasonReminders.ts`).
+  (`seasonReminders.ts`). The panel that closes the public pages
+  (`PicksCallToAction`) takes them too, before season picks open, and both
+  report `season_reminder_joined` with their `placement`. While season picks
+  are open the hero lets a signed-out visitor make them before signing up
+  (`GuestSeasonPicks`, `docs/season-picks.md`).
 - **When round 1 opens.** Not when it is seeded: `loadNextUpcomingRace`
   returns nothing until the season's season picks lock (`weekendPicksOpenAt`,
   the start of testing), so the 2027 rounds can be seeded early.

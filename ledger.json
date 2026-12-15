@@ -2290,6 +2290,24 @@
       "expiresAt": "2026-12-15T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b2014220a7a3b3299f3bb34"
+    },
+    {
+      "id": "a30e4f5945aefbbfec0ad9b0ff9d780f6f622c299f3ab91de6e087c720aeb550",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "red-bull-new-wind-tunnel-2027-timeline",
+          "revision": "33116b2930adaaa966ee312121cdbfded9f4596c18acfe5efe1b0243b2355f69"
+        }
+      ],
+      "text": "Red Bull's new wind tunnel won't be ready for the 2027 launch car. Mekies now says the second to fourth quarter, wider than the window he gave before Mexico City.",
+      "link": "https://www.motorsport.com/f1/news/red-bulls-new-wind-tunnel-wont-be-ready-until-deep-into-2027-says-mekies/10882788/",
+      "dueAt": "2026-12-15T16:27:00.000Z",
+      "expiresAt": "2026-12-16T09:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

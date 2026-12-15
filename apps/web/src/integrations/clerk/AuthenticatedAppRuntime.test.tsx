@@ -51,6 +51,7 @@ vi.mock('@convex-generated/api', () => ({
     users: { syncProfile: 'syncProfile' },
     predictions: { submitPrediction: 'submitPrediction' },
     h2h: { submitH2HPredictions: 'submitH2HPredictions' },
+    seasonPicks: { saveMySeasonPicks: 'saveMySeasonPicks' },
   },
 }));
 

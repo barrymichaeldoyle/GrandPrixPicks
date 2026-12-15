@@ -59,11 +59,6 @@ vi.mock('@/integrations/clerk/runtime-control', () => ({
 const PICKED_TOP_FIVE = ['d1', 'd2', 'd3', 'd4', 'd5'];
 const PICKED_TEAM_MATES = [{ team: 'Ferrari', driverId: 'd1' }];
 
-/** The season-picks grid, read once the overlay opens. */
-vi.mock('@/integrations/convex/query', () => ({
-  useQuery: (_query: unknown, args: unknown) =>
-    args === 'skip' ? undefined : { season: 2027, teams: [], drivers: [] },
-}));
 
 /** Rendered inline, and only while open, so the test sees what it holds. */
 vi.mock('@/components/PicksFocusOverlay', () => ({
@@ -107,7 +102,16 @@ vi.mock('@/components/seasonPicks/PicksEditor', () => ({
 }));
 
 const join = vi.fn(async (_args: { email: string }) => null);
-vi.mock('convex/react', () => ({ useMutation: () => join }));
+/**
+ * Under Vitest `@/integrations/convex/query` is `convex/react`
+ * (`vite.config.ts`), so the season-picks grid, read once the overlay opens,
+ * comes from here too.
+ */
+vi.mock('convex/react', () => ({
+  useMutation: () => join,
+  useQuery: (_query: unknown, args: unknown) =>
+    args === 'skip' ? undefined : { season: 2027, teams: [], drivers: [] },
+}));
 
 const now = Date.UTC(2026, 11, 14, 12);
 

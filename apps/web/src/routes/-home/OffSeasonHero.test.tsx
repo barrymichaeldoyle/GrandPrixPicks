@@ -228,14 +228,12 @@ describe('OffSeasonHero', () => {
         <OffSeasonHero now={Date.UTC(2027, 0, 10, 12)} podium={null} />,
       ),
     );
-    const start = () =>
-      act(() =>
-        container
-          .querySelector<HTMLButtonElement>(
-            '[data-testid="guest-season-picks-start"]',
-          )
-          ?.click(),
+    function start() {
+      const button = container.querySelector<HTMLButtonElement>(
+        '[data-testid="guest-season-picks-start"]',
       );
+      act(() => button?.click());
+    }
 
     start();
     // No account asked for before the first pick.
@@ -252,20 +250,15 @@ describe('OffSeasonHero', () => {
     act(() => save?.click());
 
     expect(requestPickSaveSignIn).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('[data-testid="picks-overlay"]')).toBeNull();
-    expect(
-      JSON.parse(
-        window.localStorage.getItem('gpp:web:season-picks:2027') ?? 'null',
-      ),
-    ).toMatchObject({
+    const overlay = container.querySelector('[data-testid="picks-overlay"]');
+    expect(overlay).toBeNull();
+    const draft = window.localStorage.getItem('gpp:web:season-picks:2027');
+    expect(JSON.parse(draft ?? 'null')).toMatchObject({
       topFive: PICKED_TOP_FIVE,
       teammatePicks: PICKED_TEAM_MATES,
     });
-    expect(
-      window.sessionStorage.getItem(
-        'gpp:web:season-picks:2027:pending-submit',
-      ),
-    ).toBe('landing_season_picks');
+    const flag = 'gpp:web:season-picks:2027:pending-submit';
+    expect(window.sessionStorage.getItem(flag)).toBe('landing_season_picks');
 
     // Closing the email dialog and coming back finds the picks where they were.
     start();

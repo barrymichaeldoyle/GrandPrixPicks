@@ -118,18 +118,18 @@ function PrivacyPage() {
               leaderboard and your public profile page. Your username, display
               name, profile picture, predictions, and scores are publicly
               visible to other users once the relevant session has locked. We
-              may use error-reporting or analytics services (e.g. Sentry and
-              PostHog) to improve the app; such services may receive limited
-              account, usage, and technical data (e.g. IP address, device info)
-              in accordance with their own policies. Outside the European
-              Economic Area, the United Kingdom and Switzerland, the website may
-              also record a masked replay of page layout and interactions to
-              help diagnose usability problems; all visible text and form inputs
-              are masked before capture. Visitors in those regions are measured
-              without cookies or stored identifiers, and no replay is recorded,
-              unless they allow analytics cookies from the link in the footer,
-              where the choice can be withdrawn again. The mobile app offers an
-              analytics choice in Settings.
+              may use error-reporting or analytics services (e.g. Sentry,
+              PostHog and Rampify) to improve the app; such services may receive
+              limited account, usage, and technical data (e.g. IP address,
+              device info) in accordance with their own policies. Outside the
+              European Economic Area, the United Kingdom and Switzerland, the
+              website may also record a masked replay of page layout and
+              interactions to help diagnose usability problems; all visible text
+              and form inputs are masked before capture. Visitors in those
+              regions are measured without cookies or stored identifiers, and no
+              replay is recorded, unless they allow analytics cookies from the
+              link in the footer, where the choice can be withdrawn again. The
+              mobile app offers an analytics choice in Settings.
             </p>
           </section>
 
@@ -162,7 +162,8 @@ function PrivacyPage() {
               We do not show advertising. Cookies and similar browser storage
               are used to keep you signed in (Clerk) and, outside the European
               Economic Area, the United Kingdom and Switzerland, to recognise a
-              returning browser for analytics (PostHog). Visitors in those
+              returning browser for analytics (PostHog) and to count visits for
+              the length of a browser session (Rampify). Visitors in those
               regions are measured without cookies or stored identifiers unless
               they allow analytics cookies from the link in the footer.
             </p>

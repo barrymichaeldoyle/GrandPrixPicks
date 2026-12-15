@@ -5,6 +5,7 @@ import {
   optInToAnalytics,
   setAnalyticsCookieMode,
 } from './analytics';
+import { loadRampifyTracker } from './rampify';
 
 /**
  * Decides how first-party PostHog analytics is switched on for this visitor.
@@ -78,6 +79,9 @@ export function initConsentGatedAnalytics() {
     const cookies = !inScope || readStoredChoice() === true;
     publish({ inScope, cookies });
     enableAnalytics({ cookieless: !cookies });
+    if (cookies) {
+      loadRampifyTracker();
+    }
   });
 }
 
@@ -119,6 +123,9 @@ export function setAnalyticsCookies(allowed: boolean) {
   writeStoredChoice(allowed);
   publish({ ...choice, cookies: allowed });
   setAnalyticsCookieMode(allowed);
+  if (allowed) {
+    loadRampifyTracker();
+  }
 }
 
 function subscribe(listener: () => void) {

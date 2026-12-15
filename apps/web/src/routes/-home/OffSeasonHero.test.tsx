@@ -59,7 +59,6 @@ vi.mock('@/integrations/clerk/runtime-control', () => ({
 const PICKED_TOP_FIVE = ['d1', 'd2', 'd3', 'd4', 'd5'];
 const PICKED_TEAM_MATES = [{ team: 'Ferrari', driverId: 'd1' }];
 
-
 /** Rendered inline, and only while open, so the test sees what it holds. */
 vi.mock('@/components/PicksFocusOverlay', () => ({
   PicksFocusOverlay: ({

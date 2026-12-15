@@ -28,6 +28,7 @@ export function PicksEditor({
   initialSelections,
   top5Title,
   saveLabel,
+  saveNote,
   errorMessage,
   onSave,
   onCancel,
@@ -38,6 +39,11 @@ export function PicksEditor({
   initialSelections: TeamSelections;
   top5Title: string;
   saveLabel: string;
+  /**
+   * A line beside the save button. For a signed-out visitor, whose save asks
+   * for an email before anything is kept.
+   */
+  saveNote?: string;
   /** Shown when `onSave` throws. */
   errorMessage: string;
   onSave: (topFive: Id<'drivers'>[], choices: TeamChoice[]) => Promise<void>;
@@ -121,6 +127,10 @@ export function PicksEditor({
         <p className="mt-3 text-sm text-error" role="alert">
           {errorMessage}
         </p>
+      ) : null}
+
+      {saveNote && step === 'teammates' ? (
+        <p className="mt-3 text-right text-sm text-text-muted">{saveNote}</p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2">

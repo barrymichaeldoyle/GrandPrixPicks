@@ -35,7 +35,8 @@ come back:
   they open and the day they lock once the season is complete, until the
   switch is thrown; only the signed-in owner is told
   about the email, or pointed at settings if season update emails are off.
-- The off-season hero (`offSeasonPicksCtaCopy`).
+- The off-season landing hero (`seasonPicksSentence`) and the panel that
+  closes the public pages (`offSeasonPicksCtaCopy`).
 
 The **season picks open email** (`seasonPicksOpen.ts`, `SeasonPicksOpenEmail`)
 is the promise kept. It is **sent by hand**, not by a cron, so it cannot go
@@ -256,6 +257,21 @@ components through `useSeasonPicksAnnounced`
 
 - `DashboardSeasonPicksCard`: make, edit and review season picks on the
   dashboard. It leads while picks are open.
+- `GuestSeasonPicks` (`apps/web/src/routes/-home/GuestSeasonPicks.tsx`), in
+  the off-season landing hero while `seasonPicksPhase` says open: a signed-out
+  visitor makes season picks in the same overlay and `PicksEditor` before
+  having an account. Saving keeps them in `localStorage`
+  (`gpp:web:season-picks:<season>`, `apps/web/src/lib/seasonPicksDraft.ts`),
+  flags them with the source `landing_season_picks` and opens the
+  email-and-code dialog; `PendingPickSubmitter` saves them through
+  `saveMySeasonPicks` once the visitor is signed in, and they land on the
+  dashboard card. A refused save (the lock passing mid-sign-up) keeps the
+  draft, which the editor restores on the next open. Until December 2026
+  the hero's button was a sign-in.
+- `PicksCallToAction` closes the public pages (data pages and guides).
+  Between seasons it says when season picks open (`offSeasonPicksCtaCopy`);
+  before they open a signed-out reader gets the reminder form in the panel
+  itself, and while they are open everyone gets a button to the landing page.
 - `SeasonPicksContent`: the board, as the "Season picks" view of
   `/leaderboard`, from the lock onwards.
 - `DefaultPicksSection`: the default picks editor in `/settings`.

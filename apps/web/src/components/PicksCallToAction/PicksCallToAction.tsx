@@ -10,6 +10,7 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { Flag } from '@/components/Flag';
 import { InlineLoader } from '@/components/InlineLoader';
 import { LockDateText } from '@/components/LockDateText';
+import { OffSeasonReminder } from '@/components/OffSeasonReminder';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -26,7 +27,6 @@ import { getNextSessionLock } from '@/lib/raceSessions';
 import { getRaceWriteupPhase, isRaceWriteupLive } from '@/lib/raceWriteupPhase';
 import { routeQuery } from '@/lib/routeQuery';
 import { SESSION_LABELS } from '@/lib/sessions';
-import { SEASON_REMINDER_ANCHOR } from '@/lib/seasonReminderAnchor';
 import { useNow } from '@/lib/testing/now';
 import { seasonPicksPhase } from '@grandprixpicks/shared/startLights';
 
@@ -226,7 +226,6 @@ export function PicksCallToAction({
       seasonPicksPhase(now, nextSeason),
       nextSeason,
       isSignedIn,
-      `/#${SEASON_REMINDER_ANCHOR}`,
     );
     return (
       <section
@@ -239,7 +238,14 @@ export function PicksCallToAction({
         <p className="gpp-reading-copy mx-auto mt-2 max-w-xl text-text-muted">
           {offSeason.body}
         </p>
-        {offSeason.action ? (
+        {offSeason.action?.kind === 'reminder' ? (
+          <OffSeasonReminder
+            season={nextSeason}
+            className="mx-auto mt-5 w-full max-w-md text-left"
+            placement={placement}
+            marksPageCta={false}
+          />
+        ) : offSeason.action ? (
           <Button asChild size="md" rightIcon={ArrowRight} className="mt-5">
             <a
               href={offSeason.action.href}

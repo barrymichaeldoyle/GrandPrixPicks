@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 
 import { OffSeasonReminder } from '@/components/OffSeasonReminder';
-import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
+
+import { GuestSeasonPicks } from './GuestSeasonPicks';
 import {
   daysUntilRaceDay,
   raceDayAt,
@@ -57,7 +58,8 @@ const POINTS = new Intl.NumberFormat('en-GB');
  * Five lights, one per milestone on the way to round 1 (`startLights`), lit as
  * each passes, so the page changes through the winter instead of showing the
  * same countdown for three months. Under it the count to round 1, the one
- * thing to do now (an email when picks open) and one line on how the last
+ * thing to do now (an email when picks open, then the season picks themselves,
+ * which a visitor can make before signing up) and one line on how the last
  * season ended.
  */
 export function OffSeasonHero({
@@ -156,9 +158,7 @@ export function OffSeasonHero({
         </p>
 
         {seasonPicks?.phase === 'open' ? (
-          <SignInActionButton size="md" className="mt-7" data-page-cta="true">
-            Make your season picks
-          </SignInActionButton>
+          <GuestSeasonPicks season={nextSeason} />
         ) : (
           <OffSeasonReminder
             season={nextSeason}

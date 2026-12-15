@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hasPendingSubmit, loadPredictionDraft } from '@/lib/predictionDrafts';
+import { seasonPicksDraftKey } from '@/lib/seasonPicksDraft';
 
 import { PendingPickSubmitter } from './PendingPickSubmitter';
 
@@ -22,6 +23,7 @@ const DRIVERS = ['d1', 'd2', 'd3', 'd4', 'd5'] as unknown as Id<'drivers'>[];
 const convexAuth = { isLoading: false, isAuthenticated: false };
 const top5Spy = vi.fn().mockResolvedValue(null);
 const h2hSpy = vi.fn().mockResolvedValue(null);
+const seasonSpy = vi.fn().mockResolvedValue({ season: 2027, updatedAt: 1 });
 const gateSpy = vi.fn();
 
 const { analyticsSpy } = vi.hoisted(() => ({ analyticsSpy: vi.fn() }));
@@ -34,13 +36,18 @@ vi.mock('@/integrations/clerk/auth-curtain', () => ({
 vi.mock('convex/react', () => ({
   useConvexAuth: () => convexAuth,
   useMutation: (name: string) =>
-    name === 'predictions:submitPrediction' ? top5Spy : h2hSpy,
+    name === 'predictions:submitPrediction'
+      ? top5Spy
+      : name === 'seasonPicks:saveMySeasonPicks'
+        ? seasonSpy
+        : h2hSpy,
 }));
 
 vi.mock('@convex-generated/api', () => ({
   api: {
     predictions: { submitPrediction: 'predictions:submitPrediction' },
     h2h: { submitH2HPredictions: 'h2h:submitH2HPredictions' },
+    seasonPicks: { saveMySeasonPicks: 'seasonPicks:saveMySeasonPicks' },
   },
 }));
 
@@ -66,6 +73,7 @@ describe('PendingPickSubmitter', () => {
     window.sessionStorage.clear();
     top5Spy.mockClear().mockResolvedValue(null);
     h2hSpy.mockClear().mockResolvedValue(null);
+    seasonSpy.mockClear().mockResolvedValue({ season: 2027, updatedAt: 1 });
     gateSpy.mockClear();
     analyticsSpy.mockClear();
     convexAuth.isAuthenticated = false;
@@ -287,5 +295,75 @@ describe('PendingPickSubmitter', () => {
     });
 
     expect(top5Spy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('season picks made before signing up', () => {
+    const SEASON_KEY = seasonPicksDraftKey(2027);
+    const TEAMMATES = [{ team: 'Ferrari', driverId: 'd1' }];
+
+    function seedSeasonPicks(topFive: string[] = DRIVERS) {
+      window.localStorage.setItem(
+        SEASON_KEY,
+        JSON.stringify({ topFive, teammatePicks: TEAMMATES }),
+      );
+      window.sessionStorage.setItem(
+        `${SEASON_KEY}:pending-submit`,
+        'landing_season_picks',
+      );
+    }
+
+    it('saves them once auth lands, then clears them', async () => {
+      seedSeasonPicks();
+      convexAuth.isAuthenticated = true;
+
+      await render();
+
+      expect(seasonSpy).toHaveBeenCalledWith({
+        season: 2027,
+        topFive: DRIVERS,
+        teammatePicks: TEAMMATES,
+      });
+      expect(top5Spy).not.toHaveBeenCalled();
+      expect(hasPendingSubmit(SEASON_KEY)).toBe(false);
+      expect(loadPredictionDraft(SEASON_KEY)).toBeNull();
+      expect(analyticsSpy).toHaveBeenCalledWith('season_picks_saved', {
+        season: 2027,
+        surface: 'landing_season_picks',
+        after_sign_in: true,
+      });
+      // Not the weekend landing funnel.
+      const events = analyticsSpy.mock.calls.map(([name]) => name);
+      expect(events).not.toContain('landing_auth_completed');
+    });
+
+    it('keeps the draft when the save is refused', async () => {
+      seedSeasonPicks();
+      seasonSpy.mockRejectedValueOnce(new Error('Season picks are locked'));
+      convexAuth.isAuthenticated = true;
+
+      await render();
+
+      expect(hasPendingSubmit(SEASON_KEY)).toBe(false);
+      expect(loadPredictionDraft(SEASON_KEY)).not.toBeNull();
+      expect(analyticsSpy).toHaveBeenCalledWith(
+        'pending_pick_draft_recovery_failed',
+        expect.objectContaining({
+          prediction_type: 'season_picks',
+          season: 2027,
+          reason: 'Season picks are locked',
+        }),
+      );
+    });
+
+    it('does not send a Top 5 that is not complete', async () => {
+      seedSeasonPicks(DRIVERS.slice(0, 3));
+      convexAuth.isAuthenticated = true;
+
+      await render();
+
+      expect(seasonSpy).not.toHaveBeenCalled();
+      expect(hasPendingSubmit(SEASON_KEY)).toBe(false);
+      expect(loadPredictionDraft(SEASON_KEY)).not.toBeNull();
+    });
   });
 });

@@ -15,6 +15,10 @@ import {
   type WebH2HDraft,
   type WebTop5Draft,
 } from '@/lib/predictionDrafts';
+import {
+  parseSeasonPicksDraftKey,
+  type WebSeasonPicksDraft,
+} from '@/lib/seasonPicksDraft';
 
 // Partial: whatever is in storage was written by an older build, or not by us.
 type Top5Draft = Partial<WebTop5Draft>;
@@ -84,6 +88,7 @@ export function PendingPickSubmitter() {
   const { isAuthenticated } = useConvexAuth();
   const submitTopFive = useMutation(api.predictions.submitPrediction);
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
+  const saveSeasonPicks = useMutation(api.seasonPicks.saveMySeasonPicks);
   const drainedRef = useRef(false);
   /**
    * Holds the sign-in curtain while the drain is in flight, so it lifts onto
@@ -120,10 +125,56 @@ export function PendingPickSubmitter() {
       captureAnalyticsEvent('landing_auth_completed', { source: 'landing' });
     }
 
+    async function drainSeasonPicks(
+      draftKey: string,
+      season: number,
+      source: string | undefined,
+    ) {
+      const draft = loadPredictionDraft<Partial<WebSeasonPicksDraft>>(draftKey);
+      const topFive = draft?.topFive ?? [];
+      if (topFive.length !== 5) {
+        // Not a set the mutation would take. Keep the draft for the editor.
+        clearPendingSubmit(draftKey);
+        return;
+      }
+      try {
+        await saveSeasonPicks({
+          season,
+          topFive,
+          teammatePicks: draft?.teammatePicks ?? [],
+        });
+        clearPredictionDraft(draftKey);
+        clearPendingSubmit(draftKey);
+        captureAnalyticsEvent('season_picks_saved', {
+          season,
+          surface: source,
+          after_sign_in: true,
+        });
+      } catch (error) {
+        // As for a weekend draft: the intent goes, the draft stays, so the
+        // picks are not lost to a refusal (the lock passing mid-sign-up, or a
+        // grid that changed under the draft).
+        clearPendingSubmit(draftKey);
+        captureAnalyticsEvent('pending_pick_draft_recovery_failed', {
+          prediction_type: 'season_picks',
+          season,
+          source,
+          reason: error instanceof Error ? error.message : 'unknown',
+        });
+      }
+    }
+
     let cancelled = false;
     void (async () => {
       for (const draftKey of keys) {
         const source = sources.get(draftKey) ?? undefined;
+        // Season picks have no race, so their key is not one the weekend
+        // parser knows. Read before it, or the flag would be dropped below.
+        const season = parseSeasonPicksDraftKey(draftKey);
+        if (season !== null) {
+          await drainSeasonPicks(draftKey, season, source);
+          continue;
+        }
         const parsed = parseWebDraftStorageKey(draftKey);
         if (!parsed) {
           // Not ours to interpret, but the flag must still go: leaving it set
@@ -209,7 +260,7 @@ export function PendingPickSubmitter() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, submitH2H, submitTopFive]);
+  }, [isAuthenticated, saveSeasonPicks, submitH2H, submitTopFive]);
 
   return null;
 }

@@ -88,7 +88,29 @@ vi.mock('@/lib/routeQuery', () => ({
 }));
 
 vi.mock('@convex-generated/api', () => ({
-  api: { races: { getQuickPickRace: 'races:getQuickPickRace' } },
+  api: {
+    races: { getQuickPickRace: 'races:getQuickPickRace' },
+    seasonReminders: { join: 'seasonReminders:join' },
+  },
+}));
+
+/** The reminder form's mutation, and what the panel reports when it joins. */
+const reminder = vi.hoisted(() => ({
+  join: vi.fn(async (_args: { email: string }) => null),
+  captured: [] as { name: string; properties?: Record<string, unknown> }[],
+}));
+vi.mock('convex/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('convex/react')>()),
+  useMutation: () => reminder.join,
+}));
+vi.mock('@/lib/analytics', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/analytics')>()),
+  captureAnalyticsEvent: (
+    name: string,
+    properties?: Record<string, unknown>,
+  ) => {
+    reminder.captured.push({ name, properties });
+  },
 }));
 
 const viewerSession = vi.hoisted(() => ({ isSignedIn: false }));
@@ -111,6 +133,8 @@ describe('picks call to action', () => {
   beforeEach(() => {
     viewerSession.isSignedIn = false;
     weekend.race = undefined;
+    reminder.join.mockClear();
+    reminder.captured.length = 0;
   });
 
   afterEach(() => {
@@ -357,7 +381,35 @@ describe('picks call to action', () => {
         'Predict the 2027 championship Top 5 and every team-mate battle before testing starts on 24 Feb.',
       );
       expect(panel.textContent).not.toContain('Make your picks');
-      expect(hrefs()).toEqual(['/#season-reminder']);
+      // The form itself, not a link to the landing page's.
+      expect(hrefs()).toEqual([]);
+      const form = panel.querySelector('form');
+      expect(form?.textContent).toContain('Get one email when 2027 picks open');
+      // At the foot of a page it must not hide the header's button.
+      expect(form?.hasAttribute('data-page-cta')).toBe(false);
+    });
+
+    it('takes the reminder address in the panel and says where it came from', async () => {
+      at(Date.UTC(2026, 11, 10, 12));
+      const panel = render({ placement: 'team_mate_battles' });
+      const input = panel.querySelector<HTMLInputElement>(
+        'input[type="email"]',
+      );
+      const form = panel.querySelector('form');
+      input!.value = 'fan@example.com';
+      await act(async () => {
+        form!.dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true }),
+        );
+      });
+      expect(reminder.join).toHaveBeenCalledWith({ email: 'fan@example.com' });
+      expect(reminder.captured).toContainEqual({
+        name: 'season_reminder_joined',
+        properties: { season: 2027, placement: 'team_mate_battles' },
+      });
+      expect(panel.textContent).toContain(
+        'We’ll email fan@example.com when 2027 picks open.',
+      );
     });
 
     it('has no button for a signed-in reader before they open', () => {
@@ -368,6 +420,7 @@ describe('picks call to action', () => {
         'Season picks open on 1 Jan',
       );
       expect(hrefs()).toEqual([]);
+      expect(panel.querySelector('form')).toBeNull();
     });
 
     it('sends everyone to season picks while they are open', () => {

@@ -1,0 +1,17 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/2026-12-16-1800sast.json",
+  "startAt": "2026-12-16T18:30:00+02:00",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": [
+        "cadillac-owner-doj-investigation-ends"
+      ],
+      "text": "The US Justice Department has closed its investigation into Mark Walter's insurance firms. It is still unclear whether Cadillac F1's owner wants to sell its stake.",
+      "link": "https://www.the-race.com/business/us-government-ends-investigation-into-cadillac-f1-owners-firms/",
+      "expiresAt": "2026-12-18T16:00:00Z"
+    }
+  ]
+}

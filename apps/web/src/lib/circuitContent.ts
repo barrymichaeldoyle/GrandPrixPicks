@@ -100,6 +100,9 @@ export function loadRaceCircuitContent(
   );
 }
 
+/** How long a page waits for a hero's circuit outline before going without. */
+const HERO_LAP_WAIT_MS = 2_500;
+
 /**
  * The outline a hero draws for a race's circuit, or null where there is no
  * map. Decoration, so a failed request costs the drawing and not the page.
@@ -110,7 +113,25 @@ export function loadHeroLap(
   if (!raceSlug) {
     return Promise.resolve(null);
   }
-  return remembered(`lap:${raceSlug}`, () =>
-    fetchHeroLap({ data: raceSlug }),
-  ).catch(() => null);
+  const key = `lap:${raceSlug}`;
+  const lap = remembered(key, () => fetchHeroLap({ data: raceSlug })).catch(
+    () => null,
+  );
+  if (typeof window === 'undefined') {
+    // On the server the request is an in-process call, not a network hop.
+    return lap;
+  }
+  // The loaders that ask for it wait on it, so a request that never answers
+  // must not hold the page: give up on the drawing and let a later visit ask
+  // again.
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      clientCache.delete(key);
+      resolve(null);
+    }, HERO_LAP_WAIT_MS);
+    void lap.then((value) => {
+      clearTimeout(timer);
+      resolve(value);
+    });
+  });
 }

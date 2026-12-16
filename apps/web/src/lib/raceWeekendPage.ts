@@ -1,41 +1,19 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-import {
-  getCircuitPieceForRace,
-  getRaceNotes,
-} from '@grandprixpicks/shared/raceContent';
 
 /**
  * The race weekend page: from 2027, `/races/<slug>` is the one page for a
  * Grand Prix weekend, game and reading together. See
  * `docs/race-weekend-page.md`. 2026 races keep the older race page plus
  * write-up until they retire. The season gate is shared with mobile.
+ *
+ * Whether a weekend page is indexed, and when its writing was reviewed, are
+ * in `raceWeekendIndexing.ts`: both read the writing itself, and this file is
+ * in the client's first download.
  */
 export {
   hasWeekendPage,
   slugHasWeekendPage,
-} from '@grandprixpicks/shared/raceContent';
-
-/**
- * Whether a weekend page asks to be indexed: only once its circuit piece has
- * been reviewed. Before that the page is a schedule and an empty results
- * table, the thin templated page the SEO policy exists to keep out of search.
- */
-export function isWeekendPageIndexable(raceSlug: string): boolean {
-  return getCircuitPieceForRace(raceSlug) !== null;
-}
-
-/**
- * When a weekend page's hand-written content was last reviewed (circuit piece
- * or weekend notes, whichever is later), in ms, or null when it has none.
- * The sitemap takes the later of this and the last session run.
- */
-export function weekendContentReviewedAt(raceSlug: string): number | null {
-  const dates = [getCircuitPieceForRace(raceSlug), getRaceNotes(raceSlug)]
-    .map((piece) => piece?.reviewedAt)
-    .filter((date): date is string => Boolean(date))
-    .map((date) => Date.parse(`${date}T00:00:00Z`));
-  return dates.length > 0 ? Math.max(...dates) : null;
-}
+} from '@grandprixpicks/shared/weekendPage';
 
 function slugify(value: string): string {
   return value

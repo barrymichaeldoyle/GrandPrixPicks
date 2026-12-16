@@ -30,7 +30,6 @@ import { encodeShareCardSearch, parseShareCard } from '@/lib/og/shareCard';
 import { racePageWriteupHeadOptions } from '@/lib/raceWriteupSeo';
 import {
   hasWeekendPage,
-  isWeekendPageIndexable,
   resolveRaceAlias,
   slugHasWeekendPage,
   weekendStatusLine,
@@ -40,7 +39,10 @@ import { racePageTitle } from '@/lib/racePageTitle';
 import { getCircuitSeoFacts } from '@/lib/circuitSeoFacts';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-import { getNamedCornersForRace } from '@grandprixpicks/shared/raceContent';
+import {
+  loadRaceCircuitContent,
+  type RaceCircuitContent,
+} from '@/lib/circuitContent';
 import {
   breadcrumbSchema,
   raceOgImageUrl,
@@ -172,6 +174,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         weekendPractice,
         weekendChampionship,
         weekendTesting,
+        circuitContent,
       ] = await Promise.all([
         context.queryClient.ensureQueryData(
           routeQuery(api.races.getRaceBySlug, { slug: params.raceSlug }),
@@ -226,6 +229,10 @@ export const Route = createFileRoute('/races/$raceSlug/')({
               )
               .catch(nonEssential)
           : null,
+        // The writing about the circuit, and a weekend page's map, from the
+        // server: in the bundle they put all 24 circuits in every visitor's
+        // download (`lib/circuitContent.ts`). Keyed by slug, so first wave.
+        loadRaceCircuitContent(params.raceSlug).catch(nonEssential),
       ]);
       if (!race) {
         // `/races/melbourne`, `/races/albert-park`, `/races/australia`: the
@@ -359,6 +366,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         consensusBySession,
         predictionOpenAt,
         shareCard,
+        circuitContent,
         weekend: hasWeekendPage(race)
           ? {
               weather: weekendWeather,
@@ -464,7 +472,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         ...racePageWriteupHeadOptions(params.raceSlug),
         // A weekend page asks to be indexed once its circuit piece is
         // reviewed, and not before (`docs/race-weekend-page.md`).
-        ...(race && hasWeekendPage(race) && !isWeekendPageIndexable(race.slug)
+        ...(race && hasWeekendPage(race) && !loaderData?.circuitContent?.piece
           ? { noIndex: true }
           : {}),
       }),
@@ -604,6 +612,7 @@ function RaceDetailPage() {
     initialResults,
     consensusBySession,
     predictionOpenAt: initialPredictionOpenAt,
+    circuitContent,
     weekend,
   } = Route.useLoaderData();
   // `race` and `nextRace` are the only loader reads on this page with no live
@@ -804,6 +813,7 @@ function RaceDetailPage() {
         now: weekend.now,
         championship: weekend.championship,
         testing: liveTesting ?? weekend.testing ?? null,
+        circuitContent,
         status: weekendStatusLine({
           race: currentRace,
           now,
@@ -823,6 +833,7 @@ function RaceDetailPage() {
     <>
       <RaceEventPage
         weekendContent={weekendContent}
+        circuitGuide={circuitContent?.guide ?? null}
         race={currentRace}
         isNextRace={isNextRace}
         nextRace={nextRace}
@@ -897,8 +908,10 @@ function buildWeekendContent({
   status,
   championship,
   testing,
+  circuitContent,
 }: {
   status: string | null;
+  circuitContent: RaceCircuitContent | null;
   testing: Parameters<typeof PreSeasonTesting>[0]['testing'] | null;
   championship:
     | Parameters<typeof RaceWriteupChampionshipContext>[0]['championship']
@@ -934,14 +947,23 @@ function buildWeekendContent({
           <WeekendNewsSection items={news.items} storePage={race.slug} />
         </div>
       ) : null,
-    track: <TrackStory raceSlug={race.slug} raceName={race.name} />,
-    map: circuit ? (
-      <CircuitLapMap
-        circuitSlug={circuit.slug}
-        circuitName={circuit.name}
-        corners={getNamedCornersForRace(race.slug)}
+    track: (
+      <TrackStory
+        raceSlug={race.slug}
+        raceName={race.name}
+        piece={circuitContent?.piece ?? null}
+        notes={circuitContent?.notes ?? null}
+        guide={circuitContent?.guide ?? null}
       />
-    ) : null,
+    ),
+    map:
+      circuit && circuitContent?.lap ? (
+        <CircuitLapMap
+          lap={circuitContent.lap}
+          circuitName={circuit.name}
+          corners={circuitContent.corners}
+        />
+      ) : null,
     // Testing until the opener is run. After that its own result says more
     // about the order than three days of unpublished fuel loads did.
     testing:

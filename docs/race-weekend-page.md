@@ -19,9 +19,17 @@ order"). Sections marked _(to build)_ name components that do not exist yet;
 rename them here when they land.
 
 The gate is `hasWeekendPage` / `slugHasWeekendPage` in
-`packages/shared/src/raceContent/index.ts` (season 2027 on), shared by web and
-mobile. Web-only helpers (aliases, indexability) are in
-`apps/web/src/lib/raceWeekendPage.ts`.
+`packages/shared/src/weekendPage.ts` (season 2027 on, re-exported from
+`raceContent`), shared by web and mobile. Web-only helpers (aliases, the
+status line) are in `apps/web/src/lib/raceWeekendPage.ts`; the sitemap's
+indexability and `lastmod` are in `apps/web/src/lib/raceWeekendIndexing.ts`.
+
+On the web the writing and the map are not bundled. The route's loader asks
+`apps/web/src/lib/circuitContent.ts` for this race's circuit piece, notes,
+map, corner legend and (where there is no piece) the older circuit guide, and
+a server function answers with that one circuit. Imported directly, all 24
+circuits rode in every visitor's first download, because the route's `head`
+reads the piece to decide `noindex`.
 
 **Dependency:** a page exists only once its race is seeded, and seeding waits
 on F1 publishing session times (`docs/season-rollover.md`). If the times are
@@ -70,7 +78,8 @@ and cancelled; a clock crossing the race start only means picks are locked.
 
    Beside it on a wide screen, the **circuit map** (`CircuitLapMap`, web
    `components/race-writeups/` and mobile `components/races/`, from
-   `packages/shared/src/circuitLaps.ts`): sectors in colour, numbered
+   `packages/shared/src/circuitLaps.ts`; on the web the lap arrives in the
+   loader data, see above): sectors in colour, numbered
    corners, the start/finish line. On a phone it sits under the header held
    to 240px wide, so the picks stay near the top. Under it, a legend of the
    corners the circuit piece names (`raceContent/namedCorners.ts`): only

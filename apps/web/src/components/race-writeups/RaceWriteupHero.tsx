@@ -1,7 +1,5 @@
-import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-
 import { Flag } from '@/components/Flag';
-import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
+import type { HeroLap } from '@/lib/circuitContent';
 import {
   isRaceWriteupLive,
   type RaceWriteupPhase,
@@ -43,6 +41,7 @@ export function RaceWriteupHero({
   primaryActionTargetId,
   signalsHeading,
   schedule,
+  lap = null,
 }: {
   flagCode: string;
   /** Dates, venue and round, e.g. "11–13 Sep · Madring · Round 15". */
@@ -62,9 +61,10 @@ export function RaceWriteupHero({
     weather?: RaceWeather | null;
     now?: number;
   };
+  /** The circuit's outline, drawn behind the title (`loadHeroLap`). */
+  lap?: HeroLap | null;
 }) {
   const [titleLead, titleTail] = splitHeroTitle(title);
-  const lap = getCircuitLap(getCircuitForRace(raceSlug)?.slug);
   return (
     // A full-bleed band under the header, in the display register as the
     // landing hero is: the page colour (the schedule card's `bg-surface`

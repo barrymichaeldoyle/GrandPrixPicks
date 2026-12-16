@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
+
 import { CircuitLapMap } from './CircuitLapMap';
 
 const meta = {
@@ -23,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 /** Round 1 of 2027. */
 export const Sakhir: Story = {
   args: {
-    circuitSlug: 'sakhir',
+    lap: getCircuitLap('sakhir')!,
     circuitName: 'Sakhir',
     corners: [
       ['1', 'Turn 1'],
@@ -34,14 +36,22 @@ export const Sakhir: Story = {
 };
 
 export const Lusail: Story = {
-  args: { circuitSlug: 'lusail', circuitName: 'Lusail', corners: [] },
+  args: { lap: getCircuitLap('lusail')!, circuitName: 'Lusail', corners: [] },
 };
 
 /** The flag moves off the inside where the corners crowd the line. */
 export const LasVegas: Story = {
-  args: { circuitSlug: 'las-vegas', circuitName: 'Las Vegas', corners: [] },
+  args: {
+    lap: getCircuitLap('las-vegas')!,
+    circuitName: 'Las Vegas',
+    corners: [],
+  },
 };
 
 export const YasMarina: Story = {
-  args: { circuitSlug: 'yas-marina', circuitName: 'Yas Marina', corners: [] },
+  args: {
+    lap: getCircuitLap('yas-marina')!,
+    circuitName: 'Yas Marina',
+    corners: [],
+  },
 };

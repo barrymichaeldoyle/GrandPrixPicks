@@ -7,10 +7,10 @@ import { Flag } from '@/components/Flag';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { WeatherTimeToggle } from '@/components/weather/WeatherTimeToggle';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { formatTimeZoneAbbreviation } from '@/lib/date';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
+import type { HeroLap as HeroLapShape } from '@/lib/circuitContent';
 import { getRaceWriteup } from '@/lib/raceWriteups';
 import { formatWeekendSpan } from '@/lib/weekendSpan';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
@@ -176,6 +176,7 @@ function dayAndTime(timestamp: number, timeZone: string) {
 
 export function LandingHero({
   race,
+  lap = null,
   lockSession,
   now,
   weather,
@@ -183,6 +184,8 @@ export function LandingHero({
   cta,
 }: {
   race: LandingHeroRace | null;
+  /** The circuit's outline, drawn behind the race name (`loadHeroLap`). */
+  lap?: HeroLapShape | null;
   /** The next session whose picks lock, or null when none is left. */
   lockSession: { label: string; startAt: number } | null;
   now: number;
@@ -210,7 +213,6 @@ export function LandingHero({
   }
 
   const circuit = getCircuitForRace(race.slug);
-  const lap = getCircuitLap(circuit?.slug);
   const flagCode = getCountryCodeForRace(race);
   const [place, suffix] = splitRaceName(race.name);
   const writeup = getRaceWriteup(race.slug);
@@ -309,11 +311,7 @@ export function LandingHero({
  * The lap, behind the race name. It draws in once, a single car runs it
  * once, and then it is still: a poster, not a screensaver.
  */
-function HeroLap({
-  lap,
-}: {
-  lap: NonNullable<ReturnType<typeof getCircuitLap>>;
-}) {
+function HeroLap({ lap }: { lap: HeroLapShape }) {
   return (
     <svg
       className="gpp-hero-lap"

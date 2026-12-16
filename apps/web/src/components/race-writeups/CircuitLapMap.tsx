@@ -1,4 +1,4 @@
-import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
+import type { CircuitLap } from '@/lib/circuitContent';
 
 import { RaceWriteupTrackMap } from './RaceWriteupTrackMap';
 
@@ -18,28 +18,27 @@ const PAD = 80;
  * Any circuit in `circuitLaps.ts`, drawn the way F1's own maps are: a dark
  * track carrying its three sectors in colour, numbered corners, and the
  * chequered flag beside the start/finish line with chevrons for the
- * direction of travel. Null for a circuit we have no lap for.
+ * direction of travel.
  *
  * The geometry is generated (`scripts/generate-circuit-laps.mts`); this file
- * only decides how it looks. `SepangLapMap` is the hand-built cousin with
+ * only decides how it looks. The lap arrives in the route's loader data
+ * (`lib/circuitContent.ts`) rather than by import, so the bundle does not
+ * carry every circuit to draw one. `SepangLapMap` is the hand-built cousin with
  * straight mode and Overtake markers. The TRMNL off-season screen draws the
  * same data in one ink (`lap_outline` in `apps/trmnl/src/shared.liquid`).
  */
 export function CircuitLapMap({
-  circuitSlug,
+  lap,
   circuitName,
   corners,
 }: {
-  circuitSlug: string;
+  /** The circuit's lap, as `getCircuitLap` gives it. */
+  lap: CircuitLap;
   /** Names the circuit in the label and the enlarged view, e.g. "Sakhir". */
   circuitName: string;
   /** Corner numbers as printed on the map, paired with the name in the prose. */
   corners: readonly (readonly [string, string])[];
 }) {
-  const lap = getCircuitLap(circuitSlug);
-  if (!lap) {
-    return null;
-  }
   return (
     <div>
       <RaceWriteupTrackMap
@@ -64,7 +63,7 @@ function Drawing({
   lap,
   circuitName,
 }: {
-  lap: NonNullable<ReturnType<typeof getCircuitLap>>;
+  lap: CircuitLap;
   circuitName: string;
 }) {
   const { start, flag } = lap;

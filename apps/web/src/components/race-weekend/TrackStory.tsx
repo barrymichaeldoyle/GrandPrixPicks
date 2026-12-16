@@ -1,11 +1,11 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-import {
-  getCircuitPieceForRace,
-  getRaceNotes,
-  type RaceContentSource,
+import type {
+  RaceContentPiece,
+  RaceContentSource,
 } from '@grandprixpicks/shared/raceContent';
 
 import { CircuitGuide } from '@/components/CircuitGuide';
+import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
 import { ExternalSource } from '@/components/race-writeups/ExternalSource';
 
 import { RaceContent } from './RaceContent';
@@ -19,18 +19,31 @@ const TRACK_STORY_ANCHOR = 'the-track';
  *
  * Until a circuit has a reviewed piece, the older `CircuitGuide` stands in,
  * so no page goes without something about the place.
+ *
+ * The piece, notes and guide come from the route's loader
+ * (`lib/circuitContent.ts`), not an import: all 24 circuits in the
+ * bundle were most of the first download.
  */
 export function TrackStory({
   raceSlug,
   raceName,
+  piece,
+  notes,
+  guide,
 }: {
   raceSlug: string;
   raceName: string;
+  /** The reviewed circuit piece (`getCircuitPieceForRace`), or null. */
+  piece: RaceContentPiece | null;
+  /** This weekend's reviewed notes (`getRaceNotes`), or null. */
+  notes: RaceContentPiece | null;
+  /** The older circuit guide, shown while there is no piece. */
+  guide: CircuitGuideContent | null;
 }) {
-  const piece = getCircuitPieceForRace(raceSlug);
-  const notes = getRaceNotes(raceSlug);
   if (!piece) {
-    return <CircuitGuide raceSlug={raceSlug} raceName={raceName} />;
+    return (
+      <CircuitGuide guide={guide} raceSlug={raceSlug} raceName={raceName} />
+    );
   }
   const circuit = getCircuitForRace(raceSlug);
   const sources = uniqueSources([...piece.sources, ...(notes?.sources ?? [])]);

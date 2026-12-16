@@ -167,6 +167,7 @@ export function StandardRaceWriteup({
           nextRace={isFinished ? nextRace : undefined}
           venueName={venueName}
           signalsHeading={signalsHeading}
+          lap={data.lap}
           schedule={{
             race,
             timeZone,

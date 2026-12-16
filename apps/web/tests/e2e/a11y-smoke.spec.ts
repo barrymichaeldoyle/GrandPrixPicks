@@ -15,10 +15,9 @@ import { applyScenario } from './helpers/scenarios';
 const PAGES = [
   { path: '/', name: 'landing' },
   { path: '/races', name: 'race calendar' },
-  // Its charts sit behind an intersection observer and a tab strip, so the
-  // page is scrolled and each chart selected before scanning: a `role="img"`
-  // on the wrong element is exactly the kind of mistake axe catches and a
-  // reader would not.
+  // Its chart sits behind an intersection observer, so the page is scrolled
+  // to it before scanning: a `role="img"` on the wrong element is exactly the
+  // kind of mistake axe catches and a reader would not.
   { path: '/f1-standings', name: 'standings table', charts: true },
   /*
    * A second data table, which the rule above would normally exclude. It earns
@@ -110,22 +109,16 @@ test.describe('[public] a11y smoke', () => {
         return;
       }
 
-      const panel = page.locator('#drivers-charts-panel');
-      // Scrolled to the charts rather than to the foot of the page: they mount
-      // on intersection, and a jump straight past them never intersects.
-      await panel.scrollIntoViewIfNeeded();
-      // The bar chart is the open tab, and mounts once it is in view. The
-      // generous timeout is for the dev server this suite runs against, which
-      // compiles the chart chunk the first time anything imports it.
-      await expect(panel.locator('[role="img"]').first()).toBeVisible({
-        timeout: 20_000,
-      });
-      await expectNoA11yViolations(page);
-
-      // The plotted charts are a different construction (a focusable SVG with
-      // a live readout), so they are scanned as well rather than assumed.
-      await page.locator('#drivers-charts-positions').click();
-      await expect(panel.locator('svg[role="img"]').first()).toBeVisible({
+      // The drivers' points-by-round chart, scrolled to rather than jumped
+      // past: it mounts on intersection, and a jump straight past it never
+      // intersects.
+      const chart = page.locator(
+        'section[aria-labelledby="drivers-progression-chart"]',
+      );
+      await chart.scrollIntoViewIfNeeded();
+      // The generous timeout is for the dev server this suite runs against,
+      // which compiles the chart chunk the first time anything imports it.
+      await expect(chart.locator('svg[role="img"]')).toBeVisible({
         timeout: 20_000,
       });
       await expectNoA11yViolations(page);

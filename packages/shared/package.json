@@ -24,6 +24,7 @@
     "./raceCalendar2027": "./src/raceCalendar2027.ts",
     "./weather": "./src/weather.ts",
     "./weatherNow": "./src/weatherNow.ts",
+    "./weekendPage": "./src/weekendPage.ts",
     "./units": "./src/units.ts",
     "./displayName": "./src/displayName.ts",
     "./driverStatus": "./src/driverStatus.ts",

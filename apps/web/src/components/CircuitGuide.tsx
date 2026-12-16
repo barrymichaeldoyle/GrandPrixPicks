@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 
 import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
-import { getCircuitGuide } from '@/lib/circuitGuides';
 import { getRaceWriteup } from '@/lib/raceWriteups';
 
 /** Prose fields in reading order. `character` is shown above as the intro. */
@@ -16,6 +15,12 @@ const SECTIONS: readonly { key: ProseKey; heading: string }[] = [
 ];
 
 type CircuitGuideProps = {
+  /**
+   * The guide for this race's circuit (`getCircuitGuide`), or null. It comes
+   * from the route's loader (`lib/circuitContent.ts`) rather than an import,
+   * so the bundle does not carry every circuit's guide to show one.
+   */
+  guide: CircuitGuideContent | null;
   raceSlug: string;
   raceName: string;
 };
@@ -30,8 +35,7 @@ type CircuitGuideProps = {
  * that page is gone and this is the only place the briefing is published now,
  * so there is nothing left to trim it against.
  */
-export function CircuitGuide({ raceSlug, raceName }: CircuitGuideProps) {
-  const guide = getCircuitGuide(raceSlug);
+export function CircuitGuide({ guide, raceSlug, raceName }: CircuitGuideProps) {
   if (!guide) {
     return null;
   }

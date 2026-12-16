@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { notFound } from '@tanstack/react-router';
 
 import { setRaceDataCacheHeaders } from './publicPageCacheHeaders';
+import { loadHeroLap } from './circuitContent';
 import { routeQuery } from './routeQuery';
 import { bucketWeatherNow } from './weatherNow';
 
@@ -33,6 +34,7 @@ export async function loadRaceWriteup(
     nextRace,
     consensus,
     top5,
+    lap,
   ] = await Promise.all([
     queryClient.ensureQueryData(
       routeQuery(api.races.getRaceBySlug, { slug: raceSlug }),
@@ -66,6 +68,9 @@ export async function loadRaceWriteup(
         raceSlug,
       }),
     ),
+    // The hero's circuit outline, served rather than bundled
+    // (`circuitContent.ts`).
+    loadHeroLap(raceSlug),
   ]);
   if (!race) {
     throw notFound();
@@ -81,6 +86,7 @@ export async function loadRaceWriteup(
     nextRace,
     consensus,
     top5,
+    lap,
   };
 }
 

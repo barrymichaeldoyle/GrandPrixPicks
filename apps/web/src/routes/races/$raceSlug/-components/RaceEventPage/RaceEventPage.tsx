@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { CircuitGuide } from '@/components/CircuitGuide';
+import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
@@ -151,6 +152,11 @@ type RaceEventPageProps = {
     /** Pre-season testing, on the season opener only. */
     testing?: ReactNode;
   } | null;
+  /**
+   * The circuit guide for an older race page, from the route's loader
+   * (`lib/circuitContent.ts`). A weekend page shows its track story instead.
+   */
+  circuitGuide?: CircuitGuideContent | null;
   PredictionFormComponent?: ComponentType<PredictionFormSlotProps>;
   H2HSectionComponent?: ComponentType<H2HSectionSlotProps>;
   H2HResultsSectionComponent?: ComponentType<H2HResultsSectionSlotProps>;
@@ -183,6 +189,7 @@ export function RaceEventPage({
   backLink,
   leaderboardLink,
   weekendContent = null,
+  circuitGuide = null,
   PredictionFormComponent = PredictionForm,
   H2HSectionComponent = H2HSection,
   H2HResultsSectionComponent = H2HResultsSection,
@@ -673,7 +680,11 @@ export function RaceEventPage({
           weekendContent ? (
             weekendContent.track
           ) : (
-            <CircuitGuide raceSlug={race.slug} raceName={race.name} />
+            <CircuitGuide
+              guide={circuitGuide}
+              raceSlug={race.slug}
+              raceName={race.name}
+            />
           )
         }
         weekendScheduleContent={weekendContent?.schedule}

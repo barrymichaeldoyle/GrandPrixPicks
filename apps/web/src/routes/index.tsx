@@ -7,6 +7,7 @@ import { useAuthCurtainGate } from '@/integrations/clerk/auth-curtain';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { SHOW_DEV_TIME_CONTROLS } from '@/lib/devFlags';
 import { setHomeCacheHeaders } from '@/lib/homeCacheHeaders';
+import { loadHeroLap } from '@/lib/circuitContent';
 import { isConvexServerError, isTransientNetworkError } from '@/lib/retry';
 import { routeQuery } from '@/lib/routeQuery';
 import {
@@ -162,6 +163,14 @@ export const Route = createFileRoute('/')({
         : Promise.resolve(null),
     ]);
     const dashboard = dashboardSsr?.data ?? null;
+    // The hero's circuit outline, for whichever of the two races it leads
+    // with. Served rather than bundled (`lib/circuitContent.ts`): on the
+    // server render the call is in-process, and on a client navigation it is
+    // one small request, remembered for the rest of the visit.
+    const [nextRaceLap, recentRaceLap] = await Promise.all([
+      loadHeroLap(data.nextRace?.slug),
+      loadHeroLap(data.mostRecentStartedRace?.slug),
+    ]);
 
     // Keep the public landing payload focused on the data it actually renders.
     // The backend query is shared with other home states and intentionally
@@ -178,6 +187,8 @@ export const Route = createFileRoute('/')({
       nextRaceNews: data.nextRaceNews,
       nextRaceWeather: data.nextRaceWeather,
       seasonPodium: data.seasonPodium,
+      nextRaceLap,
+      recentRaceLap,
       dashboard,
       /*
        * "The server rendered this viewer's page without their data", which is
@@ -314,6 +325,8 @@ function PublicLandingPage() {
     nextRaceNews,
     nextRaceWeather,
     seasonPodium,
+    nextRaceLap,
+    recentRaceLap,
     now: serverNow,
   } = Route.useLoaderData();
   // The visible clocks only show whole minutes. Updating the entire landing
@@ -350,6 +363,7 @@ function PublicLandingPage() {
         ) : (
           <LandingHero
             race={featuredRace}
+            lap={featuredRace === nextRace ? nextRaceLap : recentRaceLap}
             lockSession={
               nextSession
                 ? { label: nextSession.labelFull, startAt: nextSession.startAt }

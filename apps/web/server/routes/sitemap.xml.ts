@@ -7,11 +7,11 @@ import {
   LINE_UP_2027_REVIEWED_AT,
 } from '../../src/lib/reviewedDates';
 import { listRaceWriteups, getRaceWriteup } from '../../src/lib/raceWriteups';
+import { hasWeekendPage } from '../../src/lib/raceWeekendPage';
 import {
-  hasWeekendPage,
   isWeekendPageIndexable,
   weekendContentReviewedAt,
-} from '../../src/lib/raceWeekendPage';
+} from '../../src/lib/raceWeekendIndexing';
 import { siteConfig } from '../../src/lib/site';
 import { getServerConvexClient } from '../lib/convex';
 

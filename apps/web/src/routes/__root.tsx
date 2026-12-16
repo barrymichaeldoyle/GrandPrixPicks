@@ -93,6 +93,7 @@ import { isNotificationArrival } from '@/lib/notificationArrival';
 import { setDefaultPageCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
 import { CURRENT_SEASON, siteConfig } from '@/lib/site';
+import { STALE_ENTRY_RELOAD_SCRIPT } from '@/lib/staleEntryReload';
 import appCss from '@/styles.css?url';
 
 // The offline banner renders nothing until connectivity has been lost for 3s.
@@ -385,6 +386,11 @@ function RootDocument({ children }: PropsWithChildren) {
       suppressHydrationWarning
     >
       <head>
+        {/* Early in <head>, so it is listening before a stale document's
+            deleted bundle can fail. See `staleEntryReload.ts`. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: STALE_ENTRY_RELOAD_SCRIPT }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:

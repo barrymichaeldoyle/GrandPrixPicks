@@ -20,7 +20,9 @@ import { applySsrCacheControl } from './ssrCacheHeaders';
  * reload in `staleChunk.ts`. A deploy does not purge these, so the first
  * visitor after one is served stale HTML that may name chunks which no longer
  * exist; `stale-while-revalidate` refreshes the entry in the background, the
- * failed import reloads that visitor, and the reload lands on the new HTML.
+ * failed asset reloads that visitor (`staleEntryReload.ts` for the entry
+ * bundle and stylesheet, `staleChunk.ts` for a lazy chunk), and the reload
+ * lands on the new HTML.
  * Stale-serving and self-healing, rather than a wait on the origin.
  */
 

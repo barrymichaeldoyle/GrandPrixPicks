@@ -4,6 +4,7 @@ import type { Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
 import { internalMutation } from './lib/standingsMutations';
 import { getRaceTimeZoneFromSlug } from './lib/raceTimezones';
+import { getCurrentSeason } from './lib/season';
 import { scheduleReminder } from './notifications';
 import { sessionTypeValidator } from './lib/validators';
 
@@ -794,13 +795,18 @@ export const createLeagueSmokeFixture = internalMutation({
       displayName: 'League Host',
     });
 
+    // The leagues page lists public leagues for the current season, which
+    // moves to next year once its calendar is seeded. A fixed season here
+    // left the public league out of Discover from that day on.
+    const season = await getCurrentSeason(ctx);
+
     const ownedLeagueId = await ctx.db.insert('leagues', {
       name: 'Pit Wall Club',
       slug: ownedLeagueSlug,
       description: 'A private test league for smoke coverage.',
       visibility: 'private',
       createdBy: primaryUserId,
-      season: 2026,
+      season,
       memberCount: 2,
       adminCount: 1,
       createdAt: now,
@@ -825,7 +831,7 @@ export const createLeagueSmokeFixture = internalMutation({
       description: 'A public league for discover-tab smoke coverage.',
       visibility: 'public',
       createdBy: hostUserId,
-      season: 2026,
+      season,
       memberCount: 1,
       adminCount: 1,
       createdAt: now,

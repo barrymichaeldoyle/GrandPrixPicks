@@ -16,6 +16,7 @@ export const analyticsEventNames = [
   'app_update_opened',
   'app_update_reloaded',
   'app_update_required',
+  'auth_code_sent',
   'auth_completed',
   'auth_failed',
   'auth_started',

@@ -18,6 +18,8 @@ export function unfinishedAuthMessage(
   switch (status) {
     case 'needs_second_factor':
     case 'needs_client_trust':
+      // Reached only when Clerk offers no email code: the screen asks for one
+      // itself whenever it can (see `emailCodeSecondFactor`).
       return 'This account needs an extra verification step the app cannot do yet. Sign in once at grandprixpicks.com, then try again here.';
     case 'needs_new_password':
       return 'This account needs a new password. Use "Forgot password?" to set one.';
@@ -68,4 +70,56 @@ export function isAlreadySignedInError(err: unknown): boolean {
     message.includes("you're already signed in") ||
     message.includes('already signed in')
   );
+}
+
+/**
+ * The email-code factor that finishes a sign-in Clerk left unfinished.
+ *
+ * Clerk answers a correct password from a device it has not seen with
+ * `needs_client_trust` when Client Trust is on, and an account with email
+ * two-step answers `needs_second_factor`. Both offer an `email_code` second
+ * factor. The app used to stop there with "an extra verification step the app
+ * cannot do yet", so every email sign-in on a fresh install failed.
+ */
+export function emailCodeSecondFactor(
+  status: string | null | undefined,
+  factors:
+    | ReadonlyArray<{
+        strategy: string;
+        emailAddressId?: string;
+        safeIdentifier?: string;
+      }>
+    | null
+    | undefined,
+): { emailAddressId: string; safeIdentifier?: string } | null {
+  if (status !== 'needs_client_trust' && status !== 'needs_second_factor') {
+    return null;
+  }
+  const factor = factors?.find(
+    (f) => f.strategy === 'email_code' && !!f.emailAddressId,
+  );
+  return factor?.emailAddressId
+    ? {
+        emailAddressId: factor.emailAddressId,
+        safeIdentifier: factor.safeIdentifier,
+      }
+    : null;
+}
+
+/**
+ * A short, non-personal reason for an `auth_failed` event.
+ *
+ * The event used to carry only the method, so eleven failed sign-ins on build
+ * 20 could not be told apart: a wrong password, a new-device check and a
+ * missing Apple Account all looked the same. Clerk's error code, or the
+ * native module's (`ERR_REQUEST_CANCELED` and the like), says which. Never the
+ * message: it can repeat what the player typed.
+ */
+export function authFailureReason(err: unknown): string {
+  const e = err as { errors?: Array<{ code?: unknown }>; code?: unknown };
+  const code = e?.errors?.[0]?.code ?? e?.code;
+  if (typeof code === 'string' && /^[A-Za-z0-9_.-]{1,64}$/.test(code)) {
+    return code;
+  }
+  return err instanceof Error ? `error_${err.name}`.slice(0, 64) : 'unknown';
 }

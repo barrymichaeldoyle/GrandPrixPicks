@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  authFailureReason,
   clerkMessage,
+  emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
   unfinishedAuthMessage,
@@ -76,5 +78,59 @@ describe('isAlreadySignedInError', () => {
     expect(
       isAlreadySignedInError({ errors: [{ code: 'form_password' }] }),
     ).toBe(false);
+  });
+});
+
+describe('emailCodeSecondFactor', () => {
+  const factors = [
+    { strategy: 'phone_code', phoneNumberId: 'phn_1' },
+    {
+      strategy: 'email_code',
+      emailAddressId: 'idn_1',
+      safeIdentifier: 'b***@x.com',
+    },
+  ];
+
+  it('finds the email code for a new-device check and for two-step', () => {
+    for (const status of ['needs_client_trust', 'needs_second_factor']) {
+      expect(emailCodeSecondFactor(status, factors)).toEqual({
+        emailAddressId: 'idn_1',
+        safeIdentifier: 'b***@x.com',
+      });
+    }
+  });
+
+  it('returns nothing when there is no email code to send', () => {
+    expect(
+      emailCodeSecondFactor('needs_client_trust', [
+        { strategy: 'totp' },
+        { strategy: 'email_code' },
+      ]),
+    ).toBeNull();
+    expect(emailCodeSecondFactor('needs_client_trust', null)).toBeNull();
+  });
+
+  it('ignores every other status', () => {
+    expect(emailCodeSecondFactor('complete', factors)).toBeNull();
+    expect(emailCodeSecondFactor('needs_new_password', factors)).toBeNull();
+  });
+});
+
+describe('authFailureReason', () => {
+  it('uses the Clerk error code, then the native code', () => {
+    expect(
+      authFailureReason({ errors: [{ code: 'form_password_incorrect' }] }),
+    ).toBe('form_password_incorrect');
+    expect(authFailureReason({ code: 'ERR_REQUEST_CANCELED' })).toBe(
+      'ERR_REQUEST_CANCELED',
+    );
+  });
+
+  it('never passes on free text', () => {
+    expect(authFailureReason({ code: 'has spaces and an@email.com' })).toBe(
+      'unknown',
+    );
+    expect(authFailureReason(new TypeError('boom'))).toBe('error_TypeError');
+    expect(authFailureReason(undefined)).toBe('unknown');
   });
 });

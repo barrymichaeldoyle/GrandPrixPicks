@@ -36,7 +36,7 @@ export function CodeStep({
   onChangeCode: (code: string) => void;
   onSubmit: () => void;
   submitLabel: string;
-  /** Only the password reset can send its code again. */
+  /** The password reset and the sign-in code can be sent again; sign-up's cannot. */
   onResend?: () => void;
   onBack: () => void;
   loading: boolean;

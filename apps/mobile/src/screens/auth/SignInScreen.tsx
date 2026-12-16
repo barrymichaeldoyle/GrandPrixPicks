@@ -43,7 +43,9 @@ import {
 import { siteUrl } from '../../lib/siteUrl';
 import {
   NOT_READY_MESSAGE,
+  authFailureReason,
   clerkMessage,
+  emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
   unfinishedAuthMessage,
@@ -61,7 +63,13 @@ import { CodeStep, NewPasswordStep, UsernameStep } from './SignInSteps';
 WebBrowser.maybeCompleteAuthSession();
 
 type Mode = 'signIn' | 'signUp';
-type Screen = 'auth' | 'verify' | 'resetCode' | 'newPassword' | 'username';
+type Screen =
+  | 'auth'
+  | 'verify'
+  | 'signInCode'
+  | 'resetCode'
+  | 'newPassword'
+  | 'username';
 
 type PendingSignUp = NonNullable<ReturnType<typeof useSignUp>['signUp']>;
 
@@ -91,6 +99,8 @@ export function SignInScreen() {
   const [pendingSignUp, setPendingSignUp] = useState<PendingSignUp | null>(
     null,
   );
+  // Where Clerk sent the sign-in code (masked), for "We sent a code to ...".
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
 
   /**
    * Whether Clerk's sign-in/sign-up resources are usable yet.
@@ -220,7 +230,10 @@ export function SignInScreen() {
         return;
       }
       console.warn('[auth] native Apple flow failed', err);
-      captureAnalyticsEvent('auth_failed', { method: 'apple' });
+      captureAnalyticsEvent('auth_failed', {
+        method: 'apple',
+        reason: authFailureReason(err),
+      });
       // expo-apple-authentication's errors carry a code and a Swift file
       // path in the message; neither belongs on screen. "Unknown" is also what
       // iOS returns when the device has no Apple Account and the player
@@ -308,10 +321,13 @@ export function SignInScreen() {
       }
       const status = ssoSignIn?.status ?? null;
       if (status && status !== 'complete') {
-        captureAnalyticsEvent('auth_failed', { method });
+        captureAnalyticsEvent('auth_failed', { method, reason: status });
         setError(unfinishedAuthMessage(status));
       } else if (authSessionResult?.type !== 'cancel') {
-        captureAnalyticsEvent('auth_failed', { method });
+        captureAnalyticsEvent('auth_failed', {
+          method,
+          reason: `no_session_${authSessionResult?.type ?? 'none'}`,
+        });
         setError('Sign-in did not complete. Try again.');
       }
     } catch (err) {
@@ -324,7 +340,10 @@ export function SignInScreen() {
       }
       // Log the full error so we can see what's actually going wrong.
       console.warn(`[auth] ${strategy} flow failed`, err);
-      captureAnalyticsEvent('auth_failed', { method });
+      captureAnalyticsEvent('auth_failed', {
+        method,
+        reason: authFailureReason(err),
+      });
       setError(
         clerkMessage(
           err,
@@ -356,18 +375,106 @@ export function SignInScreen() {
       if (result.status === 'complete') {
         await clerk.setActive({ session: result.createdSessionId });
         captureAnalyticsEvent('auth_completed', { method: 'email_sign_in' });
-      } else {
-        captureAnalyticsEvent('auth_failed', { method: 'email_sign_in' });
-        setError(unfinishedAuthMessage(result.status));
+        return;
       }
+      // Right password, new device (or email two-step): Clerk wants a code
+      // sent to the account's email before it hands over a session.
+      const factor = emailCodeSecondFactor(
+        result.status,
+        result.supportedSecondFactors,
+      );
+      if (factor) {
+        await result.prepareSecondFactor({
+          strategy: 'email_code',
+          emailAddressId: factor.emailAddressId,
+        });
+        captureAnalyticsEvent('auth_code_sent', {
+          method: 'email_sign_in',
+          reason: result.status,
+        });
+        setCode('');
+        setCodeSentTo(factor.safeIdentifier ?? null);
+        setScreen('signInCode');
+        return;
+      }
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_sign_in',
+        reason: result.status ?? 'no_status',
+      });
+      setError(unfinishedAuthMessage(result.status));
     } catch (err) {
-      captureAnalyticsEvent('auth_failed', { method: 'email_sign_in' });
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_sign_in',
+        reason: authFailureReason(err),
+      });
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
         setError('Cleared a stale session. Please try signing in again.');
       } else {
         setError(clerkMessage(err, 'Sign-in failed'));
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSignInCode() {
+    if (!signInLoaded || !signIn) {
+      setError(NOT_READY_MESSAGE);
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await signIn.attemptSecondFactor({
+        strategy: 'email_code',
+        code,
+      });
+      if (result.status === 'complete') {
+        await clerk.setActive({ session: result.createdSessionId });
+        captureAnalyticsEvent('auth_completed', { method: 'email_sign_in' });
+      } else {
+        captureAnalyticsEvent('auth_failed', {
+          method: 'email_sign_in',
+          reason: `code_${result.status ?? 'no_status'}`,
+        });
+        setError(unfinishedAuthMessage(result.status));
+      }
+    } catch (err) {
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_sign_in',
+        reason: `code_${authFailureReason(err)}`,
+      });
+      setError(clerkMessage(err, 'Invalid code'));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendSignInCode() {
+    if (!signInLoaded || !signIn) {
+      setError(NOT_READY_MESSAGE);
+      return;
+    }
+    const factor = emailCodeSecondFactor(
+      signIn.status,
+      signIn.supportedSecondFactors,
+    );
+    if (!factor) {
+      setScreen('auth');
+      setError('Sign-in did not complete. Try again.');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      await signIn.prepareSecondFactor({
+        strategy: 'email_code',
+        emailAddressId: factor.emailAddressId,
+      });
+      setCode('');
+    } catch (err) {
+      setError(clerkMessage(err, 'Could not send a new code'));
     } finally {
       setLoading(false);
     }
@@ -392,7 +499,10 @@ export function SignInScreen() {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setScreen('verify');
     } catch (err) {
-      captureAnalyticsEvent('auth_failed', { method: 'email_sign_up' });
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_sign_up',
+        reason: authFailureReason(err),
+      });
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
         setError('Cleared a stale session. Please try signing up again.');
@@ -428,7 +538,10 @@ export function SignInScreen() {
       setConfirmPassword('');
       setScreen('resetCode');
     } catch (err) {
-      captureAnalyticsEvent('auth_failed', { method: 'password_reset' });
+      captureAnalyticsEvent('auth_failed', {
+        method: 'password_reset',
+        reason: authFailureReason(err),
+      });
       setError(clerkMessage(err, 'Could not send reset code'));
     } finally {
       setLoading(false);
@@ -480,7 +593,10 @@ export function SignInScreen() {
         setScreen('auth');
       }
     } catch (err) {
-      captureAnalyticsEvent('auth_failed', { method: 'password_reset' });
+      captureAnalyticsEvent('auth_failed', {
+        method: 'password_reset',
+        reason: authFailureReason(err),
+      });
       setError(clerkMessage(err, 'Could not reset password'));
     } finally {
       setLoading(false);
@@ -500,7 +616,10 @@ export function SignInScreen() {
         await clerk.setActive({ session: result.createdSessionId });
         captureAnalyticsEvent('auth_completed', { method: 'email_sign_up' });
       } else {
-        captureAnalyticsEvent('auth_failed', { method: 'email_sign_up' });
+        captureAnalyticsEvent('auth_failed', {
+          method: 'email_sign_up',
+          reason: result.status ?? 'no_status',
+        });
         setError(unfinishedAuthMessage(result.status));
       }
     } catch (err) {
@@ -588,10 +707,14 @@ export function SignInScreen() {
             block rather than above it, which keeps the tab row, both SSO
             buttons and the divider still across a mode switch. */}
         <View className="flex-1 gap-3 border-t border-border px-6 pt-7 pb-12">
-          {screen === 'verify' || screen === 'resetCode' ? (
+          {screen === 'verify' ||
+          screen === 'signInCode' ||
+          screen === 'resetCode' ? (
             <CodeStep
               code={code}
-              email={email}
+              email={
+                screen === 'signInCode' ? (codeSentTo ?? 'your email') : email
+              }
               error={error}
               inputRef={codeRef}
               loading={loading}
@@ -607,12 +730,24 @@ export function SignInScreen() {
               onResend={
                 screen === 'resetCode'
                   ? () => void handleForgotPassword()
-                  : undefined
+                  : screen === 'signInCode'
+                    ? () => void handleResendSignInCode()
+                    : undefined
               }
               onSubmit={() =>
-                void (screen === 'verify' ? handleVerify() : handleResetCode())
+                void (screen === 'verify'
+                  ? handleVerify()
+                  : screen === 'signInCode'
+                    ? handleSignInCode()
+                    : handleResetCode())
               }
-              submitLabel={screen === 'verify' ? 'Verify email' : 'Continue'}
+              submitLabel={
+                screen === 'verify'
+                  ? 'Verify email'
+                  : screen === 'signInCode'
+                    ? 'Sign in'
+                    : 'Continue'
+              }
             />
           ) : screen === 'username' ? (
             <UsernameStep

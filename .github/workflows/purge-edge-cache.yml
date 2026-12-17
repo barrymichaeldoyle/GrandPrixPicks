@@ -25,16 +25,17 @@ on:
   # A manual purge, e.g. after `pnpm deploy`, which uploads without a check run.
   workflow_dispatch:
 
-# Two deploys close together need one purge after the later one, not two
-# racing each other.
-concurrency:
-  group: purge-edge-cache
-  cancel-in-progress: true
-
 permissions: {}
 
 jobs:
   purge:
+    # Two deploys close together need one purge after the later one, not two
+    # racing each other. The group sits on the job, not the workflow: every
+    # completed check run from any app starts this workflow, and a run whose
+    # job is skipped must not cancel a purge that is waiting to fire.
+    concurrency:
+      group: purge-edge-cache
+      cancel-in-progress: true
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&

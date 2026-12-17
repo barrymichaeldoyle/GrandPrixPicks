@@ -86,6 +86,44 @@ describe('fetchClerkAccessToken', () => {
     expect(levels).toEqual(['warning', 'warning', 'error']);
   });
 
+  // A background tab's timers are throttled, so a missed deadline there says
+  // nothing about Clerk. The retry still happens; only the report is skipped.
+  it('does not report a recovered timeout from a hidden tab', async () => {
+    const visibility = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden');
+    const getToken = vi
+      .fn()
+      .mockImplementationOnce(never)
+      .mockResolvedValueOnce('tok');
+
+    const result = fetchClerkAccessToken(getToken, options);
+    await vi.advanceTimersByTimeAsync(8_000);
+
+    await expect(result).resolves.toBe('tok');
+    expect(getToken).toHaveBeenCalledTimes(2);
+    expect(captureMessage).not.toHaveBeenCalled();
+    visibility.mockRestore();
+  });
+
+  it('still reports giving up in a hidden tab', async () => {
+    const visibility = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden');
+    const getToken = vi.fn().mockImplementation(never);
+
+    const result = fetchClerkAccessToken(getToken, options);
+    await vi.advanceTimersByTimeAsync(8_000 * 3);
+
+    await expect(result).resolves.toBeNull();
+    expect(captureMessage).toHaveBeenCalledTimes(1);
+    expect(captureMessage.mock.calls[0]?.[1]).toMatchObject({
+      level: 'error',
+      tags: { hidden: 'true' },
+    });
+    visibility.mockRestore();
+  });
+
   it('does not retry a rejection, which is Clerk answering', async () => {
     const getToken = vi.fn().mockRejectedValue(new Error('no session'));
 

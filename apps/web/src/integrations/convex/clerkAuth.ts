@@ -40,6 +40,30 @@ class TokenFetchTimeout extends Error {
   }
 }
 
+/**
+ * Watches whether the page is hidden at any point from this call until the
+ * caller reads `wasHidden`.
+ *
+ * A background tab's timers and requests are throttled by the browser, so a
+ * deadline missed there measures Chrome's scheduling, not Clerk. The only
+ * report this check had produced (GRAND-PRIX-PICKS-3Q) came from a tab left
+ * open for ninety minutes untouched, whose retry then succeeded.
+ */
+function watchHidden() {
+  if (typeof document === 'undefined') {
+    return { wasHidden: () => false, stop: () => {} };
+  }
+  let hidden = document.visibilityState === 'hidden';
+  function onChange() {
+    hidden ||= document.visibilityState === 'hidden';
+  }
+  document.addEventListener('visibilitychange', onChange);
+  return {
+    wasHidden: () => hidden || document.visibilityState === 'hidden',
+    stop: () => document.removeEventListener('visibilitychange', onChange),
+  };
+}
+
 function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     // The underlying request is left running: Clerk owns it, there is no
@@ -64,6 +88,7 @@ export async function fetchClerkAccessToken(
   options: { forceRefreshToken: boolean; useSessionToken: boolean },
 ): Promise<string | null> {
   for (let attempt = 1; attempt <= TOKEN_FETCH_ATTEMPTS; attempt++) {
+    const visibility = watchHidden();
     try {
       return await withDeadline(
         // A session already minted for Convex needs no template, which is the
@@ -79,20 +104,29 @@ export async function fetchClerkAccessToken(
     } catch (error) {
       const isLastAttempt = attempt === TOKEN_FETCH_ATTEMPTS;
       if (error instanceof TokenFetchTimeout) {
+        const hidden = visibility.wasHidden();
         // Worth a report either way: a token fetch slow enough to trip this is
         // already a broken page for as long as it lasts, and it leaves no
         // other trace. Only the final one is an error -- the earlier ones
         // recovered, and paging on a recovered retry trains us to ignore it.
-        Sentry.captureMessage('Clerk token fetch timed out', {
-          level: isLastAttempt ? 'error' : 'warning',
-          tags: { area: 'convex-auth', attempt: String(attempt) },
-          extra: {
-            timeoutMs: TOKEN_FETCH_TIMEOUT_MS,
-            attempts: TOKEN_FETCH_ATTEMPTS,
-            forceRefreshToken: options.forceRefreshToken,
-            gaveUp: isLastAttempt,
-          },
-        });
+        // A retry in a hidden tab is not reported at all: nobody was looking
+        // at the page, and the browser, not Clerk, decided the timing.
+        if (isLastAttempt || !hidden) {
+          Sentry.captureMessage('Clerk token fetch timed out', {
+            level: isLastAttempt ? 'error' : 'warning',
+            tags: {
+              area: 'convex-auth',
+              attempt: String(attempt),
+              hidden: String(hidden),
+            },
+            extra: {
+              timeoutMs: TOKEN_FETCH_TIMEOUT_MS,
+              attempts: TOKEN_FETCH_ATTEMPTS,
+              forceRefreshToken: options.forceRefreshToken,
+              gaveUp: isLastAttempt,
+            },
+          });
+        }
         if (!isLastAttempt) {
           continue;
         }
@@ -100,6 +134,8 @@ export async function fetchClerkAccessToken(
       // A rejection is Clerk answering, so it is not retried: that is the case
       // the provider we are replacing already handled by returning null.
       return null;
+    } finally {
+      visibility.stop();
     }
   }
 

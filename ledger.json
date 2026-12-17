@@ -2328,6 +2328,24 @@
       "expiresAt": "2026-12-18T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b22b72972ac5a2e507f08d1"
+    },
+    {
+      "id": "85b693bd71291bb65927e2cf05e6d099edc9e01bd8138fd123dbcd7ad5f6a65d",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "lambiase-mclaren-chief-racing-officer-2027",
+          "revision": "50fce36d30a3d866af285867615efd86cb17c316ee024c5b65cc99a299793899"
+        }
+      ],
+      "text": "Gianpiero Lambiase, Verstappen's race engineer for his entire Red Bull career, joins McLaren as chief racing officer on 1 July 2027. Tom Hart takes over as Verstappen's engineer.",
+      "link": "https://www.crash.net/f1/news/1112406/1/mclaren-reveals-start-date-gianpiero-lambiase-red-bull-reshapes-racing-structure",
+      "dueAt": "2026-12-17T16:35:00.000Z",
+      "expiresAt": "2026-12-19T16:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

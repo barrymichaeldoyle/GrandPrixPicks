@@ -1,0 +1,81 @@
+# Clears Cloudflare's edge cache once a production deploy is live.
+#
+# Public pages sit at the edge with a day of `stale-while-revalidate`
+# (`apps/web/src/lib/publicPageCacheHeaders.ts`). Without a purge, the first
+# request to a page after a deploy gets the previous deploy's HTML, which names
+# hashed `/assets/` files that no longer exist. Visitors recover through the
+# inline reload in `staleEntryReload.ts`; crawlers do not run it. Ahrefs found
+# six such pages on 2026-12-16, crawled nine hours after a deploy.
+#
+# The purge cannot run inside `scripts/cloudflare-build.sh`: the build finishes
+# before Pages publishes it, so a purge there would refill the cache from the
+# deploy being replaced. Pages reports the published deploy back to GitHub as a
+# check run named "Cloudflare Pages", and that is what starts this.
+#
+# Secrets (repository Actions secrets):
+#   CLOUDFLARE_ZONE_ID            the grandprixpicks.com zone
+#   CLOUDFLARE_CACHE_PURGE_TOKEN  an API token with Zone > Cache Purge > Purge,
+#                                 limited to that zone and nothing else
+name: Purge edge cache
+
+on:
+  # A check_run workflow only fires from the copy of this file on `main`.
+  check_run:
+    types: [completed]
+  # A manual purge, e.g. after `pnpm deploy`, which uploads without a check run.
+  workflow_dispatch:
+
+# Two deploys close together need one purge after the later one, not two
+# racing each other.
+concurrency:
+  group: purge-edge-cache
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  purge:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+      github.event.check_run.conclusion == 'success' &&
+      github.event.check_run.check_suite.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      API_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$ZONE_ID" ] || [ -z "$API_TOKEN" ]; then
+            echo "::error::Set the CLOUDFLARE_ZONE_ID and CLOUDFLARE_CACHE_PURGE_TOKEN repository secrets (see this workflow's header)."
+            exit 1
+          fi
+
+      # The check run completes as the deploy goes live. A short wait keeps the
+      # purge from landing before every edge has the new deployment.
+      - name: Wait for the deploy to settle
+        if: github.event_name == 'check_run'
+        run: sleep 20
+
+      # Everything, not just HTML: hashed `/assets/` files refill on their first
+      # request, and a purge by URL would need every page listed.
+      - name: Purge the zone cache
+        env:
+          DEPLOYED_SHA: ${{ github.event.check_run.head_sha || github.sha }}
+        run: |
+          status=$(curl --silent --show-error --output response.json \
+            --write-out '%{http_code}' \
+            --request POST \
+            "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/purge_cache" \
+            --header "Authorization: Bearer ${API_TOKEN}" \
+            --header 'Content-Type: application/json' \
+            --data '{"purge_everything":true}')
+          echo "HTTP ${status}"
+          if [ "$status" != "200" ] || ! jq -e '.success == true' response.json > /dev/null; then
+            echo "::error::Cloudflare refused the purge."
+            jq '{success, errors}' response.json || cat response.json
+            exit 1
+          fi
+          echo "Purged the edge cache after ${DEPLOYED_SHA:0:7} (${GITHUB_EVENT_NAME})."

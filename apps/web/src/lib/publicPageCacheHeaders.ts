@@ -17,12 +17,14 @@ import { applySsrCacheControl } from './ssrCacheHeaders';
  * document. Only the signed-out rendering is ever stored.
  *
  * The long stale windows are deliberate, and they pair with the stale-chunk
- * reload in `staleChunk.ts`. A deploy does not purge these, so the first
- * visitor after one is served stale HTML that may name chunks which no longer
- * exist; `stale-while-revalidate` refreshes the entry in the background, the
- * failed asset reloads that visitor (`staleEntryReload.ts` for the entry
- * bundle and stylesheet, `staleChunk.ts` for a lazy chunk), and the reload
- * lands on the new HTML.
+ * reload in `staleChunk.ts`. A production deploy purges the zone once Pages
+ * reports it live (`.github/workflows/purge-edge-cache.yml`), but anything
+ * served in the gap before that purge, or after a deploy that skipped it
+ * (`pnpm deploy`, a failed purge), is stale HTML that may name chunks which no
+ * longer exist; `stale-while-revalidate` refreshes the entry in the
+ * background, the failed asset reloads that visitor (`staleEntryReload.ts`
+ * for the entry bundle and stylesheet, `staleChunk.ts` for a lazy chunk), and
+ * the reload lands on the new HTML.
  * Stale-serving and self-healing, rather than a wait on the origin.
  */
 

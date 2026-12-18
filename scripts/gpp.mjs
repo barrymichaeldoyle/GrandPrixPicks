@@ -20,7 +20,7 @@ import { NEWS_TOPICS } from '../packages/shared/src/newsTopics.ts';
 import { teams as TEAM_COLORS } from '../packages/shared/src/tokens.ts';
 import { checkCall } from './convex-args.mjs';
 import { findDuplicates } from './news-duplicates.mjs';
-import { suggestTeam } from './news-team.mjs';
+import { suggestStoryTeam } from './news-team.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const backendDir = path.join(repoRoot, 'apps/backend');
@@ -793,8 +793,9 @@ function warnNoTeam(item, flags) {
       team: d.team,
     }),
   );
-  const hint = suggestTeam(
-    `${item.headline ?? ''}\n${item.body ?? ''}`,
+  const hint = suggestStoryTeam(
+    item.headline ?? '',
+    item.body ?? '',
     Object.keys(TEAM_COLORS),
     rosterForTeams,
   );

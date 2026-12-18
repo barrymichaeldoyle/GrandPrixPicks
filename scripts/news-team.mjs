@@ -12,12 +12,29 @@
  * team. It names a team only when the text points at exactly one: a story
  * about two teams is neutral on purpose (see `newsTeam` in
  * `packages/shared/src/newsTeam.ts`), so suggesting either would be wrong.
+ * When the body names several, the headline decides: "Lambiase joins McLaren
+ * as chief racing officer" went out grey because its body also named Red
+ * Bull, Aston Martin and Verstappen, the teams he and his successors left.
  */
 
 /** Shorter names the press uses for a team, beside its full name. */
 const TEAM_ALIASES = {
   'Red Bull Racing': ['Red Bull'],
 };
+
+/**
+ * @param {string} headline
+ * @param {string} body
+ * @param {string[]} teams
+ * @param {{ name: string, team: string | null | undefined }[]} drivers
+ * @returns {{ team: string, names: string[] } | null}
+ */
+export function suggestStoryTeam(headline, body, teams, drivers) {
+  return (
+    suggestTeam(`${headline}\n${body}`, teams, drivers) ??
+    suggestTeam(headline, teams, drivers)
+  );
+}
 
 /**
  * @param {string} text headline and body

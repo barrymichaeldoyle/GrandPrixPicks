@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { suggestTeam } from './news-team.mjs';
+import { suggestStoryTeam, suggestTeam } from './news-team.mjs';
 
-const TEAMS = ['Mercedes', 'Cadillac', 'Red Bull Racing', 'Racing Bulls'];
+const TEAMS = [
+  'Mercedes',
+  'Cadillac',
+  'Red Bull Racing',
+  'Racing Bulls',
+  'McLaren',
+  'Aston Martin',
+];
 const DRIVERS = [
   { name: 'Antonelli', team: 'Mercedes' },
   { name: 'Russell', team: 'Mercedes' },
@@ -68,4 +75,28 @@ test('the short Red Bull name, without catching Racing Bulls', () => {
 
 test('a name inside a longer word is not a mention', () => {
   assert.equal(suggestTeam('Mercedesstrasse reopens', TEAMS, DRIVERS), null);
+});
+
+test('the headline decides when the body names several teams', () => {
+  assert.deepEqual(
+    suggestStoryTeam(
+      'Lambiase joins McLaren as chief racing officer on 1 July 2027',
+      "Gianpiero Lambiase, Verstappen's race engineer for his whole Red Bull career, will report to Andrea Stella at McLaren. Tom McCullough joins Red Bull from Aston Martin as head of racing in January.",
+      TEAMS,
+      DRIVERS,
+    ),
+    { team: 'McLaren', names: ['McLaren'] },
+  );
+});
+
+test('a headline naming two teams stays neutral', () => {
+  assert.equal(
+    suggestStoryTeam(
+      'Bottas and Russell trade fastest laps',
+      'Cadillac and Mercedes both ran long.',
+      TEAMS,
+      DRIVERS,
+    ),
+    null,
+  );
 });

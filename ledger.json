@@ -2347,6 +2347,24 @@
       "expiresAt": "2026-12-19T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b2408a9587a3358294b7f6e"
+    },
+    {
+      "id": "3ef6035e4829fbaa4af3aa9686b64153181c371f7afd70d48fcdfc7d4415cedf",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "renault-seeks-buy-back-otro-alpine-stake",
+          "revision": "a94db5786b1b5c06303caf1f48adcf8f28834e30c073999651a34db76b3294b2"
+        }
+      ],
+      "text": "Renault wants Otro Capital's 24% of Alpine back so it can choose the next shareholder, The Race reports. Seven groups have spoken to Renault about the stake. Nothing is confirmed.",
+      "link": "https://www.the-race.com/business/renault-seeks-to-buy-back-then-sell-otro-capitals-alpine-f1-stake/",
+      "dueAt": "2026-12-18T16:30:00.000Z",
+      "expiresAt": "2026-12-19T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

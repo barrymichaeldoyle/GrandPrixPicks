@@ -455,8 +455,9 @@ Changed:
 - Title "F1 2027 Driver Line-Up: All 22 Drivers | Grand Prix Picks" became
   "F1 2027 Driver Lineup: All 22 Confirmed Seats by Team": the searchers'
   spelling, "confirmed seats", no brand suffix.
-- The description now says when each seat was settled, which the news
-  articles ranking above it do not.
+- The description now says the page has each driver's deal ("when each
+  seat was settled" in PR 71, corrected the same day: not every deal note has
+  a date).
 - The picks panel (between seasons, the "picks open" email form) moved from
   the foot of the page to straight under the grid.
 

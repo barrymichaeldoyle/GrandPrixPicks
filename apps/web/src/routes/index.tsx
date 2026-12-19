@@ -37,7 +37,14 @@ import { ScoringSection } from './-home/ScoringSection';
 import { buildSessions, getSessionStatus } from './-home/weekendSchedule';
 
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
-export const PUBLIC_HOME_TITLE = `Free F1 Prediction Game ${CURRENT_SEASON} | Grand Prix Picks`;
+/**
+ * Names the season the next race belongs to, so between seasons the title
+ * moves to the one players can now pick for. `CURRENT_SEASON` is only the
+ * fallback when no race is upcoming.
+ */
+export function publicHomeTitle(season: number = CURRENT_SEASON): string {
+  return `Free F1 Prediction Game ${season} | Grand Prix Picks`;
+}
 const DASHBOARD_TITLE = 'Dashboard | Grand Prix Picks';
 // Lazy so the prod build drops it: a static import put its chunk in the
 // landing page's preloads even though the flag is always off there.
@@ -218,7 +225,7 @@ export const Route = createFileRoute('/')({
   },
   head: ({ loaderData }) => {
     const meta = pageMeta({
-      title: PUBLIC_HOME_TITLE,
+      title: publicHomeTitle(loaderData?.nextRace?.season),
       description:
         'Formula 1 race weekend previews and news, plus a free game where you predict the top 5 in qualifying, sprints and the race.',
       path: '/',
@@ -242,8 +249,15 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const { isSignedIn } = useViewerSession();
-  const { dashboard, drivers, h2hMatchups, ssrTimings, ssrMissReason } =
-    Route.useLoaderData();
+  const {
+    dashboard,
+    drivers,
+    h2hMatchups,
+    nextRace,
+    ssrTimings,
+    ssrMissReason,
+  } = Route.useLoaderData();
+  const publicTitle = publicHomeTitle(nextRace?.season);
   useReportSsrTimings(ssrTimings, ssrMissReason);
   /*
    * The seed belongs to whoever was signed in when the loader ran. A session
@@ -262,8 +276,8 @@ function HomePage() {
   const seed = dashboard !== abandonedSeed ? dashboard : null;
 
   useEffect(() => {
-    document.title = isSignedIn ? DASHBOARD_TITLE : PUBLIC_HOME_TITLE;
-  }, [isSignedIn]);
+    document.title = isSignedIn ? DASHBOARD_TITLE : publicTitle;
+  }, [isSignedIn, publicTitle]);
 
   return isSignedIn ? (
     <Suspense fallback={<DashboardSkeleton />}>

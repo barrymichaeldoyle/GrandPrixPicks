@@ -37,7 +37,7 @@ type StaticHeadRoute = {
 
 type HomeHeadRoute = {
   head: (args: {
-    loaderData?: { nextRace: { slug: string } | null };
+    loaderData?: { nextRace: { slug: string; season?: number } | null };
   }) => HeadResult & { scripts?: { children: string; type: string }[] };
 };
 
@@ -100,10 +100,9 @@ describe('SEO head metadata', () => {
   });
 
   it('keeps the public home metadata, canonical and app schema aligned', async () => {
-    const [{ Route: homeRoute, PUBLIC_HOME_TITLE }, { CURRENT_SEASON }] =
-      await Promise.all([import('./index'), import('@/lib/site')]);
+    const { Route: homeRoute } = await import('./index');
     const head = asHomeHeadRoute(homeRoute).head({
-      loaderData: { nextRace: { slug: 'netherlands-2026' } },
+      loaderData: { nextRace: { slug: 'bahrain-2027', season: 2027 } },
     }) as unknown as {
       links?: { href: string; rel: string }[];
       scripts?: { children: string; type: string }[];
@@ -127,8 +126,8 @@ describe('SEO head metadata', () => {
       | undefined;
     const app = graph?.find((node) => node['@type'] === 'WebApplication');
 
-    expect(title).toBe(PUBLIC_HOME_TITLE);
-    expect(title).toContain(String(CURRENT_SEASON));
+    // The next race's season, so the title moves on between seasons.
+    expect(title).toBe('Free F1 Prediction Game 2027 | Grand Prix Picks');
     expect(title?.length).toBeLessThanOrEqual(60);
     expect(description).toContain('Formula 1');
     expect(description?.length).toBeLessThanOrEqual(160);
@@ -149,7 +148,9 @@ describe('SEO head metadata', () => {
     const { Route: homeRoute } = await import('./index');
     const homeHead = asHomeHeadRoute(homeRoute);
 
-    function ogImage(loaderData?: { nextRace: { slug: string } | null }) {
+    function ogImage(loaderData?: {
+      nextRace: { slug: string; season?: number } | null;
+    }) {
       return homeHead
         .head({ loaderData })
         .meta?.find((tag) => tag.property === 'og:image')?.content;

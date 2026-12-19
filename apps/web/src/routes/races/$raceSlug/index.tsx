@@ -31,6 +31,7 @@ import { racePageWriteupHeadOptions } from '@/lib/raceWriteupSeo';
 import {
   hasWeekendPage,
   resolveRaceAlias,
+  retiredRaceTarget,
   slugHasWeekendPage,
   weekendStatusLine,
 } from '@/lib/raceWeekendPage';
@@ -254,6 +255,28 @@ export const Route = createFileRoute('/races/$raceSlug/')({
           });
         }
         throw notFound();
+      }
+      // A 2026 race page retires once the 2027 calendar has weekend pages:
+      // it 301s to the same venue's 2027 page, or to /races when the venue
+      // is gone (`docs/race-weekend-page.md`, "2026 pages"). Only a
+      // pre-weekend-page race pays for the list.
+      if (!hasWeekendPage(race)) {
+        const retiredTo = retiredRaceTarget(
+          race,
+          await context.queryClient.ensureQueryData(
+            routeQuery(api.races.listRaces, {}),
+          ),
+        );
+        if (retiredTo === '/races') {
+          throw redirect({ to: '/races', statusCode: 301 });
+        }
+        if (retiredTo) {
+          throw redirect({
+            to: '/races/$raceSlug',
+            params: retiredTo,
+            statusCode: 301,
+          });
+        }
       }
       // The driver roster is fetched server-side so a signed-out visitor (and
       // search-engine crawlers, which don't run the client Convex subscriptions)

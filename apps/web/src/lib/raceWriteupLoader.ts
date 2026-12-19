@@ -1,9 +1,10 @@
 import { api } from '@convex-generated/api';
 import type { QueryClient } from '@tanstack/react-query';
-import { notFound } from '@tanstack/react-router';
+import { notFound, redirect } from '@tanstack/react-router';
 
 import { setRaceDataCacheHeaders } from './publicPageCacheHeaders';
 import { loadHeroLap } from './circuitContent';
+import { retiredRaceTarget } from './raceWeekendPage';
 import { routeQuery } from './routeQuery';
 import { bucketWeatherNow } from './weatherNow';
 
@@ -23,6 +24,25 @@ export async function loadRaceWriteup(
   raceSlug: string,
 ) {
   await setRaceDataCacheHeaders();
+  // Every write-up is a 2026 page, and those retire once the 2027 weekend
+  // pages are out: 301 to the same venue's 2027 page, or to /races
+  // (`docs/race-weekend-page.md`, "2026 pages"). Checked first, so a
+  // redirect costs one query and not the eleven below.
+  const races = await queryClient.ensureQueryData(
+    routeQuery(api.races.listRaces, {}),
+  );
+  const listed = races.find((candidate) => candidate.slug === raceSlug);
+  const retiredTo = listed ? retiredRaceTarget(listed, races) : null;
+  if (retiredTo === '/races') {
+    throw redirect({ to: '/races', statusCode: 301 });
+  }
+  if (retiredTo) {
+    throw redirect({
+      to: '/races/$raceSlug',
+      params: retiredTo,
+      statusCode: 301,
+    });
+  }
   const weatherNow = Date.now();
   const [
     race,

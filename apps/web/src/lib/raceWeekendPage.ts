@@ -1,4 +1,5 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+import { hasWeekendPage } from '@grandprixpicks/shared/weekendPage';
 
 /**
  * The race weekend page: from 2027, `/races/<slug>` is the one page for a
@@ -64,6 +65,44 @@ export function resolveRaceAlias(
     .sort((a, b) => a.raceStartAt - b.raceStartAt);
   const next = matches.find((race) => race.status !== 'finished');
   return (next ?? matches.at(-1))?.slug ?? null;
+}
+
+/**
+ * Where a retired race page 301s, or null while it stays live.
+ *
+ * A pre-weekend-page race (2026) retires as soon as any weekend page is on the
+ * calendar: it goes to the weekend page at the same venue, matched on any
+ * name both answer to (so `madrid-2026` finds `spain-2027` through the
+ * Madring), or to `/races` when the venue is not on the new calendar. See
+ * "2026 pages" in `docs/race-weekend-page.md`.
+ *
+ * Only the 2026 pages retire this way. Every 2027 page has a reviewed circuit
+ * piece (`calendar2027.test.ts`), so each target is indexed; a later season's
+ * hand-over has to check that before reusing this.
+ */
+export function retiredRaceTarget(
+  race: { slug: string; season: number },
+  races: readonly { slug: string; season: number; status: string }[],
+): { raceSlug: string } | '/races' | null {
+  if (hasWeekendPage(race)) {
+    return null;
+  }
+  const weekendPages = races.filter(
+    (candidate) =>
+      hasWeekendPage(candidate) &&
+      candidate.season > race.season &&
+      candidate.status !== 'cancelled',
+  );
+  if (weekendPages.length === 0) {
+    return null;
+  }
+  const names = raceAliases(race.slug);
+  const sameVenue = weekendPages
+    .filter((candidate) =>
+      [...raceAliases(candidate.slug)].some((name) => names.has(name)),
+    )
+    .sort((a, b) => a.season - b.season)[0];
+  return sameVenue ? { raceSlug: sameVenue.slug } : '/races';
 }
 
 type StatusRace = {

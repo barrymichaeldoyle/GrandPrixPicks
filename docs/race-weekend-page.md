@@ -283,6 +283,18 @@ for the season they are playing, not a back catalogue to dig through.
   `raceWriteups` registry, `raceWriteupSeo.ts` and
   `docs/race-writeup-lifecycle.md`, keeping the redirects.
 
+Done 2026-12-19, all 23 venues at once, because every 2027 page went into the
+sitemap the day 2027 was seeded. `retiredRaceTarget`
+(`apps/web/src/lib/raceWeekendPage.ts`) picks the target: the 2027 page at
+the same venue, matched on any name both races answer to (`madrid-2026` finds
+`spain-2027` through the Madring, `bahrain-2026` at Sepang finds
+`bahrain-2027`), else `/races` (only `netherlands-2026`). The race route's
+loader and `loadRaceWriteup` both throw the 301, the sitemap lists neither,
+and `/races` no longer has a 2026 list. Sitemap: 68 URLs at 74% templated
+before, 45 at 60% after. Still to do: delete the write-up routes and
+everything only they use; the routes render nothing now, since their loader
+redirects first.
+
 The same applies every season: when a new edition publishes, the previous
 year's page for that venue redirects to it. So search rule 3 ("the full
 circuit piece renders only on the latest edition") holds by construction:
@@ -319,5 +331,6 @@ same task.
    directly: no circuit piece shares more than 3% of its five-word runs with
    another piece or with the live 2026 pages. Run the full `check:duplication`
    crawl once the pages exist.
-6. 2026 retirement, venue by venue as the 2027 pages publish, and the 2026
-   leaderboard as a hall of fame.
+6. Done 2026-12-19: 2026 retirement (redirects, sitemap; see "2026 pages").
+   To do: delete the dead write-up code, and the 2026 leaderboard as a hall
+   of fame.

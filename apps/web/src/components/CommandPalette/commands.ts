@@ -1,13 +1,11 @@
 import { listGuideMeta } from '@/lib/guideMeta';
-import { listRaceWriteups } from '@/lib/raceWriteups';
 
-type PaletteGroup = 'Picks' | 'Go to' | 'Write-ups' | 'Guides';
+type PaletteGroup = 'Picks' | 'Go to' | 'Guides';
 
 /** Groups render in this order, and only when they have a match. */
 const PALETTE_GROUP_ORDER: readonly PaletteGroup[] = [
   'Picks',
   'Go to',
-  'Write-ups',
   'Guides',
 ];
 
@@ -148,25 +146,6 @@ export function raceCommand(
   };
 }
 
-/**
- * The weekend write-ups, from the registry that also drives the sitemap and the
- * in-app links. They are the pages that turn over most often, so leaving them
- * out made the palette quietly stale against the site it searches.
- *
- * `label` rather than `cta` because the group heading already supplies the verb
- * — "Read the Madrid Grand Prix predictions" under a "Write-ups" heading says
- * "read" twice.
- */
-function writeupCommands(): PaletteCommand[] {
-  return listRaceWriteups().map((writeup) => ({
-    id: `writeup-${writeup.raceSlug}`,
-    label: writeup.label,
-    group: 'Write-ups' as const,
-    href: writeup.to,
-    keywords: ['write-up', 'preview', 'predictions', writeup.raceSlug],
-  }));
-}
-
 /** Guides come from the same registry the sitemap and `/guides` read. */
 function guideCommands(): PaletteCommand[] {
   return listGuideMeta().map((guide) => ({
@@ -194,12 +173,7 @@ export function buildCommands(
     ? STATIC_COMMANDS
     : STATIC_COMMANDS.filter((command) => !command.viewerOnly);
 
-  return [
-    ...(next ? [next] : []),
-    ...destinations,
-    ...writeupCommands(),
-    ...guideCommands(),
-  ];
+  return [...(next ? [next] : []), ...destinations, ...guideCommands()];
 }
 
 /**

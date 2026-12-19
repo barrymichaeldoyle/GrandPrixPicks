@@ -4,6 +4,7 @@ import {
   hasWeekendPage,
   raceAliases,
   resolveRaceAlias,
+  retiredRaceTarget,
   slugHasWeekendPage,
   weekendStatusLine,
 } from './raceWeekendPage';
@@ -30,6 +31,34 @@ describe('raceAliases', () => {
   it('follows the circuit when the race is run somewhere else', () => {
     expect(raceAliases('bahrain-2026').has('sepang')).toBe(true);
     expect(raceAliases('bahrain-2027').has('sakhir')).toBe(true);
+  });
+});
+
+describe('retiredRaceTarget', () => {
+  const races = [
+    { slug: 'bahrain-2026', season: 2026, status: 'finished' },
+    { slug: 'madrid-2026', season: 2026, status: 'finished' },
+    { slug: 'netherlands-2026', season: 2026, status: 'finished' },
+    { slug: 'bahrain-2027', season: 2027, status: 'upcoming' },
+    { slug: 'spain-2027', season: 2027, status: 'upcoming' },
+  ];
+
+  it('sends a 2026 page to the same venue on the 2027 calendar', () => {
+    expect(retiredRaceTarget(races[0], races)).toEqual({
+      raceSlug: 'bahrain-2027',
+    });
+    expect(retiredRaceTarget(races[1], races)).toEqual({
+      raceSlug: 'spain-2027',
+    });
+  });
+
+  it('sends a venue that is off the calendar to /races', () => {
+    expect(retiredRaceTarget(races[2], races)).toBe('/races');
+  });
+
+  it('keeps 2026 live until a weekend page exists, and never retires one', () => {
+    expect(retiredRaceTarget(races[0], races.slice(0, 3))).toBeNull();
+    expect(retiredRaceTarget(races[3], races)).toBeNull();
   });
 });
 

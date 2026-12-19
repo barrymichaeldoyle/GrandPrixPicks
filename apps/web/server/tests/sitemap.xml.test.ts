@@ -119,7 +119,8 @@ describe('sitemap.xml route', () => {
     expect(xml).not.toContain(
       '<loc>https://grandprixpicks.com/races/italy-2026</loc>',
     );
-    expect(xml).toContain(
+    // The 2026 write-ups 301 to the 2027 weekend pages.
+    expect(xml).not.toContain(
       '<loc>https://grandprixpicks.com/f1-2026-italian-grand-prix-predictions</loc>',
     );
     expect(xml).toContain(
@@ -149,18 +150,9 @@ describe('sitemap.xml route', () => {
     const { xml } = await renderSitemap();
 
     expect(xml).toContain('<loc>https://grandprixpicks.com/about</loc>');
-    // Every write-up, carrying the review date the registry holds for it.
-    // The dates were typed out here, which meant editing the prose on a
-    // write-up and bumping its `reviewedAt` broke a sitemap test that has no
-    // opinion about prose. What is worth proving is the wiring: each write-up
-    // reaches the sitemap, and its `lastmod` is its own review date rather
-    // than the deploy or a neighbour's.
-    const writeups = listRaceWriteups();
-    expect(writeups.length).toBeGreaterThan(0);
-    for (const writeup of writeups) {
-      expect(xml).toContain(
-        `<loc>${siteConfig.url}${writeup.to}</loc>\n    <lastmod>${new Date(writeup.reviewedAt).toISOString()}</lastmod>`,
-      );
+    // The 2026 write-ups 301 to the 2027 weekend pages, so none is listed.
+    for (const writeup of listRaceWriteups()) {
+      expect(xml).not.toContain(`<loc>${siteConfig.url}${writeup.to}</loc>`);
     }
     expect(xml).toContain('<loc>https://grandprixpicks.com/guides</loc>');
     expect(xml).toContain(

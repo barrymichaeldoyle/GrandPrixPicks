@@ -86,17 +86,12 @@ describe('palette commands', () => {
     ]);
   });
 
-  it('offers the weekend write-ups, so the palette cannot go stale', () => {
+  it('leaves out the retired 2026 write-ups', () => {
     const hrefs = buildCommands(NEXT_RACE, SIGNED_IN).map(
       (command) => command.href,
     );
 
-    expect(hrefs).toContain('/f1-2026-madrid-grand-prix-predictions');
-    expect(
-      buildCommands(NEXT_RACE, SIGNED_IN).filter(
-        (command) => command.group === 'Write-ups',
-      ).length,
-    ).toBeGreaterThan(0);
+    expect(hrefs).not.toContain('/f1-2026-madrid-grand-prix-predictions');
   });
 
   it('withholds viewer-scoped destinations from a signed-out visitor', () => {
@@ -124,7 +119,6 @@ describe('palette commands', () => {
     expect(hrefs).toContain('/races/singapore-2026');
     expect(hrefs).toContain('/leaderboard');
     expect(hrefs).toContain('/races');
-    expect(hrefs).toContain('/f1-2026-madrid-grand-prix-predictions');
   });
 
   it('groups in a fixed order and omits groups with no matches', () => {

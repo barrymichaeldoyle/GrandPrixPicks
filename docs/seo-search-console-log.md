@@ -462,3 +462,18 @@ Changed:
 
 Read at the next checkpoint: clicks and CTR on the line-up page, and
 `season_reminder_joined` with `placement` `f1_line_up_2027`.
+
+## 2026-12-19: 2026 race pages and write-ups retired
+
+`check:duplication` against prod found the sitemap back at 68 URLs and 74%
+templated, above the 72% of the fourth AdSense refusal: the 24 2027 weekend
+pages had joined the 12 2026 race pages and 11 2026 write-ups instead of
+replacing them. Every 2026 race URL and write-up now 301s to the same venue's
+2027 page (`/races` for Zandvoort), as `docs/race-weekend-page.md` planned.
+Sitemap: 45 URLs, 60% templated. No page crosses 50% overlap; the worst 2027
+pair was 17% (Mexico City and Austin).
+
+### Next checkpoint
+
+Mid-January, with the one above: are the 2026 URLs dropping out of the index
+and are the 2027 pages picking up their impressions.

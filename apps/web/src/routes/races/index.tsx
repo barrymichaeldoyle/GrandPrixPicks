@@ -27,22 +27,16 @@ export const Route = createFileRoute('/races/')({
   loader: async ({ context }) => {
     await setRaceDataCacheHeaders();
 
-    // Every season's races, fetched beside the current season rather than
-    // after it, so the previous season's list costs no extra loader wave.
-    const [currentSeason, nextRace, allRaces] = await Promise.all([
+    const [currentSeason, nextRace] = await Promise.all([
       context.queryClient.ensureQueryData(
         routeQuery(api.races.listCurrentSeason),
       ),
       context.queryClient.ensureQueryData(routeQuery(api.races.getNextRace)),
-      context.queryClient.ensureQueryData(routeQuery(api.races.listRaces, {})),
     ]);
     return {
       races: currentSeason.races,
       season: currentSeason.season,
       nextRace,
-      previousSeasonRaces: allRaces.filter(
-        (race) => race.season === currentSeason.season - 1,
-      ),
     };
   },
   head: ({ loaderData }) => {
@@ -111,7 +105,6 @@ function RacesPage() {
     races: initialRaces,
     season: initialSeason,
     nextRace: initialNextRace,
-    previousSeasonRaces,
   } = Route.useLoaderData();
   // These are also the observers that keep the loader's cache entries
   // subscribed; without them the entries would sit unwatched behind an
@@ -380,43 +373,6 @@ function RacesPage() {
             with a write-up links to it, because its race page is noindexed
             with the write-up as canonical.
           */}
-          {previousSeasonRaces.length > 0 ? (
-            <nav
-              aria-label={`${previousSeasonRaces[0].season} season`}
-              className="mt-10 border-t border-border pt-6"
-            >
-              <h2 className="font-title text-xl font-semibold text-text">
-                The {previousSeasonRaces[0].season} season
-              </h2>
-              <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 pointer-coarse:gap-y-0">
-                {[...previousSeasonRaces]
-                  .sort((a, b) => a.round - b.round)
-                  .map((race) => {
-                    const writeup = getRaceWriteup(race.slug);
-                    const className =
-                      'text-text underline decoration-border-strong underline-offset-4 hover:decoration-text pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center';
-                    const label = `Round ${race.round}: ${race.name}`;
-                    return (
-                      <li key={race._id}>
-                        {writeup ? (
-                          <Link to={writeup.to} className={className}>
-                            {label}
-                          </Link>
-                        ) : (
-                          <Link
-                            to="/races/$raceSlug"
-                            params={{ raceSlug: race.slug }}
-                            className={className}
-                          >
-                            {label}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
-              </ul>
-            </nav>
-          ) : null}
         </div>
       </div>
       {SHOW_DEV_TIME_CONTROLS ? (

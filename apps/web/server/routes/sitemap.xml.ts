@@ -6,8 +6,11 @@ import {
   CALENDAR_2027_REVIEWED_AT,
   LINE_UP_2027_REVIEWED_AT,
 } from '../../src/lib/reviewedDates';
-import { listRaceWriteups, getRaceWriteup } from '../../src/lib/raceWriteups';
-import { hasWeekendPage } from '../../src/lib/raceWeekendPage';
+import { getRaceWriteup } from '../../src/lib/raceWriteups';
+import {
+  hasWeekendPage,
+  retiredRaceTarget,
+} from '../../src/lib/raceWeekendPage';
 import {
   isWeekendPageIndexable,
   weekendContentReviewedAt,
@@ -93,14 +96,8 @@ const staticEntries: SitemapEntry[] = [
     changefreq: 'daily',
     priority: '0.9',
   },
-  // The write-up registry also drives in-app links and each page's reviewed
-  // stamp, so adding or revising one cannot leave the sitemap behind.
-  ...listRaceWriteups().map((writeup): SitemapEntry => ({
-    loc: `${siteConfig.url}${writeup.to}`,
-    changefreq: 'daily',
-    lastmod: new Date(writeup.reviewedAt).toISOString(),
-    priority: '0.8',
-  })),
+  // No 2026 write-ups: they 301 to the 2027 weekend pages
+  // (`docs/race-weekend-page.md`, "2026 pages").
   {
     loc: `${siteConfig.url}/f1-standings`,
     changefreq: 'daily',
@@ -264,9 +261,12 @@ async function loadRaceEntries() {
           //
           // A race weekend page (2027 on) is listed once its circuit piece is
           // reviewed: before that it is `noindex` (`docs/race-weekend-page.md`).
+          //
+          // A 2026 race page is a 301 once the 2027 pages are out.
           const unlisted = hasWeekendPage(race)
             ? !isWeekendPageIndexable(race.slug)
-            : getRaceWriteup(race.slug) !== null;
+            : getRaceWriteup(race.slug) !== null ||
+              retiredRaceTarget(race, races) !== null;
           const entries: SitemapEntry[] = unlisted
             ? []
             : [

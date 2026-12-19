@@ -10,8 +10,8 @@ import { setHomeCacheHeaders } from '@/lib/homeCacheHeaders';
 import { loadHeroLap } from '@/lib/circuitContent';
 import { isConvexServerError, isTransientNetworkError } from '@/lib/retry';
 import { routeQuery } from '@/lib/routeQuery';
+import { upcomingSeason } from '@/lib/nextSeason';
 import {
-  CURRENT_SEASON,
   nextRaceOgImageUrl,
   organizationSchema,
   pageMeta,
@@ -38,12 +38,15 @@ import { buildSessions, getSessionStatus } from './-home/weekendSchedule';
 
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 /**
- * Names the season the next race belongs to, so between seasons the title
- * moves to the one players can now pick for. `CURRENT_SEASON` is only the
- * fallback when no race is upcoming.
+ * Names the season players can pick for: the next race's, or between seasons
+ * (no next race until weekend picks open) the one the off-season hero is
+ * counting down to (`upcomingSeason`).
  */
-function publicHomeTitle(season: number = CURRENT_SEASON): string {
-  return `Free F1 Prediction Game ${season} | Grand Prix Picks`;
+function publicHomeTitle(
+  nextRace: { season: number } | null | undefined,
+  now: number,
+): string {
+  return `Free F1 Prediction Game ${nextRace?.season ?? upcomingSeason(now)} | Grand Prix Picks`;
 }
 const DASHBOARD_TITLE = 'Dashboard | Grand Prix Picks';
 // Lazy so the prod build drops it: a static import put its chunk in the
@@ -225,7 +228,10 @@ export const Route = createFileRoute('/')({
   },
   head: ({ loaderData }) => {
     const meta = pageMeta({
-      title: publicHomeTitle(loaderData?.nextRace?.season),
+      title: publicHomeTitle(
+        loaderData?.nextRace,
+        loaderData?.now ?? Date.now(),
+      ),
       description:
         'Formula 1 race weekend previews and news, plus a free game where you predict the top 5 in qualifying, sprints and the race.',
       path: '/',
@@ -254,10 +260,11 @@ function HomePage() {
     drivers,
     h2hMatchups,
     nextRace,
+    now,
     ssrTimings,
     ssrMissReason,
   } = Route.useLoaderData();
-  const publicTitle = publicHomeTitle(nextRace?.season);
+  const publicTitle = publicHomeTitle(nextRace, now);
   useReportSsrTimings(ssrTimings, ssrMissReason);
   /*
    * The seed belongs to whoever was signed in when the loader ran. A session

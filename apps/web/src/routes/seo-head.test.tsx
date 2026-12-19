@@ -37,7 +37,10 @@ type StaticHeadRoute = {
 
 type HomeHeadRoute = {
   head: (args: {
-    loaderData?: { nextRace: { slug: string; season?: number } | null };
+    loaderData?: {
+      nextRace: { slug: string; season?: number } | null;
+      now?: number;
+    };
   }) => HeadResult & { scripts?: { children: string; type: string }[] };
 };
 
@@ -128,6 +131,14 @@ describe('SEO head metadata', () => {
 
     // The next race's season, so the title moves on between seasons.
     expect(title).toBe('Free F1 Prediction Game 2027 | Grand Prix Picks');
+    // Between seasons there is no next race until weekend picks open, so the
+    // title names the season the off-season hero counts down to.
+    const offSeason = asHomeHeadRoute(homeRoute).head({
+      loaderData: { nextRace: null, now: Date.parse('2026-12-19T09:00:00Z') },
+    });
+    expect(offSeason.meta?.find((tag) => tag.title)?.title).toBe(
+      'Free F1 Prediction Game 2027 | Grand Prix Picks',
+    );
     expect(title?.length).toBeLessThanOrEqual(60);
     expect(description).toContain('Formula 1');
     expect(description?.length).toBeLessThanOrEqual(160);

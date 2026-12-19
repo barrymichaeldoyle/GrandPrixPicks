@@ -2366,6 +2366,24 @@
       "expiresAt": "2026-12-19T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b255a34a836adf36fa72e23"
+    },
+    {
+      "id": "1c85d02ef26b84cb495c0375584391c1f1541d9a165a046193ff5d70bdaaacd4",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "ferrari-togninalli-leaves",
+          "revision": "c8cbbe139875e996e39c52cce611ec01b6c096fc7b76c2f0a3ff5dbc2e36e4e2"
+        }
+      ],
+      "text": "Ferrari has lost a second senior figure in a week. Head of track engineering Matteo Togninalli, at the team since 2003, is leaving with immediate effect, days after Fred Vasseur resigned.",
+      "link": "https://www.motorsport.com/f1/news/key-ferrari-engineer-matteo-togninalli-departs-maranello/10883642/",
+      "dueAt": "2026-12-19T16:30:00.000Z",
+      "expiresAt": "2026-12-20T16:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

@@ -951,7 +951,7 @@ function buildWeekendContent({
   return {
     status,
     schedule: (
-      <div className="mt-5 max-w-md">
+      <div className="mt-5 max-w-lg">
         <RaceWriteupWeekendSchedule
           race={race}
           timeZone={trackTimeZone}

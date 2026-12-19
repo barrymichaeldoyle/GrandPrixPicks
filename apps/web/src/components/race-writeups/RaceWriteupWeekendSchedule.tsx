@@ -207,7 +207,7 @@ export function RaceWriteupWeekendSchedule({
         className={`grid gap-x-3 ${
           forecast
             ? 'grid-cols-[minmax(0,1fr)_auto_auto]'
-            : 'grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[6.5rem_1fr]'
+            : 'grid-cols-[auto_minmax(0,1fr)]'
         }`}
       >
         {sessions.map(([label, timestamp]) => {

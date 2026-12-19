@@ -247,7 +247,8 @@ export function RaceEventPageLayout({
         ) : isPredictable && !isSignedIn && !showResultsView ? (
           <div className="mt-5 space-y-6">
             {top5MainContent}
-            {/* The weekend page carries its own schedule under the header. */}
+            {/* A weekend page carries its own schedule under the header, so
+                none of these branches repeats it. */}
             {weekendScheduleContent ? null : (
               <WeekendScheduleList race={race} />
             )}
@@ -260,9 +261,11 @@ export function RaceEventPageLayout({
               </div>
             )}
             {initialTop5Content}
-            <div className="mt-8">
-              <WeekendScheduleList race={race} />
-            </div>
+            {weekendScheduleContent ? null : (
+              <div className="mt-8">
+                <WeekendScheduleList race={race} />
+              </div>
+            )}
           </div>
         ) : (
           <div className="mt-5">
@@ -302,7 +305,7 @@ export function RaceEventPageLayout({
             >
               {!showResultsView && (
                 <>
-                  {!showReadonlyPredictions && (
+                  {!showReadonlyPredictions && !weekendScheduleContent && (
                     <div className="mt-5">
                       <WeekendScheduleList race={race} />
                     </div>

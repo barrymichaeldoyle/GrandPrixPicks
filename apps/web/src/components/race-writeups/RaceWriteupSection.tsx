@@ -80,15 +80,6 @@ export function RaceWriteupSection({
 }
 
 /**
- * The id of each write-up's circuit section, and the write-ups' one in-page
- * destination: the hero's secondary action scrolls here.
- *
- * The value predates the section's current shape. It stays, because a shared
- * link to `#what-to-watch` should still land on the circuit.
- */
-export const RACE_WRITEUP_CIRCUIT_ANCHOR = 'what-to-watch';
-
-/**
  * A figure set in bold inside a write-up paragraph: a lap length, a lap
  * count, a temperature.
  *

@@ -39,7 +39,6 @@ function pageProps(): ComponentProps<typeof RaceEventPageLayout> {
     onSelectedSessionChange: () => {},
     sessionTabOptions: [],
     showSessionTabs: false,
-    writeupContent: <section>Write-up</section>,
     initialTop5Content: <section>Start picks</section>,
     top5MainContent: <section>Try picks</section>,
     h2hContent: null,
@@ -48,10 +47,9 @@ function pageProps(): ComponentProps<typeof RaceEventPageLayout> {
 }
 
 describe('open race page priorities', () => {
-  it('places the signed-out pick entry before the schedule and write-up', () => {
+  it('places the signed-out pick entry before the schedule', () => {
     const html = renderToStaticMarkup(<RaceEventPageLayout {...pageProps()} />);
     expect(html.indexOf('Try picks')).toBeLessThan(html.indexOf('Schedule'));
-    expect(html.indexOf('Schedule')).toBeLessThan(html.indexOf('Write-up'));
   });
 
   it('keeps the initial signed-in entry before reference content', () => {
@@ -59,7 +57,6 @@ describe('open race page priorities', () => {
     props.viewer.isSignedIn = true;
     const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
     expect(html.indexOf('Start picks')).toBeLessThan(html.indexOf('Schedule'));
-    expect(html.indexOf('Schedule')).toBeLessThan(html.indexOf('Write-up'));
   });
 
   it('shows a published session result while later sessions remain open', () => {
@@ -71,7 +68,7 @@ describe('open race page priorities', () => {
     expect(html).not.toContain('Try picks');
   });
 
-  it('places published results above the report and write-up on a finished race', () => {
+  it('places published results above the report on a finished race', () => {
     const props = pageProps();
     props.race.status = 'finished';
     props.isPredictable = false;
@@ -82,9 +79,6 @@ describe('open race page priorities', () => {
     expect(html.indexOf('Published results')).toBeGreaterThan(-1);
     expect(html.indexOf('Published results')).toBeLessThan(
       html.indexOf('Race report'),
-    );
-    expect(html.indexOf('Published results')).toBeLessThan(
-      html.indexOf('Write-up'),
     );
   });
 });

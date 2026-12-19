@@ -226,8 +226,8 @@ The checklist stays for if that changes.
   substantive change slow subsequent ones.
 - The five race write-ups **were** audited on 2026-09-08, every claim against
   the raw text of the article cited beside it. Four fabrications and three
-  wrong figures came out of it; see `docs/race-writeup-lifecycle.md` for how
-  and what to repeat.
+  wrong figures came out of it; see "Verifying a claim" in
+  `docs/race-weekend-page.md` for how and what to repeat.
 - `circuitGuides.ts` and the points and weekend-format guides were audited
   the same way on 2026-09-21. Sepang's guide said nobody on the grid had raced
   there (Hamilton, Verstappen and Alonso all started the 2017 race), Zandvoort

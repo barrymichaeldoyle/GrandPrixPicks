@@ -27,7 +27,6 @@ import { routeQuery } from '@/lib/routeQuery';
 import { withLoaderSpan } from '@/lib/loaderSpan';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { encodeShareCardSearch, parseShareCard } from '@/lib/og/shareCard';
-import { racePageWriteupHeadOptions } from '@/lib/raceWriteupSeo';
 import {
   hasWeekendPage,
   resolveRaceAlias,
@@ -491,7 +490,6 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         description,
         path: `/races/${params.raceSlug}`,
         image: ogImage,
-        ...racePageWriteupHeadOptions(params.raceSlug),
         // A weekend page asks to be indexed once its circuit piece is
         // reviewed, and not before (`docs/race-weekend-page.md`).
         ...(race && hasWeekendPage(race) && !loaderData?.circuitContent?.piece

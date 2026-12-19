@@ -2,7 +2,7 @@ import { isFamilyPlayerId } from './lib/familyPlayers';
 import { v } from 'convex/values';
 import { vOnEmailEventArgs } from '@convex-dev/resend';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
-import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
+import { hasWeekendPage } from '@grandprixpicks/shared/weekendPage';
 import {
   defaultPicksApplyTo,
   seasonPicksAnnounced,
@@ -625,17 +625,19 @@ async function lapsedLeadFor(
     };
   }
   const [headline] = (await loadNewsHeadlines(ctx, race, 1)).items;
-  const writeup = getRaceWriteup(race.slug);
   return {
     headline: headline?.headline ?? null,
     sourceName: headline?.sourceName ?? null,
-    writeupUrl: writeup
-      ? buildWriteupEmailUrl({
-          appUrl,
-          path: writeup.to,
-          campaign: 'prediction_reminder',
-        })
-      : null,
+    // The story's card on the race page. `writeupUrl` keeps its old name
+    // because queued jobs already carry it.
+    writeupUrl:
+      headline && hasWeekendPage(race)
+        ? buildWriteupEmailUrl({
+            appUrl,
+            path: `/races/${race.slug}#news-${headline.key}`,
+            campaign: 'prediction_reminder',
+          })
+        : null,
     lastPlayed,
   };
 }

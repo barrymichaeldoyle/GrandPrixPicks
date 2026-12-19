@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { Button } from '@/components/Button/Button';
 import { DevNowPanel } from '@/components/DevNowPanel';
 import { RaceCard } from '@/components/RaceCard';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import { SHOW_DEV_TIME_CONTROLS } from '@/lib/devFlags';
 import { routeQuery } from '@/lib/routeQuery';
 import { isSeasonOver } from '@/lib/seasonOver';
@@ -122,24 +121,10 @@ function RacesPage() {
     'upcoming' | 'completed' | 'all' | null
   >(null);
   const orderedRaces = [...races].sort((a, b) => a.round - b.round);
-  /*
-   * The calendar is where a write-up gets found.
-   *
-   * Each one used to have exactly one inbound link, from its own race page,
-   * which is a page Google visits rarely. That is why URL Inspection reported
-   * "Referring page: None detected" for them: not because the link was missing,
-   * but because nothing Google crawls often enough was pointing at it. The
-   * same shape once fixed the orphaned practice pages; those are 301s now, so
-   * the all-rounds list below is the only one of its kind left.
-   */
   const seasonOver = isSeasonOver(races, nextRace);
   // Once nothing is left to race, an "Upcoming" tab that opens empty is a
   // dead end: lead with the rounds that ran.
   const view = selectedView ?? (seasonOver ? 'completed' : 'upcoming');
-  const previewRaces = orderedRaces.flatMap((race) => {
-    const writeup = getRaceWriteup(race.slug);
-    return writeup ? [{ race, writeup }] : [];
-  });
 
   const displayedRaces = orderedRaces.filter((race) => {
     if (view === 'all') {
@@ -328,51 +313,6 @@ function RacesPage() {
               </ul>
             </nav>
           ) : null}
-
-          {previewRaces.length > 0 ? (
-            <nav
-              aria-label={seasonOver ? 'Race write-ups' : 'Weekend previews'}
-              className="mt-10 border-t border-border pt-6"
-            >
-              <h2 className="font-title text-xl font-semibold text-text">
-                {seasonOver ? 'Race write-ups' : 'Read up before you pick'}
-              </h2>
-              <p className="mt-1 text-sm text-text-muted">
-                {seasonOver ? (
-                  <>
-                    The circuit, the weekend&rsquo;s news and the result, for
-                    the rounds we have written up.
-                  </>
-                ) : (
-                  <>
-                    The circuit, the weekend&rsquo;s news and practice results,
-                    for the rounds we have written up.
-                  </>
-                )}
-              </p>
-              <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2 pointer-coarse:gap-y-0">
-                {previewRaces.map(({ race, writeup }) => (
-                  <li key={race._id}>
-                    <Link
-                      to={writeup.to}
-                      className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-                    >
-                      Round {race.round}: {race.name}{' '}
-                      {race.status === 'finished' ? 'write-up' : 'preview'}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
-          {/*
-            Last season's rounds, from loader data so the links are in the
-            server HTML. After the rollover this page lists only the new
-            season, which left last season's write-ups and race pages with no
-            inbound link at all: the sitemap was their only way in. A round
-            with a write-up links to it, because its race page is noindexed
-            with the write-up as canonical.
-          */}
         </div>
       </div>
       {SHOW_DEV_TIME_CONTROLS ? (

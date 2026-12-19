@@ -6,8 +6,6 @@ import {
   SESSION_LABELS_SHORT,
   type SessionType,
 } from '@grandprixpicks/shared/sessions';
-import * as WebBrowser from 'expo-web-browser';
-import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
@@ -29,7 +27,6 @@ import { PrimaryButton } from '../ui/PrimaryButton';
 import { SlantedStripe } from '../ui/SlantedStripe';
 import { Numeral } from '../ui/Numeral';
 import { defaultPicksSessionLine } from '../../lib/ownPicks';
-import { siteUrl } from '../../lib/siteUrl';
 import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
 import { useCountdownNow, useNow } from '../../lib/useNow';
 
@@ -96,7 +93,6 @@ export function WeekendPicksCard({
 }) {
   const { titleFontFamily } = useTypography();
   const countryCode = getCountryCodeForRaceSlug(race.slug);
-  const writeup = getRaceWriteup(race.slug);
   const active =
     sessions.find((session) => session.sessionType === selectedSession) ??
     sessions[0];
@@ -194,28 +190,6 @@ export function WeekendPicksCard({
       </View>
 
       <ForecastRow raceSlug={race.slug} startAt={active?.lockAt} />
-
-      {writeup ? (
-        <Pressable
-          accessibilityRole="link"
-          className="flex-row items-center gap-3 px-4 py-3 active:bg-surface-elevated"
-          onPress={() => {
-            void WebBrowser.openBrowserAsync(siteUrl(writeup.to));
-          }}
-        >
-          <Ionicons color={colors.textMuted} name="book-outline" size={16} />
-          <View className="min-w-0 flex-1">
-            <Text className={LABEL}>Weekend preview</Text>
-            <Text
-              className="text-foreground mt-0.5 text-sm font-medium"
-              numberOfLines={1}
-            >
-              {writeup.cta}
-            </Text>
-          </View>
-          <Ionicons color={colors.textMuted} name="arrow-forward" size={16} />
-        </Pressable>
-      ) : null}
     </View>
   );
 }

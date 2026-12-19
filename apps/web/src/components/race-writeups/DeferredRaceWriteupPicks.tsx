@@ -29,15 +29,6 @@ function loadPicksForm() {
   return import('./RaceWriteupPicksForm');
 }
 
-/**
- * Fetches the picker's chunk ahead of the section being reached. The hero
- * button calls it on hover, focus and touch: the tap that follows jumps the
- * reader to the bottom of a long page, and the form has to be there.
- */
-export function preloadRaceWriteupPicksForm() {
-  void loadPicksForm();
-}
-
 const RaceWriteupPicksForm = lazy(() =>
   loadPicksForm().then((module) => ({
     default: module.RaceWriteupPicksForm,

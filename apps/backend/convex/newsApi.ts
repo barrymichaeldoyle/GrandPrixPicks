@@ -1,11 +1,7 @@
 import { calculateRateLimit, RateLimiter } from '@convex-dev/rate-limiter';
 import { newsTeam } from '@grandprixpicks/shared/newsTeam';
 import { isNewsTopic } from '@grandprixpicks/shared/newsTopics';
-import {
-  getRaceWriteupPhase,
-  isRaceWriteupLive,
-} from '@grandprixpicks/shared/raceWriteupPhase';
-import { getRaceWriteup } from '@grandprixpicks/shared/raceWriteups';
+import { hasWeekendPage } from '@grandprixpicks/shared/weekendPage';
 import { ConvexError, v, type Infer } from 'convex/values';
 
 import { components } from './_generated/api';
@@ -587,41 +583,27 @@ async function rosterFor(ctx: QueryCtx, rows: Candidate[]): Promise<Roster> {
 }
 
 /**
- * The story's card on its race write-up, while that page shows it.
+ * The story's card on its race page.
  *
- * A write-up renders its weekend's news (`WeekendNewsSection`, each card
- * `id="news-<key>"`, the anchor the landing page's headlines link to) only
- * while the weekend is live: from the preview until the race locks
- * (`isRaceWriteupLive`). After that most write-ups lead with the result
- * instead and drop the cards. So a link is given only when all of these hold,
- * and null otherwise:
- *
- * - the story is a race story, live, and not held off write-ups
- *   (`writeUpSelected: false`);
- * - its race has a write-up (`packages/shared/src/raceWriteups.ts`);
- * - that write-up is live at `now`.
- *
- * It errs towards null: Singapore keeps its cards after the race and Bahrain
- * keeps three, and those are left out rather than copied here from their
- * routes. A race-independent story has no page of its own.
+ * A weekend page (`/races/<slug>`, 2027 on) renders its weekend's news in
+ * `WeekendNewsSection`, each card `id="news-<key>"`. So a link is given when
+ * the story is a race story, live, not held off the page
+ * (`writeUpSelected: false`), and its race has a weekend page; null
+ * otherwise. The 2026 races have no page to link: they redirect.
  */
 function storyUrl(
   candidate: Candidate,
   race: Doc<'races'> | null,
-  now: number,
 ): string | null {
   if (
     candidate.table !== 'raceNews' ||
     !race ||
-    candidate.doc.writeUpSelected === false
+    candidate.doc.writeUpSelected === false ||
+    !hasWeekendPage(race)
   ) {
     return null;
   }
-  const writeup = getRaceWriteup(race.slug);
-  if (!writeup || !isRaceWriteupLive(getRaceWriteupPhase(race, now))) {
-    return null;
-  }
-  return `${SITE_URL}${writeup.to}#news-${candidate.doc.key}`;
+  return `${SITE_URL}/races/${race.slug}#news-${candidate.doc.key}`;
 }
 
 type Language = Infer<typeof newsLanguageValidator>;
@@ -664,7 +646,6 @@ async function present(
   candidate: Candidate,
   roster: Roster,
   races: Map<Id<'races'>, Doc<'races'> | null>,
-  now: number,
   lang: Language = 'en',
 ): Promise<NewsItem> {
   const { doc } = candidate;
@@ -695,7 +676,7 @@ async function present(
     languages: text.languages,
     headline: text.headline,
     body: text.body,
-    url: storyUrl(candidate, race, now),
+    url: storyUrl(candidate, race),
     source: {
       name: doc.sourceName,
       url: doc.sourceUrl,
@@ -972,9 +953,7 @@ export async function readNewsPage(
         ? { t: at, seen: [...position.seen, candidate.doc._id] }
         : { t: at, seen: [candidate.doc._id] };
     if (matches(candidate)) {
-      data.push(
-        await present(ctx, candidate, roster, races, args.now, args.lang),
-      );
+      data.push(await present(ctx, candidate, roster, races, args.lang));
     }
   }
 
@@ -1045,7 +1024,6 @@ export const get = internalQuery({
         candidate,
         await rosterFor(ctx, [candidate]),
         new Map(),
-        args.now,
         args.lang,
       ),
     };

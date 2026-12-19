@@ -8,7 +8,6 @@ import { FeedItem } from '@/components/FeedItem/FeedItem';
 import { SessionGroup } from '@/components/FeedItem/SessionGroup';
 import { FeedItemSkeleton } from '@/components/FeedItem/states';
 import { SignInPrompt } from '@/components/SignInPrompt';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import { canonicalMeta, noIndexMeta } from '@/lib/site';
 
 export const Route = createFileRoute('/feed/$feedEventId')({
@@ -123,8 +122,8 @@ function FeedEventPage() {
 }
 
 /**
- * Where a news item hands the reader on: the weekend's write-up, which carries
- * every story for that race, or the race page when the weekend has none.
+ * Where a news item hands the reader on: the race page, which carries every
+ * story for that weekend.
  * Season-wide news belongs to no race, so it gets the feed for a signed-in
  * reader and nothing otherwise.
  */
@@ -136,15 +135,6 @@ function WeekendLink({
   raceName?: string;
 }) {
   const { isSignedIn } = useViewerSession();
-  const writeup = getRaceWriteup(raceSlug);
-
-  if (writeup) {
-    return (
-      <Button asChild size="sm" rightIcon={ArrowRight}>
-        <Link to={writeup.to}>{writeup.cta}</Link>
-      </Button>
-    );
-  }
   if (raceSlug && raceName) {
     return (
       <Button asChild size="sm" rightIcon={ArrowRight}>

@@ -997,9 +997,9 @@ describe('the off-season screen', () => {
 describe('resolveTrmnlLanding', () => {
   const utm = 'utm_source=trmnl&utm_medium=qr&utm_campaign=trmnl_plugin';
 
-  it('lands on the write-up when the weekend has one', () => {
-    expect(resolveTrmnlLanding('/t/italy-2026/w')).toBe(
-      `/f1-2026-italian-grand-prix-predictions?${utm}&utm_content=weekend`,
+  it("lands on the weekend's race page", () => {
+    expect(resolveTrmnlLanding('/t/italy-2027/w')).toBe(
+      `/races/italy-2027?${utm}&utm_content=weekend`,
     );
   });
 

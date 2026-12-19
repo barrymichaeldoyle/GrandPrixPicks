@@ -24,15 +24,9 @@ export const primaryNavLinks: SiteNavLink[] = [
 export const publicNavLinks: SiteNavLink[] = [
   { to: '/how-to-play', label: 'How to play' },
   ...primaryNavLinks,
-  { to: '/guides', label: 'Guides' },
 ];
 
-/**
- * Fallback when the current round has no write-up. The footer prefers the
- * weekend preview (`footerWeekendPreview`) so the chrome names a real Grand
- * Prix; this is the page that still takes a pick when that preview does not
- * exist yet.
- */
+/** The footer's lead link: the page that always takes this weekend's pick. */
 export const footerPrimaryLink: SiteNavLink = {
   to: '/f1-predictions-this-weekend',
   label: 'F1 predictions this weekend',
@@ -50,6 +44,7 @@ export const footerF1Links: SiteNavLink[] = [
   { to: '/f1-standings', label: 'F1 standings' },
   { to: '/f1-qualifying-standings', label: 'Qualifying championship' },
   { to: '/f1-team-mate-battles', label: 'Team-mate battles' },
+  { to: '/guides/f1-points-system-explained', label: 'F1 points system' },
   { to: '/f1-2027-driver-line-up', label: '2027 driver line-up' },
   { to: '/f1-2027-calendar', label: '2027 calendar' },
   { to: '/trmnl', label: 'F1 on TRMNL' },
@@ -70,7 +65,6 @@ export const footerSupportLinks: SiteNavLink[] = [
  */
 export const railFooterLinks: SiteNavLink[] = [
   { to: '/how-to-play', label: 'How to play' },
-  { to: '/guides', label: 'F1 guides' },
   { to: '/about', label: 'About' },
   { to: '/support', label: 'Support' },
   { to: '/results-policy', label: 'Results and penalties' },

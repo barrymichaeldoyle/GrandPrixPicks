@@ -19,7 +19,6 @@ import { abbreviateGrandPrix, displayTeamName } from '@/lib/display';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { ScoringBands } from '@/components/ScoringBands';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import {
   getRaceWriteupPhase,
   isRaceWriteupLive,
@@ -260,14 +259,14 @@ export const Route = createFileRoute('/f1-predictions-this-weekend')({
                 isPartOf: { '@id': `${siteConfig.url}/#app` },
                 ...(race && circuit
                   ? {
-                      // The event belongs to the race's write-up when there is
-                      // one: same `@id` and `url`, so search reads one event
-                      // owned by that page, not two pages claiming it. The hub
-                      // owns "f1 picks this weekend", the write-up the race.
+                      // The event belongs to the race page: same `@id` and
+                      // `url`, so search reads one event owned by that page,
+                      // not two pages claiming it. The hub owns "f1 picks this
+                      // weekend", the race page the race.
                       about: sportsEventSchema({
                         name: `${race.season} ${race.name}`,
                         startAt: race.raceStartAt,
-                        path: getRaceWriteup(race.slug)?.to ?? PATH,
+                        path: `/races/${race.slug}`,
                         description,
                         image: raceOgImageUrl(race.slug),
                         location: circuit,
@@ -325,7 +324,6 @@ function PredictionsThisWeekendPage() {
 
   const circuit = race ? getCircuitForRace(race.slug) : null;
   const countryCode = race ? getCountryCodeForRace(race) : null;
-  const writeup = getRaceWriteup(race?.slug);
   const teams = groupByTeam(drivers);
 
   // The loader's clock, like `headingFor` above, so the server and the client
@@ -338,9 +336,7 @@ function PredictionsThisWeekendPage() {
   // round, including the ones whose circuit locality is not what anyone calls
   // the weekend (Sepang's is Kuala Lumpur).
   const venueName = race ? abbreviateGrandPrix(race.name) : '';
-  function trackPrimaryAction(
-    destination: 'race_writeup' | 'picks_anchor' | 'race_page',
-  ) {
+  function trackPrimaryAction(destination: 'picks_anchor' | 'race_page') {
     captureAnalyticsEvent('public_page_cta_clicked', {
       destination,
       placement: 'predictions_hub',
@@ -390,17 +386,7 @@ function PredictionsThisWeekendPage() {
             )
           }
           actions={
-            race && writeup ? (
-              <Link
-                to={writeup.to}
-                onClick={() => trackPrimaryAction('race_writeup')}
-                className={actionClass}
-                data-page-cta="true"
-              >
-                {writeup.cta}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            ) : race && phase ? (
+            race && phase ? (
               picksOpen ? (
                 <a
                   href={`#${RACE_WRITEUP_PICKS_ANCHOR}`}

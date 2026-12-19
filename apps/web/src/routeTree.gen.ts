@@ -11,17 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as F12026AbuDhabiGrandPrixPredictionsRouteImport } from './routes/f1-2026-abu-dhabi-grand-prix-predictions'
-import { Route as F12026AzerbaijanGrandPrixPredictionsRouteImport } from './routes/f1-2026-azerbaijan-grand-prix-predictions'
-import { Route as F12026BahrainGrandPrixPredictionsRouteImport } from './routes/f1-2026-bahrain-grand-prix-predictions'
-import { Route as F12026ItalianGrandPrixPredictionsRouteImport } from './routes/f1-2026-italian-grand-prix-predictions'
-import { Route as F12026LasVegasGrandPrixPredictionsRouteImport } from './routes/f1-2026-las-vegas-grand-prix-predictions'
-import { Route as F12026MadridGrandPrixPredictionsRouteImport } from './routes/f1-2026-madrid-grand-prix-predictions'
-import { Route as F12026MexicoCityGrandPrixPredictionsRouteImport } from './routes/f1-2026-mexico-city-grand-prix-predictions'
-import { Route as F12026QatarGrandPrixPredictionsRouteImport } from './routes/f1-2026-qatar-grand-prix-predictions'
-import { Route as F12026SaoPauloGrandPrixPredictionsRouteImport } from './routes/f1-2026-sao-paulo-grand-prix-predictions'
-import { Route as F12026SingaporeGrandPrixPredictionsRouteImport } from './routes/f1-2026-singapore-grand-prix-predictions'
-import { Route as F12026UnitedStatesGrandPrixPredictionsRouteImport } from './routes/f1-2026-united-states-grand-prix-predictions'
 import { Route as F12027CalendarRouteImport } from './routes/f1-2027-calendar'
 import { Route as F12027DriverLineUpRouteImport } from './routes/f1-2027-driver-line-up'
 import { Route as F1NewsApiRouteImport } from './routes/f1-news-api'
@@ -52,7 +41,6 @@ import { Route as CircuitsCircuitSlugRouteImport } from './routes/circuits/$circ
 import { Route as F1NewsApiKeysRouteImport } from './routes/f1-news-api_.keys'
 import { Route as FeedIndexRouteImport } from './routes/feed/index'
 import { Route as FeedFeedEventIdRouteImport } from './routes/feed.$feedEventId'
-import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesGuideSlugRouteImport } from './routes/guides/$guideSlug'
 import { Route as LeaguesIndexRouteImport } from './routes/leagues/index'
 import { Route as LeaguesSlugRouteImport } from './routes/leagues/$slug'
@@ -80,72 +68,6 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const F12026AbuDhabiGrandPrixPredictionsRoute =
-  F12026AbuDhabiGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-abu-dhabi-grand-prix-predictions',
-    path: '/f1-2026-abu-dhabi-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026AzerbaijanGrandPrixPredictionsRoute =
-  F12026AzerbaijanGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-azerbaijan-grand-prix-predictions',
-    path: '/f1-2026-azerbaijan-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026BahrainGrandPrixPredictionsRoute =
-  F12026BahrainGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-bahrain-grand-prix-predictions',
-    path: '/f1-2026-bahrain-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026ItalianGrandPrixPredictionsRoute =
-  F12026ItalianGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-italian-grand-prix-predictions',
-    path: '/f1-2026-italian-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026LasVegasGrandPrixPredictionsRoute =
-  F12026LasVegasGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-las-vegas-grand-prix-predictions',
-    path: '/f1-2026-las-vegas-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026MadridGrandPrixPredictionsRoute =
-  F12026MadridGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-madrid-grand-prix-predictions',
-    path: '/f1-2026-madrid-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026MexicoCityGrandPrixPredictionsRoute =
-  F12026MexicoCityGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-mexico-city-grand-prix-predictions',
-    path: '/f1-2026-mexico-city-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026QatarGrandPrixPredictionsRoute =
-  F12026QatarGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-qatar-grand-prix-predictions',
-    path: '/f1-2026-qatar-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026SaoPauloGrandPrixPredictionsRoute =
-  F12026SaoPauloGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-sao-paulo-grand-prix-predictions',
-    path: '/f1-2026-sao-paulo-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026SingaporeGrandPrixPredictionsRoute =
-  F12026SingaporeGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-singapore-grand-prix-predictions',
-    path: '/f1-2026-singapore-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const F12026UnitedStatesGrandPrixPredictionsRoute =
-  F12026UnitedStatesGrandPrixPredictionsRouteImport.update({
-    id: '/f1-2026-united-states-grand-prix-predictions',
-    path: '/f1-2026-united-states-grand-prix-predictions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const F12027CalendarRoute = F12027CalendarRouteImport.update({
   id: '/f1-2027-calendar',
   path: '/f1-2027-calendar',
@@ -298,11 +220,6 @@ const FeedFeedEventIdRoute = FeedFeedEventIdRouteImport.update({
   path: '/$feedEventId',
   getParentRoute: () => FeedRoute,
 } as any)
-const GuidesIndexRoute = GuidesIndexRouteImport.update({
-  id: '/guides/',
-  path: '/guides/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const GuidesGuideSlugRoute = GuidesGuideSlugRouteImport.update({
   id: '/guides/$guideSlug',
   path: '/guides/$guideSlug',
@@ -387,17 +304,6 @@ const RacesRaceSlugPracticeRoute = RacesRaceSlugPracticeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/f1-2026-abu-dhabi-grand-prix-predictions': typeof F12026AbuDhabiGrandPrixPredictionsRoute
-  '/f1-2026-azerbaijan-grand-prix-predictions': typeof F12026AzerbaijanGrandPrixPredictionsRoute
-  '/f1-2026-bahrain-grand-prix-predictions': typeof F12026BahrainGrandPrixPredictionsRoute
-  '/f1-2026-italian-grand-prix-predictions': typeof F12026ItalianGrandPrixPredictionsRoute
-  '/f1-2026-las-vegas-grand-prix-predictions': typeof F12026LasVegasGrandPrixPredictionsRoute
-  '/f1-2026-madrid-grand-prix-predictions': typeof F12026MadridGrandPrixPredictionsRoute
-  '/f1-2026-mexico-city-grand-prix-predictions': typeof F12026MexicoCityGrandPrixPredictionsRoute
-  '/f1-2026-qatar-grand-prix-predictions': typeof F12026QatarGrandPrixPredictionsRoute
-  '/f1-2026-sao-paulo-grand-prix-predictions': typeof F12026SaoPauloGrandPrixPredictionsRoute
-  '/f1-2026-singapore-grand-prix-predictions': typeof F12026SingaporeGrandPrixPredictionsRoute
-  '/f1-2026-united-states-grand-prix-predictions': typeof F12026UnitedStatesGrandPrixPredictionsRoute
   '/f1-2027-calendar': typeof F12027CalendarRoute
   '/f1-2027-driver-line-up': typeof F12027DriverLineUpRoute
   '/f1-news-api': typeof F1NewsApiRoute
@@ -432,7 +338,6 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/circuits/': typeof CircuitsIndexRoute
   '/feed/': typeof FeedIndexRoute
-  '/guides/': typeof GuidesIndexRoute
   '/leagues/': typeof LeaguesIndexRoute
   '/races/': typeof RacesIndexRoute
   '/admin/races/$raceId': typeof AdminRacesRaceIdRoute
@@ -449,17 +354,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/f1-2026-abu-dhabi-grand-prix-predictions': typeof F12026AbuDhabiGrandPrixPredictionsRoute
-  '/f1-2026-azerbaijan-grand-prix-predictions': typeof F12026AzerbaijanGrandPrixPredictionsRoute
-  '/f1-2026-bahrain-grand-prix-predictions': typeof F12026BahrainGrandPrixPredictionsRoute
-  '/f1-2026-italian-grand-prix-predictions': typeof F12026ItalianGrandPrixPredictionsRoute
-  '/f1-2026-las-vegas-grand-prix-predictions': typeof F12026LasVegasGrandPrixPredictionsRoute
-  '/f1-2026-madrid-grand-prix-predictions': typeof F12026MadridGrandPrixPredictionsRoute
-  '/f1-2026-mexico-city-grand-prix-predictions': typeof F12026MexicoCityGrandPrixPredictionsRoute
-  '/f1-2026-qatar-grand-prix-predictions': typeof F12026QatarGrandPrixPredictionsRoute
-  '/f1-2026-sao-paulo-grand-prix-predictions': typeof F12026SaoPauloGrandPrixPredictionsRoute
-  '/f1-2026-singapore-grand-prix-predictions': typeof F12026SingaporeGrandPrixPredictionsRoute
-  '/f1-2026-united-states-grand-prix-predictions': typeof F12026UnitedStatesGrandPrixPredictionsRoute
   '/f1-2027-calendar': typeof F12027CalendarRoute
   '/f1-2027-driver-line-up': typeof F12027DriverLineUpRoute
   '/f1-news-api': typeof F1NewsApiRoute
@@ -493,7 +387,6 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/circuits': typeof CircuitsIndexRoute
   '/feed': typeof FeedIndexRoute
-  '/guides': typeof GuidesIndexRoute
   '/leagues': typeof LeaguesIndexRoute
   '/races': typeof RacesIndexRoute
   '/admin/races/$raceId': typeof AdminRacesRaceIdRoute
@@ -511,17 +404,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/f1-2026-abu-dhabi-grand-prix-predictions': typeof F12026AbuDhabiGrandPrixPredictionsRoute
-  '/f1-2026-azerbaijan-grand-prix-predictions': typeof F12026AzerbaijanGrandPrixPredictionsRoute
-  '/f1-2026-bahrain-grand-prix-predictions': typeof F12026BahrainGrandPrixPredictionsRoute
-  '/f1-2026-italian-grand-prix-predictions': typeof F12026ItalianGrandPrixPredictionsRoute
-  '/f1-2026-las-vegas-grand-prix-predictions': typeof F12026LasVegasGrandPrixPredictionsRoute
-  '/f1-2026-madrid-grand-prix-predictions': typeof F12026MadridGrandPrixPredictionsRoute
-  '/f1-2026-mexico-city-grand-prix-predictions': typeof F12026MexicoCityGrandPrixPredictionsRoute
-  '/f1-2026-qatar-grand-prix-predictions': typeof F12026QatarGrandPrixPredictionsRoute
-  '/f1-2026-sao-paulo-grand-prix-predictions': typeof F12026SaoPauloGrandPrixPredictionsRoute
-  '/f1-2026-singapore-grand-prix-predictions': typeof F12026SingaporeGrandPrixPredictionsRoute
-  '/f1-2026-united-states-grand-prix-predictions': typeof F12026UnitedStatesGrandPrixPredictionsRoute
   '/f1-2027-calendar': typeof F12027CalendarRoute
   '/f1-2027-driver-line-up': typeof F12027DriverLineUpRoute
   '/f1-news-api': typeof F1NewsApiRoute
@@ -556,7 +438,6 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/circuits/': typeof CircuitsIndexRoute
   '/feed/': typeof FeedIndexRoute
-  '/guides/': typeof GuidesIndexRoute
   '/leagues/': typeof LeaguesIndexRoute
   '/races/': typeof RacesIndexRoute
   '/admin/races/$raceId': typeof AdminRacesRaceIdRoute
@@ -575,17 +456,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/f1-2026-abu-dhabi-grand-prix-predictions'
-    | '/f1-2026-azerbaijan-grand-prix-predictions'
-    | '/f1-2026-bahrain-grand-prix-predictions'
-    | '/f1-2026-italian-grand-prix-predictions'
-    | '/f1-2026-las-vegas-grand-prix-predictions'
-    | '/f1-2026-madrid-grand-prix-predictions'
-    | '/f1-2026-mexico-city-grand-prix-predictions'
-    | '/f1-2026-qatar-grand-prix-predictions'
-    | '/f1-2026-sao-paulo-grand-prix-predictions'
-    | '/f1-2026-singapore-grand-prix-predictions'
-    | '/f1-2026-united-states-grand-prix-predictions'
     | '/f1-2027-calendar'
     | '/f1-2027-driver-line-up'
     | '/f1-news-api'
@@ -620,7 +490,6 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/circuits/'
     | '/feed/'
-    | '/guides/'
     | '/leagues/'
     | '/races/'
     | '/admin/races/$raceId'
@@ -637,17 +506,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/f1-2026-abu-dhabi-grand-prix-predictions'
-    | '/f1-2026-azerbaijan-grand-prix-predictions'
-    | '/f1-2026-bahrain-grand-prix-predictions'
-    | '/f1-2026-italian-grand-prix-predictions'
-    | '/f1-2026-las-vegas-grand-prix-predictions'
-    | '/f1-2026-madrid-grand-prix-predictions'
-    | '/f1-2026-mexico-city-grand-prix-predictions'
-    | '/f1-2026-qatar-grand-prix-predictions'
-    | '/f1-2026-sao-paulo-grand-prix-predictions'
-    | '/f1-2026-singapore-grand-prix-predictions'
-    | '/f1-2026-united-states-grand-prix-predictions'
     | '/f1-2027-calendar'
     | '/f1-2027-driver-line-up'
     | '/f1-news-api'
@@ -681,7 +539,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/circuits'
     | '/feed'
-    | '/guides'
     | '/leagues'
     | '/races'
     | '/admin/races/$raceId'
@@ -698,17 +555,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/f1-2026-abu-dhabi-grand-prix-predictions'
-    | '/f1-2026-azerbaijan-grand-prix-predictions'
-    | '/f1-2026-bahrain-grand-prix-predictions'
-    | '/f1-2026-italian-grand-prix-predictions'
-    | '/f1-2026-las-vegas-grand-prix-predictions'
-    | '/f1-2026-madrid-grand-prix-predictions'
-    | '/f1-2026-mexico-city-grand-prix-predictions'
-    | '/f1-2026-qatar-grand-prix-predictions'
-    | '/f1-2026-sao-paulo-grand-prix-predictions'
-    | '/f1-2026-singapore-grand-prix-predictions'
-    | '/f1-2026-united-states-grand-prix-predictions'
     | '/f1-2027-calendar'
     | '/f1-2027-driver-line-up'
     | '/f1-news-api'
@@ -743,7 +589,6 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/circuits/'
     | '/feed/'
-    | '/guides/'
     | '/leagues/'
     | '/races/'
     | '/admin/races/$raceId'
@@ -761,17 +606,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  F12026AbuDhabiGrandPrixPredictionsRoute: typeof F12026AbuDhabiGrandPrixPredictionsRoute
-  F12026AzerbaijanGrandPrixPredictionsRoute: typeof F12026AzerbaijanGrandPrixPredictionsRoute
-  F12026BahrainGrandPrixPredictionsRoute: typeof F12026BahrainGrandPrixPredictionsRoute
-  F12026ItalianGrandPrixPredictionsRoute: typeof F12026ItalianGrandPrixPredictionsRoute
-  F12026LasVegasGrandPrixPredictionsRoute: typeof F12026LasVegasGrandPrixPredictionsRoute
-  F12026MadridGrandPrixPredictionsRoute: typeof F12026MadridGrandPrixPredictionsRoute
-  F12026MexicoCityGrandPrixPredictionsRoute: typeof F12026MexicoCityGrandPrixPredictionsRoute
-  F12026QatarGrandPrixPredictionsRoute: typeof F12026QatarGrandPrixPredictionsRoute
-  F12026SaoPauloGrandPrixPredictionsRoute: typeof F12026SaoPauloGrandPrixPredictionsRoute
-  F12026SingaporeGrandPrixPredictionsRoute: typeof F12026SingaporeGrandPrixPredictionsRoute
-  F12026UnitedStatesGrandPrixPredictionsRoute: typeof F12026UnitedStatesGrandPrixPredictionsRoute
   F12027CalendarRoute: typeof F12027CalendarRoute
   F12027DriverLineUpRoute: typeof F12027DriverLineUpRoute
   F1NewsApiRoute: typeof F1NewsApiRoute
@@ -804,7 +638,6 @@ export interface RootRouteChildren {
   PUsernameRoute: typeof PUsernameRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
   CircuitsIndexRoute: typeof CircuitsIndexRoute
-  GuidesIndexRoute: typeof GuidesIndexRoute
   LeaguesIndexRoute: typeof LeaguesIndexRoute
   RacesIndexRoute: typeof RacesIndexRoute
   AdminRacesRaceIdRoute: typeof AdminRacesRaceIdRoute
@@ -829,83 +662,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-abu-dhabi-grand-prix-predictions': {
-      id: '/f1-2026-abu-dhabi-grand-prix-predictions'
-      path: '/f1-2026-abu-dhabi-grand-prix-predictions'
-      fullPath: '/f1-2026-abu-dhabi-grand-prix-predictions'
-      preLoaderRoute: typeof F12026AbuDhabiGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-azerbaijan-grand-prix-predictions': {
-      id: '/f1-2026-azerbaijan-grand-prix-predictions'
-      path: '/f1-2026-azerbaijan-grand-prix-predictions'
-      fullPath: '/f1-2026-azerbaijan-grand-prix-predictions'
-      preLoaderRoute: typeof F12026AzerbaijanGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-bahrain-grand-prix-predictions': {
-      id: '/f1-2026-bahrain-grand-prix-predictions'
-      path: '/f1-2026-bahrain-grand-prix-predictions'
-      fullPath: '/f1-2026-bahrain-grand-prix-predictions'
-      preLoaderRoute: typeof F12026BahrainGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-italian-grand-prix-predictions': {
-      id: '/f1-2026-italian-grand-prix-predictions'
-      path: '/f1-2026-italian-grand-prix-predictions'
-      fullPath: '/f1-2026-italian-grand-prix-predictions'
-      preLoaderRoute: typeof F12026ItalianGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-las-vegas-grand-prix-predictions': {
-      id: '/f1-2026-las-vegas-grand-prix-predictions'
-      path: '/f1-2026-las-vegas-grand-prix-predictions'
-      fullPath: '/f1-2026-las-vegas-grand-prix-predictions'
-      preLoaderRoute: typeof F12026LasVegasGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-madrid-grand-prix-predictions': {
-      id: '/f1-2026-madrid-grand-prix-predictions'
-      path: '/f1-2026-madrid-grand-prix-predictions'
-      fullPath: '/f1-2026-madrid-grand-prix-predictions'
-      preLoaderRoute: typeof F12026MadridGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-mexico-city-grand-prix-predictions': {
-      id: '/f1-2026-mexico-city-grand-prix-predictions'
-      path: '/f1-2026-mexico-city-grand-prix-predictions'
-      fullPath: '/f1-2026-mexico-city-grand-prix-predictions'
-      preLoaderRoute: typeof F12026MexicoCityGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-qatar-grand-prix-predictions': {
-      id: '/f1-2026-qatar-grand-prix-predictions'
-      path: '/f1-2026-qatar-grand-prix-predictions'
-      fullPath: '/f1-2026-qatar-grand-prix-predictions'
-      preLoaderRoute: typeof F12026QatarGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-sao-paulo-grand-prix-predictions': {
-      id: '/f1-2026-sao-paulo-grand-prix-predictions'
-      path: '/f1-2026-sao-paulo-grand-prix-predictions'
-      fullPath: '/f1-2026-sao-paulo-grand-prix-predictions'
-      preLoaderRoute: typeof F12026SaoPauloGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-singapore-grand-prix-predictions': {
-      id: '/f1-2026-singapore-grand-prix-predictions'
-      path: '/f1-2026-singapore-grand-prix-predictions'
-      fullPath: '/f1-2026-singapore-grand-prix-predictions'
-      preLoaderRoute: typeof F12026SingaporeGrandPrixPredictionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/f1-2026-united-states-grand-prix-predictions': {
-      id: '/f1-2026-united-states-grand-prix-predictions'
-      path: '/f1-2026-united-states-grand-prix-predictions'
-      fullPath: '/f1-2026-united-states-grand-prix-predictions'
-      preLoaderRoute: typeof F12026UnitedStatesGrandPrixPredictionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/f1-2027-calendar': {
@@ -1118,13 +874,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeedFeedEventIdRouteImport
       parentRoute: typeof FeedRoute
     }
-    '/guides/': {
-      id: '/guides/'
-      path: '/guides'
-      fullPath: '/guides/'
-      preLoaderRoute: typeof GuidesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/guides/$guideSlug': {
       id: '/guides/$guideSlug'
       path: '/guides/$guideSlug'
@@ -1283,26 +1032,6 @@ const PUsernameRouteWithChildren = PUsernameRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  F12026AbuDhabiGrandPrixPredictionsRoute:
-    F12026AbuDhabiGrandPrixPredictionsRoute,
-  F12026AzerbaijanGrandPrixPredictionsRoute:
-    F12026AzerbaijanGrandPrixPredictionsRoute,
-  F12026BahrainGrandPrixPredictionsRoute:
-    F12026BahrainGrandPrixPredictionsRoute,
-  F12026ItalianGrandPrixPredictionsRoute:
-    F12026ItalianGrandPrixPredictionsRoute,
-  F12026LasVegasGrandPrixPredictionsRoute:
-    F12026LasVegasGrandPrixPredictionsRoute,
-  F12026MadridGrandPrixPredictionsRoute: F12026MadridGrandPrixPredictionsRoute,
-  F12026MexicoCityGrandPrixPredictionsRoute:
-    F12026MexicoCityGrandPrixPredictionsRoute,
-  F12026QatarGrandPrixPredictionsRoute: F12026QatarGrandPrixPredictionsRoute,
-  F12026SaoPauloGrandPrixPredictionsRoute:
-    F12026SaoPauloGrandPrixPredictionsRoute,
-  F12026SingaporeGrandPrixPredictionsRoute:
-    F12026SingaporeGrandPrixPredictionsRoute,
-  F12026UnitedStatesGrandPrixPredictionsRoute:
-    F12026UnitedStatesGrandPrixPredictionsRoute,
   F12027CalendarRoute: F12027CalendarRoute,
   F12027DriverLineUpRoute: F12027DriverLineUpRoute,
   F1NewsApiRoute: F1NewsApiRoute,
@@ -1335,7 +1064,6 @@ const rootRouteChildren: RootRouteChildren = {
   PUsernameRoute: PUsernameRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
   CircuitsIndexRoute: CircuitsIndexRoute,
-  GuidesIndexRoute: GuidesIndexRoute,
   LeaguesIndexRoute: LeaguesIndexRoute,
   RacesIndexRoute: RacesIndexRoute,
   AdminRacesRaceIdRoute: AdminRacesRaceIdRoute,

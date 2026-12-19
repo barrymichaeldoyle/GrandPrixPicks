@@ -54,17 +54,6 @@ export type GuideMeta = {
 
 const GUIDE_META: readonly GuideMeta[] = [
   {
-    slug: 'f1-2027-haas-second-seat',
-    publishedAt: '2026-09-09',
-    updatedAt: '2026-12-06',
-    title: 'Câmara confirmed for Haas in 2027',
-    metaTitle: '2027 Haas Seat: Câmara Confirmed | Grand Prix Picks',
-    metaDescription:
-      'Haas signed Rafael Câmara on 14 October 2026 on a multi-year deal for 2027, replacing Esteban Ocon. He partners Oliver Bearman.',
-    summary:
-      'Haas announced a multi-year deal for Rafael Câmara on 14 October 2026. He replaces Esteban Ocon alongside Oliver Bearman in 2027.',
-  },
-  {
     slug: 'f1-points-system-explained',
     publishedAt: '2026-08-03',
     updatedAt: '2026-08-24',
@@ -101,49 +90,6 @@ const GUIDE_META: readonly GuideMeta[] = [
           'Are Grand Prix Picks points the same as F1 championship points?',
         answer:
           'No. Formula 1 rewards where a driver finishes. Grand Prix Picks rewards how accurately you predicted the finishing order, so the two totals are unrelated.',
-      },
-    ],
-  },
-  {
-    slug: 'f1-race-weekend-format',
-    publishedAt: '2026-08-03',
-    // Fact-checked on this date: six sprint rounds (not seven), one practice
-    // session on a sprint weekend (not two), and FP3 on the morning of
-    // qualifying. Only ever set for a substantive revision: the header and
-    // `dateModified` both read it, so touching it for a typo is a freshness
-    // claim we did not earn.
-    updatedAt: '2026-09-21',
-    title: 'What happens across an F1 race weekend',
-    metaTitle: 'F1 Race Weekend Format Explained | Grand Prix Picks',
-    metaDescription:
-      'Three practice sessions, three-part qualifying, then the Grand Prix. Sprint weekends keep one practice and add sprint qualifying and a sprint.',
-    summary:
-      'What happens in each session of a Grand Prix weekend, from Friday practice to the classification after the flag.',
-    faqs: [
-      {
-        question: 'How many sessions are there in an F1 race weekend?',
-        answer:
-          'Five either way. A conventional weekend runs three practice sessions, qualifying and the Grand Prix. A sprint weekend drops two of the practice sessions and adds sprint qualifying and the sprint.',
-      },
-      {
-        question: 'What order do the sessions run in?',
-        answer:
-          'A conventional weekend runs practice, then qualifying, then the Grand Prix. A sprint weekend runs one practice session, then sprint qualifying, then the sprint, then qualifying, then the Grand Prix.',
-      },
-      {
-        question: 'Does qualifying decide the starting grid?',
-        answer:
-          'It sets the qualifying classification. Grid penalties are applied afterwards, so a driver can be classified third in qualifying and start the race tenth.',
-      },
-      {
-        question: 'Why does practice matter if it does not affect the grid?',
-        answer:
-          'Practice is where the long runs happen, and the pattern of lap times within a single stint is the clearest signal of race pace. The headline timing screen is unreliable because teams run different fuel loads at different times.',
-      },
-      {
-        question: 'Can the race result change after the chequered flag?',
-        answer:
-          'Yes. Stewards review incidents afterwards and can apply time penalties that change the classification, including the podium. Grand Prix Picks scores the official classification, so a late penalty can change your score with it.',
       },
     ],
   },

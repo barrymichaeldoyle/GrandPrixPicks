@@ -1,19 +1,31 @@
+import { api } from '@convex-generated/api';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { circuitPageRedirectTarget } from '@/lib/raceWriteupSeo';
+import { hasWeekendPage, resolveRaceAlias } from '@/lib/raceWeekendPage';
+import { routeQuery } from '@/lib/routeQuery';
 
 /**
  * Circuit pages are gone. See `circuits/index.tsx` for why.
  *
- * The target is the write-up when this venue has one, otherwise the calendar.
- * `/circuits/madring` landing on `/races` was handing Madrid queries to a
- * list of every round.
+ * The target is the circuit's current race weekend page, the one that carries
+ * the circuit piece, matched the way `/races/<alias>` is. A circuit with no
+ * weekend page on the calendar goes to the calendar.
  */
 export const Route = createFileRoute('/circuits/$circuitSlug')({
-  beforeLoad: ({ params }) => {
-    throw redirect({
-      href: circuitPageRedirectTarget(params.circuitSlug),
-      statusCode: 301,
-    });
+  loader: async ({ context, params }) => {
+    const races = await context.queryClient.ensureQueryData(
+      routeQuery(api.races.listRaces, {}),
+    );
+    const target = resolveRaceAlias(
+      params.circuitSlug,
+      races.filter((race) => hasWeekendPage(race)),
+    );
+    throw target
+      ? redirect({
+          to: '/races/$raceSlug',
+          params: { raceSlug: target },
+          statusCode: 301,
+        })
+      : redirect({ to: '/races', statusCode: 301 });
   },
 });

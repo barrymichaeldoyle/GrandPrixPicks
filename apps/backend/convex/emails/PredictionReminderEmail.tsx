@@ -36,7 +36,7 @@ export type PredictionReminderProps = {
   countryCode: string | null;
   /**
    * For a reader who skipped the last round: the weekend's top story goes
-   * above the deadline, with the write-up when there is one.
+   * above the deadline, linked to its card on the race page when there is one.
    */
   lead?: {
     headline: string;
@@ -132,7 +132,7 @@ export function PredictionReminderEmail({
                 ) : null}
                 {lead.writeupUrl ? (
                   <Link href={lead.writeupUrl} style={leadLink}>
-                    {`Read the ${raceName} write-up`}
+                    Read the story
                   </Link>
                 ) : null}
               </Section>

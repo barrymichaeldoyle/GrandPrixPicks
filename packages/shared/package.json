@@ -45,7 +45,6 @@
     "./raceCountries": "./src/raceCountries.ts",
     "./raceRecap": "./src/raceRecap.ts",
     "./raceWriteupPhase": "./src/raceWriteupPhase.ts",
-    "./raceWriteups": "./src/raceWriteups.ts",
     "./raceTimezones": "./src/raceTimezones.ts",
     "./scoring": "./src/scoring.ts",
     "./sessions": "./src/sessions.ts",

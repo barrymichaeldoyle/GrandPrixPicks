@@ -535,12 +535,11 @@ function AppShell({ children }: PropsWithChildren) {
  * `null` (no race to pick) wins over a stale SSR race. One query, so the two
  * share a subscription; `enabled: false` keeps the SSR value.
  */
-function useShellWeekendRace(enabled = true) {
+function useShellWeekendRace() {
   const { weekendRace: initialWeekendRace } = Route.useLoaderData();
-  const { data: liveWeekendRace } = useQuery({
-    ...routeQuery(api.races.getQuickPickRace, {}),
-    enabled,
-  });
+  const { data: liveWeekendRace } = useQuery(
+    routeQuery(api.races.getQuickPickRace, {}),
+  );
   return liveWeekendRace === undefined ? initialWeekendRace : liveWeekendRace;
 }
 
@@ -571,12 +570,10 @@ function ShellHeader() {
 function ShellFooter() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const { isSignedIn } = useViewerSession();
-  const show = showsGlobalFooter(pathname, isSignedIn);
-  const race = useShellWeekendRace(show);
-  if (!show) {
+  if (!showsGlobalFooter(pathname, isSignedIn)) {
     return null;
   }
-  return <Footer weekendRace={race ? { slug: race.slug } : null} />;
+  return <Footer />;
 }
 
 function AppRuntimeBoundary({

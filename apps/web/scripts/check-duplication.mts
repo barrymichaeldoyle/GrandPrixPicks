@@ -60,7 +60,6 @@ type Page = {
  * this is meant to surface.
  */
 function templateFor(path: string): string {
-  if (/^\/f1-\d{4}-.+-grand-prix-predictions$/.test(path)) return 'writeup';
   if (/^\/races\/[^/]+\/practice$/.test(path)) return 'practice';
   if (/^\/races\/[^/]+$/.test(path)) return 'race';
   if (/^\/guides\/[^/]+$/.test(path)) return 'guide';

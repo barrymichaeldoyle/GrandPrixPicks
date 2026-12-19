@@ -14,7 +14,6 @@ import { CALENDAR_2027, TESTING_2027 } from '@/lib/calendar2027';
 import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { isValidTimeZone } from '@/lib/date';
 import { upcomingSeason } from '@/lib/nextSeason';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import { PRACTICE_LABELS } from '@/lib/raceSessions';
 import type { SessionType } from '@/lib/sessions';
 import {
@@ -926,8 +925,7 @@ export function resolveTrmnlLanding(pathname: string): string {
   if (phase) {
     params.set('utm_content', phase);
   }
-  const path = getRaceWriteup(slug)?.to ?? `/races/${slug}`;
-  return `${path}?${params}`;
+  return `/races/${slug}?${params}`;
 }
 
 /**

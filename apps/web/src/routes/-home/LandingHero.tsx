@@ -11,7 +11,6 @@ import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { formatTimeZoneAbbreviation } from '@/lib/date';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import type { HeroLap as HeroLapShape } from '@/lib/circuitContent';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import { formatWeekendSpan } from '@/lib/weekendSpan';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
 import { useUnitSystem } from '@/lib/useUnitSystem';
@@ -215,8 +214,7 @@ export function LandingHero({
   const circuit = getCircuitForRace(race.slug);
   const flagCode = getCountryCodeForRace(race);
   const [place, suffix] = splitRaceName(race.name);
-  const writeup = getRaceWriteup(race.slug);
-  const items = writeup ? (news?.items ?? []) : [];
+  const items = news?.items ?? [];
 
   return (
     <section
@@ -292,11 +290,11 @@ export function LandingHero({
           locality={circuit?.locality ?? null}
         />
 
-        {writeup && items.length > 0 ? (
+        {items.length > 0 ? (
           <HeroNews
             place={place}
             raceSlug={race.slug}
-            writeupTo={writeup.to}
+            racePath={`/races/${race.slug}`}
             total={news?.total ?? items.length}
             items={items}
             now={now}
@@ -570,19 +568,19 @@ function HeroSchedule({
 /**
  * The weekend's news, a band each. A story about one team wears that team's
  * colour as its field; a story about the tyres or the venue stays on the page
- * surface. The text lives on the write-up, so each band links into its card.
+ * surface. The text lives on the race page, so each band links into its card.
  */
 function HeroNews({
   place,
   raceSlug,
-  writeupTo,
+  racePath,
   total,
   items,
   now,
 }: {
   place: string;
   raceSlug: string;
-  writeupTo: string;
+  racePath: string;
   total: number;
   items: LandingNews['items'];
   now: number;
@@ -607,7 +605,7 @@ function HeroNews({
           {place} news
         </h2>
         <Link
-          to={writeupTo}
+          to={racePath}
           hash="weekend-news"
           className="gpp-mono text-xs text-text underline decoration-border-strong underline-offset-4 hover:text-accent hover:decoration-accent"
           onClick={() => track('writeup')}
@@ -636,7 +634,7 @@ function HeroNews({
               style={style}
             >
               <Link
-                to={writeupTo}
+                to={racePath}
                 hash={`news-${item.key}`}
                 className={`gpp-hero-band-link flex flex-col justify-center px-4 py-3 ${
                   fill ? 'gpp-hero-band-team' : 'bg-surface-elevated text-text'

@@ -175,9 +175,8 @@ describe('the opening reminder for a reader who skipped the last round', () => {
         lapsed: {
           headline: 'Baku forecast: 40 km/h gusts for qualifying',
           sourceName: 'FIA',
-          writeupUrl: expect.stringContaining(
-            '/f1-2026-azerbaijan-grand-prix-predictions?',
-          ),
+          // A 2026 race has no weekend page to link the story on.
+          writeupUrl: null,
           lastPlayed: {
             raceName: 'Italian Grand Prix',
             points: 12,

@@ -1,6 +1,5 @@
 import { api } from '@convex-generated/api';
 
-import { getRaceWriteup } from '../../src/lib/raceWriteups';
 import { captureServerException } from './sentry';
 import { socialRedirect } from './socialRedirect';
 import { getServerConvexClient } from './convex';
@@ -27,7 +26,7 @@ export async function currentWeekendRedirect(campaign: string) {
       {},
     );
     if (race) {
-      target.pathname = getRaceWriteup(race.slug)?.to ?? `/races/${race.slug}`;
+      target.pathname = `/races/${race.slug}`;
     }
   } catch (error) {
     captureServerException(error, { name: 'social.current_weekend' });

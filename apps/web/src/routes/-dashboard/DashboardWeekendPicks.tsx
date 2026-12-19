@@ -10,7 +10,6 @@ import { formatLockCountdown } from '@grandprixpicks/shared/picks';
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
   ChevronLeft,
   Clock3,
   Flag,
@@ -47,8 +46,6 @@ import {
 } from '@/lib/picksFunnel';
 import { topFivePositions } from '@/lib/topFivePositions';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
-import type { RaceWriteup } from '@/lib/raceWriteups';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 import type { SessionType } from '@/lib/sessions';
 import type { RaceWeather } from '@/lib/weatherPresentation';
 import { SESSION_LABELS, SESSION_LABELS_SHORT } from '@/lib/sessions';
@@ -348,8 +345,6 @@ export function DashboardWeekendPicksReady({
       ? weekend.sessions.find((s) => s.sessionType === selectedSession)
       : null) ?? defaultSession;
   const defaultSessionType = defaultSession?.sessionType;
-
-  const writeup = getRaceWriteup(weekend.race.slug);
 
   const tabStripRef = useRef<HTMLDivElement>(null);
 
@@ -709,8 +704,6 @@ export function DashboardWeekendPicksReady({
         ) : null}
       </div>
 
-      {writeup ? <WeekendPreviewLink writeup={writeup} /> : null}
-
       {/* Both steps live in here, and the card outside is only ever an
           invitation into it. Picking is the one thing on this page that wants
           the whole screen: twenty-two drivers and then eleven duels do not fit
@@ -893,32 +886,6 @@ function WeekendResultsButton({
     >
       Results
     </Button>
-  );
-}
-
-function WeekendPreviewLink({ writeup }: { writeup: RaceWriteup }) {
-  return (
-    <Link
-      to={writeup.to}
-      className="group flex items-center gap-3 border-t border-border px-4 py-3 transition-colors hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none sm:px-5"
-    >
-      <BookOpen
-        className="size-4 shrink-0 text-text-muted transition-colors group-hover:text-accent"
-        aria-hidden
-      />
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs font-medium text-text-muted">
-          Weekend preview
-        </span>
-        <span className="mt-0.5 block truncate text-sm font-medium text-text">
-          {writeup.cta}
-        </span>
-      </span>
-      <ArrowRight
-        className="size-4 shrink-0 text-text-muted transition-all group-hover:translate-x-0.5 group-hover:text-accent"
-        aria-hidden
-      />
-    </Link>
   );
 }
 

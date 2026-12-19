@@ -31,7 +31,7 @@ and feed event, not inferred later from prose or a mutable session list.
 
 - Read `apps/backend/convex/_generated/ai/guidelines.md`,
   `docs/product-voice.md`, `docs/race-news.md`,
-  `docs/race-writeup-lifecycle.md` and `docs/notifications.md` before coding.
+  `docs/race-weekend-page.md` and `docs/notifications.md` before coding.
 - Convex lives in `apps/backend/convex`: `schema.ts`, `crons.ts`, `http.ts`,
   `raceNews.ts`, `feed.ts`, `newsNotifications.ts` and the current Vitest/
   `convex-test` tests are the starting points.

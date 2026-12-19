@@ -293,26 +293,19 @@ move `updatedAt`.
 
 ## Links
 
-`url` points at the story's card on its race write-up
-(`https://grandprixpicks.com/<write-up>#news-<key>`, the anchor
+`url` points at the story's card on its race page
+(`https://grandprixpicks.com/races/<slug>#news-<key>`, the anchor
 `WeekendNewsSection` gives each card and the landing page's headlines already
-link to). It is set only when the page really shows that story:
+link to). It is set only when:
 
-- it is a race story, live, and not held off write-ups
+- it is a race story, live, and not held off the page
   (`writeUpSelected: false`);
-- its race has a write-up (`packages/shared/src/raceWriteups.ts`);
-- the write-up is live: from the preview until the race locks
-  (`isRaceWriteupLive`, `packages/shared/src/raceWriteupPhase.ts`). After
-  that most write-ups lead with the result and drop the cards.
+- its race has a weekend page (2027 on, `hasWeekendPage` in
+  `packages/shared/src/weekendPage.ts`).
 
 Otherwise it is null, including every race-independent story: none has a page
-of its own. The rule errs towards null. The Singapore write-up keeps its cards
-after the race and Bahrain keeps three, and those are left out rather than
-copied from their routes into the backend.
-
-`url` is worked out when it is read, so a story's link turns null when its
-weekend locks without the story changing, and the change feed does not report
-it. Read it as "where to send a reader now".
+of its own. The race page keeps its news cards after the weekend, so a link
+stays good once given.
 
 ## The change feed
 

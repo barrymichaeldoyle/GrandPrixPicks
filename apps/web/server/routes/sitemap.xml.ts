@@ -6,7 +6,6 @@ import {
   CALENDAR_2027_REVIEWED_AT,
   LINE_UP_2027_REVIEWED_AT,
 } from '../../src/lib/reviewedDates';
-import { getRaceWriteup } from '../../src/lib/raceWriteups';
 import {
   hasWeekendPage,
   retiredRaceTarget,
@@ -52,11 +51,6 @@ const staticEntries: SitemapEntry[] = [
   },
   {
     loc: `${siteConfig.url}/how-to-play`,
-    changefreq: 'monthly',
-    priority: '0.8',
-  },
-  {
-    loc: `${siteConfig.url}/guides`,
     changefreq: 'monthly',
     priority: '0.8',
   },
@@ -250,10 +244,6 @@ async function loadRaceEntries() {
                 0,
             ),
           );
-          // A race with an editorial write-up canonicalises to it, so listing
-          // the race URL here would ask Google to index a page that points
-          // somewhere else.
-          //
           // The practice pages used to be listed beside these. They are 301s
           // now: thirteen URLs of free-practice classification and nothing
           // else, which never once appeared in a search result and took 8
@@ -265,8 +255,7 @@ async function loadRaceEntries() {
           // A 2026 race page is a 301 once the 2027 pages are out.
           const unlisted = hasWeekendPage(race)
             ? !isWeekendPageIndexable(race.slug)
-            : getRaceWriteup(race.slug) !== null ||
-              retiredRaceTarget(race, races) !== null;
+            : retiredRaceTarget(race, races) !== null;
           const entries: SitemapEntry[] = unlisted
             ? []
             : [

@@ -1,7 +1,5 @@
 import { Link } from '@tanstack/react-router';
 
-import { getRaceWriteup } from '@/lib/raceWriteups';
-
 /**
  * A race named in write-up prose, linked to the best page we have for it.
  *
@@ -17,18 +15,6 @@ export function RaceNameLink({
 }: {
   race: { slug: string; name: string };
 }) {
-  const writeup = getRaceWriteup(race.slug);
-  if (writeup) {
-    return (
-      <Link
-        to={writeup.to}
-        className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
-      >
-        {race.name}
-      </Link>
-    );
-  }
-
   return (
     <Link
       to="/races/$raceSlug"

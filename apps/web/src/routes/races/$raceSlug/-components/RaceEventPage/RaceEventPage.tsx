@@ -25,7 +25,6 @@ import {
 import { ShareOnXButton } from '@/components/ShareOnXButton';
 import { SharePicksButton } from '@/components/SharePicksButton';
 import { StartPicksCta } from '@/components/StartPicksCta';
-import { RaceWriteupCallout } from '@/components/race-writeups/RaceWriteupCallout';
 import { RaceScoreCard } from '@/components/RaceScoreCard/RaceScoreCard';
 import type { SessionConsensusData } from '@/components/SessionConsensus';
 import { SessionConsensusSections } from '@/components/SessionConsensus';
@@ -528,7 +527,6 @@ export function RaceEventPage({
             }
           />
         }
-        writeupContent={<RaceWriteupCallout raceSlug={race.slug} />}
         raceReportContent={
           raceReport.length > 0 ? (
             <p className="gpp-reading-copy-lg mt-6 max-w-[68ch] text-text-muted">

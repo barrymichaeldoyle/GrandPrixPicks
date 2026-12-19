@@ -102,7 +102,7 @@ describe('notification email templates', () => {
     expect(html).toContain(shared.unsubscribeUrl);
   });
 
-  it('puts the lapsed lead above the deadline, with the write-up link', async () => {
+  it('puts the lapsed lead above the deadline, with the story link', async () => {
     const html = await render(
       <PredictionReminderEmail
         {...shared}
@@ -116,7 +116,7 @@ describe('notification email templates', () => {
           headline: 'Baku forecast: 40 km/h gusts for qualifying',
           sourceName: 'FIA',
           writeupUrl:
-            'https://grandprixpicks.com/f1-2026-azerbaijan-grand-prix-predictions?utm_medium=email',
+            'https://grandprixpicks.com/races/azerbaijan-2027?utm_medium=email#news-baku-wind',
         }}
         lastPlayed="Last time out: Italian Grand Prix, 12 points, 2nd of 2."
       />,
@@ -125,7 +125,7 @@ describe('notification email templates', () => {
     const deadlineAt = html.indexOf('lock in');
     expect(headlineAt).toBeGreaterThan(-1);
     expect(headlineAt).toBeLessThan(deadlineAt);
-    expect(html).toContain('Read the Azerbaijan Grand Prix write-up');
+    expect(html).toContain('Read the story');
     expect(html).toContain('Last time out: Italian Grand Prix');
   });
 

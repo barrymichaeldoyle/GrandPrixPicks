@@ -1,9 +1,6 @@
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
 
 import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 
 /** Prose fields in reading order. `character` is shown above as the intro. */
 type ProseKey = Exclude<keyof CircuitGuideContent, 'traits' | 'character'>;
@@ -40,10 +37,6 @@ export function CircuitGuide({ guide, raceSlug, raceName }: CircuitGuideProps) {
     return null;
   }
   const circuit = getCircuitForRace(raceSlug);
-  // From the registry, not a hardcoded slug. This read `raceSlug ===
-  // 'italy-2026'` and had already fallen behind: the Madring write-up shipped
-  // and this nav never learned about it.
-  const writeup = getRaceWriteup(raceSlug);
 
   return (
     <section
@@ -102,23 +95,6 @@ export function CircuitGuide({ guide, raceSlug, raceName }: CircuitGuideProps) {
           </div>
         ))}
       </div>
-
-      {writeup && (
-        <nav
-          aria-label={`${raceName} guides`}
-          className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6"
-        >
-          {writeup && (
-            <Link
-              to={writeup.to}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover hover:decoration-current"
-            >
-              {writeup.cta}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
-        </nav>
-      )}
     </section>
   );
 }

@@ -172,22 +172,21 @@ describe('LandingHero', () => {
     expect(fp3?.textContent).toContain('Has run');
   });
 
-  it('links each headline to its card on the write-up, in its team colour', () => {
+  it('links each headline to its card on the race page, in its team colour', () => {
     render();
     const story = container.querySelector(
-      'a[href="/f1-2026-bahrain-grand-prix-predictions#news-colapinto-sepang-grid-penalty"]',
+      'a[href="/races/bahrain-2026#news-colapinto-sepang-grid-penalty"]',
     );
     expect(story?.textContent).toContain('Colapinto drops 15 places');
     expect(story?.className).toContain('gpp-hero-band-team');
     expect(
       container.querySelector(
-        'a[href="/f1-2026-bahrain-grand-prix-predictions#news-pirelli-sepang-compounds"]',
+        'a[href="/races/bahrain-2026#news-pirelli-sepang-compounds"]',
       )?.className,
     ).not.toContain('gpp-hero-band-team');
     expect(
-      container.querySelector(
-        'a[href="/f1-2026-bahrain-grand-prix-predictions#weekend-news"]',
-      )?.textContent,
+      container.querySelector('a[href="/races/bahrain-2026#weekend-news"]')
+        ?.textContent,
     ).toBe('All 18 stories');
   });
 
@@ -203,11 +202,6 @@ describe('LandingHero', () => {
       container.querySelector('a[href$="#news-pirelli-sepang-compounds"]')
         ?.textContent,
     ).not.toContain('Affects picks');
-  });
-
-  it('shows no news for a race without a write-up to link into', () => {
-    render({ race: { ...race, slug: 'no-such-race' } });
-    expect(container.textContent).not.toContain('Colapinto');
   });
 
   it('falls back to the product line between seasons', () => {

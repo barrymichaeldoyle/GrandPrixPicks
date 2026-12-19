@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { listRaceWriteups } from '../../src/lib/raceWriteups';
+import { listRetiredPaths } from '../lib/retiredPages';
 import { siteConfig } from '../../src/lib/site';
 
 const queryMock = vi.fn();
@@ -55,8 +55,6 @@ const RACES = [
     _creationTime: 1_700_000_000_800,
     _id: 'race_3',
     round: 8,
-    // Every remaining 2026 round has a write-up, so a race page is only
-    // advertised for a round without one: a finished early-season race.
     slug: 'australia-2026',
     status: 'upcoming',
     updatedAt: 1_700_000_300_000,
@@ -114,9 +112,8 @@ describe('sitemap.xml route', () => {
       '<loc>https://grandprixpicks.com/refund-policy</loc>',
     );
     expect(xml).not.toContain('cancelled-race');
-    // The race page canonicalises to its write-up, so only the write-up is
-    // advertised.
-    expect(xml).not.toContain(
+    // Until a weekend page exists, last season's race pages are listed.
+    expect(xml).toContain(
       '<loc>https://grandprixpicks.com/races/italy-2026</loc>',
     );
     // The 2026 write-ups 301 to the 2027 weekend pages.
@@ -150,11 +147,10 @@ describe('sitemap.xml route', () => {
     const { xml } = await renderSitemap();
 
     expect(xml).toContain('<loc>https://grandprixpicks.com/about</loc>');
-    // The 2026 write-ups 301 to the 2027 weekend pages, so none is listed.
-    for (const writeup of listRaceWriteups()) {
-      expect(xml).not.toContain(`<loc>${siteConfig.url}${writeup.to}</loc>`);
+    // Retired pages are 301s, and a redirect never belongs in a sitemap.
+    for (const path of listRetiredPaths()) {
+      expect(xml).not.toContain(`<loc>${siteConfig.url}${path}</loc>`);
     }
-    expect(xml).toContain('<loc>https://grandprixpicks.com/guides</loc>');
     expect(xml).toContain(
       '<loc>https://grandprixpicks.com/guides/f1-points-system-explained</loc>',
     );

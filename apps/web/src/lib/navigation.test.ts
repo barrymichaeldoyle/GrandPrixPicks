@@ -12,7 +12,7 @@ import {
 } from './navigation';
 
 describe('site navigation', () => {
-  it('keeps authenticated app nav focused on play destinations, with guides for public nav', () => {
+  it('keeps authenticated app nav focused on play destinations', () => {
     expect(primaryNavLinks).toEqual([
       { to: '/leaderboard', label: 'Leaderboard' },
       { to: '/leagues', label: 'Leagues' },
@@ -21,7 +21,6 @@ describe('site navigation', () => {
       { to: '/how-to-play', label: 'How to play' },
       { to: '/leaderboard', label: 'Leaderboard' },
       { to: '/leagues', label: 'Leagues' },
-      { to: '/guides', label: 'Guides' },
     ]);
   });
 
@@ -31,8 +30,6 @@ describe('site navigation', () => {
       label: 'F1 predictions this weekend',
       exact: true,
     });
-    // The weekend write-up is the footer's featured link when one exists;
-    // this hub is only the fallback, but it still has to stay reachable.
     expect(footerPlayLinks).toEqual([
       { to: '/how-to-play', label: 'How to play' },
       { to: '/races', label: 'Race calendar', exact: true },
@@ -43,6 +40,7 @@ describe('site navigation', () => {
       { to: '/f1-standings', label: 'F1 standings' },
       { to: '/f1-qualifying-standings', label: 'Qualifying championship' },
       { to: '/f1-team-mate-battles', label: 'Team-mate battles' },
+      { to: '/guides/f1-points-system-explained', label: 'F1 points system' },
       { to: '/f1-2027-driver-line-up', label: '2027 driver line-up' },
       { to: '/f1-2027-calendar', label: '2027 calendar' },
       { to: '/trmnl', label: 'F1 on TRMNL' },
@@ -74,7 +72,6 @@ describe('site navigation', () => {
   it('keeps the dashboard rail footer to small print the Quick Links card does not already carry', () => {
     expect(railFooterLinks).toEqual([
       { to: '/how-to-play', label: 'How to play' },
-      { to: '/guides', label: 'F1 guides' },
       { to: '/about', label: 'About' },
       { to: '/support', label: 'Support' },
       { to: '/results-policy', label: 'Results and penalties' },

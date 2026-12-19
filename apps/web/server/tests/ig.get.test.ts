@@ -25,24 +25,15 @@ describe('/ig and /instagram', () => {
     vi.stubEnv('VITE_CONVEX_URL', 'https://example.convex.cloud');
   });
 
-  it("lands on this weekend's write-up when it has one", async () => {
-    queryMock.mockResolvedValue({ slug: 'italy-2026' });
+  it("lands on this weekend's race page", async () => {
+    queryMock.mockResolvedValue({ slug: 'italy-2027' });
     const response = await igHandler();
 
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe(
-      `/f1-2026-italian-grand-prix-predictions${CAMPAIGN}`,
+      `/races/italy-2027${CAMPAIGN}`,
     );
     expect(response.headers.get('cache-control')).toBe('public, max-age=300');
-  });
-
-  it('lands on the race page when the weekend has no write-up', async () => {
-    queryMock.mockResolvedValue({ slug: 'no-writeup-2026' });
-    const response = await igHandler();
-
-    expect(response.headers.get('location')).toBe(
-      `/races/no-writeup-2026${CAMPAIGN}`,
-    );
   });
 
   it('lands on the home page between seasons', async () => {

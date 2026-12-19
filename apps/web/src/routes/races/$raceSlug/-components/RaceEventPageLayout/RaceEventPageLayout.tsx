@@ -44,11 +44,6 @@ type RaceEventPageLayoutProps = {
    * classifications. The page's only prose of its own: everything else on it
    * comes from the shared circuit guide.
    */
-  /**
-   * The weekend write-up callout. Open rounds put picks first; other rounds
-   * keep the briefing beside the race report.
-   */
-  writeupContent?: ReactNode;
   raceReportContent?: ReactNode;
   /** Hand-off to the next weekend, once this one is done. */
   nextRaceCtaContent?: ReactNode;
@@ -108,7 +103,6 @@ export function RaceEventPageLayout({
   leaderboardLink,
   recapContent,
   liveScoringContent,
-  writeupContent,
   raceReportContent,
   nextRaceCtaContent,
   consensusContent,
@@ -225,8 +219,6 @@ export function RaceEventPageLayout({
         </div>
 
         {weekendScheduleContent}
-
-        {!isPredictable && !referenceAfterResults && writeupContent}
 
         {!referenceAfterResults && raceReportContent}
 
@@ -381,8 +373,6 @@ export function RaceEventPageLayout({
         {newsContent}
 
         {referenceAfterResults && raceReportContent}
-
-        {(isPredictable || referenceAfterResults) && writeupContent}
 
         {nextRaceCtaContent}
 

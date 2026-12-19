@@ -38,7 +38,7 @@ developers since November 2025 (creator fund).
 
 **It is an acquisition path that asks nothing of the reader.** The plugin is an
 F1 news screen and never mentions weekend picks. A reader who wants more scans
-the QR code and lands on the weekend's write-up or race page, where the site's
+the QR code and lands on the weekend's race page, where the site's
 own picks CTA does the converting. The one exception is the off-season while
 season picks are open (from their announcement, on or after 1 January, to the start of testing), when there is no
 weekend to send a reader to and the screen asks for them by name (section 4). The QR link is tagged for PostHog (section 7), so the path is
@@ -531,7 +531,7 @@ Notes on news:
 - The starting grid is researched as a news item each weekend and carried on
   that item as structured data (`startingGrid`, resolved to names by
   `raceNews.list`). The race-morning grid needs no pipeline of its own.
-- News headlines stand alone on the display. The linked race write-up carries
+- News headlines stand alone on the display. The linked race page carries
   source attribution for its stories.
 
 ## 6. Layout and design
@@ -670,11 +670,9 @@ and, while season picks are open, `/t/picks` (`utm_content=season_picks`). Both
 land on the home page. `/t/standings`, drawn by markup from before
 `off_season`, still lands on `/f1-standings` with `utm_content=off_season`.
 
-`server/routes/t/[...path].get.ts` expands it with `resolveTrmnlLanding`: the
-weekend's write-up when one exists (`getRaceWriteup` in
-`apps/web/src/lib/raceWriteups.ts`, the registry the footer and race page
-already use), because that is the fuller read, otherwise `/races/<slug>`. Both
-carry the site's picks CTA. The redirect adds:
+`server/routes/t/[...path].get.ts` expands it with `resolveTrmnlLanding` to
+the race page, `/races/<slug>` (a 2026 slug then redirects to the 2027 page
+for the same venue). The redirect adds:
 
 | Parameter      | Value                             |
 | -------------- | --------------------------------- |

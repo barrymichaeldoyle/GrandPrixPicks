@@ -1,10 +1,6 @@
-import { api } from '@convex-generated/api';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, CalendarDays, Flag, Home } from 'lucide-react';
+import { CalendarDays, Flag, Home } from 'lucide-react';
 import { useEffect } from 'react';
-
-import { useQuery } from '@/integrations/convex/query';
-import { getRaceWriteup } from '@/lib/raceWriteups';
 
 /**
  * The 404.
@@ -15,18 +11,6 @@ import { getRaceWriteup } from '@/lib/raceWriteups';
  * unchanged.
  */
 export function NotFoundPage() {
-  /*
-   * `getQuickPickRace`, not `getNextRace`: it holds on the weekend that is
-   * actually running once Friday locks, which is the write-up a lost visitor
-   * wants. A weekend only has a write-up if somebody wrote one, so the link is
-   * absent as often as not, and the calendar below it always answers.
-   *
-   * A client-only read hides this link from crawlers, which is fine here and
-   * nowhere else: the page is noindex and sends a real 404.
-   */
-  const currentRace = useQuery(api.races.getQuickPickRace, {});
-  const writeup = getRaceWriteup(currentRace?.slug);
-
   useEffect(() => {
     document.title = 'Page Not Found | Grand Prix Picks';
     const meta = document.createElement('meta');
@@ -77,15 +61,6 @@ export function NotFoundPage() {
          * state is not a place to put a site map.
          */}
         <div className="mt-6 flex flex-col items-center gap-2 text-sm sm:flex-row sm:justify-center sm:gap-6">
-          {writeup ? (
-            <Link
-              to={writeup.to}
-              className="inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:underline"
-            >
-              {writeup.cta}
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
-          ) : null}
           <Link
             to="/races"
             className="inline-flex items-center gap-1.5 font-medium text-text-muted underline-offset-4 hover:text-text hover:underline"

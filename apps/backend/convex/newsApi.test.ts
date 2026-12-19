@@ -607,32 +607,32 @@ describe('news API season and date filters', () => {
 });
 
 describe('news API story links', () => {
-  async function onWriteUp(status: 'upcoming' | 'finished') {
+  async function urls(season: number) {
     const { t, key } = await setup();
+    const slug = `spain-${season}`;
     await t.run(async (ctx) => {
       const now = Date.now();
-      // A race with a write-up in `packages/shared/src/raceWriteups.ts`.
       await ctx.db.insert('races', {
-        season: 2026,
+        season,
         round: 2,
-        name: 'Madrid Grand Prix',
-        slug: 'madrid-2026',
+        name: 'Spanish Grand Prix',
+        slug,
         raceStartAt: now + 48 * HOUR,
         predictionLockAt: now + 48 * HOUR,
-        status,
+        status: 'upcoming',
         createdAt: now,
         updatedAt: now,
       });
     });
     await t.mutation(
       internal.raceNews.publish,
-      story('on-the-page', undefined, 'madrid-2026'),
+      story('on-the-page', undefined, slug),
     );
     await t.mutation(internal.raceNews.publish, {
-      ...story('feed-only', undefined, 'madrid-2026'),
+      ...story('feed-only', undefined, slug),
       writeUpSelected: false,
     });
-    await t.mutation(internal.raceNews.publish, story('no-write-up'));
+    await t.mutation(internal.raceNews.publish, story('no-race-page'));
     const result = await t.query(internal.newsApi.list, {
       apiKey: key,
       now: Date.now() + HOUR,
@@ -648,20 +648,20 @@ describe('news API story links', () => {
     );
   }
 
-  it('links a story to its card on a live write-up, and nothing else', async () => {
-    expect(await onWriteUp('upcoming')).toEqual({
+  it('links a story to its card on a weekend page, and nothing else', async () => {
+    expect(await urls(2027)).toEqual({
       'on-the-page':
-        'https://grandprixpicks.com/f1-2026-madrid-grand-prix-predictions#news-on-the-page',
+        'https://grandprixpicks.com/races/spain-2027#news-on-the-page',
       'feed-only': null,
-      'no-write-up': null,
+      'no-race-page': null,
     });
   });
 
-  it('drops the link once the write-up stops showing the weekend news', async () => {
-    expect(await onWriteUp('finished')).toEqual({
+  it('gives no link for a race without a weekend page', async () => {
+    expect(await urls(2026)).toEqual({
       'on-the-page': null,
       'feed-only': null,
-      'no-write-up': null,
+      'no-race-page': null,
     });
   });
 });

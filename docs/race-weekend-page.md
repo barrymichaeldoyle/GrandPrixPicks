@@ -10,9 +10,7 @@ This replaces the 2026 arrangement of two pages per race: the game at
 `/races/<slug>-2026` (noindex, canonical to the write-up) and a hand-built
 write-up route per race (`/f1-2026-*-grand-prix-predictions`). Those were two
 URLs for one weekend, a route file and a registry entry per race, and a
-schedule that defaulted to track time. `docs/race-writeup-lifecycle.md` still
-governs the 2026 write-ups until they retire (below); nothing in it applies to
-a 2027 page.
+schedule that defaulted to track time. Both are gone (below).
 
 Status: agreed 2026-12-06; first slice built the same day (see "Build
 order"). Sections marked _(to build)_ name components that do not exist yet;
@@ -175,9 +173,8 @@ every registered piece parses and that every inline link is in its `sources`.
 
 `sources` lists every URL the prose relies on; `check:writeup-links` checks
 that each one resolves and that a label naming a publisher links to it. `reviewedAt` means every claim was
-checked against the raw text of its source, exactly as defined in
-`docs/race-writeup-lifecycle.md` under "Verifying a claim". That section stays
-binding and moves into this doc when the 2026 one is deleted.
+checked against the raw text of its source, exactly as defined under
+"Verifying a claim" below.
 
 The existing `circuitGuides.ts` is retired into the circuit pieces. Its
 `predicting` field goes: pages report, they do not tell a player what to pick.
@@ -289,11 +286,12 @@ sitemap the day 2027 was seeded. `retiredRaceTarget`
 the same venue, matched on any name both races answer to (`madrid-2026` finds
 `spain-2027` through the Madring, `bahrain-2026` at Sepang finds
 `bahrain-2027`), else `/races` (only `netherlands-2026`). The race route's
-loader and `loadRaceWriteup` both throw the 301, the sitemap lists neither,
+loader throws the 301 for `/races/<slug>-2026`, the sitemap lists neither,
 and `/races` no longer has a 2026 list. Sitemap: 68 URLs at 74% templated
-before, 45 at 60% after. Still to do: delete the write-up routes and
-everything only they use; the routes render nothing now, since their loader
-redirects first.
+before, 45 at 60% after. The write-up routes and everything only they
+used (the `raceWriteups` registry, `raceWriteupSeo.ts`, the Baku crash map,
+`docs/race-writeup-lifecycle.md`) were deleted the same day. The old URLs 301
+from `apps/web/server/lib/retiredPages.ts`.
 
 The same applies every season: when a new edition publishes, the previous
 year's page for that venue redirects to it. So search rule 3 ("the full
@@ -334,3 +332,47 @@ same task.
 6. Done 2026-12-19: 2026 retirement (redirects, sitemap; see "2026 pages").
    To do: delete the dead write-up code, and the 2026 leaderboard as a hall
    of fame.
+
+## Verifying a claim
+
+`reviewedAt` means the hand-written content was substantively checked. It is a
+date anyone can type, so it is worth saying what has to be true before you type
+it.
+
+On 2026-09-08 an audit of all five write-ups found four fabrications. One
+attributed to The Race a claim neither cited article makes, and used it to rule
+out the rest of the lap. One gave Sainz "a year to learn the layout in a
+simulator, which nobody else on the grid has" — an invented competitive
+advantage, on the page whose job is to inform a Top 5, for the local driver a
+reader is already tempted to move up. One said Sepang had not been resurfaced
+since 2017, in four places including an FAQ answer feeding structured data,
+when Dromo resurfaced it in 2016 and relaid Turns 7 to 12 in 2023. A live feed
+card carried a medical claim about a named driver that its source did not make.
+
+Every one of them sat next to a citation, and every one would pass
+`lint:writeup-sources`. So:
+
+- **Read the cited article, not a summary of it.** During that audit both
+  WebFetch's summariser and web search returned confident wrong answers: a
+  3.365 km Madring, and "this article does not discuss overtaking" about an
+  article that does. Fetch the page, strip the tags, search the text for the
+  figure: `scripts/gpp.mjs page <url> --grep '<figure>'` does all three. If it
+  comes back with no body text, the site renders in the browser; read it there.
+- **Verify the whole sentence, not the half you are editing.** Two of the four
+  were found only because someone changed a nearby clause and looked up.
+- **Grep the claim across the page before you fix it.** "30 drivers across 10
+  teams" was removed from the prose and the stat strip, and a fourth copy
+  survived in the FAQ, and so in the FAQPage schema.
+- **When a claim cannot be sourced, delete it.** Do not replace it with a
+  better guess. A page reads perfectly well without a superlative, and
+  "similar to Zandvoort, but longer", which a source actually says, tells a
+  reader more than "the longest banked corner in Formula 1", which none does.
+- **Check what a number lets a reader compute.** "The Sprint comes four hours
+  before Qualifying" invites the reading "four hours between the sessions",
+  which is wrong; it starts four hours before. Prefer the specific verb.
+- **A superlative needs a scope, and the scope has to be sourced.** The same
+  corner was "longest on the calendar" in one place and "longest in Formula 1"
+  in another. Those are different assertions.
+
+Run `pnpm --filter @grandprixpicks/web check:writeup-links` before a weekend
+when the page gets traffic, and `check:duplication` before adding any page.

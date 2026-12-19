@@ -1,4 +1,5 @@
 import { PRACTICE_SESSION_LABELS } from '@grandprixpicks/shared/practice';
+import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { SESSION_LABELS } from '@grandprixpicks/shared/sessions';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { Ionicons } from '../components/ui/Ionicons';
@@ -72,6 +73,9 @@ export function RaceDetailScreen({ route }: Props) {
     convexEnabled && race ? { slug: race.slug } : 'skip',
   );
 
+  // Only the next race takes picks, and not before its season opens for
+  // weekend picks (`weekendPicksOpenAt`): `getNextRace` is null until then.
+  const nextRace = useQuery(api.races.getNextRace, convexEnabled ? {} : 'skip');
   const actualTop5BySession = useQuery(
     api.results.getEnrichedTop5BySession,
     convexEnabled && raceDoc ? { raceId: raceDoc._id } : 'skip',
@@ -108,9 +112,13 @@ export function RaceDetailScreen({ route }: Props) {
     );
   }
 
-  const hasOpenSession = race.sessions.some(
-    (s) => new Date(s.startsAt).getTime() - now > 0,
-  );
+  const isPredictable =
+    raceDoc != null &&
+    raceDoc.status === 'upcoming' &&
+    nextRace?._id === raceDoc._id;
+  const hasOpenSession =
+    isPredictable &&
+    race.sessions.some((s) => new Date(s.startsAt).getTime() - now > 0);
 
   const publishedSessions: SessionType[] = SESSION_ORDER.filter(
     (type) =>
@@ -209,6 +217,25 @@ export function RaceDetailScreen({ route }: Props) {
         </View>
       ) : null}
 
+      {/* One sheet for the Results cards and the Practice block: it is not
+          inside either, so a weekend with no practice data still has it. */}
+      {raceDoc ? (
+        <PracticeResultsSheet
+          initialSession={resultsSheet ?? undefined}
+          onClose={() => setResultsSheet(null)}
+          raceId={raceDoc._id}
+          raceName={race.name}
+          raceSlug={race.slug}
+          visible={resultsSheet !== null}
+        />
+      ) : null}
+    </>
+  );
+  // The reading sections go after the timetable and the way to the picks on
+  // a phone, as on web: a circuit essay above them pushed the picks button
+  // several screens down.
+  const readingSections = (
+    <>
       {/* The race weekend page's sections, as on web (2027 on,
           `docs/race-weekend-page.md`): the weekend's news, the track, then
           the season opener's pre-season testing. */}
@@ -224,21 +251,12 @@ export function RaceDetailScreen({ route }: Props) {
           />
         </>
       ) : null}
-
-      {/* One sheet for the Results cards and the Practice block: it is not
-          inside either, so a weekend with no practice data still has it. */}
-      {raceDoc ? (
-        <PracticeResultsSheet
-          initialSession={resultsSheet ?? undefined}
-          onClose={() => setResultsSheet(null)}
-          raceId={raceDoc._id}
-          raceName={race.name}
-          raceSlug={race.slug}
-          visible={resultsSheet !== null}
-        />
-      ) : null}
     </>
   );
+  // "Sakhir time", as web labels its track-time schedule, not the raw
+  // "Asia/Bahrain" zone name.
+  const trackLocality = getCircuitForRace(race.slug)?.locality;
+  const trackTimeLabel = trackLocality ? `${trackLocality} time` : 'track time';
   const scheduleColumn = (
     <>
       <View className="gap-2">
@@ -264,7 +282,7 @@ export function RaceDetailScreen({ route }: Props) {
                       {formatted.local}
                     </Text>
                     <Text className="text-muted text-xs">
-                      {formatted.track} ({formatted.trackTimeZone})
+                      {formatted.track} {trackTimeLabel}
                     </Text>
                   </View>
                   <View className="items-end gap-1">
@@ -272,7 +290,7 @@ export function RaceDetailScreen({ route }: Props) {
                       <Text className="text-xs font-extrabold text-accent">
                         Finished
                       </Text>
-                    ) : (
+                    ) : !isPredictable && !lockStatus.isLocked ? null : (
                       <>
                         <LockBadge lockStatus={lockStatus} />
                         {!lockStatus.isLocked ? (
@@ -322,6 +340,7 @@ export function RaceDetailScreen({ route }: Props) {
           style={{ flex: 1, maxWidth: READABLE_MAX_WIDTH }}
         >
           {raceColumn}
+          {readingSections}
         </View>
         <View className="gap-[22px]" style={{ width: RAIL_WIDTH }}>
           {scheduleColumn}
@@ -339,6 +358,7 @@ export function RaceDetailScreen({ route }: Props) {
     >
       {raceColumn}
       {scheduleColumn}
+      {readingSections}
     </ScrollView>
   );
 }

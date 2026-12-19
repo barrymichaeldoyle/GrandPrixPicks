@@ -30,7 +30,11 @@ export function SegmentedTabs<T extends string>({
             key={option.value}
             onPress={() => onChange(option.value)}
             className={`flex-1 items-center rounded-full py-2 ${
-              isActive ? 'bg-button-accent' : 'active:bg-surface-elevated'
+              // Both states carry an `active:` class: adding or removing the
+              // pressable state after the first render remounts the tab.
+              isActive
+                ? 'bg-button-accent active:bg-button-accent'
+                : 'active:bg-surface-elevated'
             }`}
           >
             <Text

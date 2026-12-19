@@ -154,7 +154,7 @@ export function MoreScreen() {
               icon="document-text-outline"
               label="Terms of service"
               onPress={() => openOnWeb('/terms')}
-              subtitle="The rules of the game"
+              subtitle="The agreement for using the app"
             />
           </View>
         </View>

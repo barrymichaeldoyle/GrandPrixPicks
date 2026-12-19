@@ -199,14 +199,6 @@ export function ScoringSection() {
                 F1 points system explained
               </Link>
             </li>
-            <li>
-              <Link
-                to="/how-to-play"
-                className="text-text-muted underline decoration-border-strong underline-offset-4 hover:text-text"
-              >
-                How to predict an F1 Top 5
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>

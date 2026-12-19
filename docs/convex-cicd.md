@@ -58,6 +58,20 @@ Cloudflare Pages Production environment. The GitHub secrets that remain
 `CONVEX_DEPLOYMENT`, `VITE_CONVEX_URL`) are consumed only by the `web-e2e-smoke`
 job in `ci.yml`.
 
+Two more are used after a deploy, by `.github/workflows/purge-edge-cache.yml`.
+When Pages reports a `main` deploy live (its "Cloudflare Pages" check run), that
+workflow purges the zone's edge cache, so crawlers stop getting the previous
+deploy's HTML. It can also be run by hand from the Actions tab.
+
+- `CLOUDFLARE_ZONE_ID`: the grandprixpicks.com zone ID (zone Overview page in
+  the Cloudflare dashboard).
+- `CLOUDFLARE_CACHE_PURGE_TOKEN`: an API token with one permission,
+  Zone > Cache Purge > Purge, for that zone only.
+
+The purge cannot run in `scripts/cloudflare-build.sh`: the build ends before
+Pages publishes it, so a purge there would refill the cache from the old
+deploy.
+
 ## Migration registry
 
 Migrations are defined in:

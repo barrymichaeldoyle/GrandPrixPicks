@@ -2,13 +2,15 @@
  * Recovering from HTML that names a bundle the deploy has since deleted.
  *
  * Public pages sit at Cloudflare's edge with a day of `stale-while-revalidate`
- * (`publicPageCacheHeaders.ts`), and a deploy does not purge them. So the first
- * visit to a page after a deploy can be served the old HTML, whose hashed
- * `/assets/` files no longer exist. `staleChunk.ts` repairs a lazy chunk that
- * fails that way, but it lives inside the entry bundle: when the entry itself is
- * the 404, nothing of the app runs, and the visitor is left with a page that
- * reads but cannot be used. Ahrefs found six such pages on 2026-12-16, crawled
- * nine hours after a deploy.
+ * (`publicPageCacheHeaders.ts`). A production deploy purges them once Pages
+ * reports it live (`.github/workflows/purge-edge-cache.yml`), but a visit in the
+ * gap before that, or after a deploy that skipped the purge, can be served the
+ * old HTML, whose hashed `/assets/` files no longer exist. `staleChunk.ts`
+ * repairs a lazy chunk that fails that way, but it lives inside the entry
+ * bundle: when the entry itself is the 404, nothing of the app runs, and the
+ * visitor is left with a page that reads but cannot be used. Ahrefs found six
+ * such pages on 2026-12-16, crawled nine hours after a deploy, before that
+ * purge existed.
  *
  * Hence a few bytes inline in `<head>`. React hoists the stylesheet and
  * preload links above it, which is fine: an inline script runs the moment the

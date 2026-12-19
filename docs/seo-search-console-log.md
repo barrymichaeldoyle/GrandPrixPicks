@@ -438,3 +438,27 @@ December, against the 28 days before). Google visitors are PostHog
 
 Mid-January: has `/f1-team-mate-battles` held position 7 after the redesign,
 and is the Bahrain 2027 race page indexed 4 to 6 weeks before 14 March.
+
+## 2026-12-19: 2027 line-up page snippet
+
+Rampify (Search Console, 28 days to 16 December): `/f1-2027-driver-line-up`
+had 0 clicks from about 590 impressions at position 11.6. Impressions jumped
+from about 7 a day to about 64 a day from 9 December, peaking at 164 on 13
+December. Of 119 queries, the biggest are "f1 2027 driver lineup" (47
+impressions, position 12), "f1 seats 2027" (18, 7.2) and "2027 f1 driver
+lineup" (12, 17.9); the "seats" and "confirmed seats" family ranks best, at 6
+to 9. PostHog saw 11 visitors in 30 days; of 7 page leaves, 5 never scrolled
+and none passed 57%, so no one reached the picks panel at the foot.
+
+Changed:
+
+- Title "F1 2027 Driver Line-Up: All 22 Drivers | Grand Prix Picks" became
+  "F1 2027 Driver Lineup: All 22 Confirmed Seats by Team": the searchers'
+  spelling, "confirmed seats", no brand suffix.
+- The description now says when each seat was settled, which the news
+  articles ranking above it do not.
+- The picks panel (between seasons, the "picks open" email form) moved from
+  the foot of the page to straight under the grid.
+
+Read at the next checkpoint: clicks and CTR on the line-up page, and
+`season_reminder_joined` with `placement` `f1_line_up_2027`.

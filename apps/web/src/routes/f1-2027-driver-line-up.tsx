@@ -39,9 +39,17 @@ import { RaceWriteupStoreCard } from '@/components/race-writeups/RaceWriteupStor
 
 // The title says what the page answers: it took 0 clicks from 266 impressions
 // at position 10.8 in October 2026 under a bare "F1 2027 Driver Line-Up".
-const PAGE_TITLE = 'F1 2027 Driver Line-Up: All 22 Drivers | Grand Prix Picks';
+//
+// December 2026: still 0 clicks from about 590 impressions at 11.6 over 28
+// days. The searches spell it "lineup" (the biggest query, "f1 2027 driver
+// lineup", 47 at position 12), and the "f1 seats 2027" / "confirmed seats"
+// family ranks best, 6 to 9. So the title spells it their way and says
+// "confirmed seats", and drops the brand suffix to fit, as the write-ups do.
+// The URL and the heading keep "line-up". The description adds what the
+// news articles ranking above it do not: when each seat was settled.
+const PAGE_TITLE = 'F1 2027 Driver Lineup: All 22 Confirmed Seats by Team';
 const PAGE_DESCRIPTION =
-  'All 22 confirmed F1 drivers for 2027, team by team. Rafael Câmara replaced Esteban Ocon at Haas, and the other ten teams keep their 2026 pairings.';
+  'All 22 confirmed F1 drivers for 2027, team by team, and when each seat was settled. Rafael Câmara replaces Esteban Ocon at Haas, the only change from 2026.';
 
 const FAQS = [
   {
@@ -309,6 +317,15 @@ function F1LineUp2027Page() {
               <TeamCard key={entry.team} entry={entry} />
             ))}
           </ul>
+          {/*
+            The picks panel sits straight under the grid, not at the foot of
+            the page with the other reference pages. The grid is the answer
+            a searcher came for, so most of them read it and leave: of seven
+            visits PostHog saw leave in the 30 days to 19 December 2026, five
+            never scrolled and none got past 57%. At the foot, between
+            seasons, its "picks open" form had no one to show to.
+          */}
+          <PicksCallToAction className="mt-4" placement="f1_line_up_2027" />
           <div className="mt-4 grid">
             <RaceWriteupStoreCard wide placement="line_up" />
           </div>
@@ -472,8 +489,6 @@ function F1LineUp2027Page() {
             </li>
           </ul>
         </aside>
-
-        <PicksCallToAction className="mt-10" placement="f1_line_up_2027" />
       </div>
     </div>
   );

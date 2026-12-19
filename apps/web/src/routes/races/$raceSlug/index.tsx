@@ -37,7 +37,6 @@ import {
 } from '@/lib/raceWeekendPage';
 import { bucketWeatherNow } from '@/lib/weatherNow';
 import { racePageTitle } from '@/lib/racePageTitle';
-import { getCircuitSeoFacts } from '@/lib/circuitSeoFacts';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import {
@@ -518,7 +517,13 @@ export const Route = createFileRoute('/races/$raceSlug/')({
  * falls back rather than asserting a result that does not exist.
  */
 function raceDescription(
-  race: { name: string; season: number; slug: string; status: string },
+  race: {
+    name: string;
+    season: number;
+    slug: string;
+    status: string;
+    raceStartAt: number;
+  },
   classification: { position: number; displayName: string }[] | undefined,
 ): string {
   if (race.status === 'finished') {
@@ -531,18 +536,18 @@ function raceDescription(
     return `Full classification and top 5 finishers for the ${race.season} ${race.name}, with qualifying results and how Grand Prix Picks players scored their predictions.`;
   }
 
-  // For a race nobody has run yet, the differentiator is the venue: how hard
-  // it is to pass there is exactly the judgement a player is about to make.
+  // For a race nobody has run yet: where and when, in the track's own
+  // calendar day. It used to quote the 2026 circuit guides' overtaking and
+  // "upset risk" verdicts, which called Albert Park the season opener in a
+  // year Sakhir opens and read "upset risk is low, then sudden" for Monaco.
   const circuit = getCircuitForRace(race.slug);
-  const facts = getCircuitSeoFacts(circuit?.slug ?? '');
-  if (facts) {
-    return `Pick your top 5 for the ${race.season} ${race.name} at ${facts.shortName}, where overtaking is ${facts.overtaking} and upset risk is ${facts.upsetRisk}. Free to play.`;
-  }
-  // A venue with no guide yet (Sakhir, Jeddah, Portimão and Istanbul Park in
-  // 2027) has no judgement to quote, so name the circuit and the second game
-  // instead: the old one-liner was 96 characters, too short to fill a snippet.
+  const day = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: circuit?.timeZone ?? 'UTC',
+  }).format(race.raceStartAt);
   const venue = circuit ? ` at ${circuit.name}` : '';
-  return `Pick your top 5 for the ${race.season} ${race.name}${venue}, and the winner of every team-mate battle. Free to play.`;
+  return `Pick your top 5 for the ${race.season} ${race.name}${venue} on ${day}, and the winner of every team-mate battle. Free to play.`;
 }
 
 /**

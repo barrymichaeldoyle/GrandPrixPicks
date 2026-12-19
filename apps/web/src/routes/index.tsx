@@ -42,7 +42,7 @@ const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
  * moves to the one players can now pick for. `CURRENT_SEASON` is only the
  * fallback when no race is upcoming.
  */
-export function publicHomeTitle(season: number = CURRENT_SEASON): string {
+function publicHomeTitle(season: number = CURRENT_SEASON): string {
   return `Free F1 Prediction Game ${season} | Grand Prix Picks`;
 }
 const DASHBOARD_TITLE = 'Dashboard | Grand Prix Picks';

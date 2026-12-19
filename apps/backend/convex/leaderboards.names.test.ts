@@ -86,6 +86,8 @@ describe('leaderboard display names', () => {
       season: 2026,
     });
 
+    // Callers label the board with this, not with the calendar's season.
+    expect(board.season).toBe(2026);
     expect(board.entries.map((entry) => entry.username)).toEqual([
       'late-braker',
       'apex-hunter',

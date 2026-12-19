@@ -459,11 +459,6 @@ export function SettingsScreen() {
       // first tap on either only put the keyboard away.
       keyboardShouldPersistTaps="handled"
     >
-      <View className="mb-1 gap-1">
-        <Text className="text-xs font-medium text-accent">Settings</Text>
-        <Text className="text-foreground text-2xl font-extrabold">Account</Text>
-      </View>
-
       {/* Profile */}
       <SettingsSection title="Profile">
         <View className="gap-1.5">

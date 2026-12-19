@@ -326,6 +326,9 @@ function LeaderboardPage() {
       : stickyWeekendFollowing;
   const activeSeasonData =
     scope === 'global' ? seasonCombinedData : stickySeasonCombinedFollowing;
+  // The season the board ranked. Between seasons the calendar (`season`) has
+  // already moved on to next year while the standings are still this year's.
+  const boardSeason = activeSeasonData?.season ?? season;
 
   const headerViewerEntry = (() => {
     if (timeScope === 'weekend') {
@@ -370,7 +373,7 @@ function LeaderboardPage() {
   // carries only the part that changes the number.
   const standingScopeLabel =
     timeScope === 'season'
-      ? `Your ${season} season standing`
+      ? `Your ${boardSeason} season standing`
       : scopedSessionType
         ? `Your ${SESSION_LABELS_FULL[scopedSessionType].toLowerCase()} standing`
         : 'Your race weekend standing';
@@ -409,7 +412,7 @@ function LeaderboardPage() {
         </span>
       </>
     ) : (
-      `${season} Season Standings${playerCountSuffix}`
+      `${boardSeason} Season Standings${playerCountSuffix}`
     );
 
   return (

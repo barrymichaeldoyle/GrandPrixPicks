@@ -68,6 +68,8 @@ type Entry = {
 };
 
 type SeasonResult = {
+  /** The season ranked; absent from a backend older than this field. */
+  season?: number;
   entries: Entry[];
   totalCount?: number;
   hasMore?: boolean;
@@ -404,10 +406,13 @@ export function LeaderboardScreen() {
 
   const totalCount =
     timeScope === 'season' ? (activeSeason?.totalCount ?? 0) : 0;
+  // The season the board ranked: between seasons the calendar's season is
+  // already next year while the standings are still this year's.
+  const boardSeason = activeSeason?.season ?? currentSeason?.season;
   const subtitle =
     timeScope === 'weekend' && selectedRace
       ? selectedRace.name
-      : `${currentSeason ? `${currentSeason.season} ` : ''}Season${
+      : `${boardSeason ? `${boardSeason} ` : ''}Season${
           totalCount > 0
             ? ` · ${totalCount.toLocaleString()} ${totalCount === 1 ? 'player' : 'players'}`
             : ''

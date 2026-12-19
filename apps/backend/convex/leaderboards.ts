@@ -453,7 +453,15 @@ export async function loadCombinedSeasonLeaderboard(
       ),
     );
 
-    return { entries, totalCount: allRows.length, hasMore, viewerEntry };
+    // The season ranked, so a caller can label the board with it: between
+    // seasons the calendar's season is already the next one.
+    return {
+      season,
+      entries,
+      totalCount: allRows.length,
+      hasMore,
+      viewerEntry,
+    };
   }
 }
 
@@ -472,9 +480,16 @@ export const getFriendsCombinedLeaderboard = query({
     offset: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    const season = await getDefaultLeaderboardSeason(ctx);
     const viewer = await getViewer(ctx);
     if (!viewer) {
-      return { entries: [], totalCount: 0, hasMore: false, viewerEntry: null };
+      return {
+        season,
+        entries: [],
+        totalCount: 0,
+        hasMore: false,
+        viewerEntry: null,
+      };
     }
 
     const { limit, offset } = clampLeaderboardPagination(
@@ -483,7 +498,6 @@ export const getFriendsCombinedLeaderboard = query({
     );
 
     const friendIds = await getFollowedUserIds(ctx, viewer._id);
-    const season = await getDefaultLeaderboardSeason(ctx);
 
     const allRows = await loadCombinedSeasonRows(ctx, {
       season,
@@ -507,7 +521,13 @@ export const getFriendsCombinedLeaderboard = query({
       isViewer: row.userId === viewer._id,
     }));
 
-    return { entries, totalCount: allRows.length, hasMore, viewerEntry };
+    return {
+      season,
+      entries,
+      totalCount: allRows.length,
+      hasMore,
+      viewerEntry,
+    };
   },
 });
 

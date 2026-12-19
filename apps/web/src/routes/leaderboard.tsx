@@ -642,60 +642,38 @@ function LeaderboardExplainer() {
       className="pt-8 sm:pt-12"
     >
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Every player ranks the five drivers they expect to finish at the front
-        of each session of a race weekend. Scoring is order-sensitive, so where
-        you put a driver matters as much as whether you picked them at all. An
-        exact position match is worth 5 points. Being off by a single position
-        is worth 3, which is also what you get for a driver you placed fifth who
-        finished sixth. A driver who does finish in the actual top five but two
-        or more places away from where you put them is worth 1 point. Everything
-        else scores nothing.
-      </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Head-to-Head picks are scored separately and more simply. You earn one
-        point when the driver you chose finishes ahead of their team-mate. The
-        totals here combine both games.
+        Every player picks a top five for each session of a race weekend. A
+        driver in the exact position you picked scores 5 points. One place out
+        scores 3, even if your fifth-place pick finishes sixth. Any other driver
+        who finishes in the top five scores 1. Head-to-head picks add 1 point
+        for each team-mate you call correctly, and the totals here include both.
       </p>
       <h2 className="font-title mt-10 text-2xl font-semibold text-text">
         Weekend and season views
       </h2>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        The weekend view ranks players on a single race weekend, added up across
-        every session that weekend held. Because qualifying, the sprint and the
-        race are each scored on their own, a player can lose the race badly and
-        still finish the weekend high. The season view is the running total of
-        every session scored so far, which is the standing that decides who
-        finishes the year in front.
+        The weekend view adds up every session of one race weekend, so a bad
+        race can still end in a good weekend. The season view is the running
+        total that decides who wins the year.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Ties are shown as shared ranks rather than broken arbitrarily, so two
-        players on the same total both hold the position and the next rank skips
-        accordingly. Scores appear here once an{' '}
+        Players on the same total share a rank, and the next rank is skipped.
+        Scores appear once a session&apos;s{' '}
         <Link
           to="/results-policy"
           className="font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
         >
           official classification
         </Link>{' '}
-        is published for a session, which means the standings can move after the
-        flag if a stewards' decision changes the result.
-      </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        New to it?{' '}
+        is published, so a stewards&apos; decision after the flag can still move
+        them.{' '}
         <Link
           to="/how-to-play"
           className="font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
         >
           How to play
         </Link>{' '}
-        walks through a full weekend, and the{' '}
-        <Link
-          to="/guides"
-          className="font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-        >
-          F1 guides
-        </Link>{' '}
-        cover the sport itself rather than the game.
+        walks through a full weekend.
       </p>
     </ProseFold>
   );

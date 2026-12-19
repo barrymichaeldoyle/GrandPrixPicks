@@ -303,7 +303,9 @@ there is only ever one edition live per venue.
 `RaceDetailScreen` gets the same sections, from the same Convex queries and
 the same `packages/shared/src/raceContent` files. It already had the sessions
 (local and track time) and results; for a weekend-page race it now adds the
-news (`GuestWeekendNews`, used for every reader there) and `TrackStory`. A change to the web page ships to mobile in the
+news (`GuestWeekendNews`, used for every reader there), `TrackStory`,
+`PreSeasonTesting` and `ChampionshipContext` (the same three-week window as
+web), in that order, after the schedule and the picks button. A change to the web page ships to mobile in the
 same task.
 
 ## Build order

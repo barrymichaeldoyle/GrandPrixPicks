@@ -157,7 +157,7 @@ export function RaceWriteupChampionshipContext({
             to="/f1-standings"
             className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
           >
-            View full 2026 standings{' '}
+            View full {championship.season} standings{' '}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

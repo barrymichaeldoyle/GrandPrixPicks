@@ -41,7 +41,14 @@ import { PublicProfileView } from './PublicProfileScreen';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
 import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
 import { formatWeekendCount, ordinal } from '@grandprixpicks/shared/counts';
-import { isRaceSelectableForLeaderboard } from '@grandprixpicks/shared/sessions';
+import {
+  isRaceSelectableForLeaderboard,
+  SESSION_LABELS_SHORT,
+} from '@grandprixpicks/shared/sessions';
+import {
+  defaultSessionScope,
+  type SessionScope,
+} from '@grandprixpicks/shared/sessionScope';
 import { SeasonPicksBoard } from '../components/seasonPicks/SeasonPicksBoard';
 import { seasonPicksBoardVisible } from '../lib/seasonPicks';
 import { useSeasonPicksStatus } from '../lib/useSeasonPicksStatus';
@@ -161,6 +168,12 @@ export function LeaderboardScreen() {
   const selectedRace =
     allRaces?.find((r) => r._id === chosenRaceId) ?? defaultRace ?? null;
   const selectedRaceId = selectedRace?._id;
+  // A session chosen for one race does not carry to the next: each weekend
+  // opens on its own default, as on web.
+  const [chosenSession, setChosenSession] = useState<{
+    raceId: string;
+    scope: SessionScope;
+  } | null>(null);
   useEffect(() => {
     const x = selectedRaceId
       ? roundPositions.current[selectedRaceId]
@@ -210,12 +223,28 @@ export function LeaderboardScreen() {
     isActive('season', 'following') ? { limit: PAGE_SIZE } : 'skip',
   ) as SeasonResult | undefined;
 
+  // Which sessions this weekend scored, and which of them the viewer played
+  // (web `sessionScope`): a player who only played one opens on that session,
+  // not on a whole-weekend board that ranks them below everyone who played
+  // four.
+  const sessionBreakdown = useQuery(
+    api.leaderboards.getRaceSessionBreakdown,
+    timeScope === 'weekend' && selectedRaceId != null
+      ? { raceId: selectedRaceId }
+      : 'skip',
+  );
+  const sessionScope: SessionScope =
+    chosenSession && chosenSession.raceId === selectedRaceId
+      ? chosenSession.scope
+      : defaultSessionScope(sessionBreakdown);
+
   // Weekend boards — `friendsOnly` narrows to followed players
   const weekendArgs =
     selectedRaceId != null
       ? {
           raceId: selectedRaceId,
           ...(scope === 'following' ? { friendsOnly: true } : {}),
+          ...(sessionScope === 'all' ? {} : { sessionType: sessionScope }),
         }
       : null;
   const weekendCombined = useQuery(
@@ -224,7 +253,7 @@ export function LeaderboardScreen() {
   ) as WeekendResult | undefined;
 
   // Season pagination — extra pages fetched imperatively and appended.
-  const viewKey = `${timeScope}:${scope}:${selectedRaceId ?? ''}`;
+  const viewKey = `${timeScope}:${scope}:${selectedRaceId ?? ''}:${sessionScope}`;
   const [extraEntries, setExtraEntries] = useState<Entry[]>([]);
   const [pagedOffset, setPagedOffset] = useState(PAGE_SIZE);
   const [pagedHasMore, setPagedHasMore] = useState<boolean | null>(null);
@@ -460,6 +489,26 @@ export function LeaderboardScreen() {
             );
           })}
         </NativeScrollView>
+      ) : null}
+      {/* Only once the weekend has more than one scored session: with one,
+          that session's board and the whole weekend's are the same list. */}
+      {timeScope === 'weekend' &&
+      selectedRaceId != null &&
+      (sessionBreakdown?.sessions.length ?? 0) > 1 ? (
+        <SegmentedTabs
+          onChange={(v) => {
+            changeFilter('session', v);
+            setChosenSession({ raceId: selectedRaceId, scope: v });
+          }}
+          options={[
+            { value: 'all' as SessionScope, label: 'All' },
+            ...(sessionBreakdown?.sessions ?? []).map((session) => ({
+              value: session.sessionType as SessionScope,
+              label: SESSION_LABELS_SHORT[session.sessionType],
+            })),
+          ]}
+          value={sessionScope}
+        />
       ) : null}
       {isSignedIn && timeScope !== 'season_picks' ? (
         <SegmentedTabs

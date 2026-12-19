@@ -40,7 +40,7 @@ import {
   isSessionScope,
   sessionScopeOptions,
   type SessionScope,
-} from './-leaderboard/sessionScope';
+} from '@grandprixpicks/shared/sessionScope';
 import { FollowColumnProvider } from './-leaderboard/followColumn';
 import { SeasonContent } from './-leaderboard/SeasonContent';
 import type { LeaderboardEntry, Scope, TimeScope } from './-leaderboard/types';

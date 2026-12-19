@@ -1,4 +1,4 @@
-import { SESSION_LABELS, type SessionType } from '@/lib/sessions';
+import { SESSION_LABELS, type SessionType } from './sessions';
 
 /**
  * Which slice of a race weekend the board is ranking.

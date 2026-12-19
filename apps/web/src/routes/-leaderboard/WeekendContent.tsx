@@ -10,7 +10,7 @@ import { LeaderboardBoard } from './board';
 import { FollowingGuard } from './FollowingContent';
 import { LeaderboardContentLoader } from './rows';
 import type { RaceLeaderboardResult, Scope } from './types';
-import type { SessionScope } from './sessionScope';
+import type { SessionScope } from '@grandprixpicks/shared/sessionScope';
 import { SESSION_LABELS } from '@/lib/sessions';
 import { NoticeCard } from '@/components/NoticeCard';
 

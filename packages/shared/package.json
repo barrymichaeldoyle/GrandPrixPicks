@@ -48,6 +48,7 @@
     "./raceTimezones": "./src/raceTimezones.ts",
     "./scoring": "./src/scoring.ts",
     "./sessions": "./src/sessions.ts",
+    "./sessionScope": "./src/sessionScope.ts",
     "./sessionTiming": "./src/sessionTiming.ts",
     "./syntheticRaces": "./src/syntheticRaces.ts",
     "./seasonPass": "./src/seasonPass.ts",

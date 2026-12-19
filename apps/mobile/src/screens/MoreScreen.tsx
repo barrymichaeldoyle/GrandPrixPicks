@@ -76,6 +76,13 @@ export function MoreScreen() {
               onPress={() => navigation.navigate('Races')}
               subtitle="Calendar, session times and results"
             />
+            <View className="ml-[30px] h-px bg-border" />
+            <LinkRow
+              icon="school-outline"
+              label="How to play"
+              onPress={() => openOnWeb('/how-to-play')}
+              subtitle="Picks, locks and scoring"
+            />
           </View>
         </View>
 
@@ -127,6 +134,13 @@ export function MoreScreen() {
                 )
               }
               subtitle="Bugs, ideas, and the Android beta"
+            />
+            <View className="ml-[30px] h-px bg-border" />
+            <LinkRow
+              icon="flag-outline"
+              label="Results and penalties"
+              onPress={() => openOnWeb('/results-policy')}
+              subtitle="Which classification scores"
             />
             <View className="ml-[30px] h-px bg-border" />
             <LinkRow

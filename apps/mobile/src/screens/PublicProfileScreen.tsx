@@ -117,10 +117,10 @@ export function PublicProfileView({ username }: { username: string }) {
         <View className="gap-2.5">
           <Text className="text-muted text-xs font-medium">Season stats</Text>
           <View className="flex-row items-center">
-            <StatCell label="Season pts" value={stats.totalPoints} />
+            <StatCell label="Top 5 pts" value={stats.totalPoints} />
             <View className="h-7 w-px bg-border" />
             <StatCell
-              label="Global rank"
+              label="Top 5 rank"
               value={stats.seasonRank ? `#${stats.seasonRank}` : '—'}
             />
             <View className="h-7 w-px bg-border" />

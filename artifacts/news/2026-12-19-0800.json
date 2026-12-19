@@ -1,0 +1,12 @@
+{
+  "global": true,
+  "key": "gm-power-units-concord-facility-opens",
+  "headline": "GM opens the facility that will build Cadillac's 2030 F1 engine",
+  "body": "GM Performance Power Units has opened a 238,000 sq ft site in Concord, North Carolina, with nine dyno cells and six component test cells. It will build, dyno-run and calibrate Cadillac's V8 for 2030. More than 325 people work there, with more joining by early January.",
+  "team": "Cadillac",
+  "topic": "technical",
+  "sourceName": "The Race",
+  "sourceUrl": "https://www.the-race.com/formula-1/cadillac-f1-2030-engine-factory-opens-in-us/",
+  "sourcePublishedAt": "2026-12-18T19:00:09Z",
+  "notDuplicateOf": ["cadillac-charlotte-engine-factory-opening"]
+}

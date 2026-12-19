@@ -45,11 +45,12 @@ import { RaceWriteupStoreCard } from '@/components/race-writeups/RaceWriteupStor
 // lineup", 47 at position 12), and the "f1 seats 2027" / "confirmed seats"
 // family ranks best, 6 to 9. So the title spells it their way and says
 // "confirmed seats", and drops the brand suffix to fit, as the write-ups do.
-// The URL and the heading keep "line-up". The description adds what the
-// news articles ranking above it do not: when each seat was settled.
+// The URL and the heading keep "line-up". The description names the deals
+// section in the page's own words: not every note there has a date (Gasly's
+// says only that he is under contract to the end of 2028).
 const PAGE_TITLE = 'F1 2027 Driver Lineup: All 22 Confirmed Seats by Team';
 const PAGE_DESCRIPTION =
-  'All 22 confirmed F1 drivers for 2027, team by team, and when each seat was settled. Rafael Câmara replaces Esteban Ocon at Haas, the only change from 2026.';
+  'All 22 confirmed F1 drivers for 2027, team by team, with each driver’s deal. Rafael Câmara replaces Esteban Ocon at Haas, the only change from 2026.';
 
 const FAQS = [
   {

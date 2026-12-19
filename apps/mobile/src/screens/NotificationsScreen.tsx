@@ -1,6 +1,11 @@
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
-import { NOTIFICATION_PAGE_SIZE } from '@grandprixpicks/shared/notifications';
+import {
+  NOTIFICATION_PAGE_SIZE,
+  type NotificationFilter,
+} from '@grandprixpicks/shared/notifications';
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView as NativeScrollView } from 'react-native';
 import { useMutation } from 'convex/react';
 import { usePaginatedQuery, useQuery } from '../integrations/convex/query';
 import * as Haptics from 'expo-haptics';
@@ -63,6 +68,15 @@ type Notification = {
  * round's weekend leaderboard (`push.ts`), so the row does too; it used to
  * fall back to the race page, a different screen for the same notice.
  */
+/** The categories web's chip row offers, with its short labels. */
+const FILTERS: { value: NotificationFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'results', label: 'Results' },
+  { value: 'locked', label: 'Locks' },
+  { value: 'announcements', label: 'News' },
+  { value: 'followers', label: 'Followers' },
+];
+
 function notificationPath(item: Notification): string | undefined {
   if (item.linkPath) {
     return item.linkPath;
@@ -90,11 +104,32 @@ export function NotificationsScreen({
   const { refreshing, onRefresh } = useRefreshSpinner();
   const { showToast } = useToast();
   const hide = useHideOnScroll();
+  // The filters are query arguments, as on web: an empty list means the
+  // category is empty, not that it is missing from the loaded page.
+  const [filter, setFilter] = useState<NotificationFilter>('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const { results, status, loadMore } = usePaginatedQuery(
     api.inAppNotifications.getMyNotifications,
-    convexEnabled ? {} : 'skip',
+    convexEnabled ? { filter, unreadOnly } : 'skip',
     { initialNumItems: NOTIFICATION_PAGE_SIZE },
   );
+  const counts = useQuery(
+    api.inAppNotifications.getMyNotificationCounts,
+    convexEnabled ? {} : 'skip',
+  );
+  // A filtered page can come back short without being the end of the
+  // category, so keep pulling while the list is empty and there is more.
+  useEffect(() => {
+    if (status === 'CanLoadMore' && results.length === 0) {
+      loadMore(NOTIFICATION_PAGE_SIZE);
+    }
+  }, [status, results.length, loadMore]);
+  // The whole-screen spinner is for the first load only. Changing a filter
+  // keeps the chips on screen and shows its own spinner under them.
+  const loadedOnce = useRef(false);
+  if (status !== 'LoadingFirstPage') {
+    loadedOnce.current = true;
+  }
   const unread = useQuery(
     api.inAppNotifications.getMyUnreadCount,
     convexEnabled ? {} : 'skip',
@@ -136,7 +171,10 @@ export function NotificationsScreen({
     );
   }
 
-  if (status === 'LoadingFirstPage' || unread === undefined) {
+  if (
+    (status === 'LoadingFirstPage' && !loadedOnce.current) ||
+    unread === undefined
+  ) {
     return (
       <View className="flex-1 bg-page">
         {tabChrome ? <TabChrome title="Notifications" /> : null}
@@ -187,25 +225,133 @@ export function NotificationsScreen({
       </Pressable>
     ) : null;
 
+  const isDefaultView = filter === 'all' && !unreadOnly;
+  const isResolving =
+    status === 'LoadingFirstPage' ||
+    (notifications.length === 0 && status !== 'Exhausted');
+  const categoryLabel =
+    FILTERS.find((f) => f.value === filter)?.label.toLowerCase() ?? 'new';
+  // "You've read them all" and "there are none" are different facts.
+  const readThemAll = unreadOnly && (counts?.counts[filter]?.total ?? 0) > 0;
+
+  const filters = (
+    <View className="gap-2.5 pt-3 pb-3">
+      <NativeScrollView
+        contentContainerStyle={{ gap: 8 }}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+      >
+        {FILTERS.map(({ value, label }) => {
+          const selected = value === filter;
+          const unreadHere = counts?.counts[value]?.unread ?? 0;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={
+                unreadHere > 0 ? `${label}, ${unreadHere} unread` : label
+              }
+              className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${
+                selected
+                  ? 'border-button-accent bg-button-accent'
+                  : 'border-border'
+              }`}
+              hitSlop={{ top: 6, bottom: 6 }}
+              key={value}
+              onPress={() => {
+                void Haptics.selectionAsync();
+                setFilter(value);
+              }}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  selected ? 'text-text-on-accent' : 'text-muted'
+                }`}
+              >
+                {label}
+              </Text>
+              {unreadHere > 0 && value !== 'all' ? (
+                <Text
+                  className={`text-xs font-bold ${
+                    selected ? 'text-text-on-accent' : 'text-accent'
+                  }`}
+                >
+                  {unreadHere}
+                </Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </NativeScrollView>
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: unreadOnly }}
+        className="flex-row items-center gap-2 self-start"
+        hitSlop={8}
+        onPress={() => {
+          void Haptics.selectionAsync();
+          setUnreadOnly((value) => !value);
+        }}
+      >
+        <Ionicons
+          color={unreadOnly ? colors.accent : colors.textMuted}
+          name={unreadOnly ? 'checkbox' : 'square-outline'}
+          size={16}
+        />
+        <Text className="text-muted text-xs font-semibold">Unread only</Text>
+      </Pressable>
+    </View>
+  );
+
   const list = (
     <FlatList
-      contentContainerClassName={notifications.length === 0 ? 'flex-1' : 'px-4'}
-      contentContainerStyle={
-        notifications.length === 0
-          ? undefined
-          : {
-              ...READABLE_COLUMN,
-              paddingBottom: 24 + (tabChrome ? CHROME_END_PADDING : 0),
-            }
-      }
+      contentContainerClassName="px-4"
+      contentContainerStyle={{
+        ...READABLE_COLUMN,
+        paddingBottom: 24 + (tabChrome ? CHROME_END_PADDING : 0),
+      }}
       data={notifications}
       keyExtractor={(item) => String(item._id)}
+      ListHeaderComponent={filters}
       ListEmptyComponent={
-        <EmptyState
-          body="Results and lock reminders."
-          icon="notifications-outline"
-          title="No notifications yet"
-        />
+        isResolving ? (
+          <View className="items-center py-10">
+            <ActivityIndicator color={colors.textMuted} />
+          </View>
+        ) : isDefaultView ? (
+          <EmptyState
+            body="Results and lock reminders."
+            icon="notifications-outline"
+            title="No notifications yet"
+          />
+        ) : (
+          <EmptyState
+            action={
+              <Pressable
+                accessibilityRole="button"
+                className="mt-2"
+                hitSlop={8}
+                onPress={() => {
+                  setFilter('all');
+                  setUnreadOnly(false);
+                }}
+              >
+                <Text className="text-xs font-bold text-accent">
+                  Show all notifications
+                </Text>
+              </Pressable>
+            }
+            body={
+              readThemAll
+                ? "You've read every one of these."
+                : 'Try another filter, or check back after the next session.'
+            }
+            icon="notifications-outline"
+            title={
+              readThemAll ? 'Nothing unread here' : `No ${categoryLabel} yet`
+            }
+          />
+        )
       }
       ItemSeparatorComponent={RowSeparator}
       // Paging on scroll rather than a button: a phone list has no obvious

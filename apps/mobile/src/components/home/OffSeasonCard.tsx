@@ -79,7 +79,10 @@ export function NoRaceHome() {
             <OffSeasonCard offSeason={offSeason} />
             <NextSeasonCalendar />
           </>
-        ) : null}
+        ) : (
+          // A guest has no season of their own, but the calendar is public.
+          <NextSeasonCalendar />
+        )}
       </>
     );
   }

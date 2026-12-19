@@ -495,7 +495,7 @@ function EmptyState({
       <p className="text-sm font-medium text-text">{title}</p>
       <p className="mt-1 text-xs leading-relaxed text-text-muted">
         {isDefaultView
-          ? "We'll ping you when sessions lock, results publish, or someone reacts to your picks."
+          ? "We'll ping you when sessions lock and when results publish."
           : readThemAll
             ? "You've read every one of these."
             : 'Try another filter, or check back after the next session.'}

@@ -2385,6 +2385,24 @@
       "expiresAt": "2026-12-20T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b26ab89c7a6e541bdd2ed43"
+    },
+    {
+      "id": "f07054da06bd10e00c4b043c29df5820c73f000bf41127d7d0ecd59a1434aa42",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "ferrari-vigna-team-principal-search",
+          "revision": "61f3a68dc66005a6545a0e6756f964c76e57866121967220b7896018a273d08b"
+        }
+      ],
+      "text": "Ferrari will name a new team principal before the 2027 season. Vigna says it has had \"lots of approaches\", and that only he and John Elkann are choosing. Hamilton and Leclerc have no say.",
+      "link": "https://www.skysports.com/f1/news/13624554/ferrari-receive-lots-of-approaches-to-succeed-frederic-vasseur-as-team-boss-as-benedetto-vigna-details-what-they-are-looking-for",
+      "dueAt": "2026-12-20T16:30:00.000Z",
+      "expiresAt": "2026-12-21T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

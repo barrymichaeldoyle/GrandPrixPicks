@@ -240,6 +240,7 @@ Note:
   - `VITE_CONVEX_URL`
   - `CONVEX_DEPLOYMENT`
   - `CONVEX_DEPLOY_KEY`
+- Every run uses the one shared dev deployment, and the teardown (`scenario clear-e2e`) deletes every `scenario-` race there, not only the run's own. Two runs at once delete each other's races mid-test, so CI's `web-e2e-smoke` job queues on the repo-wide `dev-convex-e2e` concurrency group. A local `pnpm test:e2e:smoke` is not in that queue: run it when no CI e2e job is running, or its failures may be another run's cleanup.
 
 ## Adding A New Scenario
 

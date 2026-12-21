@@ -269,6 +269,15 @@ jobs:
   web-e2e-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Every run seeds the one shared dev Convex deployment, and its teardown
+    # (`scenario clear-e2e`) deletes every `scenario-` race there, not only
+    # its own. Two runs at once delete each other's races mid-test, so the
+    # job queues repo-wide, across branches and PRs. GitHub keeps one waiting
+    # run per group: a newer push replaces an older one still queued, which
+    # then shows as cancelled.
+    concurrency:
+      group: dev-convex-e2e
+      cancel-in-progress: false
     env:
       CI: true
       CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}

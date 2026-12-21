@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 
 import { Avatar } from '../components/ui/Avatar';
+import { EmptyState } from '../components/ui/EmptyState';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import type { ConvexId } from '../integrations/convex/api';
@@ -52,8 +53,8 @@ export function FollowListScreen({ route }: Props) {
 
   if (profile === null) {
     return (
-      <View className="flex-1 bg-page px-4">
-        <Text className="p-4 text-sm text-error">User not found.</Text>
+      <View className="flex-1 bg-page">
+        <EmptyState icon="person-outline" title="User not found." />
       </View>
     );
   }
@@ -62,36 +63,64 @@ export function FollowListScreen({ route }: Props) {
   }
   if (rows === null) {
     return (
-      <View className="flex-1 bg-page px-4">
-        <Text className="text-muted p-4 text-center text-sm">
-          You must be signed in to view this list.
-        </Text>
+      <View className="flex-1 bg-page">
+        <EmptyState
+          icon="lock-closed-outline"
+          title="Sign in to see this list."
+        />
       </View>
     );
   }
 
+  const ownerName = resolveDisplayName(profile);
+  // The live count, not `rows`: a row kept after an unfollow is no longer
+  // one of them.
+  const count = users?.length ?? 0;
+  const countLabel =
+    kind === 'followers'
+      ? `${count} ${count === 1 ? 'follower' : 'followers'}`
+      : `Follows ${count} ${count === 1 ? 'player' : 'players'}`;
+
   return (
     <FlatList
       className="flex-1 bg-page"
-      contentContainerStyle={READABLE_COLUMN}
+      contentContainerStyle={[READABLE_COLUMN, { flexGrow: 1 }]}
       data={rows}
       keyExtractor={(user) => String(user._id)}
-      ListEmptyComponent={
-        <Text className="text-muted p-6 text-center text-sm">
-          {kind === 'followers'
-            ? 'No followers yet.'
-            : 'Not following anyone yet.'}
-        </Text>
+      ListHeaderComponent={
+        rows.length > 0 ? (
+          <View className="flex-row items-center gap-2 px-4 pt-4 pb-3">
+            <Avatar imageUrl={profile.avatarUrl} name={ownerName} size="sm" />
+            <Text className="text-foreground text-[15px] font-semibold">
+              {ownerName}
+            </Text>
+            <Text className="text-muted text-sm">· {countLabel}</Text>
+          </View>
+        ) : undefined
       }
-      renderItem={({ item: user }) => {
+      ListEmptyComponent={
+        <EmptyState
+          icon="people-outline"
+          title={
+            kind === 'followers'
+              ? 'No followers yet.'
+              : 'Not following anyone yet.'
+          }
+        />
+      }
+      renderItem={({ item: user, index }) => {
         const name = resolveDisplayName(user);
         const isViewer = me ? user._id === me._id : false;
         return (
-          <View className="min-h-14 flex-row items-center gap-3 border-b border-border px-4 py-2">
+          <View
+            className={`flex-row items-center gap-3 border-b border-border px-4 py-3 ${
+              index === 0 ? 'border-t' : ''
+            } ${isViewer ? 'bg-accent/10' : ''}`}
+          >
             <Pressable
               accessibilityLabel={`${name}, view profile`}
               accessibilityRole="link"
-              className="min-h-11 flex-1 flex-row items-center gap-3"
+              className="min-h-12 flex-1 flex-row items-center gap-3"
               disabled={!user.username}
               onPress={() =>
                 user.username
@@ -101,24 +130,29 @@ export function FollowListScreen({ route }: Props) {
                   : null
               }
             >
-              <Avatar imageUrl={user.avatarUrl} name={name} size="md" />
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="text-foreground text-[15px] font-semibold"
-                  numberOfLines={1}
-                >
-                  {name}
-                </Text>
+              <Avatar imageUrl={user.avatarUrl} name={name} size="lg" />
+              <View className="min-w-0 flex-1 gap-0.5">
+                <View className="flex-row items-center gap-2">
+                  <Text
+                    className="text-foreground shrink text-base font-semibold"
+                    numberOfLines={1}
+                  >
+                    {name}
+                  </Text>
+                  {isViewer ? (
+                    <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
+                      You
+                    </Text>
+                  ) : null}
+                </View>
                 {user.username ? (
-                  <Text className="text-muted text-xs" numberOfLines={1}>
+                  <Text className="text-muted text-[13px]" numberOfLines={1}>
                     @{user.username}
                   </Text>
                 ) : null}
               </View>
             </Pressable>
-            {isViewer ? (
-              <Text className="text-muted text-sm font-medium">You</Text>
-            ) : (
+            {isViewer ? null : (
               <FollowButton
                 compact
                 followeeId={user._id as ConvexId<'users'>}

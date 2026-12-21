@@ -45,13 +45,18 @@ function FollowListUserRow({
   user: FollowListUser;
   viewerUserId?: Id<'users'>;
 }) {
+  const isViewer = viewerUserId !== undefined && user._id === viewerUserId;
   return (
     <li key={user._id}>
       <Link
         to="/p/$username"
         params={{ username: user.username ?? 'anonymous' }}
         search={{ from: undefined, fromLabel: undefined }}
-        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 transition-colors hover:bg-surface-muted"
+        className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors ${
+          isViewer
+            ? 'border-accent/30 bg-accent/10'
+            : 'border-border bg-surface hover:bg-surface-muted'
+        }`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar
@@ -60,8 +65,15 @@ function FollowListUserRow({
             size="md"
           />
           <div className="min-w-0">
-            <p className="truncate font-medium text-text">
-              {resolveDisplayName(user)}
+            <p className="flex min-w-0 items-center gap-2">
+              <span className="truncate font-medium text-text">
+                {resolveDisplayName(user)}
+              </span>
+              {isViewer && (
+                <span className="shrink-0 rounded-full bg-accent px-1.5 text-xs font-extrabold text-text-on-accent">
+                  You
+                </span>
+              )}
             </p>
             {user.username && (
               <p className="truncate text-sm text-text-muted">
@@ -70,17 +82,15 @@ function FollowListUserRow({
             )}
           </div>
         </div>
-        <div
-          className="shrink-0"
-          onClick={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          {viewerUserId && user._id === viewerUserId ? (
-            <span className="text-sm font-medium text-text-muted">You</span>
-          ) : (
+        {!isViewer && (
+          <div
+            className="shrink-0"
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <FollowButton followeeId={user._id} />
-          )}
-        </div>
+          </div>
+        )}
       </Link>
     </li>
   );

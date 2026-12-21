@@ -16,6 +16,7 @@ import { Alert, Platform } from 'react-native';
 
 import { SignedOutState } from '../components/SignedOutState';
 import { TimezonePickerModal } from '../components/settings/TimezonePickerModal';
+import { UsernameField } from '../components/settings/UsernameField';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
 import { useDeviceUnitSystem } from '../hooks/useUnitSystem';
@@ -526,19 +527,16 @@ export function SettingsScreen() {
           {nameError ? (
             <Text className="text-xs text-error">{nameError}</Text>
           ) : null}
+          <Text className="text-muted text-xs">
+            Shown on your profile and in your leagues. Leaderboards use your
+            username.
+          </Text>
         </View>
 
-        {me?.username ? (
-          <View className="gap-1.5">
-            <Text className="text-muted text-xs font-medium">Username</Text>
-            <Text className="text-foreground flex-1 text-[15px] font-semibold">
-              @{me.username}
-            </Text>
-            <Text className="text-muted text-xs">
-              Username changes require web.
-            </Text>
-          </View>
-        ) : null}
+        <UsernameField
+          username={me?.username ?? undefined}
+          usernameChangedAt={me?.usernameChangedAt ?? undefined}
+        />
       </SettingsSection>
 
       {/* Regional */}

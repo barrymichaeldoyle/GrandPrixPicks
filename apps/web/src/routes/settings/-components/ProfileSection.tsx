@@ -143,7 +143,7 @@ export function ProfileSection({
               Cancel
             </button>
             <Button size="sm" loading={isSubmitting} onClick={onSave}>
-              {showUsernameConfirm ? 'Confirm Change' : 'Save'}
+              {showUsernameConfirm ? 'Confirm change' : 'Save'}
             </Button>
           </div>
         </div>

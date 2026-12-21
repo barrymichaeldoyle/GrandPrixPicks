@@ -26,6 +26,7 @@ import {
   isObjectionableName,
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
+import { USERNAME_COOLDOWN_MS } from '@grandprixpicks/shared/displayName';
 
 export const Route = createFileRoute('/settings')({
   component: SettingsPage,
@@ -38,7 +39,6 @@ export const Route = createFileRoute('/settings')({
     }),
 });
 
-const USERNAME_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
 const SETTINGS_NAV = [
   { href: '#profile', label: 'Profile' },
   { href: '#regional', label: 'Regional' },

@@ -31,3 +31,13 @@ export function resolveDisplayName(user: {
 export function hasProfile(username?: string | null): username is string {
   return !!username && username !== ANONYMOUS_NAME;
 }
+
+/**
+ * How long a player waits between username changes. Enforced by
+ * `users.updateProfile`; web and mobile settings read it to say when the next
+ * change is allowed. A first username is not a change and starts no wait.
+ */
+export const USERNAME_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
+
+/** A valid username: 3 to 30 lowercase letters, digits, `_` or `-`. */
+export const USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;

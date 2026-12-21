@@ -17,6 +17,7 @@ import { FeedEventDetailScreen } from '../screens/FeedEventDetailScreen';
 import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 import { MoreScreen } from '../screens/MoreScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { FollowListScreen } from '../screens/FollowListScreen';
 import { PublicProfileScreen } from '../screens/PublicProfileScreen';
 import { RaceDetailScreen } from '../screens/RaceDetailScreen';
 import { RacesScreen } from '../screens/RacesScreen';
@@ -33,6 +34,7 @@ import { ProfileSync } from '../components/ProfileSync';
 import { linking } from './linking';
 import { navigationRef } from './navigationRef';
 import type {
+  FollowListKind,
   HomeStackParamList,
   LeaderboardStackParamList,
   MoreStackParamList,
@@ -57,6 +59,16 @@ const SCREEN_OPTIONS = {
 };
 
 const RACE_DETAIL_OPTIONS = { title: 'Race' };
+
+function followListOptions({
+  route,
+}: {
+  route: { params: { username: string; kind: FollowListKind } };
+}) {
+  return {
+    title: route.params.kind === 'followers' ? 'Followers' : 'Following',
+  };
+}
 
 const TAB_ICONS: Record<
   keyof RootTabParamList,
@@ -87,6 +99,11 @@ function HomeStackNavigator() {
         options={({ route }) => ({ title: `@${route.params.username}` })}
       />
       <HomeStack.Screen
+        component={FollowListScreen}
+        name="FollowList"
+        options={followListOptions}
+      />
+      <HomeStack.Screen
         component={RaceDetailScreen}
         name="RaceDetail"
         options={RACE_DETAIL_OPTIONS}
@@ -107,6 +124,11 @@ function LeaderboardStackNavigator() {
         component={PublicProfileScreen}
         name="PublicProfile"
         options={({ route }) => ({ title: `@${route.params.username}` })}
+      />
+      <LeaderboardStack.Screen
+        component={FollowListScreen}
+        name="FollowList"
+        options={followListOptions}
       />
     </LeaderboardStack.Navigator>
   );
@@ -139,6 +161,11 @@ function MoreStackNavigator() {
         component={PublicProfileScreen}
         name="PublicProfile"
         options={({ route }) => ({ title: `@${route.params.username}` })}
+      />
+      <MoreStack.Screen
+        component={FollowListScreen}
+        name="FollowList"
+        options={followListOptions}
       />
     </MoreStack.Navigator>
   );

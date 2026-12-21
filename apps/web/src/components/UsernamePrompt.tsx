@@ -7,12 +7,11 @@ import { Button } from '@/components/Button/Button';
 import { useQuery } from '@/integrations/convex/query';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { toUserFacingMessage } from '@/lib/userFacingError';
+import { USERNAME_PATTERN } from '@grandprixpicks/shared/displayName';
 import {
   isObjectionableName,
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
-
-const USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;
 
 /**
  * Asks a player without a username to choose one, on their saved card.

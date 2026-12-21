@@ -1,26 +1,34 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+export type FollowListKind = 'followers' | 'following';
+
+/**
+ * The player screens every stack that shows a profile registers, so a profile
+ * and its follow lists can navigate within whichever stack they were pushed on.
+ */
+export type ProfileRoutes = {
+  PublicProfile: { username: string };
+  FollowList: { username: string; kind: FollowListKind };
+};
+
 export type HomeStackParamList = {
   HomeMain: undefined;
   FeedEventDetail: { feedEventId: string };
-  PublicProfile: { username: string };
   RaceDetail: { raceSlug: string };
-};
+} & ProfileRoutes;
 
 export type LeaderboardStackParamList = {
   LeaderboardMain:
     | { raceId?: string; time?: 'weekend' | 'season' | 'season_picks' }
     | undefined;
-  PublicProfile: { username: string };
-};
+} & ProfileRoutes;
 
 export type MoreStackParamList = {
   MoreMain: undefined;
   Settings: undefined;
   Races: undefined;
   RaceDetail: { raceSlug: string };
-  PublicProfile: { username: string };
-};
+} & ProfileRoutes;
 
 export type RootTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList> | undefined;

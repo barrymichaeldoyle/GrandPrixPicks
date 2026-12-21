@@ -1,3 +1,6 @@
+import type { NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+
 import { useQuery } from '../integrations/convex/query';
 
 import { Avatar } from '../components/ui/Avatar';
@@ -8,7 +11,10 @@ import { PlayerSafetyActions } from '../components/PlayerSafetyActions';
 import type { ConvexId } from '../integrations/convex/api';
 import { api } from '../integrations/convex/api';
 import { READABLE_COLUMN } from '../lib/layout';
-import { ScrollView, Text, View } from '../tw';
+import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { useSignInSheet } from '../lib/useSignInSheet';
+import type { FollowListKind, ProfileRoutes } from '../navigation/types';
+import { Pressable, ScrollView, Text, View } from '../tw';
 
 // Lightweight player view reachable from the Home, Leaderboard and More stacks.
 // Only needs the username param, so it is typed independently of any stack.
@@ -27,6 +33,9 @@ export function PublicProfileScreen({ route }: Props) {
 export function PublicProfileView({ username }: { username: string }) {
   const profile = useQuery(api.users.getProfileByUsername, { username });
   const me = useQuery(api.users.me);
+  const navigation = useNavigation<NavigationProp<ProfileRoutes>>();
+  const isSignedIn = useIsSignedIn();
+  const openSignIn = useSignInSheet();
   const followCounts = useQuery(
     api.follows.getFollowCounts,
     profile ? { userId: profile._id as ConvexId<'users'> } : 'skip',
@@ -50,6 +59,19 @@ export function PublicProfileView({ username }: { username: string }) {
   const isOwner = me ? profile._id === me._id : false;
   const displayName = profile.displayName ?? profile.username ?? username;
   const blocked = profile.blockedByViewer;
+  const profileUsername = profile.username;
+
+  // Both lists need a viewer (`follows.listFollowers` returns null without
+  // one), so a guest's tap asks them to sign in, as web's list pages do.
+  function openList(kind: FollowListKind) {
+    if (!isSignedIn) {
+      openSignIn();
+      return;
+    }
+    if (profileUsername) {
+      navigation.navigate('FollowList', { username: profileUsername, kind });
+    }
+  }
 
   return (
     <ScrollView
@@ -76,23 +98,17 @@ export function PublicProfileView({ username }: { username: string }) {
       {/* A blocked player's profile stops at the header. */}
       {blocked ? null : (
         <View className="flex-row items-center justify-around">
-          <View className="flex-1 items-center py-1">
-            <Numeral variant="large">
-              {followCounts?.followerCount ?? '—'}
-            </Numeral>
-            <Text className="text-muted mt-0.5 text-xs font-medium">
-              Followers
-            </Text>
-          </View>
+          <FollowCount
+            count={followCounts?.followerCount}
+            label="Followers"
+            onPress={() => openList('followers')}
+          />
           <View className="h-7 w-px bg-border" />
-          <View className="flex-1 items-center py-1">
-            <Numeral variant="large">
-              {followCounts?.followingCount ?? '—'}
-            </Numeral>
-            <Text className="text-muted mt-0.5 text-xs font-medium">
-              Following
-            </Text>
-          </View>
+          <FollowCount
+            count={followCounts?.followingCount}
+            label="Following"
+            onPress={() => openList('following')}
+          />
         </View>
       )}
 
@@ -134,6 +150,28 @@ export function PublicProfileView({ username }: { username: string }) {
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+function FollowCount({
+  count,
+  label,
+  onPress,
+}: {
+  count: number | undefined;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={`${count ?? 0} ${label.toLowerCase()}`}
+      accessibilityRole="button"
+      className="flex-1 items-center py-1"
+      onPress={onPress}
+    >
+      <Numeral variant="large">{count ?? '—'}</Numeral>
+      <Text className="text-muted mt-0.5 text-xs font-medium">{label}</Text>
+    </Pressable>
   );
 }
 

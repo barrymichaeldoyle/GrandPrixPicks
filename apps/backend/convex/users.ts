@@ -37,7 +37,10 @@ import {
   type StandingsSyncFields,
   type StandingsSyncStep,
 } from './lib/standings';
-import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
+import {
+  ANONYMOUS_NAME,
+  USERNAME_COOLDOWN_MS,
+} from '@grandprixpicks/shared/displayName';
 import {
   isObjectionableName,
   NAME_REJECTED_MESSAGE,
@@ -1230,7 +1233,6 @@ export const getProfileOgData = query({
 });
 
 const USERNAME_REGEX = /^[a-z0-9_-]+$/;
-const USERNAME_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
 
 export const updateProfile = mutation({
   args: {

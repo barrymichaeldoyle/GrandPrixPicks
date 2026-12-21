@@ -47,14 +47,14 @@ This document defines product scope and behavior. `docs/mobile-api-contract.md` 
 ### Explicitly excluded
 
 - Leagues, entirely: no entry point, no web handoff, no league names in follow suggestions (`SuggestedFollowsSection` shows only the mutual-follower reason). Decided 2026-10-08, to be added later on purpose rather than as a link out.
-- Full profile editing, prediction-history profile, and followers/following management.
+- Prediction-history profile. (Profile editing and the follow lists were excluded too until 2026-12-21; see slice 10.)
 - Billing and season-pass purchase. If a premium-gated surface is reachable in the app, show a neutral unavailable state — never "buy on the web" copy or a purchase link (App Store steering rules).
 - Admin tools, randomize, social sharing, and web/PWA concerns.
 - A full historical race browser. Historical race detail may be added after the core loop is stable.
 
 ### Reconciliation with the existing app
 
-`apps/mobile/src/screens/` already contains screens beyond this scope: `PredictionHistoryScreen`, `FollowListScreen`, and full league screens (`LeagueListScreen`, `LeagueDetailScreen`, `LeagueSettingsScreen`). For anything listed as excluded above, MVP work includes **hiding or removing the existing screen and its navigation entry points**, not merely declining to build it. `PublicProfileScreen` may be kept only if trimmed to the lightweight player view described below. The delivery slices below describe the target state; several are already partially built.
+`apps/mobile/src/screens/` already contains screens beyond this scope: `PredictionHistoryScreen`, `FollowListScreen` (back in scope since 2026-12-21, rebuilt as slice 10), and full league screens (`LeagueListScreen`, `LeagueDetailScreen`, `LeagueSettingsScreen`). For anything listed as excluded above, MVP work includes **hiding or removing the existing screen and its navigation entry points**, not merely declining to build it. `PublicProfileScreen` may be kept only if trimmed to the lightweight player view described below. The delivery slices below describe the target state; several are already partially built.
 
 ## Information architecture
 
@@ -244,6 +244,24 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
   (`DefaultPicksLabel`) wherever the viewer's own picks are shown, and never
   count as the player having picked (`packages/shared/src/ownPicks.ts`).
 
+### 10. Profile editing and follow lists
+
+Added 2026-12-21, after the MVP, at Barry's call; behaviour and copy follow
+web's settings and `/p/:username/followers` and `/following`.
+
+- Settings edits the display name and the username (`UsernameField`,
+  `components/settings/UsernameField.tsx`), both through
+  `users.updateProfile`. A username change asks first (a native alert with
+  web's warning text), and for 90 days after one (`USERNAME_COOLDOWN_MS` in
+  `packages/shared/src/displayName.ts`) the row hides Edit and says when the
+  next change is allowed. A player with no username (web sign-up stopped
+  asking on 2026-11-19) sets a first one there without the warning.
+- The follower and following counts on a profile (`PublicProfileView`) open
+  `FollowListScreen`, registered in every stack that shows a profile
+  (`ProfileRoutes` in `navigation/types.ts`). Each row opens that profile and
+  carries a `FollowButton`, so it is also where a player unfollows. Both list
+  queries need a viewer, so a guest's tap opens the sign-in sheet.
+
 ## Offline and failure behavior
 
 - Cache the latest race, driver roster, matchups, saved picks, feed page, and leaderboard page for read-only startup.
@@ -276,7 +294,8 @@ How the app does it today:
 | Leaderboards         | Combined, Top 5, and H2H season/following/race queries in `leaderboards.ts` and `h2h.ts`                                     |
 | In-app inbox         | `inAppNotifications.getMyNotifications`, `markRead`, `markAllRead`                                                           |
 | Native push          | `push.saveExpoPushToken`, `push.deleteExpoPushToken`                                                                         |
-| Preferences          | `users.me`, `users.syncProfile`, `users.updateNotificationSettings`, `users.updateRegionalSettings`                          |
+| Preferences          | `users.me`, `users.syncProfile`, `users.updateProfile`, `users.updateNotificationSettings`, `users.updateRegionalSettings`   |
+| Follow lists         | `follows.getFollowCounts`, `follows.listFollowers`, `follows.listFollowing`, `follows.follow`, `follows.unfollow`            |
 
 ## Backend and contract work before mobile implementation
 

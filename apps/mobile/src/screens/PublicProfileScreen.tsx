@@ -198,7 +198,11 @@ function FollowCount({
 }) {
   return (
     <Pressable
-      accessibilityLabel={`${count ?? 0} ${label.toLowerCase()}`}
+      accessibilityLabel={
+        label === 'Followers' && count === 1
+          ? '1 follower'
+          : `${count ?? 0} ${label.toLowerCase()}`
+      }
       accessibilityRole="button"
       className="flex-1 items-center py-1"
       onPress={onPress}

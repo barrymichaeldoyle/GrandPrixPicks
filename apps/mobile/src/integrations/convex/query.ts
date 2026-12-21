@@ -1,6 +1,6 @@
 import { useAuth } from '@clerk/expo';
 import type { OptionalRestArgsOrSkip } from 'convex/react';
-import { useConvexAuth } from 'convex/react';
+import { useConvexAuth, useConvexConnectionState } from 'convex/react';
 import type { FunctionReference, FunctionReturnType } from 'convex/server';
 import { getFunctionName } from 'convex/server';
 import { useQuery as useCachedQuery } from 'convex-helpers/react/cache/hooks';
@@ -57,6 +57,13 @@ export function useQuery<Query extends FunctionReference<'query'>>(
     ? convexAuth.isAuthenticated
     : !convexAuth.isLoading;
 
+  // A live answer is on its way unless the socket has dropped after
+  // connecting. Before the first connection it is still expected: a cold
+  // start connects within a second, and treating that second as offline
+  // flashed stored empty states on launch.
+  const { isWebSocketConnected, hasEverConnected } = useConvexConnectionState();
+  const expectLive = isWebSocketConnected || !hasEverConnected;
+
   const args = queryArgs[0];
   const key =
     viewer === null || args === 'skip'
@@ -85,5 +92,6 @@ export function useQuery<Query extends FunctionReference<'query'>>(
     live,
     stored: storedRef.current.value as FunctionReturnType<Query> | undefined,
     authSettled,
+    expectLive,
   });
 }

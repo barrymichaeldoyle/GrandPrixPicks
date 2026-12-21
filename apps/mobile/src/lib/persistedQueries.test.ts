@@ -87,26 +87,43 @@ describe('choosePersistedOrLive', () => {
         live: undefined,
         stored: 'old',
         authSettled: true,
+        expectLive: true,
       }),
     ).toBe('old');
     expect(
-      choosePersistedOrLive({ live: 'new', stored: 'old', authSettled: true }),
+      choosePersistedOrLive({
+        live: 'new',
+        stored: 'old',
+        authSettled: true,
+        expectLive: true,
+      }),
     ).toBe('new');
   });
 
   it('treats a live null as an answer, not as a wait to fill', () => {
     expect(
-      choosePersistedOrLive({ live: null, stored: 'old', authSettled: true }),
+      choosePersistedOrLive({
+        live: null,
+        stored: 'old',
+        authSettled: true,
+        expectLive: true,
+      }),
     ).toBeNull();
     expect(
       choosePersistedOrLive({
         live: null,
         stored: undefined,
         authSettled: true,
+        expectLive: true,
       }),
     ).toBeNull();
     expect(
-      choosePersistedOrLive({ live: 'new', stored: null, authSettled: false }),
+      choosePersistedOrLive({
+        live: 'new',
+        stored: null,
+        authSettled: false,
+        expectLive: true,
+      }),
     ).toBeNull();
   });
 
@@ -116,7 +133,49 @@ describe('choosePersistedOrLive', () => {
         live: 'signed-out shape',
         stored: 'my picks',
         authSettled: false,
+        expectLive: true,
       }),
     ).toBe('my picks');
+  });
+
+  it('withholds a stored empty list while a live answer is expected', () => {
+    expect(
+      choosePersistedOrLive({
+        live: undefined,
+        stored: [] as string[],
+        authSettled: true,
+        expectLive: true,
+      }),
+    ).toBeUndefined();
+    expect(
+      choosePersistedOrLive({
+        live: ['a'],
+        stored: [] as string[],
+        authSettled: true,
+        expectLive: true,
+      }),
+    ).toEqual(['a']);
+  });
+
+  it('shows a stored empty list when the app is offline', () => {
+    expect(
+      choosePersistedOrLive({
+        live: undefined,
+        stored: [] as string[],
+        authSettled: true,
+        expectLive: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it('still shows a stored list that has rows', () => {
+    expect(
+      choosePersistedOrLive({
+        live: undefined,
+        stored: ['a'],
+        authSettled: true,
+        expectLive: true,
+      }),
+    ).toEqual(['a']);
   });
 });

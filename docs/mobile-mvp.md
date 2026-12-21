@@ -274,7 +274,7 @@ web's settings and `/p/:username/followers` and `/following`.
 
 How the app does it today:
 
-- Every `useQuery` result is kept in MMKV per viewer (`integrations/convex/query.ts`, `lib/persistedQueries.ts`) and stands in until the live value arrives; at most 80 entries, cleared for that viewer on sign-out and account deletion. Clerk starts offline from `resourceCache`, so the viewer is known with no connection.
+- Every `useQuery` result is kept in MMKV per viewer (`integrations/convex/query.ts`, `lib/persistedQueries.ts`) and stands in until the live value arrives; at most 80 entries, cleared for that viewer on sign-out and account deletion. A stored empty list is the exception: while a live answer is expected (connected, or not yet connected for the first time) it is withheld and the screen shows its loading state, so an empty state never flashes before the real list (`choosePersistedOrLive`). Clerk starts offline from `resourceCache`, so the viewer is known with no connection.
 - Saves refuse to start while the Convex socket is down (`OfflineSaveError`), so nothing queues for replay; the editor keeps the picks as a draft.
 - `OfflineBanner` sits under each tab's header (`CollapsingChrome`), after 3s offline or 8s with no first connection.
 - Save errors go through `@grandprixpicks/shared/userFacingError`, shared with web; the mutations reject with `ConvexError` so the text survives production.

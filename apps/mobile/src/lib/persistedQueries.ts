@@ -123,14 +123,25 @@ export function clearPersistedQueries(viewer: string) {
  * with nothing stored that is `undefined`, so a signed-out Home held its paint
  * for the full timeout and never showed the weekend card at all, because the
  * card waits for those queries to answer.
+ *
+ * A stored empty list is withheld while a live answer is expected
+ * (`expectLive`): it would draw an empty state ("Not following anyone yet.")
+ * that the live answer replaces a moment later, and an empty state is a
+ * claim, not a placeholder. The screen shows its loading state instead.
+ * Known offline, it stands in like any other stored value.
  */
 export function choosePersistedOrLive<T>(input: {
   live: T | undefined;
   stored: T | undefined;
   authSettled: boolean;
+  expectLive: boolean;
 }): T | undefined {
+  const stored =
+    input.expectLive && Array.isArray(input.stored) && input.stored.length === 0
+      ? undefined
+      : input.stored;
   if (input.authSettled) {
-    return input.live !== undefined ? input.live : input.stored;
+    return input.live !== undefined ? input.live : stored;
   }
-  return input.stored !== undefined ? input.stored : input.live;
+  return stored !== undefined ? stored : input.live;
 }

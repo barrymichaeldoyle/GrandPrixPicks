@@ -25,7 +25,7 @@
     "eas-build-pre-install": "node scripts/check-release-env.mjs",
     "ota:preview": "pnpm generate-tokens && eas update --channel preview --environment preview",
     "ota:production": "pnpm generate-tokens && eas update --channel production --environment production",
-    "ota:sourcemaps": "eas env:exec production 'npx @sentry/expo-upload-sourcemaps dist'"
+    "ota:sourcemaps": "sh -c 'set -a && . ../../.env.local && set +a && sentry-expo-upload-sourcemaps dist'"
   },
   "dependencies": {
     "@clerk/expo": "4.17.8",

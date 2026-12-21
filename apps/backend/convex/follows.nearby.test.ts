@@ -146,6 +146,69 @@ describe('getPlayersNearYou', () => {
   });
 });
 
+describe('follow lists carry the season and the follow back', () => {
+  it('gives each row its board place and whether it follows the viewer', async () => {
+    const { t, ids } = await seedBoard();
+    await t.run(async (ctx) => {
+      const now = Date.now();
+      const unranked = await ctx.db.insert('users', {
+        clerkUserId: 'unranked',
+        username: 'unranked',
+        createdAt: now,
+        updatedAt: now,
+      });
+      for (const [followerId, followeeId] of [
+        [ids.viewer!, ids.leader!],
+        [ids.viewer!, ids.below!],
+        [ids.viewer!, unranked],
+        [ids.below!, ids.viewer!],
+      ] as const) {
+        await ctx.db.insert('follows', {
+          followerId,
+          followeeId,
+          createdAt: now,
+        });
+      }
+    });
+
+    const following = await t
+      .withIdentity({ subject: 'viewer' })
+      .query(api.follows.listFollowing, { userId: ids.viewer! });
+
+    expect(
+      following?.map((u) => [
+        u.username,
+        u.seasonRank,
+        u.seasonPoints,
+        u.followsViewer,
+      ]),
+    ).toEqual([
+      ['leader', 1, 300, false],
+      ['below', 5, 90, true],
+      ['unranked', undefined, undefined, false],
+    ]);
+  });
+
+  it('never says the viewer follows themselves', async () => {
+    const { t, ids } = await seedBoard();
+    await t.run((ctx) =>
+      ctx.db.insert('follows', {
+        followerId: ids.viewer!,
+        followeeId: ids.leader!,
+        createdAt: Date.now(),
+      }),
+    );
+
+    const followers = await t
+      .withIdentity({ subject: 'viewer' })
+      .query(api.follows.listFollowers, { userId: ids.leader! });
+
+    expect(followers?.map((u) => [u.username, u.followsViewer])).toEqual([
+      ['viewer', false],
+    ]);
+  });
+});
+
 describe('follow notifies the person followed', () => {
   it('writes one new_follower row, once, linking to the follower', async () => {
     const { t, ids } = await seedBoard();

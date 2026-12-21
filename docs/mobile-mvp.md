@@ -258,8 +258,11 @@ web's settings and `/p/:username/followers` and `/following`.
   asking on 2026-11-19) sets a first one there without the warning.
 - The follower and following counts on a profile (`PublicProfileView`) open
   `FollowListScreen`, registered in every stack that shows a profile
-  (`ProfileRoutes` in `navigation/types.ts`). Each row opens that profile and
-  carries a `FollowButton`, so it is also where a player unfollows. Both list
+  (`ProfileRoutes` in `navigation/types.ts`). The player sits on top with a
+  Followers / Following switch; each row shows that person's place on the
+  season board (`P3 · 147 pts`) and "Follows you" when they do, opens their
+  profile and carries a `FollowButton`, so it is also where a player
+  unfollows. Web's `-follow-list-page.tsx` is the same page. Both list
   queries need a viewer, so a guest's tap opens the sign-in sheet.
 
 ## Offline and failure behavior

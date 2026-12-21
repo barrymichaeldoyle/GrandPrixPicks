@@ -1,7 +1,6 @@
 import { api } from '@convex-generated/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
-import { UserPlus } from 'lucide-react';
 
 import { PageLoader } from '@/components/PageLoader';
 import { SignInPrompt } from '@/components/SignInPrompt';
@@ -58,16 +57,11 @@ function FollowingPage() {
   if (profile === undefined || following === undefined) {
     return <PageLoader />;
   }
-  const displayName = profile?.displayName ?? profile?.username ?? username;
-
   return (
     <FollowListPage
+      kind="following"
       username={username}
-      displayName={displayName}
-      heading={`Who ${displayName} follows`}
-      emptyMessage="Not following anyone yet."
-      icon={UserPlus}
-      profileExists={profile !== null}
+      profile={profile}
       users={following}
       viewerUserId={me?._id}
     />

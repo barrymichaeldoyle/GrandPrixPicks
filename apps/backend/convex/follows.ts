@@ -44,6 +44,44 @@ async function getExistingUsersForFollows(
 }
 
 /**
+ * The game around each person on a follow list: their place on the default
+ * season board (`P3 · 147 pts`, the same combined board and wording as
+ * players-near-you) and whether they follow the viewer back.
+ *
+ * Someone with no scored session this season has no rank, so neither field is
+ * set and the row shows only who they are.
+ */
+async function withFollowListContext(
+  ctx: Parameters<typeof getViewer>[0],
+  viewerId: Id<'users'>,
+  users: Array<Doc<'users'>>,
+) {
+  const season = await getDefaultLeaderboardSeason(ctx);
+  const [ranked, viewerFollowers] = await Promise.all([
+    loadCombinedSeasonRows(ctx, { season }),
+    ctx.db
+      .query('follows')
+      .withIndex('by_followee', (q) => q.eq('followeeId', viewerId))
+      .take(MAX_FOLLOWS_PER_USER),
+  ]);
+  const standingByUser = new Map(ranked.map((row) => [row.userId, row]));
+  const followsViewer = new Set(viewerFollowers.map((f) => f.followerId));
+
+  return users.map((u) => {
+    const standing = standingByUser.get(u._id);
+    return {
+      _id: u._id,
+      ...toUserIdentity(u),
+      seasonRank: standing?.rank,
+      seasonPoints: standing
+        ? standing.top5Points + standing.h2hPoints
+        : undefined,
+      followsViewer: u._id !== viewerId && followsViewer.has(u._id),
+    };
+  });
+}
+
+/**
  * The people the viewer already follows who also follow this candidate — the
  * "followed by Lando and 2 others" line on the dashboard.
  *
@@ -330,10 +368,7 @@ export const listFollowers = query({
 
     const users = await getExistingUsersForFollows(ctx, followerIds);
 
-    return users.map((u) => ({
-      _id: u._id,
-      ...toUserIdentity(u),
-    }));
+    return await withFollowListContext(ctx, viewer._id, users);
   },
 });
 
@@ -355,12 +390,11 @@ export const listFollowing = query({
       follows.map((f) => ctx.db.get(f.followeeId)),
     );
 
-    return users
-      .filter((u): u is NonNullable<typeof u> => u != null)
-      .map((u) => ({
-        _id: u._id,
-        ...toUserIdentity(u),
-      }));
+    return await withFollowListContext(
+      ctx,
+      viewer._id,
+      users.filter((u): u is NonNullable<typeof u> => u != null),
+    );
   },
 });
 

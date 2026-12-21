@@ -65,3 +65,17 @@ export function keepSeenRows<T extends { _id: string }>(
     ...latest.filter((row) => !seenIds.has(row._id)),
   ];
 }
+
+/**
+ * A follow-list row's place on the season board, worded like players-near-you
+ * (`P3 · 147 pts`). Null for someone with no scored session this season.
+ */
+export function seasonStandingText(row: {
+  seasonRank?: number;
+  seasonPoints?: number;
+}): string | null {
+  if (row.seasonRank === undefined || row.seasonPoints === undefined) {
+    return null;
+  }
+  return `P${row.seasonRank} · ${row.seasonPoints.toLocaleString('en-GB')} pts`;
+}

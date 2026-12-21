@@ -79,12 +79,16 @@ export function resolveRaceAlias(
  * Only the 2026 pages retire this way. Every 2027 page has a reviewed circuit
  * piece (`calendar2027.test.ts`), so each target is indexed; a later season's
  * hand-over has to check that before reusing this.
+ *
+ * Test scenario races (`scenario-…`, seeded by `testingScenarios.ts` on dev)
+ * never retire: they are 2026 races at no real venue, so they would all 301
+ * to /races and every e2e test that opens one would land on the calendar.
  */
 export function retiredRaceTarget(
   race: { slug: string; season: number },
   races: readonly { slug: string; season: number; status: string }[],
 ): { raceSlug: string } | '/races' | null {
-  if (hasWeekendPage(race)) {
+  if (hasWeekendPage(race) || race.slug.startsWith('scenario-')) {
     return null;
   }
   const weekendPages = races.filter(

@@ -60,6 +60,15 @@ describe('retiredRaceTarget', () => {
     expect(retiredRaceTarget(races[0], races.slice(0, 3))).toBeNull();
     expect(retiredRaceTarget(races[3], races)).toBeNull();
   });
+
+  it('never retires a seeded test scenario race', () => {
+    const scenario = {
+      slug: 'scenario-race-partial-results-sprint-pw-race',
+      season: 2026,
+      status: 'upcoming',
+    };
+    expect(retiredRaceTarget(scenario, [...races, scenario])).toBeNull();
+  });
 });
 
 describe('resolveRaceAlias', () => {

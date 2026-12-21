@@ -953,8 +953,6 @@ describe('the off-season screen', () => {
       season_picks: null,
       url: 'https://grandprixpicks.com/t/off',
     });
-    expect(screen?.lap).toMatchObject({ width: 1000 });
-    expect(screen?.lap?.d).toMatch(/^M/);
   });
 
   it('asks for season picks from the moment they open', () => {

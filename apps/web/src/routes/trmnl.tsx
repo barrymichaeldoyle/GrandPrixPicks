@@ -242,9 +242,9 @@ function TrmnlPage() {
             <p>
               Between seasons, the header names the new season’s opening round,
               with its flag and dates. Pre-season testing takes the lead’s
-              place, above a map of the circuit, and the news fills the other
-              column. From the day season picks open until testing starts, the
-              screen also asks you to make yours, and the QR code leads there.
+              place, and the news fills the rest of the screen. From the day
+              season picks open until testing starts, the screen also asks you
+              to make yours, and the QR code leads there.
             </p>
           </div>
         </section>

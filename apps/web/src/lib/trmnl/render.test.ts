@@ -150,17 +150,8 @@ describe('TRMNL layouts', () => {
     expect(full).toContain('2027 pre-season testing');
     expect(full).toContain('24 – 27 Feb');
     expect(full).toContain('schedule-checker');
-    const lap = offSeason.payload.off_season!.lap!;
-    expect(full).toContain(`<path d="${lap.d}"`);
-    // The map: sectors 1 and 2 cut into the track (3 is the solid ink), and
-    // on the full screen the numbered corners. Every map on a page has its
-    // own mask.
-    for (const sector of lap.sectors!.slice(0, 2)) {
-      expect(full).toContain(`<path d="${sector}"`);
-    }
-    expect(full).toContain('mask="url(#gpp-lap-full)"');
-    expect(full).toContain('>01</text>');
-    expect(full).toContain(`>${lap.corners.at(-1)!.n}</text>`);
+    // No circuit map: the news has the room.
+    expect(full).not.toContain('gpp-lap-');
     expect(full).toContain('Pre-season testing dates confirmed');
     // The season just run is over: no tables, no champion.
     expect(full).not.toContain('<table');
@@ -172,6 +163,7 @@ describe('TRMNL layouts', () => {
       const html = renderTrmnlMarkup(layout.id, offSeason.payload);
       expect(html, layout.id).toContain('2027 pre-season testing');
       expect(html, layout.id).toContain('Bahrain Grand Prix');
+      expect(html, layout.id).not.toContain('gpp-lap-');
     }
   });
 

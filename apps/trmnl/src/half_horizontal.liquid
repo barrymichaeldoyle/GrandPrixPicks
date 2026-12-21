@@ -63,7 +63,8 @@
 {% comment %}
   The off-season, laid out like a weekend: round 1's header, and pre-season
   testing as the lead beside the QR code; the news fills the other column,
-  under the season picks call while it is open.
+  under the season picks call while it is open. No circuit map: the news
+  makes better use of the room.
 {% endcomment %}
 <div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y lg:layout--top layout--stretch-x gap--large">
   <div class="flex flex--col flex--stretch-x gap--small flex-none portrait:w--full">
@@ -78,7 +79,7 @@
   <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">
     {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
     <div class="grow h--0 w--full">
-      {% render "news_fill", news: news, lap: off_season.lap, id: "half-horizontal-off", limit: 10, thin: 4, headline_size: "title--small lg:title--base", lap_class: "hidden portrait:block lg:block" %}
+      {% render "news", news: news, limit: 20, headline_size: "title--small lg:title--base", fill: true, top: true %}
     </div>
   </div>
 </div>

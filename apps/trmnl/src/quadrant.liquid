@@ -52,8 +52,8 @@
 {% elsif off_season %}
 {% comment %}
   The off-season in a quarter: round 1's header with the QR code, pre-season
-  testing as the lead, and the season picks call while it is open. A
-  portrait quarter adds round 1's lap outline and the news.
+  testing as the lead, the season picks call while it is open, and the
+  news in what is left.
 {% endcomment %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--small">
   {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--base", detail_size: "lg:label--base", flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", inline_flag: true, theme: theme %}{% endif %}
@@ -65,17 +65,12 @@
     {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
   </div>
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-  {% comment %}
-    Under the lead: the headlines that fit, then round 1's map in the height
-    they leave (in portrait never less than it had as a fixed block; in
-    landscape never below 96px, so a full news day drops a headline rather
-    than shrink it to a speck, and never on the OG's, which has room for one
-    headline at most).
-  {% endcomment %}
-  <div class="grow h--0 w--full flex flex--col flex--stretch-x gap--small">
-    {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: 4, headline_size: "title--small lg:title--base", fill: true, top: true %}</div>{% endif %}
-    <div class="hidden portrait:block lg:block grow h--0 portrait:h--min-16 lg:h--min-24 lg:portrait:h--min-36">{% render "lap_outline", lap: off_season.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--full" %}</div>
+  {% comment %}Under the lead, the headlines that fit: one on the OG in landscape, more everywhere else.{% endcomment %}
+  {% if news.size > 0 %}
+  <div class="grow h--0 w--full">
+    {% render "news", news: news, limit: 20, headline_size: "title--small lg:title--base", fill: true, top: true %}
   </div>
+  {% endif %}
 </div>
 {% else %}
 <div class="{{ dark_classes }}layout layout--col layout--center">

@@ -103,8 +103,9 @@ export async function loadTrmnlOffSeason(
 ): Promise<Pick<TrmnlInput, 'standings' | 'news'>> {
   const [championship, news] = await Promise.all([
     convex.query(api.f1Standings.getF1Championship, { season }),
-    // As many as the full screen on a TRMNL X can list.
-    convex.query(api.globalNews.listRecent, { limit: 12 }),
+    // The payload's twenty: with no map, the full screen in portrait and the
+    // Frame list most of them.
+    convex.query(api.globalNews.listRecent, { limit: 20 }),
   ]);
   return {
     standings: championship,

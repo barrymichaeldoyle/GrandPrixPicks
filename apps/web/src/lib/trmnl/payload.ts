@@ -406,13 +406,6 @@ export type TrmnlPayload = {
      */
     lead: { label: string; value: string } | null;
     /**
-     * Round 1's circuit map (`circuitLaps.ts`) in a `width` x `height` box:
-     * the lap, its three sectors, the start/finish line with the flag beside
-     * it, and where each corner's number goes. Null for a circuit without
-     * one.
-     */
-    lap: TrmnlLap | null;
-    /**
      * While season picks are open, the call to make them: `detail` reads on
      * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
      * apart so the date can be drawn unbroken. Null otherwise.
@@ -741,7 +734,7 @@ function buildStandings(
 /**
  * The off-season screen, built from the weekend screen's own parts: round 1
  * in the header (flag, name, circuit, dates), pre-season testing as the lead,
- * round 1's lap outline, and the news. Round 1 and testing come from the
+ * and the news. Round 1 and testing come from the
  * published calendar, since the season is not in the game's own tables until
  * it is seeded.
  *
@@ -789,7 +782,6 @@ function buildOffSeason(
             value: format.dayRange(testingFrom, testingTo),
           }
         : null,
-    lap: trmnlLap(openerSlug),
     season_picks:
       picksOpen && lockAt !== null
         ? {

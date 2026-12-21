@@ -95,8 +95,9 @@
 {% elsif off_season %}
 {% comment %}
   The off-season, laid out like a weekend: round 1's header with the QR code,
-  pre-season testing as the lead, round 1's lap outline, the season picks
-  call while it is open, then the news.
+  pre-season testing as the lead, the season picks call while it is open,
+  then the news in the rest of the slot. No circuit map: the news makes
+  better use of the room.
 {% endcomment %}
 <div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
   {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
@@ -111,13 +112,10 @@
   {% comment %}
     h--0 with grow fixes the height before overflow measures the news, so
     headlines that do not fit are dropped rather than drawn under the title
-    bar. The headlines shrink to the height they need; round 1's map takes
-    the rest, never less than it had as a fixed block, so a thin news day no
-    longer ends in white space.
+    bar.
   {% endcomment %}
-  <div class="grow h--0 w--full flex flex--col flex--stretch-x gap--medium">
-    {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: 8, headline_size: "title--small lg:title--base", fill: true, top: true %}</div>{% endif %}
-    <div class="grow h--0 h--min-16 portrait:h--min-28 lg:h--min-28 lg:portrait:h--min-56">{% render "lap_outline", lap: off_season.lap, id: "half-vertical", track: 40, inner: 15, box_class: "h--full" %}</div>
+  <div class="grow h--0 w--full">
+    {% render "news", news: news, limit: 20, headline_size: "title--small lg:title--base", fill: true, top: true %}
   </div>
 </div>
 {% else %}

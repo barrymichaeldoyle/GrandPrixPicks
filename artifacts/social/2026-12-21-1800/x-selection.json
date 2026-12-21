@@ -1,0 +1,17 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/2026-12-21-1800.json",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": [
+        "cowell-leaves-aston-martin"
+      ],
+      "text": "Andy Cowell is leaving Aston Martin at the end of the year, the same month Mike Krack's exit was announced. The team finished 10th in 2026, ahead of only Cadillac.",
+      "link": "https://www.racefans.net/2026/12/21/cowell-leaves-aston-martin-honda-after-two-years/",
+      "expiresAt": "2026-12-22T12:00:00Z"
+    }
+  ],
+  "startAt": "2026-12-21T18:15:00+02:00"
+}

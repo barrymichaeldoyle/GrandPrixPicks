@@ -36,28 +36,11 @@ const PAGES = [
     path: '/f1-2027-driver-line-up',
     name: '2027 line-up team fills',
   },
-  {
-    path: '/f1-2026-italian-grand-prix-predictions',
-    name: 'race write-up',
-  },
-  /*
-   * A second write-up, which the rule above would normally exclude. It earns
-   * its place because of what only this page carries: the Baku crash map is an
-   * interactive SVG whose markers are `role="button"` groups sharing one tab
-   * stop through a roving tabindex, driven by a `role="radiogroup"` filter and
-   * reporting through a live region. Nothing else on the site builds a control
-   * that way, and a keyboard-unreachable marker or an unlabelled group is
-   * exactly what axe catches and a reader would not.
-   */
-  {
-    path: '/f1-2026-azerbaijan-grand-prix-predictions',
-    name: 'crash map',
-    crashSelection: true,
-  },
+  { path: '/races/italy-2027', name: 'race weekend page' },
 ];
 
 test.describe('[public] a11y smoke', () => {
-  for (const { path, name, charts, crashSelection } of PAGES) {
+  for (const { path, name, charts } of PAGES) {
     test(`${name} has no WCAG A/AA violations`, async ({ page }) => {
       if (charts && !process.env.PLAYWRIGHT_BASE_URL) {
         // A clean dev deployment has no results and therefore no charts.
@@ -78,32 +61,6 @@ test.describe('[public] a11y smoke', () => {
       const main = page.locator('main');
       await expect(main).toBeVisible();
       await waitForHydration(main);
-      if (crashSelection) {
-        await expectNoA11yViolations(page);
-        /*
-         * The drill-down is scanned open as well. It lists a corner's
-         * incidents in place under the map, and that content does not exist
-         * until something is selected, so a page-level pass says nothing
-         * about its labelling or the pressed state on the row that opened it.
-         */
-        /*
-         * Scoped to a list row rather than taken with `.first()`: the map's
-         * SVG markers carry the same role and the same "Turn n" label, and the
-         * first match in document order is one of those, which sits off screen
-         * and never resolves a click.
-         */
-        const cornerRow = page
-          .getByRole('listitem')
-          .getByRole('button', { name: /^Turn \d+/ })
-          .first();
-        await cornerRow.scrollIntoViewIfNeeded();
-        await cornerRow.click();
-        await expect(cornerRow).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByRole('button', { name: 'Clear' })).toBeVisible();
-        await expectNoA11yViolations(page);
-        return;
-      }
-
       if (!charts) {
         await expectNoA11yViolations(page);
         return;

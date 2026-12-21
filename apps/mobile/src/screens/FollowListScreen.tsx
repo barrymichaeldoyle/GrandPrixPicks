@@ -1,6 +1,8 @@
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
+import { keepSeenRows } from '@grandprixpicks/shared/follows';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
 
 import { Avatar } from '../components/ui/Avatar';
 import { FollowButton } from '../components/ui/FollowButton';
@@ -19,7 +21,8 @@ type Props = {
 /**
  * A player's followers, or the players they follow, as web's
  * `/p/:username/followers` and `/following`: each row opens that profile and
- * carries a follow button, so this is also where a player unfollows people.
+ * carries a follow button, so this is also where a player unfollows people
+ * (the row stays for the visit: `keepSeenRows`).
  *
  * Reached from the counts on `PublicProfileView`, which sends a guest to
  * sign-in instead: both list queries return null without a viewer.
@@ -39,6 +42,13 @@ export function FollowListScreen({ route }: Props) {
     userId && kind === 'following' ? { userId } : 'skip',
   );
   const users = kind === 'followers' ? followers : following;
+  // Someone unfollowed from this list keeps their row (now reading Follow)
+  // until the screen closes, so a slipped tap can be undone in place.
+  const [seen, setSeen] = useState<NonNullable<typeof users>>([]);
+  const rows = users ? keepSeenRows(seen, users) : users;
+  if (rows && rows.length !== seen.length) {
+    setSeen(rows);
+  }
 
   if (profile === null) {
     return (
@@ -47,10 +57,10 @@ export function FollowListScreen({ route }: Props) {
       </View>
     );
   }
-  if (profile === undefined || users === undefined) {
+  if (profile === undefined || rows === undefined) {
     return <LoadingScreen />;
   }
-  if (users === null) {
+  if (rows === null) {
     return (
       <View className="flex-1 bg-page px-4">
         <Text className="text-muted p-4 text-center text-sm">
@@ -64,7 +74,7 @@ export function FollowListScreen({ route }: Props) {
     <FlatList
       className="flex-1 bg-page"
       contentContainerStyle={READABLE_COLUMN}
-      data={users}
+      data={rows}
       keyExtractor={(user) => String(user._id)}
       ListEmptyComponent={
         <Text className="text-muted p-6 text-center text-sm">

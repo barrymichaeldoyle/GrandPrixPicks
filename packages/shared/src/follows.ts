@@ -44,3 +44,24 @@ export function reasonText(user: FollowSuggestionReason): string {
   }
   return `In ${user.sharedLeagueCount} leagues with you`;
 }
+
+/**
+ * A follow list's rows for this visit: the latest from the server, plus any
+ * row that has dropped out of it since the list opened.
+ *
+ * The lists are live, so unfollowing someone from your own Following list
+ * removed their row the instant the tap landed, with nothing to undo a slip.
+ * Keeping the row (its button now reads Follow) makes the tap reversible, the
+ * same as on a profile. Rows keep the order they were first seen in.
+ */
+export function keepSeenRows<T extends { _id: string }>(
+  seen: readonly T[],
+  latest: readonly T[],
+): T[] {
+  const latestById = new Map(latest.map((row) => [row._id, row]));
+  const seenIds = new Set(seen.map((row) => row._id));
+  return [
+    ...seen.map((row) => latestById.get(row._id) ?? row),
+    ...latest.filter((row) => !seenIds.has(row._id)),
+  ];
+}

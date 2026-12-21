@@ -3,12 +3,14 @@ import { Link } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button/Button';
 import { FollowButton } from '@/components/FollowButton';
 import { NoticeCard } from '@/components/NoticeCard';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
+import { keepSeenRows } from '@grandprixpicks/shared/follows';
 
 type FollowListUser = {
   _id: Id<'users'>;
@@ -98,6 +100,14 @@ export function FollowListPage({
   // ahead of the profile and follow-list queries this component renders from,
   // so an anonymous visitor never waits on data they will not be shown.
 
+  // Someone unfollowed from this list keeps their row (now reading Follow)
+  // for the visit, so a slipped click can be undone in place.
+  const [seen, setSeen] = useState<FollowListUser[]>([]);
+  const rows = users ? keepSeenRows(seen, users) : users;
+  if (rows && rows.length !== seen.length) {
+    setSeen(rows);
+  }
+
   if (!profileExists) {
     return (
       <FollowListStateShell>
@@ -138,15 +148,15 @@ export function FollowListPage({
         <h1 className="text-2xl font-semibold text-text">{heading}</h1>
       </div>
 
-      {users === null ? (
+      {rows === null ? (
         <div className="rounded-xl border border-border bg-surface p-6 text-center text-text-muted">
           You must be signed in to view this list.
         </div>
-      ) : users.length === 0 ? (
+      ) : rows.length === 0 ? (
         <NoticeCard icon={Icon} description={emptyMessage} />
       ) : (
         <ul className="space-y-2">
-          {users.map((user) => (
+          {rows.map((user) => (
             <FollowListUserRow
               key={user._id}
               user={user}

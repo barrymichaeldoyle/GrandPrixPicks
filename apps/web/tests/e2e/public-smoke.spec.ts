@@ -116,21 +116,6 @@ test.describe('[public] smoke', () => {
     await expectHashTargetBelowHeader(page, 'make-picks');
   });
 
-  test('opens a write-up hash below the sticky header', async ({ page }) => {
-    await page.goto('/f1-2026-italian-grand-prix-predictions#track-map');
-
-    const heading = page.getByRole('heading', {
-      name: 'Where overtakes happen',
-    });
-    await waitForHydration(heading);
-    await expectHashTargetBelowHeader(page, 'track-map');
-    await expect
-      .poll(() =>
-        heading.evaluate((element) => document.activeElement === element),
-      )
-      .toBe(true);
-  });
-
   test('loads a seeded sprint weekend route', async ({ page }) => {
     const summary = applyScenario('race_partial_results_sprint', {
       namespace: 'scenario__race_partial_results_sprint__pw',

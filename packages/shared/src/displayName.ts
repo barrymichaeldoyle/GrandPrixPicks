@@ -7,9 +7,8 @@
  * whether you saw either depended on which Convex function had applied its own
  * fallback before the data reached the client.
  *
- * Sentence-embedded copy is deliberately NOT covered here. The notification
- * bell says "Someone reacted to your pick", which reads better than "Anonymous
- * reacted to your pick"; keep that local to the sentence that needs it.
+ * Sentence-embedded copy is deliberately NOT covered here: where a sentence
+ * reads better with "Someone" than "Anonymous", keep that local to it.
  */
 export const ANONYMOUS_NAME = 'Anonymous';
 

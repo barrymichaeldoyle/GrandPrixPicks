@@ -13,7 +13,13 @@ import { api } from '../integrations/convex/api';
 import { READABLE_COLUMN } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { useSignInSheet } from '../lib/useSignInSheet';
-import type { FollowListKind, ProfileRoutes } from '../navigation/types';
+import type {
+  FollowListKind,
+  ProfileRoutes,
+  RootTabParamList,
+} from '../navigation/types';
+import { colors } from '../theme/tokens';
+import { Ionicons } from '../components/ui/Ionicons';
 import { Pressable, ScrollView, Text, View } from '../tw';
 
 // Lightweight player view reachable from the Home, Leaderboard and More stacks.
@@ -34,6 +40,7 @@ export function PublicProfileView({ username }: { username: string }) {
   const profile = useQuery(api.users.getProfileByUsername, { username });
   const me = useQuery(api.users.me);
   const navigation = useNavigation<NavigationProp<ProfileRoutes>>();
+  const tabs = useNavigation<NavigationProp<RootTabParamList>>();
   const isSignedIn = useIsSignedIn();
   const openSignIn = useSignInSheet();
   const followCounts = useQuery(
@@ -86,9 +93,36 @@ export function PublicProfileView({ username }: { username: string }) {
           size="lg"
         />
         <View className="flex-1 gap-1">
-          <Text className="text-foreground text-[22px] font-extrabold">
-            {displayName}
-          </Text>
+          <View className="flex-row items-center gap-1">
+            <Text
+              className="text-foreground shrink text-[22px] font-extrabold"
+              numberOfLines={1}
+            >
+              {displayName}
+            </Text>
+            {/* As web's gear beside your own name: where the name and
+                username shown here are changed. Settings lives in More. */}
+            {isOwner ? (
+              <Pressable
+                accessibilityLabel="Settings"
+                accessibilityRole="button"
+                className="p-1.5"
+                hitSlop={6}
+                onPress={() =>
+                  tabs.navigate('MoreTab', {
+                    initial: false,
+                    screen: 'Settings',
+                  })
+                }
+              >
+                <Ionicons
+                  color={colors.textMuted}
+                  name="settings-outline"
+                  size={18}
+                />
+              </Pressable>
+            ) : null}
+          </View>
           {profile.username ? (
             <Text className="text-muted text-sm">@{profile.username}</Text>
           ) : null}

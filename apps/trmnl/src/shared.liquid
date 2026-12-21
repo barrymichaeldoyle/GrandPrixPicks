@@ -158,6 +158,72 @@
 </div>
 {% endtemplate %}
 
+{% comment %}
+  The off-season's dates to come (launches, liveries, F1's season launch),
+  drawn as the weekend timeline draws its sessions: who in the title face,
+  then the weekday and date, then what and where. `stacked` puts what and
+  where under the name, with the date on the right, for a column with room;
+  `compact` puts the name and date on one line and what and where under
+  both, for a slot too narrow for the detail beside the date.
+  `limit` caps the rows; `size` is the table size; `big` steps the type up
+  for a column with room to spare (the full screen in landscape).
+{% endcomment %}
+{% template key_dates %}
+{% if dates and dates.size > 0 %}
+{% if big %}
+  {% assign kd_name = "title--base lg:title--large" %}
+  {% assign kd_date = "label--large lg:label--xlarge" %}
+  {% assign kd_detail = "label--base lg:label--large" %}
+  {% assign kd_weekday = "w--[40px] lg:w--[60px]" %}
+  {% assign kd_row = "h--[28px] lg:h--[44px]" %}
+{% else %}
+  {% assign kd_name = "title--small lg:title--base" %}
+  {% assign kd_date = "label--base lg:label--large" %}
+  {% assign kd_detail = "label--small lg:label--base" %}
+  {% assign kd_weekday = "w--[34px] lg:w--[48px]" %}
+  {% assign kd_row = "h--[22px] lg:h--[32px]" %}
+{% endif %}
+<table class="table w--full {{ size }}">
+  <tbody>
+    {% for date in dates limit: limit %}
+    <tr>
+      {% if compact %}
+      <td>
+        <span class="flex flex--col flex--stretch-x gap--none py--1">
+          <span class="flex flex--row flex--center-y gap--small">
+            <span class="title {{ kd_name }} grow">{{ date.name }}</span>
+            <span class="label {{ kd_date }} value--tnums shrink-0">{{ date.weekday }}&nbsp;{{ date.day | replace: " ", "&nbsp;" }}</span>
+          </span>
+          <span class="label {{ kd_detail }}">{{ date.detail }}</span>
+        </span>
+      </td>
+      {% elsif stacked %}
+      <td>
+        <span class="flex flex--col flex--left gap--none py--1">
+          <span class="title {{ kd_name }}">{{ date.name }}</span>
+          <span class="label {{ kd_detail }}">{{ date.detail }}</span>
+        </span>
+      </td>
+      <td class="w--0 text--right">
+        <span class="label {{ kd_date }} value--tnums">{{ date.weekday }}&nbsp;{{ date.day | replace: " ", "&nbsp;" }}</span>
+      </td>
+      {% else %}
+      <td class="w--0"><span class="flex flex--row flex--left flex--center-y {{ kd_row }}"><span class="title {{ kd_name }} pr--3">{{ date.name | replace: " ", "&nbsp;" }}</span></span></td>
+      <td class="w--0">
+        <span class="flex flex--row flex--left flex--center-y">
+          <span class="label {{ kd_date }} {{ kd_weekday }} shrink-0">{{ date.weekday }}</span>
+          <span class="label {{ kd_date }} value--tnums pr--3">{{ date.day | replace: " ", "&nbsp;" }}</span>
+        </span>
+      </td>
+      <td><span class="label {{ kd_detail }}">{{ date.detail }}</span></td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endtemplate %}
+
 {% template race_header %}
 {% if inline_flag %}
 <div class="flex flex--col flex--left gap--none">

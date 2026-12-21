@@ -62,22 +62,26 @@
 {% elsif off_season %}
 {% comment %}
   The off-season, laid out like a weekend: round 1's header, and pre-season
-  testing as the lead beside the QR code; the news fills the other column,
-  under the season picks call while it is open. No circuit map: the news
-  makes better use of the room.
+  testing as the lead beside the QR code; in the other column the dates still
+  to come before testing where the timeline goes, then the news. While season
+  picks are open, their call (with the QR code) heads that column.
 {% endcomment %}
-<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--center-y lg:layout--top layout--stretch-x gap--large">
-  <div class="flex flex--col flex--stretch-x gap--small flex-none portrait:w--full">
+<div class="{{ dark_classes }}layout layout--row portrait:layout--col layout--top layout--stretch-x gap--large">
+  <div class="flex flex--col flex--stretch-x gap--small w--[45%] portrait:w--full shrink-0 h--full portrait:h--auto">
     {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--base", detail_size: "lg:label--base", flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
-    <div class="flex flex--row flex--center-y gap--medium w--full">
+    <div class="grow flex flex--row flex--center-y gap--medium w--full">
       <div class="grow flex flex--col flex--center gap--xsmall">
-        {% if off_season.lead %}{% render "lead", lead: off_season.lead, label_size: "title--small lg:title--base", size: "value--small portrait:value--medium lg:value--large" %}{% endif %}
+        {% if off_season.lead %}
+        {% render "lead", lead: off_season.lead, label_size: "title--small lg:title--base", size: "value--small portrait:value--medium lg:value--large" %}
+        <span class="label label--small lg:label--base">{{ off_season.lead.detail }}</span>
+        {% endif %}
       </div>
       {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
     </div>
   </div>
   <div class="grow flex flex--col flex--stretch-x gap--small h--full portrait:h--0 portrait:w--full">
     {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
+    {% render "key_dates", dates: off_season.dates, limit: 3, size: "table--small lg:table--base" %}
     <div class="grow h--0 w--full">
       {% render "news", news: news, limit: 20, headline_size: "title--small lg:title--base", fill: true, top: true %}
     </div>

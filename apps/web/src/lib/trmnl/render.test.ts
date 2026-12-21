@@ -153,8 +153,10 @@ describe('TRMNL layouts', () => {
     // No circuit map: the news has the room.
     expect(full).not.toContain('gpp-lap-');
     expect(full).toContain('Pre-season testing dates confirmed');
-    // The season just run is over: no tables, no champion.
-    expect(full).not.toContain('<table');
+    // The season just run is over: no championship table, no champion.
+    const champion = offSeason.payload.standings!.drivers[0]!;
+    expect(full).not.toContain(champion.name);
+    expect(full).not.toContain(`>${champion.points}<`);
     expect(full).not.toContain('Make your season picks');
     expect(offSeason.payload.off_season?.url).toBe(
       'https://grandprixpicks.com/t/off',
@@ -162,8 +164,12 @@ describe('TRMNL layouts', () => {
     for (const layout of TRMNL_LAYOUTS) {
       const html = renderTrmnlMarkup(layout.id, offSeason.payload);
       expect(html, layout.id).toContain('2027 pre-season testing');
+      expect(html, layout.id).toContain('Wed – Sat · Bahrain');
       expect(html, layout.id).toContain('Bahrain Grand Prix');
       expect(html, layout.id).not.toContain('gpp-lap-');
+      // The next launch, in every slot, with its weekday.
+      expect(html, layout.id).toContain('FW50 livery, London');
+      expect(html, layout.id).toMatch(/Mon(&nbsp;|<\/span>)/);
     }
   });
 

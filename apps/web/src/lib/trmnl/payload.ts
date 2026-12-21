@@ -10,7 +10,11 @@ import {
   seasonPicksPhase,
 } from '@grandprixpicks/shared/startLights';
 
-import { CALENDAR_2027, TESTING_2027 } from '@/lib/calendar2027';
+import {
+  CALENDAR_2027,
+  PRESEASON_DATES_2027,
+  TESTING_2027,
+} from '@/lib/calendar2027';
 import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { isValidTimeZone } from '@/lib/date';
 import { upcomingSeason } from '@/lib/nextSeason';
@@ -402,9 +406,17 @@ export type TrmnlPayload = {
     } | null;
     /**
      * Pre-season testing in the weekend lead's place ("2027 pre-season
-     * testing", "24 – 27 Feb"), until its last day is over. Null after.
+     * testing", "24 – 27 Feb"), with its days and venue under it ("Wed – Sat
+     * · Bahrain"), until its last day is over. Null after.
      */
-    lead: { label: string; value: string } | null;
+    lead: { label: string; value: string; detail: string } | null;
+    /**
+     * The launches and reveals still to come before testing, soonest first
+     * (`PRESEASON_DATES_2027`), in the weekend timeline's shape: "Williams",
+     * "Mon", "8 Feb", "FW50 livery, London". A date leaves the list once its
+     * day is over. Empty when none are left.
+     */
+    dates: { name: string; weekday: string; day: string; detail: string }[];
     /**
      * While season picks are open, the call to make them: `detail` reads on
      * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
@@ -780,8 +792,17 @@ function buildOffSeason(
         ? {
             label: `${season} pre-season testing`,
             value: format.dayRange(testingFrom, testingTo),
+            detail: `${format.weekdayRange(testingFrom, testingTo)} · ${TESTING_2027.venue}`,
           }
         : null,
+    dates: PRESEASON_DATES_2027.filter(
+      (date) => now < raceDayAt(date.day) + DAY_MS,
+    ).map((date) => ({
+      name: date.name,
+      weekday: format.calendarWeekday(raceDayAt(date.day)),
+      day: format.day(raceDayAt(date.day)),
+      detail: date.detail,
+    })),
     season_picks:
       picksOpen && lockAt !== null
         ? {
@@ -1250,6 +1271,10 @@ function makeFormatter(
     day: 'numeric',
     month: 'short',
   });
+  const calendarWeekday = new Intl.DateTimeFormat(lang, {
+    timeZone: 'UTC',
+    weekday: 'short',
+  });
 
   return {
     when(at: number): string {
@@ -1275,6 +1300,12 @@ function makeFormatter(
     },
     day(at: number): string {
       return plainSpaces(calendarDays.format(new Date(at)));
+    },
+    calendarWeekday(at: number): string {
+      return calendarWeekday.format(new Date(at));
+    },
+    weekdayRange(from: number, to: number): string {
+      return `${calendarWeekday.format(new Date(from))} – ${calendarWeekday.format(new Date(to))}`;
     },
   };
 }

@@ -114,7 +114,7 @@ the race document and what has been published; nothing is scheduled.
 | Before the race is next             | `<Session> <time>`   | Qualifying result, else newer of news or sprint result |
 | Race next or under way, no result   | `Lights out <time>`  | Grid if published                                      |
 | Race result published, held for 36h | `Race winner <name>` | Whole classification                                   |
-| No race left in the season          | Testing dates        | The news, across the screen under round 1 and testing  |
+| No race left in the season          | Testing dates        | The news, beside launch dates (round 1 header)         |
 
 The weekend shown is the next race, except that a race holds the screen for
 36 hours after lights out so a Sunday result is still up on Monday
@@ -144,8 +144,10 @@ the weekend screen's own parts (`off_season` in the payload,
 `buildOffSeason`). Barry's calls on 2026-12-06: nobody wants the final tables
 for three months, so the season just run is not shown; the news is the main
 block; and the screen should look like the rest of the plugin, with flags and
-a track map. On 2026-12-21 he dropped the map: three months out it took half
-the screen from the news, which is what the off-season is for. So:
+a track map. On 2026-12-21 he dropped the map (three months out it was "a bit
+much") for more news, and asked for the dates coming up (testing, livery
+reveals) to stand out. So the screen is drawn as a race weekend is, with the
+dates before testing where the weekend's timeline goes:
 
 - **Header:** the next season's round 1 in the weekend header
   (`race_header`): framed flag, "Bahrain Grand Prix", "Bahrain International
@@ -153,18 +155,28 @@ the screen from the news, which is what the off-season is for. So:
   (`apps/web/src/lib/calendar2027.ts`), because the season is not in the
   game's tables until it is seeded.
 - **Lead:** pre-season testing in the lead's place, "2027 pre-season testing"
-  over "24 – 27 Feb" (`TESTING_2027`), with the checkered band under it,
-  until its last day is over.
+  over "24 – 27 Feb", with "Wed – Sat · Bahrain" under it where the weekend
+  lead has its forecast (`TESTING_2027`), then the checkered band, until its
+  last day is over.
+- **Dates to come** (`dates`, the `key_dates` template in `shared.liquid`):
+  the car launches, livery reveals and F1's own season launch before
+  testing, from `PRESEASON_DATES_2027` in `calendar2027.ts`, each as "Williams ·
+  Mon 8 Feb · FW50 livery, London". A date stays up through its own day. That
+  list is hand-maintained and sourced: add a team when it names its date. The
+  full screen in landscape stacks what and where under the name with the date
+  on the right, at a size up; portrait runs the four across a row like the
+  timeline; the half vertical and the quarter put the name and date on one
+  line and what and where under them (`compact`). The quarter shows the next
+  one only, and not on the landscape OG while season picks are open: it has
+  room for the call or the date, not both.
 - **Season picks**, while they are open (`seasonPicksPhase`, from their
   announcement to the lock at the start of testing): "Make your season picks", "Predict the 2027
-  championship before 24 Feb", under the header. The date is its own field
-  (`closes`) so the template keeps it on one line.
-- **News** in everything under them, up to the payload's twenty, which TRMNL's
-  overflow engine trims to fit. The full layout puts round 1 and the testing
-  dates side by side in landscape (stacked in portrait) and runs the
-  headlines across the whole screen, one to a line: about 11 on the OG, 16 on
-  the X, 17 on a portrait X. Before 2026-12-21 they shared the screen with a
-  circuit map and the X showed 12, two lines each.
+  championship before 24 Feb", under the dates, with the QR code beside it.
+  The date is its own field (`closes`) so the template keeps it on one line.
+- **News** in the other column (the full screen and the half horizontal) or
+  under the dates (portrait, the half vertical and the quarter), up to the
+  payload's twenty, which TRMNL's overflow engine trims to fit. A quiet news
+  day leaves the column short; the map that used to fill it is gone.
 
 Calendar days are formatted in UTC, so a zone west of Greenwich does not move
 them a day earlier. The QR code is `/t/off`, or `/t/picks` while season picks
@@ -181,9 +193,9 @@ seeded, the endpoint's season is already next year's, so the off-season
 
 The half and quarter layouts put the QR code beside the lead, not the header:
 beside the header, "Bahrain Grand Prix" wrapped onto three lines in portrait.
-Each takes the headlines that fit under the lead: one in a landscape OG
-quarter, six beside the lead in a landscape X half, more in portrait. The
-payload still carries `standings`
+Each takes the headlines that fit after the dates: none in a landscape OG
+quarter, three in a landscape X half, more in portrait. The payload still
+carries `standings`
 for the season just run when there is no race, for installed markup from
 before `off_season` (payload v2); the current templates ignore it. Only a
 payload with neither says "No race scheduled.".
@@ -609,8 +621,8 @@ next rounds between races), the checkered band, the timeline, then the focus
 (result, championship, grid or news) in the remaining height. With fewer than
 four headlines the circuit map fills the space under them. Once the race is
 finished it shows the winner, the classification, the news (or the map) and
-the next race. Off-season it shows the lead, the season picks call and the
-news in the rest of the column. Plain `text--*` sizes lose to `.title` in the Framework, so the
+the next race. Off-season it shows the lead, the dates to come, the season
+picks call and the news in the rest of the column. Plain `text--*` sizes lose to `.title` in the Framework, so the
 Frame markup uses the `lg:` variants. The other layouts keep the X's markup in
 portrait: their gaps were spacing, fixed below.
 

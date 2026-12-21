@@ -46,6 +46,50 @@ export const TESTING_2027 = {
   lastDay: '2027-02-27',
 } as const;
 
+/**
+ * The dates worth knowing before testing: car launches and livery reveals,
+ * and Formula 1's own season launch. The TRMNL off-season screen lists the
+ * ones still to come beside testing (`buildOffSeason`). Hand-maintained, like
+ * the rest of this file: add a team when it names its date, and drop or move
+ * one that changes. A date goes in only with a report of it (`source`).
+ */
+export type PreseasonDate2027 = {
+  /** ISO day. */
+  day: string;
+  /** Who: a team, or "Formula 1" for its own event. */
+  name: string;
+  /** What and where, short enough for one line of a quarter screen. */
+  detail: string;
+  source: string;
+};
+
+export const PRESEASON_DATES_2027: PreseasonDate2027[] = [
+  {
+    day: '2027-02-08',
+    name: 'Williams',
+    detail: 'FW50 livery, London',
+    source:
+      'https://racingnews365.com/williams-set-date-to-reveal-new-f1-livery-ahead-of-special-season',
+  },
+  {
+    day: '2027-02-17',
+    name: 'Ferrari',
+    detail: 'SF-27 launch, Maranello',
+    source:
+      'https://www.autosport.com/f1/news/5pm-gmt-ferrari-reveals-name-and-launch-date-for-2027-f1-car/10883314/',
+  },
+  {
+    // Autosport: Ferrari joins "the other 10 teams up the road in Milan at
+    // the F1 Live event the following night". Reported, not yet announced
+    // by Formula 1 (Planet F1 calls it "expected"); re-check in January.
+    day: '2027-02-18',
+    name: 'Formula 1',
+    detail: 'Season launch, Milan',
+    source:
+      'https://www.planetf1.com/news/f1-2027-car-launch-milan-event-pre-season-testing-bahrain',
+  },
+];
+
 export const CALENDAR_2027: Round2027[] = [
   {
     round: 1,

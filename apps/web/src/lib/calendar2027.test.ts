@@ -6,7 +6,11 @@ import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { NEXT_SEASON_OPENER } from '@grandprixpicks/shared/startLights';
 import { describe, expect, it } from 'vitest';
 
-import { CALENDAR_2027, TESTING_2027 } from './calendar2027';
+import {
+  CALENDAR_2027,
+  PRESEASON_DATES_2027,
+  TESTING_2027,
+} from './calendar2027';
 
 describe('CALENDAR_2027', () => {
   // The game is seeded from `F1_RACES_2027`; this file prints the dates. A
@@ -73,5 +77,16 @@ describe('TESTING_2027', () => {
       seasonPicksLockAt(2027),
     );
     expect(TESTING_2027.lastDay < CALENDAR_2027[0].raceDate).toBe(true);
+  });
+});
+
+describe('PRESEASON_DATES_2027', () => {
+  it('runs in order, all before testing, each with a source', () => {
+    const days = PRESEASON_DATES_2027.map((date) => date.day);
+    expect(days).toEqual([...days].sort());
+    for (const date of PRESEASON_DATES_2027) {
+      expect(date.day < TESTING_2027.firstDay, date.name).toBe(true);
+      expect(date.source, date.name).toMatch(/^https:\/\//);
+    }
   });
 });

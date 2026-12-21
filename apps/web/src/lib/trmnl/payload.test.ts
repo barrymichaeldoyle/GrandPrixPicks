@@ -949,10 +949,45 @@ describe('the off-season screen', () => {
         round: 1,
         dates: '12 – 14 Mar',
       },
-      lead: { label: '2027 pre-season testing', value: '24 – 27 Feb' },
+      lead: {
+        label: '2027 pre-season testing',
+        value: '24 – 27 Feb',
+        detail: 'Wed – Sat · Bahrain',
+      },
       season_picks: null,
       url: 'https://grandprixpicks.com/t/off',
     });
+  });
+
+  it('lists the launches still to come, soonest first', () => {
+    expect(offSeason('2026-12-21T09:00:00Z')?.dates).toEqual([
+      {
+        name: 'Williams',
+        weekday: 'Mon',
+        day: '8 Feb',
+        detail: 'FW50 livery, London',
+      },
+      {
+        name: 'Ferrari',
+        weekday: 'Wed',
+        day: '17 Feb',
+        detail: 'SF-27 launch, Maranello',
+      },
+      {
+        name: 'Formula 1',
+        weekday: 'Thu',
+        day: '18 Feb',
+        detail: 'Season launch, Milan',
+      },
+    ]);
+    // A date stays up through its own day, then leaves.
+    expect(
+      offSeason('2027-02-08T23:00:00Z')?.dates.map((date) => date.name),
+    ).toEqual(['Williams', 'Ferrari', 'Formula 1']);
+    expect(
+      offSeason('2027-02-09T00:00:00Z')?.dates.map((date) => date.name),
+    ).toEqual(['Ferrari', 'Formula 1']);
+    expect(offSeason('2027-02-19T00:00:00Z')?.dates).toEqual([]);
   });
 
   it('asks for season picks from the moment they open', () => {

@@ -335,7 +335,7 @@ describe('the TRMNL Frame', () => {
     palette: 'color-6a',
   } as const;
   const OPEN =
-    /^\s*<style>[\s\S]*?\.screen--frame \.gpp-frame \{[^}]*transform: scale\(1\.8\);[\s\S]*?<\/style>\s*<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0"><div class="view view--(\w+)">/;
+    /^\s*<style>[\s\S]*?\.screen--frame \.gpp-frame \{[^}]*transform: scale\(1\.8\);[\s\S]*?<\/style>\s*<link [^>]*Newsreader[^>]*>\s*<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0"><div class="view view--(\w+)">/;
 
   it('draws every layout as a TRMNL X slot scaled up 1.8', () => {
     for (const { id } of TRMNL_LAYOUTS) {
@@ -400,21 +400,18 @@ describe('the TRMNL Frame', () => {
     ]);
   });
 
-  it('prints a blue team in blue and everything else in red', () => {
-    const off = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!.payload;
-    const first = off.off_season!.agenda[0]!;
-    function panel(name: string) {
-      return renderTrmnlMarkup(
-        'full',
-        {
-          ...off,
-          off_season: { ...off.off_season!, agenda: [{ ...first, name }] },
-        },
-        FRAME,
-      ).match(/class="(gf-panel[^"]*)"/)![1];
-    }
-    expect(panel('Williams')).toBe('gf-panel gf-blue');
-    expect(panel('Ferrari')).toBe('gf-panel');
+  it('is the same black print in either theme, with its serif', () => {
+    const light = renderTrmnlMarkup('full', friday.payload, FRAME);
+    const dark = renderTrmnlMarkup('full', friday.payload, {
+      ...FRAME,
+      theme: 'dark',
+    });
+    expect(dark).toBe(light);
+    expect(light).toContain('family=Newsreader');
+    // The font is the Frame's alone: the OG and the X never fetch it.
+    expect(renderTrmnlMarkup('full', friday.payload)).not.toContain(
+      'family=Newsreader',
+    );
   });
 
   it('leaves the OG and the X to the Framework', () => {

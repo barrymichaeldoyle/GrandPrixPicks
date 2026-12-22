@@ -309,27 +309,33 @@ only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
 520x390), and the X's Inter replaces the pixel fonts.
 
 **What goes in that slot is the Frame's own design** (`frame_screen` in
-`shared.liquid`, 22 December 2026). The Frame hangs on a wall, so it is drawn as
-a poster: a full-bleed panel of one ink with what is next in very large type,
-the headlines beside or under it with the first one biggest, and the dates,
-sessions or finishing order as a strip of columns at the foot (`frame_strip`).
+`shared.liquid`, 22 December 2026). The Frame hangs in a living room, so it is
+drawn like a framed print: one black ground to the edge, what is next in very
+large light serif type, the headlines beside or under it in the same serif with
+the first one biggest, and the dates, sessions or finishing order as a strip of
+columns at the foot (`frame_strip`).
 All four layout files call it with their own name; it sits side by side in the
 landscape full, half horizontal and quarter, and stacks in the rest.
 
-- The panel is red, or blue while the next date is a launch by Williams,
-  Alpine, Racing Bulls or Red Bull. White type on a solid ink is safe on
-  Spectra 6, seven-colour and full-colour palettes only, so any other palette
-  gets a black panel (white in the dark theme).
+- The ground is black in both themes, so the Theme setting does nothing on a
+  Frame. A white ground looked like a printed web page on a wall, and a tint
+  (green, wine, navy, ivory were tried) is a dither, which shows as speckle.
+- Red is the one accent: the circuit's line and the logo (`gf-red`), on
+  Spectra 6, seven-colour and full-colour palettes. They are white elsewhere.
+- The date and the headlines are in Newsreader, loaded from Google Fonts on a
+  Frame only (Georgia, then the system serif, if it does not load). Everything
+  small is the Framework's Inter.
 - The big date breaks onto two lines ("Mon" over "8 Feb", "24–27" over "Feb",
   "Lando" over "Norris") where the slot is tall enough, and the longer line
   picks its size (`gf-n*`).
-- The circuit's outline sits in the full screen's panel on a race weekend, and
+- The circuit is one fine line (`lap_line`, not the OG and X's `lap_outline`).
+  It sits in the full screen beside or under the date on a race weekend, and
   takes the headlines' place in every slot when there are none. Never in the
   off-season.
 - Headlines that do not fit wrap into a second column outside the box and are
   cut there, so no headline is ever half drawn, without TRMNL's overflow script.
-- There is no title bar: the logo and address are in the panel, beside the QR
-  code, which stands on white in both themes so it always scans.
+- There is no title bar: the logo and address are beside the QR code,
+  which stands on white so it always scans.
 
 TRMNL's previews do not report the Frame. Its editor, its MCP server's
 screenshots and possibly its listing draw a Frame screen with the viewer's own

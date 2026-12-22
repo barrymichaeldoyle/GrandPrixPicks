@@ -44,47 +44,43 @@
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
   /* gf: the Frame design (frame_screen), scoped to its one screen. */
   .screen--frame .gpp-frame { position: relative; }
-  .screen--frame .gf { --edge: 46px; --name: 27px; --text: 21px; --lead: 51px; --news: 28px; position: absolute; inset: 0; display: flex; overflow: hidden; background: #fff; color: #000; font: 500 var(--text)/1.3 "Inter Variable", Inter, sans-serif; }
-  .screen--frame .gf-half_horizontal, .screen--frame .gf-half_vertical { --edge: 34px; --name: 22px; --text: 18px; --lead: 33px; --news: 24px; }
-  .screen--frame .gf-half_horizontal.gf-side { --lead: 29px; --news: 23px; }
-  .screen--frame .gf-quadrant { --edge: 26px; --name: 18px; --text: 15px; --lead: 25px; --news: 19px; }
-  .screen--frame .gf-tall { --edge: 28px; --name: 20px; --text: 17px; --lead: 32px; --news: 23px; }
-  .screen--frame .gf-tall.gf-quadrant { --name: 18px; --text: 16px; --lead: 25px; --news: 20px; }
+  .screen--frame .gf { --edge: 60px; --name: 25px; --text: 20px; --lead: 56px; --news: 28px; --qr: 84px; position: absolute; inset: 0; display: flex; overflow: hidden; background: #000; color: #fff; font: 400 var(--text)/1.35 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-half_horizontal, .screen--frame .gf-half_vertical { --edge: 42px; --name: 21px; --text: 17px; --lead: 38px; --news: 25px; --qr: 70px; }
+  .screen--frame .gf-half_horizontal.gf-side { --lead: 34px; --news: 24px; }
+  .screen--frame .gf-quadrant { --edge: 32px; --name: 17px; --text: 15px; --lead: 29px; --news: 20px; --qr: 58px; }
+  .screen--frame .gf-tall { --edge: 32px; --name: 19px; --text: 16px; --lead: 35px; --news: 24px; --qr: 62px; }
+  .screen--frame .gf-tall.gf-quadrant { --name: 17px; --text: 15px; --lead: 27px; --news: 21px; --qr: 56px; }
   .screen--frame .gf-stack { flex-direction: column; }
   .screen--frame > .view--full:has(.gf-full) { overflow: visible; }
   .screen--frame .gpp-frame:has(.gf-full) { left: -10px; top: -10px; width: calc((100% + 20px) / 1.8); height: calc((100% + 20px) / 1.8); }
-  .screen--frame .gf-dark { background: #000; color: #fff; }
-  .screen--frame .gf-panel { --w: 488px; --max: 210px; position: relative; flex: none; width: 41%; display: flex; flex-direction: column; gap: 24px; border: var(--edge) solid transparent; background: #000; color: #fff; }
-  .screen--frame .gf-dark .gf-panel { background: #fff; color: #000; }
-  .screen--frame .screen--color-6a .gf .gf-panel, .screen--frame .screen--color-7a .gf .gf-panel, .screen--frame .screen--color-full .gf .gf-panel { background: #f00; color: #fff; }
-  .screen--frame .screen--color-6a .gf .gf-blue, .screen--frame .screen--color-7a .gf .gf-blue, .screen--frame .screen--color-full .gf .gf-blue { background: #00f; }
-  .screen--frame .gf-full.gf-side .gf-panel { --w: 440px; width: 37%; }
-  .screen--frame .gf-half_horizontal .gf-panel { --w: 510px; --max: 116px; gap: 14px; }
-  .screen--frame .gf-half_vertical .gf-panel { --w: 580px; --max: 116px; gap: 14px; }
-  .screen--frame .gf-quadrant .gf-panel { --w: 238px; --max: 88px; gap: 12px; }
-  .screen--frame .gf-tall .gf-panel { --w: 344px; --max: 124px; }
-  .screen--frame .gf-tall.gf-quadrant .gf-panel { --max: 70px; }
-  .screen--frame .gf-stack .gf-panel { width: 100%; }
-  .screen--frame .gf-full.gf-stack .gf-panel { --w: 420px; --max: 164px; }
+  .screen--frame .gf-panel { --w: 488px; --max: 200px; position: relative; flex: none; width: 41%; display: flex; flex-direction: column; gap: 24px; border: var(--edge) solid transparent; }
+  .screen--frame .gf-full.gf-side .gf-panel { --w: 430px; width: 37.5%; }
+  .screen--frame .gf-half_horizontal .gf-panel { --w: 500px; --max: 112px; gap: 12px; }
+  .screen--frame .gf-half_vertical .gf-panel { --w: 500px; --max: 112px; gap: 14px; }
+  .screen--frame .gf-side.gf-quadrant .gf-panel { width: 43%; }
+  .screen--frame .gf-quadrant .gf-panel { --w: 226px; --max: 76px; gap: 8px; }
+  .screen--frame .gf-tall .gf-panel { --w: 336px; --max: 124px; }
+  .screen--frame .gf-tall.gf-quadrant .gf-panel { --max: 72px; }
+  .screen--frame .gf-stack .gf-panel { width: 100%; border-bottom-width: 0; }
+  .screen--frame .gf-full.gf-stack .gf-panel { --w: 385px; --max: 160px; min-height: 400px; }
   .screen--frame .gf-row { display: flex; align-items: center; gap: 0.8em; }
-  .screen--frame .gf-name { font: 700 var(--name)/1.2 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-name { font: 500 var(--name)/1.25 "Inter Variable", Inter, sans-serif; letter-spacing: -0.01em; }
   .screen--frame .gf-hero { display: flex; flex-direction: column; gap: 0.5em; }
-  .screen--frame .gf-hero .gf-name { font: 700 calc(var(--name) * 1.3)/1.15 "Inter Variable", Inter, sans-serif; letter-spacing: -0.02em; }
+  .screen--frame .gf-hero .gf-name { font: 400 calc(var(--name) * 1.2)/1.2 "Inter Variable", Inter, sans-serif; letter-spacing: -0.015em; }
   .screen--frame .gf-hero .gf-row, .screen--frame .gf-cell .gf-row { gap: 0.35em; white-space: nowrap; }
-  .screen--frame .gf-value { --n: 10; font: 800 min(var(--max), calc(var(--w) / var(--n) / 0.6))/0.92 "Inter Variable", Inter, sans-serif; letter-spacing: -0.045em; white-space: nowrap; }
+  .screen--frame .gf-value { --n: 10; font: 300 min(var(--max), calc(var(--w) / var(--n) / 0.53))/0.96 "Newsreader", Georgia, serif; letter-spacing: -0.045em; white-space: nowrap; transform: translateY(0.07em); }
   .screen--frame .gf-n1 { --n: 5; } .screen--frame .gf-n6 { --n: 6; } .screen--frame .gf-n7 { --n: 7; } .screen--frame .gf-n8 { --n: 8; } .screen--frame .gf-n9 { --n: 9; } .screen--frame .gf-n12 { --n: 12; } .screen--frame .gf-n16 { --n: 16; }
-  .screen--frame .gf-flag { height: calc(var(--name) * 2); width: auto; flex: none; outline: 2px solid currentColor; }
-  .screen--frame .gf-icon { width: 1.5em; height: 1.5em; filter: brightness(0); }
-  .screen--frame .gf-panel .gf-icon, .screen--frame .gf-dark .gf-icon { filter: brightness(0) invert(1); }
-  .screen--frame:not([class*="screen--color-"]) .gf-icon { filter: none; }
-  .screen--frame:not([class*="screen--color-"]) .gf:not(.gf-dark) .gf-panel .gf-icon, .screen--frame:not([class*="screen--color-"]) .gf-dark .gf-main .gf-icon { filter: invert(1); }
-  .screen--frame .gf-side .gf-mapped { --max: 138px; gap: 20px; }
+  .screen--frame .gf-flag { height: calc(var(--name) * 1.7); width: auto; flex: none; outline: 1px solid currentColor; }
+  .screen--frame .gf-icon { width: 1.5em; height: 1.5em; filter: brightness(0) invert(1); }
+  .screen--frame:not([class*="screen--color-"]) .gf-icon { filter: invert(1); }
+  .screen--frame .gf-side .gf-mapped { --max: 132px; gap: 26px; }
   .screen--frame .gf-map { flex: 1 1 0; height: 0; display: flex; }
-  .screen--frame .gf-qr { flex: none; background: #fff; color: #000; border: 8px solid #fff; }
-  .screen--frame .gf-qr .qr-code { display: block; width: calc(var(--edge) * 2.2); height: calc(var(--edge) * 2.2); }
-  .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.35em; font-weight: 700; white-space: nowrap; }
+  .screen--frame .screen--color-6a .gf-red, .screen--frame .screen--color-7a .gf-red, .screen--frame .screen--color-full .gf-red { color: #f00; }
+  .screen--frame .gf-qr { flex: none; background: #fff; color: #000; border: 7px solid #fff; }
+  .screen--frame .gf-qr .qr-code { display: block; width: var(--qr); height: var(--qr); }
+  .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.4em; font-weight: 500; white-space: nowrap; }
   .screen--frame .gf-brand svg { width: 1.3em; height: 1.3em; }
-  .screen--frame .gf-foot { display: flex; align-items: flex-end; gap: 16px; }
+  .screen--frame .gf-foot { display: flex; align-items: flex-end; gap: 18px; }
   .screen--frame .gf-side .gf-panel:not(.gf-mapped) .gf-foot { flex: 1 1 0; }
   .screen--frame .gf-corner .gf-qr { position: absolute; right: 0; top: 0; }
   .screen--frame .gf-corner.gf-quadrant .gf-qr, .screen--frame .gf-corner.gf-side .gf-qr { top: auto; bottom: 0; }
@@ -92,42 +88,43 @@
   .screen--frame .gf-tall.gf-quadrant .gf-foot > :last-child { max-width: 235px; }
   .screen--frame .gf-side.gf-quadrant .gf-call { display: none; }
   .screen--frame .gf-corner.gf-quadrant .gf-foot { min-height: 72px; }
-  .screen--frame .gf-full.gf-stack .gf-panel .gf-map { position: absolute; right: 0; top: 0; width: 290px; height: 60%; }
+  .screen--frame .gf-full.gf-stack .gf-panel .gf-map { position: absolute; right: 0; top: 0; width: 235px; height: 40%; }
+  .screen--frame .gf-full.gf-stack .gf-foot { position: absolute; right: 0; bottom: 0; width: 235px; flex-direction: column; align-items: flex-start; gap: 12px; }
   .screen--frame .gf-half_horizontal.gf-side .gf-more { display: none; }
-  .screen--frame .gf-quadrant .gf-foot { gap: 9px; }
-  .screen--frame .gf-quadrant .gf-brand { font-weight: 600; letter-spacing: -0.03em; }
+  .screen--frame .gf-quadrant .gf-foot { gap: 10px; }
   .screen--frame .gf-quadrant .gf-brand svg { display: none; }
   .screen--frame .gf-main { flex: 1 1 0; width: 0; display: flex; flex-direction: column; gap: 32px; border: var(--edge) solid transparent; }
-  .screen--frame .gf-stack .gf-main { width: 100%; height: 0; border-top-width: calc(var(--edge) * 0.7); }
+  .screen--frame .gf-side .gf-main { border-left-width: 0; }
+  .screen--frame .gf-stack .gf-main { width: 100%; height: 0; }
   .screen--frame .gf-quadrant .gf-main { gap: 18px; }
   .screen--frame .gf-news { flex: 1 1 0; height: 0; display: flex; flex-flow: column wrap; place-content: flex-start; column-gap: 40px; overflow: hidden; }
   .screen--frame .gf-many { place-content: flex-start space-between; }
-  .screen--frame .gf-item { width: 100%; font: 600 var(--row, var(--news))/1.24 "Inter Variable", Inter, sans-serif; letter-spacing: -0.012em; text-wrap: pretty; }
-  .screen--frame .gf-item + .gf-item::before { content: ""; display: block; height: 1px; background: currentColor; }
-  .screen--frame .gf-item + .gf-item::before { border: solid transparent; border-width: 0.45em 0; background-clip: content-box; }
-  .screen--frame .gf-item:first-child { font: 800 var(--top, var(--lead))/1.08 "Inter Variable", Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance; }
+  .screen--frame .gf-item { width: 100%; font: 400 var(--row, var(--news))/1.22 "Newsreader", Georgia, serif; letter-spacing: -0.005em; text-wrap: pretty; }
+  .screen--frame .gf-item + .gf-item::before { content: ""; display: block; height: 0.72em; }
+  .screen--frame .gf-item:first-child { font: 400 var(--top, var(--lead))/1.08 "Newsreader", Georgia, serif; letter-spacing: -0.025em; text-wrap: balance; }
   .screen--frame .gf-one { --top: calc(var(--lead) * 1.6); }
-  .screen--frame .gf-full .gf-two, .screen--frame .gf-half_vertical .gf-two { --top: calc(var(--lead) * 1.15); --row: var(--lead); }
+  .screen--frame .gf-full .gf-two, .screen--frame .gf-half_vertical .gf-two { --top: calc(var(--lead) * 1.15); --row: calc(var(--lead) * 0.8); }
   .screen--frame .gf-full .gf-some, .screen--frame .gf-tall.gf-half_vertical .gf-some { --row: calc(var(--news) * 1.18); }
   .screen--frame .gf-full .gf-some { --top: calc(var(--lead) * 1.1); }
   .screen--frame .gf-tall .gf-one { --top: calc(var(--lead) * 1.3); }
-  .screen--frame .gf-c5 .gf-cell .gf-name { font: 700 calc(var(--name) * 0.78)/1.2 "Inter Variable", Inter, sans-serif; letter-spacing: -0.02em; }
-  .screen--frame .gf-strip { flex: none; display: grid; gap: 16px 14px; font: 500 calc(var(--text) * 0.88)/1.3 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-strip { flex: none; display: grid; gap: 18px 20px; font: 400 calc(var(--text) * 0.88)/1.4 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-c5 .gf-cell .gf-name { font: 500 calc(var(--name) * 0.84)/1.35 "Inter Variable", Inter, sans-serif; }
   .screen--frame .gf-c2 { grid-template-columns: repeat(2, 1fr); } .screen--frame .gf-c3 { grid-template-columns: repeat(3, 1fr); } .screen--frame .gf-c4 { grid-template-columns: repeat(4, 1fr); } .screen--frame .gf-c5 { grid-template-columns: repeat(5, 1fr); }
   .screen--frame .gf-strip .gf-wide { grid-column: 1 / -1; }
   .screen--frame .gf-tall .gf-strip { grid-template-columns: 1fr; gap: 10px; }
   .screen--frame .gf-tall .gf-cell { flex-flow: row wrap; column-gap: 12px; align-items: center; }
   .screen--frame .gf-tall .gf-cell > :first-child { border-top-width: 0; }
-  .screen--frame .gf-tall .gf-cell::before { content: ""; width: 100%; height: 5px; }
+  .screen--frame .gf-tall .gf-cell::before { content: ""; width: 100%; height: 7px; }
   .screen--frame .gf-tall .gf-more, .screen--frame .gf-quadrant .gf-more { display: none; }
-  .screen--frame .gf-cell { display: flex; flex-direction: column; border-top: 3px solid currentColor; min-width: 0; }
-  .screen--frame .gf-side .gf-cell > :first-child, .screen--frame .gf-stack:not(.gf-tall) .gf-cell > :first-child { border-top: 8px solid transparent; }
+  .screen--frame .gf-cell { display: flex; flex-direction: column; border-top: 1px solid currentColor; min-width: 0; }
+  .screen--frame .gf-side .gf-cell > :first-child, .screen--frame .gf-stack:not(.gf-tall) .gf-cell > :first-child { border-top: 10px solid transparent; }
   /* /gf */
   .gpp-accent { background: currentColor; }
   [class*="screen--color-"] .gpp-accent { background: var(--bg-red-color); }
   .title_bar.gpp-bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
   .title_bar.gpp-bar .image { filter: none; }
 </style>
+{% if on_frame %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&display=block">{% endif %}
 
 {% comment %}
   The screen's one big thing: what, when, and a line under it, flush left
@@ -545,12 +542,12 @@
 {% endtemplate %}
 
 {% comment %}
-  The Frame's own design, for every slot. It hangs on a wall, so it is a
-  poster and not an enlarged page: a panel of solid ink with what is next, the
-  headlines set large, and the dates or the result as a strip under them.
-  `side` puts the panel beside the page, `stack` above it. Red (and blue for
-  the blue teams' launches) are inks a Spectra 6 panel prints solid, so white
-  type on them is safe here; on any other palette the panel is black.
+  The Frame's own design, for every slot. It hangs in a living room, so it is
+  drawn like a framed print: one black ground to the edge in either theme, the
+  date and the headlines in a light serif, and red ink only for the circuit's
+  line and the logo. Black is an ink the panel prints solid; a tint would be a
+  dither, which shows as speckle. `side` puts what is next beside the
+  headlines, `stack` above them.
 {% endcomment %}
 {% template frame_screen %}
 {% assign portrait = false %}
@@ -565,7 +562,6 @@
 {% if layout == "quadrant" and portrait %}{% assign short = true %}{% endif %}
 {% if focus == "grid" and news.size < 5 %}{% assign news = grid_news %}{% endif %}
 {% assign page_map = false %}{% if news.size == 0 %}{% unless standings %}{% assign page_map = true %}{% endunless %}{% endif %}
-{% assign ink = "" %}
 {% assign flag = nil %}
 {% assign value = "" %}{% assign label = "" %}{% assign detail = "" %}{% assign weather = nil %}
 {% assign strip = "" %}
@@ -585,7 +581,6 @@
   {% assign first = off_season.agenda[0] %}
   {% if first %}
     {% assign strip = "agenda" %}{% assign label = first.name %}{% assign value = first.when %}{% assign detail = first.detail %}
-    {% case first.name %}{% when "Williams", "Alpine", "Racing Bulls", "Red Bull" %}{% assign ink = " gf-blue" %}{% endcase %}
   {% elsif off_season.lead %}
     {% assign label = off_season.lead.label %}{% assign value = off_season.lead.value %}{% assign detail = off_season.lead.detail %}
   {% endif %}
@@ -611,8 +606,8 @@
 {% assign n = top.size %}{% if bottom.size > n %}{% assign n = bottom.size %}{% endif %}
 {% assign fit = "gf-n16" %}
 {% if n < 13 %}{% assign fit = "gf-n12" %}{% endif %}{% if n < 11 %}{% assign fit = "" %}{% endif %}{% if n < 10 %}{% assign fit = "gf-n9" %}{% endif %}{% if n < 9 %}{% assign fit = "gf-n8" %}{% endif %}{% if n < 8 %}{% assign fit = "gf-n7" %}{% endif %}{% if n < 7 %}{% assign fit = "gf-n6" %}{% endif %}{% if n < 6 %}{% assign fit = "gf-n1" %}{% endif %}
-<div class="gf gf-{{ layout }} gf-{{ shape }}{% if short %} gf-corner{% unless race_finished or off_season.season_picks %} gf-plain{% endunless %}{% endif %}{% if theme == "dark" %} gf-dark{% endif %}">
-  <div class="gf-panel{{ ink }}{% if layout == "full" and race.lap and page_map == false %} gf-mapped{% endif %}">
+<div class="gf gf-{{ layout }} gf-{{ shape }}{% if short %} gf-corner{% unless race_finished or off_season.season_picks %} gf-plain{% endunless %}{% endif %}">
+  <div class="gf-panel{% if layout == "full" and race.lap and page_map == false %} gf-mapped{% endif %}">
     {% if has_race and race %}
     <div class="gf-row">
       {% if race.flag_url %}<img class="image image-dither gf-flag" src="{{ race.flag_url }}" alt="">{% endif %}
@@ -630,13 +625,13 @@
       {% if weather %}{% render "frame_weather", weather: weather %}{% endif %}
     </div>
     {% endif %}
-    {% if layout == "full" and race.lap and page_map == false %}<div class="gf-map">{% render "lap_outline", lap: race.lap, id: "frame", track: 30, inner: 10, badge: 5, align: map_align, box_class: "h--full" %}</div>{% endif %}
+    {% if layout == "full" and race.lap and page_map == false %}<div class="gf-map gf-red">{% render "lap_line", lap: race.lap, align: map_align %}</div>{% endif %}
     <div class="gf-foot">
       <div class="gf-qr">{% render "qr", url: url %}</div>
       <div>
         {% if race_finished and next_race %}{% unless layout == "quadrant" %}<div>Next race · {{ next_race.dates }}</div><div>{{ next_race.name }}</div>{% endunless %}
         {% elsif off_season.season_picks %}<div class="gf-name">{{ off_season.season_picks.title }}</div><div class="gf-call">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</div>{% endif %}
-        <div class="gf-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
+        <div class="gf-brand"><svg class="gf-red" xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
       </div>
     </div>
   </div>
@@ -647,7 +642,7 @@
       {% for row in standings.drivers limit: 10 %}<div class="gf-item"><div class="gf-row"><span>{{ row.pos }}</span><span class="grow">{{ row.name }}</span><span>{{ row.points }}</span></div></div>{% endfor %}
     </div>
     {% elsif news.size == 0 and race.lap %}
-    <div class="gf-map">{% render "lap_outline", lap: race.lap, id: "frame", corners: true, box_class: "h--full" %}</div>
+    <div class="gf-map gf-red">{% render "lap_line", lap: race.lap, align: "xMidYMid" %}</div>
     {% else %}
     <div class="gf-news{% if news.size > 7 %} gf-many{% elsif news.size == 1 %} gf-one{% elsif news.size == 2 %} gf-two{% elsif news.size < 5 %} gf-some{% endif %}">
       {% for item in news limit: 14 %}<div class="gf-item">{{ item.headline }}</div>{% endfor %}
@@ -657,6 +652,9 @@
   </div>
 </div>
 {% endtemplate %}
+
+{% comment %}The circuit as one fine line, for the Frame, with the start/finish line across it.{% endcomment %}
+{% template lap_line %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 {{ lap.width | plus: 60 }} {{ lap.height | plus: 60 }}" class="block w--full h--full" preserveAspectRatio="{{ align }} meet" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="round" aria-hidden="true"><path d="{{ lap.d }}"/><path d="M0 -26V26" transform="translate({{ lap.start.x }} {{ lap.start.y }}) rotate({{ lap.start.angle }})"/></svg>{% endtemplate %}
 
 {% template frame_weather %}<div class="gf-row"><img class="gf-icon" src="{{ weather.icon }}" alt=""><span>{{ weather.temp }}{% if weather.rain != "" %} · {{ weather.rain }}{% unless brief %} rain{% endunless %}{% endif %}</span></div>{% endtemplate %}
 

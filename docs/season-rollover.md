@@ -150,11 +150,10 @@ file that owns it, so a change there knows to update this.
 
 ## Season picks and default picks
 
-New for 2027 and not yet announced (announced by hand, on or after
-1 January 2027, by setting `SEASON_PICKS_ANNOUNCED_AT`): a pre-season prediction of
+New for 2027 and open since 22 December 2026: a pre-season prediction of
 the championship, locked at the start of testing, and a per-player default
 pick written into any session a player has not picked when it locks. Both are
-built and inert for 2026. Behaviour, the lock and what stays unannounced:
-[`season-picks.md`](season-picks.md). Each later season needs its own lock
-added to `SEASON_PICKS_LOCK_AT` in `packages/shared/src/seasonPicks.ts`, or it
+inert for 2026. Behaviour, the switch and the lock:
+[`season-picks.md`](season-picks.md). Each later season needs its own opening
+and lock (`SEASON_PICKS_OPEN_AT`, `SEASON_PICKS_LOCK_AT`) in `packages/shared/src/seasonPicks.ts`, or it
 has no season picks.

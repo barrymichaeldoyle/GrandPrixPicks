@@ -6,7 +6,7 @@ import {
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import type { Doc } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { internalMutation, internalQuery } from './_generated/server';
 import { calendarRaces } from './lib/calendarRaces';
@@ -16,7 +16,8 @@ import { wantsEmailSeasonUpdates } from './lib/notificationChannels';
 /**
  * "Season picks are open": one email to every player with season update
  * emails on, the moment a season's season picks open (`SEASON_PICKS_OPEN_AT`
- * in `packages/shared/src/seasonPicks.ts`, 1 January for 2027).
+ * in `packages/shared/src/seasonPicks.ts`, 22 December 2026 for 2027). A
+ * player who has made theirs before it is sent does not get it.
  *
  * Sent by hand, not by a cron: season picks may open before the rest of the
  * new season's work is ready, and the email should not go out until it is.
@@ -70,6 +71,21 @@ export function wantsSeasonPicksOpenEmail(user: Doc<'users'>): boolean {
     !isFamilyPlayer(user) &&
     wantsEmailSeasonUpdates(user)
   );
+}
+
+/** Whether a player has made their season picks for `season`. */
+export async function hasSeasonPicks(
+  ctx: Pick<QueryCtx, 'db'>,
+  userId: Id<'users'>,
+  season: number,
+): Promise<boolean> {
+  const row = await ctx.db
+    .query('seasonPicks')
+    .withIndex('by_user_season', (q) =>
+      q.eq('userId', userId).eq('season', season),
+    )
+    .unique();
+  return row !== null;
 }
 
 /**

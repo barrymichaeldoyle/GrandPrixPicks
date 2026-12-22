@@ -82,6 +82,17 @@ const payload = v.union(
     nextSeasonPicks: v.optional(
       v.object({ season: v.number(), openAt: v.number(), lockAt: v.number() }),
     ),
+    /**
+     * Set instead once they are open, for a reader who has not made theirs.
+     * `picksUrl` is the dashboard.
+     */
+    seasonPicksOpen: v.optional(
+      v.object({
+        season: v.number(),
+        lockAt: v.number(),
+        picksUrl: v.string(),
+      }),
+    ),
   }),
   /**
    * "Season picks are open" (`seasonPicksOpen.ts`). `raceUrl` is the
@@ -337,6 +348,17 @@ export function seasonRecapNextSeasonLine(
   return `${next.season} season picks open in ${month}: the championship Top 5 and every team-mate battle, until testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
 }
 
+/** The recap's lines above the button to next season's picks. */
+export function seasonRecapPicksOpenCopy(
+  open: { season: number; lockAt: number },
+  timezone: string | undefined,
+): { headline: string; body: string } {
+  return {
+    headline: `${open.season} season picks are open`,
+    body: `Predict the championship Top 5 and every team-mate battle before picks lock on ${dayAndMonth(open.lockAt, timezone)}.`,
+  };
+}
+
 /** Subject and body for "season picks are open". */
 export function seasonPicksOpenEmailCopy(
   open: { season: number; lockAt: number },
@@ -531,11 +553,18 @@ export const deliver = internalAction({
               args.timezone,
             )
           : undefined;
+        const open = args.payload.seasonPicksOpen;
+        const openCopy = open
+          ? seasonRecapPicksOpenCopy(open, args.timezone)
+          : undefined;
         subject = copy.subject;
         lines = [
           copy.headline,
           copy.intro,
           ...(nextSeasonLine ? ['', nextSeasonLine] : []),
+          ...(open && openCopy
+            ? ['', openCopy.headline, openCopy.body, open.picksUrl]
+            : []),
         ];
         body = (
           <SeasonRecapEmail
@@ -545,6 +574,15 @@ export const deliver = internalAction({
             headline={copy.headline}
             intro={copy.intro}
             nextSeasonLine={nextSeasonLine}
+            seasonPicks={
+              open && openCopy
+                ? {
+                    ...openCopy,
+                    season: open.season,
+                    picksUrl: open.picksUrl,
+                  }
+                : undefined
+            }
           />
         );
       } else if (args.payload.kind === 'season_lock') {

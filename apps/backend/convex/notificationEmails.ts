@@ -53,6 +53,7 @@ import {
   wantsEmailResults,
 } from './lib/notificationChannels';
 import {
+  hasSeasonPicks,
   seasonPicksOpenCampaignKey,
   wantsSeasonPicksOpenEmail,
 } from './seasonPicksOpen';
@@ -244,12 +245,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
         !wantsSeasonPicksOpenEmail(user) ||
         lockAt === null ||
         now >= lockAt ||
-        (await ctx.db
-          .query('seasonPicks')
-          .withIndex('by_user_season', (q) =>
-            q.eq('userId', user._id).eq('season', season),
-          )
-          .unique())
+        (await hasSeasonPicks(ctx, user._id, season))
       ) {
         return await cancel();
       }
@@ -269,7 +265,10 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       if (
         !wantsSeasonPicksOpenEmail(user) ||
         lockAt === null ||
-        now >= lockAt
+        now >= lockAt ||
+        // Picks can open before this is sent: no news to a player who has
+        // already made them.
+        (await hasSeasonPicks(ctx, user._id, season))
       ) {
         return await cancel();
       }
@@ -304,6 +303,14 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
       const nextSeason = race.season + 1;
       const nextOpenAt = seasonPicksOpenAt(nextSeason);
       const nextLockAt = seasonPicksLockAt(nextSeason);
+      // Once they are open, the recap asks for them instead.
+      const seasonPicksToMake =
+        nextOpenAt !== null &&
+        nextLockAt !== null &&
+        now >= nextOpenAt &&
+        now < nextLockAt &&
+        seasonPicksAnnounced(now) &&
+        !(await hasSeasonPicks(ctx, user._id, nextSeason));
       payload = {
         kind: 'season_recap',
         season: race.season,
@@ -328,6 +335,18 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
                 season: nextSeason,
                 openAt: nextOpenAt,
                 lockAt: nextLockAt,
+              },
+            }
+          : {}),
+        ...(seasonPicksToMake
+          ? {
+              seasonPicksOpen: {
+                season: nextSeason,
+                lockAt: nextLockAt,
+                picksUrl: buildDashboardEmailUrl({
+                  appUrl,
+                  campaign: 'season_recap',
+                }),
               },
             }
           : {}),

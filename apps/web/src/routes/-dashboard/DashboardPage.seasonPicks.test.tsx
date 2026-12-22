@@ -137,16 +137,12 @@ describe('DashboardPage: season picks', () => {
     container.remove();
   });
 
-  function render(announced: boolean | null) {
+  function render(announced: boolean) {
     act(() => {
       root.render(
-        announced === null ? (
+        <SeasonPicksAnnouncedProvider announced={announced}>
           <DashboardPage />
-        ) : (
-          <SeasonPicksAnnouncedProvider announced={announced}>
-            <DashboardPage />
-          </SeasonPicksAnnouncedProvider>
-        ),
+        </SeasonPicksAnnouncedProvider>,
       );
     });
     return [...container.querySelectorAll('section')].map(
@@ -155,19 +151,11 @@ describe('DashboardPage: season picks', () => {
     );
   }
 
-  it('is unannounced by default: no season picks query, no card', () => {
+  it('makes no season picks query and shows no card while unannounced', () => {
     answers = offSeasonAnswers();
-    expect(render(null)).toEqual(['dashboard-season-card (leading)']);
+    expect(render(false)).toEqual(['dashboard-season-card (leading)']);
     expect(queryArgs.get('seasonPicks:getMySeasonPicks')).toBe('skip');
     expect(queryArgs.get('seasonPicks:getSeasonPicksGrid')).toBe('skip');
-  });
-
-  it('renders the same page with the flag explicitly off', () => {
-    answers = offSeasonAnswers();
-    const withoutProvider = render(null);
-    const markup = container.innerHTML;
-    expect(render(false)).toEqual(withoutProvider);
-    expect(container.innerHTML).toBe(markup);
   });
 
   it('leads with the season picks card while they are open', () => {

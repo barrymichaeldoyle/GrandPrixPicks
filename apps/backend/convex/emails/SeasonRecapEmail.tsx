@@ -26,6 +26,16 @@ export type SeasonRecapEmailProps = {
    * reader with season update emails off, because the line promises that email.
    */
   nextSeasonLine?: string;
+  /**
+   * The next season's season picks once they are open, for a reader who has
+   * not made theirs: the one thing to do between seasons.
+   */
+  seasonPicks?: {
+    season: number;
+    headline: string;
+    body: string;
+    picksUrl: string;
+  };
   settingsUrl: string;
   unsubscribeUrl?: string;
   logoUrl: string;
@@ -41,6 +51,7 @@ export function SeasonRecapEmail({
   headline,
   intro,
   nextSeasonLine,
+  seasonPicks,
   settingsUrl,
   unsubscribeUrl,
   logoUrl,
@@ -94,7 +105,20 @@ export function SeasonRecapEmail({
               <Text style={nextSeasonText}>{nextSeasonLine}</Text>
             </Section>
           ) : null}
-          <Hr style={hr} />
+          {seasonPicks ? (
+            <Section style={nextSeason}>
+              <Text style={nextSeasonHeadline}>{seasonPicks.headline}</Text>
+              <Text style={text}>{seasonPicks.body}</Text>
+              <Button
+                className="cta-button"
+                style={button}
+                href={seasonPicks.picksUrl}
+              >
+                Make my {seasonPicks.season} season picks
+              </Button>
+            </Section>
+          ) : null}
+          <Hr style={{ ...hr, marginTop: '20px' }} />
           <Text style={footer}>
             You&apos;re receiving this because you have result notifications
             enabled.{' '}
@@ -176,6 +200,14 @@ const nextSeasonText = {
   margin: '0',
 };
 
+const nextSeasonHeadline = {
+  color: email.text,
+  fontSize: '18px',
+  fontWeight: '600' as const,
+  lineHeight: '1.25',
+  margin: '0 0 8px',
+};
+
 const headlineStyle = {
   color: email.text,
   fontSize: '24px',
@@ -225,7 +257,12 @@ export default function SeasonRecapPreview() {
       recapUrl="https://grandprixpicks.com/p/overcut/season"
       headline="That's the 2026 season"
       intro="You finished 7th of 43 with 412 points from 18 weekends. Your recap has your best weekend, your most-backed driver and every round you played."
-      nextSeasonLine="2027 season picks open in January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open."
+      seasonPicks={{
+        season: 2027,
+        headline: '2027 season picks are open',
+        body: 'Predict the championship Top 5 and every team-mate battle before picks lock on 24 February.',
+        picksUrl: 'https://grandprixpicks.com/',
+      }}
       settingsUrl="https://grandprixpicks.com/settings"
       unsubscribeUrl="https://grandprixpicks.com/settings"
       logoUrl="https://grandprixpicks.com/logo-email.png"

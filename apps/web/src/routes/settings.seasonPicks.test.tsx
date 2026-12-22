@@ -75,16 +75,12 @@ describe('/settings: default picks', () => {
     container.remove();
   });
 
-  function render(announced: boolean | null) {
+  function render(announced: boolean) {
     act(() => {
       root.render(
-        announced === null ? (
+        <SeasonPicksAnnouncedProvider announced={announced}>
           <SettingsPage />
-        ) : (
-          <SeasonPicksAnnouncedProvider announced={announced}>
-            <SettingsPage />
-          </SeasonPicksAnnouncedProvider>
-        ),
+        </SeasonPicksAnnouncedProvider>,
       );
     });
     return {
@@ -98,14 +94,10 @@ describe('/settings: default picks', () => {
   }
 
   it('is unchanged while season picks are unannounced', () => {
-    const before = {
+    expect(render(false)).toEqual({
       nav: ['Profile', 'Regional', 'Notifications', 'Family'],
       sections: ['profile', 'regional', 'notifications', 'family'],
-    };
-    expect(render(null)).toEqual(before);
-    const markup = container.innerHTML;
-    expect(render(false)).toEqual(before);
-    expect(container.innerHTML).toBe(markup);
+    });
   });
 
   it('adds the default picks section and its nav entry once announced', () => {

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { seasonPicksOpenAt } from '@grandprixpicks/shared/seasonPicks';
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +8,7 @@ import type { Id } from './_generated/dataModel';
 import {
   seasonPicksOpenEmailCopy,
   seasonRecapNextSeasonLine,
+  seasonRecapPicksOpenCopy,
 } from './emails/deliverNotificationEmail';
 import schema from './schema';
 
@@ -30,7 +32,7 @@ vi.mock('@grandprixpicks/shared/seasonPicks', async (importOriginal) => {
   };
 });
 
-const OPEN_AT = Date.parse('2027-01-01T00:00:00Z');
+const OPEN_AT = seasonPicksOpenAt(2027)!;
 const LOCK_AT = Date.parse('2027-02-24T00:00:00Z');
 
 /**
@@ -188,9 +190,123 @@ describe('seasonPicksOpen.send', () => {
       'cancelled',
     );
   });
+
+  it('cancels it for a player who has already made their season picks', async () => {
+    vi.stubEnv('NOTIFICATION_DELIVERY_ENABLED', 'true');
+    vi.stubEnv('CONVEX_SITE_URL', 'https://test.convex.site');
+    vi.setSystemTime(OPEN_AT + 60_000);
+    const { t, users } = await seed();
+    await t.run((ctx) =>
+      ctx.db.insert('seasonPicks', {
+        userId: users.player!,
+        season: 2027,
+        topFive: [],
+        teammatePicks: [],
+        submittedAt: OPEN_AT,
+        updatedAt: OPEN_AT,
+      }),
+    );
+    await t.mutation(internal.seasonPicksOpen.send, { season: 2027 });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const [job] = await t.run((ctx) =>
+      ctx.db.query('notificationEmails').collect(),
+    );
+    await t.mutation(internal.notificationEmails.send, { id: job!._id });
+    expect((await t.run((ctx) => ctx.db.get(job!._id)))?.status).toBe(
+      'cancelled',
+    );
+  });
+});
+
+/** The recap's payload for a 2026 player, sent at `now`. */
+async function recapPayload(now: number, picked = false) {
+  vi.stubEnv('NOTIFICATION_DELIVERY_ENABLED', 'true');
+  vi.stubEnv('CONVEX_SITE_URL', 'https://test.convex.site');
+  vi.setSystemTime(now);
+  const { t, users, finalRace } = await seed();
+  await t.run(async (ctx) => {
+    await ctx.db.insert('seasonStandings', {
+      userId: users.player!,
+      season: 2026,
+      totalPoints: 40,
+      raceCount: 1,
+      username: 'player',
+      updatedAt: 0,
+    });
+    if (picked) {
+      await ctx.db.insert('seasonPicks', {
+        userId: users.player!,
+        season: 2027,
+        topFive: [],
+        teammatePicks: [],
+        submittedAt: now,
+        updatedAt: now,
+      });
+    }
+  });
+  await t.mutation(internal.notificationEmails.queue, {
+    userId: users.player!,
+    raceId: finalRace,
+    kind: 'season_recap',
+  });
+  const [job] = await t.run((ctx) =>
+    ctx.db.query('notificationEmails').collect(),
+  );
+  await t.mutation(internal.notificationEmails.send, { id: job!._id });
+  const delivery = (
+    await t.run((ctx) => ctx.db.system.query('_scheduled_functions').collect())
+  ).find((fn) => fn.name.includes('deliverNotificationEmail'));
+  return (delivery!.args[0] as { payload: Record<string, unknown> }).payload;
+}
+
+describe('season picks in the season recap email', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    switchAt.at = OPEN_AT;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    switchAt.at = null;
+  });
+
+  it('asks for them while they are open', async () => {
+    const payload = await recapPayload(OPEN_AT + 60_000);
+    expect(payload.nextSeasonPicks).toBeUndefined();
+    expect(payload.seasonPicksOpen).toMatchObject({
+      season: 2027,
+      lockAt: LOCK_AT,
+    });
+    expect(
+      (payload.seasonPicksOpen as { picksUrl: string }).picksUrl,
+    ).toContain('utm_campaign=season_recap');
+  });
+
+  it('leaves them out once made, and after the lock', async () => {
+    expect(
+      (await recapPayload(OPEN_AT + 60_000, true)).seasonPicksOpen,
+    ).toBeUndefined();
+    expect((await recapPayload(LOCK_AT)).seasonPicksOpen).toBeUndefined();
+  });
+
+  it('says when they open while the switch is off', async () => {
+    switchAt.at = null;
+    const payload = await recapPayload(OPEN_AT + 60_000);
+    expect(payload.seasonPicksOpen).toBeUndefined();
+    expect(payload.nextSeasonPicks).toMatchObject({ season: 2027 });
+  });
 });
 
 describe('season picks copy', () => {
+  it('dates the recap’s picks lock in the reader’s own zone', () => {
+    expect(
+      seasonRecapPicksOpenCopy(
+        { season: 2027, lockAt: LOCK_AT },
+        'America/New_York',
+      ).body,
+    ).toContain('picks lock on 23 February');
+  });
+
   it('dates the lock in the reader’s own zone', () => {
     expect(
       seasonPicksOpenEmailCopy(
@@ -204,7 +320,7 @@ describe('season picks copy', () => {
         'Europe/London',
       ),
     ).toBe(
-      "2027 season picks open in January: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open.",
+      "2027 season picks open in December: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open.",
     );
   });
 });

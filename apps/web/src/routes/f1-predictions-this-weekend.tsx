@@ -7,7 +7,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 
 import { OffSeasonReminder } from '@/components/OffSeasonReminder';
 import { PageHeader } from '@/components/PageHeader';
-import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
+import { primaryButtonStyles } from '@/components/Button/Button';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { RaceFlag } from '@/components/RaceFlag';
 import {
@@ -96,8 +96,8 @@ function headingFor(race: NextRace, now: number): string {
 
 /**
  * Between seasons: when predictions open again, which is what a reader who
- * lands here in December came to find out. Season picks first (from 1 Jan for
- * 2027), then round 1, which opens when season picks lock at testing
+ * lands here in December came to find out. Season picks first (from 22 Dec
+ * 2026 for 2027), then round 1, which opens when season picks lock at testing
  * (`weekendPicksOpenAt`).
  */
 function offSeasonOpening(now: number) {
@@ -417,9 +417,15 @@ function PredictionsThisWeekendPage() {
             open, or, while season picks are open, make them. */}
         {!race ? (
           offSeason.picks?.phase === 'open' ? (
-            <SignInActionButton size="md" className="mt-6" data-page-cta="true">
+            // Home, not a sign-in: a visitor makes the picks there before
+            // having an account (`GuestSeasonPicks`).
+            <Link
+              to="/"
+              className={`${primaryButtonStyles('md')} mt-6`}
+              data-page-cta="true"
+            >
               Make your season picks
-            </SignInActionButton>
+            </Link>
           ) : (
             <OffSeasonReminder
               season={offSeason.season}

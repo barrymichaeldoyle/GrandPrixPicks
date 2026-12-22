@@ -11,7 +11,7 @@
  * they are not. **This is the switch, and it is thrown by hand**: set it to a
  * time (now, or a moment to come) and push. Nothing turns them on by the date
  * alone, because the season's work may not be ready on the day its season
- * picks open (1 January for 2027).
+ * picks open. For 2027 it was thrown on 22 December 2026.
  *
  * Until it is set and has passed no surface may show or link to either
  * feature: the season picks card on the dashboard, the season picks board on
@@ -36,7 +36,9 @@
  * `DEFAULT_PICKS_FIRST_SEASON` regardless, and the "picked by default" marker
  * on picks is shown whenever such a pick exists.
  */
-export const SEASON_PICKS_ANNOUNCED_AT: number | null = null;
+export const SEASON_PICKS_ANNOUNCED_AT: number | null = Date.parse(
+  '2026-12-22T00:00:00Z',
+);
 
 /**
  * Whether season picks and default picks are announced at `now`. Tests pass
@@ -54,7 +56,7 @@ export function seasonPicksAnnounced(
  *
  * Before pre-season testing, because testing is the first time anyone sees the
  * new cars run: a prediction made after it is made with information a
- * prediction made in January did not have. 2027 testing is 24-27 February in
+ * prediction made over the winter did not have. 2027 testing is 24-27 February in
  * Bahrain, so the lock is the start of its first day. A season missing from
  * this map has no season picks at all: saving is refused.
  */
@@ -65,12 +67,13 @@ const SEASON_PICKS_LOCK_AT: Readonly<Record<number, string>> = {
 /**
  * When each season's season picks open for saving, as an ISO timestamp (UTC).
  *
- * 2027 opens on New Year's Day, giving players eight weeks before the lock at
- * testing. Before it `saveMySeasonPicks` refuses. The landing page's
+ * 2027 opened on 22 December 2026, as soon as all 22 seats were settled, so
+ * the season recap and the landing page could ask for picks instead of an
+ * email address. Before it `saveMySeasonPicks` refuses. The landing page's
  * off-season hero shows this date as one of its start lights.
  */
 const SEASON_PICKS_OPEN_AT: Readonly<Record<number, string>> = {
-  2027: '2027-01-01T00:00:00Z',
+  2027: '2026-12-22T00:00:00Z',
 };
 
 /** When a season's season picks open in ms epoch, or null if it has none. */
@@ -121,7 +124,7 @@ export function defaultSeasonPicksSeason(now: number): number | null {
  *
  * Everything about default picks (creating one from a player's first weekend
  * pick, writing it into a session at its lock) checks this first. It is 2027
- * because the feature is built for that season and announced in January 2027:
+ * because the feature is built for that season:
  * the final 2026 weekend must lock and score exactly as every 2026 weekend
  * before it did, with no defaults created or applied.
  */

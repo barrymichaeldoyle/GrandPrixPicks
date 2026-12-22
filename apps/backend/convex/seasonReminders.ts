@@ -18,7 +18,7 @@ import { getCurrentSeason } from './lib/season';
  * so a visitor who would have played has nothing to do and no reason to come
  * back. The landing page's `OffSeasonHero` takes an address instead, and
  * `sendPicksOpen` writes to it once, when the next season's picks open: its
- * season picks (1 January for 2027) if it is run before they lock, else its
+ * season picks (22 December 2026 for 2027) if it is run before they lock, else its
  * first race. One email per address per season, and nothing else is ever
  * sent to it.
  */
@@ -130,12 +130,12 @@ export const list = internalQuery({
  * Run by hand, never by a cron (`docs/season-rollover.md`):
  *   scripts/gpp.mjs run seasonReminders:sendPicksOpen '{"season":2027}' --prod --apply
  *
- * While the season's season picks are open and announced (from 1 January,
- * once `SEASON_PICKS_ANNOUNCED_AT` is set, to the start of testing, for 2027)
+ * While the season's season picks are open and announced (from 22 December
+ * 2026 to the start of testing, for 2027)
  * the email is about them, and it is sent on the same day
  * as the players' own (`seasonPicksOpen:send`). After they lock it is about
  * the first race, once that is open for picks. Either way an address gets
- * one: a row sent in January is not sent again in February. Before either is
+ * one: a row sent then is not sent again in February. Before either is
  * open it refuses, so an early run sends nothing. Each row is marked in the same transaction that
  * schedules its email, so a second run never writes to the same address
  * twice. It hands over `SEND_BATCH` at a time: run it again while `remaining`

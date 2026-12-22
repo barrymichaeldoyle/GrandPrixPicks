@@ -250,13 +250,21 @@ describe('the 2027 grid against the roster', () => {
 
 describe('getSeasonPicksStatus', () => {
   it('stays off until the switch is thrown, however late it gets', () => {
-    expect(seasonPicksStatus(LOCK - 1)).toEqual({
+    expect(seasonPicksStatus(LOCK - 1, null)).toEqual({
       announced: false,
       // No installed app's clock reaches it.
       announcedAt: Number.MAX_SAFE_INTEGER,
       season: SEASON,
       lockAt: LOCK,
       isLocked: false,
+    });
+  });
+
+  it('is on for 2027 from its opening', () => {
+    expect(seasonPicksStatus(OPEN)).toMatchObject({
+      announced: true,
+      announcedAt: OPEN,
+      season: SEASON,
     });
   });
 

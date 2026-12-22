@@ -200,7 +200,9 @@ function monthOf(at: number): string {
 }
 
 /**
- * Next season's picks, once this one is over and before they open. Only the
+ * Next season's picks, once this one is over. While they are open, a button to
+ * where they are made: the dashboard, or the landing page signed out. Before
+ * that, when they open: only the
  * player whose recap it is, signed in, is told about the email, and only if
  * season update emails are on: anyone else would be promised mail nobody
  * sends them.
@@ -216,13 +218,22 @@ function NextSeasonPicks({
   const lockAt = seasonPicksLockAt(season);
   const { confirmedSignedIn } = useViewerSession();
   const me = useConvexQuery(api.users.me, confirmedSignedIn ? {} : 'skip');
-  if (
-    openAt === null ||
-    lockAt === null ||
-    seasonPicksAnnounced(Date.now()) ||
-    Date.now() >= lockAt
-  ) {
+  if (openAt === null || lockAt === null || Date.now() >= lockAt) {
     return null;
+  }
+  if (Date.now() >= openAt && seasonPicksAnnounced(Date.now())) {
+    return (
+      <section className="mb-7 border-y border-border py-4">
+        <SectionHeading>{`${season} season picks are open`}</SectionHeading>
+        <p className="text-sm text-text">
+          Predict the championship Top 5 and every team-mate battle before
+          testing starts on {dayAndMonth(lockAt)}.
+        </p>
+        <Link to="/" className={`${primaryButtonStyles('sm')} mt-3`}>
+          Make your season picks
+        </Link>
+      </section>
+    );
   }
   const isOwner = me != null && me.username === username;
   return (

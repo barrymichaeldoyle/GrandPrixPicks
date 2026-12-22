@@ -1,42 +1,35 @@
 # Season picks and default picks
 
-Two features for the 2027 season, built on 2026-12-05. Both are **unannounced**
-until someone throws the switch: the backend exists and is tested, but no page,
-push, bell or feed event links to them or is triggered by them until a player
-has a 2027 default (the default picks lines in the weekend emails and on the
-dashboard), and nothing about 2026 behaves differently.
+Two features for the 2027 season, built on 2026-12-05 and opened to players on
+2026-12-22, once every 2027 seat was settled, so that the winter's emails and
+pages ask for picks (and a sign-up) instead of an address for a waiting list.
 
-## Launching them (by hand)
+## The switch
 
-Nothing turns them on by the date. Season picks open for saving on 1 January
-(`seasonPicksOpenAt`), but the surfaces wait for the switch, because the
-season's other work may not be ready on the day:
+Season picks need two times in `packages/shared/src/seasonPicks.ts`:
+`SEASON_PICKS_OPEN_AT` (saving is refused before it) and
+`SEASON_PICKS_ANNOUNCED_AT` (no surface shows them before it). Both are
+2026-12-22T00:00:00Z for 2027. The push that sets them deploys web and Convex
+together, and the mobile app follows the backend live (below). To take the
+surfaces down, set `SEASON_PICKS_ANNOUNCED_AT` to null and push; picks already
+made are kept.
 
-1. Set `SEASON_PICKS_ANNOUNCED_AT` in `packages/shared/src/seasonPicks.ts`
-   (null today) to the moment to announce, e.g.
-   `Date.parse('2027-01-03T08:00:00Z')`, or a time already past to announce
-   at once, and push. The push deploys web and Convex together; the mobile
-   app follows the backend live (below).
-2. Once it has passed, send the two emails (next section). Both refuse while
-   the switch is off.
+The emails are separate and sent by hand (next). While the switch is off, every
+"when do they open" surface names the opening day before it and says "open
+soon" after it (`seasonPicksPhase`).
 
-Until then every "when do they open" surface says "open on 1 Jan" before
-that day and "open soon" after it (`seasonPicksPhase`), and the recap says
-"open in January". To take them back down, set it to null and push.
+While they are open, these ask for them:
 
-Three places say when they open, without linking to them, so players know to
-come back:
-
-- The season recap email (`SeasonRecapEmail`, `nextSeasonLine`) adds "2027
-  season picks open in January ... We'll email you when they open" for a
-  player with season update emails on (`wantsSeasonPicksOpenEmail`), until
-  the switch is thrown.
-- The recap page (`/p/:username/season`, `NextSeasonPicks`) says the month
-  they open and the day they lock once the season is complete, until the
-  switch is thrown; only the signed-in owner is told
-  about the email, or pointed at settings if season update emails are off.
-- The off-season landing hero (`seasonPicksSentence`) and the panel that
-  closes the public pages (`offSeasonPicksCtaCopy`).
+- The season recap email (`SeasonRecapEmail`, `seasonPicks`): a second section
+  with the lock date and a "Make my 2027 season picks" button, for a player who
+  has not made theirs when the mail is sent. With the switch off it says the
+  month they open instead (`nextSeasonLine`), only to a player with season
+  update emails on (`wantsSeasonPicksOpenEmail`).
+- The recap page (`/p/:username/season`, `NextSeasonPicks`): a button home once
+  the season is complete.
+- The off-season landing hero (`GuestSeasonPicks`), `/f1-predictions-this-weekend`
+  and the panel that closes the public pages (`offSeasonPicksCtaCopy`). None of
+  them shows the reminder form while picks are open.
 
 The **season picks open email** (`seasonPicksOpen.ts`, `SeasonPicksOpenEmail`)
 is the promise kept. It is **sent by hand**, not by a cron, so it cannot go
@@ -50,7 +43,7 @@ off (`not_announced`) and from the lock (`locked`), and fires once: it inserts t
 campaign row and fans out a `season_open` notification email to every player
 with an email and season update emails on (family players never). It links to
 the dashboard, where season picks are made. A queued email still unsent at the
-lock is cancelled. Unsubscribe category: `season_updates`.
+lock, or for a player who has made season picks since, is cancelled. Unsubscribe category: `season_updates`.
 
 The waiting list gets its one email the same day, also by hand:
 `seasonReminders:sendPicksOpen '{"season":2027}'`. Run between the opening and
@@ -88,8 +81,8 @@ per player per season, index `by_user_season`).
   (`lib/seasonPicks.ts` `loadDeclaredPairings`), not `h2hMatchups`: season
   picks open before the season is seeded. The team-mate each pick is made
   against is filled in by the server.
-- **Opening.** `SEASON_PICKS_OPEN_AT` in the same file: 2027 opens at
-  2027-01-01T00:00:00Z. Before it `saveMySeasonPicks` refuses ("Season picks
+- **Opening.** `SEASON_PICKS_OPEN_AT` in the same file: 2027 opened at
+  2026-12-22T00:00:00Z. Before it `saveMySeasonPicks` refuses ("Season picks
   are not open yet"). The surfaces appear at the same moment
   (`SEASON_PICKS_ANNOUNCED_AT`, below).
 - **Weekends wait for the lock.** A season's weekend picks open when its

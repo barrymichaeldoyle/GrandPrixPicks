@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { SEASON_PICKS_ANNOUNCED_AT, seasonPicksAnnounced } from './seasonPicks';
+import {
+  SEASON_PICKS_ANNOUNCED_AT,
+  seasonPicksAnnounced,
+  seasonPicksLockAt,
+  seasonPicksOpenAt,
+} from './seasonPicks';
 import {
   NEXT_SEASON_OPENER,
   seasonPicksPhase,
@@ -8,13 +13,20 @@ import {
   startLights,
 } from './startLights';
 
-const OPEN = Date.UTC(2027, 0, 1);
+const OPEN = seasonPicksOpenAt(2027)!;
 const LATER = Date.UTC(2027, 0, 9);
 
 describe('the season picks announcement switch', () => {
-  it('is off in the code: nothing announces itself on the day', () => {
-    expect(SEASON_PICKS_ANNOUNCED_AT).toBeNull();
-    expect(seasonPicksAnnounced(LATER)).toBe(false);
+  it('is on for 2027 from the moment picks can be saved', () => {
+    expect(SEASON_PICKS_ANNOUNCED_AT).toBe(OPEN);
+    expect(seasonPicksAnnounced(OPEN - 1)).toBe(false);
+    expect(seasonPicksAnnounced(OPEN)).toBe(true);
+    expect(seasonPicksPhase(OPEN, 2027)?.phase).toBe('open');
+    expect(seasonPicksPhase(seasonPicksLockAt(2027)!, 2027)).toBeNull();
+  });
+
+  it('announces nothing while it is null', () => {
+    expect(seasonPicksAnnounced(LATER, null)).toBe(false);
   });
 
   it('says "soon", not a passed date, while the switch is off', () => {
@@ -30,7 +42,7 @@ describe('the season picks announcement switch', () => {
   });
 
   it('names the day before it, and opens from the time it is set to', () => {
-    expect(seasonPicksPhase(OPEN - 1, 2027, null)?.opens).toBe('1 Jan');
+    expect(seasonPicksPhase(OPEN - 1, 2027, null)?.opens).toBe('22 Dec');
     expect(seasonPicksPhase(OPEN - 1, 2027, LATER)?.opens).toBe('9 Jan');
     expect(seasonPicksPhase(LATER - 1, 2027, LATER)?.phase).toBe('soon');
     expect(seasonPicksPhase(LATER, 2027, LATER)?.phase).toBe('open');

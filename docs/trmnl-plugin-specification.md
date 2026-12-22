@@ -40,7 +40,7 @@ developers since November 2025 (creator fund).
 F1 news screen and never mentions weekend picks. A reader who wants more scans
 the QR code and lands on the weekend's race page, where the site's
 own picks CTA does the converting. The one exception is the off-season while
-season picks are open (from their announcement, on or after 1 January, to the start of testing), when there is no
+season picks are open (from 22 December 2026 to the start of testing, for 2027), when there is no
 weekend to send a reader to and the screen asks for them by name (section 4). The QR link is tagged for PostHog (section 7), so the path is
 measurable.
 

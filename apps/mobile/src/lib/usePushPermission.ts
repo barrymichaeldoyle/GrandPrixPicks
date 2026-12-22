@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import {
   hasPushPermission,
   prepareNotificationChannels,
+  pushPermissionStatus,
 } from './pushRegistration';
 import { useEffect, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
@@ -22,13 +23,7 @@ export function usePushPermission() {
 
   async function refresh() {
     const perm = await Notifications.getPermissionsAsync();
-    setStatus(
-      hasPushPermission(perm)
-        ? 'granted'
-        : perm.status === 'denied'
-          ? 'denied'
-          : 'undetermined',
-    );
+    setStatus(pushPermissionStatus(perm));
     setCanAskAgain(perm.canAskAgain ?? true);
   }
 
@@ -47,13 +42,7 @@ export function usePushPermission() {
   async function requestPermission() {
     await prepareNotificationChannels();
     const perm = await Notifications.requestPermissionsAsync();
-    setStatus(
-      hasPushPermission(perm)
-        ? 'granted'
-        : perm.status === 'denied'
-          ? 'denied'
-          : 'undetermined',
-    );
+    setStatus(pushPermissionStatus(perm));
     setCanAskAgain(perm.canAskAgain ?? true);
     return hasPushPermission(perm);
   }

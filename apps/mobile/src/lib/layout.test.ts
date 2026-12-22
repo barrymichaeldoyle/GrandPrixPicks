@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutClassForWidth, tabBarHeight } from './layout';
+import {
+  layoutClassForWidth,
+  tabBarHeight,
+  tabBarPaddingBottom,
+} from './layout';
 
 describe('layoutClassForWidth', () => {
   it('keeps every phone compact, including the largest', () => {
@@ -23,14 +27,22 @@ describe('layoutClassForWidth', () => {
 
 describe('tabBarHeight', () => {
   it('is the 76pt the bar was fixed at on a Face ID iPhone', () => {
-    expect(tabBarHeight(34)).toBe(76);
+    expect(tabBarHeight(34, 'ios')).toBe(76);
   });
 
   it('does not keep the home indicator space on a phone without one', () => {
-    expect(tabBarHeight(0)).toBe(56);
+    expect(tabBarHeight(0, 'ios')).toBe(56);
   });
 
   it('follows a smaller inset, as on an iPad', () => {
-    expect(tabBarHeight(20)).toBe(62);
+    expect(tabBarHeight(20, 'ios')).toBe(62);
+  });
+
+  it('keeps the items clear of the Android navigation area', () => {
+    for (const inset of [0, 24, 48]) {
+      const items =
+        tabBarHeight(inset, 'android') - tabBarPaddingBottom(inset, 'android');
+      expect(items).toBe(50);
+    }
   });
 });

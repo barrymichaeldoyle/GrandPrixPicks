@@ -27,7 +27,8 @@ import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance, TextInputInstance } from 'react-native';
-import { Platform } from 'react-native';
+import { Keyboard, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '../../components/ui/BrandMark';
 import { captureAnalyticsEvent } from '../../lib/analytics';
@@ -45,6 +46,7 @@ import {
   NOT_READY_MESSAGE,
   authFailureReason,
   clerkMessage,
+  closedAuthBrowser,
   emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
@@ -75,6 +77,7 @@ type PendingSignUp = NonNullable<ReturnType<typeof useSignUp>['signUp']>;
 
 export function SignInScreen() {
   const { titleFontFamily } = useTypography();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { startSSOFlow } = useSSO();
   const { startAppleAuthenticationFlow } = useSignInWithApple();
@@ -125,6 +128,25 @@ export function SignInScreen() {
   function revealForm() {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 250);
   }
+
+  // Android's keyboard is often still opening 250ms after the focus, so there
+  // the first scroll had nowhere to go. Scroll again once it is up.
+  useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      timer = setTimeout(
+        () => scrollRef.current?.scrollToEnd({ animated: true }),
+        100,
+      );
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, []);
   const confirmPasswordRef = useRef<TextInputInstance>(null);
   const codeRef = useRef<TextInputInstance>(null);
 
@@ -307,10 +329,14 @@ export function SignInScreen() {
         captureAnalyticsEvent('auth_completed', { method });
         return;
       }
-      // No session, and no throw. That is a dismissed browser, a sign-in that
-      // needs more steps (2FA, more info), or Clerk's own internal `isLoaded`
-      // guard bailing before it made a request. Only the dismissal is
-      // silent-worthy; the rest have to say something.
+      // Before any status: a closed browser leaves Clerk's sign-in unfinished,
+      // and its status would read as a failure.
+      if (closedAuthBrowser(authSessionResult)) {
+        return;
+      }
+      // No session, and no throw. That is a sign-in that needs more steps (2FA,
+      // more info), or Clerk's own internal `isLoaded` guard bailing before it
+      // made a request. Both have to say something.
       if (needsUsernameOnly(ssoSignUp)) {
         askForUsername(ssoSignUp!);
         return;
@@ -323,7 +349,7 @@ export function SignInScreen() {
       if (status && status !== 'complete') {
         captureAnalyticsEvent('auth_failed', { method, reason: status });
         setError(unfinishedAuthMessage(status));
-      } else if (authSessionResult?.type !== 'cancel') {
+      } else {
         captureAnalyticsEvent('auth_failed', {
           method,
           reason: `no_session_${authSessionResult?.type ?? 'none'}`,
@@ -649,17 +675,20 @@ export function SignInScreen() {
     !loading;
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    <View
       className="flex-1 bg-page"
+      // A modal route is a card below the status bar on iOS and full screen on
+      // Android, where Close would draw under the clock.
+      style={{ paddingTop: Platform.OS === 'android' ? insets.top : 0 }}
     >
-      <ScrollView
-        contentContainerClassName="grow"
-        contentContainerStyle={READABLE_COLUMN}
-        keyboardShouldPersistTaps="handled"
-        ref={scrollRef}
-      >
-        {/* Hero.
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <ScrollView
+          contentContainerClassName="grow"
+          contentContainerStyle={READABLE_COLUMN}
+          keyboardShouldPersistTaps="handled"
+          ref={scrollRef}
+        >
+          {/* Hero.
             Natural height, never `flex-1`. As a flex child it was the only
             thing absorbing slack, so every difference between the two modes
             landed on it: sign-up adds a username field (+62) and drops the
@@ -667,324 +696,325 @@ export function SignInScreen() {
             moving the brand mark, the title and everything under them on each
             toggle. Anchored here, and with the form below anchored at both
             ends, only the fields on either side of the username row move. */}
-        {/* A way out that can be seen. The sheet is dismissable by swipe,
+          {/* A way out that can be seen. The sheet is dismissable by swipe,
             but a guest who reached it from a Follow button or a Save did not
             ask to sign in, and a full-height sheet with no control reads as a
             wall. Same control as the pick editors. */}
-        <View className="flex-row justify-end px-4 pt-2">
-          <Pressable
-            accessibilityLabel="Close"
-            accessibilityRole="button"
-            className="min-h-11 justify-center px-3"
-            hitSlop={8}
-            onPress={() => {
-              if (navigation.canGoBack()) {
-                navigation.goBack();
-                return;
-              }
-              navigation.navigate('Tabs');
-            }}
-          >
-            <Text className="text-accent">Close</Text>
-          </Pressable>
-        </View>
-        <View className="items-center justify-center gap-3 px-6 pt-4 pb-10">
-          <View className="mb-1">
-            <BrandMark />
+          <View className="flex-row justify-end px-4 pt-2">
+            <Pressable
+              accessibilityLabel="Close"
+              accessibilityRole="button"
+              className="min-h-11 justify-center px-3"
+              hitSlop={8}
+              onPress={() => {
+                if (navigation.canGoBack()) {
+                  navigation.goBack();
+                  return;
+                }
+                navigation.navigate('Tabs');
+              }}
+            >
+              <Text className="text-accent">Close</Text>
+            </Pressable>
           </View>
-          <Text
-            className="text-foreground text-4xl font-bold"
-            style={titleFontFamily ? { fontFamily: titleFontFamily } : null}
-          >
-            Grand Prix Picks
-          </Text>
-          <Text className="text-muted text-center text-base leading-[22px]">
-            Pick your Top 5. Choose who finishes ahead in each team.
-          </Text>
-        </View>
+          <View className="items-center justify-center gap-3 px-6 pt-4 pb-10">
+            <View className="mb-1">
+              <BrandMark />
+            </View>
+            <Text
+              className="text-foreground text-4xl font-bold"
+              style={titleFontFamily ? { fontFamily: titleFontFamily } : null}
+            >
+              Grand Prix Picks
+            </Text>
+            <Text className="text-muted text-center text-base leading-[22px]">
+              Pick your Top 5. Choose who finishes ahead in each team.
+            </Text>
+          </View>
 
-        {/* Actions. `flex-1` so the leftover height collects *inside* this
+          {/* Actions. `flex-1` so the leftover height collects *inside* this
             block rather than above it, which keeps the tab row, both SSO
             buttons and the divider still across a mode switch. */}
-        <View className="flex-1 gap-3 border-t border-border px-6 pt-7 pb-12">
-          {screen === 'verify' ||
-          screen === 'signInCode' ||
-          screen === 'resetCode' ? (
-            <CodeStep
-              code={code}
-              email={
-                screen === 'signInCode' ? (codeSentTo ?? 'your email') : email
-              }
-              error={error}
-              inputRef={codeRef}
-              loading={loading}
-              onBack={() => {
-                setScreen('auth');
-                setCode('');
-                setError(null);
-              }}
-              onChangeCode={(value) => {
-                setCode(value);
-                setError(null);
-              }}
-              onResend={
-                screen === 'resetCode'
-                  ? () => void handleForgotPassword()
-                  : screen === 'signInCode'
-                    ? () => void handleResendSignInCode()
-                    : undefined
-              }
-              onSubmit={() =>
-                void (screen === 'verify'
-                  ? handleVerify()
-                  : screen === 'signInCode'
-                    ? handleSignInCode()
-                    : handleResetCode())
-              }
-              submitLabel={
-                screen === 'verify'
-                  ? 'Verify email'
-                  : screen === 'signInCode'
-                    ? 'Sign in'
-                    : 'Continue'
-              }
-            />
-          ) : screen === 'username' ? (
-            <UsernameStep
-              error={error}
-              loading={loading}
-              onChangeUsername={(value) => {
-                setUsername(value);
-                setError(null);
-              }}
-              onSubmit={() => void handleChooseUsername()}
-              username={username}
-            />
-          ) : screen === 'newPassword' ? (
-            <NewPasswordStep
-              confirmPassword={confirmPassword}
-              confirmRef={confirmPasswordRef}
-              error={error}
-              loading={loading}
-              onChangeConfirmPassword={(value) => {
-                setConfirmPassword(value);
-                setError(null);
-              }}
-              onChangePassword={(value) => {
-                setPassword(value);
-                setError(null);
-              }}
-              onSubmit={() => void handleResetPassword()}
-              password={password}
-            />
-          ) : (
-            /* ── Sign in / Sign up ── */
-            <>
-              {/* Mode toggle */}
-              <View
-                accessibilityRole="tablist"
-                className="mb-1 flex-row border-b border-border"
-              >
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === 'signIn' }}
-                  className={`flex-1 items-center border-b-2 py-2.5 ${
-                    mode === 'signIn' ? 'border-accent' : 'border-transparent'
-                  }`}
-                  onPress={() => {
-                    switchMode('signIn');
-                  }}
+          <View className="flex-1 gap-3 border-t border-border px-6 pt-7 pb-12">
+            {screen === 'verify' ||
+            screen === 'signInCode' ||
+            screen === 'resetCode' ? (
+              <CodeStep
+                code={code}
+                email={
+                  screen === 'signInCode' ? (codeSentTo ?? 'your email') : email
+                }
+                error={error}
+                inputRef={codeRef}
+                loading={loading}
+                onBack={() => {
+                  setScreen('auth');
+                  setCode('');
+                  setError(null);
+                }}
+                onChangeCode={(value) => {
+                  setCode(value);
+                  setError(null);
+                }}
+                onResend={
+                  screen === 'resetCode'
+                    ? () => void handleForgotPassword()
+                    : screen === 'signInCode'
+                      ? () => void handleResendSignInCode()
+                      : undefined
+                }
+                onSubmit={() =>
+                  void (screen === 'verify'
+                    ? handleVerify()
+                    : screen === 'signInCode'
+                      ? handleSignInCode()
+                      : handleResetCode())
+                }
+                submitLabel={
+                  screen === 'verify'
+                    ? 'Verify email'
+                    : screen === 'signInCode'
+                      ? 'Sign in'
+                      : 'Continue'
+                }
+              />
+            ) : screen === 'username' ? (
+              <UsernameStep
+                error={error}
+                loading={loading}
+                onChangeUsername={(value) => {
+                  setUsername(value);
+                  setError(null);
+                }}
+                onSubmit={() => void handleChooseUsername()}
+                username={username}
+              />
+            ) : screen === 'newPassword' ? (
+              <NewPasswordStep
+                confirmPassword={confirmPassword}
+                confirmRef={confirmPasswordRef}
+                error={error}
+                loading={loading}
+                onChangeConfirmPassword={(value) => {
+                  setConfirmPassword(value);
+                  setError(null);
+                }}
+                onChangePassword={(value) => {
+                  setPassword(value);
+                  setError(null);
+                }}
+                onSubmit={() => void handleResetPassword()}
+                password={password}
+              />
+            ) : (
+              /* ── Sign in / Sign up ── */
+              <>
+                {/* Mode toggle */}
+                <View
+                  accessibilityRole="tablist"
+                  className="mb-1 flex-row border-b border-border"
                 >
-                  <Text
-                    className={`text-[13px] font-bold ${
-                      mode === 'signIn' ? 'text-foreground' : 'text-muted'
+                  <Pressable
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === 'signIn' }}
+                    className={`flex-1 items-center border-b-2 py-2.5 ${
+                      mode === 'signIn' ? 'border-accent' : 'border-transparent'
                     }`}
+                    onPress={() => {
+                      switchMode('signIn');
+                    }}
                   >
-                    Sign in
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === 'signUp' }}
-                  className={`flex-1 items-center border-b-2 py-2.5 ${
-                    mode === 'signUp' ? 'border-accent' : 'border-transparent'
-                  }`}
-                  onPress={() => {
-                    switchMode('signUp');
-                  }}
-                >
-                  <Text
-                    className={`text-[13px] font-bold ${
-                      mode === 'signUp' ? 'text-foreground' : 'text-muted'
+                    <Text
+                      className={`text-[13px] font-bold ${
+                        mode === 'signIn' ? 'text-foreground' : 'text-muted'
+                      }`}
+                    >
+                      Sign in
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === 'signUp' }}
+                    className={`flex-1 items-center border-b-2 py-2.5 ${
+                      mode === 'signUp' ? 'border-accent' : 'border-transparent'
                     }`}
+                    onPress={() => {
+                      switchMode('signUp');
+                    }}
                   >
-                    Sign up
+                    <Text
+                      className={`text-[13px] font-bold ${
+                        mode === 'signUp' ? 'text-foreground' : 'text-muted'
+                      }`}
+                    >
+                      Sign up
+                    </Text>
+                  </Pressable>
+                </View>
+
+                {!authReady ? (
+                  <Text className="text-muted pb-1 text-center text-[13px]">
+                    {NOT_READY_MESSAGE}
                   </Text>
-                </Pressable>
-              </View>
+                ) : null}
 
-              {!authReady ? (
-                <Text className="text-muted pb-1 text-center text-[13px]">
-                  {NOT_READY_MESSAGE}
-                </Text>
-              ) : null}
-
-              {/* OAuth */}
-              {Platform.OS === 'ios' ? (
+                {/* OAuth */}
+                {Platform.OS === 'ios' ? (
+                  <Pressable
+                    accessibilityLabel={
+                      isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'
+                    }
+                    accessibilityRole="button"
+                    className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-black ${
+                      authReady ? 'active:opacity-80' : 'opacity-50'
+                    }`}
+                    disabled={!authReady || loading}
+                    onPress={() => void handleApple()}
+                  >
+                    <AppleLogo />
+                    <Text className="text-[17px] font-semibold text-white">
+                      {isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'}
+                    </Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
                   accessibilityLabel={
-                    isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'
+                    isSignUp ? 'Sign up with Google' : 'Sign in with Google'
                   }
                   accessibilityRole="button"
-                  className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-black ${
+                  className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-white ${
                     authReady ? 'active:opacity-80' : 'opacity-50'
                   }`}
                   disabled={!authReady || loading}
-                  onPress={() => void handleApple()}
+                  onPress={() => void handleSSO('oauth_google')}
                 >
-                  <AppleLogo />
-                  <Text className="text-[17px] font-semibold text-white">
-                    {isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'}
+                  <GoogleLogo />
+                  <Text className="text-[17px] font-semibold text-[#3c4043]">
+                    {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
                   </Text>
                 </Pressable>
-              ) : null}
-              <Pressable
-                accessibilityLabel={
-                  isSignUp ? 'Sign up with Google' : 'Sign in with Google'
-                }
-                accessibilityRole="button"
-                className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-white ${
-                  authReady ? 'active:opacity-80' : 'opacity-50'
-                }`}
-                disabled={!authReady || loading}
-                onPress={() => void handleSSO('oauth_google')}
-              >
-                <GoogleLogo />
-                <Text className="text-[17px] font-semibold text-[#3c4043]">
-                  {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
-                </Text>
-              </Pressable>
 
-              {/* Divider */}
-              <View className="my-1 flex-row items-center gap-2.5">
-                <View className="h-px flex-1 bg-border" />
-                <Text className="text-muted text-xs">or</Text>
-                <View className="h-px flex-1 bg-border" />
-              </View>
+                {/* Divider */}
+                <View className="my-1 flex-row items-center gap-2.5">
+                  <View className="h-px flex-1 bg-border" />
+                  <Text className="text-muted text-xs">or</Text>
+                  <View className="h-px flex-1 bg-border" />
+                </View>
 
-              {/* Email / password */}
-              {isSignUp ? (
+                {/* Email / password */}
+                {isSignUp ? (
+                  <AuthField
+                    accessibilityLabel="Username"
+                    autoCapitalize="none"
+                    autoComplete="username-new"
+                    autoCorrect={false}
+                    onChangeText={(value) => {
+                      setUsername(value);
+                      setError(null);
+                    }}
+                    onFocus={revealForm}
+                    onSubmitEditing={() => emailRef.current?.focus()}
+                    submitBehavior="submit"
+                    placeholder="Username"
+                    returnKeyType="next"
+                    value={username}
+                  />
+                ) : null}
                 <AuthField
-                  accessibilityLabel="Username"
+                  accessibilityLabel="Email"
                   autoCapitalize="none"
-                  autoComplete="username-new"
+                  autoComplete="email"
                   autoCorrect={false}
-                  onChangeText={(value) => {
-                    setUsername(value);
+                  spellCheck={false}
+                  keyboardType="email-address"
+                  onChangeText={(v) => {
+                    setEmail(v);
                     setError(null);
                   }}
                   onFocus={revealForm}
-                  onSubmitEditing={() => emailRef.current?.focus()}
-                  submitBehavior="submit"
-                  placeholder="Username"
+                  onSubmitEditing={() => {
+                    passwordRef.current?.focus();
+                  }}
+                  inputRef={emailRef}
+                  placeholder="Email"
                   returnKeyType="next"
-                  value={username}
+                  // Keep the keyboard up while focus moves to the password.
+                  submitBehavior="submit"
+                  value={email}
                 />
-              ) : null}
-              <AuthField
-                accessibilityLabel="Email"
-                autoCapitalize="none"
-                autoComplete="email"
-                autoCorrect={false}
-                spellCheck={false}
-                keyboardType="email-address"
-                onChangeText={(v) => {
-                  setEmail(v);
-                  setError(null);
-                }}
-                onFocus={revealForm}
-                onSubmitEditing={() => {
-                  passwordRef.current?.focus();
-                }}
-                inputRef={emailRef}
-                placeholder="Email"
-                returnKeyType="next"
-                // Keep the keyboard up while focus moves to the password.
-                submitBehavior="submit"
-                value={email}
-              />
-              <AuthField
-                accessibilityLabel="Password"
-                autoComplete={isSignUp ? 'new-password' : 'password'}
-                onChangeText={(v) => {
-                  setPassword(v);
-                  setError(null);
-                }}
-                onFocus={revealForm}
-                onSubmitEditing={() => {
-                  void (isSignUp ? handleSignUp() : handleSignIn());
-                }}
-                inputRef={passwordRef}
-                placeholder="Password"
-                returnKeyType="go"
-                secureTextEntry
-                value={password}
-              />
-              {!isSignUp ? (
-                <TextLink
-                  align="right"
-                  disabled={loading}
-                  label="Forgot password?"
-                  onPress={() => void handleForgotPassword()}
+                <AuthField
+                  accessibilityLabel="Password"
+                  autoComplete={isSignUp ? 'new-password' : 'password'}
+                  onChangeText={(v) => {
+                    setPassword(v);
+                    setError(null);
+                  }}
+                  onFocus={revealForm}
+                  onSubmitEditing={() => {
+                    void (isSignUp ? handleSignUp() : handleSignIn());
+                  }}
+                  inputRef={passwordRef}
+                  placeholder="Password"
+                  returnKeyType="go"
+                  secureTextEntry
+                  value={password}
                 />
-              ) : null}
-              <PrimaryButton
-                enabled={canSubmit}
-                label={
-                  loading
-                    ? isSignUp
-                      ? 'Creating account…'
-                      : 'Signing in…'
-                    : isSignUp
-                      ? 'Create account'
-                      : 'Sign in'
-                }
-                onPress={() =>
-                  void (isSignUp ? handleSignUp() : handleSignIn())
-                }
-              />
-
-              <FormError message={error} />
-
-              {isSignUp ? <View nativeID="clerk-captcha" /> : null}
-
-              {/* Terms & Privacy, held at the bottom edge. */}
-              <Text className="text-muted mt-auto -mb-2 pt-3 text-center text-xs">
-                By continuing you agree to our
-              </Text>
-              <Text className="text-muted text-center text-xs">
-                <Text
-                  className="text-xs text-accent-hover underline"
-                  onPress={() =>
-                    void WebBrowser.openBrowserAsync(siteUrl('/terms'))
+                {!isSignUp ? (
+                  <TextLink
+                    align="right"
+                    disabled={loading}
+                    label="Forgot password?"
+                    onPress={() => void handleForgotPassword()}
+                  />
+                ) : null}
+                <PrimaryButton
+                  enabled={canSubmit}
+                  label={
+                    loading
+                      ? isSignUp
+                        ? 'Creating account…'
+                        : 'Signing in…'
+                      : isSignUp
+                        ? 'Create account'
+                        : 'Sign in'
                   }
-                >
-                  Terms of Service
-                </Text>
-                {' and '}
-                <Text
-                  className="text-xs text-accent-hover underline"
                   onPress={() =>
-                    void WebBrowser.openBrowserAsync(siteUrl('/privacy'))
+                    void (isSignUp ? handleSignUp() : handleSignIn())
                   }
-                >
-                  Privacy Policy
+                />
+
+                <FormError message={error} />
+
+                {isSignUp ? <View nativeID="clerk-captcha" /> : null}
+
+                {/* Terms & Privacy, held at the bottom edge. */}
+                <Text className="text-muted mt-auto -mb-2 pt-3 text-center text-xs">
+                  By continuing you agree to our
                 </Text>
-              </Text>
-            </>
-          )}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+                <Text className="text-muted text-center text-xs">
+                  <Text
+                    className="text-xs text-accent-hover underline"
+                    onPress={() =>
+                      void WebBrowser.openBrowserAsync(siteUrl('/terms'))
+                    }
+                  >
+                    Terms of Service
+                  </Text>
+                  {' and '}
+                  <Text
+                    className="text-xs text-accent-hover underline"
+                    onPress={() =>
+                      void WebBrowser.openBrowserAsync(siteUrl('/privacy'))
+                    }
+                  >
+                    Privacy Policy
+                  </Text>
+                </Text>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }

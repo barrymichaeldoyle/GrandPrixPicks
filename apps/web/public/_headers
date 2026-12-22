@@ -41,3 +41,7 @@
 /.well-known/apple-app-site-association
   content-type: application/json
   cache-control: public, max-age=3600
+
+/.well-known/assetlinks.json
+  content-type: application/json
+  cache-control: public, max-age=3600

@@ -912,7 +912,9 @@ function PushPermissionRow({
         </Text>
         <Text className="text-muted text-xs leading-[15px]">
           {isDenied
-            ? 'Push notifications are disabled in iOS settings.'
+            ? `Push notifications are disabled in ${
+                Platform.OS === 'ios' ? 'iOS' : 'Android'
+              } settings.`
             : 'Allow Grand Prix Picks to send push notifications.'}
         </Text>
       </View>

@@ -369,7 +369,7 @@ Because iOS ships first, the following are MVP release gates (Android equivalent
 - **Sentry symbolication** — set `SENTRY_AUTH_TOKEN` / org / project secrets on EAS before the first TestFlight build so crash reports arrive with readable frames.
 - **TestFlight** distribution for at least one full race weekend before App Store submission.
 
-Deferred to the Android release: FCM configuration, Play Console setup and data-safety form, Android physical-device matrix, and Play store listing.
+Deferred to the Android release: FCM configuration, Play Console setup and data-safety form, Android physical-device matrix, and Play store listing. The listing copy, data-safety answers and setup steps are drafted in `apps/mobile/PLAY_STORE.md`.
 
 ## Recommended delivery slices
 

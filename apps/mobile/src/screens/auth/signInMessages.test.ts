@@ -7,6 +7,7 @@ import {
   isAlreadySignedInError,
   needsUsernameOnly,
   unfinishedAuthMessage,
+  closedAuthBrowser,
 } from './signInMessages';
 
 describe('needsUsernameOnly', () => {
@@ -132,5 +133,15 @@ describe('authFailureReason', () => {
     );
     expect(authFailureReason(new TypeError('boom'))).toBe('error_TypeError');
     expect(authFailureReason(undefined)).toBe('unknown');
+  });
+});
+
+describe('closedAuthBrowser', () => {
+  it('is true for both platforms’ way of closing it, and nothing else', () => {
+    expect(closedAuthBrowser({ type: 'cancel' })).toBe(true);
+    expect(closedAuthBrowser({ type: 'dismiss' })).toBe(true);
+    expect(closedAuthBrowser({ type: 'success' })).toBe(false);
+    expect(closedAuthBrowser({ type: 'locked' })).toBe(false);
+    expect(closedAuthBrowser(null)).toBe(false);
   });
 });

@@ -28,6 +28,7 @@ import { DriverBadge } from '../ui/DriverBadge';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
 import { SegmentedTabs } from '../ui/SegmentedTabs';
+import { SheetSafeArea } from '../ui/SheetSafeArea';
 
 type PracticeSession = 'fp1' | 'fp2' | 'fp3';
 type CompetitiveSession = 'sprint_quali' | 'sprint' | 'quali' | 'race';
@@ -269,118 +270,120 @@ export function PracticeResultsSheet({
       presentationStyle="pageSheet"
       visible={visible}
     >
-      <View className="flex-1 bg-page">
-        <View className="flex-row items-center justify-between border-b border-border px-4 py-4">
-          <View className="flex-1 gap-1">
-            {raceName ? (
-              <View className="flex-row items-center gap-2">
-                <FlagImage raceSlug={raceSlug} />
-                <Text className="text-muted text-xs font-medium">
-                  {raceName}
-                </Text>
-              </View>
-            ) : null}
-            <Text className="text-foreground text-xl font-bold">{title}</Text>
+      <SheetSafeArea>
+        <View className="flex-1 bg-page">
+          <View className="flex-row items-center justify-between border-b border-border px-4 py-4">
+            <View className="flex-1 gap-1">
+              {raceName ? (
+                <View className="flex-row items-center gap-2">
+                  <FlagImage raceSlug={raceSlug} />
+                  <Text className="text-muted text-xs font-medium">
+                    {raceName}
+                  </Text>
+                </View>
+              ) : null}
+              <Text className="text-foreground text-xl font-bold">{title}</Text>
+            </View>
+            <Pressable
+              accessibilityLabel="Close session results"
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={onClose}
+            >
+              <Ionicons color={colors.text} name="close" size={26} />
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityLabel="Close session results"
-            accessibilityRole="button"
-            hitSlop={10}
-            onPress={onClose}
+          {/* One session has nothing to switch to, and the title names it. */}
+          {active && tabs.length > 1 ? (
+            <View className="border-b border-border px-4 py-3">
+              <SegmentedTabs
+                onChange={(tab) => {
+                  setSelected(tab);
+                  setRemembered({ tab, latest: tabs.at(-1) ?? tab });
+                  captureAnalyticsEvent('session_results_tab_selected', {
+                    session_type: tab,
+                    platform: 'mobile',
+                  });
+                }}
+                options={tabs.map((tab) => ({
+                  value: tab,
+                  // A sprint weekend with everything published is five tabs,
+                  // and "Sprint Quali" wraps at a fifth of a phone's width.
+                  label:
+                    tab === 'sprint_quali' && tabs.length > 4
+                      ? SESSION_LABELS_SHORT.sprint_quali
+                      : TAB_LABELS[tab],
+                }))}
+                value={active}
+              />
+            </View>
+          ) : null}
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="px-4 pb-10"
+            contentInsetAdjustmentBehavior="automatic"
           >
-            <Ionicons color={colors.text} name="close" size={26} />
-          </Pressable>
-        </View>
-        {/* One session has nothing to switch to, and the title names it. */}
-        {active && tabs.length > 1 ? (
-          <View className="border-b border-border px-4 py-3">
-            <SegmentedTabs
-              onChange={(tab) => {
-                setSelected(tab);
-                setRemembered({ tab, latest: tabs.at(-1) ?? tab });
-                captureAnalyticsEvent('session_results_tab_selected', {
-                  session_type: tab,
-                  platform: 'mobile',
-                });
-              }}
-              options={tabs.map((tab) => ({
-                value: tab,
-                // A sprint weekend with everything published is five tabs,
-                // and "Sprint Quali" wraps at a fifth of a phone's width.
-                label:
-                  tab === 'sprint_quali' && tabs.length > 4
-                    ? SESSION_LABELS_SHORT.sprint_quali
-                    : TAB_LABELS[tab],
-              }))}
-              value={active}
-            />
-          </View>
-        ) : null}
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="px-4 pb-10"
-          contentInsetAdjustmentBehavior="automatic"
-        >
-          {rows.map((row, index) => (
-            <View key={row.key}>
-              {index > 0 ? <View className="h-px bg-border" /> : null}
-              <View className="flex-row items-center gap-3 py-3">
-                <Text
-                  className="text-muted w-7 text-xs font-semibold"
-                  style={mono}
-                >
-                  P{row.position}
-                </Text>
-                {/* The same chip as the feed card and the race screen: the code
+            {rows.map((row, index) => (
+              <View key={row.key}>
+                {index > 0 ? <View className="h-px bg-border" /> : null}
+                <View className="flex-row items-center gap-3 py-3">
+                  <Text
+                    className="text-muted w-7 text-xs font-semibold"
+                    style={mono}
+                  >
+                    P{row.position}
+                  </Text>
+                  {/* The same chip as the feed card and the race screen: the code
                     on a sunken fill with the team's 3px bar, or the team fill
                     for a driver the viewer picked. */}
-                <DriverBadge
-                  code={row.code}
-                  fill="sunken"
-                  interactive={false}
-                  number={row.number}
-                  picked={row.pickedSlot !== undefined}
-                  size="md"
-                  team={row.team}
-                />
-                <View className="flex-1">
-                  <View className="flex-row items-center gap-1.5">
-                    <Text
-                      className="text-foreground flex-shrink text-sm"
-                      numberOfLines={1}
-                    >
-                      {row.displayName}
-                    </Text>
-                    {row.isReserve ? (
-                      <Text className="text-xs font-semibold text-accent">
-                        Reserve
+                  <DriverBadge
+                    code={row.code}
+                    fill="sunken"
+                    interactive={false}
+                    number={row.number}
+                    picked={row.pickedSlot !== undefined}
+                    size="md"
+                    team={row.team}
+                  />
+                  <View className="flex-1">
+                    <View className="flex-row items-center gap-1.5">
+                      <Text
+                        className="text-foreground flex-shrink text-sm"
+                        numberOfLines={1}
+                      >
+                        {row.displayName}
+                      </Text>
+                      {row.isReserve ? (
+                        <Text className="text-xs font-semibold text-accent">
+                          Reserve
+                        </Text>
+                      ) : null}
+                    </View>
+                    {row.detail ? (
+                      <Text className="text-muted text-xs" numberOfLines={1}>
+                        {row.detail}
                       </Text>
                     ) : null}
                   </View>
-                  {row.detail ? (
-                    <Text className="text-muted text-xs" numberOfLines={1}>
-                      {row.detail}
+                  <View className="items-end">
+                    <Text
+                      className="text-foreground text-sm font-semibold"
+                      style={mono}
+                    >
+                      {row.figure}
                     </Text>
-                  ) : null}
-                </View>
-                <View className="items-end">
-                  <Text
-                    className="text-foreground text-sm font-semibold"
-                    style={mono}
-                  >
-                    {row.figure}
-                  </Text>
-                  {row.lap ? (
-                    <Text className="text-muted text-xs" style={mono}>
-                      {row.lap}
-                    </Text>
-                  ) : null}
+                    {row.lap ? (
+                      <Text className="text-muted text-xs" style={mono}>
+                        {row.lap}
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+            ))}
+          </ScrollView>
+        </View>
+      </SheetSafeArea>
     </Modal>
   );
 }

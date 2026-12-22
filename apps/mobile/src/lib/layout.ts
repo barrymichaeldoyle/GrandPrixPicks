@@ -35,9 +35,22 @@ const TAB_BAR_MIN_BOTTOM = 14;
  * 76pt on a Face ID iPhone (34pt inset), which is what the bar was fixed at.
  * Fixed, it was also 76pt on a phone with a home button and no inset, where
  * 20pt of that was empty bar.
+ *
+ * On iOS the labels may sit in the inset beside the home indicator. Android's
+ * inset holds the gesture bar or the three navigation buttons, so there the
+ * whole inset goes below the items (`tabBarPaddingBottom`).
  */
-export function tabBarHeight(bottomInset: number): number {
+export function tabBarHeight(bottomInset: number, os: string): number {
+  if (os === 'android') {
+    return TAB_BAR_ITEMS_HEIGHT + TAB_BAR_MIN_BOTTOM + bottomInset;
+  }
   return TAB_BAR_ITEMS_HEIGHT + Math.max(bottomInset, TAB_BAR_MIN_BOTTOM);
+}
+
+const TAB_BAR_PADDING = 6;
+
+export function tabBarPaddingBottom(bottomInset: number, os: string): number {
+  return os === 'android' ? bottomInset + TAB_BAR_PADDING : TAB_BAR_PADDING;
 }
 
 /** The supporting column beside the main one in the two-column layout. */

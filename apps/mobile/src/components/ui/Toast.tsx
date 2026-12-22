@@ -1,5 +1,6 @@
 import { Ionicons } from './Ionicons';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import {
   runOnJS,
   useAnimatedStyle,
@@ -126,7 +127,9 @@ export function Toast({
       pointerEvents="none"
       style={{
         paddingBottom:
-          (aboveTabBar ? tabBarHeight(insets.bottom) : insets.bottom) + 12,
+          (aboveTabBar
+            ? tabBarHeight(insets.bottom, Platform.OS)
+            : insets.bottom) + 12,
       }}
     >
       <AnimatedView

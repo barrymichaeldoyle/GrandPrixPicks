@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.barrymichaeldoyle.grandprixpicks",
+      "sha256_cert_fingerprints": [
+        "16:0F:FC:A3:47:C9:77:BD:93:5E:F3:5D:2A:98:23:50:07:A5:40:3F:C3:19:F9:39:54:91:35:95:C3:D5:6F:A3"
+      ]
+    }
+  }
+]

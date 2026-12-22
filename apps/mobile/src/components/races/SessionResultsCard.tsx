@@ -70,7 +70,9 @@ export function SessionResultsCard({
             </Text>
           </Text>
         ) : breakdownByPredicted ? null : (
-          <Text className="text-muted text-xs italic">No picks submitted</Text>
+          <Text className="text-muted flex-1 text-right text-xs italic">
+            No picks submitted
+          </Text>
         )}
       </View>
 

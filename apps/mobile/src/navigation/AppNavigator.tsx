@@ -4,6 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { analyticsEvents } from '@grandprixpicks/shared/analytics';
 import { useRef } from 'react';
+import { Linking, Platform } from 'react-native';
 
 import { HeaderBackground } from '../components/ui/HeaderBackground';
 import { useQuery } from '../integrations/convex/query';
@@ -26,7 +27,7 @@ import { FeedScreen } from '../screens/feed/FeedScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
-import { tabBarHeight } from '../lib/layout';
+import { tabBarHeight, tabBarPaddingBottom } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { colors } from '../theme/tokens';
 import { PendingPickSubmitter } from '../components/PendingPickSubmitter';
@@ -203,8 +204,8 @@ function TabsNavigator() {
           backgroundColor: 'transparent',
           borderTopWidth: 0,
           elevation: 0,
-          height: tabBarHeight(insets.bottom),
-          paddingBottom: 6,
+          height: tabBarHeight(insets.bottom, Platform.OS),
+          paddingBottom: tabBarPaddingBottom(insets.bottom, Platform.OS),
           paddingTop: 6,
         },
       })}
@@ -240,6 +241,25 @@ function TabsNavigator() {
   );
 }
 
+const INITIAL_URL_TIMEOUT_MS = 3000;
+
+/**
+ * React Navigation waits 150ms for the link that opened the app, then shows
+ * Home. A cold start on a slow Android phone takes longer than that to answer,
+ * so a link tapped with the app closed was dropped. With no link the answer is
+ * an immediate `null`, so the longer limit costs a normal launch nothing.
+ */
+const linkingWithPatience = {
+  ...linking,
+  getInitialURL: () =>
+    Promise.race([
+      Linking.getInitialURL(),
+      new Promise<null>((resolve) => {
+        setTimeout(() => resolve(null), INITIAL_URL_TIMEOUT_MS);
+      }),
+    ]),
+};
+
 export function AppNavigator() {
   const isSignedIn = useIsSignedIn();
   const previousRouteKeyRef = useRef<string | null>(null);
@@ -256,7 +276,7 @@ export function AppNavigator() {
 
   return (
     <NavigationContainer
-      linking={linking}
+      linking={linkingWithPatience}
       onReady={() => {
         flushPendingPushRoute();
         captureCurrentScreen();

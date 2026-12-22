@@ -32,6 +32,7 @@ import { RAIL_WIDTH, READABLE_COLUMN, READABLE_MAX_WIDTH } from '../lib/layout';
 import { getLockStatusViewModel } from '../lib/lockTime';
 import { useLayoutClass } from '../lib/useLayoutClass';
 import { useCountdownNow } from '../lib/useNow';
+import { mapConvexRaceToWeekend } from '../lib/races';
 import { useRaceWeekends } from '../lib/useRaceWeekends';
 import type { RootTabParamList } from '../navigation/types';
 import { useMobileConfig } from '../providers/mobile-config';
@@ -63,15 +64,21 @@ export function RaceDetailScreen({ route }: Props) {
   const raceIndex = races.findIndex(
     (item) => item.slug === route.params.raceSlug,
   );
-  const race = raceIndex >= 0 ? races[raceIndex] : undefined;
+  const raceDoc = useQuery(
+    api.races.getRaceBySlug,
+    convexEnabled ? { slug: route.params.raceSlug } : 'skip',
+  );
+  // `races` is the current season only. A link to an earlier season's race
+  // (an old notification, a shared result) is found by its slug.
+  const race =
+    raceIndex >= 0
+      ? races[raceIndex]
+      : raceDoc
+        ? (mapConvexRaceToWeekend(raceDoc) ?? undefined)
+        : undefined;
   // Every second only inside the last day before a session; see useCountdownNow.
   const now = useCountdownNow(
     (race?.sessions ?? []).map((s) => new Date(s.startsAt).getTime()),
-  );
-
-  const raceDoc = useQuery(
-    api.races.getRaceBySlug,
-    convexEnabled && race ? { slug: race.slug } : 'skip',
   );
 
   // Only the next race takes picks, and not before its season opens for
@@ -101,7 +108,7 @@ export function RaceDetailScreen({ route }: Props) {
     convexEnabled && raceDoc ? { raceId: raceDoc._id } : 'skip',
   );
 
-  if (racesLoading) {
+  if (racesLoading || (!race && convexEnabled && raceDoc === undefined)) {
     return <LoadingScreen />;
   }
 

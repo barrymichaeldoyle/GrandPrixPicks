@@ -10,6 +10,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
         screens: {
           HomeTab: {
             path: 'feed',
+            // Keeps Home under a deep-linked race or profile, as More does
+            // below, so a link that opened the app has a back button.
+            initialRouteName: 'HomeMain' as never,
             screens: {
               HomeMain: { path: '', alias: [{ path: 'predict', exact: true }] },
               FeedEventDetail: ':feedEventId',

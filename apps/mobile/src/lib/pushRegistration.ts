@@ -48,6 +48,26 @@ export function hasPushPermission(
   return permission.status === 'granted';
 }
 
+/**
+ * Android 13+ has no "not asked yet": before the first prompt it reports
+ * `denied` with `canAskAgain: true`, which is also what it reports after one
+ * refusal, when a second prompt is still allowed. Read as a refusal, nobody
+ * was ever asked. Only `canAskAgain: false` means the answer is in Settings.
+ */
+export function pushPermissionStatus(
+  permission: Notifications.NotificationPermissionsStatus,
+): 'granted' | 'denied' | 'undetermined' {
+  if (hasPushPermission(permission)) {
+    return 'granted';
+  }
+  if (permission.status !== 'denied') {
+    return 'undetermined';
+  }
+  return Platform.OS === 'android' && permission.canAskAgain !== false
+    ? 'undetermined'
+    : 'denied';
+}
+
 async function getAndStoreToken(): Promise<string> {
   const tokenData = await Notifications.getExpoPushTokenAsync();
   await setStoredJson(TOKEN_KEY, tokenData.data);

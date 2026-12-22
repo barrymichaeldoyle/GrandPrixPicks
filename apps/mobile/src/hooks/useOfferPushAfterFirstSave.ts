@@ -8,6 +8,7 @@ import {
   hasHandledPushPrePrompt,
   markPushPrePromptHandled,
   obtainExpoPushToken,
+  pushPermissionStatus,
 } from '../lib/pushRegistration';
 
 /**
@@ -25,7 +26,7 @@ export function useOfferPushAfterFirstSave() {
       return;
     }
     const perm = await Notifications.getPermissionsAsync();
-    if (perm.status !== 'undetermined') {
+    if (pushPermissionStatus(perm) !== 'undetermined') {
       // Already granted (registration is silent) or already denied.
       await markPushPrePromptHandled();
       return;

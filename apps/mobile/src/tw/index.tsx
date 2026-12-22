@@ -22,6 +22,8 @@ import {
 import { useCssElement } from 'react-native-css';
 import Animated from 'react-native-reanimated';
 
+import { colors } from '../theme/tokens';
+
 type ClassNameProps = { className?: string };
 
 function cssElement<TProps extends object>(
@@ -63,7 +65,15 @@ const CssTextInput = cssElement(RNTextInput) as React.ComponentType<
     ClassNameProps & { ref?: React.Ref<TextInputInstance> }
 >;
 export function TextInput(props: React.ComponentProps<typeof CssTextInput>) {
-  return <CssTextInput maxFontSizeMultiplier={MAX_TEXT_SCALE} {...props} />;
+  return (
+    <CssTextInput
+      // Android only. Left alone, both are the system theme's teal.
+      cursorColor={colors.accent}
+      maxFontSizeMultiplier={MAX_TEXT_SCALE}
+      selectionHandleColor={colors.accent}
+      {...props}
+    />
+  );
 }
 export const View = cssElement(RNView);
 export const AnimatedView = Animated.createAnimatedComponent(View);

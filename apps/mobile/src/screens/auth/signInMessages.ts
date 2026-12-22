@@ -30,6 +30,16 @@ export function unfinishedAuthMessage(
   }
 }
 
+/**
+ * Whether the player closed the Google or Apple browser themselves, which
+ * needs no message. iOS reports it as `cancel`, Android as `dismiss`.
+ */
+export function closedAuthBrowser(
+  result: { type: string } | null | undefined,
+): boolean {
+  return result?.type === 'cancel' || result?.type === 'dismiss';
+}
+
 /** A social sign-up that only lacks the username, which the screen can ask for. */
 export function needsUsernameOnly(
   signUp:

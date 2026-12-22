@@ -3,125 +3,91 @@
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% if has_race and race %}
-{% assign half_vertical_news_size = "title--small lg:title--base" %}
-{% assign half_vertical_body_center = "" %}
-{% comment %}Centred only with nothing to fill the height: a thin news day otherwise gets the circuit's map below.{% endcomment %}
-{% if news.size == 0 and race.lap == nil %}{% assign half_vertical_body_center = "flex--center-y" %}{% endif %}
-<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
-  <div class="flex flex--row flex--center-y gap--medium w--full portrait:hidden">
-    <div class="grow">{% render "race_header", race: race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}</div>
-    <div class="flex-none">{% render "qr", url: race.url %}</div>
+{% comment %}One column: which weekend, what is next, one list, then the news in the height that is left.{% endcomment %}
+{% assign hv_title = "title--small lg:title--base" %}
+{% assign hv_text = "label--base lg:label--large" %}
+{% assign hv_row = "h--[22px] lg:h--[32px]" %}
+{% assign hv_news = news.size %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium lg:gap--large">
+  {% if between_rounds and upcoming.size > 0 %}
+  {% comment %}No header between rounds: the hero is the race's name and dates.{% endcomment %}
+  <div class="flex flex--row flex--top gap--medium w--full portrait:hidden">
+    <div class="grow w--min-0">{% render "hero", fit: true, label: race.short_name, value: race.dates, detail: race.circuit, size: "value--large lg:value--xlarge", label_size: "title--base portrait:title--small lg:title--xlarge lg:portrait:title--large", detail_size: hv_text, flag: race, flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", theme: theme %}</div>
+    <div class="flex-none">{% render "qr", url: race.url, size_class: "lg:w--[88px] lg:h--[88px]" %}</div>
   </div>
-  <div class="hidden portrait:block w--full">
-    {% comment %}The portrait OG is too narrow for the name beside the QR code: it wrapped to three lines.{% endcomment %}
-    <div class="flex flex--col flex--left gap--small lg:flex--row lg:flex--center-y w--full">
-      <div class="grow">{% render "race_header", race: race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}</div>
-      <div class="flex-none">{% render "qr", url: race.url %}</div>
-    </div>
+  <div class="hidden portrait:block w--full">{% render "hero", fit: true, label: race.short_name, value: race.dates, detail: race.circuit, size: "value--large lg:value--xlarge", label_size: "title--base portrait:title--small lg:title--xlarge lg:portrait:title--large", detail_size: hv_text, flag: race, flag_size: "h--[24px] w--max-[48px] lg:h--[32px] lg:w--max-[64px]", theme: theme %}</div>
+  {% render "rounds", upcoming: upcoming, limit: 4, bare: true, pad: "pr--4 portrait:pr--3 lg:portrait:pr--4", size: "table--xsmall lg:table--small", name_size: hv_title, text_size: hv_text %}
+  {% else %}
+  <div class="flex flex--row flex--center-y gap--medium w--full">
+    <div class="grow w--min-0">{% render "hv_header", race: race, theme: theme %}</div>
+    <div class="flex-none portrait:hidden">{% render "qr", url: race.url, size_class: "lg:w--[88px] lg:h--[88px]" %}</div>
   </div>
-  {% comment %}
-    The lead and what follows it are one block: with no headlines it is
-    centred as a whole, so the lead and timeline do not float apart.
-  {% endcomment %}
-  <div class="grow flex flex--col flex--stretch-x gap--medium {{ half_vertical_body_center }}">
-  <div class="flex flex--row flex--center-y gap--medium">
-    <div class="grow flex flex--col flex--center gap--xsmall">
-      {% if between_rounds and upcoming.size > 0 %}
-        <div class="w--full portrait:hidden lg:portrait:block">{% render "upcoming", upcoming: upcoming, limit: 3, size: "table--xsmall lg:table--small", title_size: "title--small lg:title--base" %}</div>
-        <div class="w--full hidden portrait:block lg:portrait:hidden">{% render "upcoming", upcoming: upcoming, limit: 3, title_size: "title--small", stacked: true %}</div>
+  {% render "hero", fit: true, label: lead.label, value: lead.value, weather: lead.weather, size: "value--large lg:value--xlarge", label_size: "title--base lg:title--xlarge", detail_size: hv_text, theme: theme %}
+  {% if focus == "result" and result %}
+    {% comment %}The hero already names a race's winner, so its list starts at second.{% endcomment %}
+    {% assign hv_from = 0 %}
+    {% if race_finished %}{% assign hv_from = 1 %}{% endif %}
+    {% render "hv_order", label: result.label, rows: result.rows, offset: hv_from, news_count: hv_news, name_size: hv_title, text_size: hv_text %}
+  {% elsif focus == "grid" %}
+    {% render "hv_order", label: "Starting grid", rows: grid, offset: 0, news_count: hv_news, name_size: hv_title, text_size: hv_text %}
+  {% else %}
+    {% comment %}The landscape OG leaves out the hero's own session while there is news to print.{% endcomment %}
+    <div class="portrait:hidden lg:hidden">
+      {% if hv_news > 0 %}
+      {% assign hv_others = schedule | where: "next", false %}
+      {% render "timeline", schedule: hv_others, limit: 4, tail: true, name: "short", size: "table--xsmall", name_size: hv_title, text_size: hv_text, row_height: hv_row, theme: theme %}
       {% else %}
-      {% render "lead", lead: lead, size: "value--large lg:value--large" %}
-      {% render "lead_weather", weather: lead.weather, stack: "portrait:", theme: theme %}
+      {% render "timeline", schedule: schedule, name: "short", size: "table--small", row_height: "h--[34px]", name_size: hv_title, text_size: hv_text, theme: theme %}
       {% endif %}
     </div>
-  </div>
-  {% if focus == "result" %}
-    {% comment %}
-      Two columns of five in landscape; one column of ten in portrait, where
-      the half is tall and narrow and two columns wrapped every name.
-    {% endcomment %}
-    <div class="flex flex--col flex--stretch-x portrait:hidden">{% render "result", result: result, limit: 10, split: true %}</div>
-    <div class="hidden portrait:block">{% render "result", result: result, limit: 10, split: false %}</div>
-    {% comment %}Under the result, the news or the map in the height left: on the landscape OG, a headline.{% endcomment %}
-    <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-result", limit: 8, headline_size: half_vertical_news_size %}</div>
-  {% else %}
-    {% comment %}
-      The landscape OG has room for three schedule rows and one headline, or
-      all five rows when there is no headline.
-      More rows start below the title bar before overflow management can
-      hide them. The taller portrait slot and the X can carry more.
-    {% endcomment %}
-    <div class="{% if news.size > 0 %}grow {% endif %}portrait:hidden lg:hidden">
-      <div class="flex flex--col flex--stretch-x gap--auto h--full {{ half_vertical_body_center }}">
-        {% if news.size > 0 %}
-          {% render "schedule", schedule: schedule, limit: 3, tail: true, size: "table--small", name: "short", fill: true, no_next: between_rounds, theme: theme %}
-        {% else %}
-          {% render "schedule", schedule: schedule, limit: 5, size: "table--small", name: "short", fill: true, no_next: between_rounds, theme: theme %}
-        {% endif %}
-        {% if news.size > 0 %}{% render "news", news: news, limit: 1, headline_size: half_vertical_news_size %}{% endif %}
-      </div>
-    </div>
-    {% comment %}
-      Below the timeline, the news or the map in the height that is left
-      (`news_fill`), on every slot but the landscape OG's, which has none.
-    {% endcomment %}
-    <div class="grow hidden portrait:block lg:portrait:hidden">
-      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
-        {% comment %}
-          Four rows even without news: the fifth, with its Next badge, crushed
-          the columns together. No badge either: the lead above names the next
-          session, and the badge pushed the table up to 15px past the slot.
-        {% endcomment %}
-        {% render "schedule", schedule: schedule, limit: 4, tail: true, size: "table--small", name: "short", no_rainfall: true, no_next: true, tight: true, fill: true, theme: theme %}
-        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-ogp", limit: 6, headline_size: half_vertical_news_size %}</div>
-      </div>
-    </div>
-    <div class="grow hidden lg:block lg:portrait:hidden">
-      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
-        {% render "schedule", schedule: schedule, limit: 5, tail: true, size: "table--base", name: "short", fill: true, no_next: between_rounds, theme: theme %}
-        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-x", limit: 8, headline_size: half_vertical_news_size %}</div>
-      </div>
-    </div>
-    {% comment %}The portrait X drops the rain columns, as the portrait OG does: with them the table ran up to 29px past the slot.{% endcomment %}
-    <div class="grow hidden lg:portrait:block">
-      <div class="flex flex--col flex--stretch-x gap--medium h--full {{ half_vertical_body_center }}">
-        {% render "schedule", schedule: schedule, limit: 5, tail: true, size: "table--base", name: "short", no_rainfall: true, fill: true, no_next: between_rounds, theme: theme %}
-        <div class="grow h--0">{% render "news_fill", news: news, lap: race.lap, id: "half-vertical-xp", limit: 14, headline_size: half_vertical_news_size %}</div>
-      </div>
-    </div>
+    <div class="hidden portrait:block lg:portrait:hidden">{% render "timeline", schedule: schedule, name: "short", size: "table--small", name_size: hv_title, text_size: hv_text, no_forecast: true, done_wide: true, theme: theme %}</div>
+    <div class="hidden lg:block lg:portrait:hidden">{% render "timeline", schedule: schedule, name: "short", size: "table--small", name_size: hv_title, text_size: hv_text, theme: theme %}</div>
+    {% comment %}Smaller times on the portrait X keep "23°C · 60% rain" on one line.{% endcomment %}
+    <div class="hidden lg:portrait:block">{% render "timeline", schedule: schedule, name: "short", size: "table--small", name_size: hv_title, text_size: "label--base", theme: theme %}</div>
   {% endif %}
-  </div>
+  {% endif %}
+  {% comment %}Under three headlines (six on the Frame on end), the circuit takes the rest of the height.{% endcomment %}
+  {% assign hv_full_news = 3 %}
+  {% if frame_portrait %}{% assign hv_full_news = 6 %}{% endif %}
+  {% if hv_news >= hv_full_news %}
+  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, lead_size: "title--base portrait:title--small lg:title--large", headline_size: hv_title, clamp: 8 %}</div>
+  {% elsif hv_news > 0 or race.lap %}
+  {% comment %}
+    The landscape OG only has room for the circuit between rounds, with one
+    headline or none. Otherwise its headlines get a fixed height, so a long one
+    drops rather than running under the title bar.
+  {% endcomment %}
+  {% assign hv_map = "hidden lg:block portrait:block" %}
+  {% if between_rounds and hv_news < 2 %}{% assign hv_map = "" %}{% endif %}
+  {% if hv_news > 0 %}
+  {% if hv_map != "" %}<div class="grow h--0 w--full portrait:hidden lg:hidden">{% render "headlines", news: news, limit: 2, lead_size: "title--base", headline_size: hv_title, clamp: 8 %}</div>{% endif %}
+  <div class="flex-none w--full {{ hv_map }}">{% render "headlines", news: news, limit: 5, headline_size: hv_title, clamp: 8 %}</div>
+  {% endif %}
+  <div class="grow h--0 w--full {{ hv_map }}">{% render "lap_outline", lap: race.lap, id: "half-vertical", track: 40, inner: 15, box_class: "h--full" %}</div>
+  {% endif %}
+  {% if race_finished and next_race %}<div class="flex-none w--full">{% render "hv_next", next_race: next_race, theme: theme %}</div>{% endif %}
+  <div class="flex-none hidden portrait:flex flex--row flex--left">{% render "qr", url: race.url, size_class: "lg:w--[88px] lg:h--[88px]" %}</div>
 </div>
 {% elsif off_season %}
-{% comment %}
-  The off-season, laid out like a weekend: round 1's header, pre-season
-  testing as the lead beside the QR code, the dates still to come before
-  testing where the timeline goes, the season picks call while it is open,
-  then the news in the rest of the slot.
-{% endcomment %}
-<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium">
-  {% if off_season.race %}{% render "race_header", race: off_season.race, name_size: "title--small lg:title--large lg:portrait:title--base", detail_size: "lg:label--large lg:portrait:label--base", flag_size: "h--[28px] w--max-[56px] lg:h--[36px] lg:w--max-[72px]", inline_flag: true, split_dates: true, theme: theme %}{% endif %}
-  {% comment %}The QR code beside the lead, not the header: beside the header it wrapped "Bahrain Grand Prix" onto three lines in portrait.{% endcomment %}
-  <div class="flex flex--row flex--center-y gap--medium w--full">
-    <div class="grow flex flex--col flex--center gap--xsmall">
-      {% if off_season.lead %}
-      {% render "lead", lead: off_season.lead, label_size: "title--small lg:title--large", size: "value--medium lg:value--xlarge" %}
-      <span class="label label--small lg:label--base">{{ off_season.lead.detail }}</span>
-      {% endif %}
-    </div>
-    {% unless off_season.season_picks %}<div class="flex-none">{% render "qr", url: off_season.url %}</div>{% endunless %}
+{% assign first = off_season.agenda[0] %}
+<div class="{{ dark_classes }}layout layout--col layout--top layout--stretch-x gap--medium lg:gap--large">
+  {% if first %}
+  <div class="flex flex--row flex--top gap--medium w--full">
+    <div class="grow w--min-0">{% render "hero", fit: true, label: first.name, value: first.when, detail: first.detail, size: "value--large lg:value--xlarge", label_size: "title--base lg:title--xlarge", detail_size: "label--base lg:label--large" %}</div>
+    {% unless off_season.season_picks %}<div class="flex-none portrait:hidden">{% render "qr", url: off_season.url, size_class: "lg:w--[88px] lg:h--[88px]" %}</div>{% endunless %}
   </div>
-  {% if off_season.lead %}{% render "checker" %}{% endif %}
-  {% render "key_dates", dates: off_season.dates, limit: 3, compact: true, size: "table--xsmall lg:table--small" %}
-  {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}
-  {% comment %}
-    h--0 with grow fixes the height before overflow measures the news, so
-    headlines that do not fit are dropped rather than drawn under the title
-    bar.
-  {% endcomment %}
-  <div class="grow h--0 w--full">
-    {% render "news", news: news, limit: 20, headline_size: "title--small lg:title--base", fill: true, top: true %}
-  </div>
+  {% comment %}With hardly any news, each date gets its detail and a taller row.{% endcomment %}
+  {% assign hv_stacked = false %}
+  {% assign hv_table = "table--xsmall lg:table--small" %}
+  {% if news.size < 2 %}{% assign hv_stacked = true %}{% assign hv_table = "table--small lg:table--large" %}{% endif %}
+  <div class="w--full">{% render "agenda", agenda: off_season.agenda, offset: 1, limit: 5, stacked: hv_stacked, short_names: true, pad: "pr--4 portrait:pr--3 lg:portrait:pr--4", size: hv_table, date_size: "label--base lg:label--large", name_size: "title--small lg:title--base", detail_size: "label--small lg:label--base" %}</div>
+  {% endif %}
+  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, lead_size: "title--base portrait:title--small lg:title--large", headline_size: "title--small lg:title--base", clamp: 8 %}</div>
+  {% if off_season.season_picks %}
+  <div class="flex-none w--full">{% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: "label--base lg:label--large", qr_size: "lg:w--[88px] lg:h--[88px]" %}</div>
+  {% else %}
+  <div class="flex-none hidden portrait:flex flex--row flex--left">{% render "qr", url: off_season.url, size_class: "lg:w--[88px] lg:h--[88px]" %}</div>
+  {% endif %}
 </div>
 {% else %}
 <div class="{{ dark_classes }}layout layout--col layout--center">

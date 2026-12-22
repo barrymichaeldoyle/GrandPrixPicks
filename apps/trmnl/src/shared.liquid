@@ -24,9 +24,8 @@
 {% assign on_frame = false %}
 {% if trmnl.device.model == "frame" %}{% assign on_frame = true %}{% endif %}
 {% comment %}
-  Turned on end, every Frame slot is as wide as the X's in portrait and a
-  third taller, so the full screen has a layout of its own (`full.liquid`):
-  the X's portrait layout, which drops blocks to fit, left that third empty.
+  Turned on end, every Frame slot is a third taller than the X's, so it has
+  room for blocks the X's portrait full screen leaves out.
 {% endcomment %}
 {% assign frame_portrait = false %}
 {% if on_frame and trmnl.device.orientation == "portrait" %}{% assign frame_portrait = true %}{% endif %}
@@ -38,185 +37,72 @@
   percentages of the slot TRMNL gives this view fit every layout and every
   mashup cell. These rules are unlayered, so they win over the Framework's.
 
-  The Frame's panel has no gray ink, so the Framework draws every gray as a
-  dot pattern, and the title bar and headline markers printed as speckle.
-  Here the title bar is a rule above the logo, and the markers are solid:
-  red on the Spectra 6 palette, as is the Next badge, black (or white in the
-  dark theme) on black and white.
+  Colour, 1-bit and Frame panels have no gray ink, so the Framework draws its
+  gray title bar as a dot pattern. Ours (`gpp-bar`) is a rule above the logo
+  on every device. Both `gpp-` rules touch only this plugin's own slot.
   The released trmnlp (0.13.2) counts CSS property names anywhere in the
   source, comments included, and fails the plugin past six, so the wrapper
   takes the Framework's m--0 p--0 and these rules use the longhand corner
-  radii and the background shorthand. Its lint passes on 10 December 2026.
+  radii and the background shorthand.
 {% endcomment %}
 <style>
   .screen--frame .gpp-frame { width: calc(100% / 1.8); height: calc(100% / 1.8); transform: scale(1.8); transform-origin: 0 0; }
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
-  .screen--frame .gpp-frame .title_bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
-  .screen--frame .gpp-frame .title_bar .image { filter: none; }
-  .screen--frame .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: currentColor; --framework-slot-item-meta-bg-image: none; }
-  .screen--frame.screen--color-6a .gpp-frame .item .meta { --framework-slot-item-meta-bg-color: var(--bg-red-color); }
-  .screen--frame.screen--color-6a .gpp-frame .label--filled { background: var(--bg-red-color); }
+  .gpp-accent { background: currentColor; }
+  [class*="screen--color-"] .gpp-accent { background: var(--bg-red-color); }
+  .title_bar.gpp-bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
+  .title_bar.gpp-bar .image { filter: none; }
 </style>
 
 {% comment %}
-  Secondary labels are gray only on the 2-bit and 4-bit palettes, the ones
-  with real gray ink. Elsewhere they stay black: a 1-bit screen dithers gray
-  text into speckle (TRMNL's reviewers flag it), and so does every colour
-  palette, which has no gray and no prefix to override it with.
+  The screen's one big thing: what, when, and a line under it, flush left
+  beside the accent bar. The bar is `gpp-accent`: red on a colour screen,
+  black (white in dark) on the rest. It is the only accent colour on the
+  screen, and no text is ever drawn in it: a black/white/yellow panel turns
+  red into yellow, which cannot be read on white.
+  `flag` (a race, optional) puts its flag before the label, at `flag_size`;
+  `icon_size` (optional) is the forecast icon's. `fit` shrinks a value too
+  long for the slot: TRMNL measures the value's own width, which at `w--full`
+  never exceeds its parent's.
 {% endcomment %}
-
-{% comment %}
-  Reusable blocks for the four layouts. The payload is built by
-  apps/web/src/lib/trmnl/payload.ts and is fully formatted there:
-  times are already in the owner's zone and language, so nothing here does
-  date arithmetic. Liquid computing "time until" would freeze whenever the
-  payload is unchanged, because TRMNL skips the redraw.
-  This file defines partials only. Each of the four view files supplies its
-  own layout container; wrapping these definitions in a layout would nest it.
-  All images use image-dither for consistent platform palette handling.
-{% endcomment %}
-
-{% comment %}
-  `w--full`: TRMNL's value fitting shrinks the value to its parent's width,
-  and in a centred flex column that parent is otherwise exactly as wide as the
-  text, so a long winner's name never shrank.
-{% endcomment %}
-{% template lead %}
-<div class="flex flex--col gap--xsmall w--full">
-  <span class="title {{ label_size | default: 'lg:title--large' }}">{{ lead.label }}</span>
-  <span class="value {{ size }}" data-value-fit="true">{{ lead.value }}</span>
-</div>
-{% endtemplate %}
-
-{% comment %}
-  Flag, race name, circuit, then round and dates. The full layout can combine
-  the circuit and round/date line; half screens put the flag beside the name
-  and the details below. The flag is decoration: in grayscale Italy, Ireland
-  and Mexico are the same three stripes, so it can never be the only thing that
-  says which race this is.
-
-  `name_size` is the race name's size, `detail_size` the circuit and round's,
-  and `flag_size` sets the flag's height, matched to the text beside it on OG
-  and X. Its width follows the flag's shape, capped for Qatar, whose file's
-  viewBox is 75:18 and stretches to fit.
-  Widths over 128px use the named scale (`lg:w--max-48` is 192px): the
-  Framework only generates bracketed sizes up to `[128px]`, and a larger one
-  silently does nothing, which squeezed every flag on the X into the OG's cap.
-  `shrink-0` keeps the shape in a narrow column, where flex shrank the width
-  and not the height.
-
-  Nothing is clamped: an ellipsis cut the dates off. The dates never split
-  ("1 – 3 May"): their spaces become non-breaking here, because the Framework's
-  label is a flex container that swallowed the space before a nested no-wrap
-  span, and it has no text no-wrap class.
-
-  The circuit and round are black, not gray: on the X, gray small labels
-  were too faint to read at arm's length, and size alone already sets them
-  below the name.
-
-  One flag image uses responsive sizing and `image-dither` for TRMNL's
-  palette conversion on every device. The frame is a black
-  box with 2px of padding (`bg--black p--0.5`), so white fields (Japan,
-  Monaco, Poland) keep an edge against the screen. It was an inline border,
-  but TRMNL's rules forbid inline styles, and the Framework has no all-sides
-  border class; 2px is its smallest padding step.
-{% endcomment %}
-{% comment %}
-  Between rounds (`between_rounds`), in the lead's place: this Grand Prix and
-  the rounds after it, each with its dates, up to `limit`. A session time
-  weeks ahead was the screen's biggest type ("Free Practice 1, Fri 25 Sept,
-  9:30"); the dates say when the weekend is, and the timeline below says the
-  rest. `size` is the table's size and `title_size` the heading's.
-  The round and dates never wrap. `stacked` puts them under the name, for the
-  portrait OG's narrow slots, where one row of three wrapped every name.
-{% endcomment %}
-{% template upcoming %}
-<div class="flex flex--col flex--stretch-x gap--xsmall w--full">
-  <span class="title {{ title_size }}">Coming up</span>
-  {% if stacked %}
-  <div class="flex flex--col flex--stretch-x gap--xsmall">
-    {% for round in upcoming limit: limit %}
-    <div class="flex flex--col flex--left gap--none">
-      <span class="title title--small">{{ round.short_name }}</span>
-      <span class="label label--small">R{{ round.round }} · {{ round.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-    </div>
-    {% endfor %}
+{% template hero %}
+<div class="flex flex--row flex--left flex--stretch-y gap--small lg:gap--medium w--full">
+  <div class="gpp-accent w--[6px] lg:w--[8px] shrink-0 self--stretch"></div>
+  <div class="grow w--min-0 flex flex--col flex--left gap--none">
+    {% if flag %}<span class="flex flex--row flex--left flex--center-y gap--small">{% render "race_flag", race: flag, flag_size: flag_size, theme: theme %}<span class="title {{ label_size }}">{{ label }}</span></span>
+    {% else %}<span class="title {{ label_size }}">{{ label }}</span>{% endif %}
+    <span class="value {{ size }}{% unless fit %} w--full{% endunless %} text--left" data-value-fit="true">{{ value }}</span>
+    {% if detail and detail != "" %}<span class="label {{ detail_size }}">{{ detail }}</span>{% endif %}
+    {% if weather %}{% render "forecast", weather: weather, text_size: detail_size, icon_size: icon_size, theme: theme %}{% endif %}
   </div>
-  {% else %}
-  <table class="table w--full {{ size }}">
-    <tbody>
-      {% for round in upcoming limit: limit %}
-      <tr>
-        <td class="w--0"><span class="label lg:label--large value--tnums pr--2">R{{ round.round }}</span></td>
-        <td><span class="title title--small lg:title--base pr--2">{{ round.short_name }}</span></td>
-        <td class="w--0 text--right"><span class="label lg:label--large value--tnums">{{ round.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
 </div>
 {% endtemplate %}
 
 {% comment %}
-  The off-season's dates to come (launches, liveries, F1's season launch),
-  drawn as the weekend timeline draws its sessions: who in the title face,
-  then the weekday and date, then what and where. `stacked` puts what and
-  where under the name, with the date on the right, for a column with room;
-  `compact` puts the name and date on one line and what and where under
-  both, for a slot too narrow for the detail beside the date.
-  `limit` caps the rows; `size` is the table size; `big` steps the type up
-  for a column with room to spare (the full screen in landscape).
+  The off-season's dates after the hero's (`off_season.agenda` from `offset`),
+  one line each: the date, then what, then where. The date column fits its
+  widest date, so the names line up. `stacked` puts where under what, and
+  `flags` puts an entry's flag (round 1's) before its detail. `short_names` writes
+  "Bahrain GP", for a narrow slot.
 {% endcomment %}
-{% template key_dates %}
-{% if dates and dates.size > 0 %}
-{% if big %}
-  {% assign kd_name = "title--base lg:title--large" %}
-  {% assign kd_date = "label--large lg:label--xlarge" %}
-  {% assign kd_detail = "label--base lg:label--large" %}
-  {% assign kd_weekday = "w--[40px] lg:w--[60px]" %}
-  {% assign kd_row = "h--[28px] lg:h--[44px]" %}
-{% else %}
-  {% assign kd_name = "title--small lg:title--base" %}
-  {% assign kd_date = "label--base lg:label--large" %}
-  {% assign kd_detail = "label--small lg:label--base" %}
-  {% assign kd_weekday = "w--[34px] lg:w--[48px]" %}
-  {% assign kd_row = "h--[22px] lg:h--[32px]" %}
-{% endif %}
+{% template agenda %}
+{% if agenda.size > offset %}
 <table class="table w--full {{ size }}">
   <tbody>
-    {% for date in dates limit: limit %}
+    {% for entry in agenda limit: limit offset: offset %}
     <tr>
-      {% if compact %}
+      <td class="w--0"><span class="label {{ date_size }} value--tnums {{ pad | default: "pr--4" }}">{{ entry.when | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span></td>
       <td>
-        <span class="flex flex--col flex--stretch-x gap--none py--1">
-          <span class="flex flex--row flex--center-y gap--small">
-            <span class="title {{ kd_name }} grow">{{ date.name }}</span>
-            <span class="label {{ kd_date }} value--tnums shrink-0">{{ date.weekday }}&nbsp;{{ date.day | replace: " ", "&nbsp;" }}</span>
-          </span>
-          <span class="label {{ kd_detail }}">{{ date.detail }}</span>
-        </span>
-      </td>
-      {% elsif stacked %}
-      <td>
+        {% if stacked %}
         <span class="flex flex--col flex--left gap--none py--1">
-          <span class="title {{ kd_name }}">{{ date.name }}</span>
-          <span class="label {{ kd_detail }}">{{ date.detail }}</span>
+          <span class="title {{ name_size }}">{{ entry.name }}</span>
+          {% if flags and entry.flag_url %}<span class="flex flex--row flex--left flex--center-y gap--xsmall">{% render "race_flag", race: entry, flag_size: "h--[12px] w--max-6 lg:h--[18px] lg:w--max-9", theme: theme %}<span class="label {{ detail_size }}">{{ entry.detail }}</span></span>
+          {% else %}<span class="label {{ detail_size }}">{{ entry.detail }}</span>{% endif %}
         </span>
+        {% else %}
+        <span class="title {{ name_size }}">{% if short_names %}{{ entry.name | replace: "Grand Prix", "GP" }}{% else %}{{ entry.name }}{% endif %}</span>
+        {% endif %}
       </td>
-      <td class="w--0 text--right">
-        <span class="label {{ kd_date }} value--tnums">{{ date.weekday }}&nbsp;{{ date.day | replace: " ", "&nbsp;" }}</span>
-      </td>
-      {% else %}
-      <td class="w--0"><span class="flex flex--row flex--left flex--center-y {{ kd_row }}"><span class="title {{ kd_name }} pr--3">{{ date.name | replace: " ", "&nbsp;" }}</span></span></td>
-      <td class="w--0">
-        <span class="flex flex--row flex--left flex--center-y">
-          <span class="label {{ kd_date }} {{ kd_weekday }} shrink-0">{{ date.weekday }}</span>
-          <span class="label {{ kd_date }} value--tnums pr--3">{{ date.day | replace: " ", "&nbsp;" }}</span>
-        </span>
-      </td>
-      <td><span class="label {{ kd_detail }}">{{ date.detail }}</span></td>
-      {% endif %}
     </tr>
     {% endfor %}
   </tbody>
@@ -224,39 +110,252 @@
 {% endif %}
 {% endtemplate %}
 
-{% template race_header %}
-{% if inline_flag %}
-<div class="flex flex--col flex--left gap--none">
-  <div class="flex flex--row flex--left flex--center-y gap--small">
-    {% render "race_flag", race: race, flag_size: flag_size, theme: theme %}
-    <span class="title {{ name_size }}">{{ race.name }}</span>
-  </div>
-  {% if split_dates %}
-    {% comment %}The circuit alone, then the round and dates: no line starts or ends on a dot.{% endcomment %}
-    {% if race.circuit %}<span class="label label--small {{ detail_size }}">{{ race.circuit }}</span>{% endif %}
-    <span class="label label--small {{ detail_size }}">Round&nbsp;{{ race.round }} · {{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-  {% else %}
-    <span class="label label--small {{ detail_size }}">{% if race.circuit %}{{ race.circuit }} · {% endif %}Round&nbsp;{{ race.round }} · {{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-  {% endif %}
-</div>
-{% else %}
-<div class="flex flex--row flex--left flex--center-y gap--medium">
-  {% render "race_flag", race: race, flag_size: flag_size, theme: theme %}
-  <div class="flex flex--col flex--left gap--none">
-    <span class="title {{ name_size }}">{{ race.name }}</span>
-    {% if compact_details %}
-      {% comment %}One line in landscape; in portrait the circuit, then the round and dates.{% endcomment %}
-      <span class="flex flex--row portrait:flex--col portrait:flex--left gap--none">
-        {% if race.circuit %}<span class="label {{ detail_size }}">{{ race.circuit }}<span class="portrait:hidden">&nbsp;·&nbsp;</span></span>{% endif %}
-        <span class="label {{ detail_size }}">Round {{ race.round }} · {{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-      </span>
-    {% else %}
-      {% if race.circuit %}<span class="label label--small {{ detail_size }}">{{ race.circuit }}</span>{% endif %}
-      <span class="label label--small {{ detail_size }}">Round {{ race.round }} · {{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-    {% endif %}
-  </div>
-</div>
+{% comment %}
+  A session's forecast on one line: icon, temperature, and the chance of rain
+  when it is worth mentioning. No wind and no rainfall figure: the reader
+  wants to know whether it will rain. `brief` leaves out the word "rain" for a
+  row, where 12-hour times wrapped it; the icon says it.
+{% endcomment %}
+{% template forecast %}
+{% if weather %}
+<span class="flex flex--row flex--left flex--center-y gap--xsmall">
+  <img class="image image-dither shrink-0 {{ icon_size | default: "w--[22px] h--[22px] lg:w--[32px] lg:h--[32px]" }}{% if theme == "dark" %} invert{% endif %}" src="{{ weather.icon }}" alt="">
+  <span class="label {{ text_size }} value--tnums">{{ weather.temp }}{% if weather.rain != "" %}&nbsp;· {{ weather.rain }}{% unless brief %}&nbsp;rain{% endunless %}{% endif %}</span>
+</span>
 {% endif %}
+{% endtemplate %}
+
+{% comment %}
+  The weekend, one line a session: name, time, then its top three once it has
+  run or its forecast until then. No "Next" badge: the hero is the next
+  session. `name` picks the row label ("label", "name" or "short"); `tail`
+  keeps the last `limit` rows; `no_forecast` leaves the upcoming rows bare;
+  `done_wide` gives a finished row's time to its top three, for a narrow slot.
+  `pad`, here and in `agenda`, is the space after the first columns;
+  `icon_size` (optional) is the forecast icon's.
+{% endcomment %}
+{% template timeline %}
+{% if schedule.size > 0 %}
+{% assign tl_limit = limit | default: 99 %}
+{% assign tl_offset = 0 %}
+{% if tail and schedule.size > tl_limit %}{% assign tl_offset = schedule.size | minus: tl_limit %}{% endif %}
+<table class="table w--full {{ size }}">
+  <tbody>
+    {% for row in schedule limit: tl_limit offset: tl_offset %}
+    <tr>
+      <td class="w--0"><span class="flex flex--row flex--left flex--center-y {{ row_height | default: "h--[24px] lg:h--[34px]" }}"><span class="title {{ name_size }} {{ pad | default: "pr--4" }}">{{ row[name] | replace: " ", "&nbsp;" }}</span></span></td>
+      {% assign tl_wide = false %}
+      {% if done_wide and row.state == "done" %}{% assign tl_wide = true %}{% endif %}
+      {% unless tl_wide %}<td class="w--0"><span class="label {{ text_size }} value--tnums {{ pad | default: "pr--4" }}">{{ row.when | replace: " ", "&nbsp;" }}</span></td>{% endunless %}
+      <td{% if tl_wide %} colspan="2"{% endif %}>
+        {% if row.state == "done" %}<span class="label {{ text_size }}">{{ row.top3 | join: "&nbsp; " }}</span>
+        {% elsif row.state == "awaiting" %}<span class="label {{ text_size }}">Awaiting result</span>
+        {% elsif row.weather %}{% unless no_forecast %}{% render "forecast", weather: row.weather, brief: true, text_size: text_size, icon_size: icon_size, theme: theme %}{% endunless %}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endtemplate %}
+
+{% comment %}
+  A session's finishing order, `limit` rows from `offset`: position, name, and
+  with `gaps` the gap. `key` is "name", "code" or "last" (the surname). The caller draws the heading.
+  `value_key` puts another field in the gap's place ("points"), `gap_size`
+  sizes it apart from the position, and `pad` sets the space after that.
+{% endcomment %}
+{% template order %}
+{% assign order_value = value_key | default: "gap" %}
+{% assign order_gap_size = gap_size | default: text_size %}
+<table class="table w--full {{ size }}">
+  <tbody>
+    {% for row in rows limit: limit offset: offset %}
+    <tr>
+      <td class="w--0"><span class="label {{ text_size }} value--tnums {{ pad | default: "pr--4" }}">{% if row.status and row.status != "" %}{{ row.status }}{% else %}{{ row.pos }}{% endif %}</span></td>
+      <td><span class="title {{ name_size }}">{% if key == "last" %}{{ row.name | split: " " | last }}{% else %}{{ row[key] }}{% endif %}</span></td>
+      {% if gaps %}<td class="w--0 text--right"><span class="label {{ order_gap_size }} value--tnums">{{ row[order_value] | replace: " ", "&nbsp;" }}</span></td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endtemplate %}
+
+{% comment %}
+  Headlines without markers: a rule between them is enough. `lead_size` sets
+  the first one bigger, as a front page does; leave it out where the slot
+  holds only one or two. The parent needs a fixed height (`grow h--0`), and
+  TRMNL's overflow script drops the headlines that do not fit. `natural` skips
+  both, for one or two headlines with something under them.
+  `gap` (optional) is the space around the rules.
+{% endcomment %}
+{% template headlines %}
+<div class="flex flex--col flex--left flex--top {{ gap | default: "gap--small" }} w--full{% unless natural %} h--full{% endunless %}"{% unless natural %} data-overflow="true"{% endunless %}>
+  {% if news.size == 0 %}<span class="label {{ headline_size }}">No news yet.</span>{% endif %}
+  {% for item in news limit: limit %}
+  <div class="item">
+    <div class="content">
+      <span class="title {% if forloop.first and lead_size %}{{ lead_size }}{% else %}{{ headline_size }}{% endif %}" data-clamp="{{ clamp | default: 3 }}">{{ item.headline }}</span>
+    </div>
+  </div>
+  {% unless forloop.last %}<div class="divider divider--h"></div>{% endunless %}
+  {% endfor %}
+</div>
+{% endtemplate %}
+
+{% comment %}
+  The half vertical's own parts. `hv_header`: the short race name, which stays
+  on one line in the portrait OG's 225px, and the circuit on the X only.
+{% endcomment %}
+{% template hv_header %}
+<div class="flex flex--row flex--left flex--center-y gap--small lg:gap--medium">
+  {% render "race_flag", race: race, flag_size: "h--[36px] w--max-[64px] lg:h--[56px] lg:w--max-[112px] lg:portrait:h--[48px] lg:portrait:w--max-[88px]", theme: theme %}
+  <div class="flex flex--col flex--left gap--none">
+    <span class="title title--base lg:title--xlarge lg:portrait:title--large portrait:title--small">{{ race.short_name }}</span>
+    <span class="label label--base lg:label--large">{{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  A heading and a finishing order down to P3 on the landscape OG (P5 with one
+  headline, P7 with none), P5 on the X, and P10 in portrait on a thin news day,
+  which would leave the foot of the slot blank. `offset` skips the winner.
+{% endcomment %}
+{% template hv_order %}
+{% assign hv_few = 3 %}
+{% if news_count == 1 %}{% assign hv_few = 5 %}{% endif %}
+{% if news_count == 0 %}{% assign hv_few = 7 %}{% endif %}
+{% assign hv_some = 5 | minus: offset %}
+{% assign hv_portrait = 5 %}
+{% if news_count < 6 %}{% assign hv_portrait = 10 %}{% endif %}
+{% assign hv_few = hv_few | minus: offset %}
+{% assign hv_portrait = hv_portrait | minus: offset %}
+<div class="flex flex--col flex--stretch-x gap--xsmall w--full">
+  <span class="title {{ name_size }}">{{ label }}</span>
+  <div class="portrait:hidden lg:hidden">{% render "order", rows: rows, limit: hv_few, offset: offset, key: "name", size: "table--xsmall", name_size: name_size, text_size: text_size %}</div>
+  <div class="hidden lg:block lg:portrait:hidden">{% render "order", rows: rows, limit: hv_some, offset: offset, key: "name", size: "table--small", name_size: name_size, text_size: text_size %}</div>
+  <div class="hidden portrait:block">{% render "order", rows: rows, limit: hv_portrait, offset: offset, key: "name", size: "table--xsmall lg:table--small", name_size: name_size, text_size: text_size %}</div>
+</div>
+{% endtemplate %}
+
+{% template hv_next %}
+<div class="flex flex--row flex--left flex--center-y gap--small lg:gap--medium">
+  {% render "race_flag", race: next_race, flag_size: "h--[28px] w--max-[56px] lg:h--[48px] lg:w--max-[88px]", theme: theme %}
+  <div class="flex flex--col flex--left gap--none">
+    <span class="label label--base lg:label--large">Next race<span class="portrait:hidden">&nbsp;· {{ next_race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span></span>
+    <span class="title title--small lg:title--base">{{ next_race.name | replace: "Grand Prix", "GP" }}</span>
+    <span class="label label--base lg:label--large hidden portrait:block">{{ next_race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  The full screen's top ten under its heading, in two columns of five: by code
+  in landscape's narrow column, by surname in portrait.
+{% endcomment %}
+{% template full_top_ten %}
+{% assign ten_size = "table--xsmall lg:table--base" %}
+{% assign ten_text = "label--base lg:label--large" %}
+<div class="flex flex--col flex--stretch-x gap--small w--full">
+  <span class="title {{ name_size }}">{{ label }}</span>
+  <div class="flex flex--row flex--top gap--medium lg:gap--large w--full portrait:hidden">
+    <div class="grow">{% render "order", rows: rows, limit: 5, offset: 0, key: "code", gaps: gaps, size: ten_size, name_size: name_size, text_size: ten_text, gap_size: "label--small lg:label--base", pad: "pr--2 lg:pr--3" %}</div>
+    <div class="grow">{% render "order", rows: rows, limit: 5, offset: 5, key: "code", gaps: gaps, size: ten_size, name_size: name_size, text_size: ten_text, gap_size: "label--small lg:label--base", pad: "pr--2 lg:pr--3" %}</div>
+  </div>
+  <div class="hidden portrait:flex flex--row flex--top portrait:gap--xxlarge w--full">
+    <div class="grow">{% render "order", rows: rows, limit: 5, offset: 0, key: "last", gaps: gaps, size: ten_size, name_size: name_size, text_size: ten_text, gap_size: "label--small lg:label--base", pad: "pr--2 lg:pr--3" %}</div>
+    <div class="grow">{% render "order", rows: rows, limit: 5, offset: 5, key: "last", gaps: gaps, size: ten_size, name_size: name_size, text_size: ten_text, gap_size: "label--small lg:label--base", pad: "pr--2 lg:pr--3" %}</div>
+  </div>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  Between rounds, the rounds after the hero's (`upcoming` starts with it): the
+  dates and the race, drawn as the off-season's agenda is. `bare` drops "GP"
+  for a narrow slot.
+{% endcomment %}
+{% template rounds %}
+{% if upcoming.size > 1 %}
+<table class="table w--full {{ size }}">
+  <tbody>
+    {% for round in upcoming limit: limit offset: 1 %}
+    <tr>
+      <td class="w--0"><span class="label {{ text_size }} value--tnums {{ pad | default: "pr--4" }}">{{ round.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span></td>
+      <td><span class="title {{ name_size }}">{% if bare %}{{ round.short_name | replace: " GP", "" }}{% else %}{{ round.short_name }}{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endtemplate %}
+
+{% comment %}
+  The half_horizontal layout's own pieces. The race on one line, its dates at
+  the far end; a long name gives way to the short one.
+{% endcomment %}
+{% template half_horizontal_header %}
+<div class="flex flex--row flex--center-y gap--small w--full">
+  {% render "race_flag", race: race, flag_size: "h--[20px] w--max-[40px] lg:h--[28px] lg:w--max-[56px]", theme: theme %}
+  <span class="title title--small lg:title--base grow">{% if race.name.size > 21 %}{{ race.short_name }}{% else %}{{ race.name }}{% endif %}</span>
+  <span class="label label--small lg:label--large shrink-0">{{ race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  A heading and the top of an order. The heading sits beside the rows, not
+  above: the landscape OG's slot is a row too short for it. In lg portrait,
+  `tall` rows under it, where the column is narrow and has the height.
+{% endcomment %}
+{% template half_horizontal_order %}
+<div class="flex flex--row flex--top gap--small w--full lg:portrait:hidden">
+  <div class="w--[96px] lg:w--[128px] shrink-0 pt--0.5"><span class="title {{ name_size }}">{{ label }}</span></div>
+  <div class="grow w--min-0 lg:hidden">{% render "order", rows: rows, limit: 3, offset: 0, key: "name", gaps: false, size: size, text_size: text_size, name_size: name_size %}</div>
+  <div class="grow w--min-0 hidden lg:block">{% render "order", rows: rows, limit: 4, offset: 0, key: "name", gaps: gaps, size: size, text_size: text_size, name_size: name_size %}</div>
+</div>
+<div class="hidden lg:portrait:block">
+  <span class="title {{ name_size }}">{{ label }}</span>
+  {% render "order", rows: rows, limit: tall, offset: 0, key: "name", gaps: gaps, size: size, text_size: text_size, name_size: name_size %}
+</div>
+{% endtemplate %}
+
+{% template half_horizontal_next %}
+{% capture next_line %}Next race · {{ next_race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}{% endcapture %}
+<div class="flex flex--row flex--center-y gap--small w--full">
+  {% render "race_flag", race: next_race, flag_size: "h--[20px] w--max-[40px] lg:h--[28px] lg:w--max-[56px]", theme: theme %}
+  <div class="grow flex flex--col flex--left gap--none">
+    <span class="title title--small lg:title--base">{{ next_race.name | replace: "Grand Prix", "GP" }}</span>
+    <span class="hidden lg:portrait:block label label--base">{{ next_line }}</span>
+  </div>
+  <span class="label label--small lg:label--large shrink-0 lg:portrait:hidden">{{ next_line }}</span>
+</div>
+{% endtemplate %}
+
+{% comment %}The championship's top, in the news column while there is no news.{% endcomment %}
+{% template half_horizontal_standings %}
+<div class="flex flex--col flex--stretch-x gap--small w--full">
+  <span class="title title--base lg:title--large">Drivers' Championship</span>
+  <div class="portrait:hidden lg:hidden">{% render "order", rows: rows, limit: 6, offset: 0, key: "name", gaps: true, value_key: "points", size: size, text_size: text_size, name_size: name_size %}</div>
+  <div class="hidden portrait:block lg:portrait:hidden">{% render "order", rows: rows, limit: 4, offset: 0, key: "name", gaps: true, value_key: "points", size: size, text_size: text_size, name_size: name_size %}</div>
+  <div class="hidden lg:block lg:portrait:hidden">{% render "order", rows: rows, limit: 8, offset: 0, key: "name", gaps: true, value_key: "points", size: size, text_size: text_size, name_size: name_size %}</div>
+  <div class="hidden lg:portrait:block">{% render "order", rows: rows, limit: tall, offset: 0, key: "name", gaps: true, value_key: "points", size: size, text_size: text_size, name_size: name_size %}</div>
+</div>
+{% endtemplate %}
+
+{% comment %}
+  The narrow portrait quarter's dates: each date under its name, because
+  beside it "Pre-season testing" took two lines.
+{% endcomment %}
+{% template quadrant_dates %}
+<div class="flex flex--col flex--left gap--xsmall w--full">
+  {% for entry in agenda limit: limit offset: offset %}
+  {% unless forloop.first %}<div class="divider divider--h"></div>{% endunless %}
+  <div class="flex flex--col flex--left gap--none">
+    <span class="title title--small">{{ entry.name }}</span>
+    <span class="label label--small value--tnums">{{ entry.when }}</span>
+  </div>
+  {% endfor %}
+</div>
 {% endtemplate %}
 
 {% template race_flag %}
@@ -274,244 +373,6 @@
   <img class="image image-dither shrink-0 w--auto {{ flag_size }}" src="{{ race.flag_url }}" alt="">
 </div>
 {% endif %}
-{% endtemplate %}
-
-{% comment %}
-  The weekend timeline. `name` picks the row label ("FP1", "Quali"); `short`
-  uses the narrow-layout labels ("FP1", "SQ"). `tail` shows the last `limit` rows so the
-  narrow layouts keep qualifying and the race. A finished row lists its top
-  three, or with `fill` as many drivers as fit on the line. Each row carries its forecast:
-  temperature, rain chance when it is worth mentioning, and session rainfall
-  (`no_rainfall` drops the last two where the slot is too narrow). `no_next`
-  drops the "Next" badge where the lead just above already names that session.
-{% endcomment %}
-{% template schedule %}
-{% if schedule and schedule.size > 0 %}
-{% assign schedule_limit = limit | default: 99 %}
-{% comment %}
-  The full screen packs the name and time columns (`fill`), so they take wider
-  padding there; in the halves that pushed the table past the slot. `tight`
-  takes less, which buys the portrait OG half its third driver.
-{% endcomment %}
-{% if fill and aligned %}{% assign schedule_pad = "pr--3" %}{% elsif tight %}{% assign schedule_pad = "pr--1" %}{% else %}{% assign schedule_pad = "pr--2" %}{% endif %}
-{% comment %}
-  The forecast cells had no padding: at the table's narrowest, "30°C", its
-  icon and "45%" touched. `forecast_size` sets their text on the X:
-  `label--large` (TRMNL's reviewer chose it: the icon already holds the row's
-  height) unless a slot is too narrow for it.
-{% endcomment %}
-{% assign schedule_forecast_size = forecast_size | default: "lg:label--large" %}
-{% if tight %}{% assign schedule_cell_pad = "pr--1" %}{% else %}{% assign schedule_cell_pad = "pr--2" %}{% endif %}
-{% assign schedule_offset = 0 %}
-{% if tail and schedule.size > schedule_limit %}
-  {% assign schedule_offset = schedule.size | minus: schedule_limit %}
-{% endif %}
-{% assign schedule_rain_column = false %}
-{% unless no_rainfall %}
-{% for row in schedule limit: schedule_limit offset: schedule_offset %}
-  {% if row.state == "upcoming" and row.weather and row.weather.rain != "" %}{% assign schedule_rain_column = true %}{% endif %}
-{% endfor %}
-{% endunless %}
-{% comment %}Columns after the time: temperature, icon, rain chance?, rainfall?, status?.{% endcomment %}
-{% assign schedule_after_time = 2 %}
-{% unless no_next %}{% assign schedule_after_time = schedule_after_time | plus: 1 %}{% endunless %}
-{% if schedule_rain_column %}{% assign schedule_after_time = schedule_after_time | plus: 1 %}{% endif %}
-{% unless no_rainfall %}{% assign schedule_after_time = schedule_after_time | plus: 1 %}{% endunless %}
-<table class="table w--full {{ size }}">
-  <tbody>
-    {% for row in schedule limit: schedule_limit offset: schedule_offset %}
-    <tr>
-      {% comment %}`pr--2` on the name and time: the narrow OG ran them together ("QualiFri 13:00").{% endcomment %}
-      {% comment %}The name cell holds the icon's height, so every row is as tall whatever it carries.{% endcomment %}
-      {% comment %}
-        With `fill`, the name and time columns shrink to their content (`w--0`;
-        a cell never goes narrower than that), so the spare width goes to the
-        drivers. Non-breaking spaces keep a 12-hour time ("6:30 AM") on one
-        line: a breakable space let the column shrink to
-        "6:30" and wrap the "AM", where the drivers should give way instead.
-      {% endcomment %}
-      <td{% if fill %} class="w--0"{% endif %}><span class="flex flex--row flex--left flex--center-y h--[22px] lg:h--[32px]"><span class="title title--small lg:title--base {{ schedule_pad }}">{% if fill %}{{ row[name] | replace: " ", "&nbsp;" }}{% else %}{{ row[name] }}{% endif %}</span></span></td>
-      <td{% if fill %} class="w--0"{% endif %}>
-        {% if aligned %}
-        <span class="flex flex--row flex--left flex--center-y gap--xsmall">
-          <span class="label label--base lg:label--large w--[32px] lg:w--[40px] shrink-0">{{ row.weekday }}</span>
-          <span class="label label--base lg:label--large value--tnums {{ schedule_pad }}">{{ row.time | replace: " ", "&nbsp;" }}</span>
-        </span>
-        {% else %}
-        <span class="label label--base lg:label--large value--tnums {{ schedule_pad }}">{{ row.when | replace: " ", "&nbsp;" }}</span>
-        {% endif %}
-      </td>
-      {% comment %}
-        One column per forecast value, so the table lines them up: a narrower
-        temperature ("31°C") moved the icon and rainfall on its own row. Once a
-        session has run, its forecast is history: the row shows its leaders,
-        or "Awaiting result", across those columns instead. Carrying both
-        crushed the narrow layouts ("QualiFri 13:00").
-      {% endcomment %}
-      {% if row.state != "upcoming" %}
-      <td colspan="{{ schedule_after_time }}">
-        {% comment %}The icon's height, so a finished row is as tall as one with a forecast.{% endcomment %}
-        <span class="flex flex--row flex--left flex--center-y h--[22px] lg:h--[32px]">
-        {% if row.state == "done" and fill and row.codes %}
-          {% comment %}
-            As many drivers as fit, whole codes only, with no script: they
-            wrap onto a second line, which the row's height clips
-            (`rounded--none` is the Framework's `overflow: hidden`). `w--0
-            w--min-full` fills the cell without adding to the table's own
-            width calculation, so a long session never squeezes the name and
-            time columns. Each code sits in a slot as wide as the widest
-            ("OCO" on the OG, "HAM" on the X), so the rows line up in columns:
-            the Framework has no monospace face, and its fonts run from "LIN"
-            at 17px to "OCO" at 30px. Numbers elsewhere use `value--tnums`,
-            whose tabular figures both TRMNL16 and Inter carry.
-          {% endcomment %}
-          <span class="block w--0 w--min-full h--[22px] lg:h--[32px] rounded--none">
-            <span class="flex flex--row flex--wrap flex--left gap--xsmall lg:gap--small">
-              {% for code in row.codes %}<span class="flex flex--center-y shrink-0 w--[30px] lg:w--[38px] h--[22px] lg:h--[32px]"><span class="label label--small lg:label--base">{{ code }}</span></span>{% endfor %}
-            </span>
-          </span>
-        {% elsif row.state == "done" %}
-          <span class="label label--small lg:label--base">{{ row.top3 | join: " " }}</span>
-        {% elsif row.state == "awaiting" %}
-          {% comment %}
-            One line where there is room; the narrow slot clipped it, so there
-            it may wrap. Black: gray was a dithered pattern that dark mode
-            turned into gray on black, too faint to read at this size.
-          {% endcomment %}
-          <span class="label label--small">{% if no_rainfall %}Awaiting result{% else %}Awaiting&nbsp;result{% endif %}</span>
-        {% endif %}
-        </span>
-      </td>
-      {% else %}
-      <td class="{{ schedule_cell_pad }}">{% if row.weather %}<span class="label label--small {{ schedule_forecast_size }} value--tnums">{{ row.weather.temp }}</span>{% endif %}</td>
-      <td class="{{ schedule_cell_pad }}">{% if row.weather %}<img class="image image-dither w--[22px] h--[22px] lg:w--[32px] lg:h--[32px]{% if theme == "dark" %} invert{% endif %}" src="{{ row.weather.icon }}" alt="">{% endif %}</td>
-      {% if schedule_rain_column %}<td class="{{ schedule_cell_pad }}">{% if row.weather and row.weather.rain != "" %}<span class="label label--small {{ schedule_forecast_size }} value--tnums">{{ row.weather.rain }}</span>{% endif %}</td>{% endif %}
-      {% unless no_rainfall %}<td class="{{ schedule_cell_pad }}">{% if row.weather %}<span class="label label--small {{ schedule_forecast_size }} value--tnums">{{ row.weather.rainAmount | replace: " ", "&nbsp;" }}</span>{% endif %}</td>{% endunless %}
-      {% unless no_next %}<td>{% if row.next %}<span class="label label--small lg:label--base label--filled">Next</span>{% endif %}</td>{% endunless %}
-      {% endif %}
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% endif %}
-{% endtemplate %}
-
-
-{% comment %}
-  `headline_size` is always passed. It is not called `size`: liquidjs, which
-  renders the /trmnl page, resolves a missing `size` to 0 where TRMNL's Ruby
-  Liquid falls back to a default, so the page and the device disagreed.
-  `fill` takes the parent's height, centring the headlines in it unless `top`
-  is set, for a column with other blocks above it.
-  `strict_clamp` uses CSS for the grid headline: the X scales the screen,
-  and the Framework can measure its width in panel pixels rather than CSS
-  pixels, letting extra lines through its JavaScript clamp.
-{% endcomment %}
-{% template news %}
-<div class="flex flex--col gap--xsmall {% if fill or news.size == 0 %}h--full{% endif %} {% if news.size == 0 %}flex--center{% elsif fill %}flex--left {% if top %}flex--top{% else %}flex--center-y{% endif %}{% endif %}" data-overflow="true">
-  {% if news.size == 0 %}<span class="label label--small {{ empty_size | default: 'lg:label--base' }}">No news yet.</span>{% endif %}
-  {% for item in news limit: limit %}
-  <div class="item">
-    <div class="meta"></div>
-    <div class="content">
-      <span class="title {{ headline_size }}" {% if strict_clamp %}style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {{ clamp | default: 2 }}; overflow: hidden;"{% else %}data-clamp="{{ clamp | default: 2 }}"{% endif %}>{{ item.headline }}</span>
-    </div>
-  </div>
-  {% unless forloop.last %}<div class="divider divider--h"></div>{% endunless %}
-  {% endfor %}
-</div>
-{% endtemplate %}
-
-{% comment %}
-  Headlines in the height a slot has left, for a parent that gives it a fixed
-  height (`grow h--0` in a flex column). Up to `limit` headlines, and TRMNL's
-  overflow script drops those that do not fit. On a thin news day (fewer than
-  `thin`, default 6) the circuit's map (`lap`, the race's `lap`) takes the
-  height the headlines leave, where the slot used to end in white space: the
-  headlines shrink to make room for it (`flex-initial h--min-0`) but the map
-  never goes below 96px (`h--min-24`), so it is never a speck. `lap_class` can
-  hide the map where a slot is too small for it; `id` keeps its mask unique.
-{% endcomment %}
-{% template news_fill %}
-{% assign news_fill_thin = thin | default: 6 %}
-{% if lap and news.size < news_fill_thin %}
-<div class="flex flex--col flex--stretch-x gap--medium h--full">
-  {% if news.size > 0 %}<div class="flex-initial h--min-0">{% render "news", news: news, limit: limit, headline_size: headline_size, fill: true, top: true %}</div>{% endif %}
-  <div class="grow h--0 h--min-24 {{ lap_class }}">{% render "lap_outline", lap: lap, id: id, track: 40, inner: 15, box_class: "h--full" %}</div>
-</div>
-{% elsif news.size > 0 %}
-{% render "news", news: news, limit: limit, headline_size: headline_size, fill: true, top: true %}
-{% endif %}
-{% endtemplate %}
-
-{% comment %}
-  A session result, up to `limit` rows. `split` lays ten rows out as two
-  columns of five, where one column of ten would not fit. Both are always
-  passed.
-
-  Split by hand, not by TRMNL's overflow engine (`data-overflow-max-cols` on
-  one `.column`), which TRMNL's rules prefer. Tried on 23 September 2026: the
-  engine fills the first column before starting the second, so ten rows came
-  out 7 + 3 on the OG and 9 + 1 on the X, and on a portrait X it clipped the
-  list after eight names. TRMNL's own guide warns the engine is unpredictable
-  on e-ink.
-{% endcomment %}
-{% template result %}
-<div class="flex flex--col gap--small">
-  <span class="title title--small {% if compact %}lg:title--base{% else %}lg:title--large{% endif %}">{{ result.label }}</span>
-  {% if split and result.rows.size > 5 %}
-  <div class="columns">
-    <div class="column">{% render "result_rows", rows: result.rows, limit: 5, offset: 0, compact: compact %}</div>
-    <div class="column">{% render "result_rows", rows: result.rows, limit: 5, offset: 5, compact: compact %}</div>
-  </div>
-  {% else %}
-  {% render "result_rows", rows: result.rows, limit: limit, offset: 0, compact: compact %}
-  {% endif %}
-</div>
-{% endtemplate %}
-
-{% template result_rows %}
-<div class="flex flex--col gap--small">
-  {% for row in rows limit: limit offset: offset %}
-  <div class="item">
-    <div class="meta"><span class="index">{% if row.status != "" %}{{ row.status }}{% else %}{{ row.pos }}{% endif %}</span></div>
-    <div class="content">
-      <span class="title title--small {% if compact %}lg:title--base{% else %}lg:title--large{% endif %}">{{ row.name }}</span>
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endtemplate %}
-
-{% template grid %}
-<div class="flex flex--col gap--small">
-  <span class="title title--small lg:title--base">Starting grid</span>
-  {% assign half = grid.size | plus: 1 | divided_by: 2 %}
-  <div class="columns">
-    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: 0, table_size: table_size, code_size: code_size %}</div>
-    <div class="column">{% render "grid_rows", rows: grid, limit: half, offset: half, table_size: table_size, code_size: code_size %}</div>
-  </div>
-</div>
-{% endtemplate %}
-
-{% comment %}
-  `lg:portrait:table--xsmall`: stacked under the timeline on a portrait X,
-  eleven rows per column need the same compact height as the OG.
-  `table_size` replaces those, and `code_size` the codes' size, where a slot
-  has the room (the portrait Frame).
-{% endcomment %}
-{% template grid_rows %}
-<table class="table {{ table_size | default: "table--xsmall lg:table--base lg:portrait:table--xsmall" }}">
-  <tbody>
-    {% for row in rows limit: limit offset: offset %}
-    <tr>
-      <td><span class="label label--small value--tnums">{{ row.pos }}</span></td>
-      <td><span class="title {{ code_size | default: "title--small" }}">{{ row.code }}</span></td>
-      <td><span class="label label--small">{{ row.note }}</span></td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
 {% endtemplate %}
 
 {% comment %}
@@ -535,64 +396,7 @@
 {% endtemplate %}
 
 {% comment %}
-  The lead session's own forecast under the lead, one format everywhere:
-  temperature · icon and condition · rain chance, when worth mentioning ·
-  wind beside its own icon, sized to match. `rain_amount` adds the session's
-  rainfall where no timeline carries it (the quarter), unless it is "Dry",
-  which only repeated the condition ("Clear · Dry").
-
-  Two groups, so a narrow slot breaks between them and never leaves a dot at
-  the end of a line: `stack` names the breakpoint ("portrait:") at which the
-  second group drops below the first and the dot between them goes.
-  `no_wind` leaves the wind out where even two lines do not fit. The X in
-  portrait once put them back on one line, which a long forecast could not
-  fit: the wind wrapped inside itself ("NE 11 / km/h").
-{% endcomment %}
-{% template lead_weather %}
-{% if weather %}
-{% assign weather_text = text_size | default: 'lg:label--base' %}
-{% assign weather_more = false %}
-{% assign weather_wind = weather.wind %}
-{% if no_wind %}{% assign weather_wind = "" %}{% endif %}
-{% if weather.rain != "" or weather_wind != "" %}{% assign weather_more = true %}{% endif %}
-{% if rain_amount and weather.rainAmount != "Dry" %}{% assign weather_more = true %}{% endif %}
-<span class="flex flex--row flex--center flex--center-y gap--small{% if stack %} {{ stack }}flex--col {{ stack }}gap--xsmall{% endif %}">
-  <span class="flex flex--row flex--center-y gap--small">
-    <span class="label label--small {{ weather_text }}">{{ weather.temp }}</span>
-    <span class="label label--small {{ weather_text }}" aria-hidden="true">·</span>
-    <span class="flex flex--row flex--center-y gap--xsmall">
-      <img class="image image-dither w--[24px] h--[24px] lg:w--[32px] lg:h--[32px]{% if theme == "dark" %} invert{% endif %}" src="{{ weather.icon }}" alt="">
-      <span class="label label--small {{ weather_text }}">{{ weather.condition }}</span>
-    </span>
-  </span>
-  {% if weather_more %}
-  <span class="label label--small {{ weather_text }}{% if stack %} {{ stack }}hidden{% endif %}" aria-hidden="true">·</span>
-  <span class="flex flex--row flex--center-y gap--small">
-    {% assign weather_first = true %}
-    {% if weather.rain != "" %}
-    <span class="label label--small {{ weather_text }}">{{ weather.rain }}</span>
-    {% assign weather_first = false %}
-    {% endif %}
-    {% if rain_amount and weather.rainAmount != "Dry" %}
-    {% unless weather_first %}<span class="label label--small {{ weather_text }}" aria-hidden="true">·</span>{% endunless %}
-    <span class="label label--small {{ weather_text }}">{{ weather.rainAmount }}</span>
-    {% assign weather_first = false %}
-    {% endif %}
-    {% if weather_wind != "" %}
-    {% unless weather_first %}<span class="label label--small {{ weather_text }}" aria-hidden="true">·</span>{% endunless %}
-    <span class="flex flex--row flex--center-y gap--xsmall">
-      <svg class="w--[24px] h--[24px] lg:w--[32px] lg:h--[32px]{% if theme == "dark" %} invert{% endif %}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#000" stroke-linecap="round" stroke-width="2"><path d="M3 7h12a3 3 0 1 0-3-3"/><path d="M2 12h17a3 3 0 1 1-3 3"/><path d="M4 17h7a2 2 0 1 1-2 2"/></g></svg>
-      <span class="label label--small {{ weather_text }}">{{ weather.wind }}</span>
-    </span>
-    {% endif %}
-  </span>
-  {% endif %}
-</span>
-{% endif %}
-{% endtemplate %}
-
-{% comment %}
-  Round 1's circuit map on the off-season screen, drawn the way F1's own maps
+  The circuit's map, for a race weekend with little news, drawn the way F1's own maps
   are: a thick track, its three sectors, the start/finish line, and where the
   box is big enough (`corners: true`) the numbered corners and the chequered
   flag; `corners_class` can hide those where a layout's box is small. Scaled to fit whatever box `box_class` gives it.
@@ -651,10 +455,11 @@
 {% comment %}
   The season picks call, with the QR code it asks the reader to scan beside
   it: in the header the code read as branding, not as the way in. `qr_size`
-  sizes the code; without it the code takes the filter's own size.
+  sizes the code; without it the code takes the filter's own size. `qr_last`
+  puts it at the far end.
 {% endcomment %}
 {% if off_season.season_picks %}
-<div class="flex flex--row flex--center-y gap--medium w--full">
+<div class="flex {% if qr_last %}flex--row-reverse{% else %}flex--row{% endif %} flex--center-y gap--medium w--full">
   <div class="flex-none">{% render "qr", url: off_season.url, size_class: qr_size %}</div>
   <div class="grow flex flex--col flex--left gap--xsmall">
     <span class="title {{ title_size }}">{{ off_season.season_picks.title }}</span>
@@ -662,142 +467,6 @@
   </div>
 </div>
 {% endif %}
-{% endtemplate %}
-
-{% comment %}
-  One championship table, drivers or constructors: position, name, points.
-  `label`, `limit`, `offset` and `size` are always passed. An empty label
-  leaves the second driver column aligned below the shared heading.
-{% endcomment %}
-{% template standings_table %}
-{% if rows and rows.size > 0 %}
-<div class="flex flex--col gap--xsmall">
-  {% if label != "" %}<span class="title title--small lg:title--base w--full">{{ label }}</span>{% endif %}
-  <table class="table {{ size }}">
-    <tbody>
-      {% for row in rows limit: limit offset: offset %}
-      <tr>
-        <td><span class="label label--small value--tnums">{{ row.pos }}</span></td>
-        <td><span class="title title--small">{{ row.name }}</span></td>
-        <td><span class="label label--small value--tnums">{{ row.points }}</span></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-{% endif %}
-{% endtemplate %}
-
-{% comment %}
-  The drivers' championship in the full screen's news column, while the
-  build-up has no headlines: every driver, by three-letter code, split into
-  `cols` columns so the whole table fits. Sized to match the timeline beside it.
-  Positions read "P1" so they are not mistaken for the points beside them:
-  in four columns one column's points sat next to the next one's position.
-  A rule between columns does the same job between the tables.
-{% endcomment %}
-{% template championship %}
-{% assign per_column = rows.size | plus: cols | minus: 1 | divided_by: cols %}
-<div class="flex flex--col flex--left gap--small w--full">
-  <span class="title lg:title--large">Drivers' Championship</span>
-  <div class="flex flex--row flex--top gap--medium w--full">
-    {% for column in (1..cols) %}
-    {% assign column_offset = column | minus: 1 | times: per_column %}
-    {% unless forloop.first %}<div class="w--[1px] self--stretch shrink-0 bg--black"></div>{% endunless %}
-    <div class="grow">
-      <table class="table w--full {{ size }}">
-        <tbody>
-          {% for row in rows limit: per_column offset: column_offset %}
-          <tr>
-            <td><span class="label label--small lg:label--base w--[28px] lg:w--[44px] value--tnums">P{{ row.pos }}</span></td>
-            <td class="w--full"><span class="title title--small lg:title--base">{{ row.code }}</span></td>
-            <td class="text--right"><span class="label label--small lg:label--base value--tnums">{{ row.points }}</span></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endtemplate %}
-
-{% comment %}
-  The checkered band under the full screen's lead.
-{% endcomment %}
-{% template checker %}
-{% comment %}
-  This template is entirely static and needs no variables from its caller.
-  A whole number of squares scaled to the column, so the band never ends
-  on a cut square. An odd count puts a black square in both top corners;
-  the height follows the width so the squares stay square. Portrait's
-  full-width column takes more of them, or the band grows to 58px on an X.
-{% endcomment %}
-<div class="w--full portrait:hidden" aria-hidden="true">
-  <svg class="block h--auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 16" width="100%" shape-rendering="crispEdges" role="presentation">
-    <defs><pattern id="schedule-checker" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#000"/><rect x="8" width="8" height="8" fill="#fff"/><rect y="8" width="8" height="8" fill="#fff"/><rect x="8" y="8" width="8" height="8" fill="#000"/></pattern></defs>
-    <rect width="376" height="16" fill="url(#schedule-checker)"/>
-  </svg>
-</div>
-<div class="w--full hidden portrait:block" aria-hidden="true">
-  <svg class="block h--auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 16" width="100%" shape-rendering="crispEdges" role="presentation">
-    <defs><pattern id="schedule-checker-portrait" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#000"/><rect x="8" width="8" height="8" fill="#fff"/><rect y="8" width="8" height="8" fill="#fff"/><rect x="8" y="8" width="8" height="8" fill="#000"/></pattern></defs>
-    <rect width="472" height="16" fill="url(#schedule-checker-portrait)"/>
-  </svg>
-</div>
-{% endtemplate %}
-
-{% comment %}
-  The whole race classification once the weekend is over, in two columns, by
-  code with "P1" positions, as the championship reads, and the official gap
-  (the winner's race time, then "+0.196", "+1 lap"). A driver who did not
-  finish shows "DNF", "DNS" or "DSQ" in place of a position, so the tail of
-  the list does not read as finishing places. The gap's space is a no-break
-  space: the code's cell takes the width, so a plain space let the gap cell
-  shrink to "+1" over "lap".
-{% endcomment %}
-{% template classification %}
-{% assign per_column = result.rows.size | plus: 1 | divided_by: 2 %}
-<div class="flex flex--col flex--left gap--small w--full">
-  <span class="title lg:title--large">{{ result.label }}</span>
-  <div class="flex flex--row flex--top gap--medium w--full">
-    {% for column in (1..2) %}
-    {% assign column_offset = column | minus: 1 | times: per_column %}
-    {% unless forloop.first %}<div class="w--[1px] self--stretch shrink-0 bg--black"></div>{% endunless %}
-    <div class="grow">
-      <table class="table w--full {{ size }}">
-        <tbody>
-          {% for row in result.rows limit: per_column offset: column_offset %}
-          <tr>
-            <td><span class="label label--small lg:label--base w--[28px] lg:w--[44px] value--tnums">{% if row.status != "" %}{{ row.status }}{% else %}P{{ row.pos }}{% endif %}</span></td>
-            <td class="w--full"><span class="title title--small lg:title--base">{{ row.code }}</span></td>
-            <td class="text--right"><span class="label label--small lg:label--base value--tnums">{{ row.gap | replace: " ", "&nbsp;" }}</span></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endtemplate %}
-
-{% comment %}
-  When the next round is on, under the finished weekend's news: its flag,
-  name and dates.
-{% endcomment %}
-{% template next_race %}
-{% comment %}
-  A small race header: the flag beside "Next race · 2 – 4 Oct" and, under
-  it, the name. Two short lines, so the column keeps room for another headline.
-{% endcomment %}
-<div class="flex flex--row flex--left flex--center-y gap--small w--full">
-  {% render "race_flag", race: next_race, flag_size: "h--[28px] w--max-[56px] lg:h--[56px] lg:w--max-[112px] lg:portrait:h--[44px] lg:portrait:w--max-[88px]", theme: theme %}
-  <div class="flex flex--col flex--left gap--none">
-    <span class="label label--small lg:label--base">Next race · {{ next_race.dates | replace: " ", "&nbsp;" | replace: "–", "&#8288;–&#8288;" }}</span>
-    <span class="title title--small lg:title--large">{{ next_race.name }}</span>
-  </div>
-</div>
 {% endtemplate %}
 
 {% comment %}
@@ -914,7 +583,7 @@
 {%- else -%}
 {%- capture icon -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="24" height="24"><g fill="#000" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>{%- endcapture -%}
 {%- endif -%}
-<div class="title_bar{% if theme == "dark" %} inverse bg--canvas{% endif %}">
+<div class="title_bar gpp-bar{% if theme == "dark" %} inverse bg--canvas{% endif %}">
   <img class="image image-dither image-stroke" src="data:image/svg+xml;base64,{{ icon | base64_encode }}" alt="">
   <span class="title">GrandPrixPicks.com</span>
 </div>

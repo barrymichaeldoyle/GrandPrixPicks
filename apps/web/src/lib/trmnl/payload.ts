@@ -418,6 +418,19 @@ export type TrmnlPayload = {
      */
     dates: { name: string; weekday: string; day: string; detail: string }[];
     /**
+     * Everything still to come before the season, soonest first, as one list:
+     * the launches (`dates`), testing (`lead`) and round 1 (`race`). The
+     * first entry is the screen's big date. `when` is the whole date
+     * ("Mon 8 Feb", "24 – 27 Feb"); `flag_url` is round 1's only. `race`,
+     * `lead` and `dates` are the same facts for markup from before this list.
+     */
+    agenda: {
+      name: string;
+      when: string;
+      detail: string;
+      flag_url: string | null;
+    }[];
+    /**
      * While season picks are open, the call to make them: `detail` reads on
      * into `closes` ("Predict the 2027 championship before" "24 Feb"), kept
      * apart so the date can be drawn unbroken. Null otherwise.
@@ -773,36 +786,67 @@ function buildOffSeason(
   const circuit = openerSlug ? getCircuitForRace(openerSlug) : null;
   const picksOpen = seasonPicksPhase(now, season)?.phase === 'open';
   const lockAt = seasonPicksLockAt(season);
+  const race =
+    opener && openerSlug
+      ? {
+          name: `${opener.name} Grand Prix`,
+          circuit: circuit?.name ?? null,
+          flag_url: flagUrl(openerSlug),
+          round: opener.round,
+          dates: format.dayRange(
+            raceDayAt(opener.raceDate) - 2 * DAY_MS,
+            raceDayAt(opener.raceDate),
+          ),
+        }
+      : null;
+  const lead =
+    now < testingTo + DAY_MS
+      ? {
+          label: `${season} pre-season testing`,
+          value: format.dayRange(testingFrom, testingTo),
+          detail: `${format.weekdayRange(testingFrom, testingTo)} · ${TESTING_2027.venue}`,
+        }
+      : null;
+  const dates = PRESEASON_DATES_2027.filter(
+    (date) => now < raceDayAt(date.day) + DAY_MS,
+  ).map((date) => ({
+    name: date.name,
+    weekday: format.calendarWeekday(raceDayAt(date.day)),
+    day: format.day(raceDayAt(date.day)),
+    detail: date.detail,
+  }));
   return {
-    race:
-      opener && openerSlug
-        ? {
-            name: `${opener.name} Grand Prix`,
-            circuit: circuit?.name ?? null,
-            flag_url: flagUrl(openerSlug),
-            round: opener.round,
-            dates: format.dayRange(
-              raceDayAt(opener.raceDate) - 2 * DAY_MS,
-              raceDayAt(opener.raceDate),
-            ),
-          }
-        : null,
-    lead:
-      now < testingTo + DAY_MS
-        ? {
-            label: `${season} pre-season testing`,
-            value: format.dayRange(testingFrom, testingTo),
-            detail: `${format.weekdayRange(testingFrom, testingTo)} · ${TESTING_2027.venue}`,
-          }
-        : null,
-    dates: PRESEASON_DATES_2027.filter(
-      (date) => now < raceDayAt(date.day) + DAY_MS,
-    ).map((date) => ({
-      name: date.name,
-      weekday: format.calendarWeekday(raceDayAt(date.day)),
-      day: format.day(raceDayAt(date.day)),
-      detail: date.detail,
-    })),
+    race,
+    lead,
+    dates,
+    agenda: [
+      ...dates.map((date) => ({
+        name: date.name,
+        when: `${date.weekday} ${date.day}`,
+        detail: date.detail,
+        flag_url: null,
+      })),
+      ...(lead
+        ? [
+            {
+              name: 'Pre-season testing',
+              when: lead.value,
+              detail: TESTING_2027.venue,
+              flag_url: null,
+            },
+          ]
+        : []),
+      ...(race
+        ? [
+            {
+              name: race.name,
+              when: race.dates,
+              detail: `Round ${race.round}`,
+              flag_url: race.flag_url,
+            },
+          ]
+        : []),
+    ],
     season_picks:
       picksOpen && lockAt !== null
         ? {

@@ -990,6 +990,23 @@ describe('the off-season screen', () => {
     expect(offSeason('2027-02-19T00:00:00Z')?.dates).toEqual([]);
   });
 
+  it('puts everything still to come in one list, soonest first', () => {
+    const agenda = offSeason('2026-12-21T09:00:00Z')!.agenda;
+    expect(agenda.map(({ name, when }) => [name, when])).toEqual([
+      ['Williams', 'Mon 8 Feb'],
+      ['Ferrari', 'Wed 17 Feb'],
+      ['Formula 1', 'Thu 18 Feb'],
+      ['Pre-season testing', '24 – 27 Feb'],
+      ['Bahrain Grand Prix', '12 – 14 Mar'],
+    ]);
+    expect(agenda.at(-1)!.flag_url).toContain('/flags/bh.svg');
+    // The launches over, testing is the first entry, so the screen's hero.
+    expect(offSeason('2027-02-19T00:00:00Z')!.agenda[0]!.name).toBe(
+      'Pre-season testing',
+    );
+    expect(offSeason('2027-02-28T00:00:00Z')!.agenda).toHaveLength(1);
+  });
+
   it('asks for season picks from the moment they open', () => {
     expect(offSeason('2026-12-31T23:59:00Z')?.season_picks).toBe(null);
     const open = offSeason('2027-01-01T00:00:00Z');

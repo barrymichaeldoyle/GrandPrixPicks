@@ -219,33 +219,31 @@ function TrmnlPage() {
           <div className="mt-3 flex flex-col gap-3 text-text-muted">
             <p>
               The screen leads with the next session and its start time in your
-              time zone, with the forecast for the circuit. Below it, every
-              session of the weekend is listed with its own temperature and
-              rain.
+              time zone, with the forecast for the circuit. The latest Formula 1
+              headlines get the most room, with grid penalties and other changes
+              to a session first.
             </p>
             <p>
-              More than six days before a race weekend, the screen lists the
-              coming rounds and their dates instead, with the weekend’s sessions
-              below. Forecasts appear from six days out.
+              Beside them is one short list. Before the sessions run, it is
+              their times and forecasts, then each one’s top three. After
+              qualifying it is the result, then the starting grid once it is
+              published. A race result stays on screen for 36 hours.
             </p>
             <p>
-              Once a session has run, its row lists the finishers in order, as
-              many as fit. A race result stays on screen for 36 hours.
+              More than six days before a race weekend, the screen shows the
+              dates of the coming rounds instead.
             </p>
             <p>
-              The other column carries the weekend’s news, with grid penalties
-              and other changes to a session first. After qualifying it shows
-              the whole field with lap times, then the confirmed starting grid
-              once it is published. The QR code opens that weekend’s write-up on
-              Grand Prix Picks, or the race page when there isn’t one.
+              Between seasons it lists the dates still to come: car launches,
+              livery reveals, pre-season testing and the opening round. The next
+              one is always the biggest thing on the screen. From the day season
+              picks open until testing starts, the screen also asks you to make
+              yours, and the QR code leads there.
             </p>
             <p>
-              Between seasons, the header names the new season’s opening round,
-              with its flag and dates. Pre-season testing takes the lead’s
-              place. Below it are the dates of the car launches and livery
-              reveals, and the news fills the rest. From the day season picks
-              open until testing starts, the screen also asks you to make yours,
-              and the QR code leads there.
+              During a season the QR code opens that weekend’s write-up on Grand
+              Prix Picks, or the race page when there isn’t one. On a colour
+              TRMNL, flags print in colour and the next date is marked in red.
             </p>
           </div>
         </section>

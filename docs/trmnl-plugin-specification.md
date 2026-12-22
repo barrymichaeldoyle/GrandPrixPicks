@@ -93,7 +93,7 @@ changes across a weekend. That is the gap this plugin occupies.
    freezes. The same design serves a 5-minute TRMNL+ device; it just sees each
    boundary sooner.
 2. **The quadrant layout is the most used**, because it is the mashup slot. It
-   gets one fact: the lead (section 4).
+   gets the hero and headlines, little else (section 4).
 3. **The satori/OG pipeline in `apps/web/src/lib/og/` is not the rendering
    path.** TRMNL renders Liquid with its Framework CSS.
 
@@ -108,298 +108,124 @@ section and the page disagree, the page is right and this section is the bug.
 The screen changes with the weekend. The phase is computed on every poll from
 the race document and what has been published; nothing is scheduled.
 
-| When                                | Lead (every layout)  | Full layout, right column                              |
-| ----------------------------------- | -------------------- | ------------------------------------------------------ |
-| Weekend more than six days off      | "Coming up" rounds   | News, else standings                                   |
-| Before the race is next             | `<Session> <time>`   | Qualifying result, else newer of news or sprint result |
-| Race next or under way, no result   | `Lights out <time>`  | Grid if published                                      |
-| Race result published, held for 36h | `Race winner <name>` | Whole classification                                   |
-| No race left in the season          | Testing dates        | The news, beside launch dates (round 1 header)         |
+| When                                | Hero                 | List                                        |
+| ----------------------------------- | -------------------- | ------------------------------------------- |
+| Weekend more than six days off      | Next round's dates   | The rounds after it                         |
+| Before the race is next             | `<Session> <time>`   | The weekend's sessions, or a sprint result  |
+| Race next or under way, no result   | `Lights out <time>`  | Starting grid, else the qualifying result   |
+| Race result published, held for 36h | `Race winner <name>` | The result, with the next race              |
+| No race left in the season          | The next date        | Launches, testing and round 1 still to come |
+
+Headlines take the rest of every slot, whatever the phase.
 
 The weekend shown is the next race, except that a race holds the screen for
 36 hours after lights out so a Sunday result is still up on Monday
 (`selectTrmnlRace`). A cancelled round is skipped.
 
+### One design for every slot
+
+Redrawn on 22 December 2026 (Barry: "polished with a well thought out
+layout", "less is more", headlines "super important"). Until then a screen
+could hold a race header, a centred lead, a checkered band, a table with
+weather, wind, rainfall and eight driver codes a row, and headlines with gray
+markers, all at similar sizes. Now every slot is three things, flush left:
+
+1. **The hero** (`hero` in `shared.liquid`): what is next and when, beside the
+   accent bar.
+2. **One list**: dates (`agenda`), rounds (`rounds`), sessions (`timeline`) or
+   a finishing order (`order`).
+3. **Headlines** (`headlines`): no markers, a rule between them, the first one
+   bigger where three or more fit. Every slot offers TRMNL's overflow engine
+   the whole list and it drops what does not fit. Every slot shows news when
+   there is any, the OG quarter included.
+
+A slot too small for all three drops rows from the list before it shrinks
+type or loses headlines. Left out everywhere on purpose: the "Next" badge (the
+hero is the next session), wind, rainfall in mm, finishers past the top three
+in a session row, and the full 22-car classification and grid.
+
+| Slot                | Shape                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| **Full**            | Hero and list in five twelfths, headlines in the rest; stacked in portrait          |
+| **Half horizontal** | The same two columns; stacked in portrait on the OG and the Frame                   |
+| **Half vertical**   | One column: hero, list, headlines                                                   |
+| **Quadrant**        | Hero, a row or two, headlines. On a weekend the landscape OG has headlines, no list |
+
+**Race header:** on a weekend, the flag, the name and the dates above the
+hero. The full screen has the circuit and round beside the QR code. The half
+vertical writes "Italian GP" so the name keeps to one line. The flag follows
+race identity (`raceCountries.ts`) and the circuit the venue (`circuits.ts`),
+so the 2026 Bahrain round flies Bahrain's flag over Sepang. In grays, Italy,
+Mexico and Ireland come out alike, so the flag is never the only thing naming
+the race. Dates never split: their spaces become non-breaking in the template.
+
+**The weekend's sessions** (`timeline`): name, time, then the top three once
+it has run, or its forecast until then: TRMNL's weather icon, the temperature,
+and the chance of rain when it is 20% or more (the race pages' cut-off). The
+Metric / Imperial setting selects °C or °F. The forecast is the session's own
+window (`buildWeatherSessions`, `summarizeSessionWindow` in
+`weatherPresentation.ts`); a stale one shows nothing. Icons are TRMNL's set at
+`trmnl.com/images/plugins/weather/`, mapped from MET Norway codes by
+`weatherIconUrl`. Day or night comes from the session's local start at the
+track (18:00 or later is night), never from the code's `_night` suffix: beyond
+a couple of days MET forecasts in 6-hour periods, and a 16:00 race in Baku drew
+a moon. A practice row stops saying "Awaiting result" six hours after the
+session, so a failed OpenF1 poll cannot leave it up until Monday.
+
+**What the list is** (`focus`, `chooseFocus`): a qualifying result holds the
+list after qualifying whatever news is newer, because it is tomorrow's grid
+unless the stewards change it, and a change arrives as a published grid, which
+then takes over (`focus: "grid"`). With no headline, result or grid yet,
+`focus` is `"standings"`: the full screen and the half horizontal show the
+Drivers' Championship where the news would be, the others the timeline. Not
+before the season's first race, which has no table. The `/trmnl` page's
+replays keep the table only while the replayed weekend has scored no points,
+since today's would count results that moment had not seen (`replayWeekend`).
+
+**Results and the grid** (`order`): the full screen shows the top ten in two
+columns of five, by code in landscape and surname in portrait, with gaps for
+a result; the halves show three to ten names. Where the winner is the hero the
+halves and the quarter start the list at second. `next_race` closes the
+finished screen on every slot but the quarter. Headlines there are those first
+published from lights out onward.
+
 **Between rounds** (`between_rounds`: the weekend's first session is more
-than six days off, `isBetweenRounds`) the lead gives way to a "Coming up" list
-(`upcoming` in `shared.liquid`): this Grand Prix and the rounds after it, each
-as "R17 Azerbaijan GP 18 – 20 Sept". A session time weeks ahead was the
-screen's biggest type ("Free Practice 1 / Fri 25 Sept, 9:30"); the dates say
-when the weekend is, and the timeline below, still weekday and time, reads
-correctly under them. Nothing carries a forecast or the "Next" badge. Six days
-is the line a bare weekday is drawn at (`WEEKDAY_ONLY_WITHIN_MS`), so the
-screen switches to the weekend the Friday before. The list shows as many
-rounds as the slot holds: 3 on the full screen in landscape and 5 in
-portrait, 3 in the half vertical, 2 in the half horizontal and the quarter.
-The portrait OG's half vertical and quarter stack each round's number and
-dates under its name, since one row of three wrapped every name. The payload
-also sets `lead` to "Race weekend" and the dates, which is what markup from
-before the list shows. The rounds come from `selectTrmnlUpcomingRaces`
-(the next six), passed as `upcoming` by the polling endpoint and the `/trmnl`
-page. After a back-to-back the screen never reaches this phase: the previous
-race holds it until the next weekend is within six days.
+than six days off, `isBetweenRounds`) the hero is the next round and its
+dates, because a session time weeks ahead says less than when the weekend is.
+Six days is the line a bare weekday is drawn at (`WEEKDAY_ONLY_WITHIN_MS`).
+The rounds come from `selectTrmnlUpcomingRaces`. After a back-to-back the
+screen never reaches this phase: the previous race holds it until the next
+weekend is within six days.
 
-**The off-season** (no race left, and the result hold over) is built from
-the weekend screen's own parts (`off_season` in the payload,
-`buildOffSeason`). Barry's calls on 2026-12-06: nobody wants the final tables
-for three months, so the season just run is not shown; the news is the main
-block; and the screen should look like the rest of the plugin, with flags and
-a track map. On 2026-12-21 he dropped the map (three months out it was "a bit
-much") for more news, and asked for the dates coming up (testing, livery
-reveals) to stand out. So the screen is drawn as a race weekend is, with the
-dates before testing where the weekend's timeline goes:
+**The off-season** (no race left, and the result hold over) is one list of
+everything still to come, soonest first (`off_season.agenda`,
+`buildOffSeason`): the car launches, livery reveals and F1's own season launch
+(`PRESEASON_DATES_2027`), testing (`TESTING_2027`) and round 1
+(`CALENDAR_2027`), all in `apps/web/src/lib/calendar2027.ts`. The first entry
+is the hero, so the big date moves on by itself: Williams, then Ferrari, then
+testing. A date stays through its own day. The launch list is hand-maintained
+and sourced: add a team when it names its date. The quarter always lists
+testing when it is not the hero. The season just run is not shown (Barry,
+6 December 2026) and neither is a circuit map (21 December). Days are
+formatted in UTC, so a zone west of Greenwich does not move them.
 
-- **Header:** the next season's round 1 in the weekend header
-  (`race_header`): framed flag, "Bahrain Grand Prix", "Bahrain International
-  Circuit · Round 1 · 12 – 14 Mar". From the first round of `CALENDAR_2027`
-  (`apps/web/src/lib/calendar2027.ts`), because the season is not in the
-  game's tables until it is seeded.
-- **Lead:** pre-season testing in the lead's place, "2027 pre-season testing"
-  over "24 – 27 Feb", with "Wed – Sat · Bahrain" under it where the weekend
-  lead has its forecast (`TESTING_2027`), then the checkered band, until its
-  last day is over.
-- **Dates to come** (`dates`, the `key_dates` template in `shared.liquid`):
-  the car launches, livery reveals and F1's own season launch before
-  testing, from `PRESEASON_DATES_2027` in `calendar2027.ts`, each as "Williams ·
-  Mon 8 Feb · FW50 livery, London". A date stays up through its own day. That
-  list is hand-maintained and sourced: add a team when it names its date. The
-  full screen in landscape stacks what and where under the name with the date
-  on the right, at a size up; portrait runs the four across a row like the
-  timeline; the half vertical and the quarter put the name and date on one
-  line and what and where under them (`compact`). The quarter shows the next
-  one only, and not on the landscape OG while season picks are open: it has
-  room for the call or the date, not both.
-- **Season picks**, while they are open (`seasonPicksPhase`, from their
-  announcement to the lock at the start of testing): "Make your season picks", "Predict the 2027
-  championship before 24 Feb", under the dates, with the QR code beside it.
-  The date is its own field (`closes`) so the template keeps it on one line.
-- **News** in the other column (the full screen and the half horizontal) or
-  under the dates (portrait, the half vertical and the quarter), up to the
-  payload's twenty, which TRMNL's overflow engine trims to fit. A quiet news
-  day leaves the column short; the map that used to fill it is gone.
+While season picks are open (`seasonPicksPhase`, from their announcement to
+the lock at the start of testing) "Make your season picks" sits beside the QR
+code. The lock is also when round 1 becomes the next race
+(`loadNextUpcomingRace`, and `selectTrmnlRace` through `weekendPicksOpenAt`),
+so seeding the next calendar early does not end the off-season screen and the
+call never outlives it. The payload still carries `race`, `lead` and `dates`
+beside `agenda`, and `standings`, for markup from before each.
 
-Calendar days are formatted in UTC, so a zone west of Greenwich does not move
-them a day earlier. The QR code is `/t/off`, or `/t/picks` while season picks
-are open; both land on the home page, which between seasons shows the same
-dates and, while they are open, the season picks button. The screen hands
-over by itself: the lock is also when round 1 becomes the next race
-(`loadNextUpcomingRace` holds it back until then, and `selectTrmnlRace` does
-the same through `weekendPicksOpenAt`), so seeding the 2027 calendar early
-does not end the off-season screen, and the call never outlives it. Until
-9 December 2026 `selectTrmnlRace` had no such hold: once 2027 was seeded the
-endpoint served "Coming up" for round 1, three months out. With next season
-seeded, the endpoint's season is already next year's, so the off-season
-`standings` and the `/trmnl` page's replays use the season before it.
+**A thin news day** on a race weekend gives the height the headlines leave to
+the circuit's map (`lap_outline`, `race.lap` from `circuitLaps.ts`), where a
+slot has room for it. The off-season has no map, so with a single headline its
+bigger slots have blank space.
 
-The half and quarter layouts put the QR code beside the lead, not the header:
-beside the header, "Bahrain Grand Prix" wrapped onto three lines in portrait.
-Each takes the headlines that fit after the dates: none in a landscape OG
-quarter, three in a landscape X half, more in portrait. The payload still
-carries `standings`
-for the season just run when there is no race, for installed markup from
-before `off_season` (payload v2); the current templates ignore it. Only a
-payload with neither says "No race scheduled.".
-
-**A build-up with nothing to report** (no headline, result or grid yet) gets
-the same championship in `standings`, and `focus` is `"standings"`
-(`buildTrmnlPayload`). Not before the season's first race, which has no table.
-`loadTrmnlWeekend` reads it for the race's season. The `/trmnl` page's replays
-keep it only while the replayed weekend has scored no points, since today's
-table would count results that moment had not seen (`replayWeekend`).
-
-- **Full:** all 22 drivers in two columns, all 11 constructors in a third,
-  and one news item beside the QR code in the landscape heading. In portrait
-  the news follows the heading and the constructors follow the drivers.
-- **Half horizontal:** the champion (a fitted value) and the constructors'
-  champion, beside the drivers' top five. Two tables side by side wrapped
-  every name and ran into the title bar.
-- **Half vertical:** the title beside the QR code in landscape, stacked above
-  it in portrait, then the drivers' top ten. The constructors' ten join them
-  only on the tall portrait half.
-- **Quadrant:** the title, then the champion and the constructors' champion
-  beside the QR code.
-
-**Race header:** the race flag beside the race name and weekend details. The
-full landscape layout combines circuit, round and dates on one line, with a
-larger race name above it. Portrait full screens use smaller type and allow
-the details to wrap beside the flag and QR. On the X in portrait the name is
-`text--xlarge` and the details `label--large`: the three lines then stand
-almost the flag's height (150 of 180 px), and the longest name, "Barcelona-
-Catalunya Grand Prix", still fits on one line; a size larger wraps it past
-the flag. The smaller layouts keep those
-details on two lines. The flag follows race identity (`raceCountries.ts`) and
-the circuit follows the venue
-(`circuits.ts`), so the 2026 Bahrain round flies Bahrain's flag over "Sepang
-International Circuit". Circuit facts beyond the name (length, laps) are not
-in the repo and are not shown.
-
-Nothing is clamped: an ellipsis once cut the dates off. The dates never split
-("1 – 3 May"): their spaces become
-non-breaking in the template, because the Framework's label is a flex container
-that swallowed the space before a nested no-wrap span.
-
-The circuit and round text is black: gray small labels were too faint to
-read on the X. In the full layout it is `label--base` on OG and
-`label--xlarge` on X beneath a larger title. The other layouts keep their
-smaller type.
-
-Every flag in a layout stands the same height, matched to the text
-beside it on each device: on the OG 56px, or 36px on the half-horizontal,
-whose 200px-high slot overflowed at 48px; on
-the X 96px on the full layout, 88px on the half-vertical and 68px on the
-half-horizontal and quarter. Its width follows the flag's own shape: Monaco
-is 5:4, Italy 3:2, the US 1.9:1. A fixed 3:2 box letterboxed the others inside
-their frame, so the frames looked different sizes. The width is capped for
-Qatar, whose file's viewBox is 75:18 and stretches to fit. On the X the cap
-uses the named scale (`lg:w--max-48` is 192px): the Framework generates
-bracketed sizes only up to `[128px]`, a larger one silently does nothing, and
-that squeezed every X flag into the OG's 112px cap. A render test now rejects
-any bracketed size over 128px in the templates. The flag is `shrink-0`, and
-in the half-horizontal the header and QR code are `flex-none`:
-`layout--stretch` gives every child of the row an equal third, which left the
-header too narrow for a wide flag. A 2px black frame surrounds
-the image, so white fields (Japan, Monaco, Poland) keep an edge against
-the white screen. In 2-bit grayscale most flags stay recognisable, but
-tricolours that differ only by hue (Italy, Mexico, Ireland) come out alike, so
-the flag is never the only thing naming the race.
-A single responsive flag image uses `image-dither`, so TRMNL converts the
-colored source to the target device's palette. This applies to the main
-race flag and the next-race flag on the finished screen.
-
-The lead is a session name in title weight over the value in large type
-("Free Practice 3" / "Sat 11:30"). The name was grey label text at first, which
-left a big time with nothing saying what it was for.
-
-**Session names** are compact in the full layout's timeline ("FP1", "Quali",
-"SQ"), which leaves the width to the drivers and dates. The featured lead keeps
-the full name ("Free Practice 1"), except "Sprint Quali": "Sprint Qualifying"
-wrapped in the lead. "Free Practice" is this surface's wording; the rest of the
-site says "Practice 1".
-
-**Weather is per session.** Each timeline row carries its own forecast: one of
-TRMNL's weather icons, the temperature, the chance of rain when it is 20%
-or more (the race pages' cut-off), and the session's accumulated rain. The
-user's Metric / Imperial setting selects °C, km/h and mm, or °F, mph and in
-(the site's metric and US unit systems, via `unitSystemForTrmnl`).
-It comes from the same per-session window
-the race pages use (`buildWeatherSessions` and `summarizeSessionWindow` in
-`weatherPresentation.ts`). A stale forecast shows nothing anywhere, and a
-session beyond the forecast window shows nothing on its row. Icons are TRMNL's
-own set at `trmnl.com/images/plugins/weather/` (Erik Flowers' Weather Icons,
-served with open CORS), mapped from MET Norway codes by `weatherIconUrl`. Day
-or night comes from the session's local start at the track (18:00 or later is
-night), never from the code's `_night` suffix: beyond a couple of days MET
-forecasts in 6-hour periods, and a 16:00 race in Baku drew a moon.
-
-**Full:** the race header and QR code across the top. Left column: the lead and the
-weekend timeline (sessions with local times, weather, as many of each one's
-finishers as fit on its row, and a filled "Next" marker on the first session that has not started). Right
-column: the grid on race morning, otherwise whichever is newer of the latest
-session result ("Race result", "Qualifying result") and the headlines. It
-offers seven headlines on the OG, eleven on the X in landscape, sixteen on
-the Frame in landscape (its wider column fits a headline to a line), and ten on
-the X in portrait; more than six headlines steps the type down once. The
-off-season screen takes the payload's twenty, which the overflow engine trims. On a thin
-news day (fewer than four headlines, none at all between rounds) the
-headlines keep their natural height and the circuit's map (`race.lap`, from
-`circuitLaps.ts`) fills the rest of the column. In portrait the stacked
-columns become a flex column on those days (`full_thin_map`), so the map has
-a fixed height to fit: as a grid row it had none, and ran under the title bar
-on the X. The finished screen does the same with no news (`finished_map`),
-putting the map between the winner and the next race. A horizontal divider
-separates each adjacent headline. Every layout takes headlines in one order
-(`formatNews` in `apps/web/src/lib/trmnl/payload.ts`): news that changes a
+**Headline order** is the same everywhere (`formatNews`): news that changes a
 session (non-empty `affectsSessions`, such as a grid penalty) first, then the
-rest, newest first within each. In plain recency order, a penalty filed early in
-the week fell off the bottom of the list behind Thursday's colour pieces.
-"Newest" is the later of `publishedAt` and `headlineUpdatedAt`, which a
-republish sets only when it changes the headline: Colapinto's five places
-becoming 15 is news again, a body typo fix is not.
-The focus block owns the column's spare
-height: TRMNL's overflow script hides news items that do not fit, and a
-separate spacer read to it as content and hid most of them. When headlines fit,
-the list is centred vertically in the column. On race morning
-the grid fills the right column while the QR code stays in the header, with
-one-line headlines under it: two on the OG, one on the X. They come from
-`grid_news`, the headlines without the item that carried the grid.
-A qualifying or sprint qualifying result is laid out the same way: the
-classification at the top of the column, then one-line headlines from `news`:
-two on the OG, one on the portrait X. On the landscape X the headline is a
-full-width row under both columns, where it reads in full. A portrait OG has
-no room for one under the stacked field, so it shows the classification
-alone; with no news, the classification is centred.
-When there is no news, result or grid yet, the right column shows the whole
-Drivers' Championship by three-letter code (`championship` in `shared.liquid`):
-two columns, or four in portrait where it stacks under the timeline. That is
-every driver who has started a race, 23 in 2026 after the mid-season line-up
-change, so the payload carries up to 26. Only before the season's first race
-does it fall back to a short empty message.
-
-The divider between the lead and the timeline is a checkered band with a whole
-number of squares (47, or 59 in portrait), scaled to the column so it never
-ends on a cut square and has a black square in both top corners. The lead's
-forecast reads temperature, condition and wind with dots between them, each
-icon beside its own value. In the timeline, temperature, icon, rain chance and
-rainfall are separate table columns, so they line up whatever their widths.
-
-**Every layout** shares the lead forecast (`lead_weather`): temperature · icon
-and condition · rain chance, when worth mentioning · wind, and in the quarter,
-which has no timeline, the session's rainfall. It is two groups, so a narrow
-slot breaks between them instead of leaving a dot at the end of a line: on
-every X full screen and in every portrait half and quarter they stack, one
-group per line. On one line a long forecast ("Thunderstorms", gusts) squeezed
-the groups into each other and wrapped the wind inside itself ("NE 11 /
-km/h"). The
-timeline's weather columns are shared too, and only upcoming sessions carry
-them: once a session has run, its row shows its finishers (or "Awaiting
-result") across those columns, since a past forecast says nothing and carrying
-both crushed the narrow layouts. Every timeline (`fill` on the `schedule`
-template) shows as many of `codes`, the session's ranked finishers in order,
-as fit on one line: on the full screen 6 to 8 in landscape and 9 to 15 in
-portrait; in the halves from 3 (half vertical, OG portrait) to 14 (half
-horizontal, X portrait). It is CSS only:
-the codes wrap and the row's fixed height clips the second line, so a code is
-shown whole or not at all, and the name and time columns shrink to their
-content (`w--0`) to leave the codes the spare width. Only the full screen
-widens their padding: in the halves it pushed the table past the slot. `top3`
-stays in the payload for markup that predates `codes`. Every row keeps the weather icon's height, so
-the timeline's rhythm does not change as sessions finish. Race dates keep their en dash and
-never break inside the range; where the header is two lines, it splits as the
-circuit, then "Round 16 · 2 – 4 Oct", so no line starts or ends on a dot.
-
-**Full, once the race result is in** (`race_finished`): the weekend is over,
-so the timeline goes. The left column has the winner, the checkered band, the
-latest headlines first published from lights out onward (three on the OG and
-in portrait; on the landscape X, all twenty are offered to the overflow
-engine, which keeps as many as fit above the next race). Pre-race changes stay
-off this finished screen even when their headline was edited later. The
-landscape X's grid and news area use `grow` with `h--0`
-to take the remaining height without expanding for the headlines; the news
-list fills that area so overflow measures its available height. Short
-headlines can use the space that wrapping headlines need. "Race winner" is
-a step smaller than the build-up's lead label on the X. The next round is a
-small race header: its flag
-beside "Next race · 2 – 4 Oct" with the name under it (`next_race`, from
-`selectTrmnlNextRace`; absent after the season's last race).
-The columns are equal halves on the OG and in portrait, and 7:5 on the
-landscape X (`lg:landscape:col--span-7` / `col--span-5`): at half and half,
-most headlines wrapped onto two lines; at 7:5 (measured 12 October 2026) the
-classification's tables keep 9 to 43px to spare beside their widest cells
-("1:42:00.785", "+1:30.862"), and 8:4 would wrap the winner's time. An
-earlier 3:2 wrapped "+1 lap" onto two lines because the gap's space was a
-plain space; it is a no-break space now. The winner's name fits either column
-through value fitting. Both the `h--0`
-fix and the all-headlines overflow were reverted by a TRMNL sync commit
-three minutes after they landed on 4 October 2026 and reached devices
-(the next race ran under the title bar on an X on 11 October), which is
-why the README says to import before saving anything in TRMNL.
-The right column, or the bottom in portrait, has the whole classification in
-two columns (`classification` in `shared.liquid`): "P1" and the driver code,
-as the championship reads, and the official gap, the winner's race time
-("1:38:02.143") then each finisher's gap to them ("+0.196", "+1:04.221",
-"+1 lap"; `formatGap` in `payload.ts`). A driver who did not finish shows
-"DNF", "DNS" or "DSQ" in place of a position and no gap, here and in the
-halves' top-ten lists, so the tail does not read as finishing places.
+rest, newest first within each. "Newest" is the later of `publishedAt` and
+`headlineUpdatedAt`, which a republish sets only when it changes the headline.
 
 The gaps are OpenF1's `session_result` `gap_to_leader`, `duration` and
 `number_of_laps`, kept on the result as `results.timing` (keyed by driver so a
@@ -426,91 +252,9 @@ time, or by lap N-1 when race control gives none. The
 payload carries the whole race classification; the halves still show their
 top five or ten.
 
-**Half horizontal:** the compact race header sits above the lead and its
-weather, with the QR code beside the lead, the whole block centred vertically
-in the slot on the OG (`layout--center-y`) and at the top on the X and the
-Frame (`lg:layout--top`), where the right column's news reaches the bottom.
-Beside them, it shows the latest
-result or, before results, the short weekend schedule followed by one headline
-on the landscape OG. Everywhere else `news_fill` takes the rest of the column
-under the schedule or result (up to ten headlines, which the overflow engine
-trims to fit, and the circuit map under them on a day with fewer than
-three). In portrait the OG's schedule shows the last four sessions, including
-qualifying and the race, while the X shows five. A third column for the map,
-tried on 10 December 2026, pushed the header off the X's left edge and left
-the Frame's two text columns ending two thirds of the way down. Off-season,
-the column is all news. Result names use a smaller size on the X so
-all five remain above the title bar.
-
-**Half vertical:** the compact race header and QR code sit above the lead and
-its weather; on the portrait OG the QR code drops below the header, which
-wrapped the race name to three lines beside it. Before results, the landscape
-OG shows the last three sessions and one headline, or all five with no
-headline; the X shows all five and up to three headlines. In portrait the
-timeline drops the rain chance and rainfall columns: with them the table ran
-past the slot (up to 29px on a sprint weekend). The portrait OG shows the last
-four, and also drops the "Next" badge, since the lead just above names that
-session, and pads its columns a little less (`tight`), which buys its third
-driver.
-Keeping the tail of the schedule preserves the qualifying and race times in
-the narrow view. With no headline, or with a result in focus, the lead and
-what follows it are centred together as one block, but only when there is
-neither news nor a map to fill the slot. Otherwise the schedule or result is
-followed by `news_fill` in the remaining height: up to six headlines on the
-portrait OG, eight on the landscape X, fourteen on the portrait X, and the
-circuit map under them on a thin news day.
-
-**Quadrant:** the compact race header and QR code sit above the lead and its
-weather, and stack in portrait. Its forecast adds the session's rainfall
-unless it is "Dry", which only repeated the condition. One headline fits on the OG in
-landscape. Elsewhere the news is a `news_fill` in the height under the lead:
-up to eight headlines in portrait (the circuit map under them when there are
-fewer than five) and up to six on the landscape X and Frame (the map under
-fewer than three). Off-season, the news takes all the height under the lead,
-with no map. A divider separates two headlines. Like every layout, its title bar reads
-"GrandPrixPicks.com".
-
-**The lead's weather** is the lead session's own forecast (`lead.weather`),
-under the lead on every layout, worded as the race pages word it
-plus the sustained wind (`sessionWeatherLine` with `wind`: "Partly cloudy ·
-27°C · NE 16 km/h", "Rain · 23°C · 60% · SW 22 km/h", and "Clear · 24°C · N
-25 km/h · Gusts 43 km/h" once gusts reach 40 km/h) beside its icon. An icon and
-a temperature alone read as an orphan. Timeline rows keep the compact form
-("23°C", icon, "60%", "2.4 mm" in Metric or "0.09 in" in Imperial); a
-zero-rain forecast reads "Dry" unless a meaningful rain chance remains.
-
-**Results** carry the whole field for a race or qualifying session and the
-top ten for a sprint (`RESULT_ROWS`). The half-vertical shows ten as two
-columns of five; the half-horizontal shows five. The full layout shows every
-row in two columns (`classification` in `shared.liquid`): position, code and
-time.
-
-**After qualifying** the full layout's right column is the qualifying result,
-whatever news is newer (`chooseFocus`): it is tomorrow's grid unless the
-stewards change it, and a change arrives as a published grid, which then
-takes the column (`focus: "grid"`). On the portrait X the whole field stacked
-under the timeline ran under the title bar at P19, so while it is shown the
-timeline keeps its last three rows there. The columns are
-split by hand, although TRMNL's rules ask for their overflow engine (one
-`.column` with `data-overflow-max-cols`). Tried on 23 September 2026, the engine
-filled the first column before starting the second: ten rows came out 7 + 3
-on the OG and 9 + 1 on the X, and a portrait X clipped the list after eight.
-
-**Long values fit by width only.** TRMNL's guide says a text value also needs
-`data-value-fit-max-height`, but their script says the opposite: without it
-fitting is width-only, and a height check wrongly shrinks text to the minimum
-size. So the lead has none.
-
-**Long values fit.** The lead value carries `data-value-fit="true"`, the
-documented name. Framework 3.x reads the legacy `data-fit-value` as well
-(checked in the 3.4.0 `plugins.js` on 2 October 2026), so the attribute was
-never what stopped long names fitting: the wrapper was. It is
-`w--full`: TRMNL's fitting shrinks a value to its parent's width, and in a
-centred flex column that parent was exactly as wide as the text, so "Kimi
-Antonelli" ran under the QR code.
-
-A practice row stops saying "Awaiting result" six hours after the session, so a
-failed OpenF1 poll cannot leave it up until Monday.
+**Long values fit by width.** `hero` takes `fit: true`, which drops `w--full`
+from the value: TRMNL's fitting compares the value's own width with its
+parent's, and at `w--full` they are always equal, so a long name never shrank.
 
 ## 5. Data
 
@@ -542,8 +286,8 @@ Notes on news:
 **TRMNL's Framework classes, no CSS of our own** beyond the Frame's wrapper
 (below). Recipe markup lives in
 TRMNL, and their publishing linter (Chef) flags inline `padding`, `margin`,
-`color`, `font-size`, `display` and similar. Only the 2-bit-safe shades
-(`black`, `white`, `gray-30`, `gray-55`) are used, and the icon is a black
+`color`, `font-size`, `display` and similar. Text is black on white: no gray
+text or fills, which print as speckle on 1-bit and colour panels. The icon is a black
 mark on transparent, because the site favicon's chartreuse bars vanish in
 grayscale. It is inline in the `title_bar` template, base64-encoded with
 `base64_encode`, as TRMNL's guide asks, so drawing a screen never fetches it.
@@ -583,10 +327,10 @@ fits again on load, on every resize and from a `ResizeObserver`. A check
 that skipped the fit when the screen already looked full missed those late
 sizings. Measuring the screen instead (tried the same day) read the
 content's height back and collapsed every turned preview. The
-Frame's own portrait layout and its 16 headlines need `on_frame`, so a preview
-shows the X's layouts, scaled. A real Frame reports `frame`, the model's name
+templates' few Frame-only choices need `on_frame`, so a preview
+shows the X's, scaled. A real Frame reports `frame`, the model's name
 in TRMNL's `/api/models`. The `<style>` block is emitted on every device for
-the fallback's sake; all its rules are scoped to `.screen--frame`.
+the fallback's sake; its rules are scoped to `.screen--frame` or to `gpp-` classes.
 
 Two consequences:
 
@@ -601,44 +345,15 @@ Two consequences:
   palette class, so a script in `frame_open` copies the palette, theme and dark
   mode classes from TRMNL's screen onto the wrapper; without it the dark theme
   drew black text on black in a mashup slot.
-- The panel has no gray ink, so every Framework gray prints as a dot pattern,
-  and the title bar and headline markers came out as speckle. The same block
-  draws the title bar as a rule above the logo and the markers (headlines and
-  result positions) solid. The rule is a top border, not an inset shadow, and
-  the logo there drops the Framework's white stroke: on the device the logo is
-  drawn as an opaque square, and with the shadow and stroke it cut a gap into
-  the rule above it, leaving a stray dash at the left edge. On Spectra 6 the markers and the Next badge are
-  red, the one colour the plugin adds; on the Frame's black and white palette
-  they are black, or white in the dark theme.
 
-**The Frame in portrait has its own full layout.** Turned, the full slot is
-800x1422 at the X's scale, 37% taller than a portrait X, and the X's two
-stacked columns left a third of it empty. `full.liquid` checks `frame_portrait`
-(set in `shared.liquid` from `on_frame` and `trmnl.device.orientation`) first
-and draws one column at larger type (`lg:text--xxlarge` race name,
-`value--xxlarge` lead): header and QR code, the lead and its weather (or the
-next rounds between races), the checkered band, the timeline, then the focus
-(result, championship, grid or news) in the remaining height. With fewer than
-four headlines the circuit map fills the space under them. Once the race is
-finished it shows the winner, the classification, the news (or the map) and
-the next race. Off-season it shows the lead, the dates to come, the season
-picks call and the news in the rest of the column. Plain `text--*` sizes lose to `.title` in the Framework, so the
-Frame markup uses the `lg:` variants. The other layouts keep the X's markup in
-portrait: their gaps were spacing, fixed below.
-
-**`news_fill` fills the spare height.** In the halves and the quarter the
-news used to be a fixed count, so a quiet week left the bottom third of a
-Frame or X slot blank. The `news_fill` template in `shared.liquid` takes the
-height it is given (a `grow h--0` parent) and lets the overflow engine keep as
-many headlines as fit. Below a threshold (`thin`, six by default) the
-headlines keep their natural height (`flex-initial h--min-0`) and the circuit
-map grows into what is left, never below 96px. Measured by rendering every
-moment at every size and news count (none, the live set, twenty) and taking
-the largest empty band as a share of the slot (a map counts by its drawn
-track, not its box), the average worst band on the X and Frame dropped from
-about a quarter of the slot to under a tenth. The exception is the Frame's
-tall, narrow portrait halves: a map is as tall as the column's width allows,
-so a quiet week still leaves space above and below it.
+**Colour.** One accent, used once: the hero's bar (`gpp-accent`), red on every
+colour palette and black, or white in the dark theme, on the rest. No text is
+drawn in it or on it, because a black, white and yellow panel turns red into
+yellow. Flags carry the other colours, dithered to the panel's inks. The title
+bar is a rule above the logo on every device (`gpp-bar`): the Framework's gray
+bar is a dot pattern without gray ink. The rule is a top border and the logo
+drops the Framework's white stroke, which cut a gap into it on a device. Both
+classes sit only on this plugin's elements, so a mashup neighbour keeps its own.
 
 Our slot is drawn larger than the other plugins in a Frame mashup, which keep
 the OG's sizes: on a 31.5" screen read across a room, that is the point. A
@@ -652,8 +367,9 @@ grey mush on the device.
 
 ## 7. QR code and tracking
 
-Every layout carries the QR code without a caption, except while season picks
-are open: then the code leaves the header (or the lead) and sits beside "Make
+Every layout carries one QR code: bottom left on the full screen and the
+portrait half vertical, top right elsewhere. While season picks
+are open it sits beside "Make
 your season picks", so the call and the way to answer it read as one thing
 (`season_picks` in `shared.liquid`). In the header it read as branding. The title bar reads
 "GrandPrixPicks.com" (display casing, per
@@ -1029,7 +745,7 @@ Also check:
   the first release rendered light on the device because of it. Dark puts the
   Framework's `inverse bg--canvas` on the layout and title bar (a script in
   `title_bar` moves it onto the view, so the gap between them is dark too),
-  inverts the weather and wind icons, and draws the title-bar logo as white
+  inverts the weather icons, and draws the title-bar logo as white
   bars on its own black square: TRMNL dithers the icon onto white, and the
   title bar's stroke filter overrides `invert`. Only this plugin's slot of a
   mashup goes dark. `/trmnl` renders light; `render.test.ts` covers dark.

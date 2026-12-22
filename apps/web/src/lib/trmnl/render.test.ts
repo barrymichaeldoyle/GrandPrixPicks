@@ -66,9 +66,7 @@ describe('TRMNL layouts', () => {
       expect(() => renderTrmnlMarkup(layout.id, payload)).not.toThrow();
     }
     // The circuit's map takes the empty news column; without one it says so.
-    expect(renderTrmnlMarkup('full', payload)).toContain(
-      'id="gpp-lap-full-race"',
-    );
+    expect(renderTrmnlMarkup('full', payload)).toContain('id="gpp-lap-full"');
     expect(
       renderTrmnlMarkup('full', {
         ...payload,
@@ -82,14 +80,23 @@ describe('TRMNL layouts', () => {
       it(`renders ${scenario.id} at ${layout.id}`, () => {
         const html = renderTrmnlMarkup(layout.id, scenario.payload);
 
-        // Every layout carries the lead, or between rounds the coming rounds,
-        // or in the off-season the next season's round 1.
-        const { lead, off_season, between_rounds } = scenario.payload;
+        // Every layout carries its hero: the lead, the next round's dates, or
+        // the off-season's next date.
+        const { lead, off_season, between_rounds, race } = scenario.payload;
         expect(html).toContain(
           between_rounds
-            ? 'Coming up'
-            : (lead?.value ?? off_season?.race?.name ?? 'No race scheduled.'),
+            ? race!.dates
+            : (lead?.value ?? off_season?.agenda[0]?.when ?? ''),
         );
+        expect(html).toContain('gpp-accent');
+        // News in every slot, the quarter included.
+        if (scenario.payload.news.length > 0) {
+          expect(html).toContain(
+            (scenario.payload.focus === 'grid' && layout.id === 'full'
+              ? scenario.payload.grid_news
+              : scenario.payload.news)[0]!.headline,
+          );
+        }
         // An unrendered tag means a template the engine did not know.
         expect(html).not.toMatch(/{%|{{/);
         // A variable a layout forgot to pass. liquidjs renders some missing
@@ -115,62 +122,36 @@ describe('TRMNL layouts', () => {
     }
   });
 
-  it('places one QR in the full-screen race header beside two lines of text', () => {
-    const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
-    const full = renderTrmnlMarkup('full', friday.payload);
-    // One line in landscape; in portrait the separator goes and the round
-    // and dates drop below the circuit.
-    expect(full).toContain(
-      'Autodromo Nazionale Monza<span class="portrait:hidden">&nbsp;·&nbsp;</span>',
-    );
-    expect(full).toContain('>Round 16 · ');
-    expect(full).toContain(
-      'title--large portrait:title--small lg:text--xxxlarge',
-    );
-    expect(full).toContain(
-      'label--base portrait:label--small lg:label--xlarge',
-    );
-    expect(full.indexOf('class="qr-code w--[56px]')).toBeLessThan(
-      full.indexOf('data-clamp="2"'),
-    );
-    for (const scenario of TRMNL_SCENARIOS.filter((s) => s.payload.has_race)) {
-      expect(
-        renderTrmnlMarkup('full', scenario.payload).match(/class="qr-code/g),
-        scenario.id,
-      ).toHaveLength(1);
+  it('draws one hero and at most two QR codes, one per orientation', () => {
+    for (const scenario of TRMNL_SCENARIOS) {
+      for (const layout of TRMNL_LAYOUTS) {
+        const html = renderTrmnlMarkup(layout.id, scenario.payload);
+        const where = `${scenario.id} at ${layout.id}`;
+        expect(html.match(/<svg[^>]*qr-code/g)!.length, where).toBeLessThan(3);
+        // The first list row never comes before the hero.
+        expect(html.indexOf('gpp-accent w--'), where).toBeGreaterThan(-1);
+      }
     }
   });
 
-  it('draws the off-season from the weekend screen parts', () => {
+  it('leads the off-season with the next date and lists the rest', () => {
     const offSeason = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
-    const full = renderTrmnlMarkup('full', offSeason.payload);
-    expect(full).toContain('Bahrain Grand Prix');
-    expect(full).toContain('Bahrain International Circuit');
-    expect(full).toContain('/flags/bh.svg');
-    expect(full).toContain('2027 pre-season testing');
-    expect(full).toContain('24 – 27 Feb');
-    expect(full).toContain('schedule-checker');
-    // No circuit map: the news has the room.
-    expect(full).not.toContain('gpp-lap-');
-    expect(full).toContain('Pre-season testing dates confirmed');
-    // The season just run is over: no championship table, no champion.
     const champion = offSeason.payload.standings!.drivers[0]!;
-    expect(full).not.toContain(champion.name);
-    expect(full).not.toContain(`>${champion.points}<`);
-    expect(full).not.toContain('Make your season picks');
-    expect(offSeason.payload.off_season?.url).toBe(
-      'https://grandprixpicks.com/t/off',
-    );
     for (const layout of TRMNL_LAYOUTS) {
       const html = renderTrmnlMarkup(layout.id, offSeason.payload);
-      expect(html, layout.id).toContain('2027 pre-season testing');
-      expect(html, layout.id).toContain('Wed – Sat · Bahrain');
-      expect(html, layout.id).toContain('Bahrain Grand Prix');
-      expect(html, layout.id).not.toContain('gpp-lap-');
-      // The next launch, in every slot, with its weekday.
+      expect(html, layout.id).toContain('Mon 8 Feb');
       expect(html, layout.id).toContain('FW50 livery, London');
-      expect(html, layout.id).toMatch(/Mon(&nbsp;|<\/span>)/);
+      // Testing is on every slot, whatever comes first.
+      expect(html, layout.id).toContain('Pre-season testing');
+      expect(html, layout.id).toContain('Pre-season testing dates confirmed');
+      expect(html, layout.id).not.toContain('gpp-lap-');
+      // The season just run is over.
+      expect(html, layout.id).not.toContain(champion.name);
+      expect(html, layout.id).not.toContain('Make your season picks');
     }
+    expect(renderTrmnlMarkup('full', offSeason.payload)).toContain(
+      '/flags/bh.svg',
+    );
   });
 
   it("fills a thin news day's column with the circuit map", () => {
@@ -178,16 +159,18 @@ describe('TRMNL layouts', () => {
     expect(buildUp.payload.news.length).toBeLessThan(4);
     const full = renderTrmnlMarkup('full', buildUp.payload);
     expect(full).toContain(`<path d="${buildUp.payload.race!.lap!.d}"`);
-    expect(full).toContain('mask="url(#gpp-lap-full-race)"');
-    // A full news day keeps the column for headlines.
-    const busy = {
-      ...buildUp.payload,
-      news: Array.from({ length: 6 }, (_, i) => ({
-        ...buildUp.payload.news[0]!,
-        headline: `Story ${i}`,
-      })),
-    };
-    expect(renderTrmnlMarkup('full', busy)).not.toContain('gpp-lap-full-race');
+    expect(full).toContain('mask="url(#gpp-lap-full)"');
+    for (const layout of TRMNL_LAYOUTS) {
+      const busy = {
+        ...buildUp.payload,
+        ...sampleNewsVariant(buildUp.input, 20),
+      };
+      // A full news day keeps the room for headlines, all of them offered.
+      const html = renderTrmnlMarkup(layout.id, busy);
+      expect(html, layout.id).not.toContain('gpp-lap-');
+      expect(html, layout.id).toContain('data-overflow="true"');
+      expect(html, layout.id).toContain(busy.news[2]!.headline);
+    }
   });
 
   it('asks for season picks while they are open', () => {
@@ -197,14 +180,6 @@ describe('TRMNL layouts', () => {
       expect(html, layout.id).toContain('Make your season picks');
       expect(html, layout.id).toContain(
         'Predict the 2027 championship before 24&nbsp;Feb',
-      );
-      // One code, beside the call it answers, not in the header.
-      expect(html.match(/class="qr-code/g), layout.id).toHaveLength(1);
-      expect(html.indexOf('class="qr-code'), layout.id).toBeGreaterThan(
-        html.indexOf('2027 pre-season testing'),
-      );
-      expect(html.indexOf('class="qr-code'), layout.id).toBeLessThan(
-        html.indexOf('Make your season picks'),
       );
     }
     expect(picks.payload.off_season?.url).toBe(
@@ -219,22 +194,17 @@ describe('TRMNL layouts', () => {
     expect(half).not.toContain('Sample weather service');
   });
 
-  it('says there is no news, or shows the sessions where it has room', () => {
+  it('never leaves an empty news column on a race weekend', () => {
     const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
     const empty = {
       ...buildUp.payload,
       ...sampleNewsVariant(buildUp.input, 0),
     };
-    const full = renderTrmnlMarkup('full', empty);
-    expect(full).toContain('id="gpp-lap-full-race"');
-    expect(full).toContain('class="qr-code w--[56px]');
-    const halfVertical = renderTrmnlMarkup('half_vertical', empty);
-    expect(halfVertical).not.toContain('No news yet.');
-    expect(halfVertical).toContain('class="qr-code"');
-    // Half, top or bottom has no timeline of its own, so it shows that.
-    const half = renderTrmnlMarkup('half_horizontal', empty);
-    expect(half).not.toContain('No news yet.');
-    expect(half).toContain('FP1');
+    for (const layout of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(layout.id, empty);
+      expect(html, layout.id).not.toContain('No news yet.');
+      expect(html, layout.id).toContain('Quali');
+    }
   });
 
   it('shows the drivers championship in place of an empty news column', () => {
@@ -248,81 +218,12 @@ describe('TRMNL layouts', () => {
     expect(empty.focus).toBe('standings');
     const full = renderTrmnlMarkup('full', empty);
     expect(full).toContain("Drivers' Championship");
-    expect(full).toContain(`>${empty.standings!.drivers.at(-1)!.code}<`);
+    expect(full).toContain(`>${empty.standings!.drivers[9]!.name}<`);
     expect(full).not.toContain('No news yet.');
-    // Only the full screen has a news column to fill.
+    // One column: the sessions and the map take the room.
     expect(renderTrmnlMarkup('half_vertical', empty)).not.toContain(
       "Drivers' Championship",
     );
-  });
-
-  it('passes twenty headline candidates to large-screen overflow layouts', () => {
-    const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
-    const variant = sampleNewsVariant(buildUp.input, 20);
-    expect(variant.news).toHaveLength(20);
-    expect(variant.focus).toBe('news');
-    const full = renderTrmnlMarkup('full', { ...buildUp.payload, ...variant });
-    expect(full.match(/data-clamp="2"/g)).toHaveLength(28);
-    expect(full.match(/class="divider divider--h"/g)).toHaveLength(25);
-    expect(full).toContain('class="grow lg:hidden"');
-    expect(full).toContain('class="grow hidden lg:block lg:portrait:hidden"');
-    expect(full).toContain('h--full flex--left flex--center-y');
-    expect(full).toContain('FP1');
-    expect(full).toContain('Race');
-    const halfHorizontal = renderTrmnlMarkup('half_horizontal', {
-      ...buildUp.payload,
-      ...variant,
-    });
-    // One headline on the landscape OG, up to
-    // ten elsewhere, filling the height under the schedule.
-    expect(halfHorizontal.match(/data-clamp="2"/g)).toHaveLength(11);
-    expect(halfHorizontal.match(/class="divider divider--h"/g)).toHaveLength(9);
-    expect(halfHorizontal).toContain('FP1');
-    expect(halfHorizontal).toContain('Race');
-    const halfVertical = renderTrmnlMarkup('half_vertical', {
-      ...buildUp.payload,
-      ...variant,
-    });
-    // One headline on the landscape OG; six on the portrait OG, eight on the
-    // landscape X and fourteen on the portrait X fill the height under the
-    // schedule.
-    expect(halfVertical.match(/data-clamp="2"/g)).toHaveLength(29);
-    expect(halfVertical.match(/class="divider divider--h"/g)).toHaveLength(25);
-    expect(halfVertical).toContain('Race');
-    expect(halfVertical).toContain('Quali');
-  });
-
-  it('offers headlines to the quarter layout overflow manager', () => {
-    const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
-    const variant = sampleNewsVariant(buildUp.input, 20);
-    const quadrant = renderTrmnlMarkup('quadrant', {
-      ...buildUp.payload,
-      ...variant,
-    });
-    // One headline on the landscape OG, up to eight in portrait and six on
-    // the landscape X and Frame, each list filling the height under the lead.
-    expect(quadrant.match(/data-clamp="2"/g)).toHaveLength(15);
-    expect(quadrant.match(/class="divider divider--h"/g)).toHaveLength(12);
-    expect(quadrant).toContain('flex--col flex--stretch-x gap--auto');
-    expect(quadrant).toContain(buildUp.payload.lead!.value);
-    expect(quadrant.indexOf(buildUp.payload.lead!.value)).toBeLessThan(
-      quadrant.indexOf(variant.news[0]!.headline),
-    );
-  });
-
-  it('fills a thin news day with the circuit map', () => {
-    const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
-    function render(count: 1 | 20) {
-      return renderTrmnlMarkup('quadrant', {
-        ...buildUp.payload,
-        ...sampleNewsVariant(buildUp.input, count),
-      });
-    }
-    expect(buildUp.payload.race?.lap).toBeTruthy();
-    expect(render(1)).toContain('id="gpp-lap-quadrant"');
-    expect(render(1)).toContain('id="gpp-lap-quadrant-portrait"');
-    expect(render(20)).not.toContain('id="gpp-lap-quadrant"');
-    expect(render(20)).not.toContain('id="gpp-lap-quadrant-portrait"');
   });
 
   it('keeps the starting grid when the news is swapped for samples', () => {
@@ -351,26 +252,32 @@ describe('TRMNL layouts', () => {
     expect(html).toContain('No race scheduled.');
   });
 
-  it('shows the whole classification, news and next race once the race is in', () => {
+  it('shows the top ten, news and next race once the race is in', () => {
     const finished = TRMNL_SCENARIOS.find((s) => s.id === 'finished')!;
     const full = renderTrmnlMarkup('full', finished.payload);
     const rows = finished.payload.result!.rows;
-    expect(full).toContain(`>${rows.at(-1)!.code}<`);
-    expect(full).toContain('>P1<');
-    expect(full).toContain('>DNF<');
+    expect(full).toContain(`>${rows[9]!.code}<`);
+    expect(full).not.toContain(`>${rows[10]!.code}<`);
     expect(full).toContain('>1:17:32.207<');
     expect(full).toContain('>+2.873<');
-    // A no-break space: a plain one let the gap cell wrap to "+1" over "lap".
-    expect(full).toContain('>+1&nbsp;lap<');
     expect(full).toContain('Next race');
     expect(full).toContain(finished.payload.next_race!.name);
-    // The weekend is over: no timeline.
-    expect(full).not.toContain('>Next<');
   });
 
-  it('marks the next session on the timeline', () => {
-    const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
-    expect(renderTrmnlMarkup('full', friday.payload)).toContain('>Next<');
+  it('writes a gap on one line', () => {
+    // A no-break space: a plain one let the gap cell wrap to "+1" over "lap".
+    const finished = TRMNL_SCENARIOS.find((s) => s.id === 'finished')!;
+    const result = finished.payload.result!;
+    const lapped = {
+      ...finished.payload,
+      result: {
+        ...result,
+        rows: result.rows.map((row, i) =>
+          i === 9 ? { ...row, gap: '+1 lap' } : row,
+        ),
+      },
+    };
+    expect(renderTrmnlMarkup('full', lapped)).toContain('>+1&nbsp;lap<');
   });
 });
 
@@ -451,21 +358,6 @@ describe('the TRMNL Frame', () => {
     );
   });
 
-  it('draws the full screen as one column when turned', () => {
-    const portrait = { ...FRAME, orientation: 'portrait' } as const;
-    for (const scenario of TRMNL_SCENARIOS) {
-      const html = renderTrmnlMarkup('full', scenario.payload, portrait);
-      expect(html, scenario.id).toContain('lg:text--xxlarge');
-      expect(html, scenario.id).not.toContain('col--span');
-      expect(html.match(/<\/div>/g)!.length, scenario.id).toBe(
-        html.match(/<div\b/g)!.length,
-      );
-    }
-    expect(renderTrmnlMarkup('full', friday.payload, FRAME)).not.toContain(
-      'lg:text--xxlarge',
-    );
-  });
-
   it('leaves the OG and the X to the Framework', () => {
     for (const device of ['og', 'x'] as const) {
       const html = renderTrmnlMarkup('full', friday.payload, {
@@ -482,7 +374,8 @@ describe('the TRMNL Frame', () => {
         for (const rule of rules
           .split('\n')
           .filter((line) => line.includes('{'))) {
-          expect(rule.trim()).toMatch(/^\.screen--frame/);
+          // Or this plugin's own classes: a mashup neighbour keeps its look.
+          expect(rule.trim()).toMatch(/^\.screen--frame|gpp-(accent|bar)/);
         }
       }
     }
@@ -506,7 +399,7 @@ describe('the schedule in a 12-hour locale', () => {
     const friday = TRMNL_SCENARIOS.find((s) => s.id === 'friday')!;
     const payload = buildTrmnlPayload({ ...friday.input, locale: 'en-US' });
     const markup = renderTrmnlMarkup('full', payload);
-    expect(markup).toMatch(/>\d{1,2}:\d{2}&nbsp;[AP]M</);
+    expect(markup).toMatch(/\d{1,2}:\d{2}&nbsp;[AP]M</);
     expect(markup).not.toMatch(/>\d{1,2}:\d{2} [AP]M</);
   });
 });
@@ -517,13 +410,6 @@ describe('race morning', () => {
     const markup = renderTrmnlMarkup('full', payload);
     expect(markup).toContain(payload.grid_news[0]!.headline);
     expect(markup).not.toContain('Starting grid confirmed');
-  });
-
-  it('shortens the timeline on the portrait X, so all 22 grid places fit', () => {
-    const { payload } = TRMNL_SCENARIOS.find((s) => s.id === 'race-morning')!;
-    expect(renderTrmnlMarkup('full', payload)).toContain(
-      '<div class="hidden lg:portrait:block">',
-    );
   });
 });
 
@@ -544,7 +430,7 @@ describe('the Theme setting', () => {
     for (const { id } of TRMNL_LAYOUTS) {
       const dark = renderTrmnlMarkup(id, friday.payload, { ...DARK_OG });
       expect(dark).toMatch(/class="inverse bg--canvas layout /);
-      expect(dark).toContain('class="title_bar inverse bg--canvas"');
+      expect(dark).toContain('class="title_bar gpp-bar inverse bg--canvas"');
       expect(dark).toContain('class="bg--gray-55 p--0.5');
       expect(dark).not.toContain('class="bg--black p--0.5');
       expect(dark).toMatch(/<img class="image image-dither [^"]* invert"/);

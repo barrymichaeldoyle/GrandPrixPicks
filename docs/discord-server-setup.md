@@ -210,9 +210,9 @@ items chosen for push.
 - [ ] Play Console: create a **closed** testing track with a Google Group as
       the tester list, so anyone with the link can join without Barry adding
       emails. Keep the internal track for Barry's own quick builds.
-      `apps/mobile/eas.json` submits to `internal` today; add a submit profile
-      with `track: "alpha"` (EAS's name for closed testing) rather than
-      changing the existing one.
+      `apps/mobile/eas.json` submits to `internal` with the `production`
+      profile and to closed testing with `eas submit --profile closed
+      --platform android` (`track: "alpha"` is EAS's name for it).
 - [ ] Put the Google Group link and Play opt-in link in the #android-beta
       pinned message.
 - [ ] Site-wide banner through `announcements.adminSetAnnouncement` (admin

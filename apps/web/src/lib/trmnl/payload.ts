@@ -16,6 +16,7 @@ import {
   TESTING_2027,
 } from '@/lib/calendar2027';
 import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
+import { TEAM_COLORS } from '@/lib/teamColors';
 import { isValidTimeZone } from '@/lib/date';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { PRACTICE_LABELS } from '@/lib/raceSessions';
@@ -149,6 +150,8 @@ type ResultRow = {
   position: number;
   code: string;
   displayName: string;
+  /** The team they drove for in this round. */
+  team?: string | null;
   /** Set only for a driver who is not a ranked finisher: dnf, dns or dsq. */
   status?: string | null;
   /** Official timing, race and sprint only (`results.timing`). */
@@ -187,6 +190,7 @@ type ChampionshipInput = {
     code: string;
     displayName: string;
     points: number;
+    team?: string | null;
   }[];
   constructors: { position: number; team: string; points: number }[];
 };
@@ -353,6 +357,24 @@ export type TrmnlPayload = {
     }[];
   } | null;
   /**
+   * The order the Frame draws in team colours, whatever is newest: the race
+   * result, the starting grid while `focus` is on it, the last session run,
+   * or the championship when none has. Ten rows. Null with nothing to rank.
+   */
+  board: {
+    /** Short, for one band's end: "Qualifying", "Practice 2", "Championship". */
+    label: string;
+    rows: {
+      pos: number;
+      /** Surname. */
+      name: string;
+      /** `teamKey`: "red-bull", or "" for a driver on no known team. */
+      team: string;
+      /** The gap as in `result`, a grid note, or championship points. */
+      gap: string;
+    }[];
+  } | null;
+  /**
    * The race result is in: the weekend is over. The full screen drops the
    * timeline for the whole classification, the news and `next_race`.
    */
@@ -429,6 +451,8 @@ export type TrmnlPayload = {
       when: string;
       detail: string;
       flag_url: string | null;
+      /** `teamKey` of the team launching, "" for testing and the race. */
+      team: string;
     }[];
     /**
      * While season picks are open, the call to make them: `detail` reads on
@@ -550,6 +574,7 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
       schedule: [],
       focus: 'news',
       result: null,
+      board: null,
       race_finished: false,
       between_rounds: false,
       upcoming: [],
@@ -656,6 +681,7 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
     ),
     focus: standings ? 'standings' : focus,
     result,
+    board: buildBoard({ input, timeline, betweenRounds, focus, grid, result }),
     race_finished: raceFinished,
     between_rounds: betweenRounds,
     upcoming: betweenRounds
@@ -681,6 +707,118 @@ export function buildTrmnlPayload(input: TrmnlInput): TrmnlPayload {
     off_season: null,
     standings,
   };
+}
+
+const BOARD_ROWS = 10;
+
+/**
+ * A team's name as the Frame's stylesheet keys its colour: "red-bull" for
+ * both "Red Bull Racing" and the launch list's "Red Bull". "" for a name that
+ * is not a team on the grid ("Formula 1"), which the Frame draws in white.
+ */
+function teamKey(name: string | null | undefined): string {
+  const known =
+    name &&
+    Object.keys(TEAM_COLORS).find(
+      (team) => team === name || team === `${name} Racing`,
+    );
+  return known
+    ? known
+        .replace(/ Racing$/, '')
+        .toLowerCase()
+        .replaceAll(' ', '-')
+    : '';
+}
+
+function surname(displayName: string): string {
+  return displayName.split(' ').at(-1) ?? displayName;
+}
+
+function buildBoard({
+  input,
+  timeline,
+  betweenRounds,
+  focus,
+  grid,
+  result,
+}: {
+  input: TrmnlInput;
+  timeline: TimelineRow[];
+  betweenRounds: boolean;
+  focus: TrmnlPayload['focus'];
+  grid: TrmnlPayload['grid'];
+  result: TrmnlPayload['result'];
+}): TrmnlPayload['board'] {
+  const { results, standings } = input;
+  const championship = standings?.roundsScored ? standings.drivers : [];
+  // Later sources win: a driver's team in this round's own sessions beats the
+  // championship's, which is wherever they last raced.
+  const teamByCode = new Map(
+    [
+      ...(standings?.drivers ?? []),
+      ...input.practice.flatMap((summary) => summary.classification),
+      ...Object.values(results).flat(),
+    ].flatMap((row) => (row.team ? [[row.code, row.team] as const] : [])),
+  );
+  function row(
+    entry: { pos: number; code: string; name: string },
+    gap: string,
+  ) {
+    return {
+      pos: entry.pos,
+      name: surname(entry.name),
+      team: teamKey(teamByCode.get(entry.code)),
+      gap,
+    };
+  }
+
+  const latest = betweenRounds
+    ? undefined
+    : timeline.filter((session) => session.state === 'done').at(-1);
+  if (latest && focus === 'grid' && grid.length > 0) {
+    return {
+      label: 'Starting grid',
+      rows: grid.slice(0, BOARD_ROWS).map((entry) => row(entry, entry.note)),
+    };
+  }
+  const drove = input.practice.find((item) => item.sessionType === latest?.key);
+  if (latest && drove) {
+    return {
+      label: `Practice ${drove.sessionType.slice(2)}`,
+      rows: drove.classification
+        .filter((entry) => !entry.status)
+        .slice(0, BOARD_ROWS)
+        .map((entry) =>
+          row(
+            { pos: entry.position, code: entry.code, name: entry.displayName },
+            '',
+          ),
+        ),
+    };
+  }
+  if (latest && result) {
+    return {
+      label: result.label.replace(/ result$/, ''),
+      rows: result.rows
+        .slice(0, BOARD_ROWS)
+        .map((entry) => row(entry, entry.status || entry.gap)),
+    };
+  }
+  return championship.length > 0
+    ? {
+        label: 'Championship',
+        rows: championship.slice(0, BOARD_ROWS).map((entry) =>
+          row(
+            {
+              pos: entry.position,
+              code: entry.code,
+              name: entry.displayName,
+            },
+            String(entry.points),
+          ),
+        ),
+      }
+    : null;
 }
 
 /**
@@ -825,6 +963,7 @@ function buildOffSeason(
         when: `${date.weekday} ${date.day}`,
         detail: date.detail,
         flag_url: null,
+        team: teamKey(date.name),
       })),
       ...(lead
         ? [
@@ -833,6 +972,7 @@ function buildOffSeason(
               when: lead.value,
               detail: TESTING_2027.venue,
               flag_url: null,
+              team: '',
             },
           ]
         : []),
@@ -843,6 +983,7 @@ function buildOffSeason(
               when: race.dates,
               detail: `Round ${race.round}`,
               flag_url: race.flag_url,
+              team: '',
             },
           ]
         : []),

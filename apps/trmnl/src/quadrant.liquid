@@ -2,7 +2,7 @@
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
 {% if on_frame %}
 {% render "frame_open", layout: "quadrant", orientation: trmnl.device.orientation %}
-{% render "frame_screen", layout: "quadrant", orientation: trmnl.device.orientation, has_race: has_race, race: race, lead: lead, focus: focus, result: result, grid: grid, schedule: schedule, news: news, grid_news: grid_news, between_rounds: between_rounds, upcoming: upcoming, race_finished: race_finished, next_race: next_race, off_season: off_season, standings: standings %}
+{% render "frame_screen", layout: "quadrant", orientation: trmnl.device.orientation, has_race: has_race, race: race, board: board, lead: lead, focus: focus, result: result, grid: grid, schedule: schedule, news: news, grid_news: grid_news, between_rounds: between_rounds, upcoming: upcoming, race_finished: race_finished, next_race: next_race, off_season: off_season, standings: standings %}
 {% render "frame_close" %}
 {% else %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}

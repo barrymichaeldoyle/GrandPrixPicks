@@ -309,29 +309,38 @@ only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
 520x390), and the X's Inter replaces the pixel fonts.
 
 **What goes in that slot is the Frame's own design** (`frame_screen` in
-`shared.liquid`, 22 December 2026). The Frame hangs in a living room, so it is
-drawn like a framed print: one black ground to the edge, what is next in very
-large light serif type, the headlines beside or under it in the same serif with
-the first one biggest, and the dates, sessions or finishing order as a strip of
-columns at the foot (`frame_strip`).
-All four layout files call it with their own name; it sits side by side in the
-landscape full, half horizontal and quarter, and stacks in the rest.
+`shared.liquid`, 22 December 2026): the order itself as full-bleed horizontal
+bands, each in its driver's team colour, biggest first, on black. The bands
+share one diagonal cut, at the logo's slant, and the headlines are beside them
+in the landscape full, half horizontal and quarter, and under them in the rest.
+All four layout files call it with their own name. A white page and a black
+serif print came before it on the same day; both showed the result as plain
+text, which wasted the one TRMNL screen with real colour.
 
+- The order is `board`: the race result, the starting grid on race morning, the
+  last session run, or the championship between rounds. After the race the
+  winner takes the first band. Otherwise the next session or race does, then
+  the dates after it, then the order. In the off-season the bands are the
+  launches, in the launching team's colour, with testing in yellow.
+- Yellow is always "what happens next" and no team's colour. White is every
+  other date, and a driver on no known team.
+- Team colours (`gf-t-*`, keyed by `teamKey` in `payload.ts`) use only the
+  panel's six inks. Ferrari, Williams and yellow are solid. The rest are
+  36px PNG patterns of pure inks, drawn at 20px so that the wrapper's 1.8 scale
+  puts each dot on whole device pixels. A CSS colour would be dithered by
+  TRMNL, unevenly. A new team needs a rule there; a test holds the list to
+  `TEAM_COLORS`.
+- Palettes without those inks (grey, black/white/red/yellow) print every band
+  white with black type.
 - The ground is black in both themes, so the Theme setting does nothing on a
-  Frame. A white ground looked like a printed web page on a wall, and a tint
-  (green, wine, navy, ivory were tried) is a dither, which shows as speckle.
-- Red is the one accent: the circuit's line and the logo (`gf-red`), on
-  Spectra 6, seven-colour and full-colour palettes. They are white elsewhere.
-- The date and the headlines are in Newsreader, loaded from Google Fonts on a
-  Frame only (Georgia, then the system serif, if it does not load). Everything
-  small is the Framework's Inter.
-- The big date breaks onto two lines ("Mon" over "8 Feb", "24–27" over "Feb",
-  "Lando" over "Norris") where the slot is tall enough, and the longer line
-  picks its size (`gf-n*`).
-- The circuit is one fine line (`lap_line`, not the OG and X's `lap_outline`).
-  It sits in the full screen beside or under the date on a race weekend, and
-  takes the headlines' place in every slot when there are none. Never in the
-  off-season.
+  Frame.
+- The type is Archivo, the site's own, loaded from Google Fonts on a Frame only.
+  It is sized from its band's height with container units. The big date breaks
+  onto two lines where the slot is tall enough, and the longer line picks its
+  size (`gf-n*`).
+- The circuit is one line (`lap_line`, not the OG and X's `lap_outline`): black
+  on the yellow band of the full screen, and in the headlines' place when there
+  are none. Never in the off-season.
 - Headlines that do not fit wrap into a second column outside the box and are
   cut there, so no headline is ever half drawn, without TRMNL's overflow script.
 - There is no title bar: the logo and address are beside the QR code,

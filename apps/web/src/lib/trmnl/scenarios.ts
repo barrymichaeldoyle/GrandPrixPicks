@@ -90,34 +90,35 @@ const baku: NonNullable<TrmnlInput['race']> = {
 };
 
 const GRID_ORDER = [
-  ['NOR', 'Lando Norris'],
-  ['PIA', 'Oscar Piastri'],
-  ['LEC', 'Charles Leclerc'],
-  ['VER', 'Max Verstappen'],
-  ['RUS', 'George Russell'],
-  ['HAM', 'Lewis Hamilton'],
-  ['ANT', 'Kimi Antonelli'],
-  ['ALB', 'Alexander Albon'],
-  ['SAI', 'Carlos Sainz'],
-  ['ALO', 'Fernando Alonso'],
-  ['STR', 'Lance Stroll'],
-  ['GAS', 'Pierre Gasly'],
-  ['COL', 'Franco Colapinto'],
-  ['OCO', 'Esteban Ocon'],
-  ['BEA', 'Oliver Bearman'],
-  ['HUL', 'Nico Hulkenberg'],
-  ['BOR', 'Gabriel Bortoleto'],
-  ['LAW', 'Liam Lawson'],
-  ['HAD', 'Isack Hadjar'],
-  ['LIN', 'Arvid Lindblad'],
-  ['BOT', 'Valtteri Bottas'],
-  ['PER', 'Sergio Perez'],
+  ['NOR', 'Lando Norris', 'McLaren'],
+  ['PIA', 'Oscar Piastri', 'McLaren'],
+  ['LEC', 'Charles Leclerc', 'Ferrari'],
+  ['VER', 'Max Verstappen', 'Red Bull Racing'],
+  ['RUS', 'George Russell', 'Mercedes'],
+  ['HAM', 'Lewis Hamilton', 'Ferrari'],
+  ['ANT', 'Kimi Antonelli', 'Mercedes'],
+  ['ALB', 'Alexander Albon', 'Williams'],
+  ['SAI', 'Carlos Sainz', 'Williams'],
+  ['ALO', 'Fernando Alonso', 'Aston Martin'],
+  ['STR', 'Lance Stroll', 'Aston Martin'],
+  ['GAS', 'Pierre Gasly', 'Alpine'],
+  ['COL', 'Franco Colapinto', 'Alpine'],
+  ['OCO', 'Esteban Ocon', 'Haas'],
+  ['BEA', 'Oliver Bearman', 'Haas'],
+  ['HUL', 'Nico Hulkenberg', 'Audi'],
+  ['BOR', 'Gabriel Bortoleto', 'Audi'],
+  ['LAW', 'Liam Lawson', 'Racing Bulls'],
+  ['HAD', 'Isack Hadjar', 'Red Bull Racing'],
+  ['LIN', 'Arvid Lindblad', 'Racing Bulls'],
+  ['BOT', 'Valtteri Bottas', 'Cadillac'],
+  ['PER', 'Sergio Perez', 'Cadillac'],
 ] as const;
 
-const classification = GRID_ORDER.map(([code, displayName], index) => ({
+const classification = GRID_ORDER.map(([code, displayName, team], index) => ({
   position: index + 1,
   code,
   displayName,
+  team,
 }));
 
 /**
@@ -135,7 +136,10 @@ const qualifying = classification.map((row, index) => ({
 
 const practice = (['fp1', 'fp2', 'fp3'] as const).map((sessionType, i) => ({
   sessionType,
-  classification: [...classification.slice(i), ...classification.slice(0, i)],
+  classification: [
+    ...classification.slice(i),
+    ...classification.slice(0, i),
+  ].map((row, index) => ({ ...row, position: index + 1 })),
 }));
 
 /*
@@ -490,6 +494,7 @@ export const TRMNL_SCENARIOS: readonly TrmnlScenario[] = [
     weather: null,
     news: news.slice(3),
     upcoming: afterBaku,
+    standings: { ...sampleStandings, roundsScored: 16 },
   }),
   scenario('sprint', 'Sprint weekend', 'Saturday of a sprint weekend', {
     now: at('2026-05-02T18:00:00Z'),

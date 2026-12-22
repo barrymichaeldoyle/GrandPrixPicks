@@ -1126,3 +1126,58 @@ describe('grid_news', () => {
     expect(payload.grid_news).toEqual([]);
   });
 });
+
+describe('the board', () => {
+  function board(id: string) {
+    return TRMNL_SCENARIOS.find((s) => s.id === id)!.payload.board;
+  }
+
+  it('is the last session run, in finishing order', () => {
+    expect(board('friday')!.label).toBe('Practice 2');
+    expect(board('finished')!.label).toBe('Race');
+    expect(board('finished')!.rows).toHaveLength(10);
+    expect(board('finished')!.rows[0]).toMatchObject({
+      pos: 1,
+      name: 'Norris',
+      team: 'mclaren',
+    });
+  });
+
+  it('is the starting grid while the screen is on it', () => {
+    expect(board('race-morning')!.label).toBe('Starting grid');
+  });
+
+  it('is the championship between rounds, with points', () => {
+    const row = board('between')!.rows[0]!;
+    expect(board('between')!.label).toBe('Championship');
+    expect(Number(row.gap)).toBeGreaterThan(0);
+  });
+
+  it('leaves a driver on no known team without a colour', () => {
+    const payload = buildTrmnlPayload(
+      input({
+        now: at('2026-09-07T09:00:00Z'),
+        results: {
+          race: [
+            { ...podium[0]!, team: 'Red Bull Racing' },
+            { ...podium[1]!, team: 'Brabham' },
+            podium[2]!,
+          ],
+        },
+      }),
+    );
+    expect(payload.board!.rows.map((row) => row.team)).toEqual([
+      'red-bull',
+      '',
+      '',
+    ]);
+  });
+
+  it('is empty in the off-season, whose dates carry the teams', () => {
+    const { payload } = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
+    expect(payload.board).toBeNull();
+    expect(payload.off_season!.agenda.some((date) => date.team !== '')).toBe(
+      true,
+    );
+  });
+});

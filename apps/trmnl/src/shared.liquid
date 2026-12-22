@@ -44,87 +44,81 @@
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
   /* gf: the Frame design (frame_screen), scoped to its one screen. */
   .screen--frame .gpp-frame { position: relative; }
-  .screen--frame .gf { --edge: 60px; --name: 25px; --text: 20px; --lead: 56px; --news: 28px; --qr: 84px; position: absolute; inset: 0; display: flex; overflow: hidden; background: #000; color: #fff; font: 400 var(--text)/1.35 "Inter Variable", Inter, sans-serif; }
-  .screen--frame .gf-half_horizontal, .screen--frame .gf-half_vertical { --edge: 42px; --name: 21px; --text: 17px; --lead: 38px; --news: 25px; --qr: 70px; }
-  .screen--frame .gf-half_horizontal.gf-side { --lead: 34px; --news: 24px; }
-  .screen--frame .gf-quadrant { --edge: 32px; --name: 17px; --text: 15px; --lead: 29px; --news: 20px; --qr: 58px; }
-  .screen--frame .gf-tall { --edge: 32px; --name: 19px; --text: 16px; --lead: 35px; --news: 24px; --qr: 62px; }
-  .screen--frame .gf-tall.gf-quadrant { --name: 17px; --text: 15px; --lead: 27px; --news: 21px; --qr: 56px; }
+  .screen--frame .gf { position: absolute; inset: 0; display: flex; overflow: hidden; background: #000; color: #fff; font: 500 var(--text)/1.25 Archivo, "Inter Variable", Inter, sans-serif; --text: 19px; --lead: 47px; --news: 26px; --edge: 40px; --qr: 84px; --cut: 170px; --pos: 66px; }
+  .screen--frame .gf-half_horizontal, .screen--frame .gf-half_vertical { --text: 17px; --lead: 36px; --news: 24px; --edge: 32px; --qr: 66px; --cut: 83px; --pos: 42px; }
+  .screen--frame .gf-quadrant { --text: 14px; --lead: 26px; --news: 19px; --edge: 24px; --qr: 52px; --cut: 60px; --pos: 32px; }
+  .screen--frame .gf-tall { --text: 15px; --lead: 33px; --news: 23px; --edge: 26px; --qr: 60px; --cut: 60px; --pos: 42px; }
+  .screen--frame .gf-tall.gf-quadrant { --text: 14px; --lead: 26px; --news: 20px; --qr: 52px; --cut: 45px; }
+  .screen--frame .gf-full.gf-stack { --cut: 150px; }
   .screen--frame .gf-stack { flex-direction: column; }
   .screen--frame > .view--full:has(.gf-full) { overflow: visible; }
   .screen--frame .gpp-frame:has(.gf-full) { left: -10px; top: -10px; width: calc((100% + 24px) / 1.8); height: calc((100% + 24px) / 1.8); }
-  .screen--frame .gf-panel { --w: 488px; --max: 200px; position: relative; flex: none; width: 41%; display: flex; flex-direction: column; gap: 24px; border: var(--edge) solid transparent; }
-  .screen--frame .gf-full.gf-side .gf-panel { --w: 430px; width: 37.5%; }
-  .screen--frame .gf-half_horizontal .gf-panel { --w: 500px; --max: 112px; gap: 12px; }
-  .screen--frame .gf-half_vertical .gf-panel { --w: 500px; --max: 112px; gap: 14px; }
-  .screen--frame .gf-side.gf-quadrant .gf-panel { width: 43%; }
-  .screen--frame .gf-quadrant .gf-panel { --w: 226px; --max: 76px; gap: 8px; }
-  .screen--frame .gf-tall .gf-panel { --w: 336px; --max: 124px; }
-  .screen--frame .gf-tall.gf-quadrant .gf-panel { --max: 72px; }
-  .screen--frame .gf-stack .gf-panel { width: 100%; border-bottom-width: 0; }
-  .screen--frame .gf-full.gf-stack .gf-panel { --w: 385px; --max: 160px; min-height: 400px; }
-  .screen--frame .gf-row { display: flex; align-items: center; gap: 0.8em; }
-  .screen--frame .gf-name { font: 500 var(--name)/1.25 "Inter Variable", Inter, sans-serif; letter-spacing: -0.01em; }
-  .screen--frame .gf-hero { display: flex; flex-direction: column; gap: 0.5em; }
-  .screen--frame .gf-hero .gf-name { font: 400 calc(var(--name) * 1.2)/1.2 "Inter Variable", Inter, sans-serif; letter-spacing: -0.015em; }
-  .screen--frame .gf-hero .gf-row, .screen--frame .gf-cell .gf-row { gap: 0.35em; white-space: nowrap; }
-  .screen--frame .gf-value { --n: 10; font: 300 min(var(--max), calc(var(--w) / var(--n) / 0.53))/0.96 "Newsreader", Georgia, serif; letter-spacing: -0.045em; white-space: nowrap; transform: translateY(0.07em); }
-  .screen--frame .gf-n1 { --n: 5; } .screen--frame .gf-n6 { --n: 6; } .screen--frame .gf-n7 { --n: 7; } .screen--frame .gf-n8 { --n: 8; } .screen--frame .gf-n9 { --n: 9; } .screen--frame .gf-n12 { --n: 12; } .screen--frame .gf-n16 { --n: 16; }
-  .screen--frame .gf-flag { height: calc(var(--name) * 1.7); width: auto; flex: none; outline: 1px solid currentColor; }
-  .screen--frame .gf-icon { width: 1.5em; height: 1.5em; filter: brightness(0) invert(1); }
-  .screen--frame:not([class*="screen--color-"]) .gf-icon { filter: invert(1); }
-  .screen--frame .gf-side .gf-mapped { --max: 132px; gap: 26px; }
-  .screen--frame .gf-map { flex: 1 1 0; height: 0; display: flex; }
-  .screen--frame.screen--color-6a .gf-red, .screen--frame.screen--color-7a .gf-red, .screen--frame.screen--color-full .gf-red { color: #f00; }
+  .screen--frame .gf-bands { flex: none; display: flex; flex-direction: column; gap: 4px; width: 60%; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+  .screen--frame .gf-half_horizontal .gf-bands, .screen--frame .gf-quadrant .gf-bands { width: 55%; }
+  .screen--frame .gf-stack .gf-bands { width: 97%; height: 51%; }
+  .screen--frame .gf-half_vertical .gf-bands { height: 42%; }
+  .screen--frame .gf-half_vertical:not(.gf-tall) { --lead: 34px; --news: 22px; --cut: 70px; }
+  .screen--frame .gf-half_horizontal.gf-stack .gf-bands, .screen--frame .gf-tall.gf-quadrant .gf-bands { height: 47%; }
+  .screen--frame .gf-tall.gf-half_vertical .gf-bands { height: 46%; }
+  .screen--frame .gf-band { --ink: #fff; flex: 1 1 0; min-height: 0; position: relative; container-type: size; color: #000; }
+  .screen--frame .gf-fill { position: absolute; inset: 0; background: var(--ink) 0 0 / 20px 20px; image-rendering: pixelated; }
+  .screen--frame .gf-row { position: absolute; inset: 0 calc(var(--cut) + 22px) 0 var(--edge); display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+  .screen--frame .gf-pos { flex: none; width: calc(var(--pos) - 16px); font: 500 min(62cqh, 60px)/1 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.03em; }
+  .screen--frame .gf-who { flex: 1 1 0; font: 700 min(62cqh, 13cqw, 60px)/1 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.03em; }
+  .screen--frame .gf-when { flex: 1 1 0; font: 700 min(62cqh, 13cqw, 60px)/1 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.035em; }
+  .screen--frame .gf-end { flex: none; }
+  .screen--frame .gf-quadrant .gf-more, .screen--frame .gf-tall .gf-more, .screen--frame .gf-half_horizontal .gf-more { display: none; }
+  .screen--frame .gf-few .gf-when { font: 700 min(46cqh, 11cqw, 76px)/1 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.035em; }
+  .screen--frame .gf-tall .gf-when, .screen--frame .gf-side.gf-quadrant .gf-when { font: 700 min(62cqh, 7.6cqw)/1 Archivo, "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-tall .gf-who, .screen--frame .gf-side.gf-quadrant .gf-who { font: 700 min(62cqh, 9.6cqw)/1 Archivo, "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-hero { flex: 4.4 1 0; }
+  .screen--frame .gf-wins .gf-hero { flex: 5 1 0; }
+  .screen--frame .gf-wins.gf-full .gf-band:nth-child(2) { flex: 1.8 1 0; }
+  .screen--frame .gf-wins.gf-full .gf-band:nth-child(3) { flex: 1.5 1 0; }
+  .screen--frame .gf-few .gf-hero { flex: 3.1 1 0; }
+  .screen--frame .gf-few.gf-half_horizontal .gf-hero, .screen--frame .gf-few.gf-half_vertical:not(.gf-tall) .gf-hero { flex: 5.4 1 0; }
+  .screen--frame .gf-few.gf-half_vertical .gf-more { display: none; }
+  .screen--frame .gf-few .gf-band:nth-child(2) { flex: 1.4 1 0; }
+  .screen--frame .gf-few .gf-band:nth-child(3) { flex: 1.1 1 0; }
+  .screen--frame .gf-top { position: absolute; inset: calc(var(--edge) * 0.8) calc(var(--edge) * 1.6) calc(var(--edge) * 0.72) var(--edge); display: flex; flex-direction: column; place-content: space-between; white-space: nowrap; }
+  .screen--frame .gf-kick { font: 600 calc(var(--text) * 1.2)/1.2 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.01em; }
+  .screen--frame .gf-value { --n: 5; --l: 1; font: 800 min(calc(var(--w, 76cqw) / var(--n) / 0.56), calc((100cqh - var(--edge) * 1.52 - var(--text) * 3.7) / var(--l) / 0.78))/0.8 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.045em; }
+  .screen--frame .gf-l2 { --l: 2; } .screen--frame .gf-n6 { --n: 6; } .screen--frame .gf-n7 { --n: 7; } .screen--frame .gf-n8 { --n: 8; } .screen--frame .gf-n9 { --n: 9; } .screen--frame .gf-n10 { --n: 10; } .screen--frame .gf-n12 { --n: 12; } .screen--frame .gf-n16 { --n: 16; }
+  .screen--frame .gf-map { position: absolute; right: calc(var(--edge) + 60px); top: 12%; width: 36%; height: 72%; }
+  .screen--frame .gf-mapped .gf-value { --w: 44cqw; }
+  .screen--frame .gf-main { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 22px; border: var(--edge) solid transparent; }
+  .screen--frame .gf-side .gf-main { border-left-width: calc(var(--edge) * 0.8); }
+  .screen--frame .gf-news { flex: 1 1 0; min-height: 0; display: flex; flex-flow: column wrap; place-content: flex-start; column-gap: 80px; overflow: hidden; }
+  .screen--frame .gf-item { width: 100%; font: 500 var(--news)/1.2 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.012em; text-wrap: pretty; }
+  .screen--frame .gf-item + .gf-item::before { content: ""; display: block; height: 0.75em; }
+  .screen--frame .gf-item:first-child { font: 700 var(--lead)/1.03 Archivo, "Inter Variable", Inter, sans-serif; letter-spacing: -0.032em; text-wrap: balance; }
+  .screen--frame .gf-item:only-child { --lead: 60px; }
+  .screen--frame .gf-half_horizontal .gf-item:only-child, .screen--frame .gf-half_vertical .gf-item:only-child { --lead: 46px; }
+  .screen--frame .gf-quadrant .gf-item:only-child { --lead: 33px; }
+  .screen--frame .gf-foot { flex: none; display: flex; align-items: flex-end; gap: 16px; }
   .screen--frame .gf-qr { flex: none; background: #fff; color: #000; border: 7px solid #fff; }
   .screen--frame .gf-qr .qr-code { display: block; width: var(--qr); height: var(--qr); }
-  .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.4em; font-weight: 500; white-space: nowrap; }
+  .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.4em; font-weight: 600; white-space: nowrap; }
   .screen--frame .gf-brand svg { width: 1.3em; height: 1.3em; }
-  .screen--frame .gf-foot { display: flex; align-items: flex-end; gap: 18px; }
-  .screen--frame .gf-side .gf-panel:not(.gf-mapped) .gf-foot { flex: 1 1 0; }
-  .screen--frame .gf-corner .gf-qr { position: absolute; right: 0; top: 0; }
-  .screen--frame .gf-corner.gf-quadrant .gf-qr, .screen--frame .gf-corner.gf-side .gf-qr { top: auto; bottom: 0; }
-  .screen--frame .gf-plain.gf-stack:not(.gf-quadrant) .gf-foot > :last-child { position: absolute; right: 0; bottom: 0; }
-  .screen--frame .gf-tall.gf-quadrant .gf-foot > :last-child { max-width: 235px; }
-  .screen--frame .gf-side.gf-quadrant .gf-call { display: none; }
-  .screen--frame .gf-corner.gf-quadrant .gf-foot { min-height: 72px; }
-  .screen--frame .gf-full.gf-stack .gf-panel .gf-map { position: absolute; right: 0; top: 0; width: 235px; height: 40%; }
-  .screen--frame .gf-full.gf-stack .gf-foot { position: absolute; right: 0; bottom: 0; width: 235px; flex-direction: column; align-items: flex-start; gap: 12px; }
-  .screen--frame .gf-half_horizontal.gf-side .gf-more { display: none; }
-  .screen--frame .gf-quadrant .gf-foot { gap: 10px; }
-  .screen--frame .gf-quadrant .gf-brand svg { display: none; }
-  .screen--frame .gf-main { flex: 1 1 0; width: 0; display: flex; flex-direction: column; gap: 32px; border: var(--edge) solid transparent; }
-  .screen--frame .gf-side .gf-main { border-left-width: 0; }
-  .screen--frame .gf-stack .gf-main { width: 100%; height: 0; }
-  .screen--frame .gf-quadrant .gf-main { gap: 18px; }
-  .screen--frame .gf-news { flex: 1 1 0; height: 0; display: flex; flex-flow: column wrap; place-content: flex-start; column-gap: 40px; overflow: hidden; }
-  .screen--frame .gf-many { place-content: flex-start space-between; }
-  .screen--frame .gf-item { width: 100%; font: 400 var(--row, var(--news))/1.22 "Newsreader", Georgia, serif; letter-spacing: -0.005em; text-wrap: pretty; }
-  .screen--frame .gf-item + .gf-item::before { content: ""; display: block; height: 0.72em; }
-  .screen--frame .gf-item:first-child { font: 400 var(--top, var(--lead))/1.08 "Newsreader", Georgia, serif; letter-spacing: -0.025em; text-wrap: balance; }
-  .screen--frame .gf-one { --top: calc(var(--lead) * 1.6); }
-  .screen--frame .gf-full .gf-two, .screen--frame .gf-half_vertical .gf-two { --top: calc(var(--lead) * 1.15); --row: calc(var(--lead) * 0.8); }
-  .screen--frame .gf-full .gf-some, .screen--frame .gf-tall.gf-half_vertical .gf-some { --row: calc(var(--news) * 1.18); }
-  .screen--frame .gf-full .gf-some { --top: calc(var(--lead) * 1.1); }
-  .screen--frame .gf-tall .gf-one { --top: calc(var(--lead) * 1.3); }
-  .screen--frame .gf-strip { flex: none; display: grid; gap: 18px 20px; font: 400 calc(var(--text) * 0.88)/1.4 "Inter Variable", Inter, sans-serif; }
-  .screen--frame .gf-c5 .gf-cell .gf-name { font: 500 calc(var(--name) * 0.84)/1.35 "Inter Variable", Inter, sans-serif; }
-  .screen--frame .gf-c2 { grid-template-columns: repeat(2, 1fr); } .screen--frame .gf-c3 { grid-template-columns: repeat(3, 1fr); } .screen--frame .gf-c4 { grid-template-columns: repeat(4, 1fr); } .screen--frame .gf-c5 { grid-template-columns: repeat(5, 1fr); }
-  .screen--frame .gf-strip .gf-wide { grid-column: 1 / -1; }
-  .screen--frame .gf-tall .gf-strip { grid-template-columns: 1fr; gap: 10px; }
-  .screen--frame .gf-tall .gf-cell { flex-flow: row wrap; column-gap: 12px; align-items: center; }
-  .screen--frame .gf-tall .gf-cell > :first-child { border-top-width: 0; }
-  .screen--frame .gf-tall .gf-cell::before { content: ""; width: 100%; height: 7px; }
-  .screen--frame .gf-tall .gf-more, .screen--frame .gf-quadrant .gf-more { display: none; }
-  .screen--frame .gf-cell { display: flex; flex-direction: column; border-top: 1px solid currentColor; min-width: 0; }
-  .screen--frame .gf-side .gf-cell > :first-child, .screen--frame .gf-stack:not(.gf-tall) .gf-cell > :first-child { border-top: 10px solid transparent; }
+  .screen--frame.screen--color-6a .gf-t-next, .screen--frame.screen--color-7a .gf-t-next, .screen--frame.screen--color-full .gf-t-next { --ink: #ff0; color: #000; }
+  .screen--frame.screen--color-6a .gf-t-ferrari, .screen--frame.screen--color-7a .gf-t-ferrari, .screen--frame.screen--color-full .gf-t-ferrari { --ink: #f00; color: #fff; }
+  .screen--frame.screen--color-6a .gf-t-williams, .screen--frame.screen--color-7a .gf-t-williams, .screen--frame.screen--color-full .gf-t-williams { --ink: #00f; color: #fff; }
+  .screen--frame.screen--color-6a .gf-t-mclaren, .screen--frame.screen--color-7a .gf-t-mclaren, .screen--frame.screen--color-full .gf-t-mclaren { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEX/AAD//wBsH9ucAAAAGklEQVR42mMQhAEGFxhgQIiFwADDqDqK1AEAd7o628DfPY0AAAAASUVORK5CYII=); color: #000; }
+  .screen--frame.screen--color-6a .gf-t-red-bull, .screen--frame.screen--color-7a .gf-t-red-bull, .screen--frame.screen--color-full .gf-t-red-bull { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEUAAP8AAAB7Yr8+AAAAGUlEQVR42mNghAEGFxhgEIQBJLFRdRSpAwBY0TC7GE9lnQAAAABJRU5ErkJggg==); color: #fff; }
+  .screen--frame.screen--color-6a .gf-t-mercedes, .screen--frame.screen--color-7a .gf-t-mercedes, .screen--frame.screen--color-full .gf-t-mercedes { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAACVBMVEUAAP8A/wD////bj0JuAAAAG0lEQVR42mNwgwGGGTDAkAYDDB0wwDCqjiJ1AHOfkY3IpqQBAAAAAElFTkSuQmCC); color: #000; }
+  .screen--frame.screen--color-6a .gf-t-aston-martin, .screen--frame.screen--color-7a .gf-t-aston-martin, .screen--frame.screen--color-full .gf-t-aston-martin { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAACVBMVEUAAP8A/wAAAADbMWR8AAAAGklEQVR42mNIgwGGmTDAgBDThAGGUXUUqQMABDh97yGytLcAAAAASUVORK5CYII=); color: #fff; }
+  .screen--frame.screen--color-6a .gf-t-alpine, .screen--frame.screen--color-7a .gf-t-alpine, .screen--frame.screen--color-full .gf-t-alpine { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAACVBMVEUAAP8A/wD////bj0JuAAAAGklEQVR42mNQggGGThhgQIjNhAGGUXUUqQMAGVxxR+TfJ/MAAAAASUVORK5CYII=); color: #000; }
+  .screen--frame.screen--color-6a .gf-t-racing-bulls, .screen--frame.screen--color-7a .gf-t-racing-bulls, .screen--frame.screen--color-full .gf-t-racing-bulls { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEUAAP////973JksAAAAGUlEQVR42mMIgQEGQRhgcIEBJLFRdRSpAwBSdDrbNWI48gAAAABJRU5ErkJggg==); color: #000; }
+  .screen--frame.screen--color-6a .gf-t-haas, .screen--frame.screen--color-7a .gf-t-haas, .screen--frame.screen--color-full .gf-t-haas { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEUAAAD///+l2Z/dAAAAFElEQVR42mMIhQEGQRhgGBWjuhgAPbJAjcTy50kAAAAASUVORK5CYII=); color: #000; }
+  .screen--frame.screen--color-6a .gf-t-audi, .screen--frame.screen--color-7a .gf-t-audi, .screen--frame.screen--color-full .gf-t-audi { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEUAAAD/AAAb/40iAAAAGUlEQVR42mMIgQEGQRhgcIUBJLFRdRSpAwCJ0zssO26UagAAAABJRU5ErkJggg==); color: #fff; }
+  .screen--frame.screen--color-6a .gf-t-cadillac, .screen--frame.screen--color-7a .gf-t-cadillac, .screen--frame.screen--color-full .gf-t-cadillac { --ink: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkAgMAAACcbnALAAAABlBMVEUAAAD///+l2Z/dAAAAGUlEQVR42mMIgQEGQRhgcIEBJLFRdRSpAwBSdDrbNWI48gAAAABJRU5ErkJggg==); color: #000; }
   /* /gf */
   .gpp-accent { background: currentColor; }
   [class*="screen--color-"] .gpp-accent { background: var(--bg-red-color); }
   .title_bar.gpp-bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
   .title_bar.gpp-bar .image { filter: none; }
 </style>
-{% if on_frame %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&display=block">{% endif %}
+{% if on_frame %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&display=block">{% endif %}
 
 {% comment %}
   The screen's one big thing: what, when, and a line under it, flush left
@@ -542,56 +536,61 @@
 {% endtemplate %}
 
 {% comment %}
-  The Frame's own design, for every slot. It hangs in a living room, so it is
-  drawn like a framed print: one black ground to the edge in either theme, the
-  date and the headlines in a light serif, and red ink only for the circuit's
-  line and the logo. Black is an ink the panel prints solid; a tint would be a
-  dither, which shows as speckle. `side` puts what is next beside the
-  headlines, `stack` above them.
+  The Frame's own design, for every slot: full-bleed bands, biggest first, cut
+  along one diagonal at the slant of the logo. A driver's band is their team's
+  colour, so the finishing order is the picture; a launch wears its team's
+  colour too. Yellow is what happens next, and no team's; white is any other
+  date. The headlines run beside the bands (`side`) or under them (`stack`).
+
+  Spectra 6 has six inks. Ferrari, Williams, yellow and white are one of them
+  solid; the other teams are patterns of pure inks (`--ink`): 36 pixels drawn
+  20 wide, which the wrapper's 1.8 makes 36 of the panel's own, so every dot
+  is one ink and nothing is left for TRMNL to dither. Other palettes print every band white.
+
+  `rows` is how many bands follow the first; `dates_max` how many of them may
+  be dates before the drivers start.
 {% endcomment %}
 {% template frame_screen %}
-{% assign portrait = false %}
-{% if orientation == "portrait" %}{% assign portrait = true %}{% endif %}
-{% assign shape = "side" %}
-{% if layout == "half_vertical" %}{% assign shape = "stack" %}{% endif %}
-{% if portrait %}{% assign shape = "stack" %}{% if layout == "half_vertical" or layout == "quadrant" %}{% assign shape = "stack gf-tall" %}{% endif %}{% endif %}
-{% comment %}The halves and the turned quarter are short: one line there, and the QR code in the corner.{% endcomment %}
-{% assign short = false %}
-{% if layout == "half_horizontal" %}{% assign short = true %}{% endif %}
-{% if layout == "half_vertical" and portrait == false %}{% assign short = true %}{% endif %}
-{% if layout == "quadrant" and portrait %}{% assign short = true %}{% endif %}
+{% assign shape = "side" %}{% assign rows = 9 %}{% assign dates_max = 4 %}{% assign two_lines = true %}
+{% case layout %}
+{% when "half_horizontal" %}{% assign rows = 4 %}{% assign dates_max = 2 %}{% assign two_lines = false %}
+{% when "half_vertical" %}{% assign shape = "stack" %}{% assign rows = 4 %}{% assign dates_max = 2 %}{% assign two_lines = false %}
+{% when "quadrant" %}{% assign rows = 3 %}{% assign dates_max = 1 %}{% assign two_lines = false %}
+{% endcase %}
+{% if orientation == "portrait" %}
+  {% assign shape = "stack" %}
+  {% if layout == "half_horizontal" %}{% assign rows = 3 %}{% endif %}
+  {% if layout == "half_vertical" %}{% assign shape = "stack gf-tall" %}{% assign rows = 6 %}{% assign two_lines = true %}{% endif %}
+  {% if layout == "quadrant" %}{% assign shape = "stack gf-tall" %}{% endif %}
+{% endif %}
 {% if focus == "grid" and news.size < 5 %}{% assign news = grid_news %}{% endif %}
-{% assign page_map = false %}{% if news.size == 0 %}{% unless standings %}{% assign page_map = true %}{% endunless %}{% endif %}
-{% assign flag = nil %}
-{% assign value = "" %}{% assign label = "" %}{% assign detail = "" %}{% assign weather = nil %}
-{% assign strip = "" %}
-{% assign map_align = "xMinYMid" %}{% if portrait %}{% assign map_align = "xMaxYMin" %}{% endif %}
+{% assign page_map = false %}{% if news.size == 0 and race.lap %}{% assign page_map = true %}{% endif %}
+{% assign team = "next" %}{% assign kind = "" %}{% assign name = "" %}{% assign value = "" %}{% assign detail = "" %}{% assign weather = nil %}
+{% assign drivers_from = 0 %}
 {% if has_race and race %}
   {% assign url = race.url %}
-  {% if between_rounds and upcoming.size > 0 %}
-    {% assign strip = "rounds" %}{% assign label = race.name %}{% assign value = race.dates %}{% assign detail = race.circuit %}
+  {% if layout == "full" and race_finished == false %}{% assign rows = 8 %}{% endif %}
+  {% if race_finished %}
+    {% assign kind = "gf-wins" %}{% assign name = race.name %}{% assign detail = lead.label %}{% assign value = lead.value | split: " " | last %}
+    {% if board %}{% assign team = board.rows[0].team %}{% endif %}{% assign drivers_from = 1 %}
+  {% elsif between_rounds %}
+    {% assign name = race.name %}{% assign value = race.dates %}{% assign detail = race.circuit %}
   {% else %}
-    {% assign label = lead.label %}{% assign value = lead.value %}{% assign weather = lead.weather %}
-    {% assign strip = "schedule" %}
-    {% if focus == "result" and result %}{% assign strip = "result" %}{% assign rows = result.rows %}{% assign heading = result.label %}
-    {% elsif focus == "grid" and grid.size > 0 %}{% assign strip = "result" %}{% assign rows = grid %}{% assign heading = "Starting grid" %}{% endif %}
+    {% assign name = race.name %}{% assign value = lead.value %}{% assign detail = lead.label %}{% assign weather = lead.weather %}
   {% endif %}
 {% elsif off_season %}
-  {% assign url = off_season.url %}
+  {% assign url = off_season.url %}{% assign kind = "gf-few" %}{% assign dates_max = rows %}
   {% assign first = off_season.agenda[0] %}
-  {% if first %}
-    {% assign strip = "agenda" %}{% assign label = first.name %}{% assign value = first.when %}{% assign detail = first.detail %}
-  {% elsif off_season.lead %}
-    {% assign label = off_season.lead.label %}{% assign value = off_season.lead.value %}{% assign detail = off_season.lead.detail %}
-  {% endif %}
+  {% if first %}{% assign name = first.name %}{% assign value = first.when %}{% assign detail = first.detail %}{% if first.team != "" %}{% assign team = first.team %}{% endif %}
+  {% elsif off_season.lead %}{% assign name = off_season.lead.label %}{% assign value = off_season.lead.value %}{% assign detail = off_season.lead.detail %}{% endif %}
 {% endif %}
 {% comment %}
-  The value on two lines, so it can be set twice the size: "Mon" over
-  "8 Feb", "Sat" over "11:30", "24–27" over "Feb", "Lando" over "Norris". The
+  The value on two lines where the band is tall enough, so it can be set
+  bigger: "Mon" over "8 Feb", "Sat" over "11:30", "24–27" over "Feb". The
   longer line picks the size.
 {% endcomment %}
 {% assign top = value %}{% assign bottom = "" %}
-{% if short and value.size < 17 %}{% comment %}One line.{% endcomment %}
+{% if two_lines == false or race_finished %}
 {% elsif value contains " – " %}
   {% assign ends = value | split: " – " %}
   {% assign from = ends[0] | split: " " %}{% assign to = ends[1] | split: " " %}
@@ -600,89 +599,60 @@
   {% elsif from.size > 1 %}{% assign top = from[0] %}{% assign bottom = from[1] | append: "–" | append: ends[1] %}{% endif %}
 {% elsif value contains " " %}
   {% assign words = value | split: " " %}
-  {% if race_finished %}{% assign bottom = words | last %}{% assign cut = " " | append: bottom %}{% assign top = value | replace: cut, "" %}
-  {% else %}{% assign top = words | first %}{% assign cut = top | append: " " %}{% assign bottom = value | replace_first: cut, "" %}{% endif %}
+  {% assign top = words | first %}{% assign cut = top | append: " " %}{% assign bottom = value | replace_first: cut, "" %}
 {% endif %}
 {% assign n = top.size %}{% if bottom.size > n %}{% assign n = bottom.size %}{% endif %}
 {% assign fit = "gf-n16" %}
-{% if n < 13 %}{% assign fit = "gf-n12" %}{% endif %}{% if n < 11 %}{% assign fit = "" %}{% endif %}{% if n < 10 %}{% assign fit = "gf-n9" %}{% endif %}{% if n < 9 %}{% assign fit = "gf-n8" %}{% endif %}{% if n < 8 %}{% assign fit = "gf-n7" %}{% endif %}{% if n < 7 %}{% assign fit = "gf-n6" %}{% endif %}{% if n < 6 %}{% assign fit = "gf-n1" %}{% endif %}
-<div class="gf gf-{{ layout }} gf-{{ shape }}{% if short %} gf-corner{% unless race_finished or off_season.season_picks %} gf-plain{% endunless %}{% endif %}">
-  <div class="gf-panel{% if layout == "full" and race.lap and page_map == false %} gf-mapped{% endif %}">
-    {% if has_race and race %}
-    <div class="gf-row">
-      {% if race.flag_url %}<img class="image image-dither gf-flag" src="{{ race.flag_url }}" alt="">{% endif %}
-      <div>
-        {% if strip == "rounds" %}<div class="gf-name">Round {{ race.round }}</div>
-        {% else %}<div class="gf-name">{{ race.name }}</div><div>{{ race.dates }}</div>{% endif %}
+{% if n < 13 %}{% assign fit = "gf-n12" %}{% endif %}{% if n < 11 %}{% assign fit = "gf-n10" %}{% endif %}{% if n < 10 %}{% assign fit = "gf-n9" %}{% endif %}{% if n < 9 %}{% assign fit = "gf-n8" %}{% endif %}{% if n < 8 %}{% assign fit = "gf-n7" %}{% endif %}{% if n < 7 %}{% assign fit = "gf-n6" %}{% endif %}{% if n < 6 %}{% assign fit = "gf-n5" %}{% endif %}
+<div class="gf gf-{{ layout }} gf-{{ shape }} {{ kind }}">
+  <div class="gf-bands">
+    {% if value != "" %}
+    <div class="gf-band gf-hero gf-t-{{ team }}{% if layout == "full" and race.lap and page_map == false and race_finished == false %} gf-mapped{% endif %}"><div class="gf-fill"></div>
+      {% if layout == "full" and race.lap and page_map == false and race_finished == false %}<div class="gf-map">{% render "lap_line", lap: race.lap, align: "xMidYMid" %}</div>{% endif %}
+      <div class="gf-top">
+        <div class="gf-kick">{{ name }}<br>{{ detail }}{% if weather %}, {% render "frame_weather", weather: weather %}{% endif %}</div>
+        <div class="gf-value {{ fit }}{% if bottom != "" %} gf-l2{% endif %}">{{ top }}{% if bottom != "" %}<br>{{ bottom }}{% endif %}</div>
       </div>
     </div>
     {% endif %}
-    {% if value != "" %}
-    <div class="gf-hero">
-      <div class="gf-name">{{ label }}</div>
-      <div class="gf-value {{ fit }}">{{ top }}{% if bottom != "" %}<br>{{ bottom }}{% endif %}</div>
-      {% if detail and detail != "" %}<div>{{ detail }}</div>{% endif %}
-      {% if weather %}{% render "frame_weather", weather: weather %}{% endif %}
-    </div>
+    {% assign used = 0 %}
+    {% if race_finished %}
+    {% elsif off_season %}
+      {% for entry in off_season.agenda limit: dates_max offset: 1 %}{% assign used = used | plus: 1 %}{% assign hue = entry.team %}{% if entry.name contains "testing" %}{% assign hue = "next" %}{% endif %}{% render "frame_date", team: hue, when: entry.when, name: entry.name, detail: entry.detail %}{% endfor %}
+    {% elsif between_rounds %}
+      {% if dates_max > 2 %}{% assign dates_max = 2 %}{% endif %}{% for round in upcoming limit: dates_max offset: 1 %}{% assign used = used | plus: 1 %}{% render "frame_date", when: round.dates, name: round.short_name %}{% endfor %}
+    {% else %}
+      {% for row in schedule %}{% if row.state == "upcoming" and row.next == false and used < dates_max %}{% assign used = used | plus: 1 %}{% render "frame_date", when: row.when, name: row.label, weather: row.weather %}{% endif %}{% endfor %}
     {% endif %}
-    {% if layout == "full" and race.lap and page_map == false %}<div class="gf-map gf-red">{% render "lap_line", lap: race.lap, align: map_align %}</div>{% endif %}
+    {% assign left = rows | minus: used %}
+    {% if board and left > 0 %}{% for row in board.rows limit: left offset: drivers_from %}
+    <div class="gf-band gf-t-{{ row.team }}"><div class="gf-fill"></div><div class="gf-row"><div class="gf-pos">{{ row.pos }}</div><div class="gf-who">{{ row.name }}</div><div class="gf-end">{% if forloop.first and race_finished == false %}{{ board.label }}{% else %}{{ row.gap }}{% endif %}</div></div></div>
+    {% endfor %}{% endif %}
+  </div>
+  <div class="gf-main">
+    {% if page_map %}
+    <div class="gf-news">{% render "lap_line", lap: race.lap, align: "xMidYMid" %}</div>
+    {% else %}
+    <div class="gf-news">{% for item in news limit: 14 %}<div class="gf-item">{{ item.headline }}</div>{% endfor %}</div>
+    {% endif %}
     <div class="gf-foot">
       <div class="gf-qr">{% render "qr", url: url %}</div>
       <div>
-        {% if race_finished and next_race %}{% unless layout == "quadrant" %}<div>Next race · {{ next_race.dates }}</div><div>{{ next_race.name }}</div>{% endunless %}
-        {% elsif off_season.season_picks %}<div class="gf-name">{{ off_season.season_picks.title }}</div><div class="gf-call">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</div>{% endif %}
-        <div class="gf-brand"><svg class="gf-red" xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
+        {% if race_finished and next_race %}<div>Next race, {{ next_race.dates }}</div><div>{{ next_race.name }}</div>
+        {% elsif off_season.season_picks %}<div>{{ off_season.season_picks.title }}</div><div class="gf-more">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</div>{% endif %}
+        <div class="gf-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
       </div>
     </div>
   </div>
-  <div class="gf-main">
-    {% if news.size == 0 and standings %}
-    <div class="gf-news">
-      <div class="gf-item">Drivers' Championship</div>
-      {% for row in standings.drivers limit: 10 %}<div class="gf-item"><div class="gf-row"><span>{{ row.pos }}</span><span class="grow">{{ row.name }}</span><span>{{ row.points }}</span></div></div>{% endfor %}
-    </div>
-    {% elsif news.size == 0 and race.lap %}
-    <div class="gf-map gf-red">{% render "lap_line", lap: race.lap, align: "xMidYMid" %}</div>
-    {% else %}
-    <div class="gf-news{% if news.size > 7 %} gf-many{% elsif news.size == 1 %} gf-one{% elsif news.size == 2 %} gf-two{% elsif news.size < 5 %} gf-some{% endif %}">
-      {% for item in news limit: 14 %}<div class="gf-item">{{ item.headline }}</div>{% endfor %}
-    </div>
-    {% endif %}
-    {% if strip != "" %}{% render "frame_strip", strip: strip, layout: layout, shape: shape, agenda: off_season.agenda, upcoming: upcoming, schedule: schedule, rows: rows, heading: heading %}{% endif %}
-  </div>
 </div>
 {% endtemplate %}
 
-{% comment %}The circuit as one fine line, for the Frame, with the start/finish line across it.{% endcomment %}
-{% template lap_line %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 {{ lap.width | plus: 60 }} {{ lap.height | plus: 60 }}" class="block w--full h--full" preserveAspectRatio="{{ align }} meet" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="round" aria-hidden="true"><path d="{{ lap.d }}"/><path d="M0 -26V26" transform="translate({{ lap.start.x }} {{ lap.start.y }}) rotate({{ lap.start.angle }})"/></svg>{% endtemplate %}
+{% template frame_date %}<div class="gf-band gf-t-{{ team }}"><div class="gf-fill"></div><div class="gf-row"><div class="gf-when">{{ when | replace: " – ", "–" }}</div><div class="gf-end">{{ name | replace: "Grand Prix", "GP" }}{% if detail and detail != "" %}<div class="gf-more">{{ detail }}</div>{% endif %}{% if weather %}<span class="gf-more">, {% render "frame_weather", weather: weather %}</span>{% endif %}</div></div></div>{% endtemplate %}
 
-{% template frame_weather %}<div class="gf-row"><img class="gf-icon" src="{{ weather.icon }}" alt=""><span>{{ weather.temp }}{% if weather.rain != "" %} · {{ weather.rain }}{% unless brief %} rain{% endunless %}{% endif %}</span></div>{% endtemplate %}
+{% template frame_weather %}{{ weather.temp }}{% if weather.rain != "" %}, {{ weather.rain }} rain{% endif %}{% endtemplate %}
 
-{% comment %}
-  What follows the panel's date, side by side: the off-season's dates, the
-  rounds after the next, the sessions, or the finishing order. A quarter holds
-  three, which still reaches pre-season testing.
-{% endcomment %}
-{% template frame_strip %}
-{% assign cols = 5 %}
-{% if layout == "quadrant" or shape contains "tall" %}{% assign cols = 3 %}{% endif %}
-{% if strip == "agenda" or strip == "rounds" %}{% if cols == 5 %}{% assign cols = 4 %}{% endif %}{% endif %}
-{% assign limit = cols %}
-{% if strip == "result" and layout == "full" %}{% assign limit = 10 %}{% endif %}
-<div class="gf-strip gf-c{{ cols }}">
-  {% if strip == "result" %}<div class="gf-name gf-wide">{{ heading }}</div>{% endif %}
-  {% case strip %}
-  {% when "agenda" %}{% for entry in agenda limit: limit offset: 1 %}<div class="gf-cell"><div>{{ entry.when }}</div><div class="gf-name">{{ entry.name | replace: "Grand Prix", "GP" }}</div><div class="gf-more">{{ entry.detail }}</div></div>{% endfor %}
-  {% when "rounds" %}{% for round in upcoming limit: limit offset: 1 %}<div class="gf-cell"><div>{{ round.dates }}</div><div class="gf-name">{{ round.short_name }}</div></div>{% endfor %}
-  {% when "result" %}{% for row in rows limit: limit %}<div class="gf-cell"><div>{% if row.status and row.status != "" %}{{ row.status }}{% else %}{{ row.pos }}{% endif %}</div><div class="gf-name">{{ row.name | split: " " | last }}</div>{% if row.gap and row.gap != "" %}<div class="gf-more">{{ row.gap }}</div>{% endif %}</div>{% endfor %}
-  {% else %}
-  {% assign skip = 0 %}{% if schedule.size > limit %}{% assign skip = schedule.size | minus: limit %}{% endif %}
-  {% for row in schedule limit: limit offset: skip %}<div class="gf-cell"><div>{{ row.when }}</div><div class="gf-name">{{ row.label }}</div>
-    {% if row.state == "done" %}<div class="gf-row">{{ row.top3 | join: " " }}</div>{% elsif row.state == "awaiting" %}<div>Awaiting result</div>{% elsif row.weather %}{% render "frame_weather", weather: row.weather, brief: true %}{% endif %}
-  </div>{% endfor %}
-  {% endcase %}
-</div>
-{% endtemplate %}
+{% comment %}The circuit as one line, with the start/finish line across it.{% endcomment %}
+{% template lap_line %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 {{ lap.width | plus: 60 }} {{ lap.height | plus: 60 }}" class="block w--full h--full" preserveAspectRatio="{{ align }} meet" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round" aria-hidden="true"><path d="{{ lap.d }}"/><path d="M0 -30V30" transform="translate({{ lap.start.x }} {{ lap.start.y }}) rotate({{ lap.start.angle }})"/></svg>{% endtemplate %}
 
 {% comment %}
   Sized by the `gpp-frame` rules at the top of this file. `screen--portrait`

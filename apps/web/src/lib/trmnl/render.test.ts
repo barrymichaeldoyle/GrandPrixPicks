@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { TEAM_COLORS } from '@/lib/teamColors';
+
 import { buildTrmnlPayload } from './payload';
 import {
   DITHER_SOURCE,
@@ -335,7 +337,7 @@ describe('the TRMNL Frame', () => {
     palette: 'color-6a',
   } as const;
   const OPEN =
-    /^\s*<style>[\s\S]*?\.screen--frame \.gpp-frame \{[^}]*transform: scale\(1\.8\);[\s\S]*?<\/style>\s*<link [^>]*Newsreader[^>]*>\s*<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0"><div class="view view--(\w+)">/;
+    /^\s*<style>[\s\S]*?\.screen--frame \.gpp-frame \{[^}]*transform: scale\(1\.8\);[\s\S]*?<\/style>\s*<link [^>]*Archivo[^>]*>\s*<div class="screen screen--lg screen--density-2x gpp-frame m--0 p--0"><div class="view view--(\w+)">/;
 
   it('draws every layout as a TRMNL X slot scaled up 1.8', () => {
     for (const { id } of TRMNL_LAYOUTS) {
@@ -376,41 +378,81 @@ describe('the TRMNL Frame', () => {
   });
 
   it('breaks the big date over two lines, however it is written', () => {
-    function big(value: string, finished = false) {
+    function big(value: string) {
       return renderTrmnlMarkup(
         'full',
-        {
-          ...friday.payload,
-          race_finished: finished,
-          lead: { label: 'Next', value, weather: null },
-        },
+        { ...friday.payload, lead: { label: 'Next', value, weather: null } },
         FRAME,
       )
         .match(/class="gf-value ([^"]*)">([^\n]*?)<\/div>/)!
         .slice(1);
     }
-    expect(big('Mon 8 Feb')).toEqual(['gf-n1', 'Mon<br>8 Feb']);
-    expect(big('Sat 11:30 AM')).toEqual(['gf-n8', 'Sat<br>11:30 AM']);
-    expect(big('24 – 27 Feb')).toEqual(['gf-n1', '24–27<br>Feb']);
-    expect(big('Feb 24 – 27')).toEqual(['gf-n1', 'Feb<br>24–27']);
-    expect(big('28 Feb – 2 Mar')).toEqual(['gf-n8', '28 Feb –<br>2 Mar']);
-    expect(big('Andrea Kimi Antonelli', true)).toEqual([
-      'gf-n12',
-      'Andrea Kimi<br>Antonelli',
+    expect(big('Mon 8 Feb')).toEqual(['gf-n5 gf-l2', 'Mon<br>8 Feb']);
+    expect(big('Sat 11:30 AM')).toEqual(['gf-n8 gf-l2', 'Sat<br>11:30 AM']);
+    expect(big('24 – 27 Feb')).toEqual(['gf-n5 gf-l2', '24–27<br>Feb']);
+    expect(big('Feb 24 – 27')).toEqual(['gf-n5 gf-l2', 'Feb<br>24–27']);
+    expect(big('28 Feb – 2 Mar')).toEqual(['gf-n8 gf-l2', '28 Feb –<br>2 Mar']);
+  });
+
+  /** Each band's team and the name or date set large in it, in order. */
+  function bands(id: string, layout: 'full' | 'quadrant' = 'full') {
+    const { payload } = TRMNL_SCENARIOS.find((s) => s.id === id)!;
+    const html = renderTrmnlMarkup(layout, payload, FRAME);
+    return [
+      ...html.matchAll(
+        /class="gf-band (?:gf-hero )?gf-t-([\w-]*)[\s\S]*?class="gf-(?:value|who|when)[^"]*">(.*?)<\/div>/g,
+      ),
+    ].map((match) => `${match[1]} ${match[2]}`);
+  }
+
+  it("draws the result in each driver's team colour", () => {
+    expect(bands('finished').slice(0, 4)).toEqual([
+      'mclaren Norris',
+      'mclaren Piastri',
+      'ferrari Leclerc',
+      'red-bull Verstappen',
+    ]);
+    expect(bands('finished')).toHaveLength(10);
+    expect(bands('finished', 'quadrant')).toHaveLength(4);
+  });
+
+  it('puts what is next in yellow above the last session run', () => {
+    expect(bands('friday')).toEqual([
+      'next Sat<br>11:30',
+      ' Sat 15:00',
+      ' Sun 14:00',
+      'mclaren Piastri',
+      'ferrari Leclerc',
+      'red-bull Verstappen',
+      'mercedes Russell',
+      'ferrari Hamilton',
+      'mercedes Antonelli',
     ]);
   });
 
-  it('is the same black print in either theme, with its serif', () => {
+  it('colours every team on the grid', () => {
+    for (const team of Object.keys(TEAM_COLORS)) {
+      const key = team
+        .replace(/ Racing$/, '')
+        .toLowerCase()
+        .replace(' ', '-');
+      expect(renderTrmnlMarkup('full', friday.payload, FRAME)).toContain(
+        `.screen--frame.screen--color-6a .gf-t-${key},`,
+      );
+    }
+  });
+
+  it('is the same in either theme, and keeps its font to itself', () => {
     const light = renderTrmnlMarkup('full', friday.payload, FRAME);
     const dark = renderTrmnlMarkup('full', friday.payload, {
       ...FRAME,
       theme: 'dark',
     });
     expect(dark).toBe(light);
-    expect(light).toContain('family=Newsreader');
+    expect(light).toContain('family=Archivo');
     // The font is the Frame's alone: the OG and the X never fetch it.
     expect(renderTrmnlMarkup('full', friday.payload)).not.toContain(
-      'family=Newsreader',
+      'family=Archivo',
     );
   });
 

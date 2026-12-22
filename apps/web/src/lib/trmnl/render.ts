@@ -511,8 +511,12 @@ export function trmnlPreviewInks(palette: TrmnlPalette): {
  * about two seconds on every switch. So a frame boots once, and each screen
  * after that replaces its body and re-runs `terminalize()`, the Framework's
  * own fitting and clamping pass, before reporting back.
+ *
+ * The page shrinks the frame, so the Frame's bands (`gf-fill`, patterns of
+ * pure inks) are smoothed here. Left `pixelated` as on the panel, shrinking
+ * kept one ink of each pattern and McLaren came out Ferrari red.
  */
-export const TRMNL_PREVIEW_SHELL = `<!DOCTYPE html><html><head>${FRAMEWORK_HEAD}<script>${DITHER_SOURCE}
+export const TRMNL_PREVIEW_SHELL = `<!DOCTYPE html><html><head>${FRAMEWORK_HEAD}<style>.gf-fill{image-rendering:auto!important}</style><script>${DITHER_SOURCE}
 var queue = Promise.resolve();
 function settled(img) {
   return img.complete ? null : new Promise(function (resolve) {

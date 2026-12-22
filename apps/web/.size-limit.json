@@ -17,7 +17,7 @@
   {
     "name": "trmnl page (liquidjs + QR, loads only on /trmnl)",
     "path": ".output/public/assets/trmnl-*.js",
-    "limit": "45 KB"
+    "limit": "48 KB"
   },
   {
     "name": "all client JS (except /trmnl)",

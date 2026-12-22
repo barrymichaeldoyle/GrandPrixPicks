@@ -156,6 +156,23 @@ describe('TRMNL layouts', () => {
     );
   });
 
+  it('reserves space for testing on the OG and X when more launches are added', () => {
+    const { payload } = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
+    const season = payload.off_season!;
+    const extra = Array.from({ length: 4 }, () => season.agenda[0]!);
+    const agenda = [...extra, ...season.agenda];
+    const dates = [...extra.map(() => season.dates[0]!), ...season.dates];
+    for (const { id } of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(id, {
+        ...payload,
+        off_season: { ...season, dates, agenda },
+      });
+      expect(html).toContain('>Pre-season testing</span>');
+      expect(html.includes('class="gpp-car"')).toBe(id === 'full');
+      expect(html).toContain('class="gpp-news ');
+    }
+  });
+
   it("fills a thin news day's column with the circuit map", () => {
     const buildUp = TRMNL_SCENARIOS.find((s) => s.id === 'build-up')!;
     expect(buildUp.payload.news.length).toBeLessThan(4);
@@ -394,6 +411,26 @@ describe('the TRMNL Frame', () => {
     expect(big('28 Feb – 2 Mar')).toEqual(['gf-n8 gf-l2', '28 Feb –<br>2 Mar']);
   });
 
+  it('keeps testing visible when launches fill the Frame schedule', () => {
+    const { payload } = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!;
+    const season = payload.off_season!;
+    const launches = Array.from({ length: 11 }, () => season.dates[0]!);
+    const agenda = [
+      ...launches.map(() => season.agenda[0]!),
+      ...season.agenda.slice(season.dates.length),
+    ];
+    for (const { id } of TRMNL_LAYOUTS) {
+      const html = renderTrmnlMarkup(
+        id,
+        { ...payload, off_season: { ...season, dates: launches, agenda } },
+        FRAME,
+      );
+      expect(html).toContain('class="gf-end">Pre-season testing');
+      expect(html.includes('class="gf-car"')).toBe(id === 'full');
+      expect(html).not.toContain('class="gf-map"');
+    }
+  });
+
   /** Each band's team and the name or date set large in it, in order. */
   function bands(id: string, layout: 'full' | 'quadrant' = 'full') {
     const { payload } = TRMNL_SCENARIOS.find((s) => s.id === id)!;
@@ -473,7 +510,9 @@ describe('the TRMNL Frame', () => {
           .split('\n')
           .filter((line) => line.includes('{'))) {
           // Or this plugin's own classes: a mashup neighbour keeps its look.
-          expect(rule.trim()).toMatch(/^\.screen--frame|gpp-(accent|bar)/);
+          expect(rule.trim()).toMatch(
+            /^\.screen--frame|gpp-(accent|bar|hero|list|news|car)/,
+          );
         }
       }
     }

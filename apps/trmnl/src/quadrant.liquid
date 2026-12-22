@@ -55,7 +55,7 @@
     {% elsif race_finished and result %}
       {% render "order", rows: result.rows, offset: 1, limit: rows, key: "name", gaps: true, size: "table--xsmall lg:table--small", name_size: "title--small lg:title--base", text_size: "label--small lg:label--base" %}
     {% elsif between_rounds and upcoming.size > 0 %}
-      <table class="table table--xsmall lg:table--small w--full">
+      <table class="gpp-list table table--xsmall lg:table--small w--full">
         <tbody>
           {% for round in upcoming offset: 1 limit: rows %}
           <tr>
@@ -66,7 +66,7 @@
         </tbody>
       </table>
     {% elsif focus == "grid" %}
-      <table class="table table--xsmall lg:table--small w--full">
+      <table class="gpp-list table table--xsmall lg:table--small w--full">
         <tbody>
           <tr>
             <td class="w--0"><span class="title title--small lg:title--base {{ pad }}">Starting&nbsp;grid</span></td>
@@ -82,7 +82,7 @@
   {% endif %}
   {% endfor %}
   {% if news.size > 1 %}
-  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, clamp: 5, gap: "gap--xsmall", headline_size: "title--small lg:title--base" %}</div>
+  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, clamp: 5, headline_size: "title--small lg:title--base" %}</div>
   {% else %}
   {% if news.size > 0 %}<div class="flex-none w--full">{% render "headlines", news: news, limit: 4, headline_size: "title--small lg:title--base", clamp: 5, natural: true %}</div>{% endif %}
   {% if race.lap %}<div class="hidden portrait:block grow h--0 h--min-24">{% render "lap_outline", lap: race.lap, id: "quadrant", track: 40, inner: 15, box_class: "h--full" %}</div>{% endif %}
@@ -116,7 +116,7 @@
   <div class="hidden lg:portrait:block">{% render "agenda", agenda: off_season.agenda, offset: tall_from, limit: tall_rows, stacked: thin, detail_size: "label--small", size: "table--xsmall lg:table--small", date_size: "label--small lg:label--base", name_size: "title--small lg:title--base" %}</div>
   <div class="hidden portrait:block lg:portrait:hidden">{% render "quadrant_dates", agenda: off_season.agenda, offset: tall_from, limit: tall_rows %}</div>
   {% if news.size > 0 %}
-  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, clamp: 5, gap: "gap--xsmall", headline_size: "title--small lg:title--base" %}</div>
+  <div class="grow h--0 w--full">{% render "headlines", news: news, limit: 20, clamp: 5, headline_size: "title--small lg:title--base" %}</div>
   {% endif %}
 </div>
 {% else %}

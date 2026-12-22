@@ -38,6 +38,7 @@
   {% elsif off_season.season_picks %}
   {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--base", detail_size: text_size, qr_size: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px] lg:portrait:w--[80px] lg:portrait:h--[80px]" %}
   {% else %}
+  <div class="gpp-car">{% render "frame_car" %}</div>
   <div class="shrink-0">{% render "qr", url: off_season.url, size_class: "w--[56px] h--[56px] lg:w--[96px] lg:h--[96px] lg:portrait:w--[80px] lg:portrait:h--[80px]" %}</div>
   {% endif %}
 </div>
@@ -72,6 +73,9 @@
           {% endif %}
         {% endif %}
       </div>
+      {% if off_season.season_picks and off_season.agenda.size < 4 %}
+      <div class="gpp-car flex flex--center portrait:hidden">{% render "frame_car" %}</div>
+      {% endif %}
       <div class="portrait:hidden">{{ foot }}</div>
     </div>
     <div class="col--span-7 flex--col flex--stretch-x gap--large h--full portrait:grow portrait:h--0">

@@ -124,20 +124,21 @@ The weekend shown is the next race, except that a race holds the screen for
 
 ### One design for every slot
 
-Redrawn on 22 December 2026 (Barry: "polished with a well thought out
-layout", "less is more", headlines "super important"). Until then a screen
-could hold a race header, a centred lead, a checkered band, a table with
-weather, wind, rainfall and eight driver codes a row, and headlines with gray
-markers, all at similar sizes. Now every slot is three things, flush left:
+The OG and X use the Framework's Inter Variable for the main date or result,
+the schedule and the headlines. Grayscale profiles set a fixed weight through
+`font-variation-settings`. Resetting it on these titles lets the lead story
+and next event keep their heavier weight.
 
-1. **The hero** (`hero` in `shared.liquid`): what is next and when, beside the
-   accent bar.
-2. **One list**: dates (`agenda`), rounds (`rounds`), sessions (`timeline`) or
-   a finishing order (`order`).
-3. **Headlines** (`headlines`): no markers, a rule between them, the first one
-   bigger where three or more fit. Every slot offers TRMNL's overflow engine
-   the whole list and it drops what does not fit. Every slot shows news when
-   there is any, the OG quarter included.
+1. **The hero** (`hero` in `shared.liquid`) pairs a high-contrast label with
+   the date, session time or winner.
+2. **One list** shows dates (`agenda`), rounds (`rounds`), sessions
+   (`timeline`) or a finishing order (`order`). The agenda reserves the last
+   visible row for testing if more launches would push it out.
+3. **Headlines** (`headlines`) use a bold lead and spacing between stories.
+   TRMNL's overflow engine drops stories that do not fit.
+
+On full off-season screens the car sits beside the QR code. When season picks
+take that space, the car appears only in landscape with a short schedule.
 
 A slot too small for all three drops rows from the list before it shrinks
 type or loses headlines. Left out everywhere on purpose: the "Next" badge (the
@@ -308,39 +309,36 @@ Framework draws the X itself. Every slot is then an X slot of the same height,
 only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
 520x390), and the X's Inter replaces the pixel fonts.
 
-**What goes in that slot is the Frame's own design** (`frame_screen` in
-`shared.liquid`, 22 December 2026): the order itself as full-bleed horizontal
-bands, each in its driver's team colour, biggest first, on black. The bands
-share one diagonal cut, at the logo's slant, and the headlines are beside them
-in the landscape full, half horizontal and quarter, and under them in the rest.
-All four layout files call it with their own name. A white page and a black
-serif print came before it on the same day; both showed the result as plain
-text, which wasted the one TRMNL screen with real colour.
+**The Frame layout** (`frame_screen` in `shared.liquid`) puts white type
+on black. Headlines sit beside the schedule or results in landscape full,
+half horizontal and quarter slots. Other slots stack the headlines below.
 
-- The order is `board`: the race result, the starting grid on race morning, the
-  last session run, or the championship between rounds. After the race the
-  winner takes the first band. Otherwise the next session or race does, then
-  the dates after it, then the order. In the off-season the bands are the
-  launches, in the launching team's colour, with testing in yellow.
-- Yellow is always "what happens next" and no team's colour. White is every
-  other date, and a driver on no known team.
+- The next session or race leads until the winner is known. The rows below
+  show upcoming dates and the latest order (`board`), which can be a session
+  result, the starting grid or the championship standings. After the race,
+  the winner leads and the order starts at second place.
+- In the off-season the next date leads. If the remaining launches would
+  crowd testing out of the schedule, testing gets the last visible row.
+- A coloured rule marks the lead. Slanted markers identify teams in the
+  results and launches. Yellow marks testing and the next session or race.
+  On the full screen an original side view of a car (`frame_car`) carries
+  the lead colour during the off-season and after a race.
 - Team colours (`gf-t-*`, keyed by `teamKey` in `payload.ts`) use only the
   panel's six inks. Ferrari, Williams and yellow are solid. The rest are
   36px PNG patterns of pure inks, drawn at 20px so that the wrapper's 1.8 scale
   puts each dot on whole device pixels. A CSS colour would be dithered by
   TRMNL, unevenly. A new team needs a rule there; a test holds the list to
   `TEAM_COLORS`.
-- Palettes without those inks (grey, black/white/red/yellow) print every band
-  white with black type.
+- Palettes without those inks (grey, black/white/red/yellow) use white markers.
 - The ground is black in both themes, so the Theme setting does nothing on a
   Frame.
 - The type is Archivo, the site's own, loaded from Google Fonts on a Frame only.
-  It is sized from its band's height with container units. The big date breaks
+  It is sized from its row's height with container units. The race date or session time breaks
   onto two lines where the slot is tall enough, and the longer line picks its
   size (`gf-n*`).
-- The circuit is one line (`lap_line`, not the OG and X's `lap_outline`): black
-  on the yellow band of the full screen, and in the headlines' place when there
-  are none. Never in the off-season.
+- The circuit (`lap_line`) appears beside the next race or session on the full
+  screen, or in the news area when there are no headlines. It stays off the
+  off-season screen.
 - Headlines that do not fit wrap into a second column outside the box and are
   cut there, so no headline is ever half drawn, without TRMNL's overflow script.
 - There is no title bar: the logo and address are beside the QR code,
@@ -370,8 +368,8 @@ the fallback's sake; its rules are scoped to `.screen--frame` or to `gpp-` class
 
 Two consequences:
 
-- The wrapper's size and the Frame's design (`gf-*`) are the plugin's one
-  `<style>` block, scoped to `.screen--frame`. Inline it would exceed the linter's cap on
+- The wrapper and Frame rules share a `<style>` block with the OG and X.
+  Each selector targets `.screen--frame` or a plugin class. Inline it would exceed the linter's cap on
   inline styles, and trmnlp's style check leaves `.screen--frame` rules alone
   because the Frame is one fixed screen. The released trmnlp (0.13.2) counts
   CSS property names anywhere in the source instead, comments included, and
@@ -382,10 +380,10 @@ Two consequences:
   mode classes from TRMNL's screen onto the wrapper; without it the dark theme
   drew black text on black in a mashup slot.
 
-**Colour, off the Frame.** One accent, used once: the hero's bar (`gpp-accent`), red on every
-colour palette and black, or white in the dark theme, on the rest. No text is
-drawn in it or on it, because a black, white and yellow panel turns red into
-yellow. Flags carry the other colours, dithered to the panel's inks. The title
+**Colour, off the Frame.** The angled label (`gpp-accent`) uses white on
+black in light mode and black on white in dark mode. Colour panels add a
+red slash beside the label and a red stripe on the car. Both are decorative
+so a panel that maps red to yellow keeps the type readable. Flags carry the other colours, dithered to the panel's inks. The title
 bar is a rule above the logo on every device (`gpp-bar`): the Framework's gray
 bar is a dot pattern without gray ink. The rule is a top border and the logo
 drops the Framework's white stroke, which cut a gap into it on a device. Both

@@ -512,7 +512,7 @@ export function trmnlPreviewInks(palette: TrmnlPalette): {
  * after that replaces its body and re-runs `terminalize()`, the Framework's
  * own fitting and clamping pass, before reporting back.
  *
- * The page shrinks the frame, so the Frame's bands (`gf-fill`, patterns of
+ * The page shrinks the frame, so the Frame's colour markers (`gf-fill`, patterns of
  * pure inks) are smoothed here. Left `pixelated` as on the panel, shrinking
  * kept one ink of each pattern and McLaren came out Ferrari red.
  */

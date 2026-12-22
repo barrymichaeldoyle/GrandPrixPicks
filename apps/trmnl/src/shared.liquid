@@ -52,7 +52,7 @@
   .screen--frame .gf-tall.gf-quadrant { --name: 17px; --text: 15px; --lead: 27px; --news: 21px; --qr: 56px; }
   .screen--frame .gf-stack { flex-direction: column; }
   .screen--frame > .view--full:has(.gf-full) { overflow: visible; }
-  .screen--frame .gpp-frame:has(.gf-full) { left: -10px; top: -10px; width: calc((100% + 20px) / 1.8); height: calc((100% + 20px) / 1.8); }
+  .screen--frame .gpp-frame:has(.gf-full) { left: -10px; top: -10px; width: calc((100% + 24px) / 1.8); height: calc((100% + 24px) / 1.8); }
   .screen--frame .gf-panel { --w: 488px; --max: 200px; position: relative; flex: none; width: 41%; display: flex; flex-direction: column; gap: 24px; border: var(--edge) solid transparent; }
   .screen--frame .gf-full.gf-side .gf-panel { --w: 430px; width: 37.5%; }
   .screen--frame .gf-half_horizontal .gf-panel { --w: 500px; --max: 112px; gap: 12px; }
@@ -75,7 +75,7 @@
   .screen--frame:not([class*="screen--color-"]) .gf-icon { filter: invert(1); }
   .screen--frame .gf-side .gf-mapped { --max: 132px; gap: 26px; }
   .screen--frame .gf-map { flex: 1 1 0; height: 0; display: flex; }
-  .screen--frame .screen--color-6a .gf-red, .screen--frame .screen--color-7a .gf-red, .screen--frame .screen--color-full .gf-red { color: #f00; }
+  .screen--frame.screen--color-6a .gf-red, .screen--frame.screen--color-7a .gf-red, .screen--frame.screen--color-full .gf-red { color: #f00; }
   .screen--frame .gf-qr { flex: none; background: #fff; color: #000; border: 7px solid #fff; }
   .screen--frame .gf-qr .qr-code { display: block; width: var(--qr); height: var(--qr); }
   .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.4em; font-weight: 500; white-space: nowrap; }

@@ -35,8 +35,10 @@ describe('RaceWriteupWeekendSchedule', () => {
 
     expect(html).toContain('Sprint Qualifying');
     expect(html).toContain('>Sprint</dt>');
-    expect(html).toContain('Fri 9 Oct, 20:30<');
-    expect(html).toContain('Sat 10 Oct, 17:00<');
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    expect(el.textContent).toContain('Fri 9 Oct, 20:30');
+    expect(el.textContent).toContain('Sat 10 Oct, 17:00');
     expect(html).not.toContain('Practice 2');
     expect(html).not.toContain('Practice 3');
     expect(html).not.toContain('To be confirmed');
@@ -86,6 +88,20 @@ describe('RaceWriteupWeekendSchedule', () => {
     expect(html.match(/Next lock/g)).toHaveLength(1);
   });
 
+  it('moves the highlight at the pick deadline even before the session starts', () => {
+    const html = renderToStaticMarkup(
+      <RaceWriteupWeekendSchedule
+        race={{ qualiStartAt: 200, raceStartAt: 500 }}
+        getLockAt={(session) => (session === 'quali' ? 100 : 400)}
+        timeZone="UTC"
+        timeZoneLabel="Track time"
+        now={100}
+      />,
+    );
+    expect(html).toMatch(/Grand Prix<span[^>]*>Next lock</);
+    expect(html).not.toMatch(/Qualifying<span/);
+  });
+
   it('server-renders track time only, so a cached page carries nobody’s zone', () => {
     const html = renderToStaticMarkup(
       <RaceWriteupWeekendSchedule
@@ -95,7 +111,9 @@ describe('RaceWriteupWeekendSchedule', () => {
       />,
     );
 
-    expect(html).toContain('Sun 13 Sept, 15:00<');
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    expect(el.textContent).toContain('Sun 13 Sept, 15:00');
     // The toggle is in the cached markup, because taking up its width only
     // after hydration would shift the whole card. What is not in the markup is
     // any reader's zone: track time is what the server can honestly render.

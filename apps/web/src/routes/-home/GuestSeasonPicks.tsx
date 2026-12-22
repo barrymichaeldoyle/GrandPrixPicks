@@ -65,7 +65,7 @@ export function GuestSeasonPicks({ season }: { season: number }) {
       <Button
         type="button"
         size="md"
-        className="mt-7"
+        className="w-full sm:w-auto"
         data-page-cta="true"
         data-testid="guest-season-picks-start"
         onClick={start}

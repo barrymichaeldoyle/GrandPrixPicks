@@ -105,7 +105,7 @@ function GlobalBoard({ board }: { board: WeekendBoard | null }) {
     : null;
 
   return (
-    <article className="flex min-h-full flex-col border border-border bg-surface">
+    <article className="flex min-h-full flex-col border border-border bg-[#14243f]">
       <BoardHeader
         title={board ? board.raceName : 'Global leaderboard'}
         countryCode={countryCode}
@@ -166,7 +166,7 @@ export function CompetitionSection({
   return (
     <section
       aria-labelledby="landing-competition-heading"
-      className="border-t border-border py-14 sm:py-20"
+      className="border-t border-border py-8 sm:py-12"
     >
       {/* `grid-cols-1`, not a bare `grid`: an implicit track sizes to its
           content, and one long username in the board widened the column past
@@ -188,10 +188,7 @@ export function CompetitionSection({
            * players, not league invites. The sentence below still says leagues
            * exist.
            */}
-          <h2
-            id="landing-competition-heading"
-            className="gpp-display-h2 text-text"
-          >
+          <h2 id="landing-competition-heading" className="broadcast-title">
             Every weekend is scored from zero.
           </h2>
           <p className="gpp-reading-copy-lg mt-3 text-text-muted">

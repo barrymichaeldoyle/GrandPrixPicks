@@ -168,6 +168,13 @@ export function RaceEventPageLayout({
   const entryComplete = showReadonlyPredictions && top5Done && h2hDone;
   const referenceAfterResults = hasPublishedResults;
 
+  const showEntryFirst =
+    isAuthLoaded &&
+    !isPredictionsLoading &&
+    isPredictable &&
+    !showResultsView &&
+    (!isSignedIn || !hasPredictions);
+
   return (
     <div className="min-h-full bg-page">
       <div className="mx-auto max-w-(--page-max) px-4 py-4 sm:py-6">
@@ -178,8 +185,8 @@ export function RaceEventPageLayout({
           </div>
         )}
 
-        <div className="lg:flex lg:items-start lg:gap-10">
-          <div className="min-w-0 lg:flex-1">
+        <div className="race-weekend-hero grid items-center gap-4 px-4 py-5 sm:gap-8 sm:px-8 sm:py-7 sm:has-[figure]:grid-cols-[minmax(0,1fr)_36%]">
+          <div className="min-w-0">
             <RaceDetailHeader
               race={race}
               isNextRace={isNextRace}
@@ -212,13 +219,13 @@ export function RaceEventPageLayout({
             />
           </div>
           {headerMapContent ? (
-            <div className="mx-auto mt-5 w-full max-w-60 lg:mx-0 lg:mt-0 lg:w-80 lg:max-w-none lg:shrink-0">
+            <div className="mx-auto w-full max-w-56 sm:max-w-96">
               {headerMapContent}
             </div>
           ) : null}
         </div>
 
-        {weekendScheduleContent}
+        {!showEntryFirst && weekendScheduleContent}
 
         {!referenceAfterResults && raceReportContent}
 
@@ -236,29 +243,14 @@ export function RaceEventPageLayout({
           <div className="py-8" data-testid="race-page-loading">
             <InlineLoader />
           </div>
-        ) : isPredictable && !isSignedIn && !showResultsView ? (
-          <div className="mt-5 space-y-6">
-            {top5MainContent}
-            {/* A weekend page carries its own schedule under the header, so
-                none of these branches repeats it. */}
-            {weekendScheduleContent ? null : (
-              <WeekendScheduleList race={race} />
+        ) : showEntryFirst ? (
+          <>
+            {isSignedIn ? initialTop5Content : top5MainContent}
+            {isSignedIn && randomizeControl && (
+              <div className="mt-2 flex justify-end">{randomizeControl}</div>
             )}
-          </div>
-        ) : isPredictable && isSignedIn && !hasPredictions ? (
-          <div className="relative mt-6">
-            {randomizeControl && (
-              <div className="absolute top-0 right-0 z-10">
-                {randomizeControl}
-              </div>
-            )}
-            {initialTop5Content}
-            {weekendScheduleContent ? null : (
-              <div className="mt-8">
-                <WeekendScheduleList race={race} />
-              </div>
-            )}
-          </div>
+            {weekendScheduleContent ?? <WeekendScheduleList race={race} />}
+          </>
         ) : (
           <div className="mt-5">
             {showSessionTabs && (

@@ -59,6 +59,21 @@ describe('open race page priorities', () => {
     expect(html.indexOf('Start picks')).toBeLessThan(html.indexOf('Schedule'));
   });
 
+  it.each([true, false])(
+    'puts the entry above one weekend timetable (signed in %s)',
+    (isSignedIn) => {
+      const props = pageProps();
+      props.viewer.isSignedIn = isSignedIn;
+      props.weekendScheduleContent = <section>Timetable</section>;
+      const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
+      const entry = html.indexOf(isSignedIn ? 'Start picks' : 'Try picks');
+      expect(entry).toBeGreaterThan(-1);
+      expect(entry).toBeLessThan(html.indexOf('Timetable'));
+      expect(html.match(/Timetable/g)).toHaveLength(1);
+      expect(html).not.toContain('Schedule');
+    },
+  );
+
   it('shows a published session result while later sessions remain open', () => {
     const props = pageProps();
     props.weekendStatus.hasPublishedResults = true;

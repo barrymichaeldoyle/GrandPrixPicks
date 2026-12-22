@@ -81,7 +81,7 @@ export function RaceCard({
       <Link
         to="/races/$raceSlug"
         params={{ raceSlug: race.slug }}
-        className={`group grid min-h-18 grid-cols-[2.5rem_minmax(0,1fr)_auto_auto] items-center gap-3 px-1 py-3 transition-colors hover:bg-surface/55 sm:grid-cols-[3rem_2.5rem_minmax(0,1fr)_auto_auto_auto] sm:px-3 ${
+        className={`group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 border-l-4 border-[#415d88] bg-[#14243f] px-2 py-3 transition-colors hover:border-accent hover:bg-[#20385c] sm:grid-cols-[3rem_2.5rem_minmax(0,1fr)_auto_auto_auto] sm:gap-3 sm:px-3 ${
           isMutedPastRace ? 'opacity-60 hover:opacity-85' : ''
         }`}
       >
@@ -98,7 +98,7 @@ export function RaceCard({
           <span className="h-6 w-9" />
         )}
         <span className="min-w-0">
-          <span className="block truncate font-semibold text-text">
+          <span className="block text-sm leading-tight font-semibold text-text sm:text-base">
             {race.name}
           </span>
           <span className="mt-0.5 flex items-center gap-2 text-xs text-text-muted sm:hidden">
@@ -116,14 +116,14 @@ export function RaceCard({
           <span className="hidden sm:block" />
         )}
         <span
-          className="gpp-mono text-right text-sm text-text-muted"
+          className="gpp-mono text-right text-xs text-text sm:text-sm"
           suppressHydrationWarning
         >
           {formatDate(race.raceStartAt)}
         </span>
         <ArrowRight
           size={15}
-          className="text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+          className="hidden text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent sm:block"
           aria-hidden
         />
       </Link>

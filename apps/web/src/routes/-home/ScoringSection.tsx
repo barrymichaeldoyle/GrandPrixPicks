@@ -67,10 +67,10 @@ export function ScoringSection() {
   return (
     <section
       aria-labelledby="landing-scoring-heading"
-      className="border-t border-border py-12 sm:py-16"
+      className="border-t border-border py-8 sm:py-12"
     >
       <div className="mx-auto w-full max-w-(--page-max) px-4">
-        <h2 id="landing-scoring-heading" className="gpp-display-h2 text-text">
+        <h2 id="landing-scoring-heading" className="broadcast-title">
           How scoring works
         </h2>
         <p className="gpp-reading-copy-lg mt-3 max-w-3xl text-text-muted">
@@ -79,10 +79,10 @@ export function ScoringSection() {
         </p>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <ScoringBands variant="field" />
+          <ScoringBands className="order-last" />
 
           <div className="max-w-2xl">
-            <table className="w-full text-left text-sm">
+            <table className="broadcast-table w-full text-left text-sm">
               <caption className="pb-3 text-left font-medium text-text">
                 Example Top 5 score
                 <span className="mt-1 block text-sm font-normal text-text-muted">

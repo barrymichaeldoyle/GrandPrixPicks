@@ -146,7 +146,7 @@ describe('WeekendWeatherHours', () => {
     expect(html).not.toContain('Already run');
   });
 
-  it('keeps each session on one line: name, forecast word, start time', () => {
+  it('keeps each forecast in the same row as its session date and start time', () => {
     const now = Date.UTC(2026, 8, 4, 13, 22);
     const html = renderToStaticMarkup(
       <RaceWriteupWeekendSchedule
@@ -161,10 +161,17 @@ describe('WeekendWeatherHours', () => {
       />,
     );
 
-    expect(html).toContain('class="@container rounded-sm');
-    expect(html).toContain('grid-cols-[minmax(0,1fr)_auto_auto]');
-    // No second line: the figures moved to the hour-by-hour forecast.
-    expect(html).not.toContain('row-[2]');
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    const rows = container.querySelectorAll('dl > div');
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(row.querySelector('dt')).not.toBeNull();
+      expect(row.querySelector('.race-forecast')).not.toBeNull();
+      expect(row.querySelector('time')).not.toBeNull();
+    }
+    expect(rows[3].textContent).toContain('Qualifying');
+    expect(rows[3].textContent).toContain('Sat 5 Sept, 16:00');
     expect(html).toMatch(
       /aria-hidden="true">(Stormy|Wet|Showers|Windy|Hot|Cold|Dry)</,
     );

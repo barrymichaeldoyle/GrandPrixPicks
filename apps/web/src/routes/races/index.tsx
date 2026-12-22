@@ -178,7 +178,7 @@ function RacesPage() {
   return (
     <>
       <div className="min-h-screen bg-page">
-        <div className="mx-auto max-w-(--page-max) px-4 py-6">
+        <div className="mx-auto max-w-5xl px-4 py-6">
           {races.length === 0 ? (
             <div className="py-16 text-center">
               <Calendar className="mx-auto mb-4 h-16 w-16 text-text-muted" />
@@ -192,16 +192,17 @@ function RacesPage() {
           ) : (
             <div className="reveal-up reveal-delay-2">
               <PageHeader
+                broadcast
                 title={`${season} race calendar`}
                 subtitle={
                   seasonOver
                     ? `The ${season} season is over.`
                     : 'Pick the top five before each session locks.'
                 }
-                actionsPlacement="trailing"
+                actionsPlacement="below"
                 actions={
                   <div
-                    className="grid grid-cols-3 gap-1 rounded-lg bg-surface-muted/55 p-1 sm:w-auto sm:min-w-md"
+                    className="grid grid-cols-3 gap-1 bg-[#09142a] p-1 sm:max-w-md"
                     role="group"
                     aria-label="Filter races"
                   >
@@ -263,7 +264,7 @@ function RacesPage() {
               ) : null}
 
               {compactRaces.length > 0 ? (
-                <div className="divide-y divide-border/35">
+                <div className="grid gap-1">
                   {compactRaces.map((race) => (
                     <RaceCard
                       key={race._id}

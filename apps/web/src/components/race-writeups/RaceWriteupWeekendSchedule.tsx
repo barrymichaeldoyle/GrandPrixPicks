@@ -1,8 +1,9 @@
+import type { SessionType } from '@/lib/sessions';
 import { WeatherTimeToggle } from '@/components/weather/WeatherTimeToggle';
 
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { WeekendWeatherDetail } from '@/components/weather/WeekendWeatherDetail';
-import { formatSessionClockTime, formatTimeZoneAbbreviation } from '@/lib/date';
+import { formatTimeZoneAbbreviation } from '@/lib/date';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
 import { useUnitSystem } from '@/lib/useUnitSystem';
 import {
@@ -37,45 +38,42 @@ type ScheduleRace = {
   raceStartAt: number;
 };
 
-/**
- * Day, date and time, without the zone: the card header names it.
- *
- * Each row used to end in the zone abbreviation too, and that is the one field
- * whose width depends on the reader. "CEST" fitted the hero's card column;
- * "GMT+2" wrapped every row onto two lines, so pressing "My time" shifted the
- * whole hero. Without it the row is the same width in every zone.
- */
-function formatTrackTime(timestamp: number | undefined, timeZone: string) {
+/** Date and clock occupy separate columns, but form one spoken value. */
+function SessionTime({
+  timestamp,
+  timeZone,
+}: {
+  timestamp?: number;
+  timeZone: string;
+}) {
   if (timestamp === undefined) {
-    return 'To be confirmed';
+    return (
+      <dd className="race-time">
+        <abbr title="To be confirmed">TBC</abbr>
+      </dd>
+    );
   }
-  return new Intl.DateTimeFormat('en-GB', {
+  const date = new Intl.DateTimeFormat('en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    timeZone,
+  }).format(timestamp);
+  const clock = new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
     timeZone,
   }).format(timestamp);
-}
-
-/**
- * The short form, for a row that also carries a forecast.
- *
- * The date and the zone abbreviation are what give way: the card header names
- * the time zone, the hero eyebrow above it carries the dates, and the weekday
- * is unambiguous inside one race weekend. Keeping all four fields left no room
- * for the two figures that are the reason the forecast is here at all.
- */
-function formatTrackTimeShort(
-  timestamp: number | undefined,
-  timeZone: string,
-): string {
-  if (timestamp === undefined) {
-    return 'TBC';
-  }
-  return formatSessionClockTime(timestamp, timeZone);
+  return (
+    <dd className="gpp-mono contents">
+      <span className="race-day">{date}</span>
+      <span className="sr-only">, </span>
+      <time className="race-time" dateTime={new Date(timestamp).toISOString()}>
+        {clock}
+      </time>
+    </dd>
+  );
 }
 
 /**
@@ -107,8 +105,10 @@ export function RaceWriteupWeekendSchedule({
   weather,
   now,
   outcomes,
+  getLockAt,
 }: {
   race: ScheduleRace;
+  getLockAt?: (session: SessionType) => number;
   /** Weekend page only: a line under each session that has run or is running. */
   outcomes?: readonly ScheduleOutcome[];
   timeZone: string;
@@ -118,22 +118,25 @@ export function RaceWriteupWeekendSchedule({
   now?: number;
 }) {
   const units = useUnitSystem();
-  const sessions: readonly (readonly [string, number | undefined])[] =
-    race.hasSprint
-      ? [
-          ['Practice 1', race.fp1StartAt],
-          ['Sprint Qualifying', race.sprintQualiStartAt],
-          ['Sprint', race.sprintStartAt],
-          ['Qualifying', race.qualiStartAt],
-          ['Grand Prix', race.raceStartAt],
-        ]
-      : [
-          ['Practice 1', race.fp1StartAt],
-          ['Practice 2', race.fp2StartAt],
-          ['Practice 3', race.fp3StartAt],
-          ['Qualifying', race.qualiStartAt],
-          ['Grand Prix', race.raceStartAt],
-        ];
+  const sessions: readonly (readonly [
+    string,
+    number | undefined,
+    SessionType?,
+  ])[] = race.hasSprint
+    ? [
+        ['Practice 1', race.fp1StartAt],
+        ['Sprint Qualifying', race.sprintQualiStartAt, 'sprint_quali'],
+        ['Sprint', race.sprintStartAt, 'sprint'],
+        ['Qualifying', race.qualiStartAt, 'quali'],
+        ['Grand Prix', race.raceStartAt, 'race'],
+      ]
+    : [
+        ['Practice 1', race.fp1StartAt],
+        ['Practice 2', race.fp2StartAt],
+        ['Practice 3', race.fp3StartAt],
+        ['Qualifying', race.qualiStartAt, 'quali'],
+        ['Grand Prix', race.raceStartAt, 'race'],
+      ];
 
   const {
     activeTimeZone,
@@ -160,15 +163,19 @@ export function RaceWriteupWeekendSchedule({
   // (a practice, often), which put the page's one highlight on a session that
   // takes no picks. The forecast alert above still reads the next session to
   // run: that is a question about weather, not about picks.
-  const lockAt =
-    now === undefined
-      ? undefined
-      : sessions.find(
-          ([label, timestamp]) =>
-            !label.startsWith('Practice') &&
-            timestamp !== undefined &&
-            timestamp > now,
-        )?.[1];
+  function acceptsPicks(
+    session: SessionType | undefined,
+    start: number | undefined,
+  ) {
+    if (!session || now === undefined) {
+      return false;
+    }
+    const deadline = getLockAt?.(session) ?? start;
+    return deadline !== undefined && deadline > now;
+  }
+  const nextLockSession = sessions.find(([, start, session]) =>
+    acceptsPicks(session, start),
+  )?.[2];
 
   return (
     // Named for assistive technology rather than by a visible heading. A
@@ -178,7 +185,7 @@ export function RaceWriteupWeekendSchedule({
     // subject. `WeekendScheduleList` on the dashboard is named the same way.
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="@container rounded-sm border border-border bg-surface"
+      className="@container"
     >
       {/* The column head, in the timing-sheet sense: what unit the figures
           below are in, and the control that changes it. The zone label and the
@@ -187,8 +194,8 @@ export function RaceWriteupWeekendSchedule({
           switching to a zone with a shorter name ("Madrid time" to "SAST")
           slid the whole control sideways under the cursor that had just
           clicked it. */}
-      <div className="flex items-center justify-between gap-x-3 border-b border-border px-4 py-2">
-        <span className="gpp-mono text-xs text-text-muted">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="gpp-mono text-xs font-semibold tracking-wide text-text-muted uppercase">
           {activeZoneLabel}
         </span>
         {showToggle ? (
@@ -198,19 +205,8 @@ export function RaceWriteupWeekendSchedule({
           />
         ) : null}
       </div>
-      {/* One grid for the whole list, and each row a subgrid of it, so a
-          column is as wide as its widest cell on *any* row. One line per
-          session: the name, the forecast in a word, the start time. The
-          figures behind the word are in the hour-by-hour forecast below; on
-          the row they wrapped every session onto a second line. */}
-      <dl
-        className={`grid gap-x-3 ${
-          forecast
-            ? 'grid-cols-[minmax(0,1fr)_auto_auto]'
-            : 'grid-cols-[auto_minmax(0,1fr)]'
-        }`}
-      >
-        {sessions.map(([label, timestamp]) => {
+      <dl className="grid gap-y-1">
+        {sessions.map(([label, timestamp, sessionType]) => {
           const session = weatherSessions.find(
             (candidate) => candidate.startsAt === timestamp,
           );
@@ -218,49 +214,28 @@ export function RaceWriteupWeekendSchedule({
             forecast && session
               ? summarizeSessionWindow(forecast, session)
               : null;
-          const isNext = lockAt !== undefined && timestamp === lockAt;
-          const takesPicks =
-            !label.startsWith('Practice') &&
-            timestamp !== undefined &&
-            now !== undefined &&
-            timestamp > now;
+          const isNext = !!sessionType && sessionType === nextLockSession;
+          const takesPicks = acceptsPicks(sessionType, timestamp);
           return (
             <div
               key={label}
-              // The stripe sits inside the shared 16px gutter rather than
-              // pushing the row to `pl-5` the way a leaderboard row does: it is
-              // 8px wide, the gutter clears it twice over, and the session
-              // names are a column that has to stay straight to read as one.
-              //
-              // Centred, not baseline-aligned: the forecast cell leads with a
-              // 16px icon, and a baseline taken from it sat the cell low.
-              className={`col-span-full grid grid-cols-subgrid items-center border-b border-border/60 px-4 py-2.5 last:border-b-0 ${
-                isNext ? 'gpp-stripe bg-surface-elevated' : ''
-              }`}
+              className={`race-timing-row ${forecast ? 'with-weather' : ''} ${isNext ? 'next-lock' : ''}`}
             >
-              <dt
-                className={`col-[1] text-sm ${isNext ? 'font-medium text-text' : 'text-text-muted'}`}
-              >
-                {/* The row that matters carries the stripe, a surface step and
-                    the heavier weight. It used to be an accent fill with accent
-                    text, which is the treatment the pressed toggle above it
-                    already owns: two elements lit the same way meaning "you
-                    chose this" and "this one runs next". Colour alone also does
-                    not say which, hence the name. */}
+              <dt className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold @md:text-base">
                 {label}
                 {isNext ? (
-                  <span className="gpp-mono ml-2 rounded-xs bg-accent px-1.5 text-[0.6875rem] whitespace-nowrap text-text-on-accent">
+                  <span className="gpp-mono text-[0.6875rem] tracking-wide whitespace-nowrap uppercase">
                     Next lock
                   </span>
                 ) : takesPicks ? (
-                  <span className="gpp-mono ml-2 rounded-xs bg-surface-elevated px-1.5 text-[0.6875rem] whitespace-nowrap text-text-muted">
+                  <span className="gpp-mono text-[0.6875rem] text-text-muted">
                     Picks
                   </span>
                 ) : null}
               </dt>
               {forecast &&
                 (summary ? (
-                  <dd className="col-[2] flex items-center gap-1.5 text-sm text-text-muted">
+                  <dd className="race-forecast flex items-center gap-1.5 text-sm">
                     <WeatherIcon
                       conditionCode={summary.conditionCode}
                       className="h-4 w-4 shrink-0"
@@ -275,7 +250,7 @@ export function RaceWriteupWeekendSchedule({
                   </dd>
                 ) : (
                   // A session with no forecast keeps a dash in the column.
-                  <dd className="col-[2]">
+                  <dd className="race-forecast">
                     <span className="sr-only">
                       {timestamp !== undefined &&
                       now !== undefined &&
@@ -283,20 +258,12 @@ export function RaceWriteupWeekendSchedule({
                         ? 'Has run'
                         : 'Not yet forecast'}
                     </span>
-                    <span className="text-sm text-text-disabled" aria-hidden>
+                    <span className="text-sm" aria-hidden>
                       &mdash;
                     </span>
                   </dd>
                 ))}
-              <dd
-                className={`gpp-mono text-right text-sm whitespace-nowrap text-text ${
-                  forecast ? 'col-[3]' : 'col-[2]'
-                }`}
-              >
-                {forecast
-                  ? formatTrackTimeShort(timestamp, activeTimeZone)
-                  : formatTrackTime(timestamp, activeTimeZone)}
-              </dd>
+              <SessionTime timestamp={timestamp} timeZone={activeTimeZone} />
               <SessionOutcomeLine
                 outcome={outcomes?.find(
                   (candidate) => candidate.startsAt === timestamp,

@@ -54,6 +54,7 @@ export function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
       className={`border-b border-border transition-colors last:border-0 ${
         entry.isViewer ? 'bg-surface-elevated' : 'hover:bg-surface-elevated'
       }`}
+      data-viewer={entry.isViewer}
       data-testid="leaderboard-entry"
     >
       {/* The stripe is absolutely positioned, so the viewer's cell keeps the
@@ -83,7 +84,7 @@ export function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
         )}
       </td>
       <td className="py-2.5 pr-4 pl-2 text-right" data-testid="points">
-        <span className="gpp-mono font-medium text-text">{entry.points}</span>
+        <span className="gpp-mono font-semibold text-text">{entry.points}</span>
       </td>
       {/* The board is where a player sees who is around their rank, and it
           used to be the one place with no way to follow them: every follow

@@ -809,7 +809,7 @@
   /*
    * Same condition, opposite effect: with the header CTA gone the bar is just the
    * mark, "Sign in" and the browse menu, so the name fits on a phone. The full
-   * wordmark starts at 430px; "GP Picks" leaves room for the menu below that.
+   * wordmark starts at 360px; "GP Picks" leaves room for the menu below that.
    */
   html:has([data-landing-hero-cta]) .gpp-public-wordmark {
     display: inline;
@@ -824,7 +824,7 @@
     display: none;
   }
 
-  @media (width >= 430px) {
+  @media (width >= 360px) {
     html:has([data-landing-hero-cta]) .gpp-public-wordmark {
       display: none;
     }
@@ -1326,5 +1326,181 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+@layer utilities {
+  /* Broadcast backdrop. Keep the schematic readable over the blue field.
+   The enlarged map is portalled outside this header. */
+  .broadcast-field,
+  .race-weekend-hero {
+    background:
+      repeating-linear-gradient(115deg, transparent 0 7px, #ffffff0b 7px 8px),
+      linear-gradient(115deg, #1738cc 57%, #254aff 57% 64%, #102eae 64%);
+  }
+
+  .race-weekend-hero {
+    --track-sector1: #ff578f;
+    --track-sector2: #ffdc54;
+    --track-sector3: #77d6ff;
+    --border-strong: #09142a;
+  }
+
+  .race-weekend-hero figure svg[role='img'] {
+    max-height: clamp(8rem, 21vw, 15rem);
+  }
+
+  .race-weekend-hero .track-map-drawing {
+    padding-right: 2.75rem;
+  }
+
+  .race-weekend-hero .map-enlarge {
+    right: 0;
+    top: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0;
+    justify-content: center;
+    gap: 0;
+    color: white;
+    background: #09142a;
+  }
+
+  .race-weekend-hero figure figcaption,
+  .race-weekend-hero figure + p {
+    color: #eaf2ff;
+    font-size: 0.6875rem;
+  }
+
+  @media (width < 40rem) {
+    .race-weekend-hero figure figcaption {
+      display: none;
+    }
+  }
+
+  .race-timing-row {
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 20cqw, 14rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    min-height: 3rem;
+    padding: 0.625rem 1rem;
+    border-left: 4px solid #415d88;
+    background: #14243f;
+  }
+
+  .race-timing-row.next-lock {
+    background: var(--accent);
+    color: var(--text-on-accent);
+    border-color: white;
+  }
+
+  .race-day {
+    grid-area: 1 / 1;
+    font-size: 0.75rem;
+    color: #bfd0eb;
+  }
+
+  .next-lock .race-day {
+    color: inherit;
+  }
+
+  .race-time {
+    grid-area: 1 / -2;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .race-forecast {
+    grid-area: 2 / 2 / auto / -1;
+  }
+
+  @container (width >= 32rem) {
+    .race-timing-row.with-weather {
+      grid-template-columns: clamp(6rem, 20cqw, 14rem) minmax(0, 1fr) 8rem auto;
+    }
+
+    .race-forecast {
+      grid-area: 1 / 3;
+    }
+  }
+
+  @container (width < 25rem) {
+    .race-timing-row {
+      padding-inline: 0.625rem;
+      column-gap: 0.5rem;
+      grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+    }
+
+    .race-day {
+      font-size: 0.6875rem;
+    }
+
+    .race-time {
+      font-size: 0.875rem;
+    }
+  }
+
+  .broadcast-title {
+    font-size: clamp(1.5rem, 3.1vw, 2.625rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    font-style: italic;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .broadcast-field {
+    --text-muted: #e1eaff;
+  }
+
+  .broadcast-opener {
+    container-type: inline-size;
+  }
+
+  .broadcast-opener .gpp-display {
+    font-size: clamp(1.9rem, 10cqw, 5rem);
+    font-style: italic;
+    line-height: 0.98;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .gpp-start-light[aria-current='step'] .gpp-start-light-pod {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .broadcast-table {
+    border-collapse: separate;
+    border-spacing: 0 3px;
+  }
+
+  .broadcast-table thead {
+    background: #09142a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .broadcast-table tbody tr {
+    background: #14243f;
+  }
+
+  .broadcast-table tbody tr:hover {
+    background: #20385c;
+  }
+
+  .broadcast-table tbody tr[data-viewer='true'] {
+    background: var(--accent-muted);
+  }
+
+  .broadcast-table :is(th, td):first-child {
+    padding-left: 0.875rem;
+  }
+
+  .broadcast-table :is(th, td):last-child {
+    padding-right: 0.875rem;
   }
 }

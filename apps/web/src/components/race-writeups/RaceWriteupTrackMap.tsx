@@ -62,7 +62,7 @@ export function RaceWriteupTrackMap(props: RaceWriteupTrackMapProps) {
         the page over to the browser's image viewer, with the back button as the
         only way home. This opens over the page and closes again.
       */}
-      <div className="relative">
+      <div className="track-map-drawing relative">
         {'drawing' in props ? (
           props.drawing
         ) : (
@@ -86,7 +86,7 @@ export function RaceWriteupTrackMap(props: RaceWriteupTrackMapProps) {
           type="button"
           onClick={() => setEnlarged(true)}
           aria-label="Enlarge the map"
-          className={`absolute right-2 ${
+          className={`map-enlarge absolute right-2 ${
             controlCorner === 'bottom-right' ? 'bottom-2' : 'top-2'
           } inline-flex min-h-9 items-center gap-1.5 rounded-sm border border-border bg-surface-elevated px-2.5 text-xs font-semibold text-text-muted hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
         >

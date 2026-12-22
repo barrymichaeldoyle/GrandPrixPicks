@@ -551,7 +551,7 @@ export function DashboardWeekendPicksReady({
     >
       {/* No divider here: the tab row below carries it, so the selected tab can
           sit on the line the way a tab strip should. */}
-      <div className="p-4 sm:p-5">
+      <div className="broadcast-field p-4 sm:p-5">
         {/* The top-right used to hold a "Full weekend" link that competed with
             the write-up row at the foot of the card. The race page is still a
             tap away from the calendar; this corner now holds the forecast for
@@ -579,7 +579,7 @@ export function DashboardWeekendPicksReady({
                   size lives in the class, so nothing moves. */}
               <h1
                 id="dashboard-weekend-title"
-                className="mt-1 text-xl font-semibold tracking-tight text-text sm:text-2xl"
+                className="mt-1 text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
               >
                 {weekend.race.name}
               </h1>

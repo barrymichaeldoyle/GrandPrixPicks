@@ -59,18 +59,18 @@ export function DashboardSeasonCard({
       aria-labelledby="dashboard-season-title"
       data-testid="dashboard-season-card"
     >
-      <div className="p-4 sm:p-5">
+      <div className="broadcast-field p-4 sm:p-5">
         {/* `h1` for the reason the picks card gives: with no weekend on the
             page, the season is the page's subject. */}
         <h1
           id="dashboard-season-title"
-          className="text-xl font-semibold tracking-tight text-text sm:text-2xl"
+          className="text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
         >
           {viewer ? `Your ${season} season` : `${season} season`}
         </h1>
       </div>
 
-      <dl className="border-t border-border">
+      <dl className="grid gap-1 bg-page py-1 [&>div]:bg-[#14243f]">
         {/* The champion stands in for a season of the viewer's own: a player
             who scored gets their own figures instead. */}
         {viewer === null && champions.length > 0 ? (

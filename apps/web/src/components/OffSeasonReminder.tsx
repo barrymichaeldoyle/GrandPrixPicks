@@ -110,6 +110,7 @@ export function OffSeasonReminder({
           id={inputId}
           type="email"
           name="email"
+          onChange={() => setError(null)}
           inputMode="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -119,7 +120,7 @@ export function OffSeasonReminder({
           placeholder="you@example.com"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="min-h-11 w-full min-w-0 rounded-sm border border-border bg-page px-3 text-base text-text placeholder:text-text-muted/60 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="min-h-11 w-full min-w-0 rounded-sm border border-border bg-page px-3 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
         />
         <Button
           type="submit"

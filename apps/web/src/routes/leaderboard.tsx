@@ -452,24 +452,20 @@ function LeaderboardPage() {
       {/* Every row gets a Follow button, with the viewer's follow state read
           once here rather than once per row. */}
       <FollowColumnProvider>
-        <div>
+        <div className="mx-auto w-full max-w-4xl">
           <PageHeader
+            broadcast
             title="Leaderboard"
             subtitle={
               <>
-                {/* Season vs weekend, which race, and which session are already
-                  the filters under this header. Repeating them here is a
-                  second status line on a phone that has just stacked those
-                  controls. Wide screens keep the line as a read of the board
-                  next to the standing card. */}
-                <p className="hidden flex-wrap items-center gap-x-2 sm:flex">
+                <p className="flex items-center gap-x-2 font-medium">
                   {heroSubtitle}
                 </p>
-                <p className="sm:mt-1">
+                <p className="mt-1 text-sm">
                   Looking for the real-world points?{' '}
                   <Link
                     to="/f1-standings"
-                    className="inline-block font-medium whitespace-nowrap text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+                    className="inline-block font-medium text-white underline decoration-white/60 underline-offset-4 hover:decoration-text"
                   >
                     F1 championship standings
                   </Link>

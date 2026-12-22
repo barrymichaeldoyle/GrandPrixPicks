@@ -72,11 +72,11 @@ export function DashboardSeasonPicksCard({
       aria-labelledby="dashboard-season-picks-title"
       data-testid="dashboard-season-picks-card"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
+      <div className="broadcast-field flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
           <h2
             id="dashboard-season-picks-title"
-            className="text-xl font-semibold tracking-tight text-text sm:text-2xl"
+            className="text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
           >
             {picks ? `Your ${season} season picks` : `${season} season picks`}
           </h2>

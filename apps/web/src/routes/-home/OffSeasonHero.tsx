@@ -8,11 +8,11 @@ import {
   daysUntilRaceDay,
   raceDayAt,
   seasonPicksPhase,
-  seasonPicksSentence,
   startLights,
 } from '@grandprixpicks/shared/startLights';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { CALENDAR_2027 } from '@/lib/calendar2027';
+import { podiumClasses } from '@/lib/podium';
 import { upcomingSeason } from '@/lib/nextSeason';
 
 /** As `home.getHomePageData` returns it between seasons. */
@@ -57,9 +57,9 @@ const POINTS = new Intl.NumberFormat('en-GB');
  *
  * Five lights, one per milestone on the way to round 1 (`startLights`), lit as
  * each passes, so the page changes through the winter instead of showing the
- * same countdown for three months. Under it the count to round 1, the one
+ * same countdown for three months. Beside it the next playable date, the one
  * thing to do now (an email when picks open, then the season picks themselves,
- * which a visitor can make before signing up) and one line on how the last
+ * which a visitor can make before signing up) and the podium showing how the last
  * season ended.
  */
 export function OffSeasonHero({
@@ -74,162 +74,169 @@ export function OffSeasonHero({
   const nextSeason = upcomingSeason(now);
   const lights = startLights(now, nextSeason, opener?.round ?? null);
   const seasonPicks = seasonPicksPhase(now, nextSeason);
-  const picksSentence = seasonPicksSentence(seasonPicks, nextSeason);
+  const nextLight = lights.find((light) => !light.lit);
   const players = podium?.players ?? [];
-  const champion = players[0];
-  const chasers = players.slice(1);
   let litIndex = 0;
 
   return (
-    <section
-      className="relative overflow-hidden border-b border-border"
-      aria-labelledby="landing-hero-title"
-    >
-      <div className="mx-auto flex w-full max-w-(--page-max) flex-col items-center px-4 pt-10 pb-12 text-center sm:pt-14 lg:pb-16">
-        <ol
-          className="gpp-start-lights"
-          aria-label={`On the way to ${nextSeason}`}
-        >
-          {lights.map((light) => {
-            const order = light.lit ? litIndex++ : 0;
-            return (
-              <li
-                key={light.key}
-                className="gpp-start-light"
-                data-lit={light.lit ? 'true' : undefined}
-                style={{ '--light-order': order } as CSSProperties}
-              >
-                <span className="gpp-start-light-pod" aria-hidden>
-                  <span className="gpp-start-light-bulb" />
-                  <span className="gpp-start-light-bulb" />
-                </span>
-                <span className="gpp-mono mt-2.5 block text-[0.6875rem] leading-tight text-text-muted sm:text-xs">
-                  <span className={light.lit ? 'text-text' : undefined}>
-                    {light.label}
+    <section aria-labelledby="landing-hero-title" data-landing-hero-cta="true">
+      <div className="broadcast-field">
+        <div className="mx-auto grid max-w-(--page-max) items-center gap-7 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10 lg:py-16">
+          <div>
+            <p className="gpp-mono text-xs font-semibold tracking-wider text-white uppercase">
+              {nextSeason} · F1 predictions
+            </p>
+            <h1
+              id="landing-hero-title"
+              className="mt-4 text-[clamp(2.25rem,5.7vw,5rem)] leading-[0.96] font-black tracking-display text-balance text-white uppercase italic"
+            >
+              {seasonPicks ? (
+                <>
+                  Season picks{' '}
+                  <span className="block text-accent">
+                    {seasonPicks.phase === 'open'
+                      ? 'are open'
+                      : seasonPicks.opens
+                        ? `open on ${seasonPicks.opens}`
+                        : 'open soon'}
                   </span>
-                  {light.date ? (
-                    <span className="block">{light.date}</span>
-                  ) : null}
-                  <span className="sr-only">
-                    {light.lit ? ', done' : ', to come'}
+                </>
+              ) : opener ? (
+                <>
+                  Lights out in{' '}
+                  <span className="text-accent">
+                    {opener.days} {opener.days === 1 ? 'day' : 'days'}
                   </span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-
-        <h1
-          id="landing-hero-title"
-          className="gpp-display-h2 mt-9 text-[clamp(2.75rem,8vw,5.5rem)] text-text sm:mt-11"
-        >
-          {opener ? (
-            <>
-              Lights out in{' '}
-              <span className="text-accent">
-                {opener.days} {opener.days === 1 ? 'day' : 'days'}
-              </span>
-            </>
-          ) : (
-            <>Predict the F1 Top 5 in {nextSeason}</>
-          )}
-        </h1>
-
-        <p className="mt-4 max-w-2xl text-base text-pretty text-text-muted sm:text-lg">
-          {picksSentence ? (
-            <>
-              <span className="text-text">{picksSentence.lead}</span>
-              {picksSentence.rest}{' '}
-            </>
-          ) : (
-            <>Predict the F1 Top 5 in {nextSeason}. </>
-          )}
-          {opener ? (
-            <>
-              Round 1 is the{' '}
-              <span className="text-text">{opener.round.name} Grand Prix</span>{' '}
-              on{' '}
-              <span className="text-text">
-                {formatRaceDay(opener.round.raceDate)}
-              </span>
-              .
-            </>
-          ) : null}
-        </p>
-
-        {seasonPicks?.phase === 'open' ? (
-          <GuestSeasonPicks season={nextSeason} />
-        ) : (
-          <OffSeasonReminder
-            season={nextSeason}
-            className="mt-7 w-full max-w-md text-left"
-          />
-        )}
-
-        <div className="mt-9 flex flex-col items-center gap-3 text-sm text-text-muted">
-          {champion && podium ? (
-            <p>
-              {podium.season} champion{' '}
-              <Link
-                to="/p/$username"
-                params={{ username: champion.username }}
-                search={{ from: undefined, fromLabel: undefined }}
-                className="font-semibold text-podium-gold underline decoration-transparent underline-offset-4 hover:decoration-podium-gold"
-              >
-                {champion.username}
-              </Link>
-              <span className="gpp-mono">
-                {' '}
-                · {POINTS.format(champion.points)} pts
-              </span>
-              {chasers.length > 0 ? (
-                <span className="hidden sm:inline">
-                  {', ahead of '}
-                  {chasers.map((player, index) => (
-                    <span key={player.userId}>
-                      {index > 0 ? ' and ' : null}
-                      <Link
-                        to="/p/$username"
-                        params={{ username: player.username }}
-                        search={{ from: undefined, fromLabel: undefined }}
-                        className="text-text underline decoration-transparent underline-offset-4 hover:decoration-text"
-                      >
-                        {player.username}
-                      </Link>
-                    </span>
-                  ))}
-                </span>
+                </>
+              ) : (
+                <>Predict the F1 Top 5 in {nextSeason}</>
+              )}
+            </h1>
+            <p className="mt-4 max-w-lg text-base text-pretty text-white sm:text-lg">
+              {seasonPicks ? (
+                <>
+                  Predict the {nextSeason} championship Top 5 and every
+                  team-mate battle before testing starts on {seasonPicks.locks}.
+                </>
+              ) : opener ? (
+                <>Predict the F1 Top 5 in {nextSeason}.</>
               ) : null}
             </p>
-          ) : null}
-          <p className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            {champion ? (
+          </div>
+          <div className="min-w-0">
+            <ol
+              className="gpp-start-lights text-center"
+              aria-label={`On the way to ${nextSeason}`}
+            >
+              {lights.map((light) => {
+                const order = light.lit ? litIndex++ : 0;
+                return (
+                  <li
+                    key={light.key}
+                    className="gpp-start-light"
+                    aria-current={light === nextLight ? 'step' : undefined}
+                    data-lit={light.lit ? 'true' : undefined}
+                    style={{ '--light-order': order } as CSSProperties}
+                  >
+                    <span className="gpp-start-light-pod" aria-hidden>
+                      <span className="gpp-start-light-bulb" />
+                      <span className="gpp-start-light-bulb" />
+                    </span>
+                    <span className="gpp-mono mt-2.5 block text-[0.6875rem] leading-tight text-white sm:text-xs">
+                      <span
+                        className={
+                          light === nextLight
+                            ? 'font-semibold text-accent'
+                            : undefined
+                        }
+                      >
+                        {light.label}
+                      </span>
+                      {light.date ? (
+                        <span className="block">{light.date}</span>
+                      ) : null}
+                      <span className="sr-only">
+                        {light.lit ? ', done' : ', to come'}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {opener && (
+              <p className="mt-5 text-center text-sm font-medium text-white">
+                Round {opener.round.round} · {opener.round.name} Grand Prix ·{' '}
+                {formatRaceDay(opener.round.raceDate)}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="bg-[#09142a]">
+        <div className="mx-auto grid max-w-(--page-max) items-center gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10">
+          <div>
+            {seasonPicks?.phase === 'open' ? (
+              <GuestSeasonPicks season={nextSeason} />
+            ) : (
+              <OffSeasonReminder
+                season={nextSeason}
+                className="w-full max-w-lg"
+              />
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 text-sm [&_a]:inline-flex [&_a]:min-h-11">
+              <Link
+                to="/f1-2027-calendar"
+                onClick={() =>
+                  captureAnalyticsEvent('landing_hero_cta_clicked', {
+                    placement: 'off_season_calendar',
+                  })
+                }
+                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+              >
+                {nextSeason} calendar
+              </Link>
+              <Link
+                to="/how-to-play"
+                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+              >
+                How to play
+              </Link>
+            </div>
+          </div>
+          {podium && players.length > 0 && (
+            <div className="min-w-0">
               <Link
                 to="/leaderboard"
                 search={{ time: 'season' }}
-                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+                className="mb-2 inline-flex min-h-8 items-center gap-2 font-bold text-white uppercase italic hover:text-accent"
               >
-                Final standings
+                {podium.season} final standings <span aria-hidden>→</span>
               </Link>
-            ) : null}
-            <Link
-              to="/f1-2027-calendar"
-              onClick={() =>
-                captureAnalyticsEvent('landing_hero_cta_clicked', {
-                  placement: 'off_season_calendar',
-                })
-              }
-              className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-            >
-              {nextSeason} calendar
-            </Link>
-            <Link
-              to="/how-to-play"
-              className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-            >
-              How to play
-            </Link>
-          </p>
+              <ol className="grid gap-1">
+                {players.map((player) => (
+                  <li key={player.userId}>
+                    <Link
+                      to="/p/$username"
+                      params={{ username: player.username }}
+                      search={{ from: undefined, fromLabel: undefined }}
+                      className="flex min-h-11 items-center gap-3 bg-[#14243f] pr-4 text-sm font-semibold hover:bg-[#20385c]"
+                    >
+                      <span
+                        className={`gpp-mono grid min-h-11 w-12 shrink-0 place-items-center ${podiumClasses(player.rank) ?? 'text-text'}`}
+                      >
+                        P{player.rank}
+                      </span>
+                      <span className="truncate">{player.username}</span>
+                      <span className="gpp-mono ml-auto shrink-0">
+                        {POINTS.format(player.points)} pts
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </div>
     </section>

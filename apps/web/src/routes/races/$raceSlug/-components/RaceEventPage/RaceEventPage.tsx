@@ -1,7 +1,7 @@
 import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
 import { useQuery } from '@/integrations/convex/query';
-import { Pencil, Swords, Trophy } from 'lucide-react';
+import { Pencil, Trophy } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
 import { useState } from 'react';
 
@@ -48,6 +48,7 @@ import { H2HResultsSection } from '@/routes/races/$raceSlug/-components/H2HResul
 import { NextRaceCta } from '@/routes/races/$raceSlug/-components/NextRaceCta';
 import { LiveScoringBoard } from '@/routes/races/$raceSlug/-components/LiveScoringBoard';
 import { H2HSection } from '@/routes/races/$raceSlug/-components/H2HSection';
+import { WeekendPickEntry } from '../WeekendPickEntry';
 import { SignedOutRacePreview } from '@/routes/races/$raceSlug/-components/SignedOutRacePreview';
 import type { RaceWeekendInitialResults } from '@/routes/races/$raceSlug/-hooks/useRaceWeekendData';
 import { RaceEventPageLayout } from '@/routes/races/$raceSlug/-components/RaceEventPageLayout/RaceEventPageLayout';
@@ -444,29 +445,15 @@ export function RaceEventPage({
     }
 
     return (
-      <div className="space-y-3">
-        <StartPicksCta
-          step={1}
-          title="Top 5 Predictions"
-          icon={Trophy}
-          description={`Pick your top 5 drivers. This prediction will apply to ${
-            race.hasSprint
-              ? 'Sprint Qualifying, Sprint, Qualifying, and Race'
-              : 'Qualifying and Race'
-          }. Save now, then edit any session any time before it starts.`}
-          actionLabel="Pick Your Top 5"
-          onStart={() => setTop5StartTarget('cascade')}
-          data-testid="top5-start-button"
+      <>
+        <WeekendPickEntry
+          race={race}
+          onStartPicks={() => setTop5StartTarget('cascade')}
         />
-        <StartPicksCta
-          step={2}
-          title="Head-to-Head Predictions"
-          icon={Swords}
-          description="Pick a winner from each team-mate matchup."
-          actionLabel="Pick H2H Winners"
-          disabledNote="Save your Top 5 before making Head-to-Head picks."
-        />
-      </div>
+        <p className="mt-3 text-sm text-text-muted">
+          Save your Top 5 before picking team-mate winners.
+        </p>
+      </>
     );
   }
 

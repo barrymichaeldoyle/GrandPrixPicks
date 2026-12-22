@@ -160,8 +160,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
       // A weekend page (2027 on) also carries the weather and the news. Both
       // are keyed by slug, so they join the first wave rather than waiting
       // for the race document; both are supplementary, so a failure costs a
-      // section and not the page. `weatherNow` is the render time the page
-      // derives its phase from; only the query argument is bucketed.
+      // section and not the page. Only the weather query uses bucketed time.
       const weatherNow = Date.now();
       const isWeekendPageSlug = slugHasWeekendPage(params.raceSlug);
       const weekendSeason = Number(/-(\d{4})$/.exec(params.raceSlug)?.[1]);
@@ -395,7 +394,6 @@ export const Route = createFileRoute('/races/$raceSlug/')({
               practice: weekendPractice,
               championship: weekendChampionship,
               testing: weekendTesting,
-              now: weatherNow,
             }
           : null,
       };
@@ -836,7 +834,7 @@ function RaceDetailPage() {
         trackTimeZone,
         weather: weekend.weather,
         news: liveNews ?? weekend.news,
-        now: weekend.now,
+        now,
         championship: weekend.championship,
         testing: liveTesting ?? weekend.testing ?? null,
         circuitContent,
@@ -954,9 +952,10 @@ function buildWeekendContent({
   return {
     status,
     schedule: (
-      <div className="mt-5 max-w-lg">
+      <div className="mt-4">
         <RaceWriteupWeekendSchedule
           race={race}
+          getLockAt={(session) => getRaceSessionLockAt(race, session)}
           timeZone={trackTimeZone}
           timeZoneLabel={circuit ? `${circuit.locality} time` : 'Track time'}
           weather={

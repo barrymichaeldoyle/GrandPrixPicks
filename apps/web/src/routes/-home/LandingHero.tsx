@@ -222,7 +222,7 @@ export function LandingHero({
       aria-labelledby="landing-hero-title"
     >
       <div className="mx-auto grid w-full max-w-(--page-max) px-4 pt-6 sm:pt-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-12 lg:[grid-template-areas:'title_news'_'board_board']">
-        <div className="relative min-w-0 lg:[grid-area:title]">
+        <div className="broadcast-field broadcast-opener relative min-w-0 overflow-hidden px-4 pt-6 sm:px-7 lg:[grid-area:title]">
           {lap ? <HeroLap lap={lap} /> : null}
 
           <div className="relative">
@@ -257,11 +257,13 @@ export function LandingHero({
               <span className="block text-lg leading-tight font-normal text-text-muted sm:text-2xl">
                 Predict the F1 Top 5 at the
               </span>{' '}
-              <span className="gpp-display mt-2 block sm:mt-3">{place}</span>
+              <span className="gpp-display mt-2 block text-white sm:mt-3">
+                {place}
+              </span>
               {suffix ? (
                 <>
                   {' '}
-                  <span className="gpp-display gpp-display-light mt-[0.12em] block text-text-muted">
+                  <span className="gpp-display mt-[0.12em] block text-white">
                     {suffix}
                   </span>
                 </>
@@ -427,7 +429,7 @@ function HeroSchedule({
   return (
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="relative -mx-4 border-t border-border bg-page px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
+      className="relative -mx-4 border-t border-border bg-[#14243f] px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
     >
       <div className="grid grid-cols-1 sm:grid-cols-5 lg:grid-cols-[12.5rem_repeat(5,minmax(0,1fr))]">
         {/* The column head: what the times below are in, and the control

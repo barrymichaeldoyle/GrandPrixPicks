@@ -139,7 +139,7 @@ describe('OffSeasonHero', () => {
     container.remove();
   });
 
-  it('reads as one sentence about next season, and shows how the last ended', () => {
+  it('leads with the next playable date and shows the previous podium', () => {
     act(() =>
       root.render(
         <OffSeasonHero
@@ -156,14 +156,19 @@ describe('OffSeasonHero', () => {
       ),
     );
     expect(container.querySelector('h1')?.textContent).toBe(
-      'Lights out in 90 days',
+      'Season picks open on 1 Jan',
     );
     expect(container.textContent).toContain(
-      'Season picks open on 1 Jan: predict the 2027 championship Top 5 and every team-mate battle before testing. Round 1 is the Bahrain Grand Prix on Sun 14 Mar.',
+      'Predict the 2027 championship Top 5 and every team-mate battle before testing starts on 24 Feb.',
     );
     expect(container.textContent).toContain(
-      '2026 champion OvercutKing · 612 pts',
+      'Round 1 · Bahrain Grand Prix · Sun 14 Mar',
     );
+    expect(container.textContent).toContain('2026 final standings');
+    expect(container.textContent).toContain('P1OvercutKing612 pts');
+    expect(
+      container.querySelector('[aria-current=step]')?.textContent,
+    ).toContain('Season picks');
     expect(container.querySelector('a[href="/p/OvercutKing"]')).not.toBeNull();
     expect(container.querySelector('a[href="/p/UndercutAce"]')).not.toBeNull();
     expect(
@@ -196,7 +201,7 @@ describe('OffSeasonHero', () => {
   it('leaves the champion and standings out when there are none', () => {
     act(() => root.render(<OffSeasonHero now={now} podium={null} />));
     expect(container.textContent).not.toContain('2026 champion');
-    expect(container.textContent).not.toContain('Final standings');
+    expect(container.textContent).not.toContain('final standings');
   });
 
   it('lights one pod per milestone passed', () => {
@@ -276,9 +281,10 @@ describe('OffSeasonHero', () => {
         <OffSeasonHero now={Date.UTC(2027, 0, 10, 12)} podium={null} />,
       ),
     );
-    expect(container.textContent).toContain(
-      'Season picks are open until testing starts on 24 Feb: predict the 2027 championship Top 5 and every team-mate battle.',
+    expect(container.querySelector('h1')?.textContent).toBe(
+      'Season picks are open',
     );
+    expect(container.textContent).toContain('before testing starts on 24 Feb.');
     expect(
       container.querySelector('[data-testid="season-reminder-form"]'),
     ).toBeNull();

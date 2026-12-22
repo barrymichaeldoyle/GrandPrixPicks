@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 type PageHeaderProps = {
   title: ReactNode;
+  broadcast?: boolean;
   /**
    * Show the title as a placeholder because the data behind it has not arrived.
    *
@@ -48,21 +49,32 @@ type PageHeaderProps = {
  */
 export function PageHeader({
   title,
+  broadcast = false,
   titleLoading = false,
   subtitle,
   actions,
   actionsPlacement = 'below',
   className,
 }: PageHeaderProps) {
-  const titleClass = 'font-title text-3xl font-semibold text-text sm:text-4xl';
+  const titleClass = broadcast
+    ? 'broadcast-title text-white'
+    : 'font-title text-3xl font-semibold text-text sm:text-4xl';
   // Line box of the title size above, so the real title lands in exactly the
   // space the placeholder held.
   const placeholderClass =
     'block h-9 w-72 max-w-full animate-pulse rounded bg-surface-muted sm:h-10';
-  const subtitleClass = 'gpp-reading-copy mt-4 max-w-2xl text-text-muted';
+  const subtitleClass = broadcast
+    ? 'mt-2 text-sm text-white'
+    : 'gpp-reading-copy mt-4 max-w-2xl text-text-muted';
 
   const heading = (
-    <div>
+    <div
+      className={
+        broadcast
+          ? 'broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6'
+          : undefined
+      }
+    >
       <h1 className={titleClass}>
         {titleLoading ? (
           <>

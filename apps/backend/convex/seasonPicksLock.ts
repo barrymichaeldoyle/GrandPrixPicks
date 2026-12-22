@@ -1,7 +1,6 @@
 import {
   seasonPicksAnnounced,
   seasonPicksLockAt,
-  seasonPicksSeasons,
 } from '@grandprixpicks/shared/seasonPicks';
 import { v } from 'convex/values';
 
@@ -31,12 +30,12 @@ import {
  * `season_lock` notification email (unsubscribe category `season_updates`)
  * and is cancelled at send time for a player who has picked since.
  *
- * Started by a cron 24 hours before `SEASON_PICKS_LOCK_AT`, unlike the
- * opening email: by then the picks have been announced and there is nothing
- * left to get ready. It refuses while the announcement switch is off, and
- * fires once per season behind its own `notificationCampaigns` key. Check the
- * audience with `inspect`:
+ * Sent by hand, not by a cron, like the opening email: no season announcement
+ * goes out on its own. `send` works from 24 hours to 2 hours before
+ * `SEASON_PICKS_LOCK_AT`, refuses while the announcement switch is off, and
+ * fires once per season behind its own `notificationCampaigns` key:
  *   scripts/gpp.mjs run seasonPicksLock:inspect '{"season":2027}' --prod
+ *   scripts/gpp.mjs run seasonPicksLock:send '{"season":2027}' --prod --apply
  */
 
 const HOUR = 3_600_000;
@@ -134,22 +133,7 @@ const startStatus = v.union(
   v.literal('started'),
 );
 
-/** Cron target, every 15 minutes. A no-op outside the last day. */
-export const tick = internalMutation({
-  args: {},
-  returns: v.null(),
-  handler: async (ctx) => {
-    for (const season of seasonPicksSeasons()) {
-      const status = await start(ctx, season);
-      if (status === 'started') {
-        console.log(`Season picks lock reminder started for ${season}`);
-      }
-    }
-    return null;
-  },
-});
-
-/** The same start by hand, for a cron that missed its window. */
+/** Start the reminder. Run by hand (see the module comment). */
 export const send = internalMutation({
   args: { season: v.number() },
   returns: v.object({ status: startStatus }),

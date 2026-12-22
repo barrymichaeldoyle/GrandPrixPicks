@@ -122,9 +122,9 @@ describe('seasonPicksLock', () => {
   it('pushes to a phone, emails the rest, and skips anyone who has picked', async () => {
     const { t, users } = await seed();
     vi.setSystemTime(DUE + 5 * 60_000);
-    await t.mutation(internal.seasonPicksLock.tick, {});
+    await t.mutation(internal.seasonPicksLock.send, { season: 2027 });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    // The next tick finds the campaign and starts nothing.
+    // A second run finds the campaign and starts nothing.
     expect(
       await t.mutation(internal.seasonPicksLock.send, { season: 2027 }),
     ).toEqual({ status: 'already_sent' });

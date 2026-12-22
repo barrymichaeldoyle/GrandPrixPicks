@@ -27,15 +27,6 @@ crons.interval(
   {},
 );
 
-// "Season picks lock in 24 hours" (`seasonPicksLock.ts`). A no-op except in
-// the hour before the reminder is due, and once per season after that.
-crons.interval(
-  'season picks lock reminder',
-  { minutes: 15 },
-  internal.seasonPicksLock.tick,
-  {},
-);
-
 // Returns at once outside January to March, so it costs nothing most of the
 // year. In testing season it fetches each day an hour or so after it ends.
 crons.interval(

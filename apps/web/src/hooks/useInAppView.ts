@@ -1,6 +1,19 @@
 import { useLocation } from '@tanstack/react-router';
 
-import { isInAppView } from '@/lib/bareRoutes';
+/**
+ * The page is open inside the mobile app's in-app browser.
+ *
+ * The app links to Support, the legal pages, the results policy and the race
+ * write-ups with `?app=1`. Those are reading pages; the site's chrome around
+ * them offers sign-in and leagues, neither of which the app has. So the shell
+ * drops.
+ *
+ * A query parameter, never a cookie: the CDN caches signed-out HTML keyed on
+ * the URL, so a cookie-driven variant would be served to whoever came next.
+ */
+function isInAppView(searchStr: string): boolean {
+  return new URLSearchParams(searchStr).get('app') === '1';
+}
 
 /**
  * Whether the page is open in the mobile app's in-app browser (`?app=1`).

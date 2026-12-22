@@ -53,11 +53,9 @@ const CLERK_FREE_EXACT = new Set([
 ]);
 
 /**
- * Prefixes whose whole subtree is public content: race pages, guides, and the
- * creator-poll POC, which is a signed-out page for someone else's audience and
- * must never ask them for an account.
+ * Prefixes whose whole subtree is public content: race pages and guides.
  */
-const CLERK_FREE_PREFIXES = ['/poc/', '/races/', '/guides/'];
+const CLERK_FREE_PREFIXES = ['/races/', '/guides/'];
 
 /** Trailing slashes and casing vary by how a link was written or pasted. */
 function normalize(pathname: string): string {

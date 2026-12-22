@@ -185,9 +185,9 @@ export const getHomePageData = query({
     // paint and never depends on a second websocket round trip to escape its
     // loading skeleton.
     //
-    // Resolved by `loadRosterForRound` rather than by a roster assembled here,
-    // and with the arguments the picker's own subscription passes, so the two
-    // answers are the same array. This block used to read the drivers table in
+    // Resolved by `loadRosterWithConstructorPoints` rather than by a roster
+    // assembled here, and with the arguments the picker's own subscription
+    // passes, so the two answers are the same array. This block used to read the drivers table in
     // alphabetical index order and stop there; `listDrivers` sorts by
     // constructor standings. The picker therefore server-rendered one order and
     // re-ordered itself the moment the subscription landed, which is a full

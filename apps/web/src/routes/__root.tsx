@@ -85,7 +85,6 @@ import {
 } from '@/lib/returningPlayerHint';
 import { markSignInRequested } from '@/lib/signInFunnel';
 import { useInAppView } from '@/hooks/useInAppView';
-import { isBareRoute } from '@/lib/bareRoutes';
 import { showsGlobalFooter } from '@/lib/globalFooter';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { seasonPicksPhase } from '@grandprixpicks/shared/startLights';
@@ -363,7 +362,6 @@ function RootDocument({ children }: PropsWithChildren) {
   const { initialAuth, serverNow, units } = Route.useLoaderData();
   const pathname = useLocation({ select: (location) => location.pathname });
   const inApp = useInAppView();
-  const bare = isBareRoute(pathname) || inApp;
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
@@ -430,11 +428,8 @@ function RootDocument({ children }: PropsWithChildren) {
                 {/* Unread count in the tab title, tab icon and OS badge. Renders
                   no visible DOM, so it sits outside the shell rather than in
                   the header next to the bell it mirrors. */}
-                {/* Not on a bare route. It writes the last `<link rel="icon">` in
-                  the document by design, and prefixes the title with an unread
-                  count — both of which are Grand Prix Picks chrome, and the
-                  creator poll is someone else's page wearing their own icon. */}
-                {bare ? null : (
+                {/* Dropped in the in-app view with the rest of the chrome. */}
+                {inApp ? null : (
                   <AuthenticatedDeferredFeature>
                     <UnreadTabIndicator />
                   </AuthenticatedDeferredFeature>
@@ -447,22 +442,22 @@ function RootDocument({ children }: PropsWithChildren) {
                     >
                       Skip to main content
                     </a>
-                    {bare ? null : <NavigationProgress />}
-                    {bare ? null : <ShellHeader />}
+                    {inApp ? null : <NavigationProgress />}
+                    {inApp ? null : <ShellHeader />}
                     {/* Shell chrome like the rest: the app's in-app browser read a
                     false "No internet connection" over the privacy policy. */}
-                    {bare ? null : (
+                    {inApp ? null : (
                       <Suspense fallback={null}>
                         <OfflineBanner />
                       </Suspense>
                     )}
-                    {bare ? null : (
+                    {inApp ? null : (
                       <DeferredFeaturesBoundary>
                         <DeferredShellFeatures />
                       </DeferredFeaturesBoundary>
                     )}
                     <div className="flex min-h-0 flex-1 flex-col">
-                      {bare ? null : (
+                      {inApp ? null : (
                         <AuthenticatedDeferredFeature>
                           <DeferredPredictionBanner />
                         </AuthenticatedDeferredFeature>
@@ -470,11 +465,11 @@ function RootDocument({ children }: PropsWithChildren) {
                       <main id="main-content" className="min-h-0 flex-1">
                         <ErrorBoundary>{children}</ErrorBoundary>
                       </main>
-                      {bare ? null : <ShellFooter />}
+                      {inApp ? null : <ShellFooter />}
                       {/* Signed-in only, and only below 844px — see MobileTabBar.
                       Inside AppShell so the sign-in curtain makes it inert
                       along with everything else behind the loader. */}
-                      {bare ? null : <MobileTabBar />}
+                      {inApp ? null : <MobileTabBar />}
                       <TanStackDevtools
                         config={{
                           position: 'bottom-right',

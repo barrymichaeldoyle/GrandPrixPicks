@@ -89,17 +89,6 @@ crons.interval(
   {},
 );
 
-// The creator poll walks itself through a race weekend: predictions open, they
-// close when qualifying starts, the Race Report vote opens at the flag, and the
-// whole thing rolls on to the next round. Only polls that opted in are touched.
-// Fifteen minutes is well inside the tolerance of every boundary it watches.
-crons.interval(
-  'advance creator polls',
-  { minutes: 15 },
-  internal.creatorPolls.advanceScheduledPolls,
-  {},
-);
-
 // Once the final round is scored and three hours have passed, every player
 // who scored this season is pointed at their recap. The campaign key makes it
 // fire once per season, so the interval only sets how late it can be.

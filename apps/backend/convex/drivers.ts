@@ -37,22 +37,9 @@ export const listDrivers = query({
      */
     includeNotRacing: v.optional(v.boolean()),
   },
-  handler: async (ctx, args) => loadRosterForRound(ctx, args),
+  handler: async (ctx, args) =>
+    (await loadRosterWithConstructorPoints(ctx, args)).drivers,
 });
-
-/**
- * The body of {@link listDrivers}, callable from another query.
- *
- * Extracted so a second reader (the creator poll's dropdowns) gets the same
- * round-correct grid without a `ctx.runQuery` subtransaction, and without a
- * second copy of the stint/pending/ordering rules drifting from this one.
- */
-export async function loadRosterForRound(
-  ctx: QueryCtx,
-  args: Parameters<typeof loadRosterWithConstructorPoints>[1],
-) {
-  return (await loadRosterWithConstructorPoints(ctx, args)).drivers;
-}
 
 /** Share the roster's ordering data with callers that also render H2H matchups. */
 export async function loadRosterWithConstructorPoints(
@@ -61,12 +48,6 @@ export async function loadRosterWithConstructorPoints(
     round?: number;
     season?: number;
     includeNotRacing?: boolean;
-    /**
-     * Already-loaded constructor points, to save a second pass over the
-     * season's results. A caller that needs the driver table anyway (the
-     * creator poll orders by it) has these in hand already.
-     */
-    teamPoints?: ReadonlyMap<string, number>;
   },
 ) {
   const current =
@@ -107,9 +88,10 @@ export async function loadRosterWithConstructorPoints(
   // into team order and had to agree on the tie-breaks to stay in step.
   // Sorting here means the pool, the duel grid and the feed all come out of
   // the same championship, and a scored race moves them together.
-  const teamPoints =
-    args.teamPoints ??
-    (await loadConstructorPoints(ctx, season, { drivers, stints }));
+  const teamPoints = await loadConstructorPoints(ctx, season, {
+    drivers,
+    stints,
+  });
   return {
     drivers: marked.sort((a, b) => compareDriversByTeam(a, b, teamPoints)),
     teamPoints,

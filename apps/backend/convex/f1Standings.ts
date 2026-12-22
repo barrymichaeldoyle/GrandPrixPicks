@@ -884,11 +884,7 @@ export type ChampionshipTable = ReturnType<typeof rankChampionship>;
 /** The session types that award real World Championship points. */
 export const CHAMPIONSHIP_SESSIONS = ['race', 'sprint'] as const;
 
-/**
- * Exported so a caller that needs both tables gets them from one pass. The
- * creator poll orders its picker by constructor points and then by driver
- * points, and loading those separately would scan the season's results twice.
- */
+/** Both championship tables from one pass over the season's results. */
 export async function loadChampionship(
   ctx: ReadCtx,
   season: number,

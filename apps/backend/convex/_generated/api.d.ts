@@ -12,7 +12,6 @@ import type * as announcements from "../announcements.js";
 import type * as billing from "../billing.js";
 import type * as consensus from "../consensus.js";
 import type * as constructorPointsCache from "../constructorPointsCache.js";
-import type * as creatorPolls from "../creatorPolls.js";
 import type * as crons from "../crons.js";
 import type * as defaultPicks from "../defaultPicks.js";
 import type * as discord from "../discord.js";
@@ -145,7 +144,6 @@ declare const fullApi: ApiFromModules<{
   billing: typeof billing;
   consensus: typeof consensus;
   constructorPointsCache: typeof constructorPointsCache;
-  creatorPolls: typeof creatorPolls;
   crons: typeof crons;
   defaultPicks: typeof defaultPicks;
   discord: typeof discord;

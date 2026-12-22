@@ -6,7 +6,6 @@ import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
 
 import { AdminBannerTab } from '@/components/admin/AdminBannerTab';
-import { AdminCreatorPollTab } from '@/components/admin/AdminCreatorPollTab';
 import { AdminNewsTab } from '@/components/admin/AdminNewsTab';
 import { AdminVideosPanel } from '@/components/admin/AdminVideosPanel';
 import { AdminRacesTab } from '@/components/admin/AdminRacesTab';
@@ -30,7 +29,7 @@ function AdminPage() {
   const isAdmin = useQuery(api.users.amIAdmin);
   const races = useQuery(api.races.listCurrentSeason)?.races;
   const [activeTab, setActiveTab] = useState<
-    'races' | 'users' | 'banner' | 'poll' | 'news'
+    'races' | 'users' | 'banner' | 'news'
   >('races');
   const [selectedRaceId, setSelectedRaceId] = useState<Id<'races'> | null>(
     null,
@@ -131,19 +130,6 @@ function AdminPage() {
           >
             Banner
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'poll'}
-            onClick={() => setActiveTab('poll')}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              activeTab === 'poll'
-                ? 'bg-slate-100 text-slate-900'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            Creator poll
-          </button>
         </div>
 
         {activeTab === 'news' ? (
@@ -151,8 +137,6 @@ function AdminPage() {
             <AdminNewsTab />
             <AdminVideosPanel />
           </>
-        ) : activeTab === 'poll' ? (
-          <AdminCreatorPollTab races={races} />
         ) : activeTab === 'banner' ? (
           <AdminBannerTab />
         ) : activeTab === 'users' ? (

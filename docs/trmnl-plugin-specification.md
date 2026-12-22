@@ -147,7 +147,7 @@ in a session row, and the full 22-car classification and grid.
 | Slot                | Shape                                                                               |
 | ------------------- | ----------------------------------------------------------------------------------- |
 | **Full**            | Hero and list in five twelfths, headlines in the rest; stacked in portrait          |
-| **Half horizontal** | The same two columns; stacked in portrait on the OG and the Frame                   |
+| **Half horizontal** | The same two columns; stacked in portrait on the OG                                 |
 | **Half vertical**   | One column: hero, list, headlines                                                   |
 | **Quadrant**        | Hero, a row or two, headlines. On a weekend the landscape OG has headlines, no list |
 
@@ -283,7 +283,7 @@ Notes on news:
 
 ## 6. Layout and design
 
-**TRMNL's Framework classes, no CSS of our own** beyond the Frame's wrapper
+**TRMNL's Framework classes, no CSS of our own** beyond the Frame's design
 (below). Recipe markup lives in
 TRMNL, and their publishing linter (Chef) flags inline `padding`, `margin`,
 `color`, `font-size`, `display` and similar. Text is black on white: no gray
@@ -306,8 +306,30 @@ area, and no `lg:` class applies. Each layout therefore opens with
 turned) sized to the slot divided by 1.8 and scaled up 1.8, which is how the
 Framework draws the X itself. Every slot is then an X slot of the same height,
 only wider (full 1411x789 against the X's 1040x780, a quarter 705x395 against
-520x390), so the `lg:` rules tuned on the X apply unchanged and the X's Inter
-replaces the pixel fonts.
+520x390), and the X's Inter replaces the pixel fonts.
+
+**What goes in that slot is the Frame's own design** (`frame_screen` in
+`shared.liquid`, 22 December 2026). The Frame hangs on a wall, so it is drawn as
+a poster: a full-bleed panel of one ink with what is next in very large type,
+the headlines beside or under it with the first one biggest, and the dates,
+sessions or finishing order as a strip of columns at the foot (`frame_strip`).
+All four layout files call it with their own name; it sits side by side in the
+landscape full, half horizontal and quarter, and stacks in the rest.
+
+- The panel is red, or blue while the next date is a launch by Williams,
+  Alpine, Racing Bulls or Red Bull. White type on a solid ink is safe on
+  Spectra 6, seven-colour and full-colour palettes only, so any other palette
+  gets a black panel (white in the dark theme).
+- The big date breaks onto two lines ("Mon" over "8 Feb", "24–27" over "Feb",
+  "Lando" over "Norris") where the slot is tall enough, and the longer line
+  picks its size (`gf-n*`).
+- The circuit's outline sits in the full screen's panel on a race weekend, and
+  takes the headlines' place in every slot when there are none. Never in the
+  off-season.
+- Headlines that do not fit wrap into a second column outside the box and are
+  cut there, so no headline is ever half drawn, without TRMNL's overflow script.
+- There is no title bar: the logo and address are in the panel, beside the QR
+  code, which stands on white in both themes so it always scans.
 
 TRMNL's previews do not report the Frame. Its editor, its MCP server's
 screenshots and possibly its listing draw a Frame screen with the viewer's own
@@ -327,15 +349,14 @@ fits again on load, on every resize and from a `ResizeObserver`. A check
 that skipped the fit when the screen already looked full missed those late
 sizings. Measuring the screen instead (tried the same day) read the
 content's height back and collapsed every turned preview. The
-templates' few Frame-only choices need `on_frame`, so a preview
-shows the X's, scaled. A real Frame reports `frame`, the model's name
+Frame's design needs `on_frame`, so a preview shows the X's layout, scaled. A real Frame reports `frame`, the model's name
 in TRMNL's `/api/models`. The `<style>` block is emitted on every device for
 the fallback's sake; its rules are scoped to `.screen--frame` or to `gpp-` classes.
 
 Two consequences:
 
-- The wrapper's size is the one `<style>` block in the plugin, scoped to
-  `.screen--frame .gpp-frame`. Inline it would exceed the linter's cap on
+- The wrapper's size and the Frame's design (`gf-*`) are the plugin's one
+  `<style>` block, scoped to `.screen--frame`. Inline it would exceed the linter's cap on
   inline styles, and trmnlp's style check leaves `.screen--frame` rules alone
   because the Frame is one fixed screen. The released trmnlp (0.13.2) counts
   CSS property names anywhere in the source instead, comments included, and
@@ -346,7 +367,7 @@ Two consequences:
   mode classes from TRMNL's screen onto the wrapper; without it the dark theme
   drew black text on black in a mashup slot.
 
-**Colour.** One accent, used once: the hero's bar (`gpp-accent`), red on every
+**Colour, off the Frame.** One accent, used once: the hero's bar (`gpp-accent`), red on every
 colour palette and black, or white in the dark theme, on the rest. No text is
 drawn in it or on it, because a black, white and yellow panel turns red into
 yellow. Flags carry the other colours, dithered to the panel's inks. The title

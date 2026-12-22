@@ -358,6 +358,65 @@ describe('the TRMNL Frame', () => {
     );
   });
 
+  it('draws its own design in every slot, with the news in it', () => {
+    for (const { id } of TRMNL_LAYOUTS) {
+      for (const orientation of ['landscape', 'portrait'] as const) {
+        const html = renderTrmnlMarkup(id, friday.payload, {
+          ...FRAME,
+          orientation,
+        });
+        expect(html).toContain(`<div class="gf gf-${id} gf-`);
+        expect(html).toContain(friday.payload.news[0]!.headline);
+        expect(html).toContain('GrandPrixPicks.com');
+        expect(html).toContain('class="gf-qr"');
+        // The X's layout is not drawn as well.
+        expect(html).not.toContain('title_bar gpp-bar"');
+      }
+    }
+  });
+
+  it('breaks the big date over two lines, however it is written', () => {
+    function big(value: string, finished = false) {
+      return renderTrmnlMarkup(
+        'full',
+        {
+          ...friday.payload,
+          race_finished: finished,
+          lead: { label: 'Next', value, weather: null },
+        },
+        FRAME,
+      )
+        .match(/class="gf-value ([^"]*)">([^\n]*?)<\/div>/)!
+        .slice(1);
+    }
+    expect(big('Mon 8 Feb')).toEqual(['gf-n1', 'Mon<br>8 Feb']);
+    expect(big('Sat 11:30 AM')).toEqual(['gf-n8', 'Sat<br>11:30 AM']);
+    expect(big('24 – 27 Feb')).toEqual(['gf-n1', '24–27<br>Feb']);
+    expect(big('Feb 24 – 27')).toEqual(['gf-n1', 'Feb<br>24–27']);
+    expect(big('28 Feb – 2 Mar')).toEqual(['gf-n8', '28 Feb –<br>2 Mar']);
+    expect(big('Andrea Kimi Antonelli', true)).toEqual([
+      'gf-n12',
+      'Andrea Kimi<br>Antonelli',
+    ]);
+  });
+
+  it('prints a blue team in blue and everything else in red', () => {
+    const off = TRMNL_SCENARIOS.find((s) => s.id === 'off-season')!.payload;
+    const first = off.off_season!.agenda[0]!;
+    function panel(name: string) {
+      return renderTrmnlMarkup(
+        'full',
+        {
+          ...off,
+          off_season: { ...off.off_season!, agenda: [{ ...first, name }] },
+        },
+        FRAME,
+      ).match(/class="(gf-panel[^"]*)"/)![1];
+    }
+    expect(panel('Williams')).toBe('gf-panel gf-blue');
+    expect(panel('Ferrari')).toBe('gf-panel');
+  });
+
   it('leaves the OG and the X to the Framework', () => {
     for (const device of ['og', 'x'] as const) {
       const html = renderTrmnlMarkup('full', friday.payload, {

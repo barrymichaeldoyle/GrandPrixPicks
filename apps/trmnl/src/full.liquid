@@ -1,6 +1,10 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
-{% if on_frame %}{% render "frame_open", layout: "full", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
+{% if on_frame %}
+{% render "frame_open", layout: "full", orientation: trmnl.device.orientation %}
+{% render "frame_screen", layout: "full", orientation: trmnl.device.orientation, theme: theme, has_race: has_race, race: race, lead: lead, focus: focus, result: result, grid: grid, schedule: schedule, news: news, grid_news: grid_news, between_rounds: between_rounds, upcoming: upcoming, race_finished: race_finished, next_race: next_race, off_season: off_season, standings: standings %}
+{% render "frame_close" %}
+{% else %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% assign drawn = off_season %}
 {% if has_race and race %}{% assign drawn = race %}{% endif %}
@@ -8,8 +12,7 @@
 {% comment %}
   One shape for every day: what is next and one list in five twelfths of the
   width, the news in the rest, and the QR code at the foot of the first
-  column. Portrait stacks them, with the QR code last. The Frame draws the
-  X's sizes.
+  column. Portrait stacks them, with the QR code last.
 {% endcomment %}
 {% assign label_size = "title--large lg:title--xxlarge" %}
 {% assign name_size = "title--base lg:title--large" %}
@@ -79,7 +82,6 @@
           <div class="grow">{% render "order", rows: standings.drivers, limit: 5, offset: 0, key: "last", gaps: true, value_key: "points", size: "table--small lg:table--base", name_size: name_size, text_size: text_size %}</div>
           <div class="grow">{% render "order", rows: standings.drivers, limit: 5, offset: 5, key: "last", gaps: true, value_key: "points", size: "table--small lg:table--base", name_size: name_size, text_size: text_size %}</div>
         </div>
-        {% if frame_portrait and race.lap %}<div class="grow h--0">{% render "lap_outline", lap: race.lap, id: "full", corners: true, box_class: "h--full" %}</div>{% endif %}
       {% elsif news.size > 4 or off_season or race.lap == nil %}
         <div class="grow h--0">{% render "headlines", news: news, limit: 20, lead_size: label_size, headline_size: name_size %}</div>
       {% else %}
@@ -88,7 +90,7 @@
           leave. With three or four, a portrait OG or X has none to spare.
         {% endcomment %}
         {% assign map_class = "" %}
-        {% if news.size > 2 %}{% unless frame_portrait %}{% assign map_class = " portrait:hidden" %}{% endunless %}{% endif %}
+        {% if news.size > 2 %}{% assign map_class = " portrait:hidden" %}{% endif %}
         {% if news.size > 0 %}<div class="flex-initial h--min-0">{% if news.size > 2 %}{% render "headlines", news: news, limit: 4, lead_size: label_size, headline_size: name_size %}{% else %}{% render "headlines", news: news, limit: 2, headline_size: label_size %}{% endif %}</div>{% endif %}
         <div class="grow h--0 h--min-24{{ map_class }}">{% render "lap_outline", lap: race.lap, id: "full", corners: true, corners_class: "hidden lg:block", box_class: "h--full" %}</div>
       {% endif %}
@@ -102,4 +104,5 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
-{% if on_frame %}{% render "frame_close" %}{% else %}{% render "frame_fallback" %}{% endif %}
+{% render "frame_fallback" %}
+{% endif %}

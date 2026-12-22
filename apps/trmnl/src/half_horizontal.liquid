@@ -1,37 +1,30 @@
 {% comment %}The Theme setting: dark paints this plugin's own view, never the rest of a mashup.{% endcomment %}
-{% if on_frame %}{% render "frame_open", layout: "half_horizontal", orientation: trmnl.device.orientation %}{% endif %}
 {% assign theme = trmnl.plugin_settings.custom_fields_values.theme %}
+{% if on_frame %}
+{% render "frame_open", layout: "half_horizontal", orientation: trmnl.device.orientation %}
+{% render "frame_screen", layout: "half_horizontal", orientation: trmnl.device.orientation, theme: theme, has_race: has_race, race: race, lead: lead, focus: focus, result: result, grid: grid, schedule: schedule, news: news, grid_news: grid_news, between_rounds: between_rounds, upcoming: upcoming, race_finished: race_finished, next_race: next_race, off_season: off_season, standings: standings %}
+{% render "frame_close" %}
+{% else %}
 {% if theme == "dark" %}{% assign dark_classes = "inverse bg--canvas " %}{% endif %}
 {% comment %}
   Two columns, the news on the right; stacked in portrait on the OG, too
-  narrow for two, and on the Frame, tall enough for one. `hh_tall` is how many
+  narrow for two. `hh_tall` is how many
   rows the lists carry in lg portrait, `hh_headed` those with a heading.
 {% endcomment %}
-{% assign hh_layout = "layout layout--row portrait:layout--col layout--top layout--stretch gap--xlarge portrait:gap--base lg:portrait:gap--medium" %}
-{% assign hh_side = "w--[45cqw] portrait:w--full flex-none flex flex--col flex--stretch-x gap--small lg:gap--medium" %}
-{% assign hh_news = "grow h--full portrait:h--0" %}
-{% assign hh_value = "value--medium lg:value--large lg:portrait:value--xlarge" %}
-{% assign hh_tall = 5 %}
-{% assign hh_headed = 5 %}
-{% assign hh_portrait_text = "" %}
-{% unless frame_portrait %}
-  {% assign hh_layout = hh_layout | append: " lg:portrait:layout--row lg:portrait:gap--large" %}
-  {% assign hh_side = hh_side | append: " lg:portrait:w--[48cqw]" %}
-  {% assign hh_news = hh_news | append: " lg:portrait:h--full" %}
-  {% assign hh_value = "value--medium lg:value--large" %}
-  {% assign hh_tall = 8 %}
-  {% assign hh_headed = 7 %}
-  {% assign hh_portrait_text = " lg:portrait:label--base" %}
-{% endunless %}
+{% assign hh_layout = "layout layout--row portrait:layout--col layout--top layout--stretch gap--xlarge portrait:gap--base lg:portrait:gap--medium lg:portrait:layout--row lg:portrait:gap--large" %}
+{% assign hh_side = "w--[45cqw] portrait:w--full flex-none flex flex--col flex--stretch-x gap--small lg:gap--medium lg:portrait:w--[48cqw]" %}
+{% assign hh_news = "grow h--full portrait:h--0 lg:portrait:h--full" %}
+{% assign hh_value = "value--medium lg:value--large" %}
+{% assign hh_tall = 8 %}
+{% assign hh_headed = 7 %}
 {% assign hh_label = "title--base lg:title--large" %}
 {% assign hh_detail = "label--small lg:label--large" %}
 {% assign hh_lead = "title--base lg:title--xlarge lg:portrait:title--large" %}
 {% assign hh_name = "title--small lg:title--base" %}
-{% assign hh_text = "label--small lg:label--large" | append: hh_portrait_text %}
+{% assign hh_text = "label--small lg:label--large lg:portrait:label--base" %}
 {% assign hh_table = "table--xsmall lg:table--small" %}
-{% assign hh_rounds = hh_table %}
-{% assign hh_qr = "w--[72px] h--[72px] lg:w--[96px] lg:h--[96px]" %}
-{% unless frame_portrait %}{% assign hh_rounds = hh_table | append: " lg:portrait:table--base" %}{% assign hh_qr = hh_qr | append: " lg:portrait:w--[72px] lg:portrait:h--[72px]" %}{% endunless %}
+{% assign hh_rounds = hh_table | append: " lg:portrait:table--base" %}
+{% assign hh_qr = "w--[72px] h--[72px] lg:w--[96px] lg:h--[96px] lg:portrait:w--[72px] lg:portrait:h--[72px]" %}
 {% if has_race and race %}
 {% comment %}
   The weekend's header, hero and one short list beside the news in landscape,
@@ -115,12 +108,8 @@
     <div class="hidden lg:block">{% render "agenda", agenda: off_season.agenda, offset: hh_offset, limit: 2, size: hh_table, date_size: hh_text, name_size: hh_name %}</div>
     {% render "season_picks", off_season: off_season, title_size: "title--small lg:title--large lg:portrait:title--base", detail_size: hh_text, qr_size: hh_qr, qr_last: true %}
     {% else %}
-    {% if frame_portrait %}
-    <div>{% render "agenda", agenda: off_season.agenda, offset: 1, limit: 4, size: hh_table, date_size: hh_text, name_size: hh_name %}</div>
-    {% else %}
     <div class="lg:portrait:hidden">{% render "agenda", agenda: off_season.agenda, offset: 1, limit: 4, size: hh_table, date_size: hh_text, name_size: hh_name %}</div>
     <div class="hidden lg:portrait:block">{% render "agenda", agenda: off_season.agenda, offset: 1, limit: 4, size: "table--base", date_size: hh_text, name_size: hh_name, detail_size: "label--base", stacked: true %}</div>
-    {% endif %}
     {% endif %}
   </div>
   <div class="{{ hh_news }}">
@@ -133,4 +122,5 @@
 </div>
 {% endif %}
 {% render "title_bar", race: race, theme: theme %}
-{% if on_frame %}{% render "frame_close" %}{% else %}{% render "frame_fallback" %}{% endif %}
+{% render "frame_fallback" %}
+{% endif %}

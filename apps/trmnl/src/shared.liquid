@@ -17,18 +17,12 @@
   X draws a screen: laid out at 1/1.8 of the slot with the X's `lg` size class
   and 2x density (Inter rather than the pixel fonts), then scaled up 1.8. Every
   slot is then an X slot of the same height, only wider: the full screen
-  1411x789 against the X's 1040x780, a quarter 705x395 against 520x390. So the
-  `lg:` rules tuned on the X apply as they are. A 3x3 mashup cell is smaller
-  than an X quarter; TRMNL scales those down itself.
+  1411x789 against the X's 1040x780, a quarter 705x395 against 520x390. What
+  goes in it is the Frame's own (`frame_screen`). TRMNL's previews, which do
+  not say they are a Frame, show the X's layout in the same wrapper.
 {% endcomment %}
 {% assign on_frame = false %}
 {% if trmnl.device.model == "frame" %}{% assign on_frame = true %}{% endif %}
-{% comment %}
-  Turned on end, every Frame slot is a third taller than the X's, so it has
-  room for blocks the X's portrait full screen leaves out.
-{% endcomment %}
-{% assign frame_portrait = false %}
-{% if on_frame and trmnl.device.orientation == "portrait" %}{% assign frame_portrait = true %}{% endif %}
 {% comment %}
   The wrapper's size, in a block rather than inline: TRMNL's linter caps a
   recipe's inline styles, and leaves rules under `.screen--frame` alone, since
@@ -48,6 +42,87 @@
 <style>
   .screen--frame .gpp-frame { width: calc(100% / 1.8); height: calc(100% / 1.8); transform: scale(1.8); transform-origin: 0 0; }
   .screen--frame .gpp-frame > .view { width: 100%; height: 100%; }
+  /* gf: the Frame design (frame_screen), scoped to its one screen. */
+  .screen--frame .gpp-frame { position: relative; }
+  .screen--frame .gf { --edge: 46px; --name: 27px; --text: 21px; --lead: 51px; --news: 28px; position: absolute; inset: 0; display: flex; overflow: hidden; background: #fff; color: #000; font: 500 var(--text)/1.3 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-half_horizontal, .screen--frame .gf-half_vertical { --edge: 34px; --name: 22px; --text: 18px; --lead: 33px; --news: 24px; }
+  .screen--frame .gf-half_horizontal.gf-side { --lead: 29px; --news: 23px; }
+  .screen--frame .gf-quadrant { --edge: 26px; --name: 18px; --text: 15px; --lead: 25px; --news: 19px; }
+  .screen--frame .gf-tall { --edge: 28px; --name: 20px; --text: 17px; --lead: 32px; --news: 23px; }
+  .screen--frame .gf-tall.gf-quadrant { --name: 18px; --text: 16px; --lead: 25px; --news: 20px; }
+  .screen--frame .gf-stack { flex-direction: column; }
+  .screen--frame > .view--full:has(.gf-full) { overflow: visible; }
+  .screen--frame .gpp-frame:has(.gf-full) { left: -10px; top: -10px; width: calc((100% + 20px) / 1.8); height: calc((100% + 20px) / 1.8); }
+  .screen--frame .gf-dark { background: #000; color: #fff; }
+  .screen--frame .gf-panel { --w: 488px; --max: 210px; position: relative; flex: none; width: 41%; display: flex; flex-direction: column; gap: 24px; border: var(--edge) solid transparent; background: #000; color: #fff; }
+  .screen--frame .gf-dark .gf-panel { background: #fff; color: #000; }
+  .screen--frame .screen--color-6a .gf .gf-panel, .screen--frame .screen--color-7a .gf .gf-panel, .screen--frame .screen--color-full .gf .gf-panel { background: #f00; color: #fff; }
+  .screen--frame .screen--color-6a .gf .gf-blue, .screen--frame .screen--color-7a .gf .gf-blue, .screen--frame .screen--color-full .gf .gf-blue { background: #00f; }
+  .screen--frame .gf-full.gf-side .gf-panel { --w: 440px; width: 37%; }
+  .screen--frame .gf-half_horizontal .gf-panel { --w: 510px; --max: 116px; gap: 14px; }
+  .screen--frame .gf-half_vertical .gf-panel { --w: 580px; --max: 116px; gap: 14px; }
+  .screen--frame .gf-quadrant .gf-panel { --w: 238px; --max: 88px; gap: 12px; }
+  .screen--frame .gf-tall .gf-panel { --w: 344px; --max: 124px; }
+  .screen--frame .gf-tall.gf-quadrant .gf-panel { --max: 70px; }
+  .screen--frame .gf-stack .gf-panel { width: 100%; }
+  .screen--frame .gf-full.gf-stack .gf-panel { --w: 420px; --max: 164px; }
+  .screen--frame .gf-row { display: flex; align-items: center; gap: 0.8em; }
+  .screen--frame .gf-name { font: 700 var(--name)/1.2 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-hero { display: flex; flex-direction: column; gap: 0.5em; }
+  .screen--frame .gf-hero .gf-name { font: 700 calc(var(--name) * 1.3)/1.15 "Inter Variable", Inter, sans-serif; letter-spacing: -0.02em; }
+  .screen--frame .gf-hero .gf-row, .screen--frame .gf-cell .gf-row { gap: 0.35em; white-space: nowrap; }
+  .screen--frame .gf-value { --n: 10; font: 800 min(var(--max), calc(var(--w) / var(--n) / 0.6))/0.92 "Inter Variable", Inter, sans-serif; letter-spacing: -0.045em; white-space: nowrap; }
+  .screen--frame .gf-n1 { --n: 5; } .screen--frame .gf-n6 { --n: 6; } .screen--frame .gf-n7 { --n: 7; } .screen--frame .gf-n8 { --n: 8; } .screen--frame .gf-n9 { --n: 9; } .screen--frame .gf-n12 { --n: 12; } .screen--frame .gf-n16 { --n: 16; }
+  .screen--frame .gf-flag { height: calc(var(--name) * 2); width: auto; flex: none; outline: 2px solid currentColor; }
+  .screen--frame .gf-icon { width: 1.5em; height: 1.5em; filter: brightness(0); }
+  .screen--frame .gf-panel .gf-icon, .screen--frame .gf-dark .gf-icon { filter: brightness(0) invert(1); }
+  .screen--frame:not([class*="screen--color-"]) .gf-icon { filter: none; }
+  .screen--frame:not([class*="screen--color-"]) .gf:not(.gf-dark) .gf-panel .gf-icon, .screen--frame:not([class*="screen--color-"]) .gf-dark .gf-main .gf-icon { filter: invert(1); }
+  .screen--frame .gf-side .gf-mapped { --max: 138px; gap: 20px; }
+  .screen--frame .gf-map { flex: 1 1 0; height: 0; display: flex; }
+  .screen--frame .gf-qr { flex: none; background: #fff; color: #000; border: 8px solid #fff; }
+  .screen--frame .gf-qr .qr-code { display: block; width: calc(var(--edge) * 2.2); height: calc(var(--edge) * 2.2); }
+  .screen--frame .gf-brand { display: flex; align-items: center; gap: 0.35em; font-weight: 700; white-space: nowrap; }
+  .screen--frame .gf-brand svg { width: 1.3em; height: 1.3em; }
+  .screen--frame .gf-foot { display: flex; align-items: flex-end; gap: 16px; }
+  .screen--frame .gf-side .gf-panel:not(.gf-mapped) .gf-foot { flex: 1 1 0; }
+  .screen--frame .gf-corner .gf-qr { position: absolute; right: 0; top: 0; }
+  .screen--frame .gf-corner.gf-quadrant .gf-qr, .screen--frame .gf-corner.gf-side .gf-qr { top: auto; bottom: 0; }
+  .screen--frame .gf-plain.gf-stack:not(.gf-quadrant) .gf-foot > :last-child { position: absolute; right: 0; bottom: 0; }
+  .screen--frame .gf-tall.gf-quadrant .gf-foot > :last-child { max-width: 235px; }
+  .screen--frame .gf-side.gf-quadrant .gf-call { display: none; }
+  .screen--frame .gf-corner.gf-quadrant .gf-foot { min-height: 72px; }
+  .screen--frame .gf-full.gf-stack .gf-panel .gf-map { position: absolute; right: 0; top: 0; width: 290px; height: 60%; }
+  .screen--frame .gf-half_horizontal.gf-side .gf-more { display: none; }
+  .screen--frame .gf-quadrant .gf-foot { gap: 9px; }
+  .screen--frame .gf-quadrant .gf-brand { font-weight: 600; letter-spacing: -0.03em; }
+  .screen--frame .gf-quadrant .gf-brand svg { display: none; }
+  .screen--frame .gf-main { flex: 1 1 0; width: 0; display: flex; flex-direction: column; gap: 32px; border: var(--edge) solid transparent; }
+  .screen--frame .gf-stack .gf-main { width: 100%; height: 0; border-top-width: calc(var(--edge) * 0.7); }
+  .screen--frame .gf-quadrant .gf-main { gap: 18px; }
+  .screen--frame .gf-news { flex: 1 1 0; height: 0; display: flex; flex-flow: column wrap; place-content: flex-start; column-gap: 40px; overflow: hidden; }
+  .screen--frame .gf-many { place-content: flex-start space-between; }
+  .screen--frame .gf-item { width: 100%; font: 600 var(--row, var(--news))/1.24 "Inter Variable", Inter, sans-serif; letter-spacing: -0.012em; text-wrap: pretty; }
+  .screen--frame .gf-item + .gf-item::before { content: ""; display: block; height: 1px; background: currentColor; }
+  .screen--frame .gf-item + .gf-item::before { border: solid transparent; border-width: 0.45em 0; background-clip: content-box; }
+  .screen--frame .gf-item:first-child { font: 800 var(--top, var(--lead))/1.08 "Inter Variable", Inter, sans-serif; letter-spacing: -0.03em; text-wrap: balance; }
+  .screen--frame .gf-one { --top: calc(var(--lead) * 1.6); }
+  .screen--frame .gf-full .gf-two, .screen--frame .gf-half_vertical .gf-two { --top: calc(var(--lead) * 1.15); --row: var(--lead); }
+  .screen--frame .gf-full .gf-some, .screen--frame .gf-tall.gf-half_vertical .gf-some { --row: calc(var(--news) * 1.18); }
+  .screen--frame .gf-full .gf-some { --top: calc(var(--lead) * 1.1); }
+  .screen--frame .gf-tall .gf-one { --top: calc(var(--lead) * 1.3); }
+  .screen--frame .gf-c5 .gf-cell .gf-name { font: 700 calc(var(--name) * 0.78)/1.2 "Inter Variable", Inter, sans-serif; letter-spacing: -0.02em; }
+  .screen--frame .gf-strip { flex: none; display: grid; gap: 16px 14px; font: 500 calc(var(--text) * 0.88)/1.3 "Inter Variable", Inter, sans-serif; }
+  .screen--frame .gf-c2 { grid-template-columns: repeat(2, 1fr); } .screen--frame .gf-c3 { grid-template-columns: repeat(3, 1fr); } .screen--frame .gf-c4 { grid-template-columns: repeat(4, 1fr); } .screen--frame .gf-c5 { grid-template-columns: repeat(5, 1fr); }
+  .screen--frame .gf-strip .gf-wide { grid-column: 1 / -1; }
+  .screen--frame .gf-tall .gf-strip { grid-template-columns: 1fr; gap: 10px; }
+  .screen--frame .gf-tall .gf-cell { flex-flow: row wrap; column-gap: 12px; align-items: center; }
+  .screen--frame .gf-tall .gf-cell > :first-child { border-top-width: 0; }
+  .screen--frame .gf-tall .gf-cell::before { content: ""; width: 100%; height: 5px; }
+  .screen--frame .gf-tall .gf-more, .screen--frame .gf-quadrant .gf-more { display: none; }
+  .screen--frame .gf-cell { display: flex; flex-direction: column; border-top: 3px solid currentColor; min-width: 0; }
+  .screen--frame .gf-side .gf-cell > :first-child, .screen--frame .gf-stack:not(.gf-tall) .gf-cell > :first-child { border-top: 8px solid transparent; }
+  /* /gf */
   .gpp-accent { background: currentColor; }
   [class*="screen--color-"] .gpp-accent { background: var(--bg-red-color); }
   .title_bar.gpp-bar { background: transparent; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-top: 2px solid currentColor; }
@@ -419,7 +494,7 @@
 {% assign pad = badge | times: 2 | plus: 20 %}
 {% assign mask_id = "gpp-lap-" | append: id %}
 <div class="flex flex--center w--full {{ box_class }}" aria-hidden="true">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-{{ pad }} -{{ pad }} {{ lap.width | plus: pad | plus: pad }} {{ lap.height | plus: pad | plus: pad }}" class="block w--full h--full" preserveAspectRatio="xMidYMid meet" role="presentation">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-{{ pad }} -{{ pad }} {{ lap.width | plus: pad | plus: pad }} {{ lap.height | plus: pad | plus: pad }}" class="block w--full h--full" preserveAspectRatio="{{ align | default: "xMidYMid" }} meet" role="presentation">
     <defs>
       <mask id="{{ mask_id }}" maskUnits="userSpaceOnUse" x="-{{ pad }}" y="-{{ pad }}" width="{{ lap.width | plus: pad | plus: pad }}" height="{{ lap.height | plus: pad | plus: pad }}">
         <rect x="-{{ pad }}" y="-{{ pad }}" width="{{ lap.width | plus: pad | plus: pad }}" height="{{ lap.height | plus: pad | plus: pad }}" fill="#fff"/>
@@ -470,6 +545,148 @@
 {% endtemplate %}
 
 {% comment %}
+  The Frame's own design, for every slot. It hangs on a wall, so it is a
+  poster and not an enlarged page: a panel of solid ink with what is next, the
+  headlines set large, and the dates or the result as a strip under them.
+  `side` puts the panel beside the page, `stack` above it. Red (and blue for
+  the blue teams' launches) are inks a Spectra 6 panel prints solid, so white
+  type on them is safe here; on any other palette the panel is black.
+{% endcomment %}
+{% template frame_screen %}
+{% assign portrait = false %}
+{% if orientation == "portrait" %}{% assign portrait = true %}{% endif %}
+{% assign shape = "side" %}
+{% if layout == "half_vertical" %}{% assign shape = "stack" %}{% endif %}
+{% if portrait %}{% assign shape = "stack" %}{% if layout == "half_vertical" or layout == "quadrant" %}{% assign shape = "stack gf-tall" %}{% endif %}{% endif %}
+{% comment %}The halves and the turned quarter are short: one line there, and the QR code in the corner.{% endcomment %}
+{% assign short = false %}
+{% if layout == "half_horizontal" %}{% assign short = true %}{% endif %}
+{% if layout == "half_vertical" and portrait == false %}{% assign short = true %}{% endif %}
+{% if layout == "quadrant" and portrait %}{% assign short = true %}{% endif %}
+{% if focus == "grid" and news.size < 5 %}{% assign news = grid_news %}{% endif %}
+{% assign page_map = false %}{% if news.size == 0 %}{% unless standings %}{% assign page_map = true %}{% endunless %}{% endif %}
+{% assign ink = "" %}
+{% assign flag = nil %}
+{% assign value = "" %}{% assign label = "" %}{% assign detail = "" %}{% assign weather = nil %}
+{% assign strip = "" %}
+{% assign map_align = "xMinYMid" %}{% if portrait %}{% assign map_align = "xMaxYMin" %}{% endif %}
+{% if has_race and race %}
+  {% assign url = race.url %}
+  {% if between_rounds and upcoming.size > 0 %}
+    {% assign strip = "rounds" %}{% assign label = race.name %}{% assign value = race.dates %}{% assign detail = race.circuit %}
+  {% else %}
+    {% assign label = lead.label %}{% assign value = lead.value %}{% assign weather = lead.weather %}
+    {% assign strip = "schedule" %}
+    {% if focus == "result" and result %}{% assign strip = "result" %}{% assign rows = result.rows %}{% assign heading = result.label %}
+    {% elsif focus == "grid" and grid.size > 0 %}{% assign strip = "result" %}{% assign rows = grid %}{% assign heading = "Starting grid" %}{% endif %}
+  {% endif %}
+{% elsif off_season %}
+  {% assign url = off_season.url %}
+  {% assign first = off_season.agenda[0] %}
+  {% if first %}
+    {% assign strip = "agenda" %}{% assign label = first.name %}{% assign value = first.when %}{% assign detail = first.detail %}
+    {% case first.name %}{% when "Williams", "Alpine", "Racing Bulls", "Red Bull" %}{% assign ink = " gf-blue" %}{% endcase %}
+  {% elsif off_season.lead %}
+    {% assign label = off_season.lead.label %}{% assign value = off_season.lead.value %}{% assign detail = off_season.lead.detail %}
+  {% endif %}
+{% endif %}
+{% comment %}
+  The value on two lines, so it can be set twice the size: "Mon" over
+  "8 Feb", "Sat" over "11:30", "24–27" over "Feb", "Lando" over "Norris". The
+  longer line picks the size.
+{% endcomment %}
+{% assign top = value %}{% assign bottom = "" %}
+{% if short and value.size < 17 %}{% comment %}One line.{% endcomment %}
+{% elsif value contains " – " %}
+  {% assign ends = value | split: " – " %}
+  {% assign from = ends[0] | split: " " %}{% assign to = ends[1] | split: " " %}
+  {% if from.size > 1 and to.size > 1 %}{% assign top = ends[0] | append: " –" %}{% assign bottom = ends[1] %}
+  {% elsif to.size > 1 %}{% assign top = ends[0] | append: "–" | append: to[0] %}{% assign bottom = to[1] %}
+  {% elsif from.size > 1 %}{% assign top = from[0] %}{% assign bottom = from[1] | append: "–" | append: ends[1] %}{% endif %}
+{% elsif value contains " " %}
+  {% assign words = value | split: " " %}
+  {% if race_finished %}{% assign bottom = words | last %}{% assign cut = " " | append: bottom %}{% assign top = value | replace: cut, "" %}
+  {% else %}{% assign top = words | first %}{% assign cut = top | append: " " %}{% assign bottom = value | replace_first: cut, "" %}{% endif %}
+{% endif %}
+{% assign n = top.size %}{% if bottom.size > n %}{% assign n = bottom.size %}{% endif %}
+{% assign fit = "gf-n16" %}
+{% if n < 13 %}{% assign fit = "gf-n12" %}{% endif %}{% if n < 11 %}{% assign fit = "" %}{% endif %}{% if n < 10 %}{% assign fit = "gf-n9" %}{% endif %}{% if n < 9 %}{% assign fit = "gf-n8" %}{% endif %}{% if n < 8 %}{% assign fit = "gf-n7" %}{% endif %}{% if n < 7 %}{% assign fit = "gf-n6" %}{% endif %}{% if n < 6 %}{% assign fit = "gf-n1" %}{% endif %}
+<div class="gf gf-{{ layout }} gf-{{ shape }}{% if short %} gf-corner{% unless race_finished or off_season.season_picks %} gf-plain{% endunless %}{% endif %}{% if theme == "dark" %} gf-dark{% endif %}">
+  <div class="gf-panel{{ ink }}{% if layout == "full" and race.lap and page_map == false %} gf-mapped{% endif %}">
+    {% if has_race and race %}
+    <div class="gf-row">
+      {% if race.flag_url %}<img class="image image-dither gf-flag" src="{{ race.flag_url }}" alt="">{% endif %}
+      <div>
+        {% if strip == "rounds" %}<div class="gf-name">Round {{ race.round }}</div>
+        {% else %}<div class="gf-name">{{ race.name }}</div><div>{{ race.dates }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if value != "" %}
+    <div class="gf-hero">
+      <div class="gf-name">{{ label }}</div>
+      <div class="gf-value {{ fit }}">{{ top }}{% if bottom != "" %}<br>{{ bottom }}{% endif %}</div>
+      {% if detail and detail != "" %}<div>{{ detail }}</div>{% endif %}
+      {% if weather %}{% render "frame_weather", weather: weather %}{% endif %}
+    </div>
+    {% endif %}
+    {% if layout == "full" and race.lap and page_map == false %}<div class="gf-map">{% render "lap_outline", lap: race.lap, id: "frame", track: 30, inner: 10, badge: 5, align: map_align, box_class: "h--full" %}</div>{% endif %}
+    <div class="gf-foot">
+      <div class="gf-qr">{% render "qr", url: url %}</div>
+      <div>
+        {% if race_finished and next_race %}{% unless layout == "quadrant" %}<div>Next race · {{ next_race.dates }}</div><div>{{ next_race.name }}</div>{% endunless %}
+        {% elsif off_season.season_picks %}<div class="gf-name">{{ off_season.season_picks.title }}</div><div class="gf-call">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</div>{% endif %}
+        <div class="gf-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
+      </div>
+    </div>
+  </div>
+  <div class="gf-main">
+    {% if news.size == 0 and standings %}
+    <div class="gf-news">
+      <div class="gf-item">Drivers' Championship</div>
+      {% for row in standings.drivers limit: 10 %}<div class="gf-item"><div class="gf-row"><span>{{ row.pos }}</span><span class="grow">{{ row.name }}</span><span>{{ row.points }}</span></div></div>{% endfor %}
+    </div>
+    {% elsif news.size == 0 and race.lap %}
+    <div class="gf-map">{% render "lap_outline", lap: race.lap, id: "frame", corners: true, box_class: "h--full" %}</div>
+    {% else %}
+    <div class="gf-news{% if news.size > 7 %} gf-many{% elsif news.size == 1 %} gf-one{% elsif news.size == 2 %} gf-two{% elsif news.size < 5 %} gf-some{% endif %}">
+      {% for item in news limit: 14 %}<div class="gf-item">{{ item.headline }}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% if strip != "" %}{% render "frame_strip", strip: strip, layout: layout, shape: shape, agenda: off_season.agenda, upcoming: upcoming, schedule: schedule, rows: rows, heading: heading %}{% endif %}
+  </div>
+</div>
+{% endtemplate %}
+
+{% template frame_weather %}<div class="gf-row"><img class="gf-icon" src="{{ weather.icon }}" alt=""><span>{{ weather.temp }}{% if weather.rain != "" %} · {{ weather.rain }}{% unless brief %} rain{% endunless %}{% endif %}</span></div>{% endtemplate %}
+
+{% comment %}
+  What follows the panel's date, side by side: the off-season's dates, the
+  rounds after the next, the sessions, or the finishing order. A quarter holds
+  three, which still reaches pre-season testing.
+{% endcomment %}
+{% template frame_strip %}
+{% assign cols = 5 %}
+{% if layout == "quadrant" or shape contains "tall" %}{% assign cols = 3 %}{% endif %}
+{% if strip == "agenda" or strip == "rounds" %}{% if cols == 5 %}{% assign cols = 4 %}{% endif %}{% endif %}
+{% assign limit = cols %}
+{% if strip == "result" and layout == "full" %}{% assign limit = 10 %}{% endif %}
+<div class="gf-strip gf-c{{ cols }}">
+  {% if strip == "result" %}<div class="gf-name gf-wide">{{ heading }}</div>{% endif %}
+  {% case strip %}
+  {% when "agenda" %}{% for entry in agenda limit: limit offset: 1 %}<div class="gf-cell"><div>{{ entry.when }}</div><div class="gf-name">{{ entry.name | replace: "Grand Prix", "GP" }}</div><div class="gf-more">{{ entry.detail }}</div></div>{% endfor %}
+  {% when "rounds" %}{% for round in upcoming limit: limit offset: 1 %}<div class="gf-cell"><div>{{ round.dates }}</div><div class="gf-name">{{ round.short_name }}</div></div>{% endfor %}
+  {% when "result" %}{% for row in rows limit: limit %}<div class="gf-cell"><div>{% if row.status and row.status != "" %}{{ row.status }}{% else %}{{ row.pos }}{% endif %}</div><div class="gf-name">{{ row.name | split: " " | last }}</div>{% if row.gap and row.gap != "" %}<div class="gf-more">{{ row.gap }}</div>{% endif %}</div>{% endfor %}
+  {% else %}
+  {% assign skip = 0 %}{% if schedule.size > limit %}{% assign skip = schedule.size | minus: limit %}{% endif %}
+  {% for row in schedule limit: limit offset: skip %}<div class="gf-cell"><div>{{ row.when }}</div><div class="gf-name">{{ row.label }}</div>
+    {% if row.state == "done" %}<div class="gf-row">{{ row.top3 | join: " " }}</div>{% elsif row.state == "awaiting" %}<div>Awaiting result</div>{% elsif row.weather %}{% render "frame_weather", weather: row.weather, brief: true %}{% endif %}
+  </div>{% endfor %}
+  {% endcase %}
+</div>
+{% endtemplate %}
+
+{% comment %}
   Sized by the `gpp-frame` rules at the top of this file. `screen--portrait`
   again because `lg:portrait:` needs it on the same element as `screen--lg`. The script copies the palette, theme and dark
   mode classes from TRMNL's screen, because the Framework sets each palette's
@@ -497,8 +714,8 @@
   the OG's size: a tiny screen on a huge one, seen on 10 December 2026. This
   script, at the end of every layout off the Frame, spots TRMNL's
   `screen--frame` and builds the same wrapper `frame_open` does around what
-  the layout drew, before TRMNL's fitting scripts run. The Frame's portrait
-  layout needs `on_frame` itself, so a turned preview shows the X's portrait
+  the layout drew, before TRMNL's fitting scripts run. The Frame's own
+  design (`frame_screen`) needs `on_frame` itself, so a preview shows the X's
   layout, scaled.
 {% endcomment %}
 {% template frame_fallback %}<script>

@@ -2440,7 +2440,8 @@
       "link": "https://www.autosport.com/f1/news/f1-2027-pre-season-testing-all-dates-details-and-key-information/10883782/",
       "dueAt": "2026-12-22T16:30:00.000Z",
       "expiresAt": "2026-12-24T12:00:00.000Z",
-      "status": "creating"
+      "status": "creating",
+      "bufferPostId": "6b2aa04dc2400027f5e491d3"
     }
   ]
 }

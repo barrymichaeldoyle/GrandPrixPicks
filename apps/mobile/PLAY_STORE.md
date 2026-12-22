@@ -19,9 +19,14 @@ equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 Full description: use the App Store one in `STORE.md` unchanged. It is under
 Play's 4000 characters and names nothing that is only on iOS.
 
-Graphics Play needs: a 512 x 512 icon, a 1024 x 500 feature graphic and at
-least two phone screenshots. The iPhone captures cannot be reused, because they
-show an iPhone status bar.
+The icon (512 x 512) and feature graphic (1024 x 500) are in
+`store-screenshots/play/`. Redraw the graphic with
+`pnpm --filter @grandprixpicks/web render-play-graphic`, then strip its alpha
+channel with `scripts/prepare-store-screenshots.swift`: Play refuses one.
+
+Still to capture: at least two phone screenshots, from a production build with
+the review account. The iPhone ones cannot be reused, because they show an
+iPhone status bar.
 
 ## App content answers
 

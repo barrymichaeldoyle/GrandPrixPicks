@@ -2423,6 +2423,24 @@
       "expiresAt": "2026-12-22T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b294e96bafe891b47b27da5"
+    },
+    {
+      "id": "afc7a02434752a27f09c9e3b2c85fa1cead5b7e464cd9bc1e05d8ed4ed1c532f",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "2027-pre-season-testing-bahrain-24-27-february",
+          "revision": "55ce9a397967834971bf7521e962491c54685e2fd5fd840814bc09fd41bc8923"
+        }
+      ],
+      "text": "2027 pre-season testing is four days at Bahrain, 24 to 27 February, two weeks before the season opens at the same circuit. Nine days of running before 2026 has become four.",
+      "link": "https://www.autosport.com/f1/news/f1-2027-pre-season-testing-all-dates-details-and-key-information/10883782/",
+      "dueAt": "2026-12-22T16:30:00.000Z",
+      "expiresAt": "2026-12-24T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

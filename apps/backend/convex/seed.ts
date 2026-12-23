@@ -33,7 +33,10 @@ const F1_DRIVERS_2026 = [
     givenName: 'Lando',
     familyName: 'Norris',
     displayName: 'Lando Norris',
-    number: 1,
+    // #1 as 2025 champion. The FIA's 2027 entry list (18 Dec 2026) has him
+    // back on #4. The roster is not season-scoped, so the 2026 rounds he ran
+    // as #1 no longer map: a recheck of one would report #1 as unmapped.
+    number: 4,
     team: 'McLaren',
     nationality: 'GB',
   },
@@ -251,18 +254,21 @@ const F1_DRIVERS_2026 = [
     team: 'Haas',
     nationality: 'JP',
   },
-  // Replaced Ocon from round 20 (São Paulo). He had said #50, which was
-  // Hirakawa's number at round 19, but OpenF1 timing at Interlagos ran him as
-  // #51, and the import maps whatever OpenF1 reports. A wrong number here is
-  // a roster gap: the result poll keeps retrying and Sentry names the number
-  // (as it did at São Paulo qualifying). Change it here and re-run
+  // Replaced Ocon from round 20 (São Paulo). OpenF1 timing ran him as #51 for
+  // the rest of 2026, and the import maps whatever OpenF1 reports. The FIA's
+  // 2027 entry list (18 Dec 2026) gives him #50, which Hirakawa also holds:
+  // `driverNumbersForRound` gives a shared number to whoever has a stint that
+  // round, so 2027 maps to Câmara and 2026 round 19 to Hirakawa. The 2026
+  // rounds Câmara ran as #51 no longer map. A wrong number here is a roster
+  // gap: the result poll keeps retrying and Sentry names the number (as it
+  // did at São Paulo qualifying). Change it here and re-run
   // `seed:applyLineup --prod`.
   {
     code: 'CAM',
     givenName: 'Rafael',
     familyName: 'Câmara',
     displayName: 'Rafael Câmara',
-    number: 51,
+    number: 50,
     team: 'Haas',
     nationality: 'BR',
   },

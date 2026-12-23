@@ -18,6 +18,7 @@ export function LeaderboardBoard({
   entries: LeaderboardEntry[];
   footer?: ReactNode;
 }) {
+  const leaderPoints = entries[0]?.rank === 1 ? entries[0].points : undefined;
   const followColumn = useFollowColumn() !== null;
   return (
     <div className="space-y-3">
@@ -25,12 +26,17 @@ export function LeaderboardBoard({
         <table className="broadcast-table w-full table-fixed">
           <thead>
             <tr className="border-b border-border">
-              <th className="w-14 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">
+              <th className="w-16 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">
                 Rank
               </th>
               <th className="py-2.5 pr-2 text-left text-xs font-medium text-text-muted">
                 Player
               </th>
+              {leaderPoints !== undefined && (
+                <th className="hidden w-24 pr-4 text-right text-xs font-medium text-text-muted sm:table-cell">
+                  Gap to 1st
+                </th>
+              )}
               <th className="w-20 py-2.5 pr-4 pl-2 text-right text-xs font-medium text-text-muted">
                 Points
               </th>
@@ -43,7 +49,11 @@ export function LeaderboardBoard({
           </thead>
           <tbody>
             {entries.map((entry) => (
-              <LeaderboardRow key={entry.userId} entry={entry} />
+              <LeaderboardRow
+                key={entry.userId}
+                entry={entry}
+                leaderPoints={leaderPoints}
+              />
             ))}
           </tbody>
         </table>
@@ -73,7 +83,7 @@ export function SeasonLeaderboardLayout({
         data-testid="leaderboard-empty"
         icon={Trophy}
         title="No scores yet"
-        description="The leaderboard will populate once race results are published."
+        description="Scores appear after the first session results."
       />
     );
   }
@@ -107,7 +117,6 @@ export function SeasonLeaderboardLayout({
             )}
             {!hasMore && entries.length > PAGE_SIZE && (
               <p className="text-sm text-text-muted">
-                You've reached the end ·{' '}
                 {playerCountFormatter.format(totalCount)} players
               </p>
             )}

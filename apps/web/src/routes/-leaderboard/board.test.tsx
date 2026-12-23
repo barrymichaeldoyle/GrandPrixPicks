@@ -49,6 +49,8 @@ describe('LeaderboardBoard', () => {
     expect(html).toContain('Player');
     expect(html).toContain('Points');
     expect(html).toContain('317');
+    expect(html).toContain('Gap to 1st');
+    expect(html).toContain('−35');
     expect(html).toContain('Pole Sitter');
     expect(html).toContain('Late Braker');
     expect(html).not.toContain('pole-sitter');

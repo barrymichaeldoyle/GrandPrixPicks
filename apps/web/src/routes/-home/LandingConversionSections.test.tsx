@@ -53,13 +53,24 @@ describe('landing conversion sections', () => {
 
     expect(container.textContent).toContain('How scoring works');
     expect(container.textContent).toContain(
-      'Each of your five picks is scored against where that driver actually finished.',
+      'Pick the top five in order for up to 25 points per session.',
     );
     expect(container.textContent).toContain('5 pointsExact position');
     expect(container.textContent).toContain('3 pointsOne position away');
     expect(container.textContent).toContain('1 pointIn the actual Top 5');
     // The worked example's total is the sum of its rows.
-    expect(container.textContent).toContain('Top 5 total10');
+    const total = container.querySelector('[aria-live="polite"]');
+    const change = container.querySelector('button')!;
+    expect(total?.textContent).toContain('10 / 25');
+    act(() => change.click());
+    expect(total?.textContent).toContain('19 / 25');
+    expect(
+      container.querySelector('tbody tr:last-child')?.textContent,
+    ).toContain('P5P6+3');
+    act(() => change.click());
+    expect(total?.textContent).toContain('25 / 25');
+    act(() => change.click());
+    expect(total?.textContent).toContain('10 / 25');
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/how-to-play',
     );

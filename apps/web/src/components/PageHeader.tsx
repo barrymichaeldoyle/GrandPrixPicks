@@ -16,6 +16,7 @@ type PageHeaderProps = {
    */
   titleLoading?: boolean;
   subtitle?: ReactNode;
+  highlight?: ReactNode;
   /** Buttons or links rendered beneath the supporting copy. */
   actions?: ReactNode;
   /**
@@ -32,6 +33,7 @@ export function PageHeader({
   title,
   titleLoading = false,
   subtitle,
+  highlight,
   actions,
   actionsPlacement = 'below',
   className,
@@ -39,8 +41,8 @@ export function PageHeader({
   const placeholderClass =
     'block h-9 w-72 max-w-full animate-pulse rounded bg-surface-muted sm:h-10';
   const subtitleClass = 'mt-2 max-w-2xl text-sm leading-relaxed text-white';
-  const heading = (
-    <div className="broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+  const copy = (
+    <>
       <h1 className="broadcast-title text-white">
         {titleLoading ? (
           <>
@@ -52,13 +54,27 @@ export function PageHeader({
         )}
       </h1>
       {/* A string is the common case and gets a paragraph. Anything richer
-          (the leaderboard runs a second line with a link in it) is rendered
+          is rendered
           as-is, because nesting block content inside that <p> is invalid. */}
       {typeof subtitle === 'string' ? (
         <p className={subtitleClass}>{subtitle}</p>
       ) : subtitle ? (
         <div className={subtitleClass}>{subtitle}</div>
       ) : null}
+    </>
+  );
+  const heading = (
+    <div className="broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+      {highlight ? (
+        <div className="@container">
+          <div className="grid items-center gap-5 @lg:grid-cols-[3fr_2fr]">
+            <div>{copy}</div>
+            {highlight}
+          </div>
+        </div>
+      ) : (
+        copy
+      )}
     </div>
   );
 

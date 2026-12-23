@@ -1,3 +1,4 @@
+import { playerCountFormatter } from './constants';
 import type { Id } from '@convex-generated/dataModel';
 import { hasProfile } from '@grandprixpicks/shared/displayName';
 import { Link } from '@tanstack/react-router';
@@ -30,7 +31,13 @@ function RankMarker({ rank, isViewer }: { rank: number; isViewer?: boolean }) {
   );
 }
 
-export function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
+export function LeaderboardRow({
+  entry,
+  leaderPoints,
+}: {
+  entry: LeaderboardEntry;
+  leaderPoints?: number;
+}) {
   // Present once a viewer is signed in. Unsigned responses strip it (see
   // `toBoardEntry`). The fallback is that rule, not defensive coding.
   const name = entry.displayName ?? entry.username;
@@ -83,8 +90,17 @@ export function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
           <span className={nameClass}>{nameContent}</span>
         )}
       </td>
+      {leaderPoints !== undefined && (
+        <td className="gpp-mono hidden pr-4 text-right text-sm text-text-muted sm:table-cell">
+          {entry.points === leaderPoints
+            ? '—'
+            : `−${leaderPoints - entry.points}`}
+        </td>
+      )}
       <td className="py-2.5 pr-4 pl-2 text-right" data-testid="points">
-        <span className="gpp-mono font-semibold text-text">{entry.points}</span>
+        <span className="gpp-mono font-semibold text-text">
+          {playerCountFormatter.format(entry.points)}
+        </span>
       </td>
       {/* The board is where a player sees who is around their rank, and it
           used to be the one place with no way to follow them: every follow

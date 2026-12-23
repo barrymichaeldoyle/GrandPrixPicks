@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react';
 import { AppPageLayout, RailItem } from '@/components/AppPageLayout';
 import { ProseFold } from '@/components/ProseFold';
 import { MyLeaguesCard } from '@/components/dashboard/MyLeaguesCard';
@@ -28,7 +29,12 @@ import {
 
 import { withLoaderSpan } from '@/lib/loaderSpan';
 import { PAGE_SIZE, playerCountFormatter } from './-leaderboard/constants';
-import { SCOPE_OPTIONS, timeScopeOptions } from './-leaderboard/options';
+import {
+  defaultBoard,
+  isFinalBoard,
+  SCOPE_OPTIONS,
+  timeScopeOptions,
+} from './-leaderboard/options';
 import { SeasonPicksContent } from './-leaderboard/SeasonPicksContent';
 import { seasonPicksAnnounced } from '@grandprixpicks/shared/seasonPicks';
 import {
@@ -125,7 +131,7 @@ export const Route = createFileRoute('/leaderboard')({
   head: () => {
     const meta = pageMeta({
       title: `${CURRENT_SEASON} F1 Prediction Leaderboard | Grand Prix Picks`,
-      description: `See who tops the ${CURRENT_SEASON} F1 prediction standings. Track your ranking, compare scores, and compete with friends across every race weekend.`,
+      description: `See the ${CURRENT_SEASON} F1 prediction standings for the full season or a single race weekend. Each score combines Top 5 and head-to-head points.`,
       path: '/leaderboard',
     });
     return {
@@ -197,7 +203,11 @@ function LeaderboardPage() {
     search.time === 'season_picks' && !showSeasonPicks
       ? 'season'
       : (search.time ??
-        (search.raceId != null || weekendHasScores ? 'weekend' : 'season'));
+        defaultBoard(
+          search,
+          weekendHasScores,
+          isFinalBoard(initialSeason.season, season, allRaces),
+        ));
   const scope: Scope = search.scope ?? 'global';
 
   const selectableRaces = allRaces
@@ -373,10 +383,10 @@ function LeaderboardPage() {
   // carries only the part that changes the number.
   const standingScopeLabel =
     timeScope === 'season'
-      ? `Your ${boardSeason} season standing`
+      ? `Your ${boardSeason} rank`
       : scopedSessionType
-        ? `Your ${SESSION_LABELS_FULL[scopedSessionType].toLowerCase()} standing`
-        : 'Your race weekend standing';
+        ? `Your ${SESSION_LABELS_FULL[scopedSessionType].toLowerCase()} rank`
+        : 'Your weekend rank';
 
   const playerCountSuffix =
     activeTotalCount && activeTotalCount > 0
@@ -397,6 +407,15 @@ function LeaderboardPage() {
   // line-height hangs below it and the subtitle grows when you switch from
   // season. Same row pattern as the this-weekend hub. The flag sits in a
   // reserved 18×24 box so a slow paint cannot shove the name sideways.
+  const finalStandings =
+    timeScope === 'season' && isFinalBoard(boardSeason, season, allRaces);
+  const champion =
+    finalStandings &&
+    scope === 'global' &&
+    seasonEntries[0]?.rank === 1 &&
+    seasonEntries[1]?.rank !== 1
+      ? seasonEntries[0]
+      : null;
   const heroSubtitle =
     timeScope === 'weekend' && selectedRace ? (
       <>
@@ -412,7 +431,7 @@ function LeaderboardPage() {
         </span>
       </>
     ) : (
-      `${boardSeason} Season Standings${playerCountSuffix}`
+      `${boardSeason} ${finalStandings ? 'final standings' : timeScope === 'season_picks' ? 'season picks' : 'season standings'}${playerCountSuffix}`
     );
 
   return (
@@ -456,20 +475,31 @@ function LeaderboardPage() {
           <PageHeader
             title="Leaderboard"
             subtitle={
-              <>
-                <p className="flex items-center gap-x-2 font-medium">
-                  {heroSubtitle}
-                </p>
-                <p className="mt-1 text-sm">
-                  Looking for the real-world points?{' '}
-                  <Link
-                    to="/f1-standings"
-                    className="inline-block font-medium text-white underline decoration-white/60 underline-offset-4 hover:decoration-text"
-                  >
-                    F1 championship standings
-                  </Link>
-                </p>
-              </>
+              <p className="flex items-center gap-x-2 font-medium">
+                {heroSubtitle}
+              </p>
+            }
+            highlight={
+              champion ? (
+                <div className="flex min-w-0 items-center gap-3 text-white">
+                  <Trophy
+                    aria-hidden="true"
+                    className="size-11 shrink-0 text-podium-gold"
+                    strokeWidth={1.5}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold tracking-widest text-white uppercase">
+                      Season champion
+                    </p>
+                    <p className="font-title text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+                      {champion.displayName ?? champion.username}
+                    </p>
+                    <p className="gpp-mono text-sm">
+                      {playerCountFormatter.format(champion.points)} pts
+                    </p>
+                  </div>
+                </div>
+              ) : undefined
             }
             actionsPlacement="below"
             actions={
@@ -488,7 +518,10 @@ function LeaderboardPage() {
                           {standingName}
                         </div>
                         <div className="text-sm font-semibold text-accent">
-                          {headerViewerEntry.points} pts
+                          {playerCountFormatter.format(
+                            headerViewerEntry.points,
+                          )}{' '}
+                          pts
                         </div>
                       </div>
                     </div>
@@ -636,43 +669,24 @@ function LeaderboardExplainer() {
   return (
     <ProseFold
       id="leaderboard-explainer"
-      title="How these standings are scored"
+      title="Scoring and ties"
       className="pt-8 sm:pt-12"
     >
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Every player picks a top five for each session of a race weekend. A
-        driver in the exact position you picked scores 5 points. One place out
-        scores 3, even if your fifth-place pick finishes sixth. Any other driver
-        who finishes in the top five scores 1. Head-to-head picks add 1 point
-        for each team-mate you call correctly, and the totals here include both.
-      </p>
-      <h2 className="font-title mt-10 text-2xl font-semibold text-text">
-        Weekend and season views
-      </h2>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        The weekend view adds up every session of one race weekend, so a bad
-        race can still end in a good weekend. The season view is the running
-        total that decides who wins the year.
+        Each session counts towards your weekend and season totals. You get 5
+        points for an exact pick, 3 for one place off and 1 for any other pick
+        in the top five. A fifth-place pick that finishes sixth still earns 3
+        points. Each correct head-to-head adds 1 point.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        Players on the same total share a rank, and the next rank is skipped.
-        Scores appear once a session&apos;s{' '}
-        <Link
-          to="/results-policy"
-          className="font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-        >
-          official classification
-        </Link>{' '}
-        is published, so a stewards&apos; decision after the flag can still move
-        them.{' '}
-        <Link
-          to="/how-to-play"
-          className="font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-        >
-          How to play
-        </Link>{' '}
-        walks through a full weekend.
+        Players level on points share a rank. If two players tie for second, the
+        next player is fourth.
       </p>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium underline underline-offset-4">
+        <Link to="/how-to-play">How to play</Link>
+        <Link to="/results-policy">Results policy</Link>
+        <Link to="/f1-standings">F1 championship standings</Link>
+      </div>
     </ProseFold>
   );
 }

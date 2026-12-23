@@ -1,60 +1,114 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { scoreTopFive, scoreBand } from '@grandprixpicks/shared/scoring';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 
 import { ScoringBands } from '@/components/ScoringBands';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 
-// Illustrative finishing order, not a past or forecast race classification.
-const scoringExample = [
-  {
-    driver: 'Norris',
-    predicted: 1,
-    actual: 1,
-    points: 5,
-    result: 'Exact position',
-    color: 'bg-result-exact',
-  },
-  {
-    driver: 'Leclerc',
-    predicted: 2,
-    actual: 3,
-    points: 3,
-    result: 'One position away',
-    color: 'bg-result-near',
-  },
-  {
-    driver: 'Verstappen',
-    predicted: 3,
-    actual: 5,
-    points: 1,
-    result: 'In the actual Top 5',
-    color: 'bg-result-top5',
-  },
-  {
-    driver: 'Piastri',
-    predicted: 4,
-    actual: 2,
-    points: 1,
-    result: 'In the actual Top 5',
-    color: 'bg-result-top5',
-  },
-  {
-    driver: 'Russell',
-    predicted: 5,
-    actual: 8,
-    points: 0,
-    result: 'Outside the scoring positions',
-    color: 'bg-result-miss',
-  },
-] as const;
+const picks = ['Norris', 'Leclerc', 'Verstappen', 'Piastri', 'Russell'];
+const finishes = [
+  [
+    'Norris',
+    'Piastri',
+    'Leclerc',
+    'Hamilton',
+    'Verstappen',
+    'Alonso',
+    'Sainz',
+    'Russell',
+  ],
+  ['Leclerc', 'Norris', 'Verstappen', 'Piastri', 'Hamilton', 'Russell'],
+  picks,
+];
+const awards = {
+  exact: ['Exact position', 'text-result-exact'],
+  near: ['1 place off', 'text-result-near'],
+  top5: ['In the top five', 'text-result-top5'],
+  miss: ['Outside the top five', 'text-text-muted'],
+} as const;
 
-/**
- * Summed, not typed: the total said 11 over rows that add to 10, on the one
- * section that exists to teach the arithmetic.
- */
-const EXAMPLE_TOTAL = scoringExample.reduce((sum, row) => sum + row.points, 0);
+function ExampleScore() {
+  const [index, setIndex] = useState(0);
+  const { total, breakdown } = scoreTopFive({
+    picks,
+    classification: finishes[index]!,
+  });
+  return (
+    <div className="bg-surface">
+      <div className="broadcast-field flex items-center justify-between px-4 py-3 text-white sm:px-5">
+        <h3 className="font-title text-xl font-semibold">Example score</h3>
+        <span
+          aria-live="polite"
+          aria-atomic="true"
+          className="gpp-mono text-sm"
+        >
+          <strong className="text-3xl">{total}</strong> / 25
+          <span className="sr-only"> points</span>
+        </span>
+      </div>
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">
+          Example picks and finishing positions
+        </caption>
+        <thead className="text-xs text-text-muted">
+          <tr>
+            <th className="py-2 pl-3 font-medium sm:pl-5">Driver</th>
+            <th className="w-10 text-center font-medium sm:w-20">Pick</th>
+            <th className="w-4" aria-label="to" />
+            <th className="w-12 text-center font-medium sm:w-20">Finish</th>
+            <th className="w-14 pr-3 text-right font-medium sm:w-24 sm:pr-5">
+              Pts
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {breakdown.map(
+            ({ driverId, predictedPosition, actualPosition, points }) => {
+              const [label, color] = awards[scoreBand(points)];
+              return (
+                <tr key={driverId} className="border-t border-border">
+                  <th scope="row" className="py-2 pl-3 font-semibold sm:pl-5">
+                    {driverId}
+                    <span className="block text-xs font-normal text-text-muted">
+                      {label}
+                    </span>
+                  </th>
+                  <td className="gpp-mono text-center text-text-muted">
+                    P{predictedPosition}
+                  </td>
+                  <td>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 text-text-muted"
+                    />
+                  </td>
+                  <td className="gpp-mono text-center font-semibold">
+                    P{actualPosition}
+                  </td>
+                  <td
+                    className={`gpp-mono pr-3 text-right text-xl font-bold sm:pr-5 ${color}`}
+                  >
+                    {points ? `+${points}` : 0}
+                  </td>
+                </tr>
+              );
+            },
+          )}
+        </tbody>
+      </table>
+      <button
+        type="button"
+        onClick={() => setIndex((i) => (i + 1) % finishes.length)}
+        className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 border-y border-border text-sm font-semibold hover:bg-surface-muted"
+      >
+        <RefreshCw aria-hidden="true" className="size-4" />
+        Try another finish
+      </button>
+    </div>
+  );
+}
 
-/** Point values beside a worked example, stacked on smaller screens. */
 export function ScoringSection() {
   return (
     <section
@@ -62,86 +116,18 @@ export function ScoringSection() {
       className="py-10 sm:py-16"
     >
       <div className="landing-frame">
-        <h2 id="landing-scoring-heading" className="broadcast-title">
-          How scoring works
-        </h2>
-        <p className="gpp-reading-copy-lg mt-3 max-w-3xl text-text-muted">
-          Each of your five picks is scored against where that driver actually
-          finished.
-        </p>
-
-        <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <ScoringBands variant="list" />
-
-          <div className="max-w-2xl">
-            <table className="broadcast-table w-full text-left text-sm">
-              <caption className="pb-3 text-left font-medium text-text">
-                Example Top 5 score
-                <span className="mt-1 block text-sm font-normal text-text-muted">
-                  Illustrative results
-                </span>
-              </caption>
-              <thead className="border-y border-border text-xs text-text-muted">
-                <tr>
-                  <th scope="col" className="py-3 pr-2 font-medium">
-                    Driver
-                  </th>
-                  <th scope="col" className="px-2 py-3 text-right font-medium">
-                    Your pick
-                  </th>
-                  <th scope="col" className="px-2 py-3 text-right font-medium">
-                    Finish
-                  </th>
-                  <th scope="col" className="py-3 pl-2 text-right font-medium">
-                    Points
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {scoringExample.map((row) => (
-                  <tr key={row.driver}>
-                    <th scope="row" className="py-3 pr-2 font-medium text-text">
-                      {row.driver}
-                    </th>
-                    <td className="gpp-mono px-2 py-3 text-right text-text-muted">
-                      P{row.predicted}
-                    </td>
-                    <td className="gpp-mono px-2 py-3 text-right text-text">
-                      P{row.actual}
-                    </td>
-                    <td className="py-2 pl-2 text-right">
-                      <span
-                        className={`gpp-mono inline-flex h-7 min-w-7 items-center justify-center px-1.5 font-semibold text-text-on-accent ${row.color}`}
-                      >
-                        {row.points}
-                      </span>
-                      <span className="sr-only">
-                        {' '}
-                        {row.points === 1 ? 'point' : 'points'} · {row.result}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="border-t border-border-strong">
-                <tr>
-                  <th
-                    scope="row"
-                    colSpan={3}
-                    className="py-3 font-medium text-text"
-                  >
-                    Top 5 total
-                  </th>
-                  <td className="gpp-mono py-3 pl-2 text-right font-semibold text-text">
-                    {EXAMPLE_TOTAL}
-                    <span className="sr-only"> points</span>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 id="landing-scoring-heading" className="broadcast-title">
+              How scoring works
+            </h2>
+            <p className="gpp-reading-copy-lg mt-3 text-text-muted">
+              Pick the top five in order for up to 25 points per session.
+            </p>
+            <ScoringBands variant="list" className="mt-6" />
           </div>
+          <ExampleScore />
         </div>
-
         <div className="mt-7 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="gpp-reading-copy text-text-muted">
             <strong className="text-text">Team-mate picks:</strong> each correct

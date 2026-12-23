@@ -5,6 +5,7 @@ import { getRaceTimeZoneFromSlug } from '@grandprixpicks/shared/raceTimezones';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
+import { useUserDateFormat } from '../../lib/dates';
 import { mapConvexRaceToWeekend } from '../../lib/races';
 import type {
   HomeStackParamList,
@@ -35,6 +36,9 @@ export function NextSeasonCalendar() {
     convexEnabled ? {} : 'skip',
   );
 
+  // The player's own date order, as the Races list has it.
+  const { settings } = useUserDateFormat();
+
   const now = Date.now();
   const rounds = (current?.races ?? [])
     .map((race) => mapConvexRaceToWeekend(race))
@@ -54,11 +58,15 @@ export function NextSeasonCalendar() {
       </View>
       {rounds.map((race) => {
         const name = race.name.replace(/ Grand Prix$/, ' GP');
-        const date = safeFormatDate(new Date(race.weekendStart), undefined, {
-          day: 'numeric',
-          month: 'short',
-          timeZone: getRaceTimeZoneFromSlug(race.slug) ?? 'UTC',
-        });
+        const date = safeFormatDate(
+          new Date(race.weekendStart),
+          settings.locale,
+          {
+            day: 'numeric',
+            month: 'short',
+            timeZone: getRaceTimeZoneFromSlug(race.slug) ?? 'UTC',
+          },
+        );
         return (
           <Pressable
             accessibilityLabel={`${name}${race.hasSprint ? ', sprint weekend' : ''}, ${date}`}

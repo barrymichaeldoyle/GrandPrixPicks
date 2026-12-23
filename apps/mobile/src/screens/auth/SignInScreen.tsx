@@ -44,9 +44,11 @@ import {
 import { siteUrl } from '../../lib/siteUrl';
 import {
   NOT_READY_MESSAGE,
+  accountHasNoPassword,
   authFailureReason,
   clerkMessage,
   closedAuthBrowser,
+  emailCodeFirstFactor,
   emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
@@ -103,6 +105,8 @@ export function SignInScreen() {
   );
   // Where Clerk sent the sign-in code (masked), for "We sent a code to ...".
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  // Whether that code is the sign-in itself, or the check after a password.
+  const [codeIsSignIn, setCodeIsSignIn] = useState(false);
 
   /**
    * Whether Clerk's sign-in/sign-up resources are usable yet.
@@ -418,6 +422,7 @@ export function SignInScreen() {
           reason: result.status,
         });
         setCode('');
+        setCodeIsSignIn(false);
         setCodeSentTo(factor.safeIdentifier ?? null);
         setScreen('signInCode');
         return;
@@ -435,6 +440,9 @@ export function SignInScreen() {
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
         setError('Cleared a stale session. Please try signing in again.');
+      } else if (accountHasNoPassword(err)) {
+        // Made on the web with an emailed code: send one rather than refuse.
+        await handleEmailCode();
       } else {
         setError(clerkMessage(err, 'Sign-in failed'));
       }
@@ -443,7 +451,57 @@ export function SignInScreen() {
     }
   }
 
+  /** Sign in with an emailed code and no password. Also resends that code. */
+  async function handleEmailCode() {
+    if (!signInLoaded || !signIn) {
+      setError(NOT_READY_MESSAGE);
+      return;
+    }
+    if (!email.trim()) {
+      setError('Enter your email first.');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    captureAnalyticsEvent('auth_started', { method: 'email_code_sign_in' });
+    try {
+      const attempt = await signIn.create({ identifier: email.trim() });
+      const factor = emailCodeFirstFactor(attempt.supportedFirstFactors);
+      if (!factor) {
+        captureAnalyticsEvent('auth_failed', {
+          method: 'email_code_sign_in',
+          reason: 'no_email_code',
+        });
+        setError('This account can’t sign in with a code. Use your password.');
+        return;
+      }
+      await attempt.prepareFirstFactor({
+        strategy: 'email_code',
+        emailAddressId: factor.emailAddressId,
+      });
+      captureAnalyticsEvent('auth_code_sent', { method: 'email_code_sign_in' });
+      setCode('');
+      setCodeIsSignIn(true);
+      setCodeSentTo(factor.safeIdentifier ?? email.trim());
+      setScreen('signInCode');
+    } catch (err) {
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_code_sign_in',
+        reason: authFailureReason(err),
+      });
+      if (isAlreadySignedInError(err)) {
+        await clearStuckSession();
+        setError('Cleared a stale session. Please try signing in again.');
+      } else {
+        setError(clerkMessage(err, 'Could not send a code'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSignInCode() {
+    const method = codeIsSignIn ? 'email_code_sign_in' : 'email_sign_in';
     if (!signInLoaded || !signIn) {
       setError(NOT_READY_MESSAGE);
       return;
@@ -451,23 +509,23 @@ export function SignInScreen() {
     setError(null);
     setLoading(true);
     try {
-      const result = await signIn.attemptSecondFactor({
-        strategy: 'email_code',
-        code,
-      });
+      const attempt = { strategy: 'email_code', code } as const;
+      const result = codeIsSignIn
+        ? await signIn.attemptFirstFactor(attempt)
+        : await signIn.attemptSecondFactor(attempt);
       if (result.status === 'complete') {
         await clerk.setActive({ session: result.createdSessionId });
-        captureAnalyticsEvent('auth_completed', { method: 'email_sign_in' });
+        captureAnalyticsEvent('auth_completed', { method });
       } else {
         captureAnalyticsEvent('auth_failed', {
-          method: 'email_sign_in',
+          method,
           reason: `code_${result.status ?? 'no_status'}`,
         });
         setError(unfinishedAuthMessage(result.status));
       }
     } catch (err) {
       captureAnalyticsEvent('auth_failed', {
-        method: 'email_sign_in',
+        method,
         reason: `code_${authFailureReason(err)}`,
       });
       setError(clerkMessage(err, 'Invalid code'));
@@ -755,7 +813,10 @@ export function SignInScreen() {
                   screen === 'resetCode'
                     ? () => void handleForgotPassword()
                     : screen === 'signInCode'
-                      ? () => void handleResendSignInCode()
+                      ? () =>
+                          void (codeIsSignIn
+                            ? handleEmailCode()
+                            : handleResendSignInCode())
                       : undefined
                 }
                 onSubmit={() =>
@@ -955,12 +1016,18 @@ export function SignInScreen() {
                   value={password}
                 />
                 {!isSignUp ? (
-                  <TextLink
-                    align="right"
-                    disabled={loading}
-                    label="Forgot password?"
-                    onPress={() => void handleForgotPassword()}
-                  />
+                  <View className="flex-row justify-between">
+                    <TextLink
+                      disabled={loading || !authReady}
+                      label="Email me a code"
+                      onPress={() => void handleEmailCode()}
+                    />
+                    <TextLink
+                      disabled={loading}
+                      label="Forgot password?"
+                      onPress={() => void handleForgotPassword()}
+                    />
+                  </View>
                 ) : null}
                 <PrimaryButton
                   enabled={canSubmit}

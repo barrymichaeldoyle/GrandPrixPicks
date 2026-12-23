@@ -7,8 +7,10 @@ import { useConvexConnectionState } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
 import type { api, ConvexId } from '../../integrations/convex/api';
+import type { SeasonPicksEdit } from '../../lib/seasonPicks';
 import { Pressable, Text, View } from '../../tw';
 import { DraggableTop5 } from '../predict/DraggableTop5';
 import { H2HMatchupGrid } from '../predict/H2HMatchupGrid';
@@ -39,6 +41,8 @@ export function SeasonPicksEditor({
   errorMessage,
   onSave,
   onCancel,
+  onEdit,
+  savesOnDevice = false,
   onDraggingChange,
 }: {
   grid: SeasonGrid;
@@ -53,6 +57,10 @@ export function SeasonPicksEditor({
     choices: TeamChoice[],
   ) => Promise<void>;
   onCancel: () => void;
+  /** Every change to the picks, before anything is saved. */
+  onEdit?: (edit: SeasonPicksEdit) => void;
+  /** The save writes to this device (a guest's draft), so it works offline. */
+  savesOnDevice?: boolean;
   /** The modal's scroll locks while a Top 5 row is dragged. */
   onDraggingChange?: (dragging: boolean) => void;
 }) {
@@ -66,12 +74,41 @@ export function SeasonPicksEditor({
   const { isWebSocketConnected } = useConvexConnectionState();
 
   const matchups = gridAsMatchups(grid);
+  const teamsPicked = teamChoices(grid, selections).length;
+  const teamsLeft = matchups.length - teamsPicked;
+
+  function changeTopFive(next: string[]) {
+    setTopFive(next);
+    onEdit?.({ topFive: next, selections });
+  }
+
+  function selectTeammate(team: string, driverId: string) {
+    const next = toggleTeamSelection(selections, team, driverId);
+    setSelections(next);
+    onEdit?.({ topFive, selections: next });
+  }
+
+  /** Leaving teams out is allowed, but it should be a choice, not a miss. */
+  function confirmSave() {
+    if (teamsLeft === 0) {
+      void save();
+      return;
+    }
+    Alert.alert(
+      `${teamsLeft} ${teamsLeft === 1 ? 'team has' : 'teams have'} no pick`,
+      undefined,
+      [
+        { text: 'Keep picking', style: 'cancel' },
+        { text: 'Save anyway', onPress: () => void save() },
+      ],
+    );
+  }
 
   async function save() {
     setSaving(true);
     setFailed(false);
     try {
-      if (!isWebSocketConnected) {
+      if (!savesOnDevice && !isWebSocketConnected) {
         throw new Error('offline');
       }
       await onSave(
@@ -116,7 +153,7 @@ export function SeasonPicksEditor({
             />
           }
           drivers={grid.drivers}
-          onChange={setTopFive}
+          onChange={changeTopFive}
           onDraggingChange={onDraggingChange}
           picks={topFive}
         />
@@ -131,19 +168,18 @@ export function SeasonPicksEditor({
             mode="interactive"
             onSelect={(team, driverId) => {
               void Haptics.selectionAsync();
-              setSelections((previous) =>
-                toggleTeamSelection(previous, team, driverId),
-              );
+              selectTeammate(team, driverId);
             }}
             selections={selections}
           />
+          <Text accessibilityLiveRegion="polite" className="text-muted text-sm">
+            {teamsPicked} of {matchups.length} teams picked
+          </Text>
           {error}
           <PrimaryButton
             disabled={saving}
             label={saving ? 'Saving…' : saveLabel}
-            onPress={() => {
-              void save();
-            }}
+            onPress={confirmSave}
           />
           <Pressable
             accessibilityRole="button"

@@ -24,8 +24,9 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { useLayoutClass } from '../../lib/useLayoutClass';
 import { useSignInSheet } from '../../lib/useSignInSheet';
 import { PrimaryButton } from '../ui/PrimaryButton';
+import { GuestSeasonPicks } from './GuestSeasonPicks';
 import { useTypography } from '../../theme/typography';
-import { Text, View } from '../../tw';
+import { Pressable, Text, View } from '../../tw';
 import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 
 /** A beat of darkness, then one pod per second, as a real start runs. */
@@ -118,18 +119,27 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
             their team-mate. Picks lock on {phase.locks}.
           </Text>
         ) : null}
-        {inlineSignIn ? (
+        {!signedIn && phase?.phase === 'open' ? (
+          <View className="mt-4">
+            <GuestSeasonPicks locks={phase.locks} season={opener.season} />
+          </View>
+        ) : null}
+        {!inlineSignIn ? null : phase?.phase === 'open' ? (
+          <Pressable
+            accessibilityRole="button"
+            className="mt-1 min-h-11 items-center justify-center"
+            onPress={openSignIn}
+          >
+            <Text className="text-sm font-semibold text-accent">Sign in</Text>
+          </Pressable>
+        ) : (
           <View className="mt-4">
             <PrimaryButton
-              label={
-                phase?.phase === 'open'
-                  ? 'Sign in to make season picks'
-                  : 'Sign in or create an account'
-              }
+              label="Sign in or create an account"
               onPress={openSignIn}
             />
           </View>
-        ) : null}
+        )}
         <Text className="mt-3 text-sm font-semibold text-white">
           {opener.name} Grand Prix · {raceDay}
         </Text>

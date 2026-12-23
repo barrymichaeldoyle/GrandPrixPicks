@@ -14,6 +14,7 @@ import Animated, {
 import { compareDriversByTeam } from '@grandprixpicks/shared/teams';
 
 import type { ConvexDoc } from '../../integrations/convex/api';
+import { useEditorScrollToTop } from '../../lib/editorScroll';
 import {
   displayTeamName,
   getTeamColor,
@@ -440,6 +441,68 @@ function sortDrivers(drivers: Driver[]): Driver[] {
   return [...drivers].sort((a, b) => compareDriversByTeam(a, b));
 }
 
+/**
+ * The picks so far, while there are drivers left to add: five slots of a fixed
+ * height, so the pool under them never moves. The full rows used to grow by
+ * one per pick, which pushed the next driver down just as a thumb reached for
+ * it. Web's `MobilePickSummary` does the same job on a phone.
+ */
+function PickSummary({
+  items,
+  onRemove,
+}: {
+  items: PickedItem[];
+  onRemove: (index: number) => void;
+}) {
+  return (
+    <View className="flex-row gap-1.5">
+      {Array.from({ length: MAX_PICKS }, (_, index) => {
+        const item = items[index];
+        if (!item) {
+          return (
+            <View
+              accessibilityLabel={`P${index + 1}, empty`}
+              accessible
+              className="flex-1 justify-center gap-0.5 rounded-sm border border-dashed border-border px-2"
+              key={index}
+              style={{ height: ROW_HEIGHT }}
+            >
+              <Numeral tone="muted" variant="small">{`P${index + 1}`}</Numeral>
+              <Numeral tone="muted" variant="small">
+                —
+              </Numeral>
+            </View>
+          );
+        }
+        const { fill, ink } = getTeamFill(item.driver.team);
+        const out = !isRacing(item.driver);
+        return (
+          <Pressable
+            accessibilityHint="Removes this pick"
+            accessibilityLabel={`P${index + 1}, ${item.driver.displayName}${
+              out ? ', not racing this round' : ''
+            }`}
+            accessibilityRole="button"
+            className={`flex-1 justify-center gap-0.5 rounded-sm border px-2 ${
+              out ? 'border-error' : 'border-transparent'
+            }`}
+            key={item.driverId}
+            onPress={() => onRemove(index)}
+            style={{ backgroundColor: fill, height: ROW_HEIGHT }}
+          >
+            <Numeral style={{ color: ink, opacity: 0.75 }} variant="small">
+              {`P${index + 1}`}
+            </Numeral>
+            <Numeral style={{ color: ink }} variant="small">
+              {item.driver.code}
+            </Numeral>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /** One P-label per filled row: the empty slots are not drawn, see below. */
 function TimingRail({ count }: { count: number }) {
   return (
@@ -490,6 +553,9 @@ export function DraggableTop5({
     index,
   }));
 
+  // The rows appear with the fifth pick, above a pool that may be scrolled.
+  const scrollToTop = useEditorScrollToTop();
+
   const dragIndex = useSharedValue(-1);
   const hoverIndex = useSharedValue(-1);
   const dragTranslation = useSharedValue(0);
@@ -512,6 +578,9 @@ export function DraggableTop5({
     } else if (!poolFull) {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       onChange([...picks, driverId]);
+      if (picks.length === MAX_PICKS - 1) {
+        scrollToTop();
+      }
     }
   }
 
@@ -546,11 +615,11 @@ export function DraggableTop5({
 
   return (
     <View className="gap-3.5">
-      {/* Filled rows only, as on the web pickers. Five "Select a driver"
-          slots and the Save button filled the first screen before a single
-          driver could be tapped; the pool's own "5 remaining. Tap to add"
-          line already says what is left to do. */}
-      {pickedItems.length > 0 ? (
+      {/* Rows to reorder once there are five to put in order, or once the
+          session has locked; until then the fixed-height summary. */}
+      {!disabled && !poolFull ? (
+        <PickSummary items={pickedItems} onRemove={handleRemove} />
+      ) : pickedItems.length > 0 ? (
         <View className="overflow-hidden rounded-xl border border-border bg-surface">
           <View className="flex-row">
             <TimingRail count={pickedItems.length} />

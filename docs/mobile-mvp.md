@@ -29,7 +29,7 @@ This document defines product scope and behavior. `docs/mobile-api-contract.md` 
 
 ### Included
 
-- Clerk sign-in, sign-up, sign-out, and session restoration. **Sign in with Apple must be offered** (App Review Guideline 4.8 requires it alongside other social logins; already implemented in `SignInScreen.tsx` — do not drop it).
+- Clerk sign-in, sign-up, sign-out, and session restoration. **Sign in with Apple must be offered** (App Review Guideline 4.8 requires it alongside other social logins; already implemented in `SignInScreen.tsx` — do not drop it). Email sign-in takes a password or an emailed code ("Email me a code"): accounts made on the web have no password, and one tried with a password is sent a code instead of an error.
 - In-app account deletion (see More / settings). Required by App Review Guideline 5.1.1(v); a link to web account management does not satisfy it.
 - Upcoming/current race-weekend home screen.
 - Race schedule and per-session state for regular and sprint weekends.
@@ -238,7 +238,8 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
   view) and the default picks editor in Settings (`DefaultPicksSettings`)
   render only once `seasonPicks.getSeasonPicksStatus` says they are
   announced (or its `announcedAt` has passed on the device clock), and only
-  signed in. The app never reads the bundle's `SEASON_PICKS_ANNOUNCED_AT`
+  signed in. A guest makes season picks from `GuestSeasonPicks` in the start
+  lights, before having an account. The app never reads the bundle's `SEASON_PICKS_ANNOUNCED_AT`
   (null until the switch is thrown by hand; `docs/season-picks.md`).
 - Picks a lock wrote from default picks are labelled "Default picks"
   (`DefaultPicksLabel`) wherever the viewer's own picks are shown, and never

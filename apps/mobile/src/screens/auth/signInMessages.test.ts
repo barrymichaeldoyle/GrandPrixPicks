@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   authFailureReason,
   clerkMessage,
+  accountHasNoPassword,
+  emailCodeFirstFactor,
   emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
@@ -79,6 +81,29 @@ describe('isAlreadySignedInError', () => {
     expect(
       isAlreadySignedInError({ errors: [{ code: 'form_password' }] }),
     ).toBe(false);
+  });
+});
+
+describe('signing in with an emailed code', () => {
+  it('finds the email factor and ignores the others', () => {
+    expect(
+      emailCodeFirstFactor([
+        { strategy: 'password' },
+        { strategy: 'email_code', emailAddressId: 'idn_1' },
+      ]),
+    ).toEqual({ emailAddressId: 'idn_1', safeIdentifier: undefined });
+    expect(emailCodeFirstFactor([{ strategy: 'password' }])).toBeNull();
+    expect(emailCodeFirstFactor(null)).toBeNull();
+  });
+
+  it('tells an account without a password from a wrong password', () => {
+    expect(
+      accountHasNoPassword({ errors: [{ code: 'strategy_for_user_invalid' }] }),
+    ).toBe(true);
+    expect(
+      accountHasNoPassword({ errors: [{ code: 'form_password_incorrect' }] }),
+    ).toBe(false);
+    expect(accountHasNoPassword(new Error('offline'))).toBe(false);
   });
 });
 

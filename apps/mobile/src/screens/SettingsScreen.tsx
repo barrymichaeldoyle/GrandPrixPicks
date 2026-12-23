@@ -11,7 +11,7 @@ import {
   unitSystemLabel,
   type UnitSystem,
 } from '@grandprixpicks/shared/units';
-import { useEffect, useState } from 'react';
+import { Children, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { SignedOutState } from '../components/SignedOutState';
@@ -813,12 +813,11 @@ function SettingsSection({
   children: React.ReactNode;
 }) {
   // Insert hairline dividers between children
-  const items = Array.isArray(children) ? children : [children];
+  // `toArray` flattens a mapped list of rows. Without it the list counted as
+  // one child and its rows sat against each other with no divider.
+  const items = Children.toArray(children);
   const withDividers: React.ReactNode[] = [];
   items.forEach((child, i) => {
-    if (child == null || child === false) {
-      return;
-    }
     if (withDividers.length > 0) {
       withDividers.push(
         <View className="my-3 h-px bg-border" key={`d-${i}`} />,
@@ -861,7 +860,9 @@ function NotificationToggleRow({
         disabled={disabled}
         ios_backgroundColor={colors.surfaceMuted}
         onValueChange={onValueChange}
-        thumbColor={value && !disabled ? colors.accentHover : colors.text}
+        // Dark on the accent track, as every accent button's label is. A lime
+        // thumb on the lime track read as a switch that was disabled.
+        thumbColor={value ? colors.textOnAccent : colors.text}
         trackColor={{ false: colors.surfaceMuted, true: colors.buttonAccent }}
         value={value}
       />

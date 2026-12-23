@@ -1,3 +1,7 @@
+import { useRef } from 'react';
+import type { ScrollViewInstance } from 'react-native';
+
+import { EditorScrollToTop } from '../../lib/editorScroll';
 import { READABLE_COLUMN } from '../../lib/layout';
 import { Modal } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -39,6 +43,12 @@ export function PickEditorModal({
   /** Stretch the body to the screen, for a single battle that owns it. */
   fillBody?: boolean;
 }) {
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  function scrollToTop() {
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }
+
   return (
     <Modal
       visible
@@ -79,6 +89,7 @@ export function PickEditorModal({
               </Pressable>
             </View>
             <ScrollView
+              ref={scrollRef}
               scrollEnabled={scrollEnabled}
               contentContainerStyle={{
                 ...READABLE_COLUMN,
@@ -87,7 +98,9 @@ export function PickEditorModal({
                 flexGrow: fillBody ? 1 : undefined,
               }}
             >
-              {children}
+              <EditorScrollToTop.Provider value={scrollToTop}>
+                {children}
+              </EditorScrollToTop.Provider>
             </ScrollView>
             <ModalToast />
           </SafeAreaView>

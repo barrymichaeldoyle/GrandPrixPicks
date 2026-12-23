@@ -2,6 +2,7 @@ import { useMutation } from 'convex/react';
 
 import { api } from '../integrations/convex/api';
 import { clearAllConnectedDrafts } from '../lib/picksDrafts';
+import { clearAllSeasonPicksDrafts } from '../lib/seasonPicksDraft';
 import { clearPersistedQueries } from '../lib/persistedQueries';
 import {
   clearStoredExpoPushToken,
@@ -56,6 +57,7 @@ export function useDeviceAccountCleanup() {
     }
     try {
       await clearAllConnectedDrafts();
+      await clearAllSeasonPicksDrafts();
     } catch (err) {
       console.warn('[account] draft cleanup failed', err);
     }

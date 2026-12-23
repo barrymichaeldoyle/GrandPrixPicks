@@ -59,12 +59,10 @@ export function TextLink({
   label,
   onPress,
   disabled,
-  align = 'center',
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  align?: 'center' | 'right';
 }) {
   return (
     <Pressable
@@ -74,11 +72,7 @@ export function TextLink({
       hitSlop={14}
       onPress={onPress}
     >
-      <Text
-        className={`${align === 'right' ? 'text-right' : 'text-center'} text-[13px] text-accent-hover`}
-      >
-        {label}
-      </Text>
+      <Text className="text-center text-[13px] text-accent-hover">{label}</Text>
     </Pressable>
   );
 }
@@ -92,9 +86,12 @@ export function AuthField({
 }) {
   return (
     <TextInput
-      className="text-foreground h-[50px] rounded-md border border-border bg-surface px-3.5 text-[15px]"
+      className="text-foreground h-[50px] rounded-md border border-border bg-surface text-[15px]"
       placeholderTextColor={colors.textMuted}
       ref={inputRef}
+      // Not a class: Android's text input ignored `px-3.5` and set its text
+      // against the border.
+      style={{ paddingHorizontal: 14 }}
       {...props}
     />
   );

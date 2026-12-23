@@ -292,20 +292,31 @@ is off `announcedAt` is `Number.MAX_SAFE_INTEGER`, which no clock reaches, so
 an installed build that compares it never opens early. The backend deploys
 with the push that throws the switch, so the app follows it live. The Home
 gantry (`StartLights`) asks too, signed in or not, for its season picks
-light and sentence (`announcedAtFromStatus`). Signed-in only: a guest asks nothing and sees none of these. While the
+light and sentence (`announcedAtFromStatus`), and for the guest's button
+below. The rest is signed-in only: a guest asks nothing and sees none of it. While the
 answer loads or says unannounced, nothing renders and no space is kept. The
 gating and placement rules are in `apps/mobile/src/lib/seasonPicks.ts`
 (unit-tested).
 
 Behind the announcement:
 
+- `GuestSeasonPicks` (`components/home/GuestSeasonPicks.tsx`), in the start
+  lights on a signed-out Home while season picks are open: web's component of
+  the same name. Every edit is kept on the device
+  (`gpp:draft:season-picks:<season>`, `lib/seasonPicksDraft.ts`); Save marks
+  the draft `awaitingAccount` and opens the sign-in sheet, and the app's
+  `PendingPickSubmitter` saves it once the player is signed in. A draft that
+  was never saved, or was refused, is offered by `SeasonPicksCard` when the
+  player has no season picks. Signing out clears it.
 - `SeasonPicksCard` (`components/home/SeasonPicksCard.tsx`) on Home, which is
   where picks are made on mobile. Same placement as web: above the weekend (or
   the finished season) while picks are open; after the lock, read-only under it
   for a player who made picks, until the new season's first weekend has
   passed. Make, edit and review in `SeasonPicksEditor`
   (`components/seasonPicks/`): `DraggableTop5`, then `H2HMatchupGrid` keyed by
-  team, in the picks modal. Read-only as `SeasonPicksSummary`, the weekend
+  team, in the picks modal (`SeasonPicksEditorModal`, shared with default
+  picks). Close, Cancel and Android's back button ask before dropping unsaved
+  changes, and saving with teams left out asks first. Read-only as `SeasonPicksSummary`, the weekend
   card's two bars.
 - The "Season picks" view of the Leaderboard screen (`SeasonPicksBoard`), from
   the lock on: "Scored from the first 2027 race", "As it stands after N of M

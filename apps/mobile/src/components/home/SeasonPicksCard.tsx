@@ -13,17 +13,19 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useUserDateFormat } from '../../lib/dates';
 import { seasonPicksLocked } from '../../lib/seasonPicks';
+import {
+  clearSeasonPicksDraft,
+  loadSeasonPicksDraft,
+  type SeasonPicksDraft,
+} from '../../lib/seasonPicksDraft';
 import { useNowAtBoundaries } from '../../lib/useNow';
 import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
 import type { RootTabParamList } from '../../navigation/types';
-import { PickEditorModal } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
 import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
-import {
-  SeasonPicksEditor,
-  type SeasonGrid,
-} from '../seasonPicks/SeasonPicksEditor';
+import type { SeasonGrid } from '../seasonPicks/SeasonPicksEditor';
+import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
 import { Ionicons } from '../ui/Ionicons';
 import { PrimaryButton } from '../ui/PrimaryButton';
@@ -86,9 +88,15 @@ function SeasonPicksCardBody({
   const navigation = useNavigation<NavigationProp<RootTabParamList>>();
   const { formatDateTime } = useUserDateFormat();
   const [editing, setEditing] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const [draft, setDraft] = useState<SeasonPicksDraft | null>(null);
   const { season, lockAt, picks } = mine;
   const lockLabel = formatDateTime(new Date(lockAt).toISOString());
+
+  /** A player with nothing saved gets back what they picked before signing in. */
+  async function makePicks() {
+    setDraft(await loadSeasonPicksDraft(season));
+    setEditing(true);
+  }
 
   return (
     <View className="border-b border-broadcast-base bg-broadcast-row">
@@ -131,7 +139,9 @@ function SeasonPicksCardBody({
             </Text>
             <PrimaryButton
               label="Make your season picks"
-              onPress={() => setEditing(true)}
+              onPress={() => {
+                void makePicks();
+              }}
             />
           </View>
         )}
@@ -156,27 +166,24 @@ function SeasonPicksCardBody({
       ) : null}
 
       {editing && open ? (
-        <PickEditorModal
+        <SeasonPicksEditorModal
           onClose={() => setEditing(false)}
-          scrollEnabled={!dragging}
           subtitle={`Locks ${lockLabel}`}
           title={`${season} season picks`}
-        >
-          <SeasonPicksEditor
-            errorMessage="Your season picks weren’t saved. Try again."
-            grid={grid}
-            initialSelections={selectionsByTeam(picks?.teammatePicks ?? [])}
-            initialTopFive={picks?.topFive ?? []}
-            onCancel={() => setEditing(false)}
-            onDraggingChange={setDragging}
-            onSave={async (topFive, teammatePicks) => {
-              await save({ season, topFive, teammatePicks });
-              setEditing(false);
-            }}
-            saveLabel="Save season picks"
-            top5Title={SEASON_PICKS_TOP5_TITLE}
-          />
-        </PickEditorModal>
+          errorMessage="Your season picks weren’t saved. Try again."
+          grid={grid}
+          initialSelections={selectionsByTeam(
+            (picks ?? draft)?.teammatePicks ?? [],
+          )}
+          initialTopFive={(picks ?? draft)?.topFive ?? []}
+          onSave={async (topFive, teammatePicks) => {
+            await save({ season, topFive, teammatePicks });
+            await clearSeasonPicksDraft(season);
+            setEditing(false);
+          }}
+          saveLabel="Save season picks"
+          top5Title={SEASON_PICKS_TOP5_TITLE}
+        />
       ) : null}
     </View>
   );

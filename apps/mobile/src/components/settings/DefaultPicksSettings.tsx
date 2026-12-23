@@ -6,12 +6,9 @@ import { useState } from 'react';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
-import { PickEditorModal } from '../../screens/picks/PicksStates';
 import { Pressable, Text, View } from '../../tw';
-import {
-  SeasonPicksEditor,
-  type SeasonGrid,
-} from '../seasonPicks/SeasonPicksEditor';
+import type { SeasonGrid } from '../seasonPicks/SeasonPicksEditor';
+import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
 import { PrimaryButton } from '../ui/PrimaryButton';
 
@@ -54,7 +51,6 @@ function DefaultPicksSection({
 }) {
   const update = useMutation(api.defaultPicks.updateMyDefaultPicks);
   const [editing, setEditing] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const picks = defaults.defaultPicks;
 
   return (
@@ -103,27 +99,21 @@ function DefaultPicksSection({
       )}
 
       {editing ? (
-        <PickEditorModal
+        <SeasonPicksEditorModal
           onClose={() => setEditing(false)}
-          scrollEnabled={!dragging}
           subtitle={String(defaults.season)}
           title="Default picks"
-        >
-          <SeasonPicksEditor
-            errorMessage="Your default picks weren’t saved. Try again."
-            grid={grid}
-            initialSelections={selectionsByTeam(picks?.duels ?? [])}
-            initialTopFive={picks?.topFive ?? []}
-            onCancel={() => setEditing(false)}
-            onDraggingChange={setDragging}
-            onSave={async (topFive, duels) => {
-              await update({ season: defaults.season, topFive, duels });
-              setEditing(false);
-            }}
-            saveLabel="Save default picks"
-            top5Title="Top 5"
-          />
-        </PickEditorModal>
+          errorMessage="Your default picks weren’t saved. Try again."
+          grid={grid}
+          initialSelections={selectionsByTeam(picks?.duels ?? [])}
+          initialTopFive={picks?.topFive ?? []}
+          onSave={async (topFive, duels) => {
+            await update({ season: defaults.season, topFive, duels });
+            setEditing(false);
+          }}
+          saveLabel="Save default picks"
+          top5Title="Top 5"
+        />
       ) : null}
     </View>
   );

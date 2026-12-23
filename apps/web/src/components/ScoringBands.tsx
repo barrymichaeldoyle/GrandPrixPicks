@@ -47,7 +47,7 @@ export function ScoringBands({
   variant = 'rule',
 }: {
   className?: string;
-  variant?: 'rule' | 'field';
+  variant?: 'rule' | 'field' | 'list';
 }) {
   if (variant === 'field') {
     return (
@@ -75,20 +75,46 @@ export function ScoringBands({
     );
   }
 
+  const list = variant === 'list';
   return (
-    <dl className={`grid content-start gap-x-8 gap-y-5 ${className}`}>
+    <dl
+      className={`grid content-start ${list ? 'divide-y divide-border' : 'gap-x-8 gap-y-5'} ${className}`}
+    >
       {scoringBands.map((band) => (
-        <div key={band.points} className={`border-t-2 pt-3 ${band.ruleClass}`}>
-          <dt className="flex items-baseline gap-3">
+        <div
+          key={band.points}
+          className={
+            list
+              ? 'grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-5 sm:grid-cols-[4rem_minmax(0,1fr)]'
+              : `border-t-2 pt-3 ${band.ruleClass}`
+          }
+        >
+          <dt className={list ? 'contents' : 'flex items-baseline gap-3'}>
             <span
-              className={`gpp-mono text-3xl leading-none font-semibold ${band.textClass}`}
+              className={`${list ? 'row-span-2 text-center text-5xl font-black italic sm:text-6xl' : 'gpp-mono text-3xl font-semibold'} leading-none ${band.textClass}`}
             >
               {band.points}
               <span className="sr-only"> {band.unit}</span>
             </span>
-            <span className="font-semibold text-text">{band.title}</span>
+            <span
+              className={
+                list
+                  ? 'text-lg font-bold text-white'
+                  : 'font-semibold text-text'
+              }
+            >
+              {band.title}
+            </span>
           </dt>
-          <dd className="gpp-reading-copy mt-2 text-text-muted">{band.copy}</dd>
+          <dd
+            className={
+              list
+                ? 'col-start-2 text-base leading-snug text-text-muted'
+                : 'gpp-reading-copy mt-2 text-text-muted'
+            }
+          >
+            {band.copy}
+          </dd>
         </div>
       ))}
     </dl>

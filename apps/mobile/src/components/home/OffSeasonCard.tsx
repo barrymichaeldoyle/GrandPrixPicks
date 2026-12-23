@@ -30,7 +30,6 @@ import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
 import { NextSeasonCalendar } from './NextSeasonCalendar';
 import { Numeral } from '../ui/Numeral';
-import { SlantedStripe } from '../ui/SlantedStripe';
 import { StartLights, startLightsDue } from './StartLights';
 
 type OffSeasonRecap = NonNullable<
@@ -115,7 +114,6 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
 
   return (
     <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
-      <SlantedStripe />
       <View className="px-4 py-4">
         <BroadcastField />
         <BroadcastTitle compact>

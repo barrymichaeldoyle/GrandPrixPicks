@@ -1399,14 +1399,12 @@
     gap: 0.25rem 0.75rem;
     min-height: 3rem;
     padding: 0.625rem 1rem;
-    border-left: 4px solid var(--broadcast-edge);
     background: var(--broadcast-row);
   }
 
   .race-timing-row.next-lock {
     background: var(--accent);
     color: var(--text-on-accent);
-    border-color: white;
   }
 
   .race-day {
@@ -1509,22 +1507,6 @@
         #102da2 55%,
         #091e78
       );
-  }
-
-  .landing-bands > div {
-    border-top: 0;
-    border-left-width: 4px;
-    padding: 1rem 1.25rem;
-    background: var(--broadcast-row);
-  }
-
-  .landing-page .landing-bands dd {
-    margin-top: 0.375rem;
-    font-size: 0.9375rem;
-  }
-
-  .landing-page .landing-bands {
-    row-gap: 0.375rem;
   }
 
   .gpp-start-light[aria-current='step'] .gpp-start-light-pod {

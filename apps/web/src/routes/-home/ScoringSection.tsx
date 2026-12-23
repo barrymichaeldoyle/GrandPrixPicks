@@ -1,17 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 
-import type { CSSProperties } from 'react';
-
 import { ScoringBands } from '@/components/ScoringBands';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { TEAM_COLORS } from '@/lib/teamColors';
 
 // Illustrative finishing order, not a past or forecast race classification.
 const scoringExample = [
   {
     driver: 'Norris',
-    team: 'McLaren',
     predicted: 1,
     actual: 1,
     points: 5,
@@ -20,7 +16,6 @@ const scoringExample = [
   },
   {
     driver: 'Leclerc',
-    team: 'Ferrari',
     predicted: 2,
     actual: 3,
     points: 3,
@@ -29,7 +24,6 @@ const scoringExample = [
   },
   {
     driver: 'Verstappen',
-    team: 'Red Bull Racing',
     predicted: 3,
     actual: 5,
     points: 1,
@@ -38,7 +32,6 @@ const scoringExample = [
   },
   {
     driver: 'Piastri',
-    team: 'McLaren',
     predicted: 4,
     actual: 2,
     points: 1,
@@ -47,7 +40,6 @@ const scoringExample = [
   },
   {
     driver: 'Russell',
-    team: 'Mercedes',
     predicted: 5,
     actual: 8,
     points: 0,
@@ -62,7 +54,7 @@ const scoringExample = [
  */
 const EXAMPLE_TOTAL = scoringExample.reduce((sum, row) => sum + row.points, 0);
 
-/** Result-colour rules beside a worked example, stacked on smaller screens. */
+/** Point values beside a worked example, stacked on smaller screens. */
 export function ScoringSection() {
   return (
     <section
@@ -79,7 +71,7 @@ export function ScoringSection() {
         </p>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <ScoringBands className="landing-bands" />
+          <ScoringBands variant="list" />
 
           <div className="max-w-2xl">
             <table className="broadcast-table w-full text-left text-sm">
@@ -108,15 +100,7 @@ export function ScoringSection() {
               <tbody className="divide-y divide-border">
                 {scoringExample.map((row) => (
                   <tr key={row.driver}>
-                    <th
-                      scope="row"
-                      className="gpp-team-bar py-3 pr-2 pl-3 font-medium text-text"
-                      style={
-                        {
-                          '--team-colour': TEAM_COLORS[row.team],
-                        } as CSSProperties
-                      }
-                    >
+                    <th scope="row" className="py-3 pr-2 font-medium text-text">
                       {row.driver}
                     </th>
                     <td className="gpp-mono px-2 py-3 text-right text-text-muted">

@@ -25,7 +25,6 @@ import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 import { H2HPicksBar, type H2HBarMatchup } from '../picks/H2HPicksBar';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';
 import { PrimaryButton } from '../ui/PrimaryButton';
-import { SlantedStripe } from '../ui/SlantedStripe';
 import { Numeral } from '../ui/Numeral';
 import { defaultPicksSessionLine } from '../../lib/ownPicks';
 import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
@@ -104,8 +103,6 @@ export function WeekendPicksCard({
 
   return (
     <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
-      <SlantedStripe />
-
       <View className="flex-row items-start gap-3 px-4 py-4">
         <BroadcastField />
         {countryCode ? (

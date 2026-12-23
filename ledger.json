@@ -2442,6 +2442,23 @@
       "expiresAt": "2026-12-24T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b2aa04dc2400027f5e491d3"
+    },
+    {
+      "id": "03f6997cf6e9ad2e6db03e3122d29d5cbedd5c90211a204795df6fff99bd797b",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "cadillac-budkowski-track-factory-disconnect",
+          "revision": "d6599ef9e2baa67d9e466e3659b469761a952d6c529ec5fd0923d16292726d7f"
+        }
+      ],
+      "text": "Cadillac’s team principal says the car was designed with shortcuts, is hard to set up and takes too long to change. Some of that is fixed in the design for next year.",
+      "dueAt": "2026-12-23T16:30:00.000Z",
+      "expiresAt": "2026-12-24T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

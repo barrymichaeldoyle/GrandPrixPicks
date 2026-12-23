@@ -1,5 +1,6 @@
+import { StandingRow } from '../components/StandingRow';
+import { finalStandings } from '../lib/standings';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Ionicons } from '../components/ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useConvex } from 'convex/react';
@@ -12,18 +13,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { ScrollView as NativeScrollView, RefreshControl } from 'react-native';
 
-import { Avatar } from '../components/ui/Avatar';
 import { EmptyState } from '../components/ui/EmptyState';
 import { FlagImage } from '../components/ui/FlagImage';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { Numeral } from '../components/ui/Numeral';
 import {
   CHROME_END_PADDING,
   CollapsingChrome,
   TabChrome,
 } from '../components/ui/TabChrome';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
-import { SlantedStripe } from '../components/ui/SlantedStripe';
 import { TwoPane } from '../components/ui/TwoPane';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import type { ConvexId } from '../integrations/convex/api';
@@ -39,8 +37,6 @@ import { useMobileConfig } from '../providers/mobile-config';
 import { colors } from '../theme/tokens';
 import { PublicProfileView } from './PublicProfileScreen';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
-import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
-import { formatWeekendCount, ordinal } from '@grandprixpicks/shared/counts';
 import {
   isRaceSelectableForLeaderboard,
   SESSION_LABELS_SHORT,
@@ -97,7 +93,7 @@ type RaceLite = {
 const PAGE_SIZE = 50;
 
 const TIME_OPTIONS: ReadonlyArray<{ value: TimeScope; label: string }> = [
-  { value: 'weekend', label: 'Race Weekend' },
+  { value: 'weekend', label: 'Race weekend' },
   { value: 'season', label: 'Season' },
 ];
 /**
@@ -112,16 +108,6 @@ const SCOPE_OPTIONS = [
   { value: 'global', label: 'Global' },
   { value: 'following', label: 'Following' },
 ] as const;
-
-function entrySubline(entry: Entry): string | null {
-  // One total against a count of weekends, as web's leaderboard shows it. It
-  // used to split the total back into "x Top 5 · y H2H", which is the one
-  // thing a combined board is for not doing.
-  if (entry.raceCount) {
-    return formatWeekendCount(entry.raceCount);
-  }
-  return null;
-}
 
 export function LeaderboardScreen() {
   const { convexEnabled } = useMobileConfig();
@@ -154,7 +140,9 @@ export function LeaderboardScreen() {
     // Synchronize a mounted tab with an external notification navigation event.
     // oxlint-disable-next-line react/set-state-in-effect
     setChosenRaceId(route.params.raceId ?? null);
-    setTimeChoice(route.params.time ?? 'weekend');
+    setTimeChoice(
+      route.params.time ?? (route.params.raceId ? 'weekend' : null),
+    );
   }, [route.params]);
 
   const defaultRace = useQuery(
@@ -191,9 +179,15 @@ export function LeaderboardScreen() {
   // Probes the default race's combined board. Bare visits default to the
   // weekend tab only when that board has something to show — mid-weekend
   // before results, season standings beat an empty board (matches web).
+  const completed = finalStandings(defaultRace?.season, currentSeason);
+  const probeWeekend =
+    timeChoice === null &&
+    defaultRace != null &&
+    currentSeason !== undefined &&
+    !completed;
   const defaultWeekendProbe = useQuery(
     api.leaderboards.getCombinedRaceLeaderboard,
-    convexEnabled && defaultRace ? { raceId: defaultRace._id } : 'skip',
+    convexEnabled && probeWeekend ? { raceId: defaultRace._id } : 'skip',
   ) as WeekendResult | undefined;
 
   const weekendHasScores =
@@ -207,7 +201,7 @@ export function LeaderboardScreen() {
   const chosenTime: TimeScope | null =
     timeChoice === 'season_picks' && !showSeasonPicks ? 'season' : timeChoice;
   const timeScope: TimeScope =
-    chosenTime ?? (weekendHasScores ? 'weekend' : 'season');
+    chosenTime ?? (probeWeekend && weekendHasScores ? 'weekend' : 'season');
   const me = useQuery(api.users.me, timeScope === 'season_picks' ? {} : 'skip');
 
   function isActive(t: TimeScope, s: Scope) {
@@ -352,8 +346,9 @@ export function LeaderboardScreen() {
   // Season to Weekend once the probe lands (web resolves this in its loader).
   if (
     timeChoice === null &&
-    (defaultRace === undefined ||
-      (defaultRace !== null && defaultWeekendProbe === undefined))
+    (currentSeason === undefined ||
+      defaultRace === undefined ||
+      (probeWeekend && defaultWeekendProbe === undefined))
   ) {
     return (
       <View className="flex-1 bg-page">
@@ -409,10 +404,16 @@ export function LeaderboardScreen() {
   // The season the board ranked: between seasons the calendar's season is
   // already next year while the standings are still this year's.
   const boardSeason = activeSeason?.season ?? currentSeason?.season;
+  const final =
+    timeScope === 'season' && finalStandings(boardSeason, currentSeason);
+  const rowContext = {
+    leaderPoints: entries[0]?.rank === 1 ? entries[0].points : undefined,
+    final: final && scope === 'global',
+  };
   const subtitle =
     timeScope === 'weekend' && selectedRace
       ? selectedRace.name
-      : `${boardSeason ? `${boardSeason} ` : ''}Season${
+      : `${boardSeason ? `${boardSeason} ` : ''}${final ? 'final standings' : 'season standings'}${
           totalCount > 0
             ? ` · ${totalCount.toLocaleString()} ${totalCount === 1 ? 'player' : 'players'}`
             : ''
@@ -588,9 +589,10 @@ export function LeaderboardScreen() {
             </View>
             {filters}
             {podium.length > 0 ? (
-              <View className="mb-1">
+              <View className="mb-[3px] gap-[3px]">
                 {podium.map((entry) => (
-                  <PodiumRow
+                  <StandingRow
+                    {...rowContext}
                     entry={entry}
                     key={String(entry.userId)}
                     onPress={() => handleRowPress(entry.username)}
@@ -602,7 +604,8 @@ export function LeaderboardScreen() {
                     <Text className="mt-2 text-xs font-medium text-accent">
                       Your rank
                     </Text>
-                    <BoardRow
+                    <StandingRow
+                      {...rowContext}
                       entry={viewerEntry}
                       onPress={() => handleRowPress(viewerEntry.username)}
                       selected={viewerEntry.username === selectedUsername}
@@ -627,7 +630,8 @@ export function LeaderboardScreen() {
           />
         }
         renderItem={({ item }) => (
-          <BoardRow
+          <StandingRow
+            {...rowContext}
             entry={item}
             onPress={() => handleRowPress(item.username)}
             selected={item.username === selectedUsername}
@@ -678,7 +682,7 @@ function BoardEmptyState({
     if (!defaultRace) {
       return (
         <EmptyState
-          body="Weekend leaderboards will appear once the season begins."
+          body="Check back after the first qualifying session."
           icon="calendar-outline"
           title="No races yet"
         />
@@ -687,7 +691,7 @@ function BoardEmptyState({
     if (weekend?.status === 'locked') {
       return (
         <EmptyState
-          body="Weekend standings unlock once you've submitted picks for this race. Make your picks on Home."
+          body="Submit your picks on Home."
           icon="lock-closed-outline"
           title="Make picks to see this board"
         />
@@ -698,7 +702,7 @@ function BoardEmptyState({
         <EmptyState
           body={
             selectedRace?.status === 'finished'
-              ? 'None of the people you follow submitted predictions for this weekend. Browse the global leaderboard to find players to follow.'
+              ? 'Nobody you follow made picks this weekend.'
               : 'Follow other players from their profile to see them here.'
           }
           icon="people-outline"
@@ -710,8 +714,8 @@ function BoardEmptyState({
       <EmptyState
         body={
           selectedRace?.status === 'finished'
-            ? 'No predictions were submitted for this weekend.'
-            : 'Scores will appear once race results are published.'
+            ? 'Nobody made picks this weekend.'
+            : 'Check back after the session results.'
         }
         icon="trophy-outline"
         title="No scores yet"
@@ -722,7 +726,7 @@ function BoardEmptyState({
   if (scope === 'following') {
     return (
       <EmptyState
-        body="Follow other players from their profile to see a leaderboard of just the people you follow."
+        body="Follow players from their profiles to see their scores here."
         icon="people-outline"
         title="No one here yet"
       />
@@ -730,182 +734,11 @@ function BoardEmptyState({
   }
   return (
     <EmptyState
-      body="Standings will appear after the first race results."
+      body="Check back after the first session results."
       icon="trophy-outline"
       title="No scores yet"
     />
   );
-}
-
-function PodiumRow({
-  entry,
-  onPress,
-  selected = false,
-}: {
-  entry: Entry;
-  onPress?: () => void;
-  /** The player open in the detail column, in two columns. */
-  selected?: boolean;
-}) {
-  // Flat data colours, the way team colours are. The metallic #FFD700 /
-  // #C0C0C0 / #CD7F32 that used to be here are the "gold, silver, bronze"
-  // reflex the flat redesign dropped; these podium tokens are the muted
-  // versions.
-  const placeColor =
-    entry.rank === 1
-      ? colors.podiumGold
-      : entry.rank === 2
-        ? colors.podiumSilver
-        : colors.podiumBronze;
-  const iconName = entry.rank === 1 ? 'trophy' : 'medal';
-  // A podium slot holding a rank below third (a filtered board) shows "#n".
-  const place =
-    entry.rank >= 1 && entry.rank <= 3 ? ordinal(entry.rank) : `#${entry.rank}`;
-  const subline = entrySubline(entry);
-
-  return (
-    <Pressable
-      accessibilityLabel={leaderboardRowLabel({
-        rank: entry.rank,
-        name: entry.displayName ?? entry.username,
-        points: entry.points,
-        isViewer: entry.isViewer,
-        subline,
-      })}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      className={`mb-2 flex-row items-center gap-2.5 overflow-hidden border border-border py-3 pr-3 pl-4 ${rowFill(
-        entry.isViewer,
-        selected,
-      )}`}
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      {/* Podium colour in the house stripe, not a skewed 3px rule. A skew
-          leans both edges and in proportion to height; web's motif keeps the
-          outer edge flush and cants the inner edge by a fixed 5px. */}
-      <SlantedStripe color={placeColor} />
-      <View className="w-[74px] flex-row items-center gap-2">
-        <View
-          className="h-9 w-9 items-center justify-center rounded-full"
-          style={{ backgroundColor: `${placeColor}26` }}
-        >
-          <Ionicons color={placeColor} name={iconName} size={17} />
-        </View>
-        <Text
-          className="text-[13px] font-extrabold"
-          style={{ color: placeColor }}
-        >
-          {place}
-        </Text>
-      </View>
-      <Avatar
-        imageUrl={entry.avatarUrl}
-        name={entry.displayName ?? entry.username}
-        size="md"
-      />
-      <View className="flex-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={1}
-          >
-            {entry.displayName ?? entry.username}
-          </Text>
-          {entry.isViewer ? (
-            <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-              You
-            </Text>
-          ) : null}
-        </View>
-        {subline ? (
-          <Text className="text-muted mt-px text-xs">{subline}</Text>
-        ) : null}
-      </View>
-      <View className="min-w-11 items-end">
-        <Numeral variant="large">{entry.points}</Numeral>
-        <Text className="text-muted text-xs font-medium">pts</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function BoardRow({
-  entry,
-  onPress,
-  selected = false,
-}: {
-  entry: Entry;
-  onPress?: () => void;
-  /** The player open in the detail column, in two columns. */
-  selected?: boolean;
-}) {
-  const subline = entrySubline(entry);
-  return (
-    <Pressable
-      accessibilityLabel={leaderboardRowLabel({
-        rank: entry.rank,
-        name: entry.displayName ?? entry.username,
-        points: entry.points,
-        isViewer: entry.isViewer,
-        subline,
-      })}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      className={`flex-row items-center gap-2.5 px-1 py-2.5 ${rowFill(
-        entry.isViewer,
-        selected,
-      )}`}
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      <Numeral
-        style={{ textAlign: 'center', width: 28 }}
-        tone={entry.isViewer ? 'accent' : 'muted'}
-        variant="small"
-      >
-        {entry.rank}
-      </Numeral>
-      <Avatar
-        imageUrl={entry.avatarUrl}
-        name={entry.displayName ?? entry.username}
-        size="sm"
-      />
-      <View className="flex-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={1}
-          >
-            {entry.displayName ?? entry.username}
-          </Text>
-          {entry.isViewer ? (
-            <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-              You
-            </Text>
-          ) : null}
-        </View>
-        {subline ? (
-          <Text className="text-muted mt-px text-xs">{subline}</Text>
-        ) : null}
-      </View>
-      <View className="min-w-11 items-end">
-        <Numeral variant="small">{entry.points}</Numeral>
-        <Text className="text-muted text-xs font-medium">pts</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-/**
- * The open row takes the raised surface, over the viewer's tint: the "You"
- * pill still says whose row it is, and one fill per row reads as one state.
- */
-function rowFill(isViewer: boolean | undefined, selected: boolean): string {
-  if (selected) {
-    return 'bg-broadcast-hover';
-  }
-  return isViewer ? 'bg-accent-muted' : 'bg-broadcast-row';
 }
 
 /**

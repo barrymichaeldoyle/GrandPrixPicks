@@ -25,6 +25,8 @@ import { NoUpcomingRaceCard } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
 import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { StandingRow } from '../StandingRow';
+import { finalStandings } from '../../lib/standings';
 import { Avatar } from '../ui/Avatar';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
@@ -75,14 +77,11 @@ export function NoRaceHome() {
       <>
         <StartLights signedIn={isSignedIn} />
         {offSeason ? (
-          <>
-            <OffSeasonCard offSeason={offSeason} />
-            <NextSeasonCalendar />
-          </>
-        ) : (
-          // A guest has no season of their own, but the calendar is public.
-          <NextSeasonCalendar />
-        )}
+          <OffSeasonCard offSeason={offSeason} />
+        ) : !isSignedIn && convexEnabled ? (
+          <GuestPodium />
+        ) : null}
+        <NextSeasonCalendar />
       </>
     );
   }
@@ -257,6 +256,50 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     <View className="min-h-11 flex-row items-center gap-3 border-t border-border px-4 py-1.5">
       <Text className="text-muted w-28 text-xs">{label}</Text>
       <View className="min-w-0 flex-1">{children}</View>
+    </View>
+  );
+}
+
+// Share the six-player subscription already held by FeedScreen.
+function GuestPodium() {
+  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
+  const tabs = useNavigation<NavigationProp<RootTabParamList>>();
+  const board = useQuery(api.leaderboards.getCombinedSeasonLeaderboard, {
+    limit: 6,
+  });
+  const calendar = useQuery(api.races.listCurrentSeason, {});
+  if (!board?.entries.length || !finalStandings(board.season, calendar)) {
+    return null;
+  }
+  return (
+    <View className="gap-[3px]">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Opens the season leaderboard"
+        onPress={() =>
+          tabs.navigate('LeaderboardTab', {
+            screen: 'LeaderboardMain',
+            params: { time: 'season' },
+          })
+        }
+        className="min-h-12 flex-row items-center justify-between gap-2 px-3 py-3 active:bg-broadcast-hover"
+      >
+        <Text className="text-foreground flex-1 text-lg font-extrabold">
+          {board.season} final standings
+        </Text>
+        <Ionicons name="arrow-forward" color={colors.accent} size={20} />
+      </Pressable>
+      {board.entries.slice(0, 3).map((entry) => (
+        <StandingRow
+          entry={entry}
+          key={entry.userId}
+          final
+          leaderPoints={board.entries[0]?.points}
+          onPress={() =>
+            navigation.navigate('PublicProfile', { username: entry.username })
+          }
+        />
+      ))}
     </View>
   );
 }

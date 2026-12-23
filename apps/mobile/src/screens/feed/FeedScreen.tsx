@@ -27,6 +27,7 @@ import type { SessionHeader } from '../../components/feed/SessionGroupCard';
 import { SessionGroupCard } from '../../components/feed/SessionGroupCard';
 import { PicksConnectedScreen } from '../picks/PicksConnectedScreen';
 import { GuestWeekendNews } from '../../components/home/GuestWeekendNews';
+import { startLightsDue } from '../../components/home/StartLights';
 import { SignedOutHomePanel } from '../../components/home/SignedOutHomePanel';
 import { RaceRecapCard } from '../../components/home/RaceRecapCard';
 import { SuggestedFollowsSection } from '../../components/home/SuggestedFollowsSection';
@@ -409,10 +410,10 @@ export function FeedScreen() {
   );
 
   const discoveryPending =
-    isSignedIn &&
-    page0 != null &&
-    page0.events.length === 0 &&
-    topPlayers === undefined;
+    topPlayers === undefined &&
+    (isSignedIn
+      ? page0 != null && page0.events.length === 0
+      : weekend === null && startLightsDue(now));
   const weatherPending = shouldLoadWeather && weather === undefined;
   const holdPaint = useHomePaintGate(
     homePaintIsPending({
@@ -458,8 +459,11 @@ export function FeedScreen() {
   }
 
   const guestNewsRace = isSignedIn || !weekend ? null : weekend.race;
+  // On phones the start lights already carry the sign-in button.
+  const inlineSignIn =
+    weekend === null && layoutClass !== 'expanded' && startLightsDue(now);
   const showSignedOutPanel =
-    groups.length === 0 && !isSignedIn && !guestHasDraft;
+    groups.length === 0 && !isSignedIn && !guestHasDraft && !inlineSignIn;
   const refreshControl = (
     <RefreshControl
       colors={[colors.accent]}

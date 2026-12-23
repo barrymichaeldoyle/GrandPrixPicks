@@ -21,6 +21,9 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { announcedAtFromStatus } from '../../lib/seasonPicks';
 import { useMobileConfig } from '../../providers/mobile-config';
+import { useLayoutClass } from '../../lib/useLayoutClass';
+import { useSignInSheet } from '../../lib/useSignInSheet';
+import { PrimaryButton } from '../ui/PrimaryButton';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
 import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
@@ -53,6 +56,10 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
   const [now] = useState(() => Date.now());
 
   const opener = NEXT_SEASON_OPENER;
+  const openSignIn = useSignInSheet();
+  const layout = useLayoutClass();
+  const inlineSignIn = !signedIn && layout !== 'expanded';
+
   // The announcement is the backend's (the bundle's switch only moves with a
   // store release), so guests ask too: the gantry is theirs as well.
   const { convexEnabled } = useMobileConfig();
@@ -101,14 +108,29 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
       </View>
 
       <View className="mt-5">
-        <BroadcastTitle>
+        <BroadcastTitle compact={!!announcement}>
           {announcement?.lead ??
             `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`}
         </BroadcastTitle>
-        <Text className="mt-2 text-sm leading-5 text-white">
-          {announcement && phase
-            ? `Predict the ${opener.season} championship Top 5 and every team-mate battle before testing starts on ${phase.locks}. `
-            : null}
+        {announcement && phase ? (
+          <Text className="mt-2 text-sm leading-5 text-white">
+            Predict the {opener.season} championship top five and who’ll beat
+            their team-mate. Picks lock on {phase.locks}.
+          </Text>
+        ) : null}
+        {inlineSignIn ? (
+          <View className="mt-4">
+            <PrimaryButton
+              label={
+                phase?.phase === 'open'
+                  ? 'Sign in to make season picks'
+                  : 'Sign in or create an account'
+              }
+              onPress={openSignIn}
+            />
+          </View>
+        ) : null}
+        <Text className="mt-3 text-sm font-semibold text-white">
           {opener.name} Grand Prix · {raceDay}
         </Text>
       </View>

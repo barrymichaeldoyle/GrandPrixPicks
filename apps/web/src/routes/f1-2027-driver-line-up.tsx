@@ -286,9 +286,9 @@ function F1LineUp2027Page() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
             {/* The same heavy display type as the codes in the grid below, in
                 the two-line form `/how-to-play` uses. */}
-            <h1 className="gpp-display gpp-display-writeup text-text">
+            <h1 className="broadcast-field broadcast-title px-4 py-5 text-white sm:px-6 sm:py-6">
               <span className="block">The 2027 F1</span>
-              <span className="gpp-display-light mt-[0.12em] block text-text-muted">
+              <span className="mt-[0.12em] block text-accent">
                 driver line-up
               </span>
             </h1>

@@ -68,7 +68,9 @@ export function MoreScreen() {
         {...hide.scrollProps}
       >
         <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">Season</Text>
+          <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+            Season
+          </Text>
           <View>
             <LinkRow
               icon="calendar-outline"
@@ -76,7 +78,7 @@ export function MoreScreen() {
               onPress={() => navigation.navigate('Races')}
               subtitle="Calendar, session times and results"
             />
-            <View className="ml-[30px] h-px bg-border" />
+            <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="school-outline"
               label="How to play"
@@ -88,7 +90,9 @@ export function MoreScreen() {
 
         {isSignedIn ? (
           <View className="gap-2.5">
-            <Text className="text-muted text-xs font-medium">Account</Text>
+            <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+              Account
+            </Text>
             <View>
               {username ? (
                 <>
@@ -100,7 +104,7 @@ export function MoreScreen() {
                     }
                     subtitle={`@${username}`}
                   />
-                  <View className="ml-[30px] h-px bg-border" />
+                  <View className="h-px bg-broadcast-base" />
                 </>
               ) : null}
               <LinkRow
@@ -114,7 +118,7 @@ export function MoreScreen() {
         ) : null}
 
         <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">
+          <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
             Help &amp; legal
           </Text>
           <View>
@@ -124,7 +128,7 @@ export function MoreScreen() {
               onPress={() => openOnWeb('/support')}
               subtitle="Get help or report a problem"
             />
-            <View className="ml-[30px] h-px bg-border" />
+            <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="logo-discord"
               label="Discord"
@@ -135,21 +139,21 @@ export function MoreScreen() {
               }
               subtitle="Bugs, ideas, and the Android beta"
             />
-            <View className="ml-[30px] h-px bg-border" />
+            <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="flag-outline"
               label="Results and penalties"
               onPress={() => openOnWeb('/results-policy')}
               subtitle="Which classification scores"
             />
-            <View className="ml-[30px] h-px bg-border" />
+            <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="shield-checkmark-outline"
               label="Privacy policy"
               onPress={() => openOnWeb('/privacy')}
               subtitle="How your data is handled"
             />
-            <View className="ml-[30px] h-px bg-border" />
+            <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="document-text-outline"
               label="Terms of service"
@@ -211,7 +215,7 @@ function LinkRow({
   return (
     <Pressable
       accessibilityRole="button"
-      className="flex-row items-center gap-3 py-3 active:opacity-70"
+      className="flex-row items-center gap-3 bg-broadcast-row p-3 active:bg-broadcast-hover"
       onPress={onPress}
     >
       <Ionicons color={colors.accent} name={icon} size={18} />

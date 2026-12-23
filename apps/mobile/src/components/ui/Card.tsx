@@ -20,8 +20,8 @@ export function Card({ children, elevated = false, style }: CardProps) {
     <View
       className={`gap-3 border-y p-4 ${
         elevated
-          ? 'border-border-strong bg-surface-elevated'
-          : 'border-border bg-surface'
+          ? 'border-broadcast-edge bg-broadcast-hover'
+          : 'border-broadcast-base bg-broadcast-row'
       }`}
       style={style}
     >

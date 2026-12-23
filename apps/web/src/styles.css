@@ -1336,14 +1336,19 @@
   .race-weekend-hero {
     background:
       repeating-linear-gradient(115deg, transparent 0 7px, #ffffff0b 7px 8px),
-      linear-gradient(115deg, #1738cc 57%, #254aff 57% 64%, #102eae 64%);
+      linear-gradient(
+        115deg,
+        var(--broadcast-blue) 57%,
+        var(--broadcast-flash) 57% 64%,
+        var(--broadcast-deep) 64%
+      );
   }
 
   .race-weekend-hero {
     --track-sector1: #ff578f;
     --track-sector2: #ffdc54;
     --track-sector3: #77d6ff;
-    --border-strong: #09142a;
+    --border-strong: var(--broadcast-base);
   }
 
   .race-weekend-hero figure svg[role='img'] {
@@ -1363,7 +1368,7 @@
     justify-content: center;
     gap: 0;
     color: white;
-    background: #09142a;
+    background: var(--broadcast-base);
   }
 
   .race-weekend-hero figure figcaption,
@@ -1385,8 +1390,8 @@
     gap: 0.25rem 0.75rem;
     min-height: 3rem;
     padding: 0.625rem 1rem;
-    border-left: 4px solid #415d88;
-    background: #14243f;
+    border-left: 4px solid var(--broadcast-edge);
+    background: var(--broadcast-row);
   }
 
   .race-timing-row.next-lock {
@@ -1453,7 +1458,7 @@
   }
 
   .broadcast-field {
-    --text-muted: #e1eaff;
+    --text-muted: var(--broadcast-muted);
   }
 
   .broadcast-opener {
@@ -1479,17 +1484,17 @@
   }
 
   .broadcast-table thead {
-    background: #09142a;
+    background: var(--broadcast-base);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
   .broadcast-table tbody tr {
-    background: #14243f;
+    background: var(--broadcast-row);
   }
 
   .broadcast-table tbody tr:hover {
-    background: #20385c;
+    background: var(--broadcast-hover);
   }
 
   .broadcast-table tbody tr[data-viewer='true'] {

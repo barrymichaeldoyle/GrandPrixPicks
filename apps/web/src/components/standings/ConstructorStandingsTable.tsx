@@ -20,7 +20,7 @@ export function ConstructorStandingsTable({
 }) {
   return (
     <StandingsTableFrame label={`${season} constructors' championship table`}>
-      <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
+      <table className="broadcast-table w-full min-w-[18rem] table-fixed text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Constructors' Championship standings after
           round {roundsScored}, with each team's position change since the
@@ -28,8 +28,8 @@ export function ConstructorStandingsTable({
           leader.
         </caption>
         <thead>
-          <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
-            <th scope="col" className="w-9 px-2 py-2.5 sm:w-14 sm:px-3">
+          <tr className="text-left text-xs font-semibold text-text-muted">
+            <th scope="col" className="w-11 px-2 py-2.5 sm:w-14 sm:px-3">
               Pos
             </th>
             <th scope="col" className="w-10 px-2 py-2.5 sm:w-16">
@@ -91,7 +91,7 @@ export function ConstructorStandingsTable({
                       className="h-6 w-1.5 shrink-0 rounded-full"
                       style={{ backgroundColor: teamColor(team.team) }}
                     />
-                    <span className="font-medium text-text">
+                    <span className="font-medium wrap-anywhere text-text">
                       {displayTeamName(team.team)}
                     </span>
                   </span>

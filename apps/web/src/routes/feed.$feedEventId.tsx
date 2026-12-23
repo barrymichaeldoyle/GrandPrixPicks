@@ -90,7 +90,7 @@ function FeedEventPage() {
         ) : !feedEvent ? (
           <div className="rounded-sm border border-border bg-surface px-6 py-10 text-center">
             <Gauge className="mx-auto mb-3 h-8 w-8 text-accent" />
-            <h1 className="mb-2 text-xl font-semibold text-text">
+            <h1 className="mb-2 text-xl font-black text-text uppercase italic">
               Prediction not found
             </h1>
             <p className="text-sm text-text-muted">

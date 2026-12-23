@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 type PageHeaderProps = {
   title: ReactNode;
-  broadcast?: boolean;
   /**
    * Show the title as a placeholder because the data behind it has not arrived.
    *
@@ -28,54 +27,21 @@ type PageHeaderProps = {
   className?: string;
 };
 
-/**
- * The header for every top-level page: flat on the page background, with a
- * display title and optional supporting copy.
- *
- * This replaced the old bordered `PageHero` panel. Keep it flat — the
- * site's page-level idiom is sections separated by hairline rules on the page
- * background, not a card stacked on top of more cards. If a page needs a
- * visual anchor, give it a first section, not a border around the title.
- *
- * There is deliberately no eyebrow slot. Every page that had one used it for a
- * tracked-uppercase category word ("LEGAL", "FORMULA 1", "GUIDES") that the
- * title beneath it already said, so the line cost a reader nothing but noise.
- * If a page has a fact worth putting above the title, it belongs in the title.
- *
- * This is for pages you *read*. A utility destination reached from the nav
- * (notifications) wants its own small header instead: a display title over a
- * sentence describing the page is worth its space on `/leaderboard`, and is
- * half a phone screen of nothing on a page the reader opened on purpose.
- */
+/** Shared title panel for index and reading pages. */
 export function PageHeader({
   title,
-  broadcast = false,
   titleLoading = false,
   subtitle,
   actions,
   actionsPlacement = 'below',
   className,
 }: PageHeaderProps) {
-  const titleClass = broadcast
-    ? 'broadcast-title text-white'
-    : 'font-title text-3xl font-semibold text-text sm:text-4xl';
-  // Line box of the title size above, so the real title lands in exactly the
-  // space the placeholder held.
   const placeholderClass =
     'block h-9 w-72 max-w-full animate-pulse rounded bg-surface-muted sm:h-10';
-  const subtitleClass = broadcast
-    ? 'mt-2 text-sm text-white'
-    : 'gpp-reading-copy mt-4 max-w-2xl text-text-muted';
-
+  const subtitleClass = 'mt-2 max-w-2xl text-sm leading-relaxed text-white';
   const heading = (
-    <div
-      className={
-        broadcast
-          ? 'broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6'
-          : undefined
-      }
-    >
-      <h1 className={titleClass}>
+    <div className="broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+      <h1 className="broadcast-title text-white">
         {titleLoading ? (
           <>
             <span className="sr-only">{title}</span>

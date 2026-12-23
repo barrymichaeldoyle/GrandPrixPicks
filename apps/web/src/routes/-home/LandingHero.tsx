@@ -429,7 +429,7 @@ function HeroSchedule({
   return (
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="relative -mx-4 border-t border-border bg-[#14243f] px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
+      className="relative -mx-4 border-t border-border bg-broadcast-row px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
     >
       <div className="grid grid-cols-1 sm:grid-cols-5 lg:grid-cols-[12.5rem_repeat(5,minmax(0,1fr))]">
         {/* The column head: what the times below are in, and the control

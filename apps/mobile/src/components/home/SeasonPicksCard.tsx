@@ -19,6 +19,7 @@ import type { RootTabParamList } from '../../navigation/types';
 import { PickEditorModal } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
+import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 import {
   SeasonPicksEditor,
   type SeasonGrid,
@@ -90,16 +91,14 @@ function SeasonPicksCardBody({
   const lockLabel = formatDateTime(new Date(lockAt).toISOString());
 
   return (
-    <View className="border-b border-border bg-surface">
-      <View className="flex-row items-start justify-between gap-3 px-4 pt-4">
+    <View className="border-b border-broadcast-base bg-broadcast-row">
+      <View className="flex-row items-start justify-between gap-3 px-4 py-4">
+        <BroadcastField />
         <View className="min-w-0 flex-1">
-          <Text
-            accessibilityRole="header"
-            className="text-foreground text-xl font-semibold"
-          >
+          <BroadcastTitle compact>
             {picks ? `Your ${season} season picks` : `${season} season picks`}
-          </Text>
-          <Text className="text-muted mt-1 text-sm">
+          </BroadcastTitle>
+          <Text className="mt-1 text-sm text-white">
             {open ? `Locks ${lockLabel}` : `Locked ${lockLabel}`}
           </Text>
         </View>
@@ -141,7 +140,7 @@ function SeasonPicksCardBody({
       {!open ? (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
           onPress={() =>
             navigation.navigate('LeaderboardTab', {
               screen: 'LeaderboardMain',

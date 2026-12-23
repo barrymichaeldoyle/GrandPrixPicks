@@ -125,14 +125,8 @@ function GuidePage() {
         </InAppBackLink>
 
         <article className="mt-6">
-          {/* The accent arrives as the site's stripe rather than as coloured
-              words in the heading: the title is one string of front matter, so
-              accenting "part" of it would mean inventing a split per guide, and
-              in this system the accent is a 3px edge, not a text colour. */}
-          <header className="gpp-stripe pl-5">
-            <h1 className="font-title text-3xl font-semibold text-text sm:text-4xl">
-              {guide.title}
-            </h1>
+          <header className="broadcast-field px-4 py-5 sm:px-6 sm:py-6">
+            <h1 className="broadcast-title text-white">{guide.title}</h1>
             <p className="gpp-reading-copy-lg mt-3 text-text-muted">
               {guide.summary}
             </p>
@@ -268,7 +262,7 @@ function GuidePage() {
                   sideways breaks every other section too. */}
               {section.table && (
                 <div className="mt-6 overflow-x-auto">
-                  <table className="w-full min-w-[34rem] border-collapse text-left">
+                  <table className="broadcast-table w-full min-w-[34rem] text-left">
                     <thead>
                       <tr className="border-y border-border">
                         {section.table.columns.map((column) => (

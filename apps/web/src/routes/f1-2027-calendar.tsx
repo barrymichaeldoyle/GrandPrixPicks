@@ -173,10 +173,8 @@ function F1Calendar2027Page() {
   return (
     <div className="min-h-full bg-page">
       <div className="mx-auto max-w-(--page-max) px-4 py-6 sm:py-8">
-        <header className="max-w-4xl">
-          <h1 className="font-title text-3xl font-semibold text-text sm:text-4xl">
-            The 2027 F1 calendar
-          </h1>
+        <header className="broadcast-field max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
+          <h1 className="broadcast-title text-white">The 2027 F1 calendar</h1>
           <p className="gpp-label mt-3 text-text-muted">
             Last reviewed {CALENDAR_2027_REVIEWED_LABEL}
           </p>
@@ -220,7 +218,7 @@ function F1Calendar2027Page() {
             tabIndex={0}
             className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <table className="w-full min-w-[20rem] border-collapse text-sm sm:min-w-[40rem]">
+            <table className="broadcast-table w-full min-w-[20rem] text-sm sm:min-w-[40rem]">
               <caption className="sr-only">
                 The 2027 Formula 1 calendar: every round with its venue, dates
                 and whether it runs a sprint.
@@ -289,7 +287,7 @@ function F1Calendar2027Page() {
             tabIndex={0}
             className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <table className="broadcast-table w-full min-w-[36rem] text-sm">
               <caption className="sr-only">
                 2027 Formula 1 start times in local time: sprint qualifying,
                 sprint, qualifying and race for every round.
@@ -398,7 +396,7 @@ function F1Calendar2027Page() {
             tabIndex={0}
             className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <table className="w-full min-w-[28rem] border-collapse text-sm">
+            <table className="broadcast-table w-full min-w-[28rem] text-sm">
               <caption className="sr-only">
                 2027 support-series weekends at F1 venues, with F2 and F3 round
                 numbers.

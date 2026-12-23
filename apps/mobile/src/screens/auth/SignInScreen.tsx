@@ -33,7 +33,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark } from '../../components/ui/BrandMark';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import type { RootStackParamList } from '../../navigation/types';
-import { useTypography } from '../../theme/typography';
+import { BroadcastField, BroadcastTitle } from '../../components/ui/Broadcast';
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -76,7 +76,6 @@ type Screen =
 type PendingSignUp = NonNullable<ReturnType<typeof useSignUp>['signUp']>;
 
 export function SignInScreen() {
-  const { titleFontFamily } = useTypography();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { startSSOFlow } = useSSO();
@@ -717,17 +716,13 @@ export function SignInScreen() {
               <Text className="text-accent">Close</Text>
             </Pressable>
           </View>
-          <View className="items-center justify-center gap-3 px-6 pt-4 pb-10">
+          <View className="items-center justify-center gap-3 px-6 py-6">
+            <BroadcastField />
             <View className="mb-1">
               <BrandMark />
             </View>
-            <Text
-              className="text-foreground text-4xl font-bold"
-              style={titleFontFamily ? { fontFamily: titleFontFamily } : null}
-            >
-              Grand Prix Picks
-            </Text>
-            <Text className="text-muted text-center text-base leading-[22px]">
+            <BroadcastTitle compact>Grand Prix Picks</BroadcastTitle>
+            <Text className="text-center text-base leading-[22px] text-white">
               Pick your Top 5. Choose who finishes ahead in each team.
             </Text>
           </View>

@@ -358,7 +358,7 @@ function TeammateBattlesPage() {
           />
         ) : (
           <>
-            <table className="mt-8 w-full border-collapse text-sm">
+            <table className="broadcast-table mt-8 w-full text-sm">
               <caption className="sr-only">
                 {season} Formula 1 team-mate head-to-head records: sessions won
                 by each driver against their team-mate, in total, in qualifying

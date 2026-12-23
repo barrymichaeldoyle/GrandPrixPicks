@@ -289,7 +289,7 @@ export function RaceDetailScreen({ route }: Props) {
             return (
               <View key={session.type}>
                 {i > 0 ? <View className="h-px bg-border" /> : null}
-                <View className="flex-row items-start justify-between gap-3 py-3">
+                <View className="flex-row items-start justify-between gap-3 border-l-4 border-broadcast-edge bg-broadcast-row px-3 py-3">
                   <View className="flex-1 gap-[3px]">
                     <Text className="text-foreground text-sm font-bold">
                       {SESSION_LABELS[session.type]}

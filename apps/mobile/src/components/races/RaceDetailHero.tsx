@@ -1,8 +1,9 @@
+import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 import { useUserDateFormat } from '../../lib/dates';
-import { getCountryCodeForRaceSlug } from '../../lib/raceFlags';
+import { FlagImage } from '../ui/FlagImage';
 import type { RaceWeekend } from '../../types';
-import { useTypography } from '../../theme/typography';
-import { Image, Text, View } from '../../tw';
+
+import { Text, View } from '../../tw';
 
 type RaceDetailHeroProps = {
   race: RaceWeekend;
@@ -10,41 +11,22 @@ type RaceDetailHeroProps = {
   round?: number;
 };
 
-/**
- * Cinematic header — blurred country flag bleeds through a dark overlay,
- * type sits on top. Intentionally has no chrome (no border, no shadow,
- * no nested badges) so it reads as a banner, not a card.
- */
 export function RaceDetailHero({ race, round }: RaceDetailHeroProps) {
-  const { titleFontFamily } = useTypography();
   const { formatLongDate } = useUserDateFormat();
-  const countryCode = getCountryCodeForRaceSlug(race.slug);
-  const weekendDate = formatLongDate(race.weekendStart);
-
   return (
-    <View className="min-h-[132px] overflow-hidden rounded-xl">
-      {countryCode ? (
-        <Image
-          blurRadius={10}
-          source={{ uri: `https://flagcdn.com/w640/${countryCode}.png` }}
-          className="absolute inset-0 h-full w-full"
-        />
-      ) : null}
-      <View className="absolute inset-0 bg-page/80" />
-      <View className="gap-1 px-[18px] py-[18px]">
-        <Text className="text-xs font-extrabold text-accent-hover">
+    <View className="gap-2 overflow-hidden px-4 py-5">
+      <BroadcastField />
+      <View className="flex-row items-center gap-2">
+        <FlagImage raceSlug={race.slug} />
+        <Text className="text-xs font-bold text-white uppercase">
           {round != null ? `Round ${round}` : race.country}
           {race.hasSprint ? '  ·  Sprint' : ''}
         </Text>
-        <Text
-          numberOfLines={2}
-          className="text-foreground mt-0.5 text-[26px] leading-[30px] font-extrabold"
-          style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
-        >
-          {race.name}
-        </Text>
-        <Text className="text-muted mt-1 text-[13px]">{weekendDate}</Text>
       </View>
+      <BroadcastTitle>{race.name}</BroadcastTitle>
+      <Text className="text-sm text-white">
+        {formatLongDate(race.weekendStart)}
+      </Text>
     </View>
   );
 }

@@ -29,7 +29,7 @@ export function WeekendPickEntry({
   }
 
   return (
-    <section className="flex flex-col gap-4 bg-[#eaf2ff] p-4 text-[#09142a] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
+    <section className="flex flex-col gap-4 bg-[#eaf2ff] p-4 text-broadcast-base sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
       <div className="min-w-0">
         <p
           className="gpp-mono text-xs font-semibold text-balance text-[#1738aa] uppercase"

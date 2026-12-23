@@ -173,7 +173,7 @@ export function OffSeasonHero({
           </div>
         </div>
       </div>
-      <div className="bg-[#09142a]">
+      <div className="bg-broadcast-base">
         <div className="mx-auto grid max-w-(--page-max) items-center gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10">
           <div>
             {seasonPicks?.phase === 'open' ? (
@@ -220,7 +220,7 @@ export function OffSeasonHero({
                       to="/p/$username"
                       params={{ username: player.username }}
                       search={{ from: undefined, fromLabel: undefined }}
-                      className="flex min-h-11 items-center gap-3 bg-[#14243f] pr-4 text-sm font-semibold hover:bg-[#20385c]"
+                      className="flex min-h-11 items-center gap-3 bg-broadcast-row pr-4 text-sm font-semibold hover:bg-broadcast-hover"
                     >
                       <span
                         className={`gpp-mono grid min-h-11 w-12 shrink-0 place-items-center ${podiumClasses(player.rank) ?? 'text-text'}`}

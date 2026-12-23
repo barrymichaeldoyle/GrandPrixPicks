@@ -70,7 +70,7 @@ export function DashboardSeasonCard({
         </h1>
       </div>
 
-      <dl className="grid gap-1 bg-page py-1 [&>div]:bg-[#14243f]">
+      <dl className="grid gap-1 bg-page py-1 [&>div]:bg-broadcast-row">
         {/* The champion stands in for a season of the viewer's own: a player
             who scored gets their own figures instead. */}
         {viewer === null && champions.length > 0 ? (

@@ -192,7 +192,6 @@ function RacesPage() {
           ) : (
             <div className="reveal-up reveal-delay-2">
               <PageHeader
-                broadcast
                 title={`${season} race calendar`}
                 subtitle={
                   seasonOver
@@ -202,7 +201,7 @@ function RacesPage() {
                 actionsPlacement="below"
                 actions={
                   <div
-                    className="grid grid-cols-3 gap-1 bg-[#09142a] p-1 sm:max-w-md"
+                    className="grid grid-cols-3 gap-1 bg-broadcast-base p-1 sm:max-w-md"
                     role="group"
                     aria-label="Filter races"
                   >

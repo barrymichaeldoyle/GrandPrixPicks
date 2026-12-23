@@ -212,7 +212,7 @@ function ProfilePage() {
         )}
         {/* Profile header */}
         <div className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="broadcast-field flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <Avatar
                 avatarUrl={currentProfile.avatarUrl}
@@ -221,7 +221,7 @@ function ProfilePage() {
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="font-title truncate text-xl font-semibold text-text sm:text-2xl lg:text-3xl">
+                  <h1 className="font-title truncate text-xl font-black wrap-anywhere text-white italic sm:text-2xl lg:text-3xl">
                     {displayName}
                   </h1>
                   {isOwner && (
@@ -332,7 +332,7 @@ function ProfilePage() {
                 <div
                   className={`mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border ${gridCols}`}
                 >
-                  <div className="bg-surface px-3 py-4 text-center">
+                  <div className="bg-broadcast-row px-3 py-4 text-center">
                     <div className="font-title text-2xl font-semibold text-accent">
                       {stats?.totalPoints ?? '—'}
                     </div>
@@ -340,7 +340,7 @@ function ProfilePage() {
                       Top 5 points
                     </div>
                   </div>
-                  <div className="bg-surface px-3 py-4 text-center">
+                  <div className="bg-broadcast-row px-3 py-4 text-center">
                     <div className="font-title text-2xl font-semibold text-text">
                       {stats?.weekendCount ?? '—'}
                     </div>
@@ -349,7 +349,7 @@ function ProfilePage() {
                     </div>
                   </div>
                   {showTop5 && (
-                    <div className="bg-surface px-3 py-4 text-center">
+                    <div className="bg-broadcast-row px-3 py-4 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <Hash className="h-4 w-4 text-accent" />
                         <span className="font-title text-2xl font-semibold text-accent">
@@ -362,7 +362,7 @@ function ProfilePage() {
                     </div>
                   )}
                   {showH2H && (
-                    <div className="bg-surface px-3 py-4 text-center">
+                    <div className="bg-broadcast-row px-3 py-4 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <Hash className="h-4 w-4 text-accent" />
                         <span className="font-title text-2xl font-semibold text-accent">

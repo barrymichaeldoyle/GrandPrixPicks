@@ -21,6 +21,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
 import { Image, Pressable, ScrollView, Text, View } from '../../tw';
+import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 import { H2HPicksBar, type H2HBarMatchup } from '../picks/H2HPicksBar';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';
 import { PrimaryButton } from '../ui/PrimaryButton';
@@ -91,7 +92,6 @@ export function WeekendPicksCard({
   onSelectH2H: (index: number) => void;
   onFinishH2H: () => void;
 }) {
-  const { titleFontFamily } = useTypography();
   const countryCode = getCountryCodeForRaceSlug(race.slug);
   const active =
     sessions.find((session) => session.sessionType === selectedSession) ??
@@ -103,10 +103,11 @@ export function WeekendPicksCard({
   const h2hComplete = matchups.length > 0 && h2hCalled === matchups.length;
 
   return (
-    <View className="overflow-hidden border-b border-border bg-surface">
+    <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
       <SlantedStripe />
 
       <View className="flex-row items-start gap-3 px-4 py-4">
+        <BroadcastField />
         {countryCode ? (
           <View className="h-[30px] w-10 overflow-hidden rounded-sm border border-border">
             <Image
@@ -119,18 +120,10 @@ export function WeekendPicksCard({
           </View>
         ) : null}
         <View className="min-w-0 flex-1">
-          <Text className={LABEL}>
+          <Text className="text-xs font-medium text-white">
             {`Round ${race.round}${race.hasSprint ? ' · Sprint weekend' : ''}`}
           </Text>
-          <Text
-            className="text-foreground mt-1 text-xl font-semibold"
-            numberOfLines={2}
-            style={
-              titleFontFamily ? { fontFamily: titleFontFamily } : undefined
-            }
-          >
-            {race.name}
-          </Text>
+          <BroadcastTitle compact>{race.name}</BroadcastTitle>
         </View>
       </View>
 
@@ -215,7 +208,7 @@ function PicksInvitation({
       <Text className="text-foreground mt-1 text-lg font-semibold">
         Choose your Top 5
       </Text>
-      <Text className="text-muted mt-1 text-sm">
+      <Text className="mt-1 text-sm text-white">
         Tap drivers in finishing order. One card covers every open session.
       </Text>
       <View className="mt-4">

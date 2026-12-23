@@ -81,7 +81,7 @@ export function RaceCard({
       <Link
         to="/races/$raceSlug"
         params={{ raceSlug: race.slug }}
-        className={`group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 border-l-4 border-[#415d88] bg-[#14243f] px-2 py-3 transition-colors hover:border-accent hover:bg-[#20385c] sm:grid-cols-[3rem_2.5rem_minmax(0,1fr)_auto_auto_auto] sm:gap-3 sm:px-3 ${
+        className={`group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 border-l-4 border-broadcast-edge bg-broadcast-row px-2 py-3 transition-colors hover:border-accent hover:bg-broadcast-hover sm:grid-cols-[3rem_2.5rem_minmax(0,1fr)_auto_auto_auto] sm:gap-3 sm:px-3 ${
           isMutedPastRace ? 'opacity-60 hover:opacity-85' : ''
         }`}
       >

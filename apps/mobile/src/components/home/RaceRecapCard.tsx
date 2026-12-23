@@ -68,7 +68,7 @@ export function RaceRecapCard({
   return (
     <Pressable
       accessibilityRole="button"
-      className={`gap-3 rounded-xl border border-border bg-surface p-4 active:opacity-80 ${className}`}
+      className={`gap-3 rounded-xl border border-broadcast-base bg-broadcast-row p-4 active:opacity-80 ${className}`}
       onPress={() =>
         navigation.navigate('RaceDetail', { raceSlug: promoted.race.slug })
       }

@@ -14,6 +14,14 @@
     --color-surface-muted: #212226;
     --color-surface-hover: #292a2e;
     --color-surface-sunken: #0c0d0f;
+    --color-broadcast-blue: #1738cc;
+    --color-broadcast-deep: #102eae;
+    --color-broadcast-flash: #254aff;
+    --color-broadcast-base: #09142a;
+    --color-broadcast-row: #14243f;
+    --color-broadcast-hover: #20385c;
+    --color-broadcast-edge: #415d88;
+    --color-broadcast-muted: #e1eaff;
     --color-border: #2c2d31;
     --color-border-strong: #3a3b41;
     --color-text: #f2f2f0;

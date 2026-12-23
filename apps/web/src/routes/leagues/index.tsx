@@ -270,7 +270,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                 description="Create one, or open a friend’s league link to join."
               />
             ) : (
-              <div className="divide-y divide-border/50">
+              <div className="space-y-1">
                 {myLeagues
                   .filter(
                     (league): league is NonNullable<typeof league> =>
@@ -288,7 +288,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                       key={league._id}
                       to="/leagues/$slug"
                       params={{ slug: league.slug }}
-                      className="flex items-center justify-between px-1 py-4 transition-colors hover:bg-surface-muted/35 sm:px-3"
+                      className="flex items-center justify-between border-l-4 border-broadcast-edge bg-broadcast-row px-3 py-4 transition-colors hover:bg-broadcast-hover"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">

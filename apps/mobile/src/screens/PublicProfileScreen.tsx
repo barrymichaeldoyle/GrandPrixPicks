@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import { useQuery } from '../integrations/convex/query';
 
+import { BroadcastField } from '../components/ui/Broadcast';
 import { Avatar } from '../components/ui/Avatar';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -86,7 +87,8 @@ export function PublicProfileView({ username }: { username: string }) {
       contentContainerClassName="gap-[22px] px-4 pb-10 pt-4"
       contentContainerStyle={READABLE_COLUMN}
     >
-      <View className="flex-row items-center gap-4">
+      <View className="flex-row items-center gap-4 p-4">
+        <BroadcastField />
         <Avatar
           imageUrl={profile.avatarUrl ?? undefined}
           name={displayName}
@@ -95,7 +97,7 @@ export function PublicProfileView({ username }: { username: string }) {
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1">
             <Text
-              className="text-foreground shrink text-[22px] font-extrabold"
+              className="shrink text-[22px] font-black text-white italic"
               numberOfLines={1}
             >
               {displayName}
@@ -116,7 +118,7 @@ export function PublicProfileView({ username }: { username: string }) {
                 }
               >
                 <Ionicons
-                  color={colors.textMuted}
+                  color={colors.broadcastMuted}
                   name="settings-outline"
                   size={18}
                 />
@@ -124,14 +126,16 @@ export function PublicProfileView({ username }: { username: string }) {
             ) : null}
           </View>
           {profile.username ? (
-            <Text className="text-muted text-sm">@{profile.username}</Text>
+            <Text className="text-sm text-broadcast-muted">
+              @{profile.username}
+            </Text>
           ) : null}
         </View>
       </View>
 
       {/* A blocked player's profile stops at the header. */}
       {blocked ? null : (
-        <View className="flex-row items-center justify-around">
+        <View className="flex-row items-center justify-around bg-broadcast-row py-2">
           <FollowCount
             count={followCounts?.followerCount}
             label="Followers"
@@ -165,8 +169,10 @@ export function PublicProfileView({ username }: { username: string }) {
 
       {stats && !blocked ? (
         <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">Season stats</Text>
-          <View className="flex-row items-center">
+          <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+            Season stats
+          </Text>
+          <View className="flex-row items-center bg-broadcast-row py-3">
             <StatCell label="Top 5 pts" value={stats.totalPoints} />
             <View className="h-7 w-px bg-border" />
             <StatCell

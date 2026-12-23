@@ -312,7 +312,7 @@ function NotificationsPage() {
           zero and pulled the whole list up under the finger that had just
           tapped it. */}
       <header className="mb-4 flex min-h-9 items-center justify-between gap-3 pointer-coarse:min-h-11">
-        <h1 className="gpp-label text-text-muted max-md:sr-only">
+        <h1 className="broadcast-field px-4 py-2 text-lg font-black text-white uppercase italic max-md:sr-only">
           Notifications
         </h1>
         {/* The unread lens sits here rather than above the list, which also
@@ -393,7 +393,7 @@ function NotificationsPage() {
               >
                 {group.label}
               </h2>
-              <ul className="divide-y divide-border/50 overflow-hidden rounded-lg border border-border bg-surface">
+              <ul className="divide-y-2 divide-page overflow-hidden bg-broadcast-row">
                 {group.notifications.map((notification) => (
                   <NotificationItem
                     key={notification._id}
@@ -434,7 +434,7 @@ function NotificationListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div
       aria-hidden
-      className="divide-y divide-border/50 overflow-hidden rounded-lg border border-border bg-surface"
+      className="divide-y-2 divide-page overflow-hidden bg-broadcast-row"
     >
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} className="flex items-start gap-3 px-4 py-3">

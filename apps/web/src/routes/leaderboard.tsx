@@ -454,7 +454,6 @@ function LeaderboardPage() {
       <FollowColumnProvider>
         <div className="mx-auto w-full max-w-4xl">
           <PageHeader
-            broadcast
             title="Leaderboard"
             subtitle={
               <>

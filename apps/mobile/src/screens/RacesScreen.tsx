@@ -85,7 +85,7 @@ export function RacesScreen() {
           <Pressable
             accessibilityLabel={`Round ${race.round}, ${race.name}${isNext ? ', next race' : ''}`}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 py-3 active:opacity-70"
+            className={`flex-row items-center gap-3 border-l-4 bg-broadcast-row px-3 py-3 active:opacity-70 ${isNext ? 'border-accent' : 'border-broadcast-edge'}`}
             onPress={() =>
               navigation.navigate('RaceDetail', { raceSlug: race.slug })
             }
@@ -98,7 +98,7 @@ export function RacesScreen() {
               </Text>
               <Text
                 className={`text-[15px] font-semibold ${isPast ? 'text-muted' : 'text-foreground'}`}
-                numberOfLines={1}
+                numberOfLines={2}
               >
                 {race.name}
               </Text>
@@ -125,5 +125,5 @@ export function RacesScreen() {
 
 /** Module scope: an inline component type remounted every separator per render. */
 function RowSeparator() {
-  return <View className="h-px bg-border" />;
+  return <View className="h-[3px] bg-page" />;
 }

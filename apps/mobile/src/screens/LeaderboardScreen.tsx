@@ -903,9 +903,9 @@ function BoardRow({
  */
 function rowFill(isViewer: boolean | undefined, selected: boolean): string {
   if (selected) {
-    return 'bg-surface-elevated';
+    return 'bg-broadcast-hover';
   }
-  return isViewer ? 'bg-accent/10' : '';
+  return isViewer ? 'bg-accent-muted' : 'bg-broadcast-row';
 }
 
 /**
@@ -914,7 +914,7 @@ function rowFill(isViewer: boolean | undefined, selected: boolean): string {
  * screen re-rendered (a page arriving, a filter changing).
  */
 function RowSeparator() {
-  return <View className="ml-[52px] h-px bg-border" />;
+  return <View className="h-[3px] bg-page" />;
 }
 
 function uniqueByUser(entries: Entry[]): Entry[] {

@@ -24,6 +24,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { NoUpcomingRaceCard } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
+import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 import { Avatar } from '../ui/Avatar';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
@@ -73,7 +74,7 @@ export function NoRaceHome() {
   if (gantry) {
     return (
       <>
-        <StartLights />
+        <StartLights signedIn={isSignedIn} />
         {offSeason ? (
           <>
             <OffSeasonCard offSeason={offSeason} />
@@ -113,15 +114,13 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
   const bestWeekend = viewer?.bestWeekend ?? null;
 
   return (
-    <View className="overflow-hidden border-b border-border bg-surface">
+    <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
       <SlantedStripe />
       <View className="px-4 py-4">
-        <Text
-          accessibilityRole="header"
-          className="text-foreground text-xl font-semibold"
-        >
+        <BroadcastField />
+        <BroadcastTitle compact>
           {offSeasonTitle(season, viewer !== null)}
-        </Text>
+        </BroadcastTitle>
       </View>
 
       <View>
@@ -221,7 +220,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
       {viewer && username ? (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
           onPress={() => {
             void WebBrowser.openBrowserAsync(
               siteUrl(seasonRecapPath(username, season)),
@@ -236,7 +235,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
       ) : (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
           onPress={() =>
             rootNav.navigate('LeaderboardTab', {
               screen: 'LeaderboardMain',

@@ -171,7 +171,7 @@ function LeagueSettingsContent({
           </Link>
         </Button>
 
-        <h1 className="mb-1 text-3xl font-semibold text-text">
+        <h1 className="broadcast-field broadcast-title mb-2 px-4 py-5 text-white sm:px-6 sm:py-6">
           League Settings
         </h1>
         <p className="mb-6 text-text-muted">{league.name}</p>

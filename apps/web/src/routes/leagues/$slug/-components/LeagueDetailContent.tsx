@@ -59,8 +59,10 @@ export function LeagueDetailContent({ league }: { league: League }) {
               </Button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold text-text">{league.name}</h1>
+          <div className="broadcast-field flex flex-wrap items-center gap-2 px-4 py-5 sm:px-6 sm:py-6">
+            <h1 className="text-3xl font-black wrap-anywhere text-white italic">
+              {league.name}
+            </h1>
             {isAdmin && <Crown className="h-5 w-5 text-warning" />}
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${

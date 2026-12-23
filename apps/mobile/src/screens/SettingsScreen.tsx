@@ -560,7 +560,7 @@ export function SettingsScreen() {
 
         <View className="gap-1.5">
           <Text className="text-muted text-xs font-medium">Time format</Text>
-          <View className="flex-row rounded-md border border-border bg-surface-elevated p-[3px]">
+          <View className="flex-row rounded-sm border border-broadcast-edge bg-broadcast-base p-[3px]">
             <Pressable
               accessibilityRole="button"
               onPress={() => handleTimeFormatSelect('en-US')}
@@ -588,7 +588,7 @@ export function SettingsScreen() {
 
         <View className="gap-1.5">
           <Text className="text-muted text-xs font-medium">Units</Text>
-          <View className="flex-row rounded-md border border-border bg-surface-elevated p-[3px]">
+          <View className="flex-row rounded-sm border border-broadcast-edge bg-broadcast-base p-[3px]">
             {UNIT_SYSTEMS.map((system) => (
               <Pressable
                 key={system}
@@ -828,7 +828,9 @@ function SettingsSection({
   });
   return (
     <View className="gap-2.5">
-      <Text className="text-muted pb-0.5 text-xs font-medium">{title}</Text>
+      <Text className="pb-0.5 text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+        {title}
+      </Text>
       <View>{withDividers}</View>
     </View>
   );

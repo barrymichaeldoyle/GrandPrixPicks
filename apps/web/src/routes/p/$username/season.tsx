@@ -345,7 +345,7 @@ function SeasonRecapPage() {
           </Link>
         </Button>
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="broadcast-field mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <Avatar
               avatarUrl={recap.player.avatarUrl}
@@ -353,7 +353,7 @@ function SeasonRecapPage() {
               size="lg"
             />
             <div className="min-w-0">
-              <h1 className="font-title text-xl font-semibold text-text sm:text-2xl lg:text-3xl">
+              <h1 className="font-title text-xl font-black wrap-anywhere text-white italic sm:text-2xl lg:text-3xl">
                 {title}
               </h1>
               {isChampion ? (

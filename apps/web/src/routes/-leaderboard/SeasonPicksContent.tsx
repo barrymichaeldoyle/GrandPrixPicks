@@ -78,7 +78,7 @@ export function SeasonPicksBoard({
         {status}
       </p>
       <div className="overflow-hidden rounded-lg border border-border bg-surface">
-        <table className="w-full table-fixed">
+        <table className="broadcast-table w-full table-fixed">
           <thead>
             <tr className="border-b border-border">
               <th className="w-14 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">
@@ -105,6 +105,7 @@ export function SeasonPicksBoard({
                   className={`border-b border-border last:border-0 ${
                     isViewer ? 'bg-surface-elevated' : ''
                   }`}
+                  data-viewer={isViewer}
                   data-testid="season-picks-entry"
                 >
                   <td

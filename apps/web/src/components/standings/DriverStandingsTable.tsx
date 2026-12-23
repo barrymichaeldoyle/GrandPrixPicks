@@ -28,15 +28,15 @@ export function DriverStandingsTable({
 }) {
   return (
     <StandingsTableFrame label={`${season} drivers' championship table`}>
-      <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
+      <table className="broadcast-table w-full min-w-[18rem] table-fixed text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Drivers' Championship standings after round{' '}
           {roundsScored}, with each driver's position change since the previous
           round, team, race wins, podium finishes, points and gap to the leader.
         </caption>
         <thead>
-          <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
-            <th scope="col" className="w-9 px-2 py-2.5 sm:w-14 sm:px-3">
+          <tr className="text-left text-xs font-semibold text-text-muted">
+            <th scope="col" className="w-11 px-2 py-2.5 sm:w-14 sm:px-3">
               Pos
             </th>
             {/* Named in full for a screen reader; the column itself is three
@@ -103,16 +103,18 @@ export function DriverStandingsTable({
                     {/* The badge carries the team colour, which is the row's
                         only use of colour and never its only signal: the team
                         has a column of its own. */}
-                    <DriverBadge
-                      code={driver.code}
-                      team={driver.team}
-                      displayName={driver.displayName}
-                      number={driver.number}
-                      nationality={driver.nationality}
-                      size="sm"
-                      prerenderTooltip={false}
-                    />
-                    <span className="min-w-0 font-medium text-text">
+                    <span className="hidden @min-[21rem]:inline-flex">
+                      <DriverBadge
+                        code={driver.code}
+                        team={driver.team}
+                        displayName={driver.displayName}
+                        number={driver.number}
+                        nationality={driver.nationality}
+                        size="sm"
+                        prerenderTooltip={false}
+                      />
+                    </span>
+                    <span className="min-w-0 font-medium wrap-anywhere text-text">
                       {driver.displayName}
                       {footnoteId ? (
                         <a

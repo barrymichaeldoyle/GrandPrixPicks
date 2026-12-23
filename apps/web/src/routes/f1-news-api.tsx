@@ -248,11 +248,12 @@ function NewsApiPage() {
           className={`${frameClass} grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end`}
         >
           <div className="min-w-0">
-            <h1 id="news-api-title" className="text-text">
-              <span className="gpp-display block">F1 news</span>
-              <span className="gpp-display gpp-display-light mt-[0.12em] block text-text-muted">
-                API
-              </span>
+            <h1
+              id="news-api-title"
+              className="broadcast-field broadcast-title px-4 py-5 text-white sm:px-6 sm:py-6"
+            >
+              <span className="block">F1 news</span>
+              <span className="mt-[0.12em] block text-accent">API</span>
             </h1>
             <p className="gpp-reading-copy-lg mt-6 max-w-xl text-text-muted">
               Formula 1 news as JSON, from Grand Prix Picks, the F1 prediction

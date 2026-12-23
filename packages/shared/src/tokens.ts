@@ -40,6 +40,16 @@ export const colors = {
   surfaceHover: '#292a2e',
   surfaceSunken: '#0c0d0f',
 
+  // Race graphics, timing sheets and section headers.
+  broadcastBlue: '#1738cc',
+  broadcastDeep: '#102eae',
+  broadcastFlash: '#254aff',
+  broadcastBase: '#09142a',
+  broadcastRow: '#14243f',
+  broadcastHover: '#20385c',
+  broadcastEdge: '#415d88',
+  broadcastMuted: '#e1eaff',
+
   // Borders — the only elevation mechanism the system has.
   border: '#2c2d31',
   borderStrong: '#3a3b41',

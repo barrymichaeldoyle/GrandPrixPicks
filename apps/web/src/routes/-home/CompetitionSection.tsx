@@ -105,7 +105,7 @@ function GlobalBoard({ board }: { board: WeekendBoard | null }) {
     : null;
 
   return (
-    <article className="flex min-h-full flex-col border border-border bg-[#14243f]">
+    <article className="flex min-h-full flex-col border border-border bg-broadcast-row">
       <BoardHeader
         title={board ? board.raceName : 'Global leaderboard'}
         countryCode={countryCode}

@@ -46,7 +46,7 @@ export function NextSeasonCalendar() {
   }
 
   return (
-    <View className="border-b border-border bg-surface">
+    <View className="border-b border-broadcast-base bg-broadcast-row">
       <View className="px-4 pt-4 pb-1">
         <Text accessibilityRole="header" className="text-muted text-xs">
           {current.season} calendar
@@ -63,7 +63,7 @@ export function NextSeasonCalendar() {
           <Pressable
             accessibilityLabel={`${name}${race.hasSprint ? ', sprint weekend' : ''}, ${date}`}
             accessibilityRole="link"
-            className="min-h-11 flex-row items-center gap-3 border-t border-border px-4 py-2 active:bg-surface-elevated"
+            className="min-h-11 flex-row items-center gap-3 border-t border-border px-4 py-2 active:bg-broadcast-hover"
             key={race.slug}
             onPress={() =>
               navigation.navigate('RaceDetail', { raceSlug: race.slug })
@@ -85,7 +85,7 @@ export function NextSeasonCalendar() {
       })}
       <Pressable
         accessibilityRole="link"
-        className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+        className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
         onPress={() => rootNav.navigate('MoreTab', { screen: 'Races' })}
       >
         <Text className="text-xs font-semibold text-accent">Full calendar</Text>

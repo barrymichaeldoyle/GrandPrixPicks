@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { TAB_CHROME_HEIGHT } from '../../lib/hideOnScroll';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
+import { BroadcastField } from './Broadcast';
 import { BrandMark } from './BrandMark';
 import { OfflineBanner } from './OfflineBanner';
 
@@ -22,7 +23,7 @@ type TabChromeProps = {
  * via a negative margin, so the inner layout never squashes.
  */
 export function TabChrome({ brand, title, action }: TabChromeProps) {
-  const { titleFontFamily } = useTypography();
+  const { titleFontFamily, broadcastFontFamily } = useTypography();
 
   return (
     <View
@@ -30,6 +31,7 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
       className="flex-row items-center justify-between gap-3 border-b border-border bg-page px-4"
       style={{ height: TAB_CHROME_HEIGHT }}
     >
+      {!brand && <BroadcastField />}
       {brand ? (
         <View
           accessibilityLabel="Grand Prix Picks"
@@ -49,9 +51,9 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
         </View>
       ) : (
         <Text
-          className="text-foreground min-w-0 flex-1 text-[17px] font-semibold"
+          className="text-foreground min-w-0 flex-1 text-[17px] uppercase"
           numberOfLines={1}
-          style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
+          style={{ fontFamily: broadcastFontFamily }}
         >
           {title}
         </Text>

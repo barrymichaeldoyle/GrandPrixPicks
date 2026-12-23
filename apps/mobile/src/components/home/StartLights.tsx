@@ -23,6 +23,7 @@ import { announcedAtFromStatus } from '../../lib/seasonPicks';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
+import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 
 /** A beat of darkness, then one pod per second, as a real start runs. */
 const FIRST_LIGHT_MS = 1000;
@@ -47,10 +48,10 @@ export function startLightsDue(now: number): boolean {
  * per second when Home opens; then the count to round 1 and where season
  * picks stand. The finished season's card sits under it.
  */
-export function StartLights() {
+export function StartLights({ signedIn }: { signedIn: boolean }) {
   // Read once per mount: the lights and the day count move at most daily.
   const [now] = useState(() => Date.now());
-  const { titleFontFamily } = useTypography();
+
   const opener = NEXT_SEASON_OPENER;
   // The announcement is the backend's (the bundle's switch only moves with a
   // store release), so guests ask too: the gantry is theirs as well.
@@ -60,10 +61,11 @@ export function StartLights() {
   );
   const lights = startLights(now, opener.season, opener, announcedAt);
   const days = daysUntilRaceDay(opener.raceDate, now);
-  const sentence = seasonPicksSentence(
-    seasonPicksPhase(now, opener.season, announcedAt),
-    opener.season,
-  );
+  const phase = seasonPicksPhase(now, opener.season, announcedAt);
+  const announcement =
+    signedIn && phase?.phase === 'open'
+      ? null
+      : seasonPicksSentence(phase, opener.season);
   const raceDay = new Intl.DateTimeFormat('en-GB', {
     weekday: 'short',
     day: 'numeric',
@@ -75,7 +77,8 @@ export function StartLights() {
   let litOrder = 0;
 
   return (
-    <View className="border-b border-border bg-page px-4 pt-6 pb-6">
+    <View className="border-b border-border bg-page px-4 py-5">
+      <BroadcastField />
       <View
         accessible
         accessibilityLabel={`On the way to ${opener.season}: ${lights
@@ -86,7 +89,7 @@ export function StartLights() {
               }`,
           )
           .join('. ')}`}
-        className="flex-row justify-center gap-2"
+        className="mx-auto w-full max-w-[360px] flex-row justify-center gap-1"
       >
         {lights.map((light) => (
           <Pod
@@ -97,32 +100,18 @@ export function StartLights() {
         ))}
       </View>
 
-      <Text
-        accessibilityRole="header"
-        className="text-foreground mt-6 text-center text-4xl leading-tight"
-        maxFontSizeMultiplier={1.4}
-        style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
-      >
-        {'Lights out in '}
-        <Text className="text-accent">
-          {days} {days === 1 ? 'day' : 'days'}
+      <View className="mt-5">
+        <BroadcastTitle>
+          {announcement?.lead ??
+            `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`}
+        </BroadcastTitle>
+        <Text className="mt-2 text-sm leading-5 text-white">
+          {announcement && phase
+            ? `Predict the ${opener.season} championship Top 5 and every team-mate battle before testing starts on ${phase.locks}. `
+            : null}
+          {opener.name} Grand Prix · {raceDay}
         </Text>
-      </Text>
-
-      <Text className="text-muted mt-3 text-center text-sm leading-5">
-        {sentence ? (
-          <>
-            <Text className="text-foreground">{sentence.lead}</Text>
-            {`${sentence.rest} `}
-          </>
-        ) : (
-          `Predict the F1 Top 5 in ${opener.season}. `
-        )}
-        {'Round 1 is the '}
-        <Text className="text-foreground">{opener.name} Grand Prix</Text>
-        {' on '}
-        <Text className="text-foreground">{raceDay}</Text>.
-      </Text>
+      </View>
     </View>
   );
 }
@@ -130,14 +119,14 @@ export function StartLights() {
 function Pod({ light, order }: { light: StartLight; order: number }) {
   const { numeralFontFamily } = useTypography();
   return (
-    <View className="w-16 items-center">
+    <View className="min-w-0 flex-1 items-center">
       <View className="gap-1.5 rounded-lg border border-border bg-surface-sunken p-1.5">
         <Bulb lit={light.lit} order={order} />
         <Bulb lit={light.lit} order={order} />
       </View>
       <Text
         className={`mt-2 text-center text-[10px] leading-tight ${
-          light.lit ? 'text-foreground' : 'text-muted'
+          light.lit ? 'text-white' : 'text-broadcast-muted'
         }`}
         maxFontSizeMultiplier={1.3}
         style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}

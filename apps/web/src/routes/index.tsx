@@ -375,7 +375,7 @@ function PublicLandingPage() {
 
   return (
     <>
-      <div className="bg-page">
+      <div className="landing-page bg-broadcast-base">
         {/* The hero follows the calendar's next open session, so it
             re-labels itself each race week with no manual edit: the race,
             which session locks next, its schedule, forecast and news. */}

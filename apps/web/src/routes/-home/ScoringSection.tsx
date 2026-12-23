@@ -67,9 +67,9 @@ export function ScoringSection() {
   return (
     <section
       aria-labelledby="landing-scoring-heading"
-      className="border-t border-border py-8 sm:py-12"
+      className="py-10 sm:py-16"
     >
-      <div className="mx-auto w-full max-w-(--page-max) px-4">
+      <div className="landing-frame">
         <h2 id="landing-scoring-heading" className="broadcast-title">
           How scoring works
         </h2>
@@ -79,7 +79,7 @@ export function ScoringSection() {
         </p>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <ScoringBands className="order-last" />
+          <ScoringBands className="landing-bands" />
 
           <div className="max-w-2xl">
             <table className="broadcast-table w-full text-left text-sm">
@@ -165,7 +165,7 @@ export function ScoringSection() {
           </p>
           <Link
             to="/how-to-play"
-            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline"
             onClick={() =>
               captureAnalyticsEvent('landing_scoring_rules_clicked', {
                 source: 'landing_scoring',

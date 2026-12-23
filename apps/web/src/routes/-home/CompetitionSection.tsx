@@ -82,8 +82,8 @@ function BoardHeader({
   countryCode?: string | null;
 }) {
   return (
-    <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-      <h3 className="flex items-center gap-2 font-semibold text-text">
+    <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-broadcast-base px-4 py-3">
+      <h3 className="flex items-center gap-2 font-bold text-white uppercase italic">
         {countryCode ? <Flag code={countryCode} size="sm" /> : null}
         {title}
       </h3>
@@ -105,7 +105,7 @@ function GlobalBoard({ board }: { board: WeekendBoard | null }) {
     : null;
 
   return (
-    <article className="flex min-h-full flex-col border border-border bg-broadcast-row">
+    <article className="flex min-h-full flex-col bg-broadcast-row">
       <BoardHeader
         title={board ? board.raceName : 'Global leaderboard'}
         countryCode={countryCode}
@@ -118,7 +118,7 @@ function GlobalBoard({ board }: { board: WeekendBoard | null }) {
           {board.players.map((player) => (
             <li
               key={player.userId}
-              className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0"
+              className="flex items-center gap-3 border-b border-broadcast-base px-4 py-3 last:border-b-0"
             >
               <RankCell rank={player.rank} />
               <PlayerAvatar name={player.username} url={player.avatarUrl} />
@@ -134,10 +134,10 @@ function GlobalBoard({ board }: { board: WeekendBoard | null }) {
           Weekend standings appear once the first session is scored.
         </p>
       )}
-      <div className="mt-auto flex min-h-16 items-center justify-end border-t border-border px-4 py-3">
+      <div className="mt-auto flex min-h-16 items-center justify-end border-t border-broadcast-base px-4 py-3">
         <Link
           to="/leaderboard"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline"
           onClick={() =>
             captureAnalyticsEvent('landing_global_leaderboard_clicked', {
               source: 'landing_competition',
@@ -166,12 +166,12 @@ export function CompetitionSection({
   return (
     <section
       aria-labelledby="landing-competition-heading"
-      className="border-t border-border py-8 sm:py-12"
+      className="border-t border-white/10 py-10 sm:py-16"
     >
       {/* `grid-cols-1`, not a bare `grid`: an implicit track sizes to its
           content, and one long username in the board widened the column past
           a phone's screen, clipping the heading and the button beside it. */}
-      <div className="mx-auto grid w-full max-w-(--page-max) grid-cols-1 gap-8 px-4 md:grid-cols-2 md:gap-12">
+      <div className="landing-frame grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
         <div>
           {/*
            * Two facts, each said once: the weekend resets, and one save reaches

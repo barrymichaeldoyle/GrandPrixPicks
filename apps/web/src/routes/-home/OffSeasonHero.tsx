@@ -80,15 +80,15 @@ export function OffSeasonHero({
 
   return (
     <section aria-labelledby="landing-hero-title" data-landing-hero-cta="true">
-      <div className="broadcast-field">
-        <div className="mx-auto grid max-w-(--page-max) items-center gap-7 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10 lg:py-16">
+      <div className="season-grid">
+        <div className="landing-frame grid grid-cols-1 items-center gap-10 py-9 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
           <div>
-            <p className="gpp-mono text-xs font-semibold tracking-wider text-white uppercase">
+            <p className="gpp-mono flex items-center gap-3 text-xs font-semibold tracking-widest text-white uppercase before:h-3 before:w-5 before:-skew-x-20 before:bg-accent">
               {nextSeason} · F1 predictions
             </p>
             <h1
               id="landing-hero-title"
-              className="mt-4 text-[clamp(2.25rem,5.7vw,5rem)] leading-[0.96] font-black tracking-display text-balance text-white uppercase italic"
+              className="mt-4 text-[clamp(1.875rem,9.5vw,4.75rem)] leading-[0.96] font-black tracking-display text-balance wrap-anywhere text-white uppercase italic lg:text-[clamp(3rem,5.25vw,4.75rem)]"
             >
               {seasonPicks ? (
                 <>
@@ -122,6 +122,35 @@ export function OffSeasonHero({
                 <>Predict the F1 Top 5 in {nextSeason}.</>
               ) : null}
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+              {seasonPicks?.phase === 'open' ? (
+                <GuestSeasonPicks season={nextSeason} />
+              ) : (
+                <OffSeasonReminder
+                  season={nextSeason}
+                  className="w-full max-w-lg"
+                />
+              )}
+              <div className="flex flex-wrap items-center gap-x-5 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+                <Link
+                  to="/f1-2027-calendar"
+                  onClick={() =>
+                    captureAnalyticsEvent('landing_hero_cta_clicked', {
+                      placement: 'off_season_calendar',
+                    })
+                  }
+                  className="font-semibold text-white hover:text-accent"
+                >
+                  {nextSeason} calendar
+                </Link>
+                <Link
+                  to="/how-to-play"
+                  className="font-semibold text-white hover:text-accent"
+                >
+                  How to play
+                </Link>
+              </div>
+            </div>
           </div>
           <div className="min-w-0">
             <ol
@@ -142,7 +171,7 @@ export function OffSeasonHero({
                       <span className="gpp-start-light-bulb" />
                       <span className="gpp-start-light-bulb" />
                     </span>
-                    <span className="gpp-mono mt-2.5 block text-[0.6875rem] leading-tight text-white sm:text-xs">
+                    <span className="gpp-mono mt-2.5 block text-[0.625rem] leading-tight text-white min-[360px]:text-[0.6875rem] sm:text-xs">
                       <span
                         className={
                           light === nextLight
@@ -165,7 +194,7 @@ export function OffSeasonHero({
             </ol>
 
             {opener && (
-              <p className="mt-5 text-center text-sm font-medium text-white">
+              <p className="mx-auto mt-6 w-fit border-t border-white/30 px-1 pt-4 text-center text-xs font-semibold text-white sm:text-sm">
                 Round {opener.round.round} · {opener.round.name} Grand Prix ·{' '}
                 {formatRaceDay(opener.round.raceDate)}
               </p>
@@ -173,72 +202,41 @@ export function OffSeasonHero({
           </div>
         </div>
       </div>
-      <div className="bg-broadcast-base">
-        <div className="mx-auto grid max-w-(--page-max) items-center gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10">
-          <div>
-            {seasonPicks?.phase === 'open' ? (
-              <GuestSeasonPicks season={nextSeason} />
-            ) : (
-              <OffSeasonReminder
-                season={nextSeason}
-                className="w-full max-w-lg"
-              />
-            )}
-            <div className="mt-2 flex flex-wrap items-center gap-x-5 text-sm [&_a]:inline-flex [&_a]:min-h-11">
-              <Link
-                to="/f1-2027-calendar"
-                onClick={() =>
-                  captureAnalyticsEvent('landing_hero_cta_clicked', {
-                    placement: 'off_season_calendar',
-                  })
-                }
-                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-              >
-                {nextSeason} calendar
-              </Link>
-              <Link
-                to="/how-to-play"
-                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-              >
-                How to play
-              </Link>
-            </div>
-          </div>
-          {podium && players.length > 0 && (
-            <div className="min-w-0">
-              <Link
-                to="/leaderboard"
-                search={{ time: 'season' }}
-                className="mb-2 inline-flex min-h-8 items-center gap-2 font-bold text-white uppercase italic hover:text-accent"
-              >
-                {podium.season} final standings <span aria-hidden>→</span>
-              </Link>
-              <ol className="grid gap-1">
-                {players.map((player) => (
-                  <li key={player.userId}>
-                    <Link
-                      to="/p/$username"
-                      params={{ username: player.username }}
-                      search={{ from: undefined, fromLabel: undefined }}
-                      className="flex min-h-11 items-center gap-3 bg-broadcast-row pr-4 text-sm font-semibold hover:bg-broadcast-hover"
+      {podium && players.length > 0 && (
+        <div className="border-y border-white/10 bg-broadcast-row">
+          <div className="landing-frame grid grid-cols-1 items-center gap-2 py-3 lg:grid-cols-[auto_1fr] lg:gap-8 lg:py-5">
+            <Link
+              to="/leaderboard"
+              search={{ time: 'season' }}
+              className="inline-flex min-h-9 items-center gap-2 text-sm font-black text-white uppercase italic hover:text-accent"
+            >
+              {podium.season} final standings <span aria-hidden>→</span>
+            </Link>
+            <ol className="grid grid-cols-1 gap-1 md:grid-cols-3 md:gap-4">
+              {players.map((player) => (
+                <li key={player.userId} className="min-w-0">
+                  <Link
+                    to="/p/$username"
+                    params={{ username: player.username }}
+                    search={{ from: undefined, fromLabel: undefined }}
+                    className="flex min-h-11 items-center gap-3 bg-broadcast-base pr-3 text-sm font-semibold hover:bg-broadcast-hover"
+                  >
+                    <span
+                      className={`gpp-mono grid min-h-11 w-10 shrink-0 place-items-center ${podiumClasses(player.rank) ?? 'text-text'}`}
                     >
-                      <span
-                        className={`gpp-mono grid min-h-11 w-12 shrink-0 place-items-center ${podiumClasses(player.rank) ?? 'text-text'}`}
-                      >
-                        P{player.rank}
-                      </span>
-                      <span className="truncate">{player.username}</span>
-                      <span className="gpp-mono ml-auto shrink-0">
-                        {POINTS.format(player.points)} pts
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+                      P{player.rank}
+                    </span>
+                    <span className="truncate">{player.username}</span>
+                    <span className="gpp-mono ml-auto shrink-0">
+                      {POINTS.format(player.points)} pts
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

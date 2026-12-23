@@ -43,8 +43,7 @@ iPhone status bar.
 
 ## Data safety
 
-Drafted from the code on 2026-12-22 and the App Store labels in `STORE.md`.
-Read it against the form before publishing.
+Checked against the code on 2026-12-23.
 
 - Data is encrypted in transit: yes.
 - Users can ask for deletion: yes, in the app at Settings, Delete account.
@@ -54,17 +53,21 @@ Read it against the form before publishing.
   Expo process it for the app, which Play counts as service providers rather
   than sharing.
 
-| Play data type      | From                   | Purpose           | Required |
-| ------------------- | ---------------------- | ----------------- | -------- |
-| Name                | Display name (Clerk)   | App functionality | Optional |
-| Email address       | Clerk                  | Account           | Yes      |
-| User IDs            | Clerk ID, username     | Account           | Yes      |
-| Photos              | Google profile picture | App functionality | Optional |
-| Other user content  | Picks                  | App functionality | Yes      |
-| App interactions    | PostHog, opt-in        | Analytics         | Optional |
-| Crash logs          | Sentry                 | App functionality | Yes      |
-| Diagnostics         | Sentry                 | App functionality | Yes      |
-| Device or other IDs | Expo push token        | App functionality | Optional |
+| Play data type               | From                                                   | Purpose                                                   | Required |
+| ---------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | -------- |
+| Approximate location         | City from the IP address (Sentry; PostHog if opted in) | Analytics                                                 | Yes      |
+| Name                         | Display name (Clerk; PostHog if opted in)              | App functionality, analytics, account                     | Optional |
+| Email address                | Clerk; PostHog if opted in                             | App functionality, analytics, developer messages, account | Yes      |
+| User IDs                     | Clerk ID, username                                     | App functionality, analytics, account                     | Yes      |
+| Other user-generated content | Picks                                                  | App functionality                                         | Yes      |
+| App interactions             | PostHog, opt-in                                        | Analytics                                                 | Optional |
+| Crash logs                   | Sentry                                                 | Analytics (Play's word for finding crashes)               | Yes      |
+| Diagnostics                  | Sentry                                                 | Analytics                                                 | Yes      |
+| Device or other IDs          | Sentry install ID, Expo push token                     | App functionality, analytics                              | Yes      |
+
+Photos are not declared: the app cannot upload one. The account deletion link is
+`https://grandprixpicks.com/privacy#delete-account`. Entered in Play Console as
+a draft on 2026-12-23.
 
 ## Setting it up
 

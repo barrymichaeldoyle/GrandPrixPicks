@@ -50,10 +50,7 @@ const itemClass =
 
 export function QuickLinksCard() {
   return (
-    <nav
-      aria-label="Quick links"
-      className="rounded-lg border border-border bg-surface p-2"
-    >
+    <nav aria-label="Quick links" className="rounded-sm bg-surface p-2">
       <ul className="space-y-0.5">
         {gameLinks.map(({ to, label, icon: Icon }) => (
           <li key={to}>

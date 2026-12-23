@@ -7,6 +7,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
+import { useRef, useLayoutEffect } from 'react';
+import { MobilePickSummary } from './MobilePickSummary';
 import type { RosterDriver } from '@/lib/roster';
 import { pickPool } from '@/lib/roster';
 import { emptySlotId } from './dndIds';
@@ -42,6 +44,57 @@ export function Top5Picker({
   picks: Id<'drivers'>[];
   onChange: (picks: Id<'drivers'>[]) => void;
 }) {
+  const review = useRef<HTMLDivElement>(null);
+  const reviewId = id + '-review';
+  const pickedDrivers = picks.flatMap(
+    (pick) => drivers.find((driver) => driver._id === pick) ?? [],
+  );
+  const previousCount = useRef(picks.length);
+
+  function showOrder(position?: number) {
+    const list = review.current;
+    if (!list) {
+      return;
+    }
+    const row = position
+      ? list.querySelector<HTMLElement>(
+          `[data-testid="picked-driver-${position}"]`,
+        )
+      : null;
+    (row ?? list).scrollIntoView?.({ block: 'start' });
+    (
+      row?.querySelector<HTMLElement>(
+        '[aria-roledescription="sortable"], [data-testid^="remove-pick-"]',
+      ) ?? list
+    ).focus({
+      preventScroll: true,
+    });
+  }
+
+  // The stacked pool disappears at five. Keep focus in the editor and
+  // bring the order into view even when the last pick was far down the grid.
+  useLayoutEffect(() => {
+    const previous = previousCount.current;
+    previousCount.current = picks.length;
+    const columns = review.current?.parentElement;
+    if (!columns || columns.clientWidth >= 875) {
+      return;
+    }
+    if (previous < 5 && picks.length === 5) {
+      showOrder();
+    } else if (previous === 5 && picks.length < 5) {
+      const pool = columns.querySelector<HTMLElement>(
+        '[data-testid="driver-pool"]',
+      );
+      pool?.scrollIntoView?.({ block: 'start' });
+      pool
+        ?.querySelector<HTMLButtonElement>(
+          '[data-testid="driver-selection"] button:enabled',
+        )
+        ?.focus({ preventScroll: true });
+    }
+  }, [picks.length]);
+
   const sensors = useTop5Sensors();
   const driverSlotTooltip = useDriverSlotTooltip(false);
 
@@ -101,16 +154,22 @@ export function Top5Picker({
       <div className="@container">
         <div className="flex flex-col gap-4 sm:gap-6 @min-[875px]:flex-row @min-[875px]:items-start @min-[875px]:gap-8">
           <div
+            ref={review}
+            id={reviewId}
+            tabIndex={-1}
+            role="region"
+            aria-label="Review your Top 5"
             data-testid="your-picks"
-            className="@min-[875px]:w-[min(100%,380px)] @min-[875px]:min-w-0 @min-[875px]:shrink-0"
+            className="order-2 scroll-mt-3 @min-[875px]:order-1 @min-[875px]:w-[min(100%,380px)] @min-[875px]:min-w-0 @min-[875px]:shrink-0"
           >
             <PicksListHeader
               hidePicksHeading={false}
+              showTapHint={false}
               pickCount={picks.length}
               pickStatus={pickStatus}
               inlineSaveStatus={null}
             />
-            <div className="flex overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="flex overflow-hidden rounded-sm border border-border bg-surface">
               <PickPositionGutter pickCount={picks.length} />
               <SortableContext
                 items={picks}
@@ -150,7 +209,14 @@ export function Top5Picker({
           <DriverPoolSection
             drivers={pickPool(drivers)}
             picks={picks}
-            mobileActionFirst={false}
+            mobileActionFirst
+            summary={
+              <MobilePickSummary
+                drivers={pickedDrivers}
+                reviewId={reviewId}
+                onReview={showOrder}
+              />
+            }
             pickStatus={null}
             onAddDriver={(driverId) => add(driverId)}
           />

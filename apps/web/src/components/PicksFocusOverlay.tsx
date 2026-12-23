@@ -184,7 +184,7 @@ export function PicksFocusOverlay({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="flex h-full w-full flex-col bg-page outline-none sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border"
+            className="flex h-full w-full flex-col bg-page outline-none sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:overflow-hidden sm:rounded-lg sm:border sm:border-border"
             // One gesture that works at both sizes: a small rise on the way in
             // and a settle back on the way out. The panel is the whole screen
             // on a phone, where anything larger reads as the page itself
@@ -202,17 +202,17 @@ export function PicksFocusOverlay({
             {/* A div, not a <header>: outside a sectioning element a header
                 is the page's banner landmark, so the dialog announced a second
                 one. The dialog is already named by the h2 below. */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-3 py-3 sm:px-6">
+            <div className="broadcast-field flex shrink-0 items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="min-w-0">
                   <h2
                     id={titleId}
-                    className="truncate text-lg font-semibold text-text"
+                    className="text-lg leading-tight font-black text-white uppercase italic sm:text-xl"
                   >
                     {title}
                   </h2>
                   {subtitle ? (
-                    <p className="truncate text-xs text-text-muted">
+                    <p className="mt-1 text-xs text-white sm:text-sm">
                       {subtitle}
                     </p>
                   ) : null}
@@ -223,7 +223,7 @@ export function PicksFocusOverlay({
                 onClick={requestClose}
                 aria-label="Close"
                 data-testid="picks-focus-close"
-                className="shrink-0 rounded-lg p-2 text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
+                className="grid size-11 shrink-0 place-items-center rounded-sm text-white transition-colors hover:bg-black/20"
               >
                 <X size={20} aria-hidden />
               </button>
@@ -237,7 +237,7 @@ export function PicksFocusOverlay({
             is the negative top padding: a sticky box stops at the padding
             edge, and content would show through the strip above it. */}
             <div
-              className={`min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-0 [--picks-sticky-top:-1rem] sm:px-6 sm:py-5 sm:[--picks-sticky-top:-1.25rem] ${
+              className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-4 pb-0 [--picks-sticky-top:-1rem] sm:px-6 sm:py-5 sm:[--picks-sticky-top:-1.25rem] ${
                 fillBody ? 'flex flex-col sm:block' : ''
               }`}
             >

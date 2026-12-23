@@ -9,11 +9,8 @@ import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
 /**
  * Five slots on one line, the Top 5 half of a saved prediction card.
  *
- * Same cell height as {@link H2HPicksBar} in its `quiet` tone, and the same
- * dress: dark surface, 3px team bar, light code. This bar only ever draws a
- * saved card, where all five cells are picks, so a team fill here said nothing
- * the cell did not already say, and five liveries beside eleven more were the
- * loudest thing on the page *. A driver who has lost the seat is struck through.
+ * Stack the position over the driver on phones. Team dots match the pool.
+ * A driver who has lost the seat is struck through.
  */
 export function TopFivePicksBar({
   picks,
@@ -52,7 +49,7 @@ export function TopFivePicksBar({
     >
       {pickedDrivers.map((driver, index) => {
         const racing = isRacing(driver);
-        const cellClassName = `gpp-team-bar flex h-9 w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1 pl-2 sm:h-7 ${
+        const cellClassName = `flex min-h-14 w-full min-w-0 flex-col justify-center items-center gap-1.5 rounded-sm bg-broadcast-row sm:min-h-11 sm:flex-row ${
           onEdit
             ? 'transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
             : ''
@@ -71,12 +68,16 @@ export function TopFivePicksBar({
               P{index + 1}
             </span>
             <span
-              className={`gpp-mono truncate text-xs leading-none ${
+              className={`gpp-mono flex items-center gap-1 text-sm leading-none ${
                 racing
                   ? 'font-semibold text-text'
                   : 'text-text-muted line-through'
               }`}
             >
+              <span
+                aria-hidden
+                className="size-1.5 rounded-full bg-[var(--team-colour)]"
+              />
               {driver.code}
             </span>
           </>

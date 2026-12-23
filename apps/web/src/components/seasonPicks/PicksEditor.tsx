@@ -3,7 +3,7 @@ import {
   teamChoices,
   toggleTeamSelection,
 } from '@grandprixpicks/shared/seasonPicksGrid';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { H2HMatchupGrid } from '@/components/H2HMatchupGrid';
@@ -50,6 +50,19 @@ export function PicksEditor({
   onCancel: () => void;
 }) {
   const [step, setStep] = useState<'top5' | 'teammates'>('top5');
+  const steps = useRef<HTMLOListElement>(null);
+  const previousStep = useRef(step);
+  useLayoutEffect(() => {
+    if (previousStep.current === step) {
+      return;
+    }
+    previousStep.current = step;
+    const active = steps.current?.querySelector<HTMLElement>(
+      '[aria-current="step"]',
+    );
+    active?.focus({ preventScroll: true });
+    steps.current?.scrollIntoView?.({ block: 'start' });
+  }, [step]);
   const [topFive, setTopFive] = useState(initialTopFive);
   const [selections, setSelections] =
     useState<TeamSelections>(initialSelections);
@@ -72,8 +85,15 @@ export function PicksEditor({
 
   return (
     <div data-testid={`${id}-editor`}>
-      <ol className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <li className="flex items-center gap-2">
+      <ol
+        ref={steps}
+        className="mb-3 grid scroll-mt-4 grid-cols-[1.4fr_1fr] gap-2 text-xs min-[360px]:text-sm"
+      >
+        <li
+          tabIndex={-1}
+          aria-current={step === 'top5' ? 'step' : undefined}
+          className="flex items-center gap-2 border-b-2 border-border pb-3 aria-[current=step]:border-accent"
+        >
           <StepBadge step={1} done={step === 'teammates'} />
           <span
             className={
@@ -83,7 +103,11 @@ export function PicksEditor({
             {top5Title}
           </span>
         </li>
-        <li className="flex items-center gap-2">
+        <li
+          tabIndex={-1}
+          aria-current={step === 'teammates' ? 'step' : undefined}
+          className="flex items-center gap-2 border-b-2 border-border pb-3 aria-[current=step]:border-accent"
+        >
           <StepBadge step={2} done={false} />
           <span
             className={
@@ -123,57 +147,60 @@ export function PicksEditor({
         </>
       )}
 
-      {failed ? (
-        <p className="mt-3 text-sm text-error" role="alert">
-          {errorMessage}
-        </p>
-      ) : null}
+      <div className="sticky bottom-0 z-20 -mx-3 mt-3 border-t border-border bg-surface-sunken px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-bottom-5 sm:-mx-6 sm:px-6 sm:py-3">
+        {failed ? (
+          <p className="mb-2 text-sm text-error" role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
 
-      {saveNote && step === 'teammates' ? (
-        <p className="mt-3 text-right text-sm text-text-muted">{saveNote}</p>
-      ) : null}
+        {saveNote && step === 'teammates' ? (
+          <p className="mb-2 text-right text-sm text-text-muted">{saveNote}</p>
+        ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-        <Button
-          variant="text"
-          size="sm"
-          onClick={onCancel}
-          disabled={saving}
-          className="mr-auto"
-        >
-          Cancel
-        </Button>
-        {step === 'top5' ? (
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 [&_button]:min-h-11 [&_button]:px-2 sm:[&_button]:px-4">
           <Button
+            variant="text"
             size="sm"
-            variant="primary"
-            disabled={topFive.length !== 5}
-            onClick={() => setStep('teammates')}
-            data-testid={`${id}-next`}
+            onClick={onCancel}
+            disabled={saving}
+            className="mr-auto"
           >
-            {topFive.length === 5 ? 'Next' : `${5 - topFive.length} left`}
+            Cancel
           </Button>
-        ) : (
-          <>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setStep('top5')}
-              disabled={saving}
-            >
-              Back
-            </Button>
+          {step === 'top5' ? (
             <Button
               size="sm"
               variant="primary"
-              onClick={() => void save()}
-              disabled={saving}
-              data-testid={`${id}-save`}
+              className="min-w-20 disabled:text-text-muted!"
+              disabled={topFive.length !== 5}
+              onClick={() => setStep('teammates')}
+              data-testid={`${id}-next`}
             >
-              {saving ? 'Saving…' : saveLabel}
+              {topFive.length === 5 ? 'Next' : `${5 - topFive.length} left`}
             </Button>
-          </>
-        )}
+          ) : (
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setStep('top5')}
+                disabled={saving}
+              >
+                Back
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => void save()}
+                disabled={saving}
+                data-testid={`${id}-save`}
+              >
+                {saving ? 'Saving…' : saveLabel}
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

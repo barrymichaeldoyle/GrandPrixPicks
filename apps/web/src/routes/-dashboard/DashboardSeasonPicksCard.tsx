@@ -72,16 +72,16 @@ export function DashboardSeasonPicksCard({
       aria-labelledby="dashboard-season-picks-title"
       data-testid="dashboard-season-picks-card"
     >
-      <div className="broadcast-field flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
+      <div className="broadcast-field flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
           <h2
             id="dashboard-season-picks-title"
-            className="text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
+            className="text-base leading-tight font-extrabold tracking-tight text-white uppercase italic min-[420px]:text-xl sm:text-2xl"
           >
             {picks ? `Your ${season} season picks` : `${season} season picks`}
           </h2>
           <p
-            className="mt-1 text-sm text-text-muted"
+            className="mt-2 text-xs font-medium text-white min-[420px]:text-sm"
             data-testid="season-picks-lock"
             suppressHydrationWarning
           >
@@ -90,8 +90,9 @@ export function DashboardSeasonPicksCard({
         </div>
         {open && picks ? (
           <Button
-            variant="text"
-            size="inline"
+            variant="secondary"
+            size="sm"
+            className="shrink-0 border-white/50 px-3! text-white"
             leftIcon={Pencil}
             onClick={startEditing}
             data-testid="season-picks-edit"
@@ -110,12 +111,14 @@ export function DashboardSeasonPicksCard({
             top5Title={SEASON_PICKS_TOP5_TITLE}
           />
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-4">
             <p className="text-sm text-text-muted">
               Pick the championship Top 5 and who finishes ahead at each team.
             </p>
             <Button
-              size="sm"
+              size="md"
+              rightIcon={ArrowRight}
+              className="w-full sm:w-fit"
               variant="primary"
               onClick={startEditing}
               data-testid="season-picks-start"

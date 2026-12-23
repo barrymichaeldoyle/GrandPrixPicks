@@ -60,7 +60,7 @@ function DraggableDriverCard({
        * text, with the state appended below as screen-reader-only.
        */
       /*
-       * Team colour is the 3px left bar until the driver is picked, then the
+       * Team colour is a dot next to the code until the driver is picked, then the
        * card's fill. Twenty-two saturated tiles was the loudest surface in the
        * app, so the pool stays neutral; the five a player chose light up in
        * their team's colour, which is the one thing on the grid that is
@@ -75,16 +75,13 @@ function DraggableDriverCard({
        * both identically made a picked driver read as "unavailable for some
        * reason" against twenty-one lookalikes.
        */
-      className={`gpp-team-bar flex min-h-14 w-full touch-manipulation items-center justify-start gap-2 rounded-sm border py-2.5 pr-2 pl-3 text-left transition-colors duration-150 ease-out select-none [-webkit-touch-callout:none] ${
+      className={`flex min-h-14 w-full touch-manipulation items-center justify-start gap-2 rounded-sm border px-2 py-2.5 text-left transition-colors duration-150 ease-out select-none [-webkit-touch-callout:none] ${
         picked
           ? 'gpp-team-fill cursor-not-allowed'
           : 'border-border bg-surface-elevated hover:border-border-strong hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-elevated'
       }`}
       style={
-        {
-          '--team-colour': teamColor(driver.team),
-          ...(picked ? teamFillStyle(driver.team) : {}),
-        } as React.CSSProperties
+        picked ? (teamFillStyle(driver.team) as React.CSSProperties) : undefined
       }
     >
       {/* Surnames lead; codes remain available for broadcast-familiar fans. */}
@@ -102,10 +99,16 @@ function DraggableDriverCard({
             has room. Dark on every team fill. */}
         <span className="flex items-center justify-between gap-2">
           <span
-            className={`gpp-mono text-xs leading-none ${picked ? 'opacity-75' : 'text-text-muted'}`}
+            className={`gpp-mono inline-flex items-center gap-1.5 text-xs leading-none ${picked ? 'opacity-75' : 'text-text-muted'}`}
           >
+            {!picked && driver.team ? (
+              <span
+                aria-hidden
+                className="size-2 rounded-full"
+                style={{ backgroundColor: teamColor(driver.team) }}
+              />
+            ) : null}
             {driver.code}
-            {/* The bar says the team to the eye only. */}
             {driver.team ? (
               <span className="sr-only">{`, ${displayTeamName(driver.team)}`}</span>
             ) : null}

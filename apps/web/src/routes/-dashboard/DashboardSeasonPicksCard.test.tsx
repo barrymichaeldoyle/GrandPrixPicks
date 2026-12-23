@@ -134,6 +134,8 @@ describe('DashboardSeasonPicksCard', () => {
     click('season-picks-start');
     click('fill-top5');
     click('season-picks-next');
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('step');
+    expect(document.activeElement?.textContent).toContain('Team-mates');
     // Second step: the team-mate grid. Pick Norris at McLaren.
     const norris = document.querySelector<HTMLElement>(
       `button[aria-label="McLaren: Pick ${mockDrivers.NOR.displayName}"]`,

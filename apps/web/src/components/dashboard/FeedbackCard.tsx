@@ -19,7 +19,7 @@ export function FeedbackCard() {
 
   return (
     <section
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="overflow-hidden rounded-sm bg-surface"
       aria-labelledby="feedback-card-heading"
     >
       <div className="p-4">

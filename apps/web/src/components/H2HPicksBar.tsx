@@ -6,7 +6,6 @@ import { displayTeamName } from '@/lib/display';
 
 import { teamFillStyle } from '@/lib/teamColors';
 
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
 import type { H2HDriver, H2HMatchup } from './H2HMatchupGrid';
 
 /**
@@ -51,7 +50,7 @@ export function H2HPicksBar({
   /**
    * `fill` paints a call in its team's colour: inside the picker, where the
    * fill is what tells a call from an open battle. `quiet` keeps every cell
-   * on the dark surface with the 3px team bar, for a saved card, where every
+   * on the dark surface with dashed empty slots, for a saved card, where every
    * cell is a call and eleven solid liveries were the loudest thing on the
    * page.
    */
@@ -88,7 +87,7 @@ export function H2HPicksBar({
         const inferred = Boolean(
           picked && inferredMatchupIds?.has(matchup._id),
         );
-        const teamColor = TEAM_COLORS[matchup.team] ?? FALLBACK_TEAM_COLOR;
+
         // The cell's visible text has to be part of its name (WCAG 2.5.3), or
         // a voice-control user who says what they see reaches nothing. A
         // picked cell shows the driver's code and an open one the team's, so
@@ -107,16 +106,10 @@ export function H2HPicksBar({
         // five picks a player made first read as the ones still to make. The
         // cell being edited keeps the accent edge.
         const filled = tone === 'fill' && Boolean(picked) && !isActive;
-        const cellStyle = {
-          '--team-colour': teamColor,
-          ...(filled ? teamFillStyle(matchup.team) : {}),
-        } as CSSProperties;
-
-        const cellClassName = `gpp-team-bar flex h-9 min-w-0 items-center justify-center overflow-hidden rounded-sm border transition-colors sm:h-7 ${
-          // Centred in the space right of the team bar, so a cell that still
-          // draws the bar pads its left side by the bar's width.
-          filled ? 'px-1.5 sm:px-1' : 'pr-1 pl-2 sm:pr-0.5 sm:pl-1.5'
-        } ${
+        const cellStyle = filled
+          ? (teamFillStyle(matchup.team) as CSSProperties)
+          : undefined;
+        const cellClassName = `flex min-h-9 min-w-0 items-center justify-center overflow-hidden rounded-sm border px-1 transition-colors ${
           interactive
             ? 'focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
             : ''

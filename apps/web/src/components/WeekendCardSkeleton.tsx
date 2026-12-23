@@ -31,8 +31,8 @@ import { InlineLoader } from '@/components/InlineLoader';
  * the glass.
  */
 const WEEKEND_CARD_BASE =
-  'gpp-stripe overflow-hidden border-b border-border bg-surface ' +
-  'max-md:-mx-4 md:rounded-lg md:border';
+  'overflow-hidden border-b border-border bg-surface ' +
+  'max-md:-mx-4 md:rounded-sm md:border';
 
 /**
  * `leading` is whether this card is the first thing under the header.

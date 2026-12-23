@@ -44,7 +44,7 @@ export function LatestResultCard({
   if (loading) {
     return (
       <div
-        className="rounded-lg border border-border bg-surface p-4"
+        className="rounded-sm bg-surface p-4"
         aria-label="Loading latest result"
         aria-busy="true"
       >
@@ -83,7 +83,7 @@ export function LatestResultCard({
 
   return (
     <section
-      className="rounded-lg border border-border bg-surface p-4"
+      className="rounded-sm bg-surface p-4"
       aria-labelledby="latest-result-heading"
     >
       <LatestResultHeading />
@@ -110,7 +110,7 @@ export function LatestResultCard({
           thinks about the weekend they just played: on a card headed "Latest
           result" for one named race, the points are simply the result. */}
       <div className="mt-4 flex items-end justify-between gap-3">
-        <p className="font-title text-3xl font-semibold text-accent">
+        <p className="text-3xl font-black text-accent italic">
           {totalPoints}
           <span className="ml-1 text-sm font-medium text-text-muted">pts</span>
         </p>
@@ -151,10 +151,7 @@ function LatestResultHeading() {
   return (
     <div className="flex items-center gap-2">
       <Flag className="h-4 w-4 text-accent" aria-hidden />
-      <h2
-        id="latest-result-heading"
-        className="text-xs font-medium text-text-muted"
-      >
+      <h2 id="latest-result-heading" className="text-sm font-bold text-text">
         Latest result
       </h2>
     </div>

@@ -26,12 +26,12 @@ export function PicksSummary({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-medium text-text-muted">{top5Title}</p>
+        <p className="text-sm font-semibold text-text">{top5Title}</p>
         <TopFivePicksBar picks={topFive} drivers={grid.drivers} />
       </div>
       <div>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium text-text-muted">Team-mates</p>
+          <p className="text-sm font-semibold text-text">Team-mates</p>
           {called < matchups.length ? (
             <p className="text-xs text-text-muted">
               {called} of {matchups.length} picked

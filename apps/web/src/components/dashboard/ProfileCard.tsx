@@ -11,7 +11,7 @@ export function ProfileCard({ me }: { me: Me | undefined }) {
   if (me === undefined) {
     return (
       <div
-        className="rounded-lg border border-border bg-surface p-3"
+        className="rounded-sm bg-surface p-3"
         aria-busy="true"
         aria-label="Loading profile"
       >
@@ -33,7 +33,7 @@ export function ProfileCard({ me }: { me: Me | undefined }) {
       to="/p/$username"
       params={{ username: me.username }}
       search={{ from: undefined, fromLabel: undefined }}
-      className="block rounded-lg border border-border bg-surface p-3 transition-colors hover:border-border-strong"
+      className="block rounded-sm bg-surface p-3 transition-colors hover:bg-surface-hover"
     >
       <div className="flex items-center gap-2.5">
         <Avatar avatarUrl={me.avatarUrl} username={me.username} size="md" />

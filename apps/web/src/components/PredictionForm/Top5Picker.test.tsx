@@ -37,6 +37,41 @@ describe('Top5Picker accessibility', () => {
     container.remove();
   });
 
+  it('keeps review and driver selection reachable as the mobile pool hides and returns', () => {
+    const drivers = seasonGridFixture().drivers;
+    function render(count: number) {
+      act(() =>
+        root.render(
+          <Top5Picker
+            id="season-top5"
+            drivers={drivers}
+            picks={drivers.slice(0, count).map((d) => d._id)}
+            onChange={() => {}}
+          />,
+        ),
+      );
+    }
+    render(4);
+    const review = container.querySelector('[data-testid="your-picks"]');
+    const summary = container.querySelector(
+      '[data-testid="mobile-pick-summary"]',
+    );
+    expect(summary?.textContent).toContain('4/5');
+    const button = summary?.querySelector('button');
+    expect(button?.getAttribute('aria-controls')).toBe(review?.id);
+    act(() => button!.click());
+    expect(document.activeElement).toBe(review);
+    button!.focus();
+    render(5);
+    expect(document.activeElement).toBe(review);
+    render(4);
+    expect(document.activeElement).toBe(
+      container.querySelector(
+        '[data-testid="driver-selection"] button:enabled',
+      ),
+    );
+  });
+
   it('gives dnd-kit the pickers’ own instructions, not its defaults', () => {
     const drivers = seasonGridFixture().drivers;
     act(() => {

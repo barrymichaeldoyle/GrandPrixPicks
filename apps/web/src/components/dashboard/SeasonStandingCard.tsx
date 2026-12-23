@@ -32,7 +32,7 @@ export function SeasonStandingCard({
     }
 
     return (
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="rounded-sm bg-surface p-4">
         <SeasonStandingHeading />
         <InlineLoader
           label="Loading your season standing"
@@ -53,13 +53,13 @@ export function SeasonStandingCard({
   // leaderboard stopped separating the two, and a rank in H2H alone is not a
   // number anyone came here for. The full breakdown lives on the leaderboard.
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div className="rounded-sm bg-surface p-4">
       <SeasonStandingHeading />
       {entry ? (
         <>
           <div className="mt-4 flex items-end justify-between gap-3">
             <div>
-              <p className="font-title text-3xl font-semibold text-accent">
+              <p className="text-3xl font-black text-accent italic">
                 P{entry.rank}
               </p>
               <p className="mt-1 text-xs text-text-muted">
@@ -85,7 +85,7 @@ function SeasonStandingHeading() {
   return (
     <div className="flex items-center gap-2">
       <Trophy className="h-4 w-4 text-accent" aria-hidden />
-      <h2 className="text-xs font-medium text-text-muted">Season standing</h2>
+      <h2 className="text-sm font-bold text-text">Season standing</h2>
     </div>
   );
 }

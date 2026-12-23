@@ -39,15 +39,12 @@ export function NextSeasonCalendarCard() {
   return (
     <section
       aria-labelledby="next-season-calendar"
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="overflow-hidden rounded-sm bg-surface"
     >
       <div className="p-4">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-accent" aria-hidden />
-          <h2
-            id="next-season-calendar"
-            className="text-xs font-medium text-text-muted"
-          >
+          <h2 id="next-season-calendar" className="text-sm font-bold text-text">
             {current.season} calendar
           </h2>
         </div>

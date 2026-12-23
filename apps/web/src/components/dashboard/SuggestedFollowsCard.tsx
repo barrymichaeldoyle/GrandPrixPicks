@@ -126,15 +126,10 @@ export function SuggestedFollowsCard() {
   }
 
   return (
-    <div
-      ref={seenRef}
-      className="rounded-lg border border-border bg-surface p-4"
-    >
+    <div ref={seenRef} className="rounded-sm bg-surface p-4">
       <div className="mb-3 flex items-center gap-2">
         <UserPlus className="h-4 w-4 text-accent" aria-hidden />
-        <h2 className="text-xs font-medium text-text-muted">
-          Players to follow
-        </h2>
+        <h2 className="text-sm font-bold text-text">Players to follow</h2>
       </div>
 
       {/* Rows are separated by rule rather than gap: three name/reason pairs

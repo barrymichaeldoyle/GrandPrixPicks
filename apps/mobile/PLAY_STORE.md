@@ -1,6 +1,7 @@
 # Google Play listing
 
-Drafts for Play Console. Nothing here has been submitted. The App Store
+Entered in Play Console as drafts on 2026-12-23. Nothing has been sent to Google
+for review. The App Store
 equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 
 ## Store listing
@@ -24,9 +25,11 @@ The icon (512 x 512) and feature graphic (1024 x 500) are in
 `pnpm --filter @grandprixpicks/web render-play-graphic`, then strip its alpha
 channel with `scripts/prepare-store-screenshots.swift`: Play refuses one.
 
-Still to capture: at least two phone screenshots, from a production build with
-the review account. The iPhone ones cannot be reused, because they show an
-iPhone status bar.
+The four phone screenshots there (1080 x 1920) are from the first Play build,
+signed out. Still to capture with the review account: picks, scores and a
+league. Leave the public leaderboard out, because it shows real players' names
+and photos. The iPhone ones cannot be reused, because they show an iPhone status
+bar.
 
 ## App content answers
 
@@ -79,11 +82,11 @@ a draft on 2026-12-23.
    `E_REGISTRATION_FAILED`.
 2. **Play Console.** Create the app and upload the first bundle by hand: Play
    does not take the first one through its API.
-3. **App links.** Play signs the app with its own key. Copy that SHA-256 from
-   Play Console, App signing, into
-   `apps/web/public/.well-known/assetlinks.json` beside the EAS upload key that
-   is already there. Until then `grandprixpicks.com` links open the browser on
-   Play installs.
+3. **App links.** Done on 2026-12-23. Play signs with its own keys, so
+   `apps/web/public/.well-known/assetlinks.json` lists the EAS upload key and
+   all three keys on Play Console's App signing page: the current classical and
+   post-quantum pair, and the one they replaced. The snippet Play offers there
+   names only the old one. Add any new key if the signing key changes.
 4. **Store links.** With a public listing, change the Android URL in
    `src/components/AppUpdateGate.tsx` and `siteConfig.apps.android` in
    `apps/web/src/lib/site.ts`. Both point at Discord today.

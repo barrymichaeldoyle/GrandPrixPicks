@@ -1,4 +1,4 @@
-import { coversRound } from '@grandprixpicks/shared/teams';
+import { carNumberForSeason, coversRound } from '@grandprixpicks/shared/teams';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { DatabaseReader } from '../_generated/server';
@@ -163,20 +163,30 @@ export function successorPick(
  * covers `round` gets it. If that is not exactly one driver the number is left
  * out, which surfaces as an unmapped-number roster gap: loud, and never a
  * wrong attribution.
+ *
+ * Numbers are the ones each driver raced under in `season`
+ * (`carNumberForSeason`): the roster holds the current number, so Norris is #4
+ * there, but a 2026 round still has him as #1.
  */
 export function driverNumbersForRound(
-  drivers: ReadonlyArray<{ _id: Id<'drivers'>; number?: number }>,
+  drivers: ReadonlyArray<{
+    _id: Id<'drivers'>;
+    code?: string;
+    number?: number;
+  }>,
   stints: ReadonlyMap<string, Stint[]>,
   round: number,
+  season: number,
 ): Map<number, Id<'drivers'>> {
   const byNumber = new Map<number, Array<Id<'drivers'>>>();
   for (const driver of drivers) {
-    if (driver.number === undefined) {
+    const number = carNumberForSeason(driver, season);
+    if (number === undefined) {
       continue;
     }
-    const holders = byNumber.get(driver.number) ?? [];
+    const holders = byNumber.get(number) ?? [];
     holders.push(driver._id);
-    byNumber.set(driver.number, holders);
+    byNumber.set(number, holders);
   }
 
   const resolved = new Map<number, Id<'drivers'>>();

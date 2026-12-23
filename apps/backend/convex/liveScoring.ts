@@ -302,6 +302,7 @@ export const getLiveInput = internalQuery({
           drivers,
           await loadStintsForSeason(ctx, race.season),
           race.round,
+          race.season,
         ),
       ].map(([driverNumber, driverId]) => ({ driverNumber, driverId })),
       topFivePredictions: topFivePredictions.filter(isPublic),

@@ -464,7 +464,7 @@ export const getForRaceSlug = query({
       ctx.db.query('drivers').take(40),
       loadStintsForSeason(ctx, race.season),
     ]);
-    const byNumber = driverNumbersForRound(roster, stints, 1);
+    const byNumber = driverNumbersForRound(roster, stints, 1, race.season);
     const byId = new Map(roster.map((driver) => [driver._id, driver]));
     const summary = summarisePreSeasonTesting(days, (number) => {
       const driverId = byNumber.get(number);

@@ -461,3 +461,42 @@ export function roundsWithSeatMoves(season: number): number[] {
   }
   return [...rounds].sort((a, b) => a - b);
 }
+
+/**
+ * Car numbers a driver raced under in an earlier season, where the roster now
+ * holds a different one.
+ *
+ * `drivers.number` is not season-scoped: it is the number a driver races under
+ * now. When a driver changes number between seasons, the old number stays
+ * here, so everything that resolves a number for a past round still finds
+ * them: result imports and rechecks, the practice sheets (which resolve
+ * numbers each time they are read) and the deploy smoke test, which reads a
+ * 2026 race. Keyed by season, then driver code. A driver with no entry for a
+ * season raced under their roster number.
+ */
+const PAST_CAR_NUMBERS: Readonly<
+  Record<number, Readonly<Record<string, number>>>
+> = {
+  // The FIA's 2027 entry list (18 December 2026) put Norris back on #4 after
+  // a season as #1, and gave Câmara #50. OpenF1 ran him as #51 from round 20.
+  2026: { NOR: 1, CAM: 51 },
+};
+
+/** The number a driver raced under in `season`. */
+export function carNumberForSeason(
+  driver: { code?: string; number?: number },
+  season: number,
+): number | undefined {
+  const past =
+    driver.code === undefined
+      ? undefined
+      : PAST_CAR_NUMBERS[season]?.[driver.code];
+  return past ?? driver.number;
+}
+
+/** Every number in {@link PAST_CAR_NUMBERS}, for "is it known at all". */
+export function pastCarNumbers(): number[] {
+  return Object.values(PAST_CAR_NUMBERS).flatMap((byCode) =>
+    Object.values(byCode),
+  );
+}

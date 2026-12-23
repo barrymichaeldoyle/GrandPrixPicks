@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "904137814537",
+    "project_id": "grand-prix-picks-486319",
+    "storage_bucket": "grand-prix-picks-486319.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904137814537:android:8db2795399a81ddff87ed8",
+        "android_client_info": {
+          "package_name": "com.barrymichaeldoyle.grandprixpicks"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "904137814537-p5gcfbp2n1d2tkii5kto5hnj8s2pgo7f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDlu-I81xplVlHAnTaxhaPtzXTkvBg2R3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "904137814537-p5gcfbp2n1d2tkii5kto5hnj8s2pgo7f.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

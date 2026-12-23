@@ -150,9 +150,31 @@ function PrivacyPage() {
             </h2>
             <p>
               You can update your display name and account details through your
-              account settings (e.g. via Clerk). You may request deletion of
-              your account and associated data by contacting us; we will process
-              such requests in line with applicable law.
+              account settings (e.g. via Clerk).
+            </p>
+            <h3
+              id="delete-account"
+              className="mt-4 mb-2 scroll-mt-24 font-semibold text-text"
+            >
+              Delete your Grand Prix Picks account
+            </h3>
+            <p>
+              In the app, open More, then Settings, then Delete account. Without
+              the app, email{' '}
+              <a
+                href={SUPPORT_MAILTO}
+                className="text-accent-text hover:underline"
+              >
+                {SUPPORT_EMAIL}
+              </a>{' '}
+              from the address on your account.
+            </p>
+            <p className="mt-3">
+              This deletes your profile, sign-in details, picks, scores,
+              follows, league memberships and notification devices, along with
+              any family players you manage. Analytics and crash records already
+              collected are kept until PostHog and Sentry expire them, unless
+              you ask us to delete them too.
             </p>
           </section>
 

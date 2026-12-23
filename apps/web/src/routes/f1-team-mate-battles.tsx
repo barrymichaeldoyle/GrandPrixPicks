@@ -254,16 +254,20 @@ function DriverRow({
     <tr>
       <th scope="row" className="py-1.5 pr-2 pl-3 text-left font-normal">
         <span className="flex items-center gap-2">
-          <DriverBadge
-            code={driver.code}
-            team={team}
-            displayName={driver.displayName}
-            number={driver.number}
-            nationality={driver.nationality}
-            size="sm"
-            prerenderTooltip={false}
-          />
-          <span className="truncate text-text">{driver.displayName}</span>
+          <span className="hidden min-[420px]:inline-flex">
+            <DriverBadge
+              code={driver.code}
+              team={team}
+              displayName={driver.displayName}
+              number={driver.number}
+              nationality={driver.nationality}
+              size="sm"
+              prerenderTooltip={false}
+            />
+          </span>
+          <span className="min-w-0 wrap-anywhere text-text">
+            {driver.displayName}
+          </span>
         </span>
       </th>
       <td className={scoreClass(driver.total, rival.total)}>{driver.total}</td>
@@ -358,7 +362,7 @@ function TeammateBattlesPage() {
           />
         ) : (
           <>
-            <table className="broadcast-table mt-8 w-full text-sm">
+            <table className="broadcast-table standings-compact mt-8 w-full text-sm">
               <caption className="sr-only">
                 {season} Formula 1 team-mate head-to-head records: sessions won
                 by each driver against their team-mate, in total, in qualifying
@@ -371,20 +375,20 @@ function TeammateBattlesPage() {
                   </th>
                   <th
                     scope="col"
-                    className="w-16 px-2 py-2.5 text-right font-medium sm:w-24"
+                    className="w-12 px-2 py-2.5 text-right font-medium sm:w-24"
                   >
                     Total
                   </th>
                   <th
                     scope="col"
-                    className="w-16 px-2 py-2.5 text-right font-medium sm:w-24"
+                    className="w-12 px-2 py-2.5 text-right font-medium sm:w-24"
                   >
                     <span className="sm:hidden">Quali</span>
                     <span className="hidden sm:inline">Qualifying</span>
                   </th>
                   <th
                     scope="col"
-                    className="w-14 py-2.5 pl-2 text-right font-medium sm:w-24"
+                    className="w-12 py-2.5 pl-2 text-right font-medium sm:w-24"
                   >
                     Race
                   </th>

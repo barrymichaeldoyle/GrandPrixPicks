@@ -11,6 +11,8 @@ import { AdminVideosPanel } from '@/components/admin/AdminVideosPanel';
 import { AdminRacesTab } from '@/components/admin/AdminRacesTab';
 import type { AdminPredictionStatus } from '@/components/admin/AdminUsersTab';
 import { AdminUsersTab } from '@/components/admin/AdminUsersTab';
+import { PageHeader } from '@/components/PageHeader';
+import { TabSwitch } from '@/components/TabSwitch';
 import { PageLoader } from '@/components/PageLoader';
 
 import { NotFoundPage } from '@/routes/__root';
@@ -68,102 +70,65 @@ function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-4xl px-4 py-6">
-        <div className="mb-6">
-          <h1 className="mb-2 text-3xl font-bold text-white">Admin</h1>
-          <p className="text-slate-400">
-            Internal tools for races, results, and more.
-          </p>
-        </div>
-
+        <PageHeader
+          title="Admin"
+          subtitle="Internal tools for races, results, and more."
+        />
+        <TabSwitch<typeof activeTab>
+          value={activeTab}
+          onChange={setActiveTab}
+          id="admin-sections"
+          panelId="admin-content"
+          ariaLabel="Admin sections"
+          className="mb-6 grid grid-cols-2 gap-1 rounded-sm bg-surface-sunken p-1 sm:grid-cols-4"
+          buttonClassName="px-1"
+          options={[
+            { value: 'news', label: 'News' },
+            { value: 'races', label: 'Races & Results' },
+            { value: 'users', label: 'Users' },
+            { value: 'banner', label: 'Banner' },
+          ]}
+        />
         <div
-          className="mb-8 flex gap-2 rounded-lg border border-slate-700 bg-slate-900/60 p-1"
-          role="tablist"
-          aria-label="Admin sections"
+          role="tabpanel"
+          id="admin-content"
+          aria-labelledby={`admin-sections-${activeTab}`}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'news'}
-            onClick={() => setActiveTab('news')}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${activeTab === 'news' ? 'bg-slate-100 text-slate-900' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`}
-          >
-            News
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'races'}
-            onClick={() => setActiveTab('races')}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              activeTab === 'races'
-                ? 'bg-slate-100 text-slate-900'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            Races & Results
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'users'}
-            onClick={() => setActiveTab('users')}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              activeTab === 'users'
-                ? 'bg-slate-100 text-slate-900'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            Users
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'banner'}
-            onClick={() => setActiveTab('banner')}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              activeTab === 'banner'
-                ? 'bg-slate-100 text-slate-900'
-                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            Banner
-          </button>
+          {activeTab === 'news' ? (
+            <>
+              <AdminNewsTab />
+              <AdminVideosPanel />
+            </>
+          ) : activeTab === 'banner' ? (
+            <AdminBannerTab />
+          ) : activeTab === 'users' ? (
+            <AdminUsersTab
+              races={races}
+              selectedRaceId={effectiveSelectedRaceId}
+              onSelectRace={setSelectedRaceId}
+              predictionStatus={predictionStatus}
+              sendingReminders={sendingReminders}
+              onSendReminders={async (raceId) => {
+                setSendingReminders(true);
+                try {
+                  await triggerReminders({ raceId });
+                } finally {
+                  setSendingReminders(false);
+                }
+              }}
+            />
+          ) : (
+            <AdminRacesTab
+              races={races}
+              upcomingRaces={upcomingRaces}
+              lockedRaces={lockedRaces}
+              finishedRaces={finishedRaces}
+              cancelledRaces={cancelledRaces}
+            />
+          )}
         </div>
-
-        {activeTab === 'news' ? (
-          <>
-            <AdminNewsTab />
-            <AdminVideosPanel />
-          </>
-        ) : activeTab === 'banner' ? (
-          <AdminBannerTab />
-        ) : activeTab === 'users' ? (
-          <AdminUsersTab
-            races={races}
-            selectedRaceId={effectiveSelectedRaceId}
-            onSelectRace={setSelectedRaceId}
-            predictionStatus={predictionStatus}
-            sendingReminders={sendingReminders}
-            onSendReminders={async (raceId) => {
-              setSendingReminders(true);
-              try {
-                await triggerReminders({ raceId });
-              } finally {
-                setSendingReminders(false);
-              }
-            }}
-          />
-        ) : (
-          <AdminRacesTab
-            races={races}
-            upcomingRaces={upcomingRaces}
-            lockedRaces={lockedRaces}
-            finishedRaces={finishedRaces}
-            cancelledRaces={cancelledRaces}
-          />
-        )}
       </div>
     </div>
   );

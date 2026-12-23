@@ -26,6 +26,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   colors,
+  webColors,
   dataScale,
   density,
   elevation,
@@ -102,13 +103,13 @@ const lines: string[] = [
   "[data-theme='dark'] {",
 ];
 
-for (const [key, value] of Object.entries(colors)) {
+for (const [key, value] of Object.entries(webColors)) {
   lines.push(`  --${toKebab(key)}: ${value};`);
 }
 
 lines.push('');
 
-for (const [key, value] of Object.entries(colors)) {
+for (const [key, value] of Object.entries(webColors)) {
   lines.push(`  --${toKebab(key)}-rgb: ${toRgbChannels(value)};`);
 }
 

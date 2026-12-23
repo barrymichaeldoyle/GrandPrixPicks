@@ -170,7 +170,7 @@ export function Footer() {
   const footerLinkActiveClass = `${footerLinkClass} text-text underline decoration-border-strong underline-offset-4`;
 
   return (
-    <footer className="relative mt-auto border-t border-border bg-surface pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+max(1rem,env(safe-area-inset-bottom,0px)))] sm:pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+1rem)]">
+    <footer className="relative mt-auto border-t border-border bg-surface-sunken pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+max(1rem,env(safe-area-inset-bottom,0px)))] sm:pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+1rem)]">
       {/* Same frame as the header and every page container
           (`max-w-(--page-max) px-4`). This was `max-w-6xl`, 128px narrower,
           so the footer columns sat 64px inboard of the nav and of the page

@@ -86,6 +86,7 @@ export function SignInPrompt({
             <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
               <Button
                 size="md"
+                className="h-auto min-h-11 py-2"
                 /* Suppresses the header's own chartreuse CTA (see styles.css):
                  the accent marks one action per screen, and on this page the
                  action is here. */

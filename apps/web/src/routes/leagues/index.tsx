@@ -231,7 +231,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
 
         {shouldShowDiscoverTab ? (
           <div
-            className="reveal-up reveal-delay-1 mb-6 flex max-w-md gap-1 rounded-sm bg-surface-muted/55 p-1"
+            className="reveal-up reveal-delay-1 mb-6 flex max-w-md gap-1 rounded-sm bg-surface-sunken p-1"
             role="group"
             aria-label="League view"
           >
@@ -338,11 +338,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
               </p>
             </div>
 
-            {!isSignedIn ? (
-              <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-text-muted">
-                Sign in when you’re ready to join a league.
-              </div>
-            ) : publicJoinLimitReached && leagueUsage ? (
+            {isSignedIn && publicJoinLimitReached && leagueUsage ? (
               <div className="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
                 <div>
                   <p className="font-semibold text-text">

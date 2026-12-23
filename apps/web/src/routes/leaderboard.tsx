@@ -526,7 +526,7 @@ function LeaderboardPage() {
                     })
                   }
                   options={timeScopeOptions(showSeasonPicks)}
-                  className="flex gap-1 rounded-lg bg-surface-muted/55 p-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
+                  className="flex gap-1 rounded-sm bg-surface-sunken p-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
                   buttonClassName="flex-1 @lg:flex-none @lg:px-4"
                   ariaLabel="Leaderboard time scope"
                 />
@@ -541,7 +541,7 @@ function LeaderboardPage() {
                       })
                     }
                     options={[...SCOPE_OPTIONS]}
-                    className="flex shrink-0 gap-1 rounded-lg bg-surface-muted/40 p-1 @sm:w-56 @4xl:order-2"
+                    className="flex shrink-0 gap-1 rounded-sm bg-surface-sunken p-1 @sm:w-56 @4xl:order-2"
                     buttonClassName="flex-1"
                     ariaLabel="Leaderboard scope"
                   />
@@ -578,7 +578,7 @@ function LeaderboardPage() {
                         })
                       }
                       options={sessionScopeOptions(sessionBreakdown!.sessions)}
-                      className="flex gap-1 overflow-x-auto rounded-lg bg-surface-muted/40 p-1 @lg:inline-flex @lg:overflow-visible"
+                      className="flex gap-1 overflow-x-auto rounded-sm bg-surface-sunken p-1 @lg:inline-flex @lg:overflow-visible"
                       buttonClassName="flex-1 whitespace-nowrap @lg:flex-none @lg:px-4"
                       ariaLabel="Leaderboard session"
                     />

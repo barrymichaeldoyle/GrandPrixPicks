@@ -264,9 +264,9 @@ function TeamCard({ entry }: { entry: TeamLineUp }) {
             <span className="block text-5xl leading-[0.85] font-black tracking-[-0.04em] sm:text-6xl">
               {seat.code}
             </span>
-            <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm font-medium">
+            <span className="mt-2.5 flex min-w-0 items-start gap-2 text-sm font-medium">
               <Flag code={seat.nationality} size="sm" />
-              <span className="truncate">{seat.driver}</span>
+              <span className="min-w-0 wrap-anywhere">{seat.driver}</span>
             </span>
           </li>
         ))}

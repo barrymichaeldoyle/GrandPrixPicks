@@ -166,7 +166,6 @@ function SupportPage() {
               onChange={(e) => setSubject(e.target.value)}
               maxLength={200}
               required
-              placeholder="Short summary of your issue or question"
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
             />
           </div>

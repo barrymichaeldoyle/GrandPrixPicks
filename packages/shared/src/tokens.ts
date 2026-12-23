@@ -170,6 +170,21 @@ export const colors = {
   warningMuted: '#3a3416',
 } as const;
 
+/** Web shell and panels share the timing tables' navy palette. */
+export const webColors = {
+  ...colors,
+  page: colors.broadcastBase,
+  surface: '#101e36',
+  surfaceElevated: colors.broadcastHover,
+  surfaceMuted: '#192c49',
+  surfaceHover: '#29466e',
+  surfaceSunken: '#060f20',
+  border: '#293e5e',
+  borderStrong: colors.broadcastEdge,
+  textMuted: '#b7c7e1',
+  deltaFlat: '#8499b8',
+} as const;
+
 /**
  * Team colours are DATA, not theme — they change every season, which is why
  * they sit apart from the palette above rather than inside it.

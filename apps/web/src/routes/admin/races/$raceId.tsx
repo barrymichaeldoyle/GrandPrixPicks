@@ -374,7 +374,7 @@ function AdminRaceDetailPage() {
   // `drivers` cannot be undefined past the loader above; this is for the types.
   if (!race || drivers === undefined) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+      <div className="min-h-screen bg-page">
         <div className="mx-auto max-w-4xl px-4 py-6">
           <p className="text-white">Race not found</p>
         </div>
@@ -563,7 +563,7 @@ function AdminRaceDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-4xl px-4 py-6">
         <Button
           asChild
@@ -591,7 +591,7 @@ function AdminRaceDetailPage() {
           </p>
         ) : null}
 
-        <div className="rounded-xl border border-slate-700 bg-slate-800/50 p-6">
+        <div className="rounded-sm border border-border bg-surface p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-2">
             <Trophy className="h-5 w-5 text-yellow-400" />
             <h2 className="text-xl font-semibold text-white">
@@ -628,7 +628,7 @@ function AdminRaceDetailPage() {
             />
           )}
 
-          <p className="mb-4 text-slate-400">
+          <p className="mb-4 text-text-muted">
             Enter the full classification for {SESSION_LABELS[selectedSession]}{' '}
             (P1 to P{driverCount}). Type to search, or drag the grip to reorder
             (e.g. after a penalty).

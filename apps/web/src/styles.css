@@ -811,7 +811,7 @@
    * mark, "Sign in" and the browse menu, so the name fits on a phone. The full
    * wordmark starts at 360px; "GP Picks" leaves room for the menu below that.
    */
-  html:has([data-landing-hero-cta]) .gpp-public-wordmark {
+  html:has([data-landing-hero-cta], [data-page-cta]) .gpp-public-wordmark {
     display: inline;
   }
 
@@ -820,16 +820,17 @@
    * `Header.tsx`: a wordmark is visible here from 320px up, so the fallback would
    * only add a second copy of the name to the link.
    */
-  html:has([data-landing-hero-cta]) .gpp-wordmark-fallback {
+  html:has([data-landing-hero-cta], [data-page-cta]) .gpp-wordmark-fallback {
     display: none;
   }
 
   @media (width >= 360px) {
-    html:has([data-landing-hero-cta]) .gpp-public-wordmark {
+    html:has([data-landing-hero-cta], [data-page-cta]) .gpp-public-wordmark {
       display: none;
     }
 
-    html:has([data-landing-hero-cta]) .gpp-public-wordmark-full {
+    html:has([data-landing-hero-cta], [data-page-cta])
+      .gpp-public-wordmark-full {
       display: inline;
     }
   }
@@ -1485,14 +1486,7 @@
     margin-inline: auto;
   }
 
-  .landing-page {
-    --text-muted: #b7c7e1;
-    --border: #293e5e;
-  }
-
   body:has(.landing-page) :is([data-app-header], footer) {
-    background: #060f20;
-    border-color: var(--broadcast-row);
     --page-max: 76rem;
   }
 
@@ -1517,6 +1511,12 @@
   .broadcast-table {
     border-collapse: separate;
     border-spacing: 0 3px;
+  }
+
+  @media (width < 26.25rem) {
+    .broadcast-table.standings-compact :is(th, td) {
+      padding-inline: 0.375rem;
+    }
   }
 
   .broadcast-table thead {

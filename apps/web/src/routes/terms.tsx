@@ -25,13 +25,13 @@ function TermsPage() {
   const inApp = useInAppView();
   return (
     <div className="min-h-screen bg-page">
-      <div className="mx-auto max-w-4xl px-4 py-6">
+      <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title="Terms of service"
           subtitle="Last updated: December 2026"
         />
 
-        <div className="reveal-up reveal-delay-1 prose prose-invert max-w-none space-y-6 text-text-muted">
+        <div className="reveal-up reveal-delay-1 prose prose-invert max-w-none space-y-8 leading-7 text-text-muted">
           <section>
             <h2 className="mb-2 text-xl font-semibold text-text">
               1. Acceptance of terms

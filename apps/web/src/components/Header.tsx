@@ -107,7 +107,7 @@ export function Header({
       // Full-bleed, on the page background, with a hairline bottom border and
       // nothing else — the previous diagonal sheen texture and 2px accent rail
       // were decoration in empty space, which this direction does not do.
-      className="sticky top-0 z-50 h-(--nav-height) border-b border-border bg-page text-text"
+      className="sticky top-0 z-50 h-(--nav-height) border-b border-border bg-surface-sunken text-text"
     >
       {/* Same frame as every page container (`max-w-(--page-max) px-4`) so the
           nav tabs sit on the same gutters as the content below. */}
@@ -221,7 +221,7 @@ export function Header({
                       ? `#${PICKS_ANCHOR}`
                       : `/#${PICKS_ANCHOR}`
                 }
-                className={`${primaryButtonStyles('sm')} gpp-public-header-cta px-2.5 whitespace-nowrap min-[390px]:px-4`}
+                className={`${primaryButtonStyles('sm')} gpp-public-header-cta px-2.5 whitespace-nowrap sm:px-4`}
                 onClick={() => {
                   captureAnalyticsEvent('public_header_cta_clicked', {
                     source_path: window.location.pathname,
@@ -237,27 +237,25 @@ export function Header({
               >
                 {offSeason && seasonPicksOpen ? (
                   <>
-                    <span className="min-[390px]:hidden">Season picks</span>
-                    <span className="hidden min-[390px]:inline">
+                    <span className="sm:hidden">Season picks</span>
+                    <span className="hidden sm:inline">
                       Make your season picks
                     </span>
                   </>
                 ) : offSeason ? (
                   <>
-                    <span className="min-[390px]:hidden">Remind me</span>
-                    <span className="hidden min-[390px]:inline">
+                    <span className="sm:hidden">Remind me</span>
+                    <span className="hidden sm:inline">
                       Remind me for {nextSeason}
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="min-[390px]:hidden">Make picks</span>
-                    <span className="hidden min-[390px]:inline">
-                      Make your picks
-                    </span>
+                    <span className="sm:hidden">Make picks</span>
+                    <span className="hidden sm:inline">Make your picks</span>
                   </>
                 )}
-                <span className="hidden min-[390px]:block">
+                <span className="hidden sm:block">
                   <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </a>

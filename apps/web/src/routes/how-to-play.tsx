@@ -169,7 +169,7 @@ function HowToPlayPage() {
           {inApp ? null : (
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="md" rightIcon={ArrowRight}>
-                <Link to="/" hash="make-picks">
+                <Link to="/" hash="make-picks" data-page-cta>
                   Try the F1 picker
                 </Link>
               </Button>

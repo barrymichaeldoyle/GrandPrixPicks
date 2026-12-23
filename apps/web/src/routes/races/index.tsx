@@ -201,7 +201,7 @@ function RacesPage() {
                 actionsPlacement="below"
                 actions={
                   <div
-                    className="grid grid-cols-3 gap-1 bg-broadcast-base p-1 sm:max-w-md"
+                    className="grid grid-cols-3 gap-1 rounded-sm bg-surface-sunken p-1 sm:max-w-md"
                     role="group"
                     aria-label="Filter races"
                   >

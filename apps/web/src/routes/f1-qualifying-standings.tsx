@@ -251,7 +251,7 @@ function F1QualifyingStandingsPage() {
               <h2 id="qualifying-drivers" className={sectionHeadingClass}>
                 Drivers
               </h2>
-              <table className="broadcast-table w-full text-sm">
+              <table className="broadcast-table standings-compact w-full text-sm">
                 <caption className="sr-only">
                   {season} Formula 1 drivers scored on qualifying results only,
                   with poles, points and each driver's position in the real
@@ -299,17 +299,19 @@ function F1QualifyingStandingsPage() {
                         className={`${cellClass} text-left font-normal`}
                       >
                         <span className="flex items-center gap-2.5">
-                          <DriverBadge
-                            code={driver.code}
-                            team={driver.team}
-                            displayName={driver.displayName}
-                            number={driver.number}
-                            nationality={driver.nationality}
-                            size="sm"
-                            prerenderTooltip={false}
-                          />
+                          <span className="hidden min-[420px]:inline-flex">
+                            <DriverBadge
+                              code={driver.code}
+                              team={driver.team}
+                              displayName={driver.displayName}
+                              number={driver.number}
+                              nationality={driver.nationality}
+                              size="sm"
+                              prerenderTooltip={false}
+                            />
+                          </span>
                           <span className="min-w-0">
-                            <span className="block font-medium text-text">
+                            <span className="block font-medium wrap-anywhere text-text">
                               {driver.displayName}
                             </span>
                             {driver.team ? (
@@ -350,7 +352,7 @@ function F1QualifyingStandingsPage() {
                 >
                   Constructors
                 </h2>
-                <table className="broadcast-table w-full text-sm">
+                <table className="broadcast-table standings-compact w-full text-sm">
                   <caption className="sr-only">
                     {season} Formula 1 constructors scored on qualifying results
                     only, with each team's position in the real World

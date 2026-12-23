@@ -13,14 +13,14 @@
  */
 export function PointsCell({
   points,
-  className = '',
+  className = 'text-sm',
 }: {
   points: number;
   className?: string;
 }) {
   return (
-    <span className={`gpp-mono text-sm font-semibold text-text ${className}`}>
-      {points.toLocaleString()}
+    <span className={`gpp-mono font-semibold text-text ${className}`}>
+      {points.toLocaleString('en-GB')}
       <span className="gpp-label ml-1 font-medium">pts</span>
     </span>
   );

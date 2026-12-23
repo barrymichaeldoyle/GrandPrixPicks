@@ -130,8 +130,7 @@ export function ScoringSection() {
         </div>
         <div className="mt-7 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="gpp-reading-copy text-text-muted">
-            <strong className="text-text">Team-mate picks:</strong> each correct
-            call adds 1 point to your Combined score.
+            Earn 1 extra point for each team-mate battle you call correctly.
           </p>
           <Link
             to="/how-to-play"
@@ -157,7 +156,7 @@ export function ScoringSection() {
                 to="/f1-standings"
                 className="text-text-muted underline decoration-border-strong underline-offset-4 hover:text-text"
               >
-                2026 F1 standings
+                F1 standings
               </Link>
             </li>
             <li>

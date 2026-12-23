@@ -380,7 +380,11 @@ function PublicLandingPage() {
             re-labels itself each race week with no manual edit: the race,
             which session locks next, its schedule, forecast and news. */}
         {featuredRace === null ? (
-          <OffSeasonHero podium={seasonPodium ?? null} now={now} />
+          <OffSeasonHero
+            weekendBoard={weekendBoard}
+            podium={seasonPodium ?? null}
+            now={now}
+          />
         ) : (
           <LandingHero
             race={featuredRace}
@@ -416,12 +420,15 @@ function PublicLandingPage() {
           />
         ) : null}
 
+        {featuredRace ? (
+          <CompetitionSection
+            board={weekendBoard}
+            picksAnchorId={
+              nextRace && nextSession ? LANDING_PICKS_ANCHOR : null
+            }
+          />
+        ) : null}
         <ScoringSection />
-
-        <CompetitionSection
-          board={weekendBoard}
-          picksAnchorId={nextRace && nextSession ? LANDING_PICKS_ANCHOR : null}
-        />
       </div>
 
       {DevNowPanel ? (

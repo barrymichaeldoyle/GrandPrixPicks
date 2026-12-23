@@ -165,7 +165,10 @@ describe('OffSeasonHero', () => {
       'Round 1 · Bahrain Grand Prix · Sun 14 Mar',
     );
     expect(container.textContent).toContain('2026 final standings');
-    expect(container.textContent).toContain('P1OvercutKing612 pts');
+    const winner = container.querySelector('a[href="/p/OvercutKing"]');
+    expect(winner?.textContent).toContain('P1');
+    expect(winner?.textContent).toContain('OvercutKing612pts');
+    expect(container.textContent).toContain('Gap to first −33');
     expect(
       container.querySelector('[aria-current=step]')?.textContent,
     ).toContain('Season picks');

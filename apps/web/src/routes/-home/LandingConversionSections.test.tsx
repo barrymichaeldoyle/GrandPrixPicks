@@ -12,18 +12,21 @@ vi.mock('@tanstack/react-router', () => ({
     children,
     to,
     hash,
+    search,
     className,
     onClick,
   }: {
     children?: ReactNode;
     to: string;
     hash?: string;
+    search?: { time?: string };
     className?: string;
     onClick?: MouseEventHandler<HTMLAnchorElement>;
   }) => (
     <a
       href={hash ? `${to}#${hash}` : to}
       className={className}
+      data-time={search?.time}
       onClick={onClick}
     >
       {children}
@@ -56,8 +59,8 @@ describe('landing conversion sections', () => {
       'Pick the top five in order for up to 25 points per session.',
     );
     expect(container.textContent).toContain('5 pointsExact position');
-    expect(container.textContent).toContain('3 pointsOne position away');
-    expect(container.textContent).toContain('1 pointIn the actual Top 5');
+    expect(container.textContent).toContain('3 pointsOne place off');
+    expect(container.textContent).toContain('1 pointTwo or more places off');
     // The worked example's total is the sum of its rows.
     const total = container.querySelector('[aria-live="polite"]');
     const change = container.querySelector('button')!;
@@ -78,6 +81,38 @@ describe('landing conversion sections', () => {
     expect(
       container.querySelector('a[href="/guides/$guideSlug"]'),
     ).not.toBeNull();
+  });
+
+  it('links the season and race results separately and skips anonymous profiles', () => {
+    const players = [
+      { rank: 1, userId: 'u', username: 'Anonymous', points: 88 },
+    ];
+    act(() =>
+      root.render(
+        <CompetitionSection
+          picksAnchorId={null}
+          podium={{ season: 2026, players }}
+          board={{
+            raceName: 'Abu Dhabi Grand Prix',
+            raceSlug: 'abu-dhabi',
+            round: 22,
+            playerCount: 1,
+            players,
+          }}
+        />,
+      ),
+    );
+    expect(
+      container.querySelector('a[data-time="season"]')?.textContent,
+    ).toContain('2026 final standings');
+    expect(
+      container.querySelector('a[data-time="weekend"]')?.textContent,
+    ).toContain('Abu Dhabi Grand Prix');
+    expect(container.querySelector('a[href="/p/$username"]')).toBeNull();
+    act(() =>
+      root.render(<CompetitionSection picksAnchorId={null} board={null} />),
+    );
+    expect(container.textContent).toBe('');
   });
 
   it('shows the real weekend board and nothing invented', () => {
@@ -110,7 +145,7 @@ describe('landing conversion sections', () => {
     );
 
     expect(container.textContent).toContain(
-      'Every weekend is scored from zero.',
+      'Everyone starts each Grand Prix on zero.',
     );
     // The board is one race weekend, named, not the season table. The head
     // count stays off it: a small number reads as a small game.

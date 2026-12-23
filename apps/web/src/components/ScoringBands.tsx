@@ -10,6 +10,7 @@ const scoringBands = [
     points: 5,
     unit: 'points',
     title: 'Exact position',
+    short: 'Exact position',
     copy: 'Your driver finishes exactly where you predicted.',
     textClass: 'text-result-exact',
     ruleClass: 'border-result-exact',
@@ -19,6 +20,7 @@ const scoringBands = [
     points: 3,
     unit: 'points',
     title: 'One position away',
+    short: 'One place off, even fifth to sixth',
     copy: 'Your driver finishes one place above or below your pick.',
     textClass: 'text-result-near',
     ruleClass: 'border-result-near',
@@ -28,6 +30,7 @@ const scoringBands = [
     points: 1,
     unit: 'point',
     title: 'In the actual Top 5',
+    short: 'Two or more places off, still in the top five',
     copy: 'Your driver finishes in the Top 5, two or more places from your pick.',
     textClass: 'text-result-top5',
     ruleClass: 'border-result-top5',
@@ -91,7 +94,7 @@ export function ScoringBands({
         >
           <dt className={list ? 'contents' : 'flex items-baseline gap-3'}>
             <span
-              className={`${list ? 'row-span-2 text-center text-5xl font-black italic sm:text-6xl' : 'gpp-mono text-3xl font-semibold'} leading-none ${band.textClass}`}
+              className={`${list ? 'text-center text-5xl font-black italic sm:text-6xl' : 'gpp-mono text-3xl font-semibold'} leading-none ${band.textClass}`}
             >
               {band.points}
               <span className="sr-only"> {band.unit}</span>
@@ -103,18 +106,14 @@ export function ScoringBands({
                   : 'font-semibold text-text'
               }
             >
-              {band.title}
+              {list ? band.short : band.title}
             </span>
           </dt>
-          <dd
-            className={
-              list
-                ? 'col-start-2 text-base leading-snug text-text-muted'
-                : 'gpp-reading-copy mt-2 text-text-muted'
-            }
-          >
-            {band.copy}
-          </dd>
+          {!list && (
+            <dd className="gpp-reading-copy mt-2 text-text-muted">
+              {band.copy}
+            </dd>
+          )}
         </div>
       ))}
     </dl>

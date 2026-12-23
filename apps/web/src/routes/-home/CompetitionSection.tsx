@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { hasProfile } from '@grandprixpicks/shared/displayName';
+
+import { ArrowRight, Trophy } from 'lucide-react';
 
 import { primaryButtonStyles } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
@@ -35,17 +37,17 @@ export type WeekendBoard = {
   }[];
 };
 
-function RankCell({ rank }: { rank: number }) {
-  return (
-    <span
-      className={`gpp-mono inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-sm border text-xs font-semibold ${
-        podiumClasses(rank) ?? 'border-border text-text-muted'
-      }`}
-    >
-      {rank}
-    </span>
-  );
-}
+/** As `home.getHomePageData` returns it between seasons. */
+export type SeasonPodium = {
+  season: number;
+  players: readonly {
+    rank: number;
+    userId: string;
+    username: string;
+    points: number;
+    avatarUrl?: string;
+  }[];
+};
 
 function PlayerAvatar({ name, url }: { name: string; url?: string }) {
   if (url) {
@@ -65,161 +67,168 @@ function PlayerAvatar({ name, url }: { name: string; url?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-xs font-semibold text-text-muted"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-text-muted"
     >
       {(name || '?').slice(0, 1).toUpperCase()}
     </span>
   );
 }
 
-function BoardHeader({
+function Standings({
   title,
-  detail,
-  countryCode,
+  players,
+  race,
 }: {
   title: string;
-  detail: string;
-  countryCode?: string | null;
+  players: WeekendBoard['players'];
+  race?: WeekendBoard;
 }) {
+  const countryCode = race && getCountryCodeForRace({ slug: race.raceSlug });
+  const leader = players[0];
+  if (!leader) {
+    return null;
+  }
   return (
-    <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-broadcast-base px-4 py-3">
-      <h3 className="flex items-center gap-2 font-bold text-white uppercase italic">
-        {countryCode ? <Flag code={countryCode} size="sm" /> : null}
-        {title}
-      </h3>
-      <p className="gpp-label text-text-muted">{detail}</p>
-    </div>
-  );
-}
-
-/**
- * No rank delta: the race is scored once, so there is no previous position
- * within it to have moved from.
- */
-function GlobalBoard({ board }: { board: WeekendBoard | null }) {
-  // Derived from the slug rather than carried on the board: the projection in
-  // `home.getHomePageData` has no country on it, and every other flag on the
-  // page reads the same map.
-  const countryCode = board
-    ? getCountryCodeForRace({ slug: board.raceSlug })
-    : null;
-
-  return (
-    <article className="flex min-h-full flex-col bg-broadcast-row">
-      <BoardHeader
-        title={board ? board.raceName : 'Global leaderboard'}
-        countryCode={countryCode}
-        // The round, not the head count: a cold visitor reads "11 players"
-        // as how small the game is, which is not what this board is for.
-        detail={board ? `Round ${board.round}` : 'Global'}
-      />
-      {board ? (
-        <ol aria-label={`Global leaderboard for the ${board.raceName}`}>
-          {board.players.map((player) => (
-            <li
-              key={player.userId}
-              className="flex items-center gap-3 border-b border-broadcast-base px-4 py-3 last:border-b-0"
-            >
-              <RankCell rank={player.rank} />
-              <PlayerAvatar name={player.username} url={player.avatarUrl} />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
-                {player.username}
-              </span>
-              <PointsCell points={player.points} />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="gpp-reading-copy flex min-h-64 items-center justify-center px-6 text-center text-text-muted">
-          Weekend standings appear once the first session is scored.
-        </p>
-      )}
-      <div className="mt-auto flex min-h-16 items-center justify-end border-t border-broadcast-base px-4 py-3">
+    <article className="@container min-w-0">
+      <h2>
         <Link
           to="/leaderboard"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline"
+          search={{ time: race ? 'weekend' : 'season' }}
           onClick={() =>
             captureAnalyticsEvent('landing_global_leaderboard_clicked', {
               source: 'landing_competition',
             })
           }
+          className="flex min-h-14 items-center gap-2 py-2 font-black text-white uppercase italic hover:text-accent @sm:gap-3 @md:text-xl"
         >
-          Full leaderboard
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          {race ? (
+            countryCode ? (
+              <Flag code={countryCode} size="sm" />
+            ) : null
+          ) : (
+            <Trophy className="size-5 shrink-0 text-podium-gold" aria-hidden />
+          )}
+          <span>{title}</span>
+          {race ? (
+            <span className="gpp-label ml-auto hidden shrink-0 text-text-muted not-italic @sm:block">
+              Round {race.round}
+            </span>
+          ) : null}
+          <ArrowRight
+            aria-hidden
+            className={`size-5 shrink-0 text-accent ${race ? 'ml-auto @sm:ml-0' : 'ml-auto'}`}
+          />
         </Link>
-      </div>
+      </h2>
+      <ol aria-label={`Global leaderboard for ${title}`} className="grid gap-1">
+        {players.map((player) => {
+          const first = player.rank === 1;
+          const gap = leader.points - player.points;
+          const row = (
+            <>
+              <span
+                className={`gpp-mono grid size-8 shrink-0 place-items-center rounded-sm text-sm font-bold ${podiumClasses(player.rank) ?? 'bg-surface-elevated text-text-muted'}`}
+              >
+                P{player.rank}
+              </span>
+              <span className="hidden @sm:block">
+                <PlayerAvatar name={player.username} url={player.avatarUrl} />
+              </span>
+              <span
+                className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${first ? 'text-base font-bold @sm:text-lg' : 'text-sm font-semibold'}`}
+              >
+                {player.username}
+              </span>
+              {gap > 0 ? (
+                <span className="gpp-mono hidden text-xs text-text-muted @md:inline">
+                  <span className="sr-only">Gap to first </span>−{gap}
+                </span>
+              ) : null}
+              <PointsCell
+                points={player.points}
+                className={`shrink-0 text-right @md:min-w-24 ${first ? 'text-lg' : 'text-sm'}`}
+              />
+            </>
+          );
+          const style = `flex items-center gap-2 px-3 py-2 @sm:gap-3 @sm:px-4 ${first ? 'min-h-16 bg-surface-elevated' : 'min-h-12 bg-broadcast-row'}`;
+          return (
+            <li key={player.userId} className="min-w-0">
+              {hasProfile(player.username) ? (
+                <Link
+                  to="/p/$username"
+                  params={{ username: player.username }}
+                  search={{ from: undefined, fromLabel: undefined }}
+                  className={`${style} hover:text-accent`}
+                >
+                  {row}
+                </Link>
+              ) : (
+                <div className={style}>{row}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </article>
   );
 }
 
 export function CompetitionSection({
   board,
+  podium,
   picksAnchorId,
 }: {
   board: WeekendBoard | null;
-  /**
-   * The picker further up the page. Null between seasons, when there is no
-   * open session to send anyone back to.
-   */
+  podium?: SeasonPodium | null;
   picksAnchorId: string | null;
 }) {
+  const season = podium?.players.length ? podium : null;
+  const race = board?.players.length ? board : null;
+  if (!season && !race) {
+    return null;
+  }
+  const paired = season && race;
   return (
     <section
-      aria-labelledby="landing-competition-heading"
-      className="border-t border-white/10 py-10 sm:py-16"
+      aria-label="Global standings"
+      className="border-y border-white/10 py-6 sm:py-9"
     >
-      {/* `grid-cols-1`, not a bare `grid`: an implicit track sizes to its
-          content, and one long username in the board widened the column past
-          a phone's screen, clipping the heading and the button beside it. */}
-      <div className="landing-frame grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
-        <div>
-          {/*
-           * Two facts, each said once: the weekend resets, and one save reaches
-           * both boards. The heading is the one that answers "have I already
-           * missed this season", which is the question the season table used to
-           * answer with a 678-point leader.
-           *
-           * "Scored from zero" and not "points reset": the season total does
-           * not reset, it accumulates. What starts at zero is the weekend board.
-           *
-           * The board stands alone. It shared the row with an invented league
-           * ("Dave is P1 again") joined to it by a branch diagram; its "Start a
-           * league" button had one click in 90 days, and growth is individual
-           * players, not league invites. The sentence below still says leagues
-           * exist.
-           */}
-          <h2 id="landing-competition-heading" className="broadcast-title">
-            Every weekend is scored from zero.
-          </h2>
-          <p className="gpp-reading-copy-lg mt-3 text-text-muted">
-            One save counts on the global board and in every league you join.
-          </p>
-          {/*
-           * The action this section argues for. Everything above it describes
-           * what a saved pick does, and until now the only things a reader could
-           * click were a link off the page and an invitation to create a league,
-           * which is a heavier commitment than the one being sold. The wording
-           * matches the hero exactly so the page asks for one thing by one name.
-           */}
-          {picksAnchorId ? (
-            <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <a
-                href={`#${picksAnchorId}`}
-                className={primaryButtonStyles('md')}
-                onClick={() =>
-                  captureAnalyticsEvent('landing_hero_cta_clicked', {
-                    placement: 'competition',
-                  })
-                }
-              >
-                Make your picks
-                <ArrowRight size={20} aria-hidden="true" />
-              </a>
-            </div>
-          ) : null}
-        </div>
-
-        <GlobalBoard board={board} />
+      <div
+        className={`landing-frame grid grid-cols-1 gap-5 lg:gap-12 ${paired || picksAnchorId ? 'md:grid-cols-2' : 'max-w-3xl'}`}
+      >
+        {season ? (
+          <Standings
+            title={`${season.season} final standings`}
+            players={season.players}
+          />
+        ) : null}
+        {race ? (
+          <Standings
+            title={race.raceName}
+            race={race}
+            players={paired ? race.players.slice(0, 3) : race.players}
+          />
+        ) : null}
+        {picksAnchorId ? (
+          <div className="self-center">
+            <h2 className="broadcast-title">Weekend standings</h2>
+            <p className="gpp-reading-copy-lg mt-3 text-text-muted">
+              Everyone starts each Grand Prix on zero. Your points also count
+              towards the season and any leagues you join.
+            </p>
+            <a
+              href={`#${picksAnchorId}`}
+              className={`mt-6 ${primaryButtonStyles('md')}`}
+              onClick={() =>
+                captureAnalyticsEvent('landing_hero_cta_clicked', {
+                  placement: 'competition',
+                })
+              }
+            >
+              Make your picks <ArrowRight size={20} aria-hidden />
+            </a>
+          </div>
+        ) : null}
       </div>
     </section>
   );

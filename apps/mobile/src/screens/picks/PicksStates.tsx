@@ -1,10 +1,15 @@
 import { useRef } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 
+import { BroadcastField, BroadcastTitle } from '../../components/ui/Broadcast';
 import { EditorScrollToTop } from '../../lib/editorScroll';
 import { READABLE_COLUMN } from '../../lib/layout';
 import { Modal } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   GestureHandlerRootView,
   ScrollView,
@@ -43,6 +48,7 @@ export function PickEditorModal({
   /** Stretch the body to the screen, for a single battle that owns it. */
   fillBody?: boolean;
 }) {
+  const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   function scrollToTop() {
@@ -51,6 +57,7 @@ export function PickEditorModal({
 
   return (
     <Modal
+      statusBarTranslucent
       visible
       animationType="slide"
       presentationStyle="fullScreen"
@@ -62,22 +69,25 @@ export function PickEditorModal({
       <SafeAreaProvider>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaView
-            edges={['top', 'bottom']}
-            style={{ flex: 1, backgroundColor: colors.page }}
+            edges={{ top: 'maximum', bottom: 'additive' }}
+            style={{
+              flex: 1,
+              paddingTop: insets.top,
+              backgroundColor: colors.page,
+            }}
           >
             {/* Full screen at every size, never a page sheet: a sheet's
                 swipe-to-dismiss fights the Top 5 drag. On a tablet the editor
                 keeps a phone's column in the middle of it instead. */}
             <View
-              className="flex-row items-center justify-between px-4 py-2"
+              className="flex-row items-center justify-between gap-2 overflow-hidden px-4 py-3"
               style={READABLE_COLUMN}
             >
+              <BroadcastField />
               <View className="flex-1">
-                <Text className="text-foreground text-xl font-semibold">
-                  {title}
-                </Text>
+                <BroadcastTitle compact>{title}</BroadcastTitle>
                 {subtitle ? (
-                  <Text className="text-muted text-xs">{subtitle}</Text>
+                  <Text className="mt-1 text-sm text-white">{subtitle}</Text>
                 ) : null}
               </View>
               <Pressable
@@ -85,7 +95,7 @@ export function PickEditorModal({
                 onPress={onClose}
                 className="min-h-11 justify-center px-3"
               >
-                <Text className="text-accent">Close</Text>
+                <Text className="text-sm font-bold text-white">Close</Text>
               </Pressable>
             </View>
             <ScrollView

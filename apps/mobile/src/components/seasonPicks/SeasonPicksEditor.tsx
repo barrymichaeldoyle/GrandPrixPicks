@@ -12,6 +12,7 @@ import { Alert } from 'react-native';
 import type { api, ConvexId } from '../../integrations/convex/api';
 import type { SeasonPicksEdit } from '../../lib/seasonPicks';
 import { Pressable, Text, View } from '../../tw';
+import { useEditorScrollToTop } from '../../lib/editorScroll';
 import { DraggableTop5 } from '../predict/DraggableTop5';
 import { H2HMatchupGrid } from '../predict/H2HMatchupGrid';
 import { PrimaryButton } from '../ui/PrimaryButton';
@@ -64,6 +65,7 @@ export function SeasonPicksEditor({
   /** The modal's scroll locks while a Top 5 row is dragged. */
   onDraggingChange?: (dragging: boolean) => void;
 }) {
+  const scrollToTop = useEditorScrollToTop();
   const [step, setStep] = useState<'top5' | 'teammates'>('top5');
   const [topFive, setTopFive] = useState<string[]>([...initialTopFive]);
   const [selections, setSelections] =
@@ -133,12 +135,23 @@ export function SeasonPicksEditor({
   return (
     <View className="mt-1 gap-3.5">
       <View>
-        <Text className="text-xs font-medium text-accent">
-          {step === 'top5' ? 'Step 1 of 2' : 'Step 2 of 2'}
-        </Text>
-        <Text className="text-foreground mt-1 text-lg font-semibold">
-          {step === 'top5' ? top5Title : 'Team-mates'}
-        </Text>
+        <View className="flex-row items-center justify-between gap-2">
+          <Text
+            accessibilityRole="header"
+            className="text-foreground flex-1 text-lg font-bold"
+          >
+            {step === 'top5' ? top5Title : 'Team-mates'}
+          </Text>
+          <Text className="text-xs font-semibold text-accent">
+            {step === 'top5' ? 'Step 1 of 2' : 'Step 2 of 2'}
+          </Text>
+        </View>
+        <View className="mt-2 flex-row gap-1">
+          <View className="h-1 flex-1 rounded-full bg-accent" />
+          <View
+            className={`h-1 flex-1 rounded-full ${step === 'top5' ? 'bg-broadcast-edge' : 'bg-accent'}`}
+          />
+        </View>
       </View>
 
       {step === 'top5' ? (
@@ -146,10 +159,11 @@ export function SeasonPicksEditor({
           action={
             <PrimaryButton
               disabled={topFive.length !== 5}
-              label={
-                topFive.length === 5 ? 'Next' : `${5 - topFive.length} left`
-              }
-              onPress={() => setStep('teammates')}
+              label="Choose team-mates"
+              onPress={() => {
+                setStep('teammates');
+                scrollToTop();
+              }}
             />
           }
           drivers={grid.drivers}
@@ -160,8 +174,7 @@ export function SeasonPicksEditor({
       ) : (
         <>
           <Text className="text-muted text-sm">
-            Who finishes ahead of their team-mate in the championship? You can
-            leave a team out.
+            Pick who finishes ahead in each team. You can skip teams.
           </Text>
           <H2HMatchupGrid
             matchups={matchups}
@@ -185,7 +198,10 @@ export function SeasonPicksEditor({
             accessibilityRole="button"
             className="min-h-11 items-center justify-center"
             disabled={saving}
-            onPress={() => setStep('top5')}
+            onPress={() => {
+              setStep('top5');
+              scrollToTop();
+            }}
           >
             <Text className="text-sm font-semibold text-accent">Back</Text>
           </Pressable>

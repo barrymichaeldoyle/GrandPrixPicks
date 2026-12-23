@@ -96,15 +96,6 @@ function arrayMove(items: string[], from: number, to: number): string[] {
   return next;
 }
 
-function TeamEdge({ team }: { team?: string | null }) {
-  return (
-    <View
-      className="w-[3px] self-stretch"
-      style={{ backgroundColor: getTeamColor(team) }}
-    />
-  );
-}
-
 function TeamDot({ team }: { team?: string | null }) {
   return (
     <View
@@ -371,7 +362,7 @@ function PoolDriverCard({
   const picked = pickedPosition !== null;
   const isDisabled = disabled || (!picked && poolFull);
   const surname = driverSurname(driver);
-  // Unpicked, the team colour is the 3px bar and the pool stays quiet; the
+  // Unpicked, the team colour is a dot and the pool stays quiet; the
   // five a player chose wear it as the card's fill (web `DriverPool`).
   const teamFill = picked ? getTeamFill(driver.team) : null;
 
@@ -384,9 +375,9 @@ function PoolDriverCard({
           : driver.displayName
       }
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled && !picked }}
+      accessibilityState={{ disabled: isDisabled && !picked, selected: picked }}
       className={`min-h-11 flex-row overflow-hidden rounded-sm border ${
-        teamFill ? '' : 'border-border bg-surface-elevated'
+        teamFill ? '' : 'border-transparent bg-broadcast-row'
       }`}
       disabled={isDisabled && !picked}
       onPress={onPress}
@@ -396,30 +387,28 @@ function PoolDriverCard({
           : { opacity: isDisabled ? 0.4 : 1 }
       }
     >
-      {teamFill ? (
-        <View className="w-[3px]" />
-      ) : (
-        <TeamEdge team={driver.team} />
-      )}
-      <View className="min-w-0 flex-1 justify-center gap-0.5 py-2.5 pr-2 pl-2.5">
-        {picked ? (
-          // Corner badge on the page colour, so it reads on every team fill.
-          <View
-            className="rounded-sm bg-page px-1 py-0.5"
-            style={{ position: 'absolute', top: 4, right: 4 }}
+      <View className="min-w-0 flex-1 justify-center gap-1 px-2 py-2">
+        <View className="flex-row items-center justify-between">
+          <Numeral
+            style={teamFill ? { color: teamFill.ink } : undefined}
+            variant="small"
           >
-            <Numeral variant="small">{`P${pickedPosition}`}</Numeral>
-          </View>
-        ) : null}
-        <Numeral
-          style={teamFill ? { color: teamFill.ink } : undefined}
-          variant="small"
-        >
-          {driver.code}
-        </Numeral>
+            {driver.code}
+          </Numeral>
+          {picked ? (
+            <Text
+              className="text-xs font-bold"
+              style={{ color: teamFill?.ink }}
+            >
+              P{pickedPosition}
+            </Text>
+          ) : (
+            <TeamDot team={driver.team} />
+          )}
+        </View>
         {surname ? (
           <Text
-            className={`text-xs ${teamFill ? 'opacity-75' : 'text-muted'}`}
+            className={`text-xs ${teamFill ? '' : 'text-broadcast-muted'}`}
             numberOfLines={1}
             style={teamFill ? { color: teamFill.ink } : undefined}
           >
@@ -463,13 +452,16 @@ function PickSummary({
             <View
               accessibilityLabel={`P${index + 1}, empty`}
               accessible
-              className="flex-1 justify-center gap-0.5 rounded-sm border border-dashed border-border px-2"
+              className={`flex-1 items-center justify-center gap-0.5 rounded-sm border ${index === items.length ? 'border-accent bg-accent-muted' : 'border-dashed border-border'}`}
               key={index}
               style={{ height: ROW_HEIGHT }}
             >
-              <Numeral tone="muted" variant="small">{`P${index + 1}`}</Numeral>
+              <Numeral
+                tone={index === items.length ? 'accent' : 'muted'}
+                variant="small"
+              >{`P${index + 1}`}</Numeral>
               <Numeral tone="muted" variant="small">
-                —
+                {index === items.length ? '+' : '—'}
               </Numeral>
             </View>
           );
@@ -483,7 +475,7 @@ function PickSummary({
               out ? ', not racing this round' : ''
             }`}
             accessibilityRole="button"
-            className={`flex-1 justify-center gap-0.5 rounded-sm border px-2 ${
+            className={`flex-1 items-center justify-center gap-0.5 rounded-sm border ${
               out ? 'border-error' : 'border-transparent'
             }`}
             key={item.driverId}
@@ -620,7 +612,7 @@ export function DraggableTop5({
       {!disabled && !poolFull ? (
         <PickSummary items={pickedItems} onRemove={handleRemove} />
       ) : pickedItems.length > 0 ? (
-        <View className="overflow-hidden rounded-xl border border-border bg-surface">
+        <View className="overflow-hidden rounded-sm border border-border bg-surface">
           <View className="flex-row">
             <TimingRail count={pickedItems.length} />
             <View className="min-w-0 flex-1">
@@ -648,14 +640,14 @@ export function DraggableTop5({
 
       {/* The primary action sits above the pool so a completed list never
           buries Save beneath a grid of already-dimmed drivers. */}
-      {action ?? null}
+      {poolFull && !disabled ? action : null}
 
       {!disabled ? (
         <View className="gap-2.5">
-          <Text className="text-muted text-xs">
+          <Text accessibilityLiveRegion="polite" className="text-muted text-sm">
             {poolFull
               ? 'Drag a row to reorder'
-              : `${MAX_PICKS - picks.length} remaining. Tap to add`}
+              : `Choose a driver for P${picks.length + 1}`}
           </Text>
           <View className="-mx-[3px] flex-row flex-wrap">
             {sortedDrivers.map((driver) => {

@@ -2,7 +2,9 @@ import { PRACTICE_SESSION_LABELS } from '@grandprixpicks/shared/practice';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { SESSION_LABELS } from '@grandprixpicks/shared/sessions';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
-import { Ionicons } from '../components/ui/Ionicons';
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { sessionTime } from '../lib/sessionTime';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
@@ -36,7 +38,7 @@ import { mapConvexRaceToWeekend } from '../lib/races';
 import { useRaceWeekends } from '../lib/useRaceWeekends';
 import type { RootTabParamList } from '../navigation/types';
 import { useMobileConfig } from '../providers/mobile-config';
-import { colors } from '../theme/tokens';
+
 import { Pressable, ScrollView, Text, View } from '../tw';
 
 // Registered in the Home and More stacks. Only the slug matters,
@@ -56,7 +58,8 @@ const SESSION_ORDER: SessionType[] = [
 export function RaceDetailScreen({ route }: Props) {
   const { convexEnabled } = useMobileConfig();
   const { races, isLoading: racesLoading } = useRaceWeekends();
-  const { formatRaceDate } = useUserDateFormat();
+  const { settings } = useUserDateFormat();
+  const [clock, setClock] = useState<'local' | 'track'>('local');
   const rootNav = useNavigation<NavigationProp<RootTabParamList>>();
   const [resultsSheet, setResultsSheet] = useState<ResultTab | null>(null);
   const twoColumns = useLayoutClass() === 'expanded';
@@ -269,19 +272,45 @@ export function RaceDetailScreen({ route }: Props) {
       ) : null}
     </>
   );
-  // "Sakhir time", as web labels its track-time schedule, not the raw
-  // "Asia/Bahrain" zone name.
-  const trackLocality = getCircuitForRace(race.slug)?.locality;
-  const trackTimeLabel = trackLocality ? `${trackLocality} time` : 'track time';
+  const circuit = getCircuitForRace(race.slug);
+  const trackZone = circuit?.timeZone;
+  const canSwitch =
+    trackZone &&
+    trackZone !==
+      (settings.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
   const scheduleColumn = (
     <>
       <View className="gap-2">
-        <Text className="text-muted pb-0.5 text-xs font-medium">Sessions</Text>
+        <Text
+          accessibilityRole="header"
+          className="text-foreground text-lg font-bold"
+        >
+          Weekend schedule
+        </Text>
+        {canSwitch ? (
+          <SegmentedTabs
+            value={clock}
+            onChange={setClock}
+            options={[
+              { value: 'local', label: 'Your time' },
+              {
+                value: 'track',
+                label: circuit.locality
+                  ? `${circuit.locality} time`
+                  : 'Track time',
+              },
+            ]}
+          />
+        ) : null}
         <View>
           {race.sessions.map((session, i) => {
             const msRemaining = new Date(session.startsAt).getTime() - now;
             const lockStatus = getLockStatusViewModel(msRemaining, now);
-            const formatted = formatRaceDate(session.startsAt, race.slug);
+            const formatted = sessionTime(
+              session.startsAt,
+              settings,
+              canSwitch && clock === 'track' ? trackZone : undefined,
+            );
             const isPublished = publishedSessions.includes(
               session.type as SessionType,
             );
@@ -289,34 +318,39 @@ export function RaceDetailScreen({ route }: Props) {
             return (
               <View key={session.type}>
                 {i > 0 ? <View className="h-px bg-border" /> : null}
-                <View className="flex-row items-start justify-between gap-3 bg-broadcast-row px-3 py-3">
-                  <View className="flex-1 gap-[3px]">
+                <View className="flex-row flex-wrap items-center justify-between gap-2 bg-broadcast-row px-3 py-3">
+                  <View className="min-w-32 flex-1 gap-1">
                     <Text className="text-foreground text-sm font-bold">
                       {SESSION_LABELS[session.type]}
                     </Text>
-                    <Text className="text-muted text-xs">
-                      {formatted.local}
-                    </Text>
-                    <Text className="text-muted text-xs">
-                      {formatted.track} {trackTimeLabel}
+                    <Text className="text-xs text-broadcast-muted">
+                      {formatted.day}
                     </Text>
                   </View>
                   <View className="items-end gap-1">
-                    {isPublished ? (
-                      <Text className="text-xs font-extrabold text-accent">
-                        Finished
-                      </Text>
-                    ) : !isPredictable && !lockStatus.isLocked ? null : (
-                      <>
-                        <LockBadge lockStatus={lockStatus} />
-                        {!lockStatus.isLocked ? (
-                          <CountdownText
-                            lockStatus={lockStatus}
-                            msRemaining={msRemaining}
-                          />
-                        ) : null}
-                      </>
-                    )}
+                    <Text
+                      className="text-foreground text-lg font-bold"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {formatted.time}
+                    </Text>
+                    <View className="flex-row items-center gap-2">
+                      {isPublished ? (
+                        <Text className="text-xs font-extrabold text-accent">
+                          Finished
+                        </Text>
+                      ) : !isPredictable && !lockStatus.isLocked ? null : (
+                        <>
+                          <LockBadge lockStatus={lockStatus} />
+                          {!lockStatus.isLocked ? (
+                            <CountdownText
+                              lockStatus={lockStatus}
+                              msRemaining={msRemaining}
+                            />
+                          ) : null}
+                        </>
+                      )}
+                    </View>
                   </View>
                 </View>
               </View>
@@ -326,20 +360,10 @@ export function RaceDetailScreen({ route }: Props) {
       </View>
 
       {hasOpenSession ? (
-        <Pressable
-          accessibilityRole="button"
-          className="flex-row items-center justify-center gap-2 rounded-lg bg-button-accent py-3.5 active:bg-button-accent-hover"
+        <PrimaryButton
+          label="Make your picks"
           onPress={() => rootNav.navigate('HomeTab', { screen: 'HomeMain' })}
-        >
-          <Ionicons
-            color={colors.textOnAccent}
-            name="trophy-outline"
-            size={16}
-          />
-          <Text className="text-[15px] font-bold text-text-on-accent">
-            Make your picks
-          </Text>
-        </Pressable>
+        />
       ) : null}
     </>
   );

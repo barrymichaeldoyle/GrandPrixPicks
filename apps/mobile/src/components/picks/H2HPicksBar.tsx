@@ -39,7 +39,7 @@ export function H2HPicksBar({
   /**
    * `fill` paints a call in its team's colour, inside the duel picker where
    * the fill tells a call from an open battle. `quiet` keeps every cell dark
-   * with the 3px team bar, for a saved card where every cell is a call.
+   * with a team dot, for a saved card where every cell is a call.
    * Same as web.
    */
   tone?: 'fill' | 'quiet';
@@ -73,7 +73,7 @@ export function H2HPicksBar({
           tone === 'fill' && picked && !isActive
             ? getTeamFill(matchup.team)
             : null;
-        const className = `relative h-9 min-w-0 flex-row items-center justify-center overflow-hidden rounded-sm border pr-1 pl-2 ${
+        const className = `relative min-h-11 min-w-0 flex-row items-center justify-center overflow-hidden rounded-sm border px-0.5 ${
           isActive
             ? 'border-accent bg-surface-elevated'
             : teamFill
@@ -89,7 +89,7 @@ export function H2HPicksBar({
           <>
             {teamFill ? null : (
               <View
-                className="absolute top-0 bottom-0 left-0 w-[3px]"
+                className="mr-1 h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: getTeamColor(matchup.team) }}
               />
             )}

@@ -201,12 +201,11 @@ function PicksInvitation({
 
   return (
     <View>
-      <Text className="text-xs font-medium text-accent">Step 1 of 2</Text>
       <Text className="text-foreground mt-1 text-lg font-semibold">
         Choose your Top 5
       </Text>
       <Text className="mt-1 text-sm text-white">
-        Tap drivers in finishing order. One card covers every open session.
+        Pick five drivers in finishing order for all open sessions.
       </Text>
       <View className="mt-4">
         <PrimaryButton label="Make your picks" onPress={onMakePicks} />

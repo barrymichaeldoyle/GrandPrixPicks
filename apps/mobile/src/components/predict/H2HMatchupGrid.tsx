@@ -3,7 +3,7 @@ import { Ionicons } from '../ui/Ionicons';
 import { displayTeamName, getTeamColor } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { DriverBadge } from '../ui/DriverBadge';
+
 import { NationalityFlag } from '../ui/FlagImage';
 import type { H2HDuelDriver, H2HDuelMatchup } from './H2HDuelQuestion';
 
@@ -16,8 +16,7 @@ type H2HMatchupGridProps = {
 
 /**
  * Every battle at once, for someone editing a saved card, where scanning beats
- * stepping. Cells match web's `H2HMatchupGrid`: chip and number, flag and
- * surname, and a quiet Pick / Picked label.
+ * stepping. The team colour belongs to the pair, the check to the pick.
  */
 export function H2HMatchupGrid({
   matchups,
@@ -29,7 +28,7 @@ export function H2HMatchupGrid({
     return (
       <View className="py-2">
         <Text className="text-muted text-[13px]">
-          No H2H matchups for this season.
+          No team-mate battles this season.
         </Text>
       </View>
     );
@@ -41,20 +40,17 @@ export function H2HMatchupGrid({
         const selected = selections[matchup._id];
 
         return (
-          <View
-            className="overflow-hidden rounded-lg bg-surface"
-            key={matchup._id}
-          >
-            <View className="flex-row items-center gap-1.5 px-3 pt-2">
+          <View className="gap-1.5" key={matchup._id}>
+            <View className="flex-row items-center gap-1.5 pt-1">
               <View
                 className="h-[5px] w-[5px] rounded-full"
                 style={{ backgroundColor: getTeamColor(matchup.team) }}
               />
-              <Text className="text-muted text-xs font-medium">
+              <Text className="text-xs font-medium text-broadcast-muted">
                 {displayTeamName(matchup.team)}
               </Text>
             </View>
-            <View className="flex-row gap-1 p-1">
+            <View className="flex-row gap-1.5">
               {[matchup.driver1, matchup.driver2].map((driver) => (
                 <DriverCell
                   driver={driver}
@@ -62,7 +58,6 @@ export function H2HMatchupGrid({
                   key={driver._id}
                   mode={mode}
                   onPress={() => onSelect?.(matchup._id, driver._id)}
-                  team={driver.team ?? matchup.team}
                   teamLabel={displayTeamName(matchup.team)}
                 />
               ))}
@@ -76,14 +71,12 @@ export function H2HMatchupGrid({
 
 function DriverCell({
   driver,
-  team,
   teamLabel,
   isSelected,
   mode,
   onPress,
 }: {
   driver: H2HDuelDriver;
-  team: string;
   teamLabel: string;
   isSelected: boolean;
   mode: 'interactive' | 'readonly';
@@ -94,46 +87,34 @@ function DriverCell({
 
   return (
     <Pressable
-      accessibilityLabel={`${teamLabel}: Pick ${driver.displayName ?? driver.code}`}
-      accessibilityRole="button"
-      accessibilityState={{ selected: isSelected, disabled: !isInteractive }}
-      className={`relative min-h-16 flex-1 rounded-sm border px-3 pt-1.5 pb-6 ${
-        isSelected
-          ? 'border-border-strong bg-surface-elevated'
-          : 'border-transparent'
-      }`}
+      accessibilityLabel={`${teamLabel}, ${driver.displayName ?? driver.code}`}
+      accessibilityRole={isInteractive ? 'button' : 'text'}
+      accessibilityState={{ selected: isSelected }}
+      className={`min-h-14 flex-1 flex-row items-center gap-1 rounded-sm border px-2.5 py-2 ${isSelected ? 'border-accent bg-broadcast-hover' : 'border-transparent bg-broadcast-row'}`}
       disabled={!isInteractive}
       onPress={onPress}
     >
-      <View className="min-w-0 flex-row items-start gap-2">
-        <View className="shrink-0 items-center">
-          {/* Code and team only, so the chip doesn't swallow the pick tap. */}
-          <DriverBadge code={driver.code} team={team} />
-          {driver.number != null ? (
-            <Text className="text-muted mt-1 text-xs leading-none">
-              #{driver.number}
-            </Text>
-          ) : null}
-        </View>
-        <View className="min-w-0 flex-1 flex-row items-center gap-1 pt-1">
+      <View className="min-w-0 flex-1 gap-1">
+        <Text className="text-sm font-semibold text-white" numberOfLines={2}>
+          {surname}
+        </Text>
+        <View className="flex-row items-center gap-1.5">
           {driver.nationality ? (
             <NationalityFlag code={driver.nationality} />
           ) : null}
-          <Text className="text-foreground shrink text-xs" numberOfLines={1}>
-            {surname}
+          <Text className="text-xs text-broadcast-muted">
+            {driver.code}
+            {driver.number != null ? ` · #${driver.number}` : ''}
           </Text>
         </View>
       </View>
-      <View className="absolute right-3 bottom-1.5 flex-row items-center gap-1">
-        {isSelected ? (
-          <>
-            <Ionicons color={colors.accent} name="checkmark" size={12} />
-            <Text className="text-muted text-xs font-semibold">Picked</Text>
-          </>
-        ) : isInteractive ? (
-          <Text className="text-muted text-xs font-semibold">Pick</Text>
-        ) : null}
-      </View>
+      {isSelected || isInteractive ? (
+        <Ionicons
+          name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+          color={isSelected ? colors.accent : colors.textMuted}
+          size={18}
+        />
+      ) : null}
     </Pressable>
   );
 }

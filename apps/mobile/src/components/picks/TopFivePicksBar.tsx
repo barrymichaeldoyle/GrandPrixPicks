@@ -30,29 +30,22 @@ export function TopFivePicksBar({
   return (
     <View className="mt-2 flex-row gap-1">
       {picked.map((driver, index) => {
-        // A saved card, so every cell is a pick and a team fill would say
-        // nothing the cell does not: dark surface, 3px team bar, light code.
-        // Same as web `TopFivePicksBar`        //.
         const cell = (
           <>
-            <View
-              className="absolute top-0 bottom-0 left-0 w-[3px]"
-              style={{ backgroundColor: getTeamColor(driver.team) }}
-            />
-            <Text className="text-muted text-xs leading-none">
-              {`P${index + 1}`}
-            </Text>
-            <Text
-              className="text-foreground min-w-0 flex-1 text-xs leading-none font-semibold"
-              numberOfLines={1}
-            >
+            <View className="flex-row items-center gap-1">
+              <View
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: getTeamColor(driver.team) }}
+              />
+              <Text className="text-xs text-broadcast-muted">{`P${index + 1}`}</Text>
+            </View>
+            <Text className="text-sm font-bold text-white" numberOfLines={1}>
               {driver.code}
             </Text>
           </>
         );
         const className =
-          'relative h-9 min-w-0 flex-1 flex-row items-center gap-1 overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1 pl-2';
-
+          'min-h-12 min-w-0 flex-1 items-center justify-center rounded-sm bg-broadcast-hover py-1';
         if (!onEdit) {
           return (
             <View className={className} key={driver._id}>

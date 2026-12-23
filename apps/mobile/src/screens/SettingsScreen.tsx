@@ -860,9 +860,9 @@ function NotificationToggleRow({
         disabled={disabled}
         ios_backgroundColor={colors.surfaceMuted}
         onValueChange={onValueChange}
-        // Dark on the accent track, as every accent button's label is. A lime
-        // thumb on the lime track read as a switch that was disabled.
-        thumbColor={value ? colors.textOnAccent : colors.text}
+        // White on or off. A lime thumb on the lime track read as disabled, and
+        // a dark one vanishes on Android, where the thumb overhangs the track.
+        thumbColor={colors.text}
         trackColor={{ false: colors.surfaceMuted, true: colors.buttonAccent }}
         value={value}
       />

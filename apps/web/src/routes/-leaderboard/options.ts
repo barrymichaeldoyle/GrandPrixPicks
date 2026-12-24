@@ -2,8 +2,8 @@ import { isSeasonOver } from '@/lib/seasonOver';
 import { CalendarDays, Globe, ListOrdered, Trophy, Users } from 'lucide-react';
 
 const TIME_SCOPE_OPTIONS = [
-  { value: 'weekend', label: 'Race weekend', leftIcon: CalendarDays },
   { value: 'season', label: 'Season', leftIcon: Trophy },
+  { value: 'weekend', label: 'Race weekend', leftIcon: CalendarDays },
 ] as const;
 
 const SEASON_PICKS_SCOPE_OPTION = {

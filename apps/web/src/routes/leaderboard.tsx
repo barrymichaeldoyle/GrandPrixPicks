@@ -494,9 +494,7 @@ function LeaderboardPage() {
                     <p className="font-title text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
                       {champion.displayName ?? champion.username}
                     </p>
-                    <p className="gpp-mono text-sm">
-                      {playerCountFormatter.format(champion.points)} pts
-                    </p>
+                    <p className="gpp-mono text-sm">{champion.points} pts</p>
                   </div>
                 </div>
               ) : undefined
@@ -518,10 +516,7 @@ function LeaderboardPage() {
                           {standingName}
                         </div>
                         <div className="text-sm font-semibold text-accent">
-                          {playerCountFormatter.format(
-                            headerViewerEntry.points,
-                          )}{' '}
-                          pts
+                          {headerViewerEntry.points} pts
                         </div>
                       </div>
                     </div>

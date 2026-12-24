@@ -153,15 +153,15 @@ function gridRow(entry: NonNullable<FeedEvent['newsStartingGrid']>[number]) {
   const pitLane = isPitLaneStart(entry.note);
   return (
     <View
-      className="flex-row items-center gap-2.5 border-b border-border py-1.5 last:border-b-0"
+      className="flex-row items-center gap-2.5 border-b border-broadcast-edge py-1.5 last:border-b-0"
       key={entry.code}
     >
       <Numeral tone={pitLane ? 'warning' : 'muted'} variant="small">
         {pitLane ? 'PL' : `P${entry.position}`}
       </Numeral>
-      <View className="relative h-6 min-w-9 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1.5 pl-2">
+      <View className="h-6 min-w-9 shrink-0 flex-row items-center justify-center gap-1">
         <View
-          className="absolute top-0 bottom-0 left-0 w-[3px]"
+          className="h-1.5 w-1.5 rounded-full"
           style={{ backgroundColor: getTeamColor(entry.team) }}
         />
         <Text className="text-foreground text-xs leading-none font-medium uppercase">
@@ -409,9 +409,9 @@ export function NewsRun({
   return (
     <View
       accessibilityLabel={raceName ? `Weekend news, ${raceName}` : 'News'}
-      className="overflow-hidden border-y border-border bg-surface"
+      className="overflow-hidden border-y border-broadcast-base bg-broadcast-row"
     >
-      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3 py-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-broadcast-edge px-3 py-2">
         <Text className="text-xs font-medium text-accent">
           {raceName ? 'Weekend news' : 'News'}
         </Text>
@@ -424,11 +424,11 @@ export function NewsRun({
       </View>
       {cards(lead, 0)}
       {earlier.length > 0 ? (
-        <View className="border-t border-border">
+        <View className="border-t border-broadcast-edge">
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: showEarlier }}
-            className="flex-row items-center justify-between gap-2 px-3 py-3 active:bg-surface-elevated"
+            className="flex-row items-center justify-between gap-2 px-3 py-3 active:bg-broadcast-hover"
             onPress={() => setShowEarlier((current) => !current)}
           >
             <Text className="text-muted text-sm font-medium">
@@ -444,7 +444,7 @@ export function NewsRun({
         </View>
       ) : null}
       {hasGridPenalty ? (
-        <View className="border-t border-border px-3 py-2">
+        <View className="border-t border-broadcast-edge px-3 py-2">
           <ScoringPolicyNote />
         </View>
       ) : null}

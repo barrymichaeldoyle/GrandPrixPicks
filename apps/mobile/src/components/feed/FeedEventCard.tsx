@@ -97,12 +97,9 @@ function ScorePublishedCard({ event }: { event: FeedEvent }) {
             <Text className="text-muted text-xs">{sessionLabel}</Text>
           ) : null}
         </View>
-        <View
-          className="rounded-md border px-2.5 py-1"
-          style={{ borderColor: scoreColor }}
-        >
+        <View className="items-end">
           <Text
-            className="text-base font-extrabold"
+            className="text-lg font-extrabold"
             style={{ color: scoreColor }}
           >
             {pts}
@@ -125,7 +122,7 @@ function ScorePublishedCard({ event }: { event: FeedEvent }) {
                 {pick.code}
               </Text>
               <View
-                className="rounded-full px-2 py-0.5"
+                className="rounded-sm px-2 py-0.5"
                 style={{
                   backgroundColor:
                     pick.points > 0

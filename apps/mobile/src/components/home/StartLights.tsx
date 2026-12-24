@@ -25,7 +25,7 @@ import { useLayoutClass } from '../../lib/useLayoutClass';
 import { useSignInSheet } from '../../lib/useSignInSheet';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { GuestSeasonPicks } from './GuestSeasonPicks';
-import { useTypography } from '../../theme/typography';
+
 import { Pressable, Text, View } from '../../tw';
 import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
 
@@ -109,14 +109,15 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
       </View>
 
       <View className="mt-5">
-        <BroadcastTitle compact={!!announcement}>
-          {announcement?.lead ??
-            `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`}
+        <BroadcastTitle>
+          {announcement && phase?.phase === 'open'
+            ? 'Who takes the title?'
+            : (announcement?.lead ??
+              `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`)}
         </BroadcastTitle>
         {announcement && phase ? (
           <Text className="mt-2 text-sm leading-5 text-white">
-            Predict the {opener.season} championship top five and who’ll beat
-            their team-mate. Picks lock on {phase.locks}.
+            {opener.season} picks lock {phase.locks}.
           </Text>
         ) : null}
         {!signedIn && phase?.phase === 'open' ? (
@@ -140,32 +141,23 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
             />
           </View>
         )}
-        <Text className="mt-3 text-sm font-semibold text-white">
-          {opener.name} Grand Prix · {raceDay}
-        </Text>
+        {!announcement ? (
+          <Text className="mt-2 text-sm font-semibold text-white">
+            {opener.name} Grand Prix · {raceDay}
+          </Text>
+        ) : null}
       </View>
     </View>
   );
 }
 
 function Pod({ light, order }: { light: StartLight; order: number }) {
-  const { numeralFontFamily } = useTypography();
   return (
     <View className="min-w-0 flex-1 items-center">
       <View className="gap-1.5 rounded-lg border border-border bg-surface-sunken p-1.5">
         <Bulb lit={light.lit} order={order} />
         <Bulb lit={light.lit} order={order} />
       </View>
-      <Text
-        className={`mt-2 text-center text-[10px] leading-tight ${
-          light.lit ? 'text-white' : 'text-broadcast-muted'
-        }`}
-        maxFontSizeMultiplier={1.3}
-        style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}
-      >
-        {light.label}
-        {light.date ? `\n${light.date}` : ''}
-      </Text>
     </View>
   );
 }

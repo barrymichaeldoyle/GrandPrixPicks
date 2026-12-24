@@ -83,7 +83,7 @@ function KnockoutRow({
     ...(numeralFontFamily ? { fontFamily: numeralFontFamily } : null),
   };
   return (
-    <View className="gap-1.5 border-t border-border pt-2.5">
+    <View className="gap-1.5 border-t border-broadcast-edge pt-2.5">
       <Text className="text-muted text-xs font-medium">{label}</Text>
       <View className="flex-row flex-wrap gap-x-3 gap-y-1.5">
         {entries.map((entry) => (

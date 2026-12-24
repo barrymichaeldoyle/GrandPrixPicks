@@ -2,7 +2,7 @@ import { hasProfile } from '@grandprixpicks/shared/displayName';
 import { formatWeekendCount } from '@grandprixpicks/shared/counts';
 import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
 import { standingDetail } from '../lib/standings';
-import { colors } from '../theme/tokens';
+import { RankMarker } from './ui/RankMarker';
 import { Pressable, Text, View } from '../tw';
 import { Avatar } from './ui/Avatar';
 import { Numeral } from './ui/Numeral';
@@ -16,12 +16,6 @@ type Standing = {
   raceCount?: number;
   isViewer?: boolean;
 };
-
-const podiumColors = [
-  colors.podiumGold,
-  colors.podiumSilver,
-  colors.podiumBronze,
-];
 
 export function StandingRow({
   entry,
@@ -37,7 +31,6 @@ export function StandingRow({
   onPress: () => void;
 }) {
   const name = entry.displayName ?? entry.username;
-  const medal = podiumColors[entry.rank - 1];
   const detail = standingDetail(entry.rank, entry.points, leaderPoints, final);
   const subline = [
     detail,
@@ -63,20 +56,7 @@ export function StandingRow({
       onPress={onPress}
       className={`min-h-14 flex-row items-center gap-2.5 px-3 py-2.5 active:bg-broadcast-hover ${fill}`}
     >
-      <View
-        className="min-h-8 min-w-8 items-center justify-center rounded"
-        style={{ backgroundColor: medal }}
-      >
-        {medal ? (
-          <Text className="text-sm font-extrabold text-text-on-accent">
-            {entry.rank}
-          </Text>
-        ) : (
-          <Numeral variant="small" tone="muted">
-            {entry.rank}
-          </Numeral>
-        )}
-      </View>
+      <RankMarker rank={entry.rank} isViewer={entry.isViewer} />
       <Avatar imageUrl={entry.avatarUrl} name={name} size="sm" />
       <View className="min-w-0 flex-1 gap-0.5">
         <View className="flex-row items-center gap-1.5">
@@ -104,7 +84,7 @@ export function StandingRow({
       </View>
       <View className="items-end">
         <Numeral variant={entry.rank === 1 ? 'large' : 'body'}>
-          {entry.points.toLocaleString()}
+          {entry.points}
         </Numeral>
         <Text className="text-muted text-xs">pts</Text>
       </View>

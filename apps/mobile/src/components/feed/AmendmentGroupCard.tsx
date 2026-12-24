@@ -53,7 +53,7 @@ export function AmendmentGroupCard({
 
   const raceSlug = first.raceSlug;
   const titleRow = (
-    <View className="flex-row items-stretch border-b border-border bg-surface-elevated">
+    <View className="flex-row items-stretch border-b border-broadcast-edge bg-broadcast-hover">
       {raceSlug ? <FlagStrip raceSlug={raceSlug} /> : null}
       <View className="flex-1 flex-row items-center justify-between gap-2 px-2 py-1">
         <View className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export function AmendmentGroupCard({
 
   return (
     <View>
-      <View className="overflow-hidden border-y border-border bg-surface">
+      <View className="overflow-hidden border-y border-broadcast-base bg-broadcast-row">
         {raceSlug ? (
           <Pressable
             accessibilityLabel={`${first.raceName}, ${label} result amended`}
@@ -92,7 +92,7 @@ export function AmendmentGroupCard({
           titleRow
         )}
         {note ? (
-          <Text className="text-foreground bg-surface-elevated px-2.5 py-2.5 text-sm">
+          <Text className="text-foreground bg-broadcast-hover px-2.5 py-2.5 text-sm">
             {note}
           </Text>
         ) : null}
@@ -105,8 +105,8 @@ export function AmendmentGroupCard({
         return (
           <Pressable
             accessibilityRole="button"
-            className={`flex-row items-center gap-2 border-b border-border px-2.5 py-2 ${
-              isViewer ? 'bg-accent/10' : 'bg-surface'
+            className={`flex-row items-center gap-2 border-b border-broadcast-edge px-2.5 py-2 ${
+              isViewer ? 'bg-accent/10' : 'bg-broadcast-row'
             }`}
             disabled={!username}
             key={event._id}

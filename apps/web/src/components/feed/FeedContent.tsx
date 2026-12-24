@@ -158,7 +158,7 @@ function toFollowRows(
         username: p.username,
         name: p.displayName,
         avatarUrl: p.avatarUrl,
-        meta: `P${p.rank} · ${p.points.toLocaleString()} pts`,
+        meta: `P${p.rank} · ${p.points} pts`,
       })),
     };
   }
@@ -173,7 +173,7 @@ function toFollowRows(
         username: p.username,
         name: p.username,
         avatarUrl: p.avatarUrl,
-        meta: `P${p.rank} · ${p.points.toLocaleString()} pts`,
+        meta: `P${p.rank} · ${p.points} pts`,
       })),
   };
 }

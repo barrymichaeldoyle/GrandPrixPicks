@@ -6,7 +6,7 @@ import { ArrowRight, Trophy } from 'lucide-react';
 import { primaryButtonStyles } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { podiumClasses } from '@/lib/podium';
+import { RankMarker } from '@/components/RankMarker';
 import { sizedAvatarUrl } from '@/lib/avatar';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 
@@ -126,11 +126,7 @@ function Standings({
           const gap = leader.points - player.points;
           const row = (
             <>
-              <span
-                className={`gpp-mono grid size-8 shrink-0 place-items-center rounded-sm text-sm font-bold ${podiumClasses(player.rank) ?? 'bg-surface-elevated text-text-muted'}`}
-              >
-                P{player.rank}
-              </span>
+              <RankMarker rank={player.rank} />
               <span className="hidden @sm:block">
                 <PlayerAvatar name={player.username} url={player.avatarUrl} />
               </span>

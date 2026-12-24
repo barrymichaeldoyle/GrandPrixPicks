@@ -37,7 +37,7 @@ export function LineupChangeCard({
             className="flex-row items-center gap-2.5"
           >
             <View
-              className="h-8 w-[3px] rounded-full"
+              className="h-2 w-2 rounded-full"
               style={{ backgroundColor: getTeamColor(move.team) }}
             />
             <View className="flex-1 gap-0.5">

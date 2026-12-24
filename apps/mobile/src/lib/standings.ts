@@ -30,5 +30,5 @@ export function standingDetail(
     return null;
   }
   const gap = leaderPoints - points;
-  return `${gap.toLocaleString()} ${gap === 1 ? 'point' : 'points'} behind`;
+  return `${gap} ${gap === 1 ? 'point' : 'points'} behind`;
 }

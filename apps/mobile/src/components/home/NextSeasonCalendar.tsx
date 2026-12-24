@@ -14,6 +14,7 @@ import type {
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
+import { SprintBadge } from '../ui/SprintBadge';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
 
@@ -84,9 +85,7 @@ export function NextSeasonCalendar() {
             >
               {name}
             </Text>
-            {race.hasSprint ? (
-              <Text className="text-xs text-sprint-text">Sprint</Text>
-            ) : null}
+            {race.hasSprint ? <SprintBadge /> : null}
             <Text className="text-muted w-14 text-right text-xs">{date}</Text>
           </Pressable>
         );

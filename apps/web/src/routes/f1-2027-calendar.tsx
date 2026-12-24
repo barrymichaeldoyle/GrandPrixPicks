@@ -1,3 +1,4 @@
+import { SprintBadge } from '@/components/SprintBadge';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
@@ -156,14 +157,6 @@ function RoundFlag({ slug }: { slug: string }) {
   return code ? <RaceFlag countryCode={code} size="sm" /> : null;
 }
 
-function SprintPill() {
-  return (
-    <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-accent">
-      Sprint
-    </span>
-  );
-}
-
 function F1Calendar2027Page() {
   const { raceStartsAnswer } = Route.useLoaderData();
   const sprints = sprintRounds();
@@ -249,7 +242,7 @@ function F1Calendar2027Page() {
                       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <RoundFlag slug={round.slug} />
                         {round.name}
-                        {round.sprint ? <SprintPill /> : null}
+                        {round.sprint ? <SprintBadge /> : null}
                       </span>
                       {/* The venue sits under the name rather than in a
                           column of its own: a fourth column leaves the dates

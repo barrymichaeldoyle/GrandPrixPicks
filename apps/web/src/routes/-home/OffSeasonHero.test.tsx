@@ -147,9 +147,9 @@ describe('OffSeasonHero', () => {
           podium={{
             season: 2026,
             players: [
-              { rank: 1, userId: 'a', username: 'OvercutKing', points: 612 },
-              { rank: 2, userId: 'b', username: 'ApexPredator', points: 579 },
-              { rank: 3, userId: 'c', username: 'UndercutAce', points: 566 },
+              { rank: 1, userId: 'a', username: 'OvercutKing', points: 1612 },
+              { rank: 2, userId: 'b', username: 'ApexPredator', points: 1579 },
+              { rank: 3, userId: 'c', username: 'UndercutAce', points: 1566 },
             ],
           }}
         />,
@@ -159,15 +159,15 @@ describe('OffSeasonHero', () => {
       'Season picks open on 1 Jan',
     );
     expect(container.textContent).toContain(
-      'Predict the 2027 championship Top 5 and every team-mate battle before testing starts on 24 Feb.',
+      'Pick the championship Top 5 by 24 Feb.',
     );
     expect(container.textContent).toContain(
       'Round 1 · Bahrain Grand Prix · Sun 14 Mar',
     );
     expect(container.textContent).toContain('2026 final standings');
     const winner = container.querySelector('a[href="/p/OvercutKing"]');
-    expect(winner?.textContent).toContain('P1');
-    expect(winner?.textContent).toContain('OvercutKing612pts');
+    expect(winner?.firstElementChild?.textContent).toBe('1');
+    expect(winner?.textContent).toContain('OvercutKing1612pts');
     expect(container.textContent).toContain('Gap to first −33');
     expect(
       container.querySelector('[aria-current=step]')?.textContent,
@@ -285,9 +285,9 @@ describe('OffSeasonHero', () => {
       ),
     );
     expect(container.querySelector('h1')?.textContent).toBe(
-      'Season picks are open',
+      'Who takes the title?',
     );
-    expect(container.textContent).toContain('before testing starts on 24 Feb.');
+    expect(container.textContent).toContain('by 24 Feb.');
     expect(
       container.querySelector('[data-testid="season-reminder-form"]'),
     ).toBeNull();

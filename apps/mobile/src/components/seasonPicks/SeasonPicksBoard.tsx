@@ -1,3 +1,4 @@
+import { RankMarker } from '../ui/RankMarker';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import { seasonPicksBoardStatus } from '@grandprixpicks/shared/seasonPicksSurfaces';
 import type { FunctionReturnType } from 'convex/server';
@@ -153,18 +154,16 @@ const SeasonPicksRow = memo(function SeasonPicksRow({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       className={`flex-row items-center gap-2.5 px-1 py-2.5 ${
-        selected ? 'bg-surface-elevated' : isViewer ? 'bg-accent/10' : ''
+        selected
+          ? 'bg-broadcast-hover'
+          : isViewer
+            ? 'bg-accent-muted'
+            : 'bg-broadcast-row'
       }`}
       disabled={!username}
       onPress={username ? () => onPressRow(username) : undefined}
     >
-      <Numeral
-        style={{ textAlign: 'center', width: 28 }}
-        tone={isViewer ? 'accent' : 'muted'}
-        variant="small"
-      >
-        {entry.rank === null ? '–' : entry.rank}
-      </Numeral>
+      <RankMarker rank={entry.rank} isViewer={isViewer} />
       <Avatar imageUrl={entry.avatarUrl} name={name} size="sm" />
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-1.5">

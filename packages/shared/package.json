@@ -38,6 +38,7 @@
     "./nameFilter": "./src/nameFilter.ts",
     "./notifications": "./src/notifications.ts",
     "./pendingEntry": "./src/pendingEntry.ts",
+    "./podium": "./src/podium.ts",
     "./picks": "./src/picks.ts",
     "./practice": "./src/practice.ts",
     "./preSeasonTesting": "./src/preSeasonTesting.ts",

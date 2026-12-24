@@ -28,7 +28,7 @@ function strengthAt(centre: number, width: number): number {
  *
  * The port of web's `WeekendSplit`, and it has to be drawn rather than styled:
  * there is no repeating background here, so the squares are real views. Two
- * steps of the same grey ramp the cards are built from, never black and white,
+ * steps of the same blue ramp the cards are built from, never black and white,
  * which at this size vibrates and pulls the eye off the results either side of
  * it.
  *
@@ -67,8 +67,8 @@ export function WeekendSplit({ className }: { className?: string }) {
                 opacity: strengthAt(offset + column * CELL + CELL / 2, width),
                 backgroundColor:
                   (row + column) % 2 === 0
-                    ? colors.borderStrong
-                    : colors.surfaceElevated,
+                    ? colors.broadcastEdge
+                    : colors.broadcastRow,
               }}
             />
           ))}

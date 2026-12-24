@@ -181,7 +181,7 @@ export function PublicProfileView({ username }: { username: string }) {
               </Text>
             </View>
             <Numeral variant="large" tone="accent">
-              {stats.totalPoints.toLocaleString()}
+              {stats.totalPoints}
             </Numeral>
           </View>
           <RankRow

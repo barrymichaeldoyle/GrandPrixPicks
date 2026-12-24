@@ -1,19 +1,17 @@
+import { TabStatusBar } from '../components/ui/TabChrome';
 import { Ionicons } from '../components/ui/Ionicons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { analyticsEvents } from '@grandprixpicks/shared/analytics';
 import { useRef } from 'react';
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
 import { HeaderBackground } from '../components/ui/HeaderBackground';
 import { useQuery } from '../integrations/convex/query';
 import { api } from '../integrations/convex/api';
 import { useMobileConfig } from '../providers/mobile-config';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FeedEventDetailScreen } from '../screens/FeedEventDetailScreen';
 import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 import { MoreScreen } from '../screens/MoreScreen';
@@ -309,12 +307,10 @@ export function AppNavigator() {
 
 function TabPage({ children }: { children: React.ReactNode }) {
   return (
-    <SafeAreaView
-      edges={['top']}
-      style={{ flex: 1, backgroundColor: colors.page }}
-    >
+    <View style={{ flex: 1, backgroundColor: colors.page }}>
+      <TabStatusBar />
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 function HomeTabScreen() {

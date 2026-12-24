@@ -23,7 +23,7 @@ import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
 import type { RootTabParamList } from '../../navigation/types';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { BroadcastTitle } from '../ui/Broadcast';
 import type { SeasonGrid } from '../seasonPicks/SeasonPicksEditor';
 import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
@@ -100,8 +100,7 @@ function SeasonPicksCardBody({
 
   return (
     <View className="border-b border-broadcast-base bg-broadcast-row">
-      <View className="flex-row items-start justify-between gap-3 px-4 py-4">
-        <BroadcastField />
+      <View className="flex-row items-start justify-between gap-3 bg-broadcast-base px-4 py-4">
         <View className="min-w-0 flex-1">
           <BroadcastTitle compact>
             {picks ? `Your ${season} season picks` : `${season} season picks`}
@@ -134,9 +133,6 @@ function SeasonPicksCardBody({
           />
         ) : (
           <View className="gap-4">
-            <Text className="text-muted text-sm">
-              Pick the championship Top 5 and who finishes ahead at each team.
-            </Text>
             <PrimaryButton
               label="Make your season picks"
               onPress={() => {

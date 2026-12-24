@@ -87,15 +87,18 @@ export function OffSeasonHero({
                 id="landing-hero-title"
                 className="mt-4 text-[clamp(1.875rem,9.5vw,4.75rem)] leading-[0.96] font-black tracking-display text-balance wrap-anywhere text-white uppercase italic lg:text-[clamp(3rem,5.25vw,4.75rem)]"
               >
-                {seasonPicks ? (
+                {seasonPicks?.phase === 'open' ? (
+                  <>
+                    Who takes{' '}
+                    <span className="block text-accent">the title?</span>
+                  </>
+                ) : seasonPicks ? (
                   <>
                     Season picks{' '}
                     <span className="block text-accent">
-                      {seasonPicks.phase === 'open'
-                        ? 'are open'
-                        : seasonPicks.opens
-                          ? `open on ${seasonPicks.opens}`
-                          : 'open soon'}
+                      {seasonPicks.opens
+                        ? `open on ${seasonPicks.opens}`
+                        : 'open soon'}
                     </span>
                   </>
                 ) : opener ? (
@@ -111,11 +114,7 @@ export function OffSeasonHero({
               </h1>
               <p className="mt-4 max-w-lg text-base text-pretty text-white sm:text-lg">
                 {seasonPicks ? (
-                  <>
-                    Predict the {nextSeason} championship Top 5 and every
-                    team-mate battle before testing starts on{' '}
-                    {seasonPicks.locks}.
-                  </>
+                  <>Pick the championship Top 5 by {seasonPicks.locks}.</>
                 ) : opener ? (
                   <>Predict the F1 Top 5 in {nextSeason}.</>
                 ) : null}
@@ -129,25 +128,6 @@ export function OffSeasonHero({
                     className="w-full max-w-lg"
                   />
                 )}
-                <div className="flex flex-wrap items-center gap-x-5 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-                  <Link
-                    to="/f1-2027-calendar"
-                    onClick={() =>
-                      captureAnalyticsEvent('landing_hero_cta_clicked', {
-                        placement: 'off_season_calendar',
-                      })
-                    }
-                    className="font-semibold text-white hover:text-accent"
-                  >
-                    {nextSeason} calendar
-                  </Link>
-                  <Link
-                    to="/how-to-play"
-                    className="font-semibold text-white hover:text-accent"
-                  >
-                    How to play
-                  </Link>
-                </div>
               </div>
             </div>
             <div className="min-w-0">
@@ -169,7 +149,7 @@ export function OffSeasonHero({
                         <span className="gpp-start-light-bulb" />
                         <span className="gpp-start-light-bulb" />
                       </span>
-                      <span className="gpp-mono mt-2.5 block text-[0.625rem] leading-tight text-white min-[360px]:text-[0.6875rem] sm:text-xs">
+                      <span className="sr-only">
                         <span
                           className={
                             light === nextLight
@@ -192,10 +172,21 @@ export function OffSeasonHero({
               </ol>
 
               {opener && (
-                <p className="mx-auto mt-6 w-fit border-t border-white/30 px-1 pt-4 text-center text-xs font-semibold text-white sm:text-sm">
+                <Link
+                  to="/f1-2027-calendar"
+                  onClick={() =>
+                    captureAnalyticsEvent('landing_hero_cta_clicked', {
+                      placement: 'off_season_calendar',
+                    })
+                  }
+                  className="mx-auto mt-4 flex min-h-11 w-fit items-center text-center text-sm font-semibold text-white hover:text-accent"
+                >
                   Round {opener.round.round} · {opener.round.name} Grand Prix ·{' '}
                   {formatRaceDay(opener.round.raceDate)}
-                </p>
+                  <span aria-hidden className="ml-2">
+                    →
+                  </span>
+                </Link>
               )}
             </div>
           </div>

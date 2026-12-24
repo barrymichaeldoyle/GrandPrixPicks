@@ -152,7 +152,7 @@ export function EmptySlot() {
   return (
     <View
       accessibilityElementsHidden
-      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-border"
+      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-broadcast-edge"
       importantForAccessibility="no"
     />
   );

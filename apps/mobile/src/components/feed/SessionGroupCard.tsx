@@ -96,7 +96,7 @@ export function FlagStrip({ raceSlug }: { raceSlug: string }) {
     );
   }
   return (
-    <View className="h-10 w-[53px] shrink-0 self-stretch overflow-hidden border-r border-border">
+    <View className="h-10 w-[53px] shrink-0 self-stretch overflow-hidden border-r border-broadcast-edge">
       <Image
         className="h-full w-full"
         resizeMode="cover"
@@ -252,7 +252,7 @@ function VideoLink({
   }
   const label = VIDEO_LABELS[sessionType];
   return (
-    <View className="border-b border-border bg-surface">
+    <View className="border-b border-broadcast-edge bg-broadcast-row">
       <Pressable
         accessibilityHint="Opens YouTube"
         accessibilityLabel={label}
@@ -361,7 +361,7 @@ function SessionSeparator({
   ) : null;
 
   return (
-    <View className="overflow-hidden border-y border-border bg-surface">
+    <View className="overflow-hidden border-y border-broadcast-base bg-broadcast-row">
       {session.raceSlug ? (
         <Pressable
           accessibilityLabel={`${session.raceName}, ${sessionLine}`}
@@ -477,7 +477,7 @@ function SessionLeaderboardRow({
             <Pressable
               accessibilityLabel={h2hLabel}
               accessibilityRole="button"
-              className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 active:border-accent/60"
+              className="shrink-0 rounded-sm border border-broadcast-edge px-1.5 py-0.5 active:border-accent/60"
               hitSlop={{ bottom: 8, top: 8 }}
               onPress={() => setH2hOpen(true)}
             >
@@ -642,7 +642,7 @@ export function SessionGroupCard({
           ))}
           {/* Every number above this line moves, and a position read as a
               result is the one misreading to rule out. */}
-          <Text className="text-muted border-b border-border px-2.5 py-2 text-xs">
+          <Text className="text-muted border-b border-broadcast-edge px-2.5 py-2 text-xs">
             Running order is live and can change, including after the flag.
           </Text>
         </View>

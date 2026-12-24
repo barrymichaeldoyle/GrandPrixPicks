@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ComponentProps, ReactNode } from 'react';
 import Animated from 'react-native-reanimated';
 
@@ -7,6 +8,19 @@ import { Text, View } from '../../tw';
 import { BroadcastField } from './Broadcast';
 import { BrandMark } from './BrandMark';
 import { OfflineBanner } from './OfflineBanner';
+
+// Clip the same artwork into two slices so the system icons stay on blue
+// while the title slides out of view. Only the lower 44 points scroll.
+export function TabStatusBar() {
+  const { top } = useSafeAreaInsets();
+  return (
+    <View pointerEvents="none" style={{ height: top, overflow: 'hidden' }}>
+      <View style={{ height: top + TAB_CHROME_HEIGHT }}>
+        <BroadcastField />
+      </View>
+    </View>
+  );
+}
 
 type TabChromeProps = {
   /** Right-side action (e.g. Mark all read). Hides with the chrome. */
@@ -20,18 +34,30 @@ type TabChromeProps = {
  * on the same fact.
  *
  * Always 44pt. Hide-on-scroll is the parent `CollapsingChrome` clipping this
- * via a negative margin, so the inner layout never squashes.
+ * via a transform, so the inner layout never squashes.
  */
 export function TabChrome({ brand, title, action }: TabChromeProps) {
-  const { titleFontFamily, broadcastFontFamily } = useTypography();
+  const { top } = useSafeAreaInsets();
+  const { broadcastFontFamily } = useTypography();
 
   return (
     <View
       accessibilityRole="header"
-      className="flex-row items-center justify-between gap-3 border-b border-border bg-page px-4"
+      className="flex-row items-center justify-between gap-3 overflow-hidden bg-broadcast-blue px-4"
       style={{ height: TAB_CHROME_HEIGHT }}
     >
-      {!brand && <BroadcastField />}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: top + TAB_CHROME_HEIGHT,
+        }}
+      >
+        <BroadcastField />
+      </View>
       {brand ? (
         <View
           accessibilityLabel="Grand Prix Picks"
@@ -40,11 +66,9 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
         >
           <BrandMark size={20} />
           <Text
-            className="text-foreground text-lg font-semibold"
+            className="text-[17px] text-white uppercase"
             numberOfLines={1}
-            style={
-              titleFontFamily ? { fontFamily: titleFontFamily } : undefined
-            }
+            style={{ fontFamily: broadcastFontFamily }}
           >
             Grand Prix Picks
           </Text>
@@ -66,7 +90,7 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
 /**
  * Tab-root shell: the chrome is a sibling of the scroll view so hiding it
  * reclaims the space. Overflow clips the bar as it slides into the status
- * area; the SafeAreaView around the tab still keeps content below the notch.
+ * area; the fixed status strip still keeps content below the notch.
  *
  * The bar, banner and list are one sheet, drawn one bar taller than the shell
  * and translated up by however much of the bar is hidden (`useHideOnScroll`).

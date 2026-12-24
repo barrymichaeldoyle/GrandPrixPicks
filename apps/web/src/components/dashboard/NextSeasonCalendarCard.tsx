@@ -1,3 +1,4 @@
+import { SprintBadge } from '@/components/SprintBadge';
 import { api } from '@convex-generated/api';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
 import { CalendarDays } from 'lucide-react';
@@ -64,11 +65,7 @@ export function NextSeasonCalendarCard() {
                   <span className="min-w-0 flex-1 truncate font-medium text-text">
                     {race.name.replace(/ Grand Prix$/, ' GP')}
                   </span>
-                  {race.hasSprint ? (
-                    <span className="shrink-0 text-xs text-sprint-text">
-                      Sprint
-                    </span>
-                  ) : null}
+                  {race.hasSprint ? <SprintBadge /> : null}
                   <span
                     className="gpp-mono w-14 shrink-0 text-right text-xs text-text-muted"
                     suppressHydrationWarning

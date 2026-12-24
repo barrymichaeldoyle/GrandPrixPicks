@@ -24,7 +24,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { NoUpcomingRaceCard } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { BroadcastTitle } from '../ui/Broadcast';
 import { StandingRow } from '../StandingRow';
 import { finalStandings } from '../../lib/standings';
 import { Avatar } from '../ui/Avatar';
@@ -113,8 +113,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
 
   return (
     <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
-      <View className="px-4 py-4">
-        <BroadcastField />
+      <View className="bg-broadcast-base px-4 py-4">
         <BroadcastTitle compact>
           {offSeasonTitle(season, viewer !== null)}
         </BroadcastTitle>

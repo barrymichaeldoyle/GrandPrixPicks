@@ -15,7 +15,7 @@ import { Avatar } from '@/components/Avatar';
 import { Flag } from '@/components/Flag';
 import { NoticeCard } from '@/components/NoticeCard';
 import type { SeasonGrid } from '@/components/seasonPicks/grid';
-import { podiumClasses } from '@/lib/podium';
+import { RankMarker } from '@/components/RankMarker';
 
 import { LeaderboardContentLoader } from './rows';
 
@@ -114,14 +114,7 @@ export function SeasonPicksBoard({
                     {entry.rank === null ? (
                       <span className="text-text-muted">–</span>
                     ) : (
-                      <span
-                        className={`gpp-mono inline-flex h-7 w-7 items-center justify-center rounded-sm border text-sm ${
-                          podiumClasses(entry.rank) ??
-                          `border-transparent ${isViewer ? 'text-accent' : 'text-text-muted'}`
-                        }`}
-                      >
-                        {entry.rank}
-                      </span>
+                      <RankMarker rank={entry.rank} isViewer={isViewer} />
                     )}
                   </td>
                   <td className="max-w-0 py-2.5 pr-2">

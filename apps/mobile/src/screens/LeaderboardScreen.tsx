@@ -93,8 +93,8 @@ type RaceLite = {
 const PAGE_SIZE = 50;
 
 const TIME_OPTIONS: ReadonlyArray<{ value: TimeScope; label: string }> = [
-  { value: 'weekend', label: 'Race weekend' },
   { value: 'season', label: 'Season' },
+  { value: 'weekend', label: 'Race weekend' },
 ];
 /**
  * The season picks board joins the switch only once the backend says season

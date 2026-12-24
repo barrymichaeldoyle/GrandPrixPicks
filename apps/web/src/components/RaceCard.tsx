@@ -1,3 +1,4 @@
+import { SprintBadge } from '@/components/SprintBadge';
 import type { Doc } from '@convex-generated/dataModel';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Calendar, Clock3, Lock } from 'lucide-react';
@@ -103,14 +104,12 @@ export function RaceCard({
           </span>
           <span className="mt-0.5 flex items-center gap-2 text-xs text-text-muted sm:hidden">
             <span>Round {race.round}</span>
-            {race.hasSprint ? (
-              <span className="text-sprint-text">Sprint</span>
-            ) : null}
+            {race.hasSprint ? <SprintBadge /> : null}
           </span>
         </span>
         {race.hasSprint ? (
-          <span className="hidden text-xs font-medium text-sprint-text sm:block">
-            Sprint
+          <span className="hidden sm:block">
+            <SprintBadge />
           </span>
         ) : (
           <span className="hidden sm:block" />
@@ -209,7 +208,7 @@ export function RaceCard({
             {race.status === 'finished' && (
               <Badge variant="finished">Completed</Badge>
             )}
-            {race.hasSprint && <Badge variant="sprint">Sprint</Badge>}
+            {race.hasSprint && <SprintBadge />}
             {/* The "Open" state is already conveyed by the "locks in" clock
                 line — only surface this status pill when it adds new info
                 (Closing soon, Locked). */}

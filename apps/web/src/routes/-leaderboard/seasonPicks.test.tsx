@@ -24,8 +24,8 @@ vi.mock('@tanstack/react-router', () => ({
 describe('season picks on /leaderboard: the gate', () => {
   it('keeps the board switch as it was while unannounced', () => {
     expect(timeScopeOptions(false).map((option) => option.value)).toEqual([
-      'weekend',
       'season',
+      'weekend',
     ]);
     expect(seasonPicksBoardVisible(false, SEASON_PICKS_LOCK_AT_2027 + 1)).toBe(
       false,
@@ -38,8 +38,8 @@ describe('season picks on /leaderboard: the gate', () => {
     );
     expect(seasonPicksBoardVisible(true, SEASON_PICKS_LOCK_AT_2027)).toBe(true);
     expect(timeScopeOptions(true).map((option) => option.value)).toEqual([
-      'weekend',
       'season',
+      'weekend',
       'season_picks',
     ]);
   });

@@ -53,7 +53,7 @@ export function PracticePublishedCard({ event }: { event: FeedEvent }) {
           </View>
           <Pressable
             accessibilityRole="button"
-            className="min-h-11 items-center justify-center border-t border-border py-2"
+            className="min-h-11 items-center justify-center border-t border-broadcast-edge py-2"
             onPress={() => setOpen(true)}
           >
             {/* Muted, like web's: it is a way to see more, not the point of

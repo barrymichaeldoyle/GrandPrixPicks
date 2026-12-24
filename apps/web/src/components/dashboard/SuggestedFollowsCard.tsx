@@ -89,7 +89,7 @@ export function SuggestedFollowsCard() {
             username: user.username,
             displayName: user.displayName,
             avatarUrl: user.avatarUrl,
-            reason: `P${user.rank} · ${user.points.toLocaleString()} pts`,
+            reason: `P${user.rank} · ${user.points} pts`,
             mutuals: null,
           }));
 

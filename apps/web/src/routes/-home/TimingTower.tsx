@@ -20,7 +20,7 @@ export function PointsCell({
 }) {
   return (
     <span className={`gpp-mono font-semibold text-text ${className}`}>
-      {points.toLocaleString('en-GB')}
+      {points}
       <span className="gpp-label ml-1 font-medium">pts</span>
     </span>
   );

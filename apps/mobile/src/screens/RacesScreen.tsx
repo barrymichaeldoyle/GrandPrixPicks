@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { FlatList as NativeFlatList } from 'react-native';
 
+import { SprintBadge } from '../components/ui/SprintBadge';
 import { FlagImage } from '../components/ui/FlagImage';
 import { Ionicons } from '../components/ui/Ionicons';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -83,7 +84,7 @@ export function RacesScreen() {
         const isPast = new Date(race.weekendStart).getTime() <= now;
         return (
           <Pressable
-            accessibilityLabel={`Round ${race.round}, ${race.name}${isNext ? ', next race' : ''}`}
+            accessibilityLabel={`Round ${race.round}, ${race.name}${race.hasSprint ? ', sprint weekend' : ''}${isNext ? ', next race' : ''}`}
             accessibilityRole="button"
             className="flex-row items-center gap-3 bg-broadcast-row px-3 py-3 active:opacity-70"
             onPress={() =>
@@ -92,10 +93,10 @@ export function RacesScreen() {
           >
             <FlagImage raceSlug={race.slug} />
             <View className="flex-1 gap-0.5">
-              <Text className="text-muted text-xs">
-                Round {race.round}
-                {race.hasSprint ? ' · Sprint weekend' : ''}
-              </Text>
+              <View className="flex-row flex-wrap items-center gap-2">
+                <Text className="text-muted text-xs">Round {race.round}</Text>
+                {race.hasSprint ? <SprintBadge /> : null}
+              </View>
               <Text
                 className={`text-[15px] font-semibold ${isPast ? 'text-muted' : 'text-foreground'}`}
                 numberOfLines={2}

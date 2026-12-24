@@ -20,6 +20,7 @@ describe('final standings', () => {
     expect(standingDetail(1, 100, 100, true)).toBe('Season champion');
     expect(standingDetail(2, 99, 100, false)).toBe('1 point behind');
     expect(standingDetail(3, 91, 100, true)).toBe('9 points behind');
+    expect(standingDetail(8, 25, 1259, true)).toBe('1234 points behind');
     expect(standingDetail(3, 91, undefined, true)).toBeNull();
   });
 });

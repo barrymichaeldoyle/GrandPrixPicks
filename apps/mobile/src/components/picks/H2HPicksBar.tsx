@@ -75,12 +75,12 @@ export function H2HPicksBar({
             : null;
         const className = `relative min-h-11 min-w-0 flex-row items-center justify-center overflow-hidden rounded-sm border px-0.5 ${
           isActive
-            ? 'border-accent bg-surface-elevated'
+            ? 'border-accent bg-broadcast-hover'
             : teamFill
               ? ''
               : picked
-                ? 'border-border bg-surface-elevated'
-                : 'border-dashed border-border bg-page'
+                ? 'border-broadcast-hover bg-broadcast-hover'
+                : 'border-dashed border-broadcast-edge bg-broadcast-base'
         }`;
         const fillStyle = teamFill
           ? { backgroundColor: teamFill.fill, borderColor: teamFill.fill }

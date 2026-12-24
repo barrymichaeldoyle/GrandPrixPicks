@@ -1,4 +1,3 @@
-import { playerCountFormatter } from './constants';
 import type { Id } from '@convex-generated/dataModel';
 import { hasProfile } from '@grandprixpicks/shared/displayName';
 import { Link } from '@tanstack/react-router';
@@ -8,28 +7,9 @@ import { InlineLoader } from '@/components/InlineLoader';
 
 import { useFollowColumn } from './followColumn';
 import type { LeaderboardEntry } from './types';
-import { podiumClasses } from '@/lib/podium';
+import { RankMarker } from '@/components/RankMarker';
 
-/**
- * Every rank sits in the same fixed box, podium or not, so the numbers line up
- * down the column. A podium rank tints the box; the rest leave it bare.
- */
 const nameClass = 'flex min-w-0 items-center gap-3 font-medium text-text';
-
-function RankMarker({ rank, isViewer }: { rank: number; isViewer?: boolean }) {
-  const podiumClass = podiumClasses(rank);
-  const tone =
-    podiumClass ??
-    `border-transparent ${isViewer ? 'text-accent' : 'text-text-muted'}`;
-
-  return (
-    <span
-      className={`gpp-mono inline-flex h-7 w-7 items-center justify-center rounded-sm border text-sm ${tone}`}
-    >
-      {rank}
-    </span>
-  );
-}
 
 export function LeaderboardRow({
   entry,
@@ -98,9 +78,7 @@ export function LeaderboardRow({
         </td>
       )}
       <td className="py-2.5 pr-4 pl-2 text-right" data-testid="points">
-        <span className="gpp-mono font-semibold text-text">
-          {playerCountFormatter.format(entry.points)}
-        </span>
+        <span className="gpp-mono font-semibold text-text">{entry.points}</span>
       </td>
       {/* The board is where a player sees who is around their rank, and it
           used to be the one place with no way to follow them: every follow

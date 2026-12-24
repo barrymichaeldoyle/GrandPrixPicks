@@ -273,7 +273,7 @@ function FollowListUserRow({
                 P{user.seasonRank}
               </p>
               <p className="text-xs text-text-muted tabular-nums">
-                {user.seasonPoints.toLocaleString('en-GB')} pts
+                {user.seasonPoints} pts
               </p>
             </>
           )}

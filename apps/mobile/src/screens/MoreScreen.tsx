@@ -1,3 +1,5 @@
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { Avatar } from '../components/ui/Avatar';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
@@ -67,6 +69,51 @@ export function MoreScreen() {
         }}
         {...hide.scrollProps}
       >
+        {isSignedIn ? (
+          <View className="gap-2.5">
+            <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+              Account
+            </Text>
+            <View>
+              {username ? (
+                <>
+                  <LinkRow
+                    icon="person-outline"
+                    label={me?.displayName || 'Your profile'}
+                    avatar={
+                      <Avatar
+                        name={me?.displayName || username}
+                        imageUrl={me?.avatarUrl}
+                      />
+                    }
+                    onPress={() =>
+                      navigation.navigate('PublicProfile', { username })
+                    }
+                    subtitle={`@${username}`}
+                  />
+                  <View className="h-px bg-broadcast-base" />
+                </>
+              ) : (
+                <PrimaryButton
+                  label="Sign in or create an account"
+                  onPress={openSignIn}
+                />
+              )}
+              <LinkRow
+                icon="settings-outline"
+                label="Settings"
+                onPress={() => navigation.navigate('Settings')}
+                subtitle="Profile, notifications and time zone"
+              />
+            </View>
+          </View>
+        ) : (
+          <PrimaryButton
+            label="Sign in or create an account"
+            onPress={openSignIn}
+          />
+        )}
+
         <View className="gap-2.5">
           <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
             Season
@@ -81,41 +128,13 @@ export function MoreScreen() {
             <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="school-outline"
+              external
               label="How to play"
               onPress={() => openOnWeb('/how-to-play')}
               subtitle="Picks, locks and scoring"
             />
           </View>
         </View>
-
-        {isSignedIn ? (
-          <View className="gap-2.5">
-            <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
-              Account
-            </Text>
-            <View>
-              {username ? (
-                <>
-                  <LinkRow
-                    icon="person-outline"
-                    label="Your profile"
-                    onPress={() =>
-                      navigation.navigate('PublicProfile', { username })
-                    }
-                    subtitle={`@${username}`}
-                  />
-                  <View className="h-px bg-broadcast-base" />
-                </>
-              ) : null}
-              <LinkRow
-                icon="settings-outline"
-                label="Settings"
-                onPress={() => navigation.navigate('Settings')}
-                subtitle="Profile, notifications, timezone"
-              />
-            </View>
-          </View>
-        ) : null}
 
         <View className="gap-2.5">
           <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
@@ -126,11 +145,12 @@ export function MoreScreen() {
               icon="help-buoy-outline"
               label="Support"
               onPress={() => openOnWeb('/support')}
-              subtitle="Get help or report a problem"
+              external
             />
             <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="logo-discord"
+              external
               label="Discord"
               onPress={() =>
                 void WebBrowser.openBrowserAsync(
@@ -144,28 +164,25 @@ export function MoreScreen() {
               icon="flag-outline"
               label="Results and penalties"
               onPress={() => openOnWeb('/results-policy')}
-              subtitle="Which classification scores"
+              external
             />
             <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="shield-checkmark-outline"
               label="Privacy policy"
               onPress={() => openOnWeb('/privacy')}
-              subtitle="How your data is handled"
+              external
             />
             <View className="h-px bg-broadcast-base" />
             <LinkRow
               icon="document-text-outline"
               label="Terms of service"
               onPress={() => openOnWeb('/terms')}
-              subtitle="The agreement for using the app"
+              external
             />
           </View>
         </View>
 
-        {/* Signed out this offered "Sign out", which is both wrong and the
-            only route back to an account from here now that the tabs are not
-            gated. */}
         {isSignedIn ? (
           <Pressable
             accessibilityLabel="Sign out"
@@ -184,18 +201,7 @@ export function MoreScreen() {
               {signingOut ? 'Signing out…' : 'Sign out'}
             </Text>
           </Pressable>
-        ) : (
-          <Pressable
-            accessibilityLabel="Sign in or create an account"
-            accessibilityRole="button"
-            className="self-center rounded-sm bg-accent px-4 py-2.5 active:bg-accent-press"
-            onPress={openSignIn}
-          >
-            <Text className="text-[13px] font-bold text-text-on-accent">
-              Sign in or create an account
-            </Text>
-          </Pressable>
-        )}
+        ) : null}
       </ScrollView>
     </CollapsingChrome>
   );
@@ -205,27 +211,37 @@ function LinkRow({
   icon,
   label,
   subtitle,
+  avatar,
+  external = false,
   onPress,
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
-  subtitle: string;
+  subtitle?: string;
+  avatar?: React.ReactNode;
+  external?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      className="flex-row items-center gap-3 bg-broadcast-row p-3 active:bg-broadcast-hover"
+      accessibilityRole={external ? 'link' : 'button'}
+      className="min-h-12 flex-row items-center gap-3 bg-broadcast-row p-3 active:bg-broadcast-hover"
       onPress={onPress}
     >
-      <Ionicons color={colors.accent} name={icon} size={18} />
+      {avatar ?? <Ionicons color={colors.accent} name={icon} size={18} />}
       <View className="flex-1">
         <Text className="text-foreground text-[15px] font-semibold">
           {label}
         </Text>
-        <Text className="text-muted mt-px text-xs">{subtitle}</Text>
+        {subtitle ? (
+          <Text className="text-muted mt-px text-xs">{subtitle}</Text>
+        ) : null}
       </View>
-      <Ionicons color={colors.textMuted} name="chevron-forward" size={16} />
+      <Ionicons
+        color={colors.textMuted}
+        name={external ? 'open-outline' : 'chevron-forward'}
+        size={16}
+      />
     </Pressable>
   );
 }

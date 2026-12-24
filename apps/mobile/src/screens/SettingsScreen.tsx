@@ -1,3 +1,4 @@
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import { DefaultPicksSettings } from '../components/settings/DefaultPicksSettings';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
@@ -439,14 +440,8 @@ export function SettingsScreen() {
   if (me === null) {
     return (
       <SignedOutState
-        behind={[
-          'Your display name and username, used wherever you appear',
-          'Which results and reminders reach you, by email and by push',
-          'Your timezone, so lock times read in your own clock',
-        ]}
-        description="Settings are tied to your account: how you appear to other players, and what the app is allowed to send you."
-        eyebrow="Settings"
-        title="Make the app yours"
+        title="Account settings"
+        description="Sign in to edit your profile, time zone and notification preferences."
       />
     );
   }
@@ -560,51 +555,27 @@ export function SettingsScreen() {
 
         <View className="gap-1.5">
           <Text className="text-muted text-xs font-medium">Time format</Text>
-          <View className="flex-row rounded-sm border border-broadcast-edge bg-broadcast-base p-[3px]">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => handleTimeFormatSelect('en-US')}
-              className={`flex-1 items-center rounded-md py-2 ${currentTimeFormat === 'en-US' ? 'bg-accent-muted' : ''}`}
-            >
-              <Text
-                className={`text-[13px] font-bold ${currentTimeFormat === 'en-US' ? 'text-accent' : 'text-muted'}`}
-              >
-                12-hour
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => handleTimeFormatSelect('en-GB')}
-              className={`flex-1 items-center rounded-md py-2 ${currentTimeFormat === 'en-GB' ? 'bg-accent-muted' : ''}`}
-            >
-              <Text
-                className={`text-[13px] font-bold ${currentTimeFormat === 'en-GB' ? 'text-accent' : 'text-muted'}`}
-              >
-                24-hour
-              </Text>
-            </Pressable>
-          </View>
+          <SegmentedTabs
+            options={
+              [
+                { value: 'en-US', label: '12-hour' },
+                { value: 'en-GB', label: '24-hour' },
+              ] as const
+            }
+            value={currentTimeFormat}
+            onChange={handleTimeFormatSelect}
+          />
         </View>
-
         <View className="gap-1.5">
           <Text className="text-muted text-xs font-medium">Units</Text>
-          <View className="flex-row rounded-sm border border-broadcast-edge bg-broadcast-base p-[3px]">
-            {UNIT_SYSTEMS.map((system) => (
-              <Pressable
-                key={system}
-                accessibilityRole="button"
-                accessibilityState={{ selected: currentUnits === system }}
-                onPress={() => handleUnitsSelect(system)}
-                className={`flex-1 items-center rounded-md py-2 ${currentUnits === system ? 'bg-accent-muted' : ''}`}
-              >
-                <Text
-                  className={`text-[13px] font-bold ${currentUnits === system ? 'text-accent' : 'text-muted'}`}
-                >
-                  {unitSystemLabel(system)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <SegmentedTabs
+            options={UNIT_SYSTEMS.map((value) => ({
+              value,
+              label: unitSystemLabel(value),
+            }))}
+            value={currentUnits}
+            onChange={(value) => handleUnitsSelect(value)}
+          />
           {me?.units ? (
             <Pressable
               accessibilityRole="button"
@@ -820,17 +791,20 @@ function SettingsSection({
   items.forEach((child, i) => {
     if (withDividers.length > 0) {
       withDividers.push(
-        <View className="my-3 h-px bg-border" key={`d-${i}`} />,
+        <View className="my-2.5 h-px bg-broadcast-edge" key={`d-${i}`} />,
       );
     }
     withDividers.push(child);
   });
   return (
     <View className="gap-2.5">
-      <Text className="pb-0.5 text-xs font-bold tracking-wider text-broadcast-muted uppercase">
+      <Text
+        accessibilityRole="header"
+        className="text-foreground text-lg font-bold"
+      >
         {title}
       </Text>
-      <View>{withDividers}</View>
+      <View className="bg-broadcast-row p-3">{withDividers}</View>
     </View>
   );
 }
@@ -850,13 +824,15 @@ function NotificationToggleRow({
 }) {
   return (
     <View
-      className={`flex-row items-center justify-between gap-3 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-11 flex-row items-center justify-between gap-3 ${disabled ? 'opacity-50' : ''}`}
     >
       <View className="flex-1 gap-0.5">
         <Text className="text-foreground text-sm font-semibold">{label}</Text>
         <Text className="text-muted text-xs leading-[15px]">{help}</Text>
       </View>
       <Switch
+        accessibilityLabel={label}
+        accessibilityHint={help}
         disabled={disabled}
         ios_backgroundColor={colors.surfaceMuted}
         onValueChange={onValueChange}

@@ -1,10 +1,14 @@
+import {
+  notificationCopy,
+  type NotificationContent,
+} from '../lib/notificationCopy';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
 import {
   NOTIFICATION_PAGE_SIZE,
   type NotificationFilter,
 } from '@grandprixpicks/shared/notifications';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView as NativeScrollView } from 'react-native';
 import { useMutation } from 'convex/react';
 import { usePaginatedQuery, useQuery } from '../integrations/convex/query';
@@ -32,6 +36,7 @@ import { colors } from '../theme/tokens';
 import {
   ActivityIndicator,
   FlatList,
+  Switch,
   Pressable,
   RefreshControl,
   Text,
@@ -41,25 +46,12 @@ import { routePushUrl } from '../lib/pushRouting';
 import { userFacingMessage } from '../lib/userFacingError';
 import { formatRelativeTime } from '@grandprixpicks/shared/dates';
 
-type Notification = {
+type Notification = NotificationContent & {
   _id: ConvexId<'inAppNotifications'>;
-  type:
-    | 'results_published'
-    | 'results_amended'
-    | 'session_locked'
-    | 'announcement'
-    | 'new_follower'
-    | 'season_recap';
   readAt?: number;
   createdAt: number;
-  actorUsername?: string;
-  actorDisplayName?: string;
   raceId?: string;
-  raceName?: string;
   raceSlug?: string;
-  sessionType?: string;
-  title?: string;
-  body?: string;
   linkPath?: string;
 };
 
@@ -124,12 +116,6 @@ export function NotificationsScreen({
       loadMore(NOTIFICATION_PAGE_SIZE);
     }
   }, [status, results.length, loadMore]);
-  // The whole-screen spinner is for the first load only. Changing a filter
-  // keeps the chips on screen and shows its own spinner under them.
-  const loadedOnce = useRef(false);
-  if (status !== 'LoadingFirstPage') {
-    loadedOnce.current = true;
-  }
   const unread = useQuery(
     api.inAppNotifications.getMyUnreadCount,
     convexEnabled ? {} : 'skip',
@@ -171,10 +157,8 @@ export function NotificationsScreen({
     );
   }
 
-  if (
-    (status === 'LoadingFirstPage' && !loadedOnce.current) ||
-    unread === undefined
-  ) {
+  // Only block on identity. The list handles loading between filters.
+  if (unread === undefined) {
     return (
       <View className="flex-1 bg-page">
         {tabChrome ? <TabChrome title="Notifications" /> : null}
@@ -190,14 +174,8 @@ export function NotificationsScreen({
   if (unread === null) {
     const signedOut = (
       <SignedOutState
-        behind={[
-          'Results the moment a session is scored',
-          'A reminder before picks lock, so a weekend cannot pass you by',
-          'Updates from other players',
-        ]}
-        description="Notifications tell you when your picks score and when the next session is about to lock."
-        eyebrow={tabChrome ? undefined : 'Notifications'}
-        title="Keep up with your weekend"
+        title="Race alerts"
+        description="Sign in for session results, pick reminders and updates about new followers."
       />
     );
     if (!tabChrome) {
@@ -251,12 +229,10 @@ export function NotificationsScreen({
               accessibilityLabel={
                 unreadHere > 0 ? `${label}, ${unreadHere} unread` : label
               }
-              className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 ${
-                selected
-                  ? 'border-button-accent bg-button-accent'
-                  : 'border-border'
+              className={`min-h-11 flex-row items-center gap-1.5 rounded-sm px-3 ${
+                selected ? 'bg-button-accent' : 'bg-broadcast-row'
               }`}
-              hitSlop={{ top: 6, bottom: 6 }}
+
               key={value}
               onPress={() => {
                 void Haptics.selectionAsync();
@@ -270,7 +246,7 @@ export function NotificationsScreen({
               >
                 {label}
               </Text>
-              {unreadHere > 0 && value !== 'all' ? (
+              {unreadHere > 0 ? (
                 <Text
                   className={`text-xs font-bold ${
                     selected ? 'text-text-on-accent' : 'text-accent'
@@ -283,26 +259,27 @@ export function NotificationsScreen({
           );
         })}
       </NativeScrollView>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: unreadOnly }}
-        className="flex-row items-center gap-2 self-start"
-        hitSlop={8}
-        onPress={() => {
-          void Haptics.selectionAsync();
-          setUnreadOnly((value) => !value);
-        }}
-      >
-        <Ionicons
-          color={unreadOnly ? colors.accent : colors.textMuted}
-          name={unreadOnly ? 'checkbox' : 'square-outline'}
-          size={16}
-        />
-        <Text className="text-muted text-xs font-semibold">Unread only</Text>
-      </Pressable>
+      <View className="min-h-11 flex-row items-center justify-between gap-2">
+        <View className="flex-row items-center gap-2">
+          <Switch
+            accessibilityLabel="Unread only"
+            value={unreadOnly}
+            onValueChange={setUnreadOnly}
+            thumbColor={colors.text}
+            trackColor={{
+              false: colors.surfaceMuted,
+              true: colors.buttonAccent,
+            }}
+            ios_backgroundColor={colors.surfaceMuted}
+          />
+          <Text className="text-foreground text-sm font-semibold">
+            Unread only
+          </Text>
+        </View>
+        {tabChrome ? markAll : null}
+      </View>
     </View>
   );
-
   const list = (
     <FlatList
       contentContainerClassName="px-4"
@@ -320,7 +297,6 @@ export function NotificationsScreen({
           </View>
         ) : isDefaultView ? (
           <EmptyState
-            body="Results and lock reminders."
             icon="notifications-outline"
             title="No notifications yet"
           />
@@ -340,11 +316,6 @@ export function NotificationsScreen({
                   Show all notifications
                 </Text>
               </Pressable>
-            }
-            body={
-              readThemAll
-                ? "You've read every one of these."
-                : 'Try another filter, or check back after the next session.'
             }
             icon="notifications-outline"
             title={
@@ -403,7 +374,7 @@ export function NotificationsScreen({
   if (tabChrome) {
     return (
       <CollapsingChrome
-        chrome={<TabChrome action={markAll} title="Notifications" />}
+        chrome={<TabChrome title="Notifications" />}
         sheetStyle={hide.sheetStyle}
       >
         {list}
@@ -456,28 +427,32 @@ function NotificationRow({
   onPress: () => void;
 }) {
   const isUnread = !notification.readAt;
-
+  const { title, subtitle } = notificationCopy(notification);
+  const time = formatRelativeTime(notification.createdAt);
   return (
     <Pressable
       accessibilityRole="button"
-      className={`flex-row items-center gap-3 px-1.5 py-3 ${
-        isUnread ? 'rounded-md bg-accent/10' : ''
-      }`}
+      accessibilityLabel={[isUnread ? 'Unread' : null, title, subtitle, time]
+        .filter(Boolean)
+        .join(', ')}
+      className={`flex-row items-center gap-3 p-3 active:opacity-70 ${isUnread ? 'bg-broadcast-hover' : 'bg-broadcast-row'}`}
       onPress={onPress}
     >
       <NotificationIcon notification={notification} />
-      <View className="flex-1 gap-0.5">
-        <Text className="text-foreground text-sm font-bold">
-          {getNotificationTitle(notification)}
-        </Text>
-        <Text className="text-muted text-xs">
-          {getNotificationSubtitle(notification)}
-        </Text>
-        <Text className="text-muted mt-0.5 text-xs">
-          {formatRelativeTime(notification.createdAt)}
-        </Text>
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-center gap-2">
+          <Text className="text-foreground flex-1 text-sm font-bold">
+            {title}
+          </Text>
+          {isUnread ? (
+            <View className="h-2 w-2 rounded-full bg-accent" />
+          ) : null}
+          <Text className="text-muted text-xs">{time}</Text>
+        </View>
+        {subtitle ? (
+          <Text className="text-muted text-[13px]">{subtitle}</Text>
+        ) : null}
       </View>
-      {isUnread ? <View className="h-2 w-2 rounded bg-accent" /> : null}
     </Pressable>
   );
 }
@@ -525,48 +500,7 @@ function NotificationIcon({ notification }: { notification: Notification }) {
   );
 }
 
-// Results rows carry no points and no amendment note: either would spoil the
-// session for anyone yet to watch it. The leaderboard the row opens has both.
-function getNotificationTitle(notification: Notification): string {
-  if (notification.type === 'results_published') {
-    return 'Results are in';
-  }
-  if (notification.type === 'results_amended') {
-    return 'Results were amended';
-  }
-  if (notification.type === 'announcement') {
-    return notification.title ?? 'Announcement';
-  }
-  if (notification.type === 'season_recap') {
-    return notification.title ?? 'Your season recap is ready';
-  }
-  if (notification.type === 'new_follower') {
-    const name =
-      notification.actorDisplayName ?? notification.actorUsername ?? 'A player';
-    return `${name} followed you`;
-  }
-  return 'Session locked';
-}
-
-function getNotificationSubtitle(notification: Notification): string {
-  const session = notification.sessionType
-    ? notification.sessionType
-        .replace(/_/g, ' ')
-        .replace(/^./, (c) => c.toUpperCase())
-    : null;
-  if (
-    notification.type === 'announcement' ||
-    notification.type === 'season_recap'
-  ) {
-    return notification.body ?? '';
-  }
-  if (notification.type === 'new_follower') {
-    return '';
-  }
-  return [session, notification.raceName].filter(Boolean).join(' · ');
-}
-
 /** Module scope: an inline component type remounted every separator per render. */
 function RowSeparator() {
-  return <View className="ml-[52px] h-px bg-border" />;
+  return <View className="h-[2px] bg-broadcast-base" />;
 }

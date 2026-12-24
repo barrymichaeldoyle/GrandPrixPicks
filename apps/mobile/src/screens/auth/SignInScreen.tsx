@@ -745,19 +745,12 @@ export function SignInScreen() {
           keyboardShouldPersistTaps="handled"
           ref={scrollRef}
         >
-          {/* Hero.
-            Natural height, never `flex-1`. As a flex child it was the only
-            thing absorbing slack, so every difference between the two modes
-            landed on it: sign-up adds a username field (+62) and drops the
-            "Forgot password?" row (-29), and the hero silently gave up 33px,
-            moving the brand mark, the title and everything under them on each
-            toggle. Anchored here, and with the form below anchored at both
-            ends, only the fields on either side of the username row move. */}
-          {/* A way out that can be seen. The sheet is dismissable by swipe,
-            but a guest who reached it from a Follow button or a Save did not
-            ask to sign in, and a full-height sheet with no control reads as a
-            wall. Same control as the pick editors. */}
-          <View className="flex-row justify-end px-4 pt-2">
+          <View className="flex-row items-center gap-3 px-4 py-4">
+            <BroadcastField />
+            <BrandMark size={36} />
+            <View className="flex-1">
+              <BroadcastTitle compact>Grand Prix Picks</BroadcastTitle>
+            </View>
             <Pressable
               accessibilityLabel="Close"
               accessibilityRole="button"
@@ -771,24 +764,10 @@ export function SignInScreen() {
                 navigation.navigate('Tabs');
               }}
             >
-              <Text className="text-accent">Close</Text>
+              <Text className="font-semibold text-white">Close</Text>
             </Pressable>
           </View>
-          <View className="items-center justify-center gap-3 px-6 py-6">
-            <BroadcastField />
-            <View className="mb-1">
-              <BrandMark />
-            </View>
-            <BroadcastTitle compact>Grand Prix Picks</BroadcastTitle>
-            <Text className="text-center text-base leading-[22px] text-white">
-              Pick your Top 5. Choose who finishes ahead in each team.
-            </Text>
-          </View>
-
-          {/* Actions. `flex-1` so the leftover height collects *inside* this
-            block rather than above it, which keeps the tab row, both SSO
-            buttons and the divider still across a mode switch. */}
-          <View className="flex-1 gap-3 border-t border-border px-6 pt-7 pb-12">
+          <View className="gap-3 border-t border-border px-6 pt-7 pb-12">
             {screen === 'verify' ||
             screen === 'signInCode' ||
             screen === 'resetCode' ? (
@@ -1049,8 +1028,7 @@ export function SignInScreen() {
 
                 {isSignUp ? <View nativeID="clerk-captcha" /> : null}
 
-                {/* Terms & Privacy, held at the bottom edge. */}
-                <Text className="text-muted mt-auto -mb-2 pt-3 text-center text-xs">
+                <Text className="text-muted -mb-2 pt-3 text-center text-xs">
                   By continuing you agree to our
                 </Text>
                 <Text className="text-muted text-center text-xs">

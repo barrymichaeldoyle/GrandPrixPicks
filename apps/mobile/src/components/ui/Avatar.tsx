@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, Text, View } from '../../tw';
 
 const SIZES = {
@@ -21,18 +22,9 @@ function getInitials(name: string): string {
 }
 
 export function Avatar({ imageUrl, name, size = 'md' }: AvatarProps) {
+  const [loadedUrl, setLoadedUrl] = useState<string>();
   const px = SIZES[size];
   const fontSize = size === 'sm' ? 9 : size === 'md' ? 13 : 17;
-
-  if (imageUrl) {
-    return (
-      <Image
-        className="items-center justify-center overflow-hidden"
-        source={{ uri: imageUrl }}
-        style={{ width: px, height: px, borderRadius: px / 2 }}
-      />
-    );
-  }
 
   const initials = name ? getInitials(name) : '?';
 
@@ -41,9 +33,25 @@ export function Avatar({ imageUrl, name, size = 'md' }: AvatarProps) {
       className="items-center justify-center overflow-hidden bg-surface-muted"
       style={{ width: px, height: px, borderRadius: px / 2 }}
     >
-      <Text className="text-foreground font-bold" style={{ fontSize }}>
-        {initials}
-      </Text>
+      {!imageUrl || loadedUrl !== imageUrl ? (
+        <Text className="text-foreground font-bold" style={{ fontSize }}>
+          {initials}
+        </Text>
+      ) : null}
+      {imageUrl ? (
+        <Image
+          key={imageUrl}
+          onLoad={() => setLoadedUrl(imageUrl)}
+          onError={() => setLoadedUrl(undefined)}
+          source={{ uri: imageUrl }}
+          style={{
+            position: 'absolute',
+            width: px,
+            height: px,
+            borderRadius: px / 2,
+          }}
+        />
+      ) : null}
     </View>
   );
 }

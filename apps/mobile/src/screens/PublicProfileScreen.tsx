@@ -46,11 +46,15 @@ export function PublicProfileView({ username }: { username: string }) {
   const openSignIn = useSignInSheet();
   const followCounts = useQuery(
     api.follows.getFollowCounts,
-    profile ? { userId: profile._id as ConvexId<'users'> } : 'skip',
+    profile && !profile.blockedByViewer
+      ? { userId: profile._id as ConvexId<'users'> }
+      : 'skip',
   );
   const stats = useQuery(
     api.users.getUserStats,
-    profile ? { userId: profile._id as ConvexId<'users'> } : 'skip',
+    profile && !profile.blockedByViewer
+      ? { userId: profile._id as ConvexId<'users'> }
+      : 'skip',
   );
 
   if (profile === undefined) {
@@ -87,107 +91,122 @@ export function PublicProfileView({ username }: { username: string }) {
       contentContainerClassName="gap-[22px] px-4 pb-10 pt-4"
       contentContainerStyle={READABLE_COLUMN}
     >
-      <View className="flex-row items-center gap-4 p-4">
-        <BroadcastField />
-        <Avatar
-          imageUrl={profile.avatarUrl ?? undefined}
-          name={displayName}
-          size="lg"
-        />
-        <View className="flex-1 gap-1">
-          <View className="flex-row items-center gap-1">
-            <Text
-              className="shrink text-[22px] font-black text-white italic"
-              numberOfLines={1}
-            >
-              {displayName}
-            </Text>
-            {/* As web's gear beside your own name: where the name and
-                username shown here are changed. Settings lives in More. */}
-            {isOwner ? (
-              <Pressable
-                accessibilityLabel="Settings"
-                accessibilityRole="button"
-                className="p-1.5"
-                hitSlop={6}
-                onPress={() =>
-                  tabs.navigate('MoreTab', {
-                    initial: false,
-                    screen: 'Settings',
-                  })
-                }
+      <View>
+        <View className="flex-row items-center gap-4 p-4">
+          <BroadcastField />
+          <Avatar
+            imageUrl={profile.avatarUrl ?? undefined}
+            name={displayName}
+            size="lg"
+          />
+          <View className="flex-1 gap-1">
+            <View className="flex-row items-center gap-1">
+              <Text
+                className="shrink text-[22px] font-black text-white italic"
+                numberOfLines={2}
               >
-                <Ionicons
-                  color={colors.broadcastMuted}
-                  name="settings-outline"
-                  size={18}
-                />
-              </Pressable>
+                {displayName}
+              </Text>
+              {/* As web's gear beside your own name: where the name and
+                username shown here are changed. Settings lives in More. */}
+              {isOwner ? (
+                <Pressable
+                  accessibilityLabel="Settings"
+                  accessibilityRole="button"
+                  className="p-1.5"
+                  hitSlop={6}
+                  onPress={() =>
+                    tabs.navigate('MoreTab', {
+                      initial: false,
+                      screen: 'Settings',
+                    })
+                  }
+                >
+                  <Ionicons
+                    color={colors.broadcastMuted}
+                    name="settings-outline"
+                    size={18}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+            {profile.username ? (
+              <Text className="text-sm text-broadcast-muted">
+                @{profile.username}
+              </Text>
             ) : null}
           </View>
-          {profile.username ? (
-            <Text className="text-sm text-broadcast-muted">
-              @{profile.username}
-            </Text>
-          ) : null}
         </View>
+
+        {/* A blocked player's profile stops at the header. */}
+        {blocked ? null : (
+          <View className="flex-row items-center justify-around bg-broadcast-row py-2">
+            <FollowCount
+              count={followCounts?.followerCount}
+              label="Followers"
+              onPress={() => openList('followers')}
+            />
+            <View className="h-7 w-px bg-border" />
+            <FollowCount
+              count={followCounts?.followingCount}
+              label="Following"
+              onPress={() => openList('following')}
+            />
+          </View>
+        )}
+
+        {!isOwner && !blocked ? (
+          <View className="items-center bg-broadcast-row pb-3">
+            <FollowButton
+              followeeId={profile._id as ConvexId<'users'>}
+              source="public_profile"
+            />
+          </View>
+        ) : null}
       </View>
-
-      {/* A blocked player's profile stops at the header. */}
-      {blocked ? null : (
-        <View className="flex-row items-center justify-around bg-broadcast-row py-2">
-          <FollowCount
-            count={followCounts?.followerCount}
-            label="Followers"
-            onPress={() => openList('followers')}
+      {stats && !blocked ? (
+        <View className="gap-[3px]">
+          <Text
+            accessibilityRole="header"
+            className="text-foreground pb-2 text-lg font-bold"
+          >
+            Season standings
+          </Text>
+          <View className="flex-row items-center gap-3 bg-broadcast-hover px-4 py-4">
+            <View className="flex-1 gap-1">
+              <Text className="text-sm font-bold text-white">Top 5 points</Text>
+              <Text className="text-xs text-broadcast-muted">
+                {stats.scoredWeekends}{' '}
+                {stats.scoredWeekends === 1 ? 'weekend' : 'weekends'} scored
+              </Text>
+            </View>
+            <Numeral variant="large" tone="accent">
+              {stats.totalPoints.toLocaleString()}
+            </Numeral>
+          </View>
+          <RankRow
+            label="Top 5 rank"
+            rank={stats.seasonRank}
+            field={stats.totalPlayers}
           />
-          <View className="h-7 w-px bg-border" />
-          <FollowCount
-            count={followCounts?.followingCount}
-            label="Following"
-            onPress={() => openList('following')}
+          <RankRow
+            label="Team-mate rank"
+            rank={stats.h2hSeasonRank}
+            field={stats.h2hTotalPlayers}
           />
-        </View>
-      )}
-
-      {!isOwner && !blocked ? (
-        <View className="items-center">
-          <FollowButton
-            followeeId={profile._id as ConvexId<'users'>}
-            source="public_profile"
-          />
+          <Text className="text-muted pt-3 text-sm">
+            {stats.weekendCount}{' '}
+            {stats.weekendCount === 1 ? 'weekend' : 'weekends'} played across
+            all seasons
+          </Text>
         </View>
       ) : null}
-
       {!isOwner ? (
         <PlayerSafetyActions
           userId={profile._id as ConvexId<'users'>}
           username={profile.username ?? undefined}
           blocked={blocked}
         />
-      ) : null}
-
-      {stats && !blocked ? (
-        <View className="gap-2.5">
-          <Text className="text-xs font-bold tracking-wider text-broadcast-muted uppercase">
-            Season stats
-          </Text>
-          <View className="flex-row items-center bg-broadcast-row py-3">
-            <StatCell label="Top 5 pts" value={stats.totalPoints} />
-            <View className="h-7 w-px bg-border" />
-            <StatCell
-              label="Top 5 rank"
-              value={stats.seasonRank ? `#${stats.seasonRank}` : '—'}
-            />
-            <View className="h-7 w-px bg-border" />
-            <StatCell label="Weekends" value={stats.weekendCount} />
-            <View className="h-7 w-px bg-border" />
-            <StatCell
-              label="H2H rank"
-              value={stats.h2hSeasonRank ? `#${stats.h2hSeasonRank}` : '—'}
-            />
-          </View>
-        </View>
       ) : null}
     </ScrollView>
   );
@@ -219,13 +238,31 @@ function FollowCount({
   );
 }
 
-function StatCell({ label, value }: { label: string; value: string | number }) {
+function RankRow({
+  label,
+  rank,
+  field,
+}: {
+  label: string;
+  rank: number | null;
+  field: number;
+}) {
   return (
-    <View className="flex-1 items-center gap-0.5 py-1">
-      <Numeral variant="large">{value}</Numeral>
-      <Text className="text-muted text-center text-xs font-medium">
-        {label}
-      </Text>
+    <View
+      accessible
+      className="flex-row flex-wrap items-center justify-between gap-2 bg-broadcast-row px-4 py-3"
+    >
+      <Text className="text-sm font-medium text-white">{label}</Text>
+      {rank != null ? (
+        <View className="flex-row items-baseline gap-1.5">
+          <Numeral variant="body">{`P${rank.toLocaleString()}`}</Numeral>
+          <Text className="text-sm text-broadcast-muted">
+            of {field.toLocaleString()}
+          </Text>
+        </View>
+      ) : (
+        <Text className="text-muted text-sm">Unranked</Text>
+      )}
     </View>
   );
 }

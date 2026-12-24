@@ -3,7 +3,8 @@ import type { SessionType } from '@grandprixpicks/shared/sessions';
 
 import { getTeamColor } from '../../lib/teamColors';
 import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
-import { colors } from '../../theme/tokens';
+import { pickScoreBandClass } from '../../lib/pickScoreBand';
+import { Numeral } from '../ui/Numeral';
 import { Text, View } from '../../tw';
 
 type ActualEntry = {
@@ -30,19 +31,6 @@ type SessionResultsCardProps = {
   isDefault?: boolean;
 };
 
-function pointColor(points: number): string {
-  if (points >= 5) {
-    return colors.success;
-  }
-  if (points >= 3) {
-    return colors.accentHover;
-  }
-  if (points >= 1) {
-    return colors.warning;
-  }
-  return colors.textMuted;
-}
-
 export function SessionResultsCard({
   session,
   actual,
@@ -50,131 +38,90 @@ export function SessionResultsCard({
   totalPoints,
   isDefault = false,
 }: SessionResultsCardProps) {
-  const breakdownByPredicted = pickBreakdown
-    ? [...pickBreakdown].sort(
-        (a, b) => a.predictedPosition - b.predictedPosition,
-      )
-    : null;
-
+  const picks = pickBreakdown
+    ?.slice()
+    .sort((a, b) => a.predictedPosition - b.predictedPosition);
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-foreground text-sm font-bold">
+    <View className="gap-[2px]">
+      <View className="flex-row items-center justify-between gap-2 bg-broadcast-hover px-3 py-3">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 text-base font-bold text-white"
+        >
           {SESSION_LABELS[session]}
         </Text>
         {totalPoints != null ? (
-          <Text className="text-xs">
-            <Text className="text-muted">You scored </Text>
-            <Text className="font-extrabold text-accent-hover">
-              {totalPoints} pts
-            </Text>
+          <Text className="text-sm font-bold text-accent">
+            Top 5 · {totalPoints}/25
           </Text>
-        ) : breakdownByPredicted ? null : (
-          <Text className="text-muted flex-1 text-right text-xs italic">
-            No picks submitted
-          </Text>
-        )}
-      </View>
-
-      <View className="flex-row gap-3 pt-1">
-        <Text className="text-muted flex-1 text-xs font-medium">
-          Actual top 5
-        </Text>
-        {breakdownByPredicted ? (
-          isDefault ? (
-            <View className="flex-1 flex-row">
-              <DefaultPicksLabel />
-            </View>
-          ) : (
-            <Text className="text-muted flex-1 text-xs font-medium">
-              Your picks
-            </Text>
-          )
         ) : null}
       </View>
-
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          {actual.map((entry, i) => (
-            <View key={`actual-${entry.position}`}>
-              {i > 0 ? <View className="ml-1.5 h-px bg-border" /> : null}
-              <DriverRow
-                code={entry.code}
-                name={entry.displayName}
-                position={entry.position}
-                team={entry.team}
-              />
-            </View>
-          ))}
+      {actual.map((driver) => (
+        <View
+          key={driver.position}
+          className="min-h-11 flex-row items-center gap-2.5 bg-broadcast-row px-3 py-2"
+        >
+          <Text className="w-7 text-sm font-bold text-broadcast-muted">
+            P{driver.position}
+          </Text>
+          <View
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: getTeamColor(driver.team) }}
+          />
+          <Text className="flex-1 text-sm font-semibold text-white">
+            {driver.displayName}
+          </Text>
+          <Numeral tone="muted" variant="small">
+            {driver.code}
+          </Numeral>
         </View>
-        {breakdownByPredicted ? (
-          <View className="flex-1">
-            {breakdownByPredicted.map((pick, i) => (
-              <View key={`pick-${pick.predictedPosition}`}>
-                {i > 0 ? <View className="ml-1.5 h-px bg-border" /> : null}
-                <PickRow pick={pick} />
-              </View>
+      ))}
+      {picks?.length ? (
+        <>
+          <View className="flex-row items-center gap-1 px-3 pt-3 pb-2">
+            <View className="flex-1 flex-row">
+              {isDefault ? (
+                <DefaultPicksLabel />
+              ) : (
+                <Text className="text-sm font-semibold text-white">
+                  Your picks
+                </Text>
+              )}
+            </View>
+            {['Pick', 'Result', 'Pts'].map((label) => (
+              <Text
+                key={label}
+                className="w-12 text-right text-xs text-broadcast-muted"
+              >
+                {label}
+              </Text>
             ))}
           </View>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-function DriverRow({
-  position,
-  code,
-  name,
-  team,
-}: {
-  position: number;
-  code: string;
-  name: string;
-  team: string | null;
-}) {
-  return (
-    <View className="flex-row items-center gap-2 py-2">
-      <View
-        className="w-[3px] self-stretch rounded-sm"
-        style={{ backgroundColor: getTeamColor(team) }}
-      />
-      <Text className="text-muted w-[28px] text-sm font-extrabold">
-        P{position}
-      </Text>
-      <View className="flex-1 gap-px">
-        <Text className="text-foreground text-sm font-extrabold">{code}</Text>
-        <Text className="text-muted text-sm" numberOfLines={1}>
-          {name}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function PickRow({ pick }: { pick: PickEntry }) {
-  const fg = pointColor(pick.points);
-  return (
-    <View className="flex-row items-center gap-2 py-2">
-      <Text className="text-muted w-[28px] text-sm font-extrabold">
-        P{pick.predictedPosition}
-      </Text>
-      <View className="flex-1 gap-px">
-        <Text className="text-foreground text-sm font-extrabold">
-          {pick.code}
-        </Text>
-        <Text className="text-muted text-sm" numberOfLines={1}>
-          {pick.displayName}
-        </Text>
-      </View>
-      <View
-        className="rounded-full border px-1.5 py-px"
-        style={{ borderColor: fg }}
-      >
-        <Text className="text-xs font-extrabold" style={{ color: fg }}>
-          +{pick.points}
-        </Text>
-      </View>
+          {picks.map((pick) => (
+            <View
+              key={pick.predictedPosition}
+              accessible
+              accessibilityLabel={`${pick.displayName}, picked P${pick.predictedPosition}, ${pick.actualPosition == null ? 'position unavailable' : `finished P${pick.actualPosition}`}, ${pick.points} ${pick.points === 1 ? 'point' : 'points'}`}
+              className="min-h-11 flex-row items-center gap-1 bg-broadcast-row px-3 py-2"
+            >
+              <Text className="flex-1 text-sm font-semibold text-white">
+                {pick.displayName || pick.code}
+              </Text>
+              <Text className="text-muted w-12 text-right text-sm">
+                P{pick.predictedPosition}
+              </Text>
+              <Text className="w-12 text-right text-sm font-semibold text-white">
+                {pick.actualPosition == null ? '—' : `P${pick.actualPosition}`}
+              </Text>
+              <Text
+                className={`w-12 text-right text-sm font-bold ${pickScoreBandClass(pick.points)}`}
+              >
+                {pick.points > 0 ? `+${pick.points}` : 0}
+              </Text>
+            </View>
+          ))}
+        </>
+      ) : null}
     </View>
   );
 }

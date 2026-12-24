@@ -6,12 +6,10 @@ import { useDriverCard } from '../../providers/DriverCardProvider';
 import { useTypography } from '../../theme/typography';
 import { Pressable, Text, View } from '../../tw';
 
-const TEAM_BAR_INSET = 4;
-
-function TeamBar({ team }: { team?: string | null }) {
+function TeamDot({ team }: { team?: string | null }) {
   return (
     <View
-      className="absolute top-0 bottom-0 left-0 w-[3px]"
+      className="h-1.5 w-1.5 rounded-full"
       style={{ backgroundColor: getTeamColor(team) }}
     />
   );
@@ -21,7 +19,7 @@ function DriverCode({ code, size }: { code: string; size: 'pick' | 'result' }) {
   const { numeralFontFamily } = useTypography();
   return (
     <Text
-      className={`pl-1 leading-none uppercase ${
+      className={`uppercase ${
         size === 'result'
           ? 'text-foreground text-[13px] font-semibold'
           : 'text-foreground text-xs'
@@ -74,7 +72,7 @@ function DriverPress({
   );
 }
 
-/** A player's pick in one of the five slots, banded with its score colour. */
+/** A player's pick in one of the five slots, with the points earned. */
 export function PickSlot({
   code,
   team,
@@ -101,19 +99,18 @@ export function PickSlot({
   return (
     <DriverPress
       accessibilityLabel={pointsLabel}
-      className="w-full min-w-0 flex-1 gap-[3px]"
+      className="min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-broadcast-base py-1"
       driver={{ code, team, displayName, number, nationality }}
     >
-      <View className="relative h-7 w-full items-center justify-center overflow-hidden border border-border bg-surface-elevated">
-        <TeamBar team={team} />
+      <View className="flex-row items-center gap-1">
+        <TeamDot team={team} />
         <DriverCode code={code} size="pick" />
       </View>
-      <View
-        accessibilityElementsHidden
-        className={`h-1 ${pickScoreBandClass(points)}`}
-        importantForAccessibility="no"
-        style={{ marginLeft: TEAM_BAR_INSET }}
-      />
+      {points !== undefined ? (
+        <Text className={`text-xs font-bold ${pickScoreBandClass(points)}`}>
+          {points > 0 ? `+${points}` : 0}
+        </Text>
+      ) : null}
     </DriverPress>
   );
 }
@@ -141,10 +138,10 @@ export function ResultSlot({
   return (
     <DriverPress
       accessibilityLabel={`P${position}: ${displayName ?? code}`}
-      className="relative h-8 w-full min-w-0 flex-1 items-center justify-center overflow-hidden bg-surface-sunken"
+      className="min-h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm bg-broadcast-hover"
       driver={{ code, team, displayName, number, nationality }}
     >
-      <TeamBar team={team} />
+      <TeamDot team={team} />
       <DriverCode code={code} size="result" />
     </DriverPress>
   );
@@ -155,14 +152,8 @@ export function EmptySlot() {
   return (
     <View
       accessibilityElementsHidden
-      className="w-full min-w-0 flex-1 gap-[3px]"
+      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-border"
       importantForAccessibility="no"
-    >
-      <View className="h-7 w-full border border-dashed border-border/60" />
-      <View
-        className="h-1 bg-border/40"
-        style={{ marginLeft: TEAM_BAR_INSET }}
-      />
-    </View>
+    />
   );
 }

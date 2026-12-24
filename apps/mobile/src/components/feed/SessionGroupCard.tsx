@@ -139,7 +139,9 @@ function LiveDot() {
 }
 
 function BandLabel({ children }: { children: string }) {
-  return <Text className="text-muted/80 text-xs font-medium">{children}</Text>;
+  return (
+    <Text className="text-xs font-medium text-broadcast-muted">{children}</Text>
+  );
 }
 
 function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
@@ -149,7 +151,7 @@ function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
       <View className="flex-row gap-1">
         {top5.map((_, i) => (
           <Text
-            className="text-muted/80 min-w-0 flex-1 text-center text-xs leading-none"
+            className="min-w-0 flex-1 text-center text-xs leading-none text-broadcast-muted"
             key={i}
             style={
               numeralFontFamily ? { fontFamily: numeralFontFamily } : undefined
@@ -189,27 +191,26 @@ function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
   const { showDriver } = useDriverCard();
   return (
     <View className="gap-1">
-      <BandLabel>H2H won</BandLabel>
-      <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+      <BandLabel>Team-mate winners</BandLabel>
+      <View className="flex-row flex-wrap items-center">
         {h2h.map((duel) => (
           // The chip names the winner, so that is whose card a tap opens.
           <Pressable
             accessibilityHint="Shows the driver's number, name and team"
             accessibilityLabel={`${duel.winner.displayName} beat ${duel.loser.displayName} (${duel.team})`}
             accessibilityRole="button"
-            className="relative min-h-4 flex-row items-center pr-1 pl-1.5"
-            /* The chip is 16px tall (more under large text) inside a card that navigates when pressed,
-               so without the slop a near miss opens the race page instead. */
-            hitSlop={{ bottom: 8, left: 4, right: 4, top: 8 }}
+            className="min-h-11 flex-row items-center justify-center gap-1 active:bg-broadcast-hover"
+            style={{ width: h2h.length <= 10 ? '20%' : '16.66%' }}
             key={`${duel.team}-${duel.winner.code}-${duel.loser.code}`}
             onPress={() => showDriver(duel.winner)}
           >
             <View
-              className="absolute top-0 bottom-0 left-0 w-[3px]"
+              className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: getTeamColor(duel.winner.team) }}
             />
             <Text
-              className="text-muted text-sm leading-none tracking-wide uppercase"
+              className="text-xs font-semibold text-broadcast-muted uppercase"
+              maxFontSizeMultiplier={1.25}
               style={
                 numeralFontFamily
                   ? { fontFamily: numeralFontFamily }
@@ -305,7 +306,7 @@ function SessionSeparator({
   // the five result chips and team-mate winners inside it were unreachable
   // to VoiceOver.
   const titleRow = (
-    <View className="flex-row items-stretch border-b border-border bg-surface-elevated">
+    <View className="flex-row items-stretch border-b border-broadcast-edge bg-broadcast-row">
       {session.raceSlug ? (
         <FlagStrip raceSlug={session.raceSlug} />
       ) : (
@@ -351,7 +352,7 @@ function SessionSeparator({
     </View>
   );
   const resultRows = hasResult ? (
-    <View className="gap-2.5 bg-surface-elevated px-2.5 pt-2 pb-2.5">
+    <View className="gap-2.5 bg-broadcast-base px-3 py-3">
       <ResultRow top5={session.top5} />
       {session.h2h && session.h2h.length > 0 ? (
         <H2HWinnersRow h2h={session.h2h} />
@@ -437,8 +438,8 @@ function SessionLeaderboardRow({
   return (
     <>
       <View
-        className={`gap-1.5 border-b border-border px-2.5 py-2 ${
-          isViewer ? 'bg-accent/10' : 'bg-surface'
+        className={`gap-2 border-b border-broadcast-base px-3 py-2 ${
+          isViewer ? 'bg-accent-muted' : 'bg-broadcast-row'
         }`}
       >
         <View className="flex-row items-center gap-2">
@@ -459,7 +460,7 @@ function SessionLeaderboardRow({
           >
             <Text
               className="text-foreground text-sm leading-snug font-semibold"
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {name}
             </Text>
@@ -501,7 +502,7 @@ function SessionLeaderboardRow({
                   : undefined
               }
             >
-              {`+${total}`}
+              {`${total} pts`}
             </Text>
           ) : null}
         </View>

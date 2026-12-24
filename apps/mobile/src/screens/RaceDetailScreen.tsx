@@ -152,7 +152,12 @@ export function RaceDetailScreen({ route }: Props) {
 
       {publishedSessions.length > 0 ? (
         <View className="gap-2">
-          <Text className="text-muted pb-0.5 text-xs font-medium">Results</Text>
+          <Text
+            accessibilityRole="header"
+            className="text-foreground text-lg font-bold"
+          >
+            Results
+          </Text>
           <View className="gap-1">
             {publishedSessions.map((sessionType, i) => {
               const actual = actualTop5BySession?.[sessionType] ?? [];
@@ -171,12 +176,13 @@ export function RaceDetailScreen({ route }: Props) {
                   />
                   <Pressable
                     accessibilityRole="button"
-                    className="pt-3 pb-1 active:opacity-70"
+                    accessibilityLabel={`Full ${SESSION_LABELS[sessionType]} results`}
+                    className="min-h-11 justify-center px-3 active:bg-broadcast-hover"
                     hitSlop={8}
                     onPress={() => setResultsSheet(sessionType)}
                   >
                     <Text className="text-xs font-semibold text-accent">
-                      View full results
+                      Full results →
                     </Text>
                   </Pressable>
                 </View>
@@ -218,7 +224,7 @@ export function RaceDetailScreen({ route }: Props) {
                     onPress={() => setResultsSheet(result.sessionType)}
                   >
                     <Text className="text-xs font-semibold text-accent">
-                      View full results
+                      Full results →
                     </Text>
                   </Pressable>
                 ) : null}

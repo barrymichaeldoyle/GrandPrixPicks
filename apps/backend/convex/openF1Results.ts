@@ -4,6 +4,7 @@ import {
   getSessionsForWeekend,
   SESSION_LABELS_FULL,
 } from '@grandprixpicks/shared/sessions';
+import { pastCarNumbers } from '@grandprixpicks/shared/teams';
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
@@ -990,23 +991,28 @@ export const getDriverNumberMap = internalQuery({
   handler: async (ctx, args) => {
     const drivers = await ctx.db.query('drivers').take(40);
     const stints = await loadStintsForSeason(ctx, args.season);
-    return [...driverNumbersForRound(drivers, stints, args.round)].map(
-      ([number, driverId]) => ({ number, driverId }),
-    );
+    return [
+      ...driverNumbersForRound(drivers, stints, args.round, args.season),
+    ].map(([number, driverId]) => ({ number, driverId }));
   },
 });
 
 /**
- * Every car number on the roster, whoever holds it. Only for the deploy smoke
- * test, which asks whether a number is known at all, not whose it is.
+ * Every car number on the roster, whoever holds it, and every number a driver
+ * raced under in an earlier season (`pastCarNumbers`). Only for the deploy
+ * smoke test, which asks whether a number is known at all, not whose it is.
+ * It reads a 2026 race, so Norris's #1 has to count after he moved to #4.
  */
 export const getRosterNumbers = internalQuery({
   args: {},
   handler: async (ctx) => {
     const drivers = await ctx.db.query('drivers').take(40);
-    return drivers.flatMap((driver) =>
-      driver.number === undefined ? [] : [driver.number],
-    );
+    return [
+      ...drivers.flatMap((driver) =>
+        driver.number === undefined ? [] : [driver.number],
+      ),
+      ...pastCarNumbers(),
+    ];
   },
 });
 

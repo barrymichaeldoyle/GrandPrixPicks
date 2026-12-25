@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   TEAMMATE_PAIRINGS_2026,
+  carNumberForSeason,
   compareDriversByTeam,
   coversRound,
   currentPairings,
@@ -9,6 +10,7 @@ import {
   driverStintsForSeason,
   pairingsForRound,
   pairingsForSeason,
+  pastCarNumbers,
   roundsWithSeatMoves,
   seatMovesForRound,
   teamStandingsIndex,
@@ -362,5 +364,24 @@ describe('seat moves', () => {
         ).toContain(move.inDriverCode);
       }
     }
+  });
+});
+
+describe('carNumberForSeason', () => {
+  it('gives a past season the number the driver raced under then', () => {
+    const norris = { code: 'NOR', number: 4 };
+    expect(carNumberForSeason(norris, 2026)).toBe(1);
+    expect(carNumberForSeason(norris, 2027)).toBe(4);
+    expect(carNumberForSeason({ code: 'CAM', number: 50 }, 2026)).toBe(51);
+  });
+
+  it('falls back to the roster number', () => {
+    expect(carNumberForSeason({ code: 'PIA', number: 81 }, 2026)).toBe(81);
+    expect(carNumberForSeason({ number: 99 }, 2026)).toBe(99);
+    expect(carNumberForSeason({ code: 'PIA' }, 2026)).toBeUndefined();
+  });
+
+  it('lists every past number', () => {
+    expect(pastCarNumbers()).toEqual(expect.arrayContaining([1, 51]));
   });
 });

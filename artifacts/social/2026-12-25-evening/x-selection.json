@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/2026-12-25-evening.json",
+  "startAt": "2026-12-25T17:30:00Z",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["tombazis-2026-energy-management-too-complex"],
+      "text": "The FIA's own single-seater director says 2026 energy management is \"far more complex than we would like it to be\". The fix on the table: a 60:40 power split in two stages, then V8s in 2030.",
+      "link": "https://www.autosport.com/f1/news/fia-reflects-on-f1s-2026-rules-far-more-complex-than-we-would-like-it-to-be/10884893/",
+      "expiresAt": "2026-12-26T12:00:00Z"
+    }
+  ]
+}

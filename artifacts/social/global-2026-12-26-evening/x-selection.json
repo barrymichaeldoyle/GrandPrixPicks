@@ -1,0 +1,15 @@
+{
+  "organizationId": "64f9a17b902afdecc48c8d02",
+  "channelId": "6a6f4b8a99afb44349e9c0f4",
+  "newsFile": "../../news/global-2026-12-26-evening.json",
+  "startAt": "2026-12-26T17:15:00Z",
+  "intervalMinutes": 25,
+  "posts": [
+    {
+      "keys": ["horner-ferrari-no-ownership-stake-report"],
+      "text": "Motorsport Italy reports Christian Horner would take the Ferrari team principal job without a stake in the team, and that John Elkann is pushing to bring him in.",
+      "link": "https://www.motorsport.com/f1/news/christian-horner-relaxes-ownership-demand-as-ferrari-considers-fred-vasseur-replacement/10884737/",
+      "expiresAt": "2026-12-28T06:00:00Z"
+    }
+  ]
+}

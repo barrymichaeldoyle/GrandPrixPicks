@@ -2515,7 +2515,8 @@
       "link": "https://www.motorsport.com/f1/news/christian-horner-relaxes-ownership-demand-as-ferrari-considers-fred-vasseur-replacement/10884737/",
       "dueAt": "2026-12-26T17:15:00.000Z",
       "expiresAt": "2026-12-28T06:00:00.000Z",
-      "status": "creating"
+      "status": "creating",
+      "bufferPostId": "6b2fe6353b7750b7ea0e6fa8"
     }
   ]
 }

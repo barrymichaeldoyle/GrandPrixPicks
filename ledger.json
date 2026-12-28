@@ -2517,6 +2517,24 @@
       "expiresAt": "2026-12-28T06:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b2fe6353b7750b7ea0e6fa8"
+    },
+    {
+      "id": "0f7b8754629d65008c403b394f528f866d327a25bfdf668a73345e0cade0943d",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "verstappen-considered-retiring-early-2026",
+          "revision": "7e02b9842f3cb62cd1e912d0237fc5d14147b2601d045b0a4ea77582a1e56eb3"
+        }
+      ],
+      "text": "Verstappen says he told his family that 2026 might be his last year in F1, and asked Red Bull to pause contract talks. He signed the extension at Zandvoort.",
+      "link": "https://www.autosport.com/f1/news/verstappen-considered-f1-retirement-in-2026/10885133/",
+      "dueAt": "2026-12-28T16:30:00.000Z",
+      "expiresAt": "2026-12-29T16:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

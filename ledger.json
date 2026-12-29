@@ -2536,6 +2536,24 @@
       "expiresAt": "2026-12-29T16:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b328ac9342c77b8813695db"
+    },
+    {
+      "id": "81691a18a356c0226cb861b8f70c4883b73b4d3f2d2aca72edee0cc38ed48f23",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "ben-sulayem-driver-pay-allowance-proposal",
+          "revision": "1f84a8e81dc207dc726b28ea664c2eacfc686068600d76402502d6ded775bbc5"
+        }
+      ],
+      "text": "The FIA president wants F1 to limit driver pay, and says to call it an allowance, not a cap. No figure and no formal plan yet. Driver salaries sit outside the budget cap.",
+      "link": "https://www.motorsport.com/f1/news/fia-president-ben-sulayem-calls-for-f1-driver-pay-allowance-to-limit-salaries/10885454/",
+      "dueAt": "2026-12-29T16:30:00.000Z",
+      "expiresAt": "2026-12-31T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

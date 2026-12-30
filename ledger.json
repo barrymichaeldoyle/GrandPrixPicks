@@ -2555,6 +2555,24 @@
       "expiresAt": "2026-12-31T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b33daa5929979eff7514a50"
+    },
+    {
+      "id": "50c0e50844f0d929482f669050ee8f25c5f7ca361b12cb5504e2c12b18b77e36",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "red-bull-wache-hodgkinson-contract-extensions",
+          "revision": "aea0873e0e2adf199a9741b0471aa7fbebe84af862fe4c7d41e85ae27ae329e7"
+        }
+      ],
+      "text": "Red Bull has kept both technical directors. Pierre Wache and powertrains chief Ben Hodgkinson sign multi-year extensions after the Red Bull-Ford engine won five races in 2026.",
+      "link": "https://www.racefans.net/2026/12/29/spotlight-new-deals-for-key-red-bull-technical-staff-wache-and-hodgkinson/",
+      "dueAt": "2026-12-30T16:30:00.000Z",
+      "expiresAt": "2027-01-02T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

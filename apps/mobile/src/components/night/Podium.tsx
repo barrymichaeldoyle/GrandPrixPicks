@@ -132,6 +132,8 @@ export const PodiumSlot = memo(function PodiumSlot({
           alignItems: 'center',
           gap: 5,
           justifyContent: 'center',
+          // Keeps a wide code off the outline on narrow phones.
+          paddingHorizontal: 3,
           // The helmet stands over the top of the block.
           paddingTop: 7,
         }}

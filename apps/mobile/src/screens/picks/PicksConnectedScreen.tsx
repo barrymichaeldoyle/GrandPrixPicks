@@ -54,20 +54,10 @@ import { OfflineSaveError } from '../../lib/userFacingError';
 
 export function PicksConnectedScreen() {
   const { convexEnabled } = useMobileConfig();
-  const realWeekend = useQuery(
+  const weekend = useQuery(
     api.races.getCurrentWeekend,
     convexEnabled ? {} : 'skip',
   );
-  const hMe = useQuery(api.users.me, convexEnabled ? {} : 'skip');
-  const hCal = useQuery(api.races.listCurrentSeason, convexEnabled ? {} : 'skip');
-  const [hNow] = useState(() => Date.now());
-  const weekend: any = useMemo(() => {
-    const last = hCal?.races.at(-1);
-    if (!last || !hMe?.username?.includes('mob')) { return realWeekend; }
-    const h = 3600_000;
-    const race = { ...last, hasSprint: false, qualiLockAt: hNow + 20 * h, qualiStartAt: hNow + 20 * h, predictionLockAt: hNow + 48 * h, raceStartAt: hNow + 48 * h };
-    return { race, sessions: ['quali','race'].map((sessionType, i) => ({ sessionType, lockAt: hNow + (i ? 48 : 20) * h, isLocked: true, hasResult: !i, hasTop5: false, hasH2H: false, canCreate: false, canEdit: false, denialReason: null })) };
-  }, [hCal, hMe, realWeekend, hNow]);
 
   if (!convexEnabled || weekend === undefined) {
     return null;

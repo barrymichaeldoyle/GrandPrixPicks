@@ -14,7 +14,7 @@ import { READABLE_COLUMN } from '../../lib/layout';
 import { seasonPicksRowLabel } from '../../lib/seasonPicks';
 import { colors } from '../../theme/tokens';
 import { FlatList, Pressable, Text, View } from '../../tw';
-import { Avatar } from '../ui/Avatar';
+import { PlayerHelmet } from '../night/Helmet';
 import { CHROME_END_PADDING } from '../ui/TabChrome';
 import { EmptyState } from '../ui/EmptyState';
 import { LoadingScreen } from '../ui/LoadingScreen';
@@ -164,7 +164,7 @@ const SeasonPicksRow = memo(function SeasonPicksRow({
       >
         {entry.rank ?? '–'}
       </Text>
-      <Avatar imageUrl={entry.avatarUrl} name={name} size="md" />
+      <PlayerHelmet player={entry} size={40} />
       <View className="min-w-0 flex-1">
         <Text
           className={`text-[17px] leading-[21px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}

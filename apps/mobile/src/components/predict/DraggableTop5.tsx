@@ -351,7 +351,7 @@ function PodiumPlace({
 
   return (
     <Animated.View collapsable={false} style={[{ width }, animatedStyle]}>
-<GestureDetector gesture={pan}>{slot}</GestureDetector>
+      <GestureDetector gesture={pan}>{slot}</GestureDetector>
     </Animated.View>
   );
 }

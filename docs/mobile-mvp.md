@@ -47,7 +47,7 @@ This document defines product scope and behavior. `docs/mobile-api-contract.md` 
 ### Explicitly excluded
 
 - Leagues, entirely: no entry point, no web handoff, no league names in follow suggestions (`SuggestedFollowsSection` shows only the mutual-follower reason). Decided 2026-10-08, to be added later on purpose rather than as a link out.
-- Prediction-history profile. (Profile editing and the follow lists were excluded too until 2026-12-21; see slice 10.)
+- (Profile editing and the follow lists were excluded until 2026-12-21, and the history on a profile until the 2027 look; see slice 10.)
 - Billing and season-pass purchase. If a premium-gated surface is reachable in the app, show a neutral unavailable state — never "buy on the web" copy or a purchase link (App Store steering rules).
 - Admin tools, randomize, social sharing, and web/PWA concerns.
 - A full historical race browser. Historical race detail may be added after the core loop is stable.
@@ -149,8 +149,7 @@ Do not hide locked sessions. They establish continuity and explain why only late
 ### 3. Top 5 editor
 
 - Present as a full-screen stack route or native form sheet; use a full-screen route on compact devices.
-- Five numbered slots with reorder, replace, and remove controls.
-- Searchable or grouped driver list with team and driver identity.
+- `DraggableTop5`: five numbered podium blocks (tap a driver to remove, drag to reorder) over the whole grid as a tray of helmets, on one screen.
 - Save remains disabled until five unique drivers are selected.
 - First-save subtitle: `Applies to every session still open this weekend.`
 - Edit subtitle: `Applies to [Session] only.`
@@ -160,7 +159,8 @@ Do not hide locked sessions. They establish continuity and explain why only late
 
 ### 4. H2H editor
 
-- One row/card per teammate matchup with team and both drivers.
+- `H2HDuelPicker`: one battle at a time as two team-colour cards, with undo and progress dots; `H2HMatchupGrid` is the overview.
+- The first full save ends on "You're in!" (`PicksDone`).
 - Exactly one winner may be selected per matchup.
 - Save is disabled until every displayed matchup has a selection.
 - Use the same first-save versus session-edit scope language as Top 5.
@@ -229,7 +229,7 @@ Added 2026-12-05, after the MVP; behaviour and copy follow web
   (`components/home/OffSeasonCard.tsx`, through `NoRaceHome`) when
   `seasonRecap.getMyOffSeasonRecap` returns the finished season: "Rank",
   "Points", "Best weekend" ("Champion" instead, for a player who did not
-  score), and "View your season recap", which opens
+  score), and "Your season recap", which opens
   the recap page in the in-app browser. No share buttons (social sharing is
   excluded). It answers null for a guest, and outside the off season, so both
   keep `NoUpcomingRaceCard`. Home's first paint waits for it
@@ -265,6 +265,11 @@ web's settings and `/p/:username/followers` and `/following`.
   profile and carries a `FollowButton`, so it is also where a player
   unfollows. Web's `-follow-list-page.tsx` is the same page. Both list
   queries need a viewer, so a guest's tap opens the sign-in sheet.
+- A profile lists the player's weekends, with plates and points per session
+  (`components/profile/WeekendRow.tsx`).
+- `YourCarScreen` paints the player's helmet and car
+  (`users.setMyCarColors`), opened from Settings and their own profile.
+  Family players' colours are changed on web only.
 
 ## Offline and failure behavior
 

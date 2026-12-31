@@ -1,6 +1,5 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
-import { useCallback, useMemo } from 'react';
 
 import { NightButton } from '../components/night/NightButton';
 import { PlayerSafetyActions } from '../components/PlayerSafetyActions';
@@ -15,12 +14,11 @@ import type { ConvexId } from '../integrations/convex/api';
 import { api } from '../integrations/convex/api';
 import { useQuery } from '../integrations/convex/query';
 import { READABLE_COLUMN } from '../lib/layout';
-import { routePushUrl } from '../lib/pushRouting';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { useSignInSheet } from '../lib/useSignInSheet';
 import type {
   FollowListKind,
-  HomeStackParamList,
+  ProfileRoutes,
   RootTabParamList,
 } from '../navigation/types';
 import { colors } from '../theme/tokens';
@@ -50,7 +48,7 @@ export function PublicProfileView({
 }) {
   const profile = useQuery(api.users.getProfileByUsername, { username });
   const me = useQuery(api.users.me);
-  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
+  const navigation = useNavigation<NavigationProp<ProfileRoutes>>();
   const tabs = useNavigation<NavigationProp<RootTabParamList>>();
   const isSignedIn = useIsSignedIn();
   const openSignIn = useSignInSheet();
@@ -73,27 +71,7 @@ export function PublicProfileView({
       ? { userId: profile._id as ConvexId<'users'> }
       : 'skip',
   );
-  const weekends = useMemo(
-    () => history?.filter((weekend) => weekend.hasScores) ?? [],
-    [history],
-  );
-  const openRace = useCallback(
-    (raceSlug: string) => {
-      // The leaderboard's stack has no race page, so from there it opens Home's.
-      if (navigation.getState()?.routeNames.includes('RaceDetail')) {
-        navigation.navigate('RaceDetail', { raceSlug });
-      } else {
-        routePushUrl(`/races/${raceSlug}`);
-      }
-    },
-    [navigation],
-  );
-  const renderWeekend = useCallback(
-    ({ item }: { item: PlayedWeekend }) => (
-      <WeekendRow onPress={openRace} weekend={item} />
-    ),
-    [openRace],
-  );
+  const weekends = history?.filter((weekend) => weekend.hasScores) ?? [];
 
   if (profile === undefined) {
     return <LoadingScreen />;
@@ -201,28 +179,29 @@ export function PublicProfileView({
             safety
           ) : (
             <>
-              {stats ? (
+              {stats && stats.weekendCount > 0 ? (
                 <View className="flex-row flex-wrap gap-y-4">
+                  {/* A place only shows once the player has one. */}
+                  {stats.seasonRank !== null ? (
+                    <BigNumber
+                      label={`Top 5, of ${stats.totalPlayers}`}
+                      value={`P${stats.seasonRank}`}
+                    />
+                  ) : null}
+                  {stats.h2hSeasonRank !== null ? (
+                    <BigNumber
+                      label={`Duels, of ${stats.h2hTotalPlayers}`}
+                      value={`P${stats.h2hSeasonRank}`}
+                    />
+                  ) : null}
                   <BigNumber
-                    label={
-                      stats.seasonRank === null
-                        ? 'Top 5'
-                        : `Top 5, of ${stats.totalPlayers}`
-                    }
-                    rank
-                    value={stats.seasonRank}
+                    label="Top 5 points"
+                    value={stats.totalPoints.toLocaleString()}
                   />
                   <BigNumber
-                    label={
-                      stats.h2hSeasonRank === null
-                        ? 'Duels'
-                        : `Duels, of ${stats.h2hTotalPlayers}`
-                    }
-                    rank
-                    value={stats.h2hSeasonRank}
+                    label="Weekends"
+                    value={String(stats.weekendCount)}
                   />
-                  <BigNumber label="Top 5 points" value={stats.totalPoints} />
-                  <BigNumber label="Weekends" value={stats.weekendCount} />
                 </View>
               ) : null}
 
@@ -260,6 +239,11 @@ export function PublicProfileView({
   );
 }
 
+/** Module scope, so a new render does not redraw every row. */
+function renderWeekend({ item }: { item: PlayedWeekend }) {
+  return <WeekendRow weekend={item} />;
+}
+
 function RowGap() {
   return <View className="h-2" />;
 }
@@ -294,19 +278,10 @@ function FollowCount({
   );
 }
 
-function BigNumber({
-  value,
-  label,
-  rank = false,
-}: {
-  value: number | null;
-  label: string;
-  /** A place on the board, "P3". A player without one yet has a dash. */
-  rank?: boolean;
-}) {
+function BigNumber({ value, label }: { value: string; label: string }) {
   return (
     <View
-      accessibilityLabel={`${label}: ${value === null ? 'unranked' : rank ? `P${value}` : value}`}
+      accessibilityLabel={`${label}: ${value}`}
       accessible
       className="w-1/2"
     >
@@ -314,7 +289,7 @@ function BigNumber({
         className="text-foreground text-[42px] leading-[46px] font-black"
         maxFontSizeMultiplier={1.2}
       >
-        {value === null ? '–' : rank ? `P${value}` : value.toLocaleString()}
+        {value}
       </Text>
       <Text className="text-muted text-[15px] leading-[19px] font-bold">
         {label}

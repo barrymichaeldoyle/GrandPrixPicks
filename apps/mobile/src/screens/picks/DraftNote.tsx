@@ -15,7 +15,11 @@ export function DraftNote({
       className="flex-row items-center justify-center gap-3"
       style={{ minHeight: DRAFT_NOTE_HEIGHT }}
     >
-      <Text className="text-foreground shrink text-[14px]" numberOfLines={1}>
+      <Text
+        className="text-foreground shrink text-[14px]"
+        adjustsFontSizeToFit
+        numberOfLines={1}
+      >
         {label}
       </Text>
       <Pressable

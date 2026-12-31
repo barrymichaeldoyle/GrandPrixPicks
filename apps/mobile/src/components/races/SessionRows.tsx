@@ -38,7 +38,7 @@ export function SessionRow({
   const ink = next ? 'text-ink' : 'text-foreground';
   const quiet = next ? 'text-ink' : 'text-muted';
   const words = (
-    <View className="min-w-[92px] flex-1">
+    <View className="min-w-[112px] flex-1">
       <Text className={`text-[17px] leading-[20px] font-black ${ink}`}>
         {label}
       </Text>
@@ -58,11 +58,12 @@ export function SessionRow({
           .map((driver, index) => `${index + 1}, ${driver.displayName}`)
           .join('; ')}`}
         accessibilityRole="button"
-        className={`${nightRow} active:bg-row-hover`}
+        className={`${nightRow} flex-wrap active:bg-row-hover`}
         onPress={onPress}
       >
         {words}
-        <View className="flex-row gap-1">
+        {/* One piece, so a narrow row drops all of it to a second line. */}
+        <View className="ml-auto flex-row items-center gap-1">
           {top3.map((driver) => (
             <CodePlate
               code={driver.code}
@@ -72,8 +73,8 @@ export function SessionRow({
               team={driver.team}
             />
           ))}
+          <Ionicons color={colors.text} name="chevron-forward" size={18} />
         </View>
-        <Ionicons color={colors.text} name="chevron-forward" size={18} />
       </Pressable>
     );
   }

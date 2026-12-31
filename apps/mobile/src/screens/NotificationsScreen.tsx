@@ -32,6 +32,7 @@ import {
   applyMarkAllReadToStore,
   applyMarkReadToStore,
 } from '../lib/optimisticNotifications';
+import { shortRaceName } from '../lib/raceNames';
 import { useRefreshSpinner } from '../lib/useRefreshSpinner';
 import { useMobileConfig } from '../providers/mobile-config';
 import { useToast } from '../providers/ToastProvider';
@@ -222,9 +223,11 @@ export function NotificationsScreen({
   const filters = (
     <View className="gap-2.5 pt-3 pb-3">
       <NativeScrollView
-        contentContainerStyle={{ gap: 8 }}
+        contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
         horizontal
         showsHorizontalScrollIndicator={false}
+        // Out to the screen's edges, so a cut-off chip says there are more.
+        style={{ marginHorizontal: -16 }}
       >
         {FILTERS.map(({ value, label }) => {
           const selected = value === filter;
@@ -467,7 +470,7 @@ function NotificationRow({
           {title}
         </Text>
         <Text className="text-muted text-[14px] leading-[18px]">
-          {subtitle ? `${subtitle} · ${time}` : time}
+          {subtitle ? `${shortRaceName(subtitle)} · ${time}` : time}
         </Text>
       </View>
       {isUnread ? (

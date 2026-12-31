@@ -149,7 +149,12 @@ export function UsernameField({
         </View>
       ) : (
         <View className="flex-row items-center gap-2">
-          <Text className="text-foreground flex-1 text-[18px] leading-[23px] font-black">
+          <Text
+            adjustsFontSizeToFit
+            className="text-foreground flex-1 text-[18px] leading-[23px] font-black"
+            minimumFontScale={0.75}
+            numberOfLines={1}
+          >
             {username ? `@${username}` : 'Not set'}
           </Text>
           {isLocked ? null : (

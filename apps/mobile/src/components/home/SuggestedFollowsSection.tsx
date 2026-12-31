@@ -1,9 +1,10 @@
+import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 import { reasonText } from '@grandprixpicks/shared/follows';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 
-import { Avatar } from '../ui/Avatar';
+import { PlayerHelmet } from '../night/Helmet';
 import { FollowButton } from '../ui/FollowButton';
 import type { ConvexId } from '../../integrations/convex/api';
 import { api } from '../../integrations/convex/api';
@@ -31,7 +32,8 @@ type Row = {
   _id: ConvexId<'users'>;
   username: string;
   displayName: string;
-  avatarUrl?: string;
+  helmetColor?: PaintId;
+  carColor?: PaintId;
   /** The "why" line; empty when there is nothing worth saying. */
   reason: string;
 };
@@ -58,7 +60,8 @@ export function SuggestedFollowsSection() {
             _id: user._id as ConvexId<'users'>,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
             // Leagues are web-only for now, so a shared-league reason would
             // name something the app cannot show.
             reason: user.mutualFollowerCount > 0 ? reasonText(user) : '',
@@ -67,7 +70,8 @@ export function SuggestedFollowsSection() {
             _id: user._id as ConvexId<'users'>,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
             reason: `P${user.rank} · ${user.points} pts`,
           }));
 
@@ -112,11 +116,7 @@ export function SuggestedFollowsSection() {
                   : null
               }
             >
-              <Avatar
-                imageUrl={user.avatarUrl}
-                name={user.displayName}
-                size="md"
-              />
+              <PlayerHelmet player={{ ...user, userId: user._id }} size={40} />
               <View className="min-w-0 flex-1">
                 <Text
                   className="text-foreground text-[17px] leading-[21px] font-bold"

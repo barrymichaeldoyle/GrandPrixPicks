@@ -86,7 +86,7 @@ const CssText = cssElement(RubikText);
  * driver codes to one letter. A screen can still pass its own
  * `maxFontSizeMultiplier` (Numeral does, per variant).
  */
-const MAX_TEXT_SCALE = 1.35;
+export const MAX_TEXT_SCALE = 1.35;
 
 export function Text(props: React.ComponentProps<typeof CssText>) {
   return <CssText maxFontSizeMultiplier={MAX_TEXT_SCALE} {...props} />;

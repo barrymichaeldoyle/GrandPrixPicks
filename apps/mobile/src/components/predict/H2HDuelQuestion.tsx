@@ -264,9 +264,9 @@ function DuelCard({
               numberOfLines={1}
               style={{
                 color: ink,
-                fontSize: Math.min(84, width * 0.34),
+                fontSize: Math.min(84, width * 0.32),
                 letterSpacing: -2,
-                lineHeight: Math.min(84, width * 0.34) * 1.08,
+                lineHeight: Math.min(84, width * 0.32) * 1.08,
               }}
             >
               {driver.code}

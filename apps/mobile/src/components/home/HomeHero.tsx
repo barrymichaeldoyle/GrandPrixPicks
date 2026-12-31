@@ -6,7 +6,7 @@ import { useQuery } from '../../integrations/convex/query';
 import { READABLE_MAX_WIDTH } from '../../lib/layout';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
-import { Text, View } from '../../tw';
+import { MAX_TEXT_SCALE, Text, View } from '../../tw';
 import { Helmet, PlayerHelmet } from '../night/Helmet';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
@@ -15,10 +15,12 @@ import { HomeCircuit } from './HomeCircuit';
 
 /** The top of Home: the race's name, as big as it fits on one line. */
 export function HeroTitle({ children }: { children: string }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const room = Math.min(width, READABLE_MAX_WIDTH) - 32;
   // Rubik Black is a little under 0.62 of its size per letter.
-  const size = Math.min(66, Math.max(30, room / (children.length * 0.62)));
+  const fits = Math.max(22, room / (children.length * 0.62));
+  // Larger text settings scale this up again, so they may only fill the room.
+  const size = Math.min(66, fits / Math.min(fontScale, MAX_TEXT_SCALE));
   return (
     <View className="items-center">
       <NightTitle size={Math.floor(size)}>{children}</NightTitle>
@@ -56,7 +58,9 @@ export function HeroPill({
     >
       <FlagImage raceSlug={raceSlug} />
       <Text
+        adjustsFontSizeToFit
         className="shrink text-[18px] leading-[22px] font-black text-ink"
+        numberOfLines={1}
         // The countdown ticks, and must not make the pill twitch.
         style={{ fontVariant: ['tabular-nums'] }}
       >

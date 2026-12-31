@@ -13,7 +13,7 @@ import { nightPanel } from '../night/classes';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';
 import { Ionicons } from '../ui/Ionicons';
 import { NightTitle } from '../ui/Night';
-import { Avatar } from '../ui/Avatar';
+import { PlayerHelmet } from '../night/Helmet';
 import { FlagImage } from '../ui/FlagImage';
 import { Numeral } from '../ui/Numeral';
 
@@ -173,11 +173,7 @@ export function RaceRecapCard({
               <Text className="text-foreground w-10 text-[16px] font-black">
                 {`P${player.rank}`}
               </Text>
-              <Avatar
-                imageUrl={player.avatarUrl}
-                name={resolveDisplayName(player)}
-                size="sm"
-              />
+              <PlayerHelmet player={player} size={32} />
               <Text
                 className={`flex-1 text-[16px] ${
                   player.isViewer ? 'font-black text-accent' : 'text-foreground'

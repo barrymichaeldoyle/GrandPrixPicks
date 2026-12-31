@@ -339,11 +339,14 @@ export function SettingsScreen() {
     void Haptics.selectionAsync();
     updateRegional({ timezone: tz })
       .then(() => {
-        showToast('Timezone updated', 'success');
+        showToast('Time zone updated', 'success');
       })
       .catch((err) => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        showToast(userFacingMessage(err, 'Could not update timezone'), 'error');
+        showToast(
+          userFacingMessage(err, 'Could not update time zone'),
+          'error',
+        );
       });
   }
 
@@ -551,7 +554,7 @@ export function SettingsScreen() {
           onPress={() => setTzPickerOpen(true)}
         >
           <View className="flex-1 gap-1">
-            <Text className={rowSmall}>Timezone</Text>
+            <Text className={rowSmall}>Time zone</Text>
             <Text className={rowValue}>
               {(me?.timezone ?? deviceTz).replace(/_/g, ' ')}
             </Text>

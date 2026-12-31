@@ -12,7 +12,7 @@ type Driver = {
 };
 
 /** The face a scored pick wears: full points, some, or none. */
-export function moodForPoints(points: number): HelmetMood {
+function moodForPoints(points: number): HelmetMood {
   return points >= 5 ? 'happy' : points > 0 ? 'ok' : 'out';
 }
 

@@ -89,7 +89,8 @@ export const DriverTile = memo(function DriverTile({
       >
         <Text
           className="font-black"
-          maxFontSizeMultiplier={1.1}
+          // Sized from the tile, so it is already as big as it fits.
+          maxFontSizeMultiplier={1}
           numberOfLines={1}
           style={{
             color: ink,

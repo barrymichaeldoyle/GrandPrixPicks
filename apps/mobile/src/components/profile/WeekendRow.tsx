@@ -1,9 +1,13 @@
 import { pairingsForRound } from '@grandprixpicks/shared/teams';
+import type { NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { FunctionReturnType } from 'convex/server';
 import { memo } from 'react';
 
 import type { api } from '../../integrations/convex/api';
+import { routePushUrl } from '../../lib/pushRouting';
 import { placeName } from '../../lib/raceNames';
+import type { HomeStackParamList } from '../../navigation/types';
 import { Pressable, Text, View } from '../../tw';
 import { CodePlate } from '../night/CodePlate';
 import { PointsBall } from '../night/PointsBall';
@@ -29,11 +33,10 @@ function teamAt(code: string, weekend: PlayedWeekend): string | undefined {
 /** One weekend a player finished: their points, their place and five picks. */
 export const WeekendRow = memo(function WeekendRow({
   weekend,
-  onPress,
 }: {
   weekend: PlayedWeekend;
-  onPress: (raceSlug: string) => void;
 }) {
+  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
   const shown = SESSION_CHOICE.map((type) => weekend.sessions[type]).find(
     (session) => session && !session.isHidden && session.breakdown,
   );
@@ -41,6 +44,15 @@ export const WeekendRow = memo(function WeekendRow({
     (session) => session?.isDefault,
   );
   const place = placeName(weekend.raceName);
+
+  function openRace() {
+    // The leaderboard's stack has no race page, so from there it opens Home's.
+    if (navigation.getState()?.routeNames.includes('RaceDetail')) {
+      navigation.navigate('RaceDetail', { raceSlug: weekend.raceSlug });
+    } else {
+      routePushUrl(`/races/${weekend.raceSlug}`);
+    }
+  }
 
   return (
     <Pressable
@@ -56,7 +68,7 @@ export const WeekendRow = memo(function WeekendRow({
         .join(', ')}
       accessibilityRole="button"
       className="gap-2 rounded-lg border-4 border-ink bg-panel px-3 pt-2.5 pb-3 active:bg-row-hover"
-      onPress={() => onPress(weekend.raceSlug)}
+      onPress={openRace}
     >
       <View className="min-h-[32px] flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
         <FlagImage raceSlug={weekend.raceSlug} />

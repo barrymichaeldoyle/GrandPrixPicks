@@ -62,9 +62,9 @@ export function WeekendPicksCard({
   onSelectSession,
   drivers,
   matchups,
-  top5: _t,
-  h2h: _h,
-  hasAnyTop5: _a,
+  top5,
+  h2h,
+  hasAnyTop5,
   defaultApplied,
   notice,
   onMakePicks,
@@ -100,7 +100,6 @@ export function WeekendPicksCard({
   onSelectH2H: (index: number) => void;
   onFinishH2H: () => void;
 }) {
-  const top5: any = drivers.slice(3, 8).map((d) => d._id); const hasAnyTop5 = true; const h2h: any = Object.fromEntries(matchups.map((m: any) => [m._id, m.driver1._id]));
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
   const active =
     sessions.find((session) => session.sessionType === selectedSession) ??
@@ -205,11 +204,14 @@ function PicksSummary({
   scored: SessionType | null;
   top5: ReadonlyArray<string>;
 }) {
-  const scores: any = { [scored ?? 'x']: { points: 14, enrichedBreakdown: top5.map((driverId, i) => ({ driverId, points: [5, 3, 0, 1, 5][i] })) } };
+  const scores = useQuery(
+    api.results.getMyScoresForRace,
+    scored ? { raceId } : 'skip',
+  );
   const score = scored ? scores?.[scored] : null;
   const pointsByDriver = score
     ? new Map(
-        score.enrichedBreakdown.map((pick: any) => [
+        score.enrichedBreakdown.map((pick) => [
           String(pick.driverId),
           pick.points,
         ]),

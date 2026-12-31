@@ -229,6 +229,9 @@ function FollowListRow({
     .filter(Boolean)
     .join(', ');
 
+  const subline = [standing, user.followsViewer ? 'Follows you' : null]
+    .filter(Boolean)
+    .join(' · ');
   const ink = isViewer ? 'text-ink' : 'text-foreground';
   const quiet = isViewer ? 'text-ink' : 'text-muted';
 
@@ -248,32 +251,16 @@ function FollowListRow({
         <View className="min-w-0 flex-1">
           <Text
             className={`text-[17px] leading-[21px] font-black ${ink}`}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {name}
           </Text>
-          {user.followsViewer ? (
+          {subline ? (
             <Text className={`text-[14px] leading-[18px] font-bold ${quiet}`}>
-              Follows you
+              {subline}
             </Text>
           ) : null}
         </View>
-        {user.seasonRank !== undefined && user.seasonPoints !== undefined ? (
-          <View className="items-end">
-            <Text
-              className={`text-[21px] leading-[24px] font-black ${ink}`}
-              maxFontSizeMultiplier={1.2}
-            >
-              P{user.seasonRank}
-            </Text>
-            <Text
-              className={`text-[13px] leading-[16px] font-bold ${quiet}`}
-              maxFontSizeMultiplier={1.2}
-            >
-              {user.seasonPoints} pts
-            </Text>
-          </View>
-        ) : null}
       </Pressable>
       {isViewer ? null : (
         <FollowButton

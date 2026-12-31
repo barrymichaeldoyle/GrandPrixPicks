@@ -390,22 +390,45 @@ function SessionLeaderboardRow({
                 helmetColor: event.helmetColor,
                 carColor: event.carColor,
               }}
-              size={34}
+              size={42}
             />
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            className="min-w-0 flex-1"
-            disabled={!event.username}
-            onPress={openProfile}
-          >
-            <Text
-              className={`text-[17px] leading-[21px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}
-              numberOfLines={2}
+          {/* Duels sit under the name, so Follow never squeezes it. */}
+          <View className="min-w-0 flex-1 items-start gap-1">
+            <Pressable
+              accessibilityRole="button"
+              className="min-w-0 self-stretch"
+              disabled={!event.username}
+              onPress={openProfile}
             >
-              {name}
-            </Text>
-          </Pressable>
+              <Text
+                className={`text-[17px] leading-[21px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}
+                numberOfLines={2}
+              >
+                {name}
+              </Text>
+            </Pressable>
+            {canOpenH2h ? (
+              <Pressable
+                accessibilityLabel={
+                  live || !event.h2hScore
+                    ? h2hLabel
+                    : `Duels, ${event.h2hScore.correctPicks} of ${event.h2hScore.totalPicks}`
+                }
+                accessibilityRole="button"
+                className="rounded-full border-[3px] border-ink bg-panel px-2 active:bg-panel-deep"
+                hitSlop={{ bottom: 10, right: 12, top: 2 }}
+                onPress={() => setH2hOpen(true)}
+              >
+                <Text
+                  className="text-foreground text-[14px] font-black"
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {h2hLabel}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
           {offersFollow && event.userId ? (
             <FollowButton
               compact
@@ -414,30 +437,10 @@ function SessionLeaderboardRow({
               source="feed_row"
             />
           ) : null}
-          {canOpenH2h ? (
-            <Pressable
-              accessibilityLabel={
-                live || !event.h2hScore
-                  ? h2hLabel
-                  : `Duels, ${event.h2hScore.correctPicks} of ${event.h2hScore.totalPicks}`
-              }
-              accessibilityRole="button"
-              className="shrink-0 rounded-full border-[3px] border-ink bg-panel px-2.5 py-1 active:bg-panel-deep"
-              hitSlop={{ bottom: 8, top: 8 }}
-              onPress={() => setH2hOpen(true)}
-            >
-              <Text
-                className="text-foreground text-[14px] font-black"
-                maxFontSizeMultiplier={1.2}
-              >
-                {h2hLabel}
-              </Text>
-            </Pressable>
-          ) : null}
           {scored ? (
             <Text
               accessibilityLabel={`${total} ${total === 1 ? 'point' : 'points'}`}
-              className={`shrink-0 text-[24px] leading-[28px] font-black ${isViewer ? 'text-ink' : 'text-accent'}`}
+              className={`shrink-0 text-[24px] leading-[28px] font-black ${isViewer ? 'text-ink' : 'text-foreground'}`}
               maxFontSizeMultiplier={1.2}
             >
               {total}

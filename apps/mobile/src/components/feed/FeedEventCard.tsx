@@ -59,7 +59,7 @@ function EventHeader({
       {points === undefined ? null : (
         <Text
           accessibilityLabel={`${points} ${points === 1 ? 'point' : 'points'}`}
-          className="text-[32px] leading-[36px] font-black text-accent"
+          className="text-foreground text-[32px] leading-[36px] font-black"
           maxFontSizeMultiplier={1.2}
         >
           {points}

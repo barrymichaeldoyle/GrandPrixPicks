@@ -20,6 +20,7 @@ import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { loadConnectedDraft, patchConnectedDraft } from '../../lib/picksDrafts';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
+import { useLayoutClass } from '../../lib/useLayoutClass';
 import { useToast } from '../../providers/ToastProvider';
 import { View } from '../../tw';
 import { DraftNote } from './DraftNote';
@@ -87,6 +88,7 @@ export function H2HEditor({
   const { showToast } = useToast();
   const { formatDateTime } = useUserDateFormat();
   const isSignedIn = useIsSignedIn();
+  const phone = useLayoutClass() === 'compact';
   const draftSession = cascadeMode ? CASCADE_DRAFT_SESSION : selectedSession;
   /**
    * Saved picks plus anything tapped. Duels the Top 5 answers are layered
@@ -326,7 +328,7 @@ export function H2HEditor({
   }
 
   return (
-    <View className="grow gap-4">
+    <View className={`grow gap-4 ${phone ? '' : 'justify-center'}`}>
       {restoredDraftAt ? (
         <DraftNote
           label={`Draft from ${formatDateTime(restoredDraftAt)}`}

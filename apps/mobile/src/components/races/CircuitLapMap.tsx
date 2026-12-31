@@ -4,6 +4,7 @@ import { getNamedCornersForRace } from '@grandprixpicks/shared/raceContent';
 import { Linking } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
+import { useArtScale } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
@@ -20,6 +21,7 @@ const START = '1';
  */
 export function CircuitLapMap({ raceSlug }: { raceSlug: string }) {
   const { headlineFontFamily } = useTypography();
+  const scale = useArtScale();
   const circuit = getCircuitForRace(raceSlug);
   const lap = getCircuitLap(circuit?.slug);
   if (!circuit || !lap) {
@@ -35,8 +37,9 @@ export function CircuitLapMap({ raceSlug }: { raceSlug: string }) {
         accessible
         accessibilityRole="image"
         accessibilityLabel={`${circuit.name} lap map`}
-        className="w-full max-w-[330px]"
+        className="w-full"
         style={{
+          maxWidth: 330 * scale,
           aspectRatio: (lap.width + 2 * PAD_X) / (lap.height + 2 * PAD_Y),
         }}
       >

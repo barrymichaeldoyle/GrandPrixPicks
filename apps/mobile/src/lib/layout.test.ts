@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  artScale,
+  editorColumnWidth,
   layoutClassForWidth,
+  paneWidths,
   tabBarHeight,
   tabBarPaddingBottom,
 } from './layout';
@@ -22,6 +25,51 @@ describe('layoutClassForWidth', () => {
     expect(layoutClassForWidth(840)).toBe('expanded');
     expect(layoutClassForWidth(1032)).toBe('expanded');
     expect(layoutClassForWidth(1376)).toBe('expanded');
+  });
+});
+
+describe('paneWidths', () => {
+  it('gives the side column a phone and the main one the rest', () => {
+    // The Duo opened flat, less the strip its clock and camera take.
+    expect(paneWidths(867)).toEqual({ main: 507, side: 360 });
+    expect(paneWidths(1032)).toEqual({ main: 640, side: 392 });
+  });
+
+  it('stops growing, so a 13-inch iPad on its side gets margins', () => {
+    expect(paneWidths(1376)).toEqual({ main: 760, side: 460 });
+  });
+
+  it('never runs wider than the window', () => {
+    for (const width of [840, 867, 1032, 1210, 1376]) {
+      const { main, side } = paneWidths(width);
+      expect(main + side).toBeLessThanOrEqual(width);
+    }
+  });
+});
+
+describe('editorColumnWidth', () => {
+  it('is the whole window on a phone', () => {
+    expect(editorColumnWidth(402)).toBe(402);
+    expect(editorColumnWidth(440)).toBe(440);
+  });
+
+  it('goes wider than a column of rows on an iPad, and then stops', () => {
+    expect(editorColumnWidth(669)).toBe(640);
+    expect(editorColumnWidth(744)).toBe(680);
+    expect(editorColumnWidth(1376)).toBe(760);
+  });
+});
+
+describe('artScale', () => {
+  it('leaves every phone alone', () => {
+    for (const width of [320, 375, 402, 440]) {
+      expect(artScale(width)).toBe(1);
+    }
+  });
+
+  it('grows with the column up to a limit', () => {
+    expect(artScale(640)).toBeCloseTo(1.42);
+    expect(artScale(760)).toBe(1.6);
   });
 });
 

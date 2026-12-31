@@ -35,10 +35,12 @@ import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NightBackdrop } from '../../components/night/NightBackdrop';
 import { NightButton } from '../../components/night/NightButton';
 import { BrandMark } from '../../components/ui/BrandMark';
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { captureAnalyticsEvent } from '../../lib/analytics';
+import { useLayoutClass } from '../../lib/useLayoutClass';
 import type { RootStackParamList } from '../../navigation/types';
 import { NightField, NightTitle } from '../../components/ui/Night';
 import {
@@ -91,6 +93,8 @@ type PendingSignUp = NonNullable<ReturnType<typeof useSignUp>['signUp']>;
 
 export function SignInScreen() {
   const insets = useSafeAreaInsets();
+  // The Duo's side strip would cut the lit header short, so it counts as big.
+  const big = useLayoutClass() !== 'compact' || insets.right > 0;
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { startSSOFlow } = useSSO();
   const { startAppleAuthenticationFlow } = useSignInWithApple();
@@ -750,8 +754,14 @@ export function SignInScreen() {
       className="flex-1 bg-page"
       // A modal route is a card below the status bar on iOS and full screen on
       // Android, where Close would draw under the clock.
-      style={{ paddingTop: Platform.OS === 'android' ? insets.top : 0 }}
+      style={{
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+        paddingTop: Platform.OS === 'android' ? insets.top : 0,
+      }}
     >
+      {/* A phone fits the form and lights only the strip over it. */}
+      {big ? <NightBackdrop lamps={false} variant="quiet" /> : null}
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView
           contentContainerClassName="grow"
@@ -760,7 +770,7 @@ export function SignInScreen() {
           ref={scrollRef}
         >
           <View className="flex-row items-center gap-3 px-4 py-4">
-            <NightField />
+            {big ? null : <NightField />}
             <BrandMark size={36} />
             <View className="min-w-0 flex-1">
               <NightTitle compact>Grand Prix Picks</NightTitle>
@@ -779,7 +789,13 @@ export function SignInScreen() {
               tone="dark"
             />
           </View>
-          <View className="gap-3 border-t-4 border-ink px-5 pt-6 pb-12">
+          <View
+            className={
+              big
+                ? 'grow justify-center gap-4 px-5 pt-6 pb-40'
+                : 'gap-3 border-t-4 border-ink px-5 pt-6 pb-12'
+            }
+          >
             {screen === 'verify' ||
             screen === 'signInCode' ||
             screen === 'resetCode' ? (

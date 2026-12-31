@@ -1,6 +1,7 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 
+import type { NightPlayer } from '../components/night/Helmet';
 import { NightButton } from '../components/night/NightButton';
 import { PlayerSafetyActions } from '../components/PlayerSafetyActions';
 import type { PlayedWeekend } from '../components/profile/WeekendRow';
@@ -9,12 +10,14 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { NightTitle } from '../components/ui/Night';
+import { TwoPane } from '../components/ui/TwoPane';
 import { CarStand } from '../components/yourCar/CarStand';
 import type { ConvexId } from '../integrations/convex/api';
 import { api } from '../integrations/convex/api';
 import { useQuery } from '../integrations/convex/query';
 import { READABLE_COLUMN } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { useArtScale, useLayoutClass } from '../lib/useLayoutClass';
 import { useSignInSheet } from '../lib/useSignInSheet';
 import type {
   FollowListKind,
@@ -22,7 +25,14 @@ import type {
   RootTabParamList,
 } from '../navigation/types';
 import { colors } from '../theme/tokens';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from '../tw';
 
 // Lightweight player view reachable from the Home, Leaderboard and More stacks.
 // Only needs the username param, so it is typed independently of any stack.
@@ -48,6 +58,7 @@ export function PublicProfileView({
 }) {
   const profile = useQuery(api.users.getProfileByUsername, { username });
   const me = useQuery(api.users.me);
+  const expanded = useLayoutClass() === 'expanded';
   const navigation = useNavigation<NavigationProp<ProfileRoutes>>();
   const tabs = useNavigation<NavigationProp<RootTabParamList>>();
   const isSignedIn = useIsSignedIn();
@@ -105,6 +116,155 @@ export function PublicProfileView({
     />
   );
 
+  // Beside the leaderboard this is already a column. On its own screen in an
+  // expanded window the weekends go beside the player.
+  const twoColumns = expanded && titled && !blocked && weekends.length > 0;
+  const weekendsTitle = (
+    <View className="pt-1 pb-2.5">
+      <NightTitle compact>Weekends</NightTitle>
+    </View>
+  );
+  const header = (
+    <View className="gap-5">
+      <View className="flex-row items-start gap-3">
+        <View className="min-w-0 flex-1">
+          <NightTitle numberOfLines={2} size={36}>
+            {displayName}
+          </NightTitle>
+          {profile.username && !titled ? (
+            <Text className="text-muted text-[16px] font-bold">
+              @{profile.username}
+            </Text>
+          ) : null}
+        </View>
+        {/* As web's gear beside your own name: where the name and
+                username shown here are changed. Settings lives in More. */}
+        {isOwner ? (
+          <NightButton
+            accessibilityLabel="Settings"
+            icon="settings-sharp"
+            onPress={() =>
+              tabs.navigate('MoreTab', {
+                initial: false,
+                screen: 'Settings',
+              })
+            }
+            size="sm"
+            tone="dark"
+          />
+        ) : blocked ? null : (
+          <FollowButton
+            followeeId={profile._id as ConvexId<'users'>}
+            source="public_profile"
+          />
+        )}
+      </View>
+
+      <View className="items-center gap-3">
+        <ProfileCar
+          player={{
+            userId: profile._id,
+            helmetColor: profile.helmetColor,
+            carColor: profile.carColor,
+          }}
+        />
+        {isOwner ? (
+          <NightButton
+            label="Change your car"
+            onPress={() => navigation.navigate('YourCar')}
+            size="sm"
+            tone="cream"
+          />
+        ) : null}
+      </View>
+
+      {/* A blocked player's profile stops at the car. */}
+      {blocked ? (
+        safety
+      ) : (
+        <>
+          {stats && stats.weekendCount > 0 ? (
+            <View className="flex-row flex-wrap gap-y-4">
+              {/* A place only shows once the player has one. */}
+              {stats.seasonRank !== null ? (
+                <BigNumber
+                  label={`Top 5, of ${stats.totalPlayers}`}
+                  value={`P${stats.seasonRank}`}
+                />
+              ) : null}
+              {stats.h2hSeasonRank !== null ? (
+                <BigNumber
+                  label={`Duels, of ${stats.h2hTotalPlayers}`}
+                  value={`P${stats.h2hSeasonRank}`}
+                />
+              ) : null}
+              <BigNumber
+                label="Top 5 points"
+                value={stats.totalPoints.toLocaleString()}
+              />
+              <BigNumber label="Weekends" value={String(stats.weekendCount)} />
+            </View>
+          ) : null}
+
+          <View className="flex-row gap-2">
+            <FollowCount
+              count={followCounts?.followerCount}
+              label="Followers"
+              onPress={() => openList('followers')}
+            />
+            <FollowCount
+              count={followCounts?.followingCount}
+              label="Following"
+              onPress={() => openList('following')}
+            />
+          </View>
+
+          {weekends.length > 0 ? (
+            twoColumns ? null : (
+              weekendsTitle
+            )
+          ) : history === undefined ? (
+            <ActivityIndicator color={colors.textMuted} />
+          ) : (
+            <Text className="text-muted text-center text-[16px] font-bold">
+              No scores yet.
+            </Text>
+          )}
+        </>
+      )}
+    </View>
+  );
+  const safetyFooter = blocked ? undefined : (
+    <View className="pt-8">{safety}</View>
+  );
+
+  if (twoColumns) {
+    return (
+      <TwoPane
+        main={
+          <ScrollView
+            contentContainerClassName="px-4 pt-3 pb-10"
+            showsVerticalScrollIndicator={false}
+          >
+            {header}
+            {safetyFooter}
+          </ScrollView>
+        }
+        side={
+          <FlatList
+            contentContainerClassName="px-4 pt-3 pb-10"
+            data={weekends}
+            ItemSeparatorComponent={RowGap}
+            keyExtractor={(weekend) => weekend.raceId}
+            ListHeaderComponent={weekendsTitle}
+            renderItem={renderWeekend}
+            showsVerticalScrollIndicator={false}
+          />
+        }
+      />
+    );
+  }
+
   return (
     <FlatList
       className="flex-1"
@@ -115,127 +275,21 @@ export function PublicProfileView({
       data={weekends}
       ItemSeparatorComponent={RowGap}
       keyExtractor={(weekend) => weekend.raceId}
-      ListFooterComponent={
-        blocked ? undefined : <View className="pt-8">{safety}</View>
-      }
-      ListHeaderComponent={
-        <View className="gap-5">
-          <View className="flex-row items-start gap-3">
-            <View className="min-w-0 flex-1">
-              <NightTitle numberOfLines={2} size={36}>
-                {displayName}
-              </NightTitle>
-              {profile.username && !titled ? (
-                <Text className="text-muted text-[16px] font-bold">
-                  @{profile.username}
-                </Text>
-              ) : null}
-            </View>
-            {/* As web's gear beside your own name: where the name and
-                username shown here are changed. Settings lives in More. */}
-            {isOwner ? (
-              <NightButton
-                accessibilityLabel="Settings"
-                icon="settings-sharp"
-                onPress={() =>
-                  tabs.navigate('MoreTab', {
-                    initial: false,
-                    screen: 'Settings',
-                  })
-                }
-                size="sm"
-                tone="dark"
-              />
-            ) : blocked ? null : (
-              <FollowButton
-                followeeId={profile._id as ConvexId<'users'>}
-                source="public_profile"
-              />
-            )}
-          </View>
-
-          <View className="items-center gap-3">
-            <View style={{ maxWidth: 380, width: '92%' }}>
-              <CarStand
-                player={{
-                  userId: profile._id,
-                  helmetColor: profile.helmetColor,
-                  carColor: profile.carColor,
-                }}
-              />
-            </View>
-            {isOwner ? (
-              <NightButton
-                label="Change your car"
-                onPress={() => navigation.navigate('YourCar')}
-                size="sm"
-                tone="cream"
-              />
-            ) : null}
-          </View>
-
-          {/* A blocked player's profile stops at the car. */}
-          {blocked ? (
-            safety
-          ) : (
-            <>
-              {stats && stats.weekendCount > 0 ? (
-                <View className="flex-row flex-wrap gap-y-4">
-                  {/* A place only shows once the player has one. */}
-                  {stats.seasonRank !== null ? (
-                    <BigNumber
-                      label={`Top 5, of ${stats.totalPlayers}`}
-                      value={`P${stats.seasonRank}`}
-                    />
-                  ) : null}
-                  {stats.h2hSeasonRank !== null ? (
-                    <BigNumber
-                      label={`Duels, of ${stats.h2hTotalPlayers}`}
-                      value={`P${stats.h2hSeasonRank}`}
-                    />
-                  ) : null}
-                  <BigNumber
-                    label="Top 5 points"
-                    value={stats.totalPoints.toLocaleString()}
-                  />
-                  <BigNumber
-                    label="Weekends"
-                    value={String(stats.weekendCount)}
-                  />
-                </View>
-              ) : null}
-
-              <View className="flex-row gap-2">
-                <FollowCount
-                  count={followCounts?.followerCount}
-                  label="Followers"
-                  onPress={() => openList('followers')}
-                />
-                <FollowCount
-                  count={followCounts?.followingCount}
-                  label="Following"
-                  onPress={() => openList('following')}
-                />
-              </View>
-
-              {weekends.length > 0 ? (
-                <View className="pt-1 pb-2.5">
-                  <NightTitle compact>Weekends</NightTitle>
-                </View>
-              ) : history === undefined ? (
-                <ActivityIndicator color={colors.textMuted} />
-              ) : (
-                <Text className="text-muted text-center text-[16px] font-bold">
-                  No scores yet.
-                </Text>
-              )}
-            </>
-          )}
-        </View>
-      }
+      ListFooterComponent={safetyFooter}
+      ListHeaderComponent={header}
       renderItem={renderWeekend}
       showsVerticalScrollIndicator={false}
     />
+  );
+}
+
+/** Its own component, so it reads the width of the column it lands in. */
+function ProfileCar({ player }: { player: NightPlayer }) {
+  const scale = useArtScale();
+  return (
+    <View style={{ maxWidth: 380 * scale, width: '92%' }}>
+      <CarStand player={player} />
+    </View>
   );
 }
 

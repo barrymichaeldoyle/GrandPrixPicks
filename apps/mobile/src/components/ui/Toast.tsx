@@ -98,10 +98,12 @@ export function Toast({
 
   return (
     <View
-      className="absolute inset-x-4 bottom-0"
+      className="absolute bottom-0 items-center"
       // Nothing here is tappable, so a tap goes to whatever is underneath.
       pointerEvents="none"
       style={{
+        left: insets.left + 16,
+        right: insets.right + 16,
         paddingBottom:
           (aboveTabBar
             ? tabBarHeight(insets.bottom, Platform.OS)
@@ -109,7 +111,7 @@ export function Toast({
       }}
     >
       <AnimatedView
-        className={`flex-row items-center gap-2.5 rounded-lg border-4 border-ink bg-panel px-3.5 py-3`}
+        className={`w-full max-w-[520px] flex-row items-center gap-2.5 rounded-lg border-4 border-ink bg-panel px-3.5 py-3`}
         style={containerStyle}
       >
         <Ionicons color={variant.fg} name={variant.icon} size={22} />

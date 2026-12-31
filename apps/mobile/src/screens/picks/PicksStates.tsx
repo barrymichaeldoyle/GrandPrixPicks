@@ -31,7 +31,12 @@ import {
   EDITOR_CHROME_HEIGHT,
   EditorScrollToTop,
 } from '../../lib/editorScroll';
-import { READABLE_COLUMN } from '../../lib/layout';
+import { editorColumnWidth } from '../../lib/layout';
+import {
+  ColumnWidth,
+  useArtScale,
+  useContentWidth,
+} from '../../lib/useLayoutClass';
 import { ModalToast } from '../../providers/ToastProvider';
 import { Text, View } from '../../tw';
 
@@ -115,6 +120,12 @@ function EditorBody({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const width = editorColumnWidth(useContentWidth());
+  const column = {
+    alignSelf: 'center',
+    maxWidth: width,
+    width: '100%',
+  } as const;
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Most phones fit the whole picker. Then nothing scrolls under the title,
   // and the spotlight may shine up past the scroll view's edge.
@@ -129,12 +140,12 @@ function EditorBody({
   return (
     <RNView style={{ flex: 1, paddingTop: insets.top }}>
       {/* Full screen at every size, never a page sheet: a sheet's
-          swipe-to-dismiss fights the Top 5 drag. On a tablet the editor
-          keeps a phone's column in the middle of it instead. */}
+          swipe-to-dismiss fights the Top 5 drag. In a big window the editor
+          is one column in the middle, and everything in it is bigger. */}
       {title ? (
         <View
           className="flex-row items-center gap-2 px-4"
-          style={[READABLE_COLUMN, { minHeight: EDITOR_CHROME_HEIGHT }]}
+          style={[column, { minHeight: EDITOR_CHROME_HEIGHT }]}
         >
           <NightButton
             accessibilityLabel="Close"
@@ -163,7 +174,7 @@ function EditorBody({
       <ScrollView
         alwaysBounceVertical={false}
         contentContainerStyle={{
-          ...READABLE_COLUMN,
+          ...column,
           flexGrow: 1,
           paddingBottom: Math.max(insets.bottom, 16),
           paddingHorizontal: 16,
@@ -176,7 +187,7 @@ function EditorBody({
         style={{ overflow: fits ? 'visible' : 'hidden' }}
       >
         <EditorScrollToTop.Provider value={scrollToTop}>
-          {children}
+          <ColumnWidth.Provider value={width}>{children}</ColumnWidth.Provider>
         </EditorScrollToTop.Provider>
       </ScrollView>
     </RNView>
@@ -188,10 +199,12 @@ function HoppingSlot({
   driver,
   index,
   height,
+  scale,
 }: {
   driver: PodiumDriver;
   index: number;
   height: number;
+  scale: number;
 }) {
   const reduceMotion = useReducedMotion();
   const hop = useSharedValue(0);
@@ -223,6 +236,7 @@ function HoppingSlot({
       driver={{ ...driver, mood: 'happy' }}
       height={height}
       position={index + 1}
+      scale={scale}
       renderHelmet={(helmet) => (
         <Animated.View style={style}>{helmet}</Animated.View>
       )}
@@ -242,6 +256,7 @@ export function PicksDone({
   drivers: ReadonlyArray<PodiumDriver>;
   onDone: () => void;
 }) {
+  const scale = useArtScale();
   useEffect(() => {
     announce(title);
     // Once, when the screen opens.
@@ -251,19 +266,22 @@ export function PicksDone({
   return (
     <View className="grow">
       <View className="grow items-center justify-center gap-14">
-        <NightTitle size={title.length > 12 ? 40 : 60}>{title}</NightTitle>
+        <NightTitle size={(title.length > 12 ? 40 : 60) * scale}>
+          {title}
+        </NightTitle>
         <View
           accessibilityLabel={drivers
             .map((driver, index) => `P${index + 1} ${driver.code}`)
             .join(', ')}
           accessible
-          className="w-full max-w-[560px] flex-row items-end gap-[6px]"
+          className="w-full flex-row items-end gap-[6px]"
         >
           {drivers.map((driver, index) => (
             <View className="min-w-0 flex-1" key={driver.code}>
               <HoppingSlot
                 driver={driver}
-                height={DONE_BLOCKS[index] ?? 110}
+                height={Math.round((DONE_BLOCKS[index] ?? 110) * scale)}
+                scale={scale}
                 index={index}
               />
             </View>

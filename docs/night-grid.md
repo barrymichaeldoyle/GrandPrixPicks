@@ -57,6 +57,21 @@ theme (`rd-*` tokens): warm dark by default, cream when the device asks for
 light. A red and cream kerb marks where the game stops and the reading starts.
 Titles, results and buttons above the kerb stay in the night.
 
+## Big windows in the app
+
+iPad and the iPhone Duo get the phone's screens drawn bigger, not a phone in the
+middle of a dark field. The rules are in `apps/mobile/src/lib/layout.ts`.
+
+- **Art grows with its column.** `useArtScale` is 1 on every phone and goes to
+  1.6. The podium, circuit, start lights, a race's name, the duel cards and the
+  standings' cars all take it. New art should too.
+- **Two columns from 840pt** (`TwoPane`, `paneWidths`), with a gap between them
+  and no line. A tab's title stands over the column, not at the window's edge.
+- **The lamps hang further in**, clear of the clock and battery, and the crowd
+  stays on every screen, so what is left empty reads as a dark stand.
+- **Side insets are the Duo's.** `NightScreen` pads the screen clear of the clock
+  and camera strip; measure with `useContentWidth`, never the raw window width.
+
 ## News pictures
 
 A story shows who its headline is about (`newsSubject.ts`): whoever is named

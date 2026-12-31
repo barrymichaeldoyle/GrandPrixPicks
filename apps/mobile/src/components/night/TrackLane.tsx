@@ -3,11 +3,13 @@ import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
+import { useArtScale } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text } from '../../tw';
 import { PlayerCar } from './Car';
 import type { NightPlayer } from './Helmet';
 
+/** On a phone. */
 const CAR_WIDTH = 78;
 
 /**
@@ -60,6 +62,8 @@ export const TrackLane = memo(function TrackLane({
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {
+  const scale = Math.min(1.3, useArtScale());
+  const carWidth = Math.round(CAR_WIDTH * scale);
   const ink = isViewer ? colors.ink : colors.text;
   const at = Math.min(1, Math.max(0, progress));
 
@@ -71,19 +75,24 @@ export const TrackLane = memo(function TrackLane({
         numberOfLines={1}
         style={{
           color: ink,
-          fontSize: rank !== null && rank > 99 ? 18 : 25,
+          fontSize: (rank !== null && rank > 99 ? 18 : 25) * scale,
           paddingLeft: 6,
-          width: 48,
+          width: 48 * scale,
         }}
       >
         {rank ?? '–'}
       </Text>
-      <View style={{ flex: 1, height: 60, minWidth: 0 }}>
+      <View style={{ flex: 1, height: 60 * scale, minWidth: 0 }}>
         <Text
           className="font-bold"
           maxFontSizeMultiplier={1.15}
           numberOfLines={1}
-          style={{ color: ink, fontSize: 14, lineHeight: 18, marginTop: 4 }}
+          style={{
+            color: ink,
+            fontSize: 14 * scale,
+            lineHeight: 18 * scale,
+            marginTop: 4,
+          }}
         >
           {name}
         </Text>
@@ -92,11 +101,11 @@ export const TrackLane = memo(function TrackLane({
         <PlayerCar
           mood={mood}
           player={player}
-          size={CAR_WIDTH}
+          size={carWidth}
           style={{
             bottom: 1,
             left: `${at * 100}%`,
-            marginLeft: -CAR_WIDTH * at,
+            marginLeft: -carWidth * at,
             position: 'absolute',
           }}
         />
@@ -109,8 +118,8 @@ export const TrackLane = memo(function TrackLane({
         numberOfLines={1}
         style={{
           color: ink,
-          fontSize: 25,
-          minWidth: 84,
+          fontSize: 25 * scale,
+          minWidth: 84 * scale,
           paddingLeft: 6,
           paddingRight: 13,
         }}
@@ -154,7 +163,7 @@ export const TrackLane = memo(function TrackLane({
     borderBottomWidth: isViewer && !last ? 4 : 0,
     borderColor: colors.ink,
     flexDirection: 'row',
-    minHeight: 63,
+    minHeight: 63 * scale,
   } as const;
 
   return onPress ? (

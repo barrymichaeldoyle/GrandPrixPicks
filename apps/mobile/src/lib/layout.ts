@@ -2,7 +2,7 @@
  * Window size classes for iPad, the iPhone Duo's inner display and Android
  * tablets and foldables.
  *
- * Measured from the window, never the device or the orientation: an iPad app
+ * Measured from the window less its side insets (`useContentWidth`), never the device or the orientation: an iPad app
  * runs in Split View and Stage Manager windows of any width, and the Duo's
  * inner display ignores the orientations an app declares. The same device can
  * be all three classes in one session.
@@ -53,8 +53,57 @@ export function tabBarPaddingBottom(bottomInset: number, os: string): number {
   return os === 'android' ? bottomInset + TAB_BAR_PADDING : TAB_BAR_PADDING;
 }
 
-/** The supporting column beside the main one in the two-column layout. */
-export const RAIL_WIDTH = 360;
+const MAIN_MAX_WIDTH = 760;
+const SIDE_MIN_WIDTH = 360;
+const SIDE_MAX_WIDTH = 460;
+
+/**
+ * The two columns of an expanded window. The side column is a phone's width
+ * and grows with the window; the main one takes the rest. Both stop growing,
+ * so a 13-inch iPad on its side fills up without rows a foot long.
+ */
+export function paneWidths(width: number): { main: number; side: number } {
+  const side = Math.round(
+    Math.min(SIDE_MAX_WIDTH, Math.max(SIDE_MIN_WIDTH, width * 0.38)),
+  );
+  return { main: Math.min(MAIN_MAX_WIDTH, width - side), side };
+}
+
+/** Margin an editor keeps either side of its column on a big window. */
+const EDITOR_MARGIN = 32;
+
+/**
+ * The column a full-screen editor (`PickEditorModal`) is drawn in. It holds
+ * art rather than rows of text, so it goes wider than `READABLE_MAX_WIDTH`.
+ */
+export function editorColumnWidth(width: number): number {
+  return Math.max(
+    Math.min(width, READABLE_MAX_WIDTH),
+    Math.min(MAIN_MAX_WIDTH, width - EDITOR_MARGIN * 2),
+  );
+}
+
+/**
+ * Two equal columns of short rows (Races, Settings) in an expanded window,
+ * each about as wide as a phone and a half.
+ */
+export const PAIRED_COLUMNS = {
+  width: '100%',
+  maxWidth: 1080,
+  alignSelf: 'center',
+} as const;
+
+/** The widest column art is drawn at phone size in. */
+const PHONE_COLUMN_WIDTH = 450;
+const MAX_ART_SCALE = 1.6;
+
+/**
+ * How much bigger than on a phone the podium, the circuit, the start lights
+ * and a race's name are drawn in a column this wide. 1 on every phone.
+ */
+export function artScale(columnWidth: number): number {
+  return Math.min(MAX_ART_SCALE, Math.max(1, columnWidth / PHONE_COLUMN_WIDTH));
+}
 
 export function layoutClassForWidth(width: number): LayoutClass {
   if (width >= EXPANDED_MIN_WIDTH) {

@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View as RNView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { READABLE_MAX_WIDTH } from '../../lib/layout';
+import {
+  useArtScale,
+  useColumnWidth,
+  useLayoutClass,
+} from '../../lib/useLayoutClass';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
 import { MAX_TEXT_SCALE, Text, View } from '../../tw';
@@ -15,12 +20,13 @@ import { HomeCircuit } from './HomeCircuit';
 
 /** The top of Home: the race's name, as big as it fits on one line. */
 export function HeroTitle({ children }: { children: string }) {
-  const { width, fontScale } = useWindowDimensions();
-  const room = Math.min(width, READABLE_MAX_WIDTH) - 32;
+  const { fontScale } = useWindowDimensions();
+  const room = useColumnWidth() - 32;
+  const scale = useArtScale();
   // Rubik Black is a little under 0.62 of its size per letter.
   const fits = Math.max(22, room / (children.length * 0.62));
   // Larger text settings scale this up again, so they may only fill the room.
-  const size = Math.min(66, fits / Math.min(fontScale, MAX_TEXT_SCALE));
+  const size = Math.min(66 * scale, fits / Math.min(fontScale, MAX_TEXT_SCALE));
   return (
     <View className="items-center">
       <NightTitle size={Math.floor(size)}>{children}</NightTitle>
@@ -41,6 +47,7 @@ export function HeroPill({
   /** Opens the race. Without it the pill only informs. */
   onPress?: () => void;
 }) {
+  const scale = Math.min(1.3, useArtScale());
   const pill = (
     <RNView
       style={{
@@ -51,18 +58,22 @@ export function HeroPill({
         borderWidth: 4,
         flexDirection: 'row',
         gap: 9,
-        minHeight: 48,
-        paddingHorizontal: 16,
+        minHeight: 48 * scale,
+        paddingHorizontal: 16 * scale,
         paddingVertical: 6,
       }}
     >
       <FlagImage raceSlug={raceSlug} />
       <Text
         adjustsFontSizeToFit
-        className="shrink text-[18px] leading-[22px] font-black text-ink"
+        className="shrink font-black text-ink"
         numberOfLines={1}
         // The countdown ticks, and must not make the pill twitch.
-        style={{ fontVariant: ['tabular-nums'] }}
+        style={{
+          fontSize: 18 * scale,
+          fontVariant: ['tabular-nums'],
+          lineHeight: 22 * scale,
+        }}
       >
         {children}
       </Text>
@@ -89,19 +100,36 @@ export function HeroPill({
   );
 }
 
-/** The circuit with the viewer's own helmet on it, or a yellow one. */
+/** The rest of Home's first screen: the bars, the lights, the name, a button. */
+const HERO_OTHER_PARTS = 500;
+
+/**
+ * The circuit with the viewer's own helmet on it, or a yellow one. In a big
+ * window it takes the height the rest of the hero leaves it.
+ */
 export function HeroCircuit({
   raceSlug,
-  maxHeight,
+  maxHeight = 300,
 }: {
   raceSlug: string;
+  /** On a phone. */
   maxHeight?: number;
 }) {
+  const { height } = useWindowDimensions();
+  const { bottom, top } = useSafeAreaInsets();
+  const phone = useLayoutClass() === 'compact';
   const { convexEnabled } = useMobileConfig();
   const me = useQuery(api.users.me, convexEnabled ? {} : 'skip');
   return (
     <HomeCircuit
-      maxHeight={maxHeight}
+      maxHeight={
+        phone
+          ? maxHeight
+          : Math.min(
+              480,
+              Math.max(200, height - top - bottom - HERO_OTHER_PARTS),
+            )
+      }
       raceSlug={raceSlug}
       rider={(size) =>
         me ? (

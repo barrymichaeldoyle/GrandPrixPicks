@@ -10,6 +10,7 @@ import Svg, { G } from 'react-native-svg';
 
 import { api, type ConvexId } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { Text } from '../../tw';
 import { CodePlate } from '../night/CodePlate';
 import type { NightPlayer } from '../night/Helmet';
@@ -103,6 +104,7 @@ const Stacks = memo(function Stacks({
   mine: readonly (string | null)[];
   viewer: NightPlayer | null;
 }) {
+  const scale = useArtScale();
   // Finishing order once there is one; until then the order they were picked.
   const shown = [...consensus.drivers]
     .sort((a, b) => b.picks - a.picks)
@@ -145,7 +147,12 @@ const Stacks = memo(function Stacks({
             accessibilityLabel={`${driver.displayName}, picked by ${driver.picks} of ${consensus.entrants}${position ? `, finished P${position}` : ''}${isMine ? ', you picked them' : ''}`}
             accessible
             key={driver.code}
-            style={{ alignItems: 'center', flex: 1, maxWidth: 62, minWidth: 0 }}
+            style={{
+              alignItems: 'center',
+              flex: 1,
+              maxWidth: 62 * scale,
+              minWidth: 0,
+            }}
           >
             <Text
               className="text-foreground text-[19px] font-black"
@@ -155,9 +162,9 @@ const Stacks = memo(function Stacks({
             </Text>
             {/* One drawing per stack: eight pictures, not eighty. */}
             <Svg
-              height={height}
+              height={height * scale}
               viewBox={`0 0 ${WIDTH} ${height}`}
-              width={WIDTH}
+              width={WIDTH * scale}
             >
               {Array.from({ length: count }, (_, index) => {
                 const front = index === count - 1;
@@ -179,7 +186,7 @@ const Stacks = memo(function Stacks({
             </Svg>
             <CodePlate
               code={driver.code}
-              size="sm"
+              size={scale > 1.2 ? 'md' : 'sm'}
               style={{
                 alignSelf: 'stretch',
                 marginTop: -5,

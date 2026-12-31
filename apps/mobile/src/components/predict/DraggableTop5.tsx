@@ -26,8 +26,8 @@ import { compareDriversByTeam } from '@grandprixpicks/shared/teams';
 import type { ConvexDoc } from '../../integrations/convex/api';
 import { announce } from '../../lib/announce';
 import { EDITOR_CHROME_HEIGHT } from '../../lib/editorScroll';
-import { READABLE_MAX_WIDTH } from '../../lib/layout';
 import { displayTeamName } from '../../lib/teamColors';
+import { useColumnWidth, useLayoutClass } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { FADES_AS_ONE } from '../night/fade';
@@ -68,6 +68,8 @@ const MAX_PICKS = 5;
 const SLOT_GAP = 6;
 /** Block heights from first to fifth at full size. */
 const BLOCKS = [156, 142, 130, 119, 110];
+/** Wider than any phone's slot. */
+const PHONE_SLOT = 84;
 /** A block needs this much for its number, code and flag. */
 const MIN_BLOCK = 100;
 /** The editor's own padding, the gaps between the parts, and the button. */
@@ -188,6 +190,7 @@ function PodiumPlace({
   disabled,
   width,
   height,
+  scale,
   flight,
   dragIndex,
   hoverIndex,
@@ -205,6 +208,8 @@ function PodiumPlace({
   disabled: boolean;
   width: number;
   height: number;
+  /** Of what is written on the block. */
+  scale: number;
   flight: Flight | null;
   dragIndex: SharedValue<number>;
   hoverIndex: SharedValue<number>;
@@ -339,6 +344,7 @@ function PodiumPlace({
           driver={driver}
           height={height}
           position={index + 1}
+          scale={scale}
           renderHelmet={(helmet) => (
             <LandingHelmet flight={flight} key={item?.driverId}>
               {helmet}
@@ -401,29 +407,45 @@ export function DraggableTop5({
   }));
   const notRacing = pickedItems.filter((item) => !isRacing(item.driver));
 
-  const width = Math.min(window.width, READABLE_MAX_WIDTH) - SIDE_PADDING * 2;
+  const width = useColumnWidth() - SIDE_PADDING * 2;
+  const phone = useLayoutClass() === 'compact';
   const slotWidth = (width - SLOT_GAP * (MAX_PICKS - 1)) / MAX_PICKS;
   const slotHelmetWidth = slotWidth * 0.9;
   /** The helmet, less the 9 points of it that stand behind the block. */
   const slotHelmetHeight = slotHelmetWidth * 0.92;
-  const { columns, tileWidth } = tileGrid(width);
-  const tile = driverTileSize(tileWidth);
-  const rows = Math.ceil(sortedDrivers.length / columns);
-  const trayHeight = rows * tile.height + (rows - 1) * TRAY_ROW_GAP;
-  const room =
-    window.height -
-    insets.top -
-    insets.bottom -
-    EDITOR_CHROME_HEIGHT -
-    reservedHeight -
-    (slotHelmetHeight - 9) -
-    trayHeight -
-    PODIUM_GAP -
-    BUTTON_AND_GAPS;
-  const blockScale = Math.min(1.15, Math.max(0.64, room / BLOCKS[0]!));
+
+  /** The tray in rows of `perRow`, and the height it leaves for the blocks. */
+  function trayOf(perRow: 6 | 8) {
+    const { columns, tileWidth } = tileGrid(width, perRow);
+    const tile = driverTileSize(tileWidth);
+    const rows = Math.ceil(sortedDrivers.length / columns);
+    const trayHeight = rows * tile.height + (rows - 1) * TRAY_ROW_GAP;
+    const room =
+      window.height -
+      insets.top -
+      insets.bottom -
+      EDITOR_CHROME_HEIGHT -
+      reservedHeight -
+      (slotHelmetHeight - 9) -
+      trayHeight -
+      PODIUM_GAP -
+      BUTTON_AND_GAPS;
+    return { columns, tileWidth, tile, room };
+  }
+  // Big tiles where there is height for them under full-size blocks.
+  const sixes = trayOf(6);
+  const { columns, tileWidth, tile, room } =
+    phone || sixes.room >= BLOCKS[0]! ? sixes : trayOf(8);
+  // A slot is never wider than this on a phone, so there it stays 1.
+  const slotScale = Math.max(1, slotWidth / PHONE_SLOT);
+  const blockScale = Math.min(
+    1.15 * slotScale,
+    Math.max(0.64, room / BLOCKS[0]!),
+  );
   const blocks = BLOCKS.map((height) =>
     Math.max(MIN_BLOCK, Math.round(height * blockScale)),
   );
+  const textScale = Math.max(1, Math.min(slotScale, blocks[4]! / BLOCKS[4]!));
 
   const dragIndex = useSharedValue(-1);
   const hoverIndex = useSharedValue(-1);
@@ -533,6 +555,7 @@ export function DraggableTop5({
               onMove={handleMove}
               onRemove={handleRemove}
               onReorder={handleReorder}
+              scale={textScale}
               width={slotWidth}
             />
           );

@@ -3,6 +3,8 @@ import type { ComponentProps, ReactNode } from 'react';
 import Animated from 'react-native-reanimated';
 
 import { TAB_CHROME_HEIGHT } from '../../lib/hideOnScroll';
+import { paneWidths, READABLE_MAX_WIDTH } from '../../lib/layout';
+import { useContentWidth, useLayoutClass } from '../../lib/useLayoutClass';
 import { View } from '../../tw';
 import { NightTitle } from './Night';
 import { BrandMark } from './BrandMark';
@@ -17,6 +19,8 @@ export function TabStatusBar() {
 type TabChromeProps = {
   /** Right-side action (e.g. Mark all read). Hides with the chrome. */
   action?: ReactNode;
+  /** The screen is a `TwoPane` in an expanded window. */
+  twoPane?: boolean;
 } & ({ brand: true; title?: never } | { brand?: false; title: string });
 
 /**
@@ -25,15 +29,30 @@ type TabChromeProps = {
  * this is, and repeating Grand Prix Picks on Leaderboard stacked three labels
  * on the same fact.
  *
+ * The title starts where the content under it does, so in a big window it
+ * stands over the column and not at the edge of the glass.
+ *
  * Always 44pt. Hide-on-scroll is the parent `CollapsingChrome` clipping this
  * via a transform, so the inner layout never squashes.
  */
-export function TabChrome({ brand, title, action }: TabChromeProps) {
+export function TabChrome({
+  brand,
+  title,
+  action,
+  twoPane = false,
+}: TabChromeProps) {
+  const panes = paneWidths(useContentWidth());
+  const wide = useLayoutClass() === 'expanded' && twoPane;
   return (
     <View
       accessibilityRole="header"
       className="flex-row items-center justify-between gap-3 overflow-hidden px-4"
-      style={{ height: TAB_CHROME_HEIGHT }}
+      style={{
+        alignSelf: 'center',
+        height: TAB_CHROME_HEIGHT,
+        maxWidth: wide ? panes.main + panes.side : READABLE_MAX_WIDTH,
+        width: '100%',
+      }}
     >
       {brand ? (
         <View

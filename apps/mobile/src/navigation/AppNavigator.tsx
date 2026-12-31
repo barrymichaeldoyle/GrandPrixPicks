@@ -34,6 +34,7 @@ import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
 import { tabBarHeight, tabBarPaddingBottom } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { useLayoutClass } from '../lib/useLayoutClass';
 import { RUBIK } from '../theme/rubik';
 import { colors } from '../theme/tokens';
 import { useTypography } from '../theme/typography';
@@ -264,6 +265,7 @@ function MoreStackNavigator() {
 
 function TabsNavigator() {
   const insets = useSafeAreaInsets();
+  const layout = useLayoutClass();
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
   const unread = useQuery(
@@ -276,6 +278,9 @@ function TabsNavigator() {
         headerShown: false,
         sceneStyle: { backgroundColor: colors.page },
         tabBarActiveTintColor: colors.accent,
+        // Android's own bottom bar keeps its labels one size. Scaled up,
+        // "Leaderboard" and "Notifications" are cut short on a phone.
+        tabBarAllowFontScaling: Platform.OS !== 'android',
         tabBarIcon: ({ color, size }) => (
           <Ionicons color={color} name={TAB_ICONS[route.name]} size={size} />
         ),
@@ -285,6 +290,10 @@ function TabsNavigator() {
           paddingBottom: 0,
           paddingTop: 0,
         },
+        // Beside its icon only where four full words fit. The navigator goes by
+        // the window's shape, which cut them short on the iPhone Duo.
+        tabBarLabelPosition:
+          layout === 'expanded' ? 'beside-icon' : 'below-icon',
         tabBarLabelStyle: {
           fontSize: 12,
           marginBottom: 0,
@@ -296,6 +305,10 @@ function TabsNavigator() {
           elevation: 0,
           height: tabBarHeight(insets.bottom, Platform.OS),
           paddingBottom: tabBarPaddingBottom(insets.bottom, Platform.OS),
+          // Each side its own: the navigator pads both by the wider inset, and
+          // the iPhone Duo's is on one side only.
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
           paddingTop: 10,
         },
       })}

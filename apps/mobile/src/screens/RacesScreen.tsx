@@ -1,8 +1,8 @@
-import { READABLE_COLUMN } from '../lib/layout';
+import { PAIRED_COLUMNS, READABLE_COLUMN } from '../lib/layout';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
-import { FlatList as NativeFlatList } from 'react-native';
+import { FlatList as NativeFlatList, useWindowDimensions } from 'react-native';
 
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { nightRow, nightRowNext } from '../components/night/classes';
@@ -12,12 +12,15 @@ import { FlagImage } from '../components/ui/FlagImage';
 import { Ionicons } from '../components/ui/Ionicons';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { useUserDateFormat } from '../lib/dates';
+import { useContentWidth } from '../lib/useLayoutClass';
 import { useNow } from '../lib/useNow';
 import { useRaceWeekends } from '../lib/useRaceWeekends';
 import type { MoreStackParamList } from '../navigation/types';
 import { colors } from '../theme/tokens';
 import type { RaceWeekend } from '../types';
 import { Pressable, Text, View } from '../tw';
+
+const TWO_COLUMNS_FROM = 720;
 
 /**
  * The season calendar, mirroring web's `/races`. Every row opens the race
@@ -28,6 +31,18 @@ export function RacesScreen() {
   const { races, isLoading } = useRaceWeekends();
   const { formatShortDate } = useUserDateFormat();
   const now = useNow(60_000);
+  // Side by side where a name and its sprint badge fit on half a row, still
+  // read left to right.
+  const columns = useContentWidth() >= TWO_COLUMNS_FROM ? 2 : 1;
+  const { height } = useWindowDimensions();
+  // A whole season on one screen, with taller rows where there is height.
+  const rowHeight =
+    columns === 1
+      ? 64
+      : Math.min(
+          88,
+          Math.max(64, (height - 210) / Math.ceil(races.length / columns) - 8),
+        );
   const listRef = useRef<NativeFlatList<RaceWeekend>>(null);
   const scrolledRef = useRef(false);
 
@@ -44,12 +59,15 @@ export function RacesScreen() {
   return (
     <NativeFlatList
       contentContainerStyle={{
-        ...READABLE_COLUMN,
+        ...(columns > 1 ? PAIRED_COLUMNS : READABLE_COLUMN),
         paddingBottom: 32,
         paddingHorizontal: 16,
         paddingTop: 8,
       }}
+      columnWrapperStyle={columns > 1 ? { gap: 8 } : undefined}
       data={races}
+      key={columns}
+      numColumns={columns}
       // Open on the next race. Every row is rendered up front (a season is
       // two dozen rows) so the index can be scrolled to without measuring.
       initialNumToRender={races.length}
@@ -58,7 +76,8 @@ export function RacesScreen() {
           scrolledRef.current = true;
           listRef.current?.scrollToIndex({
             animated: false,
-            index: nextIndex,
+            // The list counts rows, not races.
+            index: Math.floor(nextIndex / columns),
             viewPosition: 0.3,
           });
         }
@@ -96,7 +115,12 @@ export function RacesScreen() {
             onPress={() =>
               navigation.navigate('RaceDetail', { raceSlug: race.slug })
             }
-            style={{ marginBottom: 8, minHeight: 64 }}
+            style={{
+              // Half the row, even for a last race on its own.
+              ...(columns > 1 ? { flex: 1, maxWidth: '49.6%' } : null),
+              marginBottom: 8,
+              minHeight: rowHeight,
+            }}
           >
             <FlagImage raceSlug={race.slug} />
             <View className="min-w-0 flex-1 pl-0.5">

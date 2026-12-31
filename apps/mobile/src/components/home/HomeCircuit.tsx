@@ -17,6 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { useArtScale } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 
 /** In the lap's own units: the lap is about 1000 wide. */
@@ -25,6 +26,7 @@ const PAD_TOP = 110;
 const PAD_BOTTOM = 60;
 const ROAD = '#403c2a';
 const LAP_MS = 26_000;
+/** On a phone. */
 const RIDER = 54;
 
 /** The lap as points with the share of the lap done at each. */
@@ -59,15 +61,16 @@ function lapPoints(d: string) {
 export function HomeCircuit({
   raceSlug,
   rider,
-  maxHeight = 300,
+  maxHeight,
 }: {
   raceSlug: string;
-  /** The viewer's helmet, drawn `RIDER` points wide. */
+  /** The viewer's helmet, at the size it is given. */
   rider?: (size: number) => ReactElement;
-  maxHeight?: number;
+  maxHeight: number;
 }) {
   const lap = getCircuitLap(getCircuitForRace(raceSlug)?.slug);
   const [width, setWidth] = useState(0);
+  const riderSize = Math.round(RIDER * useArtScale());
   const points = useMemo(() => (lap ? lapPoints(lap.d) : null), [lap]);
   const focused = useIsFocused();
   const reduceMotion = useReducedMotion();
@@ -121,8 +124,8 @@ export function HomeCircuit({
       points.y[index - 1]! + (points.y[index]! - points.y[index - 1]!) * part;
     return {
       transform: [
-        { translateX: (x + PAD_X) * scale - RIDER / 2 },
-        { translateY: (y + PAD_TOP) * scale - RIDER * 0.72 },
+        { translateX: (x + PAD_X) * scale - riderSize / 2 },
+        { translateY: (y + PAD_TOP) * scale - riderSize * 0.72 },
       ],
     };
   });
@@ -177,7 +180,7 @@ export function HomeCircuit({
             <Animated.View
               style={[{ left: 0, position: 'absolute', top: 0 }, style]}
             >
-              {rider(RIDER)}
+              {rider(riderSize)}
             </Animated.View>
           ) : null}
         </View>

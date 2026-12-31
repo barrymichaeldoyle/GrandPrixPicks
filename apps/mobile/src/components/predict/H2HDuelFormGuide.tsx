@@ -3,6 +3,7 @@ import type { SessionType } from '@grandprixpicks/shared/sessions';
 
 import { api, type ConvexId } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { Text, View } from '../../tw';
 import { nightPanel } from '../night/classes';
 import type { H2HDuelMatchup } from './H2HDuelQuestion';
@@ -28,6 +29,7 @@ export function H2HDuelFormGuide({
   sessionType?: SessionType;
   raceId: ConvexId<'races'>;
 }) {
+  const scale = useArtScale();
   const battles = useQuery(api.h2h.getTeammateBattles, {});
   const practice = useQuery(api.practiceResults.getPracticeResultsForRace, {
     raceId,
@@ -55,7 +57,7 @@ export function H2HDuelFormGuide({
     <View
       accessibilityLabel={`Form guide, ${matchup.driver1.code} and ${matchup.driver2.code}`}
       className={`w-full self-center px-3 py-1 ${nightPanel}`}
-      style={{ maxWidth: 400 }}
+      style={{ maxWidth: 400 * scale }}
       testID="h2h-duel-form-guide"
     >
       {/* The figures sit under their own card, so the label goes between. */}

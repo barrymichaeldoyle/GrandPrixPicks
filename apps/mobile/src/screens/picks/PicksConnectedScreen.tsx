@@ -27,7 +27,6 @@ import {
   hasAnySessionPicks,
   withoutDefaultSessions,
 } from '@grandprixpicks/shared/ownPicks';
-import { READABLE_COLUMN } from '../../lib/layout';
 import { useConnectedDraft } from '../../lib/useConnectedDraft';
 import {
   useIsConfirmedSignedOut,
@@ -71,7 +70,7 @@ export function PicksConnectedScreen() {
   // With no weekend they belong to the off-season hero (`NoRaceHome`). Each
   // slot renders nothing until the backend says they are announced.
   return (
-    <View className="gap-7 px-4 pb-8" style={READABLE_COLUMN}>
+    <View className="gap-7 px-4 pb-8">
       {weekend === null ? (
         <NoRaceHome />
       ) : (

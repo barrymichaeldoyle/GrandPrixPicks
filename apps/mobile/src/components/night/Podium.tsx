@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { getTeamFill } from '../../lib/teamColors';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text } from '../../tw';
 import { NationalityFlag } from '../ui/FlagImage';
@@ -69,6 +70,7 @@ export const PodiumSlot = memo(function PodiumSlot({
   driver,
   state = driver ? 'filled' : 'empty',
   height = 130,
+  scale = 1,
   large = false,
   spotlight = false,
   onPress,
@@ -80,6 +82,8 @@ export const PodiumSlot = memo(function PodiumSlot({
   state?: PodiumSlotState;
   /** Height of the block, without the helmet. */
   height?: number;
+  /** Of what is written on the block. 1 on a phone. */
+  scale?: number;
   large?: boolean;
   /** Light on a filled block. `next` always has it. */
   spotlight?: boolean;
@@ -145,7 +149,12 @@ export const PodiumSlot = memo(function PodiumSlot({
             <Text
               className="font-black"
               maxFontSizeMultiplier={1.1}
-              style={{ color: ink, fontSize: 16, lineHeight: 18, opacity: 0.8 }}
+              style={{
+                color: ink,
+                fontSize: 16 * scale,
+                lineHeight: 18 * scale,
+                opacity: 0.8,
+              }}
             >
               {position}
             </Text>
@@ -156,9 +165,9 @@ export const PodiumSlot = memo(function PodiumSlot({
               numberOfLines={1}
               style={{
                 color: ink,
-                fontSize: large ? 33 : 23,
+                fontSize: (large ? 33 : 23) * scale,
                 letterSpacing: -0.8,
-                lineHeight: large ? 37 : 27,
+                lineHeight: (large ? 37 : 27) * scale,
               }}
             >
               {driver.code}
@@ -166,7 +175,7 @@ export const PodiumSlot = memo(function PodiumSlot({
             {driver.nationality ? (
               <NationalityFlag
                 code={driver.nationality}
-                width={large ? 34 : 28}
+                width={Math.round((large ? 34 : 28) * scale)}
               />
             ) : null}
           </>
@@ -174,7 +183,11 @@ export const PodiumSlot = memo(function PodiumSlot({
           <Text
             className="font-black"
             maxFontSizeMultiplier={1.1}
-            style={{ color: ink, fontSize: 32, lineHeight: 37 }}
+            style={{
+              color: ink,
+              fontSize: 32 * scale,
+              lineHeight: 37 * scale,
+            }}
           >
             {position}
           </Text>
@@ -227,6 +240,7 @@ export const Podium = memo(function Podium({
   slotAccessibilityLabel,
 }: PodiumProps) {
   const three = layout === 'three';
+  const scale = useArtScale();
   const slots = three
     ? THREE
     : FIVE.map((height, index) => ({ index, height, flex: 1 }));
@@ -237,7 +251,7 @@ export const Podium = memo(function Podium({
         alignSelf: 'center',
         flexDirection: 'row',
         gap: three ? 9 : 6,
-        maxWidth: three ? 400 : 560,
+        maxWidth: three ? 400 * scale : undefined,
         width: '100%',
       }}
     >
@@ -251,7 +265,8 @@ export const Podium = memo(function Podium({
             <PodiumSlot
               accessibilityLabel={slotAccessibilityLabel?.(index)}
               driver={driver}
-              height={height}
+              height={Math.round(height * scale)}
+              scale={scale}
               large={three && index === 0}
               onPress={onPressSlot ? () => onPressSlot(index) : undefined}
               position={index + 1}

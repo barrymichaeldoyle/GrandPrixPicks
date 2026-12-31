@@ -27,6 +27,7 @@ import type { SessionHeader } from '../../components/feed/SessionGroupCard';
 import { SessionGroupCard } from '../../components/feed/SessionGroupCard';
 import { PicksConnectedScreen } from '../picks/PicksConnectedScreen';
 import { GuestWeekendNews } from '../../components/home/GuestWeekendNews';
+import { GuestSeason } from '../../components/home/OffSeasonCard';
 import { startLightsDue } from '../../components/home/StartLights';
 import { SignedOutHomePanel } from '../../components/home/SignedOutHomePanel';
 import { RaceRecapCard } from '../../components/home/RaceRecapCard';
@@ -437,7 +438,7 @@ export function FeedScreen() {
   if (!convexEnabled) {
     return (
       <View className="flex-1">
-        <TabChrome brand />
+        <TabChrome brand twoPane />
         <View className="px-4 pt-3">
           <EmptyState
             body="Configure your Convex URL to see your feed."
@@ -452,18 +453,17 @@ export function FeedScreen() {
   if (holdPaint) {
     return (
       <View className="flex-1">
-        <TabChrome brand />
+        <TabChrome brand twoPane />
         <LoadingScreen />
       </View>
     );
   }
 
   const guestNewsRace = isSignedIn || !weekend ? null : weekend.race;
-  // On phones the start lights already carry the sign-in button.
-  const inlineSignIn =
-    weekend === null && layoutClass !== 'expanded' && startLightsDue(now);
+  // The start lights already carry the sign-in button.
+  const betweenSeasons = weekend === null && startLightsDue(now);
   const showSignedOutPanel =
-    groups.length === 0 && !isSignedIn && !guestHasDraft && !inlineSignIn;
+    groups.length === 0 && !isSignedIn && !guestHasDraft && !betweenSeasons;
   const refreshControl = (
     <RefreshControl
       colors={[colors.accent]}
@@ -500,10 +500,16 @@ export function FeedScreen() {
       }
       ListHeaderComponent={
         twoColumns ? (
-          <GuestSection
-            guestNewsRace={guestNewsRace}
-            showSignedOutPanel={showSignedOutPanel}
-          />
+          !isSignedIn && betweenSeasons ? (
+            <View className="gap-7 px-4 pt-4">
+              <GuestSeason />
+            </View>
+          ) : (
+            <GuestSection
+              guestNewsRace={guestNewsRace}
+              showSignedOutPanel={showSignedOutPanel}
+            />
+          )
         ) : (
           <View>
             <WeekendSection isSignedIn={isSignedIn} />
@@ -530,7 +536,10 @@ export function FeedScreen() {
   );
 
   return (
-    <CollapsingChrome chrome={<TabChrome brand />} sheetStyle={hide.sheetStyle}>
+    <CollapsingChrome
+      chrome={<TabChrome brand twoPane />}
+      sheetStyle={hide.sheetStyle}
+    >
       {/* Two columns: the weekend on the left, the activity beside it. The
           feed cards were drawn for a phone, so a phone-width column is where
           they read best, and the picks stay in view while the feed scrolls. */}
@@ -538,7 +547,7 @@ export function FeedScreen() {
         <TwoPane
           main={
             <ScrollView
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={{ paddingBottom: 24 + CHROME_END_PADDING }}
               refreshControl={refreshControl}
               showsVerticalScrollIndicator={false}
             >
@@ -546,7 +555,6 @@ export function FeedScreen() {
             </ScrollView>
           }
           side={feedList}
-          sideWidth={FEED_COLUMN_WIDTH}
         />
       ) : (
         feedList
@@ -554,9 +562,6 @@ export function FeedScreen() {
     </CollapsingChrome>
   );
 }
-
-/** The feed column beside the weekend: its cards' phone width, and a little more. */
-const FEED_COLUMN_WIDTH = 400;
 
 /**
  * The weekend: the result just in, the picks card, who to follow and the live

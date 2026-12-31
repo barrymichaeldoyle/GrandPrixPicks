@@ -59,13 +59,22 @@ export function newsSubject(
     })
     .sort((a, b) => a.at - b.at || b.end - a.end);
 
-  const first = hits[0];
+  // "Bearman's Haas" is the car, whoever is driving it.
+  const first = hits.find(
+    (hit) =>
+      hit.kind === 'teams' ||
+      !hits.some(
+        (team) =>
+          team.kind === 'teams' &&
+          /^['’]s? $/.test(text.slice(hit.end, team.at)),
+      ),
+  );
   if (!first) {
     return { kind: 'topic' };
   }
   const values = [first.value];
   let end = first.end;
-  for (const hit of hits.slice(1)) {
+  for (const hit of hits.slice(hits.indexOf(first) + 1)) {
     if (values.length === 2 || hit.kind !== first.kind) {
       break;
     }

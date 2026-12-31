@@ -10,8 +10,8 @@ import { Text } from '../../tw';
 import { Ionicons } from '../ui/Ionicons';
 import { Slab } from './Slab';
 
-export type NightButtonTone = 'yellow' | 'dark' | 'cream';
-export type NightButtonSize = 'lg' | 'md' | 'sm';
+type NightButtonTone = 'yellow' | 'dark' | 'cream';
+type NightButtonSize = 'lg' | 'md' | 'sm';
 
 const TONES = {
   yellow: {

@@ -35,6 +35,11 @@ describe('newsSubject', () => {
       'Red Bull and McLaren go into Abu Dhabi level',
       { kind: 'teams', teams: ['Red Bull Racing', 'McLaren'] },
     ],
+    [
+      "Hirakawa drives Verstappen's Haas in Las Vegas FP1",
+      { kind: 'teams', teams: ['Haas'] },
+    ],
+    ["Verstappen's penalty stands", { kind: 'drivers', codes: ['VER'] }],
     ['Verstappen skips the test', { kind: 'drivers', codes: ['VER'] }],
     ['Perez stays at the team', { kind: 'drivers', codes: ['PER'] }],
     ['Pirelli brings C3, C4 and C5', { kind: 'topic' }],

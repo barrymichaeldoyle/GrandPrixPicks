@@ -30,7 +30,3 @@ export const nightPanelRowDivider = 'border-t-[3px] border-ink';
 /** A text field. The brighter outline is what says it is empty and yours. */
 export const nightInput =
   'min-h-[52px] rounded-lg border-[3px] border-border-strong bg-surface-sunken px-3.5 text-[17px] text-foreground';
-
-/** A small label on cream, such as a finishing position or a countdown. */
-export const nightChip =
-  'self-start rounded-full border-[3px] border-ink bg-foreground px-3 py-1';

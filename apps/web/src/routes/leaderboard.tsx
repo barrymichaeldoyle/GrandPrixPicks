@@ -463,7 +463,7 @@ function LeaderboardPage() {
             actionsPlacement="trailing"
             actions={
               champion ? (
-                <div className="flex min-w-0 items-center gap-3 sm:max-w-56">
+                <div className="flex min-w-0 items-center gap-3 sm:max-w-80">
                   <PlayerCar
                     player={champion}
                     mood="happy"

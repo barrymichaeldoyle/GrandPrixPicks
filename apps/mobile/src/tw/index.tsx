@@ -17,7 +17,6 @@ import {
   RefreshControl as RNRefreshControl,
   ScrollView as RNScrollView,
   StyleSheet,
-  Switch as RNSwitch,
   Text as RNText,
   TextInput as RNTextInput,
   unstable_TextAncestorContext as TextAncestorContext,
@@ -49,7 +48,6 @@ export const KeyboardAvoidingView = cssElement(RNKeyboardAvoidingView);
 export const Modal = cssElement(RNModal);
 export const Pressable = cssElement(RNPressable);
 export const RefreshControl = cssElement(RNRefreshControl);
-export const Switch = cssElement(RNSwitch);
 
 /**
  * Every string in the app is Rubik, and this is the only place that says so.

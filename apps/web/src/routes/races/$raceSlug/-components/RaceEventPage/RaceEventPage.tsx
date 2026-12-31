@@ -683,9 +683,7 @@ export function RaceEventPage({
             : 'Your Top 5'
         }
         subtitle={
-          top5OverlaySession
-            ? 'Applies to this session only'
-            : undefined
+          top5OverlaySession ? 'Applies to this session only' : undefined
         }
       >
         {/* The overlay body has no mobile bottom padding (see PicksFocusOverlay);

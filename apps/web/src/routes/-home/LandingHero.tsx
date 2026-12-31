@@ -222,7 +222,7 @@ export function LandingHero({
       aria-labelledby="landing-hero-title"
     >
       <div className="mx-auto grid w-full max-w-(--page-max) px-4 pt-6 sm:pt-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-12 lg:[grid-template-areas:'title_news'_'board_board']">
-        <div className="broadcast-field broadcast-opener relative min-w-0 overflow-hidden px-4 pt-6 sm:px-7 lg:[grid-area:title]">
+        <div className="night-field night-opener relative min-w-0 overflow-hidden px-4 pt-6 sm:px-7 lg:[grid-area:title]">
           {lap ? <HeroLap lap={lap} /> : null}
 
           <div className="relative">
@@ -429,7 +429,7 @@ function HeroSchedule({
   return (
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="relative -mx-4 border-t border-border bg-broadcast-row px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
+      className="relative -mx-4 border-t border-border bg-row px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
     >
       <div className="grid grid-cols-1 sm:grid-cols-5 lg:grid-cols-[12.5rem_repeat(5,minmax(0,1fr))]">
         {/* The column head: what the times below are in, and the control

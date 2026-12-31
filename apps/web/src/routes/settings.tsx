@@ -202,8 +202,8 @@ function SettingsPage() {
   return (
     <div className="bg-page">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-        <header className="broadcast-field mb-6 px-4 py-5 sm:px-6 sm:py-6">
-          <h1 className="broadcast-title text-white">Settings</h1>
+        <header className="night-field mb-6 px-4 py-5 sm:px-6 sm:py-6">
+          <h1 className="night-title text-white">Settings</h1>
           <p className="gpp-reading-copy mt-2 text-text-muted">
             Manage your identity, regional preferences, alerts and family
             players.
@@ -233,7 +233,7 @@ function SettingsPage() {
               <a
                 key={item.href}
                 href={item.href}
-                className="shrink-0 rounded-sm px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-broadcast-hover hover:text-text focus-visible:ring-2 focus-visible:ring-accent/55 focus-visible:outline-none md:px-2"
+                className="shrink-0 rounded-sm px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-row-hover hover:text-text focus-visible:ring-2 focus-visible:ring-accent/55 focus-visible:outline-none md:px-2"
               >
                 {item.label}
               </a>

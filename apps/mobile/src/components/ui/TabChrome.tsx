@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { TAB_CHROME_HEIGHT } from '../../lib/hideOnScroll';
 import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
-import { BroadcastField } from './Broadcast';
+import { NightField } from './Night';
 import { BrandMark } from './BrandMark';
 import { OfflineBanner } from './OfflineBanner';
 
@@ -16,7 +16,7 @@ export function TabStatusBar() {
   return (
     <View pointerEvents="none" style={{ height: top, overflow: 'hidden' }}>
       <View style={{ height: top + TAB_CHROME_HEIGHT }}>
-        <BroadcastField />
+        <NightField />
       </View>
     </View>
   );
@@ -38,12 +38,12 @@ type TabChromeProps = {
  */
 export function TabChrome({ brand, title, action }: TabChromeProps) {
   const { top } = useSafeAreaInsets();
-  const { broadcastFontFamily } = useTypography();
+  const { headlineFontFamily } = useTypography();
 
   return (
     <View
       accessibilityRole="header"
-      className="flex-row items-center justify-between gap-3 overflow-hidden bg-broadcast-blue px-4"
+      className="flex-row items-center justify-between gap-3 overflow-hidden bg-panel px-4"
       style={{ height: TAB_CHROME_HEIGHT }}
     >
       <View
@@ -56,7 +56,7 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
           height: top + TAB_CHROME_HEIGHT,
         }}
       >
-        <BroadcastField />
+        <NightField />
       </View>
       {brand ? (
         <View
@@ -68,7 +68,7 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
           <Text
             className="text-[17px] text-white uppercase"
             numberOfLines={1}
-            style={{ fontFamily: broadcastFontFamily }}
+            style={{ fontFamily: headlineFontFamily }}
           >
             Grand Prix Picks
           </Text>
@@ -77,7 +77,7 @@ export function TabChrome({ brand, title, action }: TabChromeProps) {
         <Text
           className="text-foreground min-w-0 flex-1 text-[17px] uppercase"
           numberOfLines={1}
-          style={{ fontFamily: broadcastFontFamily }}
+          style={{ fontFamily: headlineFontFamily }}
         >
           {title}
         </Text>

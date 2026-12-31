@@ -551,7 +551,7 @@ export function DashboardWeekendPicksReady({
     >
       {/* No divider here: the tab row below carries it, so the selected tab can
           sit on the line the way a tab strip should. */}
-      <div className="broadcast-field p-4 sm:p-5">
+      <div className="night-field p-4 sm:p-5">
         {/* The top-right used to hold a "Full weekend" link that competed with
             the write-up row at the foot of the card. The race page is still a
             tap away from the calendar; this corner now holds the forecast for

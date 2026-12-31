@@ -96,7 +96,7 @@ export function FlagStrip({ raceSlug }: { raceSlug: string }) {
     );
   }
   return (
-    <View className="h-10 w-[53px] shrink-0 self-stretch overflow-hidden border-r border-broadcast-edge">
+    <View className="h-10 w-[53px] shrink-0 self-stretch overflow-hidden border-r border-edge">
       <Image
         className="h-full w-full"
         resizeMode="cover"
@@ -140,7 +140,7 @@ function LiveDot() {
 
 function BandLabel({ children }: { children: string }) {
   return (
-    <Text className="text-xs font-medium text-broadcast-muted">{children}</Text>
+    <Text className="text-xs font-medium text-text-soft">{children}</Text>
   );
 }
 
@@ -151,7 +151,7 @@ function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
       <View className="flex-row gap-1">
         {top5.map((_, i) => (
           <Text
-            className="min-w-0 flex-1 text-center text-xs leading-none text-broadcast-muted"
+            className="min-w-0 flex-1 text-center text-xs leading-none text-text-soft"
             key={i}
             style={
               numeralFontFamily ? { fontFamily: numeralFontFamily } : undefined
@@ -199,7 +199,7 @@ function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
             accessibilityHint="Shows the driver's number, name and team"
             accessibilityLabel={`${duel.winner.displayName} beat ${duel.loser.displayName} (${duel.team})`}
             accessibilityRole="button"
-            className="min-h-11 flex-row items-center justify-center gap-1 active:bg-broadcast-hover"
+            className="min-h-11 flex-row items-center justify-center gap-1 active:bg-row-hover"
             style={{ width: h2h.length <= 10 ? '20%' : '16.66%' }}
             key={`${duel.team}-${duel.winner.code}-${duel.loser.code}`}
             onPress={() => showDriver(duel.winner)}
@@ -209,7 +209,7 @@ function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
               style={{ backgroundColor: getTeamColor(duel.winner.team) }}
             />
             <Text
-              className="text-xs font-semibold text-broadcast-muted uppercase"
+              className="text-xs font-semibold text-text-soft uppercase"
               maxFontSizeMultiplier={1.25}
               style={
                 numeralFontFamily
@@ -252,7 +252,7 @@ function VideoLink({
   }
   const label = VIDEO_LABELS[sessionType];
   return (
-    <View className="border-b border-broadcast-edge bg-broadcast-row">
+    <View className="border-b border-edge bg-row">
       <Pressable
         accessibilityHint="Opens YouTube"
         accessibilityLabel={label}
@@ -306,7 +306,7 @@ function SessionSeparator({
   // the five result chips and team-mate winners inside it were unreachable
   // to VoiceOver.
   const titleRow = (
-    <View className="flex-row items-stretch border-b border-broadcast-edge bg-broadcast-row">
+    <View className="flex-row items-stretch border-b border-edge bg-row">
       {session.raceSlug ? (
         <FlagStrip raceSlug={session.raceSlug} />
       ) : (
@@ -352,7 +352,7 @@ function SessionSeparator({
     </View>
   );
   const resultRows = hasResult ? (
-    <View className="gap-2.5 bg-broadcast-base px-3 py-3">
+    <View className="gap-2.5 bg-ink px-3 py-3">
       <ResultRow top5={session.top5} />
       {session.h2h && session.h2h.length > 0 ? (
         <H2HWinnersRow h2h={session.h2h} />
@@ -361,7 +361,7 @@ function SessionSeparator({
   ) : null;
 
   return (
-    <View className="overflow-hidden border-y border-broadcast-base bg-broadcast-row">
+    <View className="overflow-hidden border-y border-ink bg-row">
       {session.raceSlug ? (
         <Pressable
           accessibilityLabel={`${session.raceName}, ${sessionLine}`}
@@ -438,8 +438,8 @@ function SessionLeaderboardRow({
   return (
     <>
       <View
-        className={`gap-2 border-b border-broadcast-base px-3 py-2 ${
-          isViewer ? 'bg-accent-muted' : 'bg-broadcast-row'
+        className={`gap-2 border-b border-ink px-3 py-2 ${
+          isViewer ? 'bg-accent-muted' : 'bg-row'
         }`}
       >
         <View className="flex-row items-center gap-2">
@@ -477,7 +477,7 @@ function SessionLeaderboardRow({
             <Pressable
               accessibilityLabel={h2hLabel}
               accessibilityRole="button"
-              className="shrink-0 rounded-sm border border-broadcast-edge px-1.5 py-0.5 active:border-accent/60"
+              className="shrink-0 rounded-sm border border-edge px-1.5 py-0.5 active:border-accent/60"
               hitSlop={{ bottom: 8, top: 8 }}
               onPress={() => setH2hOpen(true)}
             >
@@ -642,7 +642,7 @@ export function SessionGroupCard({
           ))}
           {/* Every number above this line moves, and a position read as a
               result is the one misreading to rule out. */}
-          <Text className="text-muted border-b border-broadcast-edge px-2.5 py-2 text-xs">
+          <Text className="text-muted border-b border-edge px-2.5 py-2 text-xs">
             Running order is live and can change, including after the flag.
           </Text>
         </View>

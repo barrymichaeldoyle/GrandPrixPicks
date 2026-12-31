@@ -146,7 +146,7 @@ function Standings({
               />
             </>
           );
-          const style = `flex items-center gap-2 px-3 py-2 @sm:gap-3 @sm:px-4 ${first ? 'min-h-16 bg-surface-elevated' : 'min-h-12 bg-broadcast-row'}`;
+          const style = `flex items-center gap-2 px-3 py-2 @sm:gap-3 @sm:px-4 ${first ? 'min-h-16 bg-surface-elevated' : 'min-h-12 bg-row'}`;
           return (
             <li key={player.userId} className="min-w-0">
               {hasProfile(player.username) ? (
@@ -207,7 +207,7 @@ export function CompetitionSection({
         ) : null}
         {picksAnchorId ? (
           <div className="self-center">
-            <h2 className="broadcast-title">Weekend standings</h2>
+            <h2 className="night-title">Weekend standings</h2>
             <p className="gpp-reading-copy-lg mt-3 text-text-muted">
               Everyone starts each Grand Prix on zero. Your points also count
               towards the season and any leagues you join.

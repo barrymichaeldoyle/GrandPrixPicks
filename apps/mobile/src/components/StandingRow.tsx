@@ -40,12 +40,12 @@ export function StandingRow({
     .join(' · ');
   const canOpen = hasProfile(entry.username);
   const fill = selected
-    ? 'bg-broadcast-blue'
+    ? 'bg-panel'
     : entry.isViewer
       ? 'bg-accent-muted'
       : entry.rank === 1
-        ? 'bg-broadcast-hover'
-        : 'bg-broadcast-row';
+        ? 'bg-row-hover'
+        : 'bg-row';
   return (
     <Pressable
       accessible
@@ -54,7 +54,7 @@ export function StandingRow({
       accessibilityState={{ selected }}
       disabled={!canOpen}
       onPress={onPress}
-      className={`min-h-14 flex-row items-center gap-2.5 px-3 py-2.5 active:bg-broadcast-hover ${fill}`}
+      className={`min-h-14 flex-row items-center gap-2.5 px-3 py-2.5 active:bg-row-hover ${fill}`}
     >
       <RankMarker rank={entry.rank} isViewer={entry.isViewer} />
       <Avatar imageUrl={entry.avatarUrl} name={name} size="sm" />

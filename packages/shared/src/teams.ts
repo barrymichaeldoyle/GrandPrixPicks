@@ -500,3 +500,21 @@ export function pastCarNumbers(): number[] {
     Object.values(byCode),
   );
 }
+
+const SECOND_SEATS = new Set(
+  [...TEAMMATE_PAIRINGS_2026, ...TEAMMATE_PAIRINGS_2027].map(
+    (pairing) => pairing.driver2Code,
+  ),
+);
+
+/**
+ * Whether a driver's helmet is drawn with the cream chin that tells team-mates
+ * apart. Someone who has been in both seats keeps the chin only while they are
+ * in the second one now.
+ */
+export function isSecondSeat(code: string): boolean {
+  const current = currentPairings().find(
+    (pairing) => pairing.driver1Code === code || pairing.driver2Code === code,
+  );
+  return current ? current.driver2Code === code : SECOND_SEATS.has(code);
+}

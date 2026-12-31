@@ -86,7 +86,7 @@ export function H2HPicksDialog({
         <Pressable
           accessible={false}
           accessibilityViewIsModal
-          className="w-full max-w-sm overflow-hidden rounded-sm border border-broadcast-edge bg-broadcast-row"
+          className="w-full max-w-sm overflow-hidden rounded-sm border border-edge bg-row"
           onAccessibilityEscape={onClose}
           onPress={(event) => event.stopPropagation()}
         >
@@ -107,7 +107,7 @@ export function H2HPicksDialog({
               <Ionicons color={colors.textMuted} name="close" size={16} />
             </Pressable>
           </View>
-          <View className="border-t border-broadcast-edge" />
+          <View className="border-t border-edge" />
           <ScrollView style={{ maxHeight }}>
             {picks === undefined ? (
               loadingRowsFor(teamOrder).map((duel) => (
@@ -134,7 +134,7 @@ export function H2HPicksDialog({
                     />
                   </View>
                   <View className="w-4 shrink-0 items-center">
-                    <View className="h-4 w-4 rounded-full bg-broadcast-hover" />
+                    <View className="h-4 w-4 rounded-full bg-row-hover" />
                   </View>
                 </View>
               ))

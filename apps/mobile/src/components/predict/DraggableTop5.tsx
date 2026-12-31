@@ -377,7 +377,7 @@ function PoolDriverCard({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled && !picked, selected: picked }}
       className={`min-h-11 flex-row overflow-hidden rounded-sm border ${
-        teamFill ? '' : 'border-transparent bg-broadcast-row'
+        teamFill ? '' : 'border-transparent bg-row'
       }`}
       disabled={isDisabled && !picked}
       onPress={onPress}
@@ -408,7 +408,7 @@ function PoolDriverCard({
         </View>
         {surname ? (
           <Text
-            className={`text-xs ${teamFill ? '' : 'text-broadcast-muted'}`}
+            className={`text-xs ${teamFill ? '' : 'text-text-soft'}`}
             numberOfLines={1}
             style={teamFill ? { color: teamFill.ink } : undefined}
           >

@@ -23,7 +23,7 @@ import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
 import type { RootTabParamList } from '../../navigation/types';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { BroadcastTitle } from '../ui/Broadcast';
+import { NightTitle } from '../ui/Night';
 import type { SeasonGrid } from '../seasonPicks/SeasonPicksEditor';
 import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
@@ -99,12 +99,12 @@ function SeasonPicksCardBody({
   }
 
   return (
-    <View className="border-b border-broadcast-base bg-broadcast-row">
-      <View className="flex-row items-start justify-between gap-3 bg-broadcast-base px-4 py-4">
+    <View className="border-b border-ink bg-row">
+      <View className="flex-row items-start justify-between gap-3 bg-ink px-4 py-4">
         <View className="min-w-0 flex-1">
-          <BroadcastTitle compact>
+          <NightTitle compact>
             {picks ? `Your ${season} season picks` : `${season} season picks`}
-          </BroadcastTitle>
+          </NightTitle>
           <Text className="mt-1 text-sm text-white">
             {open ? `Locks ${lockLabel}` : `Locked ${lockLabel}`}
           </Text>
@@ -146,7 +146,7 @@ function SeasonPicksCardBody({
       {!open ? (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-row-hover"
           onPress={() =>
             navigation.navigate('LeaderboardTab', {
               screen: 'LeaderboardMain',

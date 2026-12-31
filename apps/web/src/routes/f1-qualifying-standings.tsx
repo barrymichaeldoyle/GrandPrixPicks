@@ -251,7 +251,7 @@ function F1QualifyingStandingsPage() {
               <h2 id="qualifying-drivers" className={sectionHeadingClass}>
                 Drivers
               </h2>
-              <table className="broadcast-table standings-compact w-full text-sm">
+              <table className="night-table standings-compact w-full text-sm">
                 <caption className="sr-only">
                   {season} Formula 1 drivers scored on qualifying results only,
                   with poles, points and each driver's position in the real
@@ -352,7 +352,7 @@ function F1QualifyingStandingsPage() {
                 >
                   Constructors
                 </h2>
-                <table className="broadcast-table standings-compact w-full text-sm">
+                <table className="night-table standings-compact w-full text-sm">
                   <caption className="sr-only">
                     {season} Formula 1 constructors scored on qualifying results
                     only, with each team's position in the real World

@@ -18,7 +18,7 @@ export function RankMarker({
   rank: number | null;
   isViewer?: boolean;
 }) {
-  const { broadcastFontFamily } = useTypography();
+  const { headlineFontFamily } = useTypography();
   const medal = rank === null ? undefined : podiumColors[rank - 1];
   return (
     <View className="min-h-8 min-w-9 items-center justify-center">
@@ -40,8 +40,8 @@ export function RankMarker({
           <Text
             maxFontSizeMultiplier={1.1}
             style={{
-              fontFamily: broadcastFontFamily,
-              fontWeight: broadcastFontFamily ? undefined : '900',
+              fontFamily: headlineFontFamily,
+              fontWeight: headlineFontFamily ? undefined : '900',
               color: medal,
               fontSize: 17,
               lineHeight: 22,

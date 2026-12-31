@@ -116,7 +116,7 @@ export function FollowListPage({
           </Link>
         </Button>
 
-        <header className="broadcast-field mb-5 flex items-center gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
+        <header className="night-field mb-5 flex items-center gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
           <Avatar
             avatarUrl={profile.avatarUrl}
             username={profile.username}
@@ -171,7 +171,7 @@ export function FollowListPage({
             }
           />
         ) : (
-          <ul className="divide-y-2 divide-page overflow-hidden bg-broadcast-row">
+          <ul className="divide-y-2 divide-page overflow-hidden bg-row">
             {rows.map((user) => (
               <FollowListUserRow
                 key={user._id}
@@ -236,7 +236,7 @@ function FollowListUserRow({
 
   return (
     <li className={`relative ${isViewer ? 'bg-accent/10' : ''}`}>
-      <div className="flex items-center gap-3 px-3 py-3 transition-colors focus-within:bg-broadcast-hover hover:bg-broadcast-hover sm:px-4">
+      <div className="flex items-center gap-3 px-3 py-3 transition-colors focus-within:bg-row-hover hover:bg-row-hover sm:px-4">
         <Avatar avatarUrl={user.avatarUrl} username={user.username} size="md" />
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-center gap-2">

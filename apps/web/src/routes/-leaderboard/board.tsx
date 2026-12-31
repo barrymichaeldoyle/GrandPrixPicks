@@ -23,7 +23,7 @@ export function LeaderboardBoard({
   return (
     <div className="space-y-3">
       <div className="overflow-hidden">
-        <table className="broadcast-table w-full table-fixed">
+        <table className="night-table w-full table-fixed">
           <thead>
             <tr className="border-b border-border">
               <th className="w-16 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">

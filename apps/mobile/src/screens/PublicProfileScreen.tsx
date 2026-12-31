@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import { useQuery } from '../integrations/convex/query';
 
-import { BroadcastField } from '../components/ui/Broadcast';
+import { NightField } from '../components/ui/Night';
 import { Avatar } from '../components/ui/Avatar';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -93,7 +93,7 @@ export function PublicProfileView({ username }: { username: string }) {
     >
       <View>
         <View className="flex-row items-center gap-4 p-4">
-          <BroadcastField />
+          <NightField />
           <Avatar
             imageUrl={profile.avatarUrl ?? undefined}
             name={displayName}
@@ -123,7 +123,7 @@ export function PublicProfileView({ username }: { username: string }) {
                   }
                 >
                   <Ionicons
-                    color={colors.broadcastMuted}
+                    color={colors.textSoft}
                     name="settings-outline"
                     size={18}
                   />
@@ -131,7 +131,7 @@ export function PublicProfileView({ username }: { username: string }) {
               ) : null}
             </View>
             {profile.username ? (
-              <Text className="text-sm text-broadcast-muted">
+              <Text className="text-sm text-text-soft">
                 @{profile.username}
               </Text>
             ) : null}
@@ -140,7 +140,7 @@ export function PublicProfileView({ username }: { username: string }) {
 
         {/* A blocked player's profile stops at the header. */}
         {blocked ? null : (
-          <View className="flex-row items-center justify-around bg-broadcast-row py-2">
+          <View className="flex-row items-center justify-around bg-row py-2">
             <FollowCount
               count={followCounts?.followerCount}
               label="Followers"
@@ -156,7 +156,7 @@ export function PublicProfileView({ username }: { username: string }) {
         )}
 
         {!isOwner && !blocked ? (
-          <View className="items-center bg-broadcast-row pb-3">
+          <View className="items-center bg-row pb-3">
             <FollowButton
               followeeId={profile._id as ConvexId<'users'>}
               source="public_profile"
@@ -172,10 +172,10 @@ export function PublicProfileView({ username }: { username: string }) {
           >
             Season standings
           </Text>
-          <View className="flex-row items-center gap-3 bg-broadcast-hover px-4 py-4">
+          <View className="flex-row items-center gap-3 bg-row-hover px-4 py-4">
             <View className="flex-1 gap-1">
               <Text className="text-sm font-bold text-white">Top 5 points</Text>
-              <Text className="text-xs text-broadcast-muted">
+              <Text className="text-xs text-text-soft">
                 {stats.scoredWeekends}{' '}
                 {stats.scoredWeekends === 1 ? 'weekend' : 'weekends'} scored
               </Text>
@@ -250,13 +250,13 @@ function RankRow({
   return (
     <View
       accessible
-      className="flex-row flex-wrap items-center justify-between gap-2 bg-broadcast-row px-4 py-3"
+      className="flex-row flex-wrap items-center justify-between gap-2 bg-row px-4 py-3"
     >
       <Text className="text-sm font-medium text-white">{label}</Text>
       {rank != null ? (
         <View className="flex-row items-baseline gap-1.5">
           <Numeral variant="body">{`P${rank.toLocaleString()}`}</Numeral>
-          <Text className="text-sm text-broadcast-muted">
+          <Text className="text-sm text-text-soft">
             of {field.toLocaleString()}
           </Text>
         </View>

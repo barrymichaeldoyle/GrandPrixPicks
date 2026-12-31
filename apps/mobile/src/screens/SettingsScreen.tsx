@@ -791,7 +791,7 @@ function SettingsSection({
   items.forEach((child, i) => {
     if (withDividers.length > 0) {
       withDividers.push(
-        <View className="my-2.5 h-px bg-broadcast-edge" key={`d-${i}`} />,
+        <View className="my-2.5 h-px bg-edge" key={`d-${i}`} />,
       );
     }
     withDividers.push(child);
@@ -804,7 +804,7 @@ function SettingsSection({
       >
         {title}
       </Text>
-      <View className="bg-broadcast-row p-3">{withDividers}</View>
+      <View className="bg-row p-3">{withDividers}</View>
     </View>
   );
 }

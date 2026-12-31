@@ -156,7 +156,7 @@ function HowToPlayPage() {
     <div className="min-h-screen bg-page">
       <div className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
         <header className="pb-10 sm:pb-14">
-          <h1 className="broadcast-field broadcast-title px-4 py-5 text-white sm:px-6 sm:py-6">
+          <h1 className="night-field night-title px-4 py-5 text-white sm:px-6 sm:py-6">
             <span className="block">How to play</span>
             <span className="mt-[0.12em] block text-accent">
               Grand Prix Picks

@@ -12,7 +12,7 @@ const stripes = Array.from(
 ).join('');
 
 /** The artwork is independent of the title height and never intercepts touches. */
-export function BroadcastField() {
+export function NightField() {
   return (
     <View
       pointerEvents="none"
@@ -25,30 +25,30 @@ export function BroadcastField() {
         viewBox="0 0 400 140"
         preserveAspectRatio="none"
       >
-        <Rect width="400" height="140" fill={colors.broadcastBlue} />
-        <Path d="M260 0H400V140H196Z" fill={colors.broadcastDeep} />
-        <Path d="M260 0H288L224 140H196Z" fill={colors.broadcastFlash} />
+        <Rect width="400" height="140" fill={colors.panel} />
+        <Path d="M260 0H400V140H196Z" fill={colors.panelDeep} />
+        <Path d="M260 0H288L224 140H196Z" fill={colors.glow} />
         <Path d={stripes} stroke="white" strokeOpacity={0.05} />
       </Svg>
     </View>
   );
 }
 
-export function BroadcastTitle({
+export function NightTitle({
   children,
   compact = false,
 }: {
   children: ReactNode;
   compact?: boolean;
 }) {
-  const { broadcastFontFamily } = useTypography();
+  const { headlineFontFamily } = useTypography();
   return (
     <Text
       accessibilityRole="header"
       className="text-white uppercase"
       style={{
-        fontFamily: broadcastFontFamily,
-        fontWeight: broadcastFontFamily ? undefined : '900',
+        fontFamily: headlineFontFamily,
+        fontWeight: headlineFontFamily ? undefined : '900',
         fontSize: compact ? 21 : 29,
         lineHeight: compact ? 25 : 33,
         letterSpacing: -0.65,

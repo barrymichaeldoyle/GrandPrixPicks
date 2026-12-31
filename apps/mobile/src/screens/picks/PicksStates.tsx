@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 
-import { BroadcastField, BroadcastTitle } from '../../components/ui/Broadcast';
+import { NightField, NightTitle } from '../../components/ui/Night';
 import { EditorScrollToTop } from '../../lib/editorScroll';
 import { READABLE_COLUMN } from '../../lib/layout';
 import { Modal } from 'react-native';
@@ -83,9 +83,9 @@ export function PickEditorModal({
               className="flex-row items-center justify-between gap-2 overflow-hidden px-4 py-3"
               style={READABLE_COLUMN}
             >
-              <BroadcastField />
+              <NightField />
               <View className="flex-1">
-                <BroadcastTitle compact>{title}</BroadcastTitle>
+                <NightTitle compact>{title}</NightTitle>
                 {subtitle ? (
                   <Text className="mt-1 text-sm text-white">{subtitle}</Text>
                 ) : null}

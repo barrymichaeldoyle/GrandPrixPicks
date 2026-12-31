@@ -288,7 +288,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                       key={league._id}
                       to="/leagues/$slug"
                       params={{ slug: league.slug }}
-                      className="flex items-center justify-between bg-broadcast-row px-3 py-4 transition-colors hover:bg-broadcast-hover"
+                      className="flex items-center justify-between bg-row px-3 py-4 transition-colors hover:bg-row-hover"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">

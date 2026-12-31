@@ -27,7 +27,7 @@ import { PrimaryButton } from '../ui/PrimaryButton';
 import { GuestSeasonPicks } from './GuestSeasonPicks';
 
 import { Pressable, Text, View } from '../../tw';
-import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { NightField, NightTitle } from '../ui/Night';
 
 /** A beat of darkness, then one pod per second, as a real start runs. */
 const FIRST_LIGHT_MS = 1000;
@@ -86,7 +86,7 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
 
   return (
     <View className="border-b border-border bg-page px-4 py-5">
-      <BroadcastField />
+      <NightField />
       <View
         accessible
         accessibilityLabel={`On the way to ${opener.season}: ${lights
@@ -109,12 +109,12 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
       </View>
 
       <View className="mt-5">
-        <BroadcastTitle>
+        <NightTitle>
           {announcement && phase?.phase === 'open'
             ? 'Who takes the title?'
             : (announcement?.lead ??
               `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`)}
-        </BroadcastTitle>
+        </NightTitle>
         {announcement && phase ? (
           <Text className="mt-2 text-sm leading-5 text-white">
             {opener.season} picks lock {phase.locks}.

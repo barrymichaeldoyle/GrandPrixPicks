@@ -21,7 +21,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
 import { useTypography } from '../../theme/typography';
 import { Image, Pressable, ScrollView, Text, View } from '../../tw';
-import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { NightField, NightTitle } from '../ui/Night';
 import { H2HPicksBar, type H2HBarMatchup } from '../picks/H2HPicksBar';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';
 import { PrimaryButton } from '../ui/PrimaryButton';
@@ -102,9 +102,9 @@ export function WeekendPicksCard({
   const h2hComplete = matchups.length > 0 && h2hCalled === matchups.length;
 
   return (
-    <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
+    <View className="overflow-hidden border-b border-ink bg-row">
       <View className="flex-row items-start gap-3 px-4 py-4">
-        <BroadcastField />
+        <NightField />
         {countryCode ? (
           <View className="h-[30px] w-10 overflow-hidden rounded-sm border border-border">
             <Image
@@ -120,7 +120,7 @@ export function WeekendPicksCard({
           <Text className="text-xs font-medium text-white">
             {`Round ${race.round}${race.hasSprint ? ' · Sprint weekend' : ''}`}
           </Text>
-          <BroadcastTitle compact>{race.name}</BroadcastTitle>
+          <NightTitle compact>{race.name}</NightTitle>
         </View>
       </View>
 

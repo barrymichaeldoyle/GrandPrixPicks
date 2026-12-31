@@ -99,7 +99,7 @@ export function PickSlot({
   return (
     <DriverPress
       accessibilityLabel={pointsLabel}
-      className="min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-broadcast-base py-1"
+      className="min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-ink py-1"
       driver={{ code, team, displayName, number, nationality }}
     >
       <View className="flex-row items-center gap-1">
@@ -138,7 +138,7 @@ export function ResultSlot({
   return (
     <DriverPress
       accessibilityLabel={`P${position}: ${displayName ?? code}`}
-      className="min-h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm bg-broadcast-hover"
+      className="min-h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm bg-row-hover"
       driver={{ code, team, displayName, number, nationality }}
     >
       <TeamDot team={team} />
@@ -152,7 +152,7 @@ export function EmptySlot() {
   return (
     <View
       accessibilityElementsHidden
-      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-broadcast-edge"
+      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-edge"
       importantForAccessibility="no"
     />
   );

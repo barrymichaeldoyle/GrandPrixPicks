@@ -22,7 +22,7 @@ import { createContext, useContext } from 'react';
 type TypographyContextValue = {
   /** Wordmark / hero titles. */
   titleFontFamily?: string;
-  broadcastFontFamily?: string;
+  headlineFontFamily?: string;
   /** Figures at body size: positions, scores, times. */
   numeralFontFamily?: string;
   /** Figures at hero size: countdowns, big scores. */
@@ -41,7 +41,7 @@ export function TypographyProvider({ children }: { children: ReactNode }) {
     IBMPlexMono_600SemiBold,
   });
   const value: TypographyContextValue = {
-    broadcastFontFamily: fontsLoaded ? 'Archivo_900Black_Italic' : undefined,
+    headlineFontFamily: fontsLoaded ? 'Archivo_900Black_Italic' : undefined,
     titleFontFamily: fontsLoaded ? 'Archivo_600SemiBold' : undefined,
     numeralFontFamily: fontsLoaded ? 'IBMPlexMono_400Regular' : undefined,
     // The hero countdown is the one figure that carries weight as well as size;

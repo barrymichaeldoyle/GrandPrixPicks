@@ -36,7 +36,7 @@ function ExampleScore() {
   });
   return (
     <div className="bg-surface">
-      <div className="broadcast-field flex items-center justify-between px-4 py-3 text-white sm:px-5">
+      <div className="night-field flex items-center justify-between px-4 py-3 text-white sm:px-5">
         <h3 className="font-title text-xl font-semibold">Example score</h3>
         <span
           aria-live="polite"
@@ -118,7 +118,7 @@ export function ScoringSection() {
       <div className="landing-frame">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h2 id="landing-scoring-heading" className="broadcast-title">
+            <h2 id="landing-scoring-heading" className="night-title">
               How scoring works
             </h2>
             <p className="gpp-reading-copy-lg mt-3 text-text-muted">

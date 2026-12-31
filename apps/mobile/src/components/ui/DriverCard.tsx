@@ -67,7 +67,7 @@ export function DriverCard({
         {driver ? (
           <View
             accessibilityViewIsModal
-            className="relative flex-row overflow-hidden rounded-md border border-broadcast-base bg-broadcast-row"
+            className="relative flex-row overflow-hidden rounded-md border border-ink bg-row"
             onAccessibilityEscape={onDismiss}
           >
             <View

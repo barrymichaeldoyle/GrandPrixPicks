@@ -33,7 +33,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark } from '../../components/ui/BrandMark';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import type { RootStackParamList } from '../../navigation/types';
-import { BroadcastField, BroadcastTitle } from '../../components/ui/Broadcast';
+import { NightField, NightTitle } from '../../components/ui/Night';
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -746,10 +746,10 @@ export function SignInScreen() {
           ref={scrollRef}
         >
           <View className="flex-row items-center gap-3 px-4 py-4">
-            <BroadcastField />
+            <NightField />
             <BrandMark size={36} />
             <View className="flex-1">
-              <BroadcastTitle compact>Grand Prix Picks</BroadcastTitle>
+              <NightTitle compact>Grand Prix Picks</NightTitle>
             </View>
             <Pressable
               accessibilityLabel="Close"

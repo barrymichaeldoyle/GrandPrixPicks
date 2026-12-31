@@ -177,7 +177,7 @@ export function RaceDetailScreen({ route }: Props) {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Full ${SESSION_LABELS[sessionType]} results`}
-                    className="min-h-11 justify-center px-3 active:bg-broadcast-hover"
+                    className="min-h-11 justify-center px-3 active:bg-row-hover"
                     hitSlop={8}
                     onPress={() => setResultsSheet(sessionType)}
                   >
@@ -324,12 +324,12 @@ export function RaceDetailScreen({ route }: Props) {
             return (
               <View key={session.type}>
                 {i > 0 ? <View className="h-px bg-border" /> : null}
-                <View className="flex-row flex-wrap items-center justify-between gap-2 bg-broadcast-row px-3 py-3">
+                <View className="flex-row flex-wrap items-center justify-between gap-2 bg-row px-3 py-3">
                   <View className="min-w-32 flex-1 gap-1">
                     <Text className="text-foreground text-sm font-bold">
                       {SESSION_LABELS[session.type]}
                     </Text>
-                    <Text className="text-xs text-broadcast-muted">
+                    <Text className="text-xs text-text-soft">
                       {formatted.day}
                     </Text>
                   </View>

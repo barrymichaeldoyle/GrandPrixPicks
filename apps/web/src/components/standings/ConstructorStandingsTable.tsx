@@ -20,7 +20,7 @@ export function ConstructorStandingsTable({
 }) {
   return (
     <StandingsTableFrame label={`${season} constructors' championship table`}>
-      <table className="broadcast-table w-full min-w-[18rem] table-fixed text-sm">
+      <table className="night-table w-full min-w-[18rem] table-fixed text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Constructors' Championship standings after
           round {roundsScored}, with each team's position change since the

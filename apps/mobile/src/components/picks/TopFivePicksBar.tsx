@@ -37,7 +37,7 @@ export function TopFivePicksBar({
                 className="h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: getTeamColor(driver.team) }}
               />
-              <Text className="text-xs text-broadcast-muted">{`P${index + 1}`}</Text>
+              <Text className="text-xs text-text-soft">{`P${index + 1}`}</Text>
             </View>
             <Text className="text-sm font-bold text-white" numberOfLines={1}>
               {driver.code}
@@ -45,7 +45,7 @@ export function TopFivePicksBar({
           </>
         );
         const className =
-          'min-h-12 min-w-0 flex-1 items-center justify-center rounded-sm bg-broadcast-hover py-1';
+          'min-h-12 min-w-0 flex-1 items-center justify-center rounded-sm bg-row-hover py-1';
         if (!onEdit) {
           return (
             <View className={className} key={driver._id}>

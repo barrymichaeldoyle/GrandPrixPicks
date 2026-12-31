@@ -72,7 +72,7 @@ export function DashboardSeasonPicksCard({
       aria-labelledby="dashboard-season-picks-title"
       data-testid="dashboard-season-picks-card"
     >
-      <div className="broadcast-field flex items-start justify-between gap-3 p-4 sm:p-5">
+      <div className="night-field flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="min-w-0">
           <h2
             id="dashboard-season-picks-title"

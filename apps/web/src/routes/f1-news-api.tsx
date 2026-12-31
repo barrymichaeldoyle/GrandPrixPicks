@@ -250,7 +250,7 @@ function NewsApiPage() {
           <div className="min-w-0">
             <h1
               id="news-api-title"
-              className="broadcast-field broadcast-title px-4 py-5 text-white sm:px-6 sm:py-6"
+              className="night-field night-title px-4 py-5 text-white sm:px-6 sm:py-6"
             >
               <span className="block">F1 news</span>
               <span className="mt-[0.12em] block text-accent">API</span>

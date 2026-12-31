@@ -24,7 +24,7 @@ import { useMobileConfig } from '../../providers/mobile-config';
 import { NoUpcomingRaceCard } from '../../screens/picks/PicksStates';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { BroadcastTitle } from '../ui/Broadcast';
+import { NightTitle } from '../ui/Night';
 import { StandingRow } from '../StandingRow';
 import { finalStandings } from '../../lib/standings';
 import { Avatar } from '../ui/Avatar';
@@ -112,11 +112,11 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
   const bestWeekend = viewer?.bestWeekend ?? null;
 
   return (
-    <View className="overflow-hidden border-b border-broadcast-base bg-broadcast-row">
-      <View className="bg-broadcast-base px-4 py-4">
-        <BroadcastTitle compact>
+    <View className="overflow-hidden border-b border-ink bg-row">
+      <View className="bg-ink px-4 py-4">
+        <NightTitle compact>
           {offSeasonTitle(season, viewer !== null)}
-        </BroadcastTitle>
+        </NightTitle>
       </View>
 
       <View>
@@ -216,7 +216,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
       {viewer && username ? (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-row-hover"
           onPress={() => {
             void WebBrowser.openBrowserAsync(
               siteUrl(seasonRecapPath(username, season)),
@@ -231,7 +231,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
       ) : (
         <Pressable
           accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-broadcast-hover"
+          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-row-hover"
           onPress={() =>
             rootNav.navigate('LeaderboardTab', {
               screen: 'LeaderboardMain',
@@ -281,7 +281,7 @@ function GuestPodium() {
             params: { time: 'season' },
           })
         }
-        className="min-h-12 flex-row items-center justify-between gap-2 px-3 py-3 active:bg-broadcast-hover"
+        className="min-h-12 flex-row items-center justify-between gap-2 px-3 py-3 active:bg-row-hover"
       >
         <Text className="text-foreground flex-1 text-lg font-extrabold">
           {board.season} final standings

@@ -1,4 +1,4 @@
-import { BroadcastField, BroadcastTitle } from '../ui/Broadcast';
+import { NightField, NightTitle } from '../ui/Night';
 import { useUserDateFormat } from '../../lib/dates';
 import { FlagImage } from '../ui/FlagImage';
 import type { RaceWeekend } from '../../types';
@@ -15,7 +15,7 @@ export function RaceDetailHero({ race, round }: RaceDetailHeroProps) {
   const { formatLongDate } = useUserDateFormat();
   return (
     <View className="gap-2 overflow-hidden px-4 py-5">
-      <BroadcastField />
+      <NightField />
       <View className="flex-row items-center gap-2">
         <FlagImage raceSlug={race.slug} />
         <Text className="text-xs font-bold text-white uppercase">
@@ -23,7 +23,7 @@ export function RaceDetailHero({ race, round }: RaceDetailHeroProps) {
           {race.hasSprint ? '  ·  Sprint' : ''}
         </Text>
       </View>
-      <BroadcastTitle>{race.name}</BroadcastTitle>
+      <NightTitle>{race.name}</NightTitle>
       <Text className="text-sm text-white">
         {formatLongDate(race.weekendStart)}
       </Text>

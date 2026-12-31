@@ -63,7 +63,7 @@ export function FeedEmptyState() {
 
   if (mode === 'quiet') {
     return (
-      <View className="mt-3 bg-broadcast-row px-4 py-4">
+      <View className="mt-3 bg-row px-4 py-4">
         <Text className="text-foreground text-center text-sm font-semibold">
           No recent activity yet
         </Text>
@@ -93,7 +93,7 @@ export function FeedEmptyState() {
       : 'Top players this season';
 
   return (
-    <View className="mt-3 overflow-hidden bg-broadcast-row">
+    <View className="mt-3 overflow-hidden bg-row">
       <View className="px-4 py-4">
         <Text className="text-foreground text-base font-semibold">
           Find players to follow
@@ -104,14 +104,14 @@ export function FeedEmptyState() {
       </View>
       {top.length > 0 ? (
         <>
-          <Text className="text-muted border-t border-broadcast-edge px-4 pt-3 text-xs font-medium">
+          <Text className="text-muted border-t border-edge px-4 pt-3 text-xs font-medium">
             {listLabel}
           </Text>
           <View className="mt-1">
             {top.map((player, index) => (
               <View
                 className={`flex-row items-center gap-2.5 px-4 py-2.5 ${
-                  index > 0 ? 'border-t border-broadcast-edge/40' : ''
+                  index > 0 ? 'border-t border-edge/40' : ''
                 }`}
                 key={String(player.userId)}
               >
@@ -158,7 +158,7 @@ export function FeedEmptyState() {
       ) : null}
       <Pressable
         accessibilityRole="button"
-        className="flex-row items-center justify-center gap-2 border-t border-broadcast-edge py-3 active:bg-broadcast-hover"
+        className="flex-row items-center justify-center gap-2 border-t border-edge py-3 active:bg-row-hover"
         onPress={() =>
           navigation.navigate('LeaderboardTab', {
             screen: 'LeaderboardMain',

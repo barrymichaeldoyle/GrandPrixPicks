@@ -202,7 +202,7 @@ export function PicksFocusOverlay({
             {/* A div, not a <header>: outside a sectioning element a header
                 is the page's banner landmark, so the dialog announced a second
                 one. The dialog is already named by the h2 below. */}
-            <div className="broadcast-field flex shrink-0 items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-3">
+            <div className="night-field flex shrink-0 items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="min-w-0">
                   <h2

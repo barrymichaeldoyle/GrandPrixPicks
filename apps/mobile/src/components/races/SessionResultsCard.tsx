@@ -43,7 +43,7 @@ export function SessionResultsCard({
     .sort((a, b) => a.predictedPosition - b.predictedPosition);
   return (
     <View className="gap-[2px]">
-      <View className="flex-row items-center justify-between gap-2 bg-broadcast-hover px-3 py-3">
+      <View className="flex-row items-center justify-between gap-2 bg-row-hover px-3 py-3">
         <Text
           accessibilityRole="header"
           className="flex-1 text-base font-bold text-white"
@@ -59,9 +59,9 @@ export function SessionResultsCard({
       {actual.map((driver) => (
         <View
           key={driver.position}
-          className="min-h-11 flex-row items-center gap-2.5 bg-broadcast-row px-3 py-2"
+          className="min-h-11 flex-row items-center gap-2.5 bg-row px-3 py-2"
         >
-          <Text className="w-7 text-sm font-bold text-broadcast-muted">
+          <Text className="w-7 text-sm font-bold text-text-soft">
             P{driver.position}
           </Text>
           <View
@@ -91,7 +91,7 @@ export function SessionResultsCard({
             {['Pick', 'Result', 'Pts'].map((label) => (
               <Text
                 key={label}
-                className="w-12 text-right text-xs text-broadcast-muted"
+                className="w-12 text-right text-xs text-text-soft"
               >
                 {label}
               </Text>
@@ -102,7 +102,7 @@ export function SessionResultsCard({
               key={pick.predictedPosition}
               accessible
               accessibilityLabel={`${pick.displayName}, picked P${pick.predictedPosition}, ${pick.actualPosition == null ? 'position unavailable' : `finished P${pick.actualPosition}`}, ${pick.points} ${pick.points === 1 ? 'point' : 'points'}`}
-              className="min-h-11 flex-row items-center gap-1 bg-broadcast-row px-3 py-2"
+              className="min-h-11 flex-row items-center gap-1 bg-row px-3 py-2"
             >
               <Text className="flex-1 text-sm font-semibold text-white">
                 {pick.displayName || pick.code}

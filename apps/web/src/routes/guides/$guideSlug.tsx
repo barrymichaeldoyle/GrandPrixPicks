@@ -125,8 +125,8 @@ function GuidePage() {
         </InAppBackLink>
 
         <article className="mt-6">
-          <header className="broadcast-field px-4 py-5 sm:px-6 sm:py-6">
-            <h1 className="broadcast-title text-white">{guide.title}</h1>
+          <header className="night-field px-4 py-5 sm:px-6 sm:py-6">
+            <h1 className="night-title text-white">{guide.title}</h1>
             <p className="gpp-reading-copy-lg mt-3 text-text-muted">
               {guide.summary}
             </p>
@@ -262,7 +262,7 @@ function GuidePage() {
                   sideways breaks every other section too. */}
               {section.table && (
                 <div className="mt-6 overflow-x-auto">
-                  <table className="broadcast-table w-full min-w-[34rem] text-left">
+                  <table className="night-table w-full min-w-[34rem] text-left">
                     <thead>
                       <tr className="border-y border-border">
                         {section.table.columns.map((column) => (

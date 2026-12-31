@@ -72,9 +72,9 @@ export function SignInPrompt({
         {/* Same rail track as the grid below, so the next-event panel and the
             public links form one column down the right of the page. */}
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <header className="broadcast-field px-4 py-5 sm:px-6 sm:py-6">
+          <header className="night-field px-4 py-5 sm:px-6 sm:py-6">
             <p className="gpp-label">{eyebrow}</p>
-            <h1 className="broadcast-title mt-2 max-w-3xl text-white">
+            <h1 className="night-title mt-2 max-w-3xl text-white">
               {title}
             </h1>
             {meta ? (

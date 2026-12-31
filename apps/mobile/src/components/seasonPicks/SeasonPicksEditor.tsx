@@ -149,7 +149,7 @@ export function SeasonPicksEditor({
         <View className="mt-2 flex-row gap-1">
           <View className="h-1 flex-1 rounded-full bg-accent" />
           <View
-            className={`h-1 flex-1 rounded-full ${step === 'top5' ? 'bg-broadcast-edge' : 'bg-accent'}`}
+            className={`h-1 flex-1 rounded-full ${step === 'top5' ? 'bg-edge' : 'bg-accent'}`}
           />
         </View>
       </View>

@@ -49,7 +49,7 @@ export function TopFivePicksBar({
     >
       {pickedDrivers.map((driver, index) => {
         const racing = isRacing(driver);
-        const cellClassName = `flex min-h-14 w-full min-w-0 flex-col justify-center items-center gap-1.5 rounded-sm bg-broadcast-row sm:min-h-11 sm:flex-row ${
+        const cellClassName = `flex min-h-14 w-full min-w-0 flex-col justify-center items-center gap-1.5 rounded-sm bg-row sm:min-h-11 sm:flex-row ${
           onEdit
             ? 'transition-colors hover:border-border-strong hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none'
             : ''

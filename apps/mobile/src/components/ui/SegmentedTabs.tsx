@@ -19,7 +19,7 @@ export function SegmentedTabs<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row rounded-sm bg-broadcast-base p-1"
+      className="flex-row rounded-sm bg-ink p-1"
     >
       {options.map((option) => {
         const isActive = option.value === value;

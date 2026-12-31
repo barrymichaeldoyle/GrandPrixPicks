@@ -8,7 +8,7 @@ type Props = { title: string; description: string };
 export function SignInPanel({ title, description }: Props) {
   const openSignIn = useSignInSheet();
   return (
-    <View className="gap-4 bg-broadcast-row p-4">
+    <View className="gap-4 bg-row p-4">
       <View className="gap-1">
         <Text
           accessibilityRole="header"

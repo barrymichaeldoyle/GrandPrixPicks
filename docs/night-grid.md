@@ -1,0 +1,68 @@
+# Night grid: the look
+
+The design of both apps from the 2027 season. A floodlit night race, drawn like
+a casual game: bright yellow, thick ink outlines, helmets with eyes, little
+cars, driver codes first, very few words.
+
+Tokens live in `packages/shared/src/tokens.ts`. The drawings live in
+`packages/shared/src/gridArt.ts` and are rendered by `components/night/` in
+each app. Web and mobile use the same component names on purpose: change one,
+change the other.
+
+## Rules
+
+1. **No blue in the interface.** Blue appears only as a team colour or as a
+   colour a player chose for their car.
+2. **Yellow is for what you press, what is next, and you.** Your own row is a
+   solid yellow row. Titles are yellow with an ink drop.
+3. **Ink outlines, no hairlines, no blur shadows.** Anything you press has a
+   4px ink outline, a round corner and a darker inner bottom edge, and it
+   squashes when pressed. Chips and code plates use 3px.
+4. **Codes first.** A driver is their code on a team-colour plate, usually with
+   their helmet and flag. Full names are for reading text and duels.
+5. **A flag sits beside what it belongs to.** The host country's flag goes with
+   the race name or its dates, never next to a driver's name.
+6. **Say less.** One heading, one action. No helper text, taglines or restated
+   sections. If a picture says it, do not write it too. `product-voice.md`
+   still applies to every word.
+7. **Sentence case.** Capitals only for driver, team and session codes.
+8. **One typeface**, Rubik. 900 for titles, codes and numbers, 700 for labels,
+   400 for reading. Numbers are tabular.
+9. **No cards inside cards.** Panels sit on the night, rows sit in panels.
+10. **Faces mean something.** Happy: full points or a win. Plain: some points.
+    Crossed out: none. Sad: lost a duel. Never use a mood to comment on news.
+11. **Motion is small and physical.** Squash, hop, shake, drive. All of it
+    stops under reduced motion, and nothing waits for it.
+
+## Points
+
+5 is purple, 3 is green, 1 is yellow, 0 is red (`resultExact`, `resultNear`,
+`resultTop5`, `resultMiss`), always as a number in a ball. The number carries
+the meaning; the colour only helps.
+
+## Players
+
+Every player has a helmet colour and a car colour (`playerPaint.ts`). They
+start on a pair settled by their user id and can change both under "Your car".
+The helmet stripe takes the car's colour. Standings are a track: each player is
+a car, placed by points. A player's photo is still used on their own profile.
+
+## Reading pages
+
+Race guides, guides, rules and policies are long text, so they use the reading
+theme (`rd-*` tokens): warm dark by default, cream when the device asks for
+light. A red and cream kerb marks where the game stops and the reading starts.
+Titles, results and buttons above the kerb stay in the night.
+
+## News pictures
+
+A story shows who its headline is about (`newsSubject.ts`): whoever is named
+first, plus anyone joined by "and". A driver gets their helmet and code, a team
+gets an empty car and its name, anything else gets a topic picture. Tagged
+drivers never choose the picture: they are only mentioned.
+
+## All picks
+
+After a session locks: one helmet per player stacked over each driver, drivers
+in finishing order, yours in your own colours at the front. Past 20 players
+each helmet stands for a share, with the real count on top.

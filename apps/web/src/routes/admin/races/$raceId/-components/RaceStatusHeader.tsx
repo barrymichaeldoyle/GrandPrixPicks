@@ -13,13 +13,13 @@ export function RaceStatusHeader({
   onRestore: () => void;
 }) {
   return (
-    <div className="mb-6 rounded-sm bg-broadcast-row p-4 sm:p-6">
+    <div className="mb-6 rounded-sm bg-row p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-sm font-medium text-text-muted">
             Round {race.round} - {race.season}
           </span>
-          <h1 className="broadcast-title mt-1 text-white">{race.name}</h1>
+          <h1 className="night-title mt-1 text-white">{race.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span

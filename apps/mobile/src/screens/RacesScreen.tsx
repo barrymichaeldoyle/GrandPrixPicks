@@ -86,7 +86,7 @@ export function RacesScreen() {
           <Pressable
             accessibilityLabel={`Round ${race.round}, ${race.name}${race.hasSprint ? ', sprint weekend' : ''}${isNext ? ', next race' : ''}`}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 bg-broadcast-row px-3 py-3 active:opacity-70"
+            className="flex-row items-center gap-3 bg-row px-3 py-3 active:opacity-70"
             onPress={() =>
               navigation.navigate('RaceDetail', { raceSlug: race.slug })
             }

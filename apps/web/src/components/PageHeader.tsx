@@ -43,7 +43,7 @@ export function PageHeader({
   const subtitleClass = 'mt-2 max-w-2xl text-sm leading-relaxed text-white';
   const copy = (
     <>
-      <h1 className="broadcast-title text-white">
+      <h1 className="night-title text-white">
         {titleLoading ? (
           <>
             <span className="sr-only">{title}</span>
@@ -64,7 +64,7 @@ export function PageHeader({
     </>
   );
   const heading = (
-    <div className="broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+    <div className="night-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
       {highlight ? (
         <div className="@container">
           <div className="grid items-center gap-5 @lg:grid-cols-[3fr_2fr]">

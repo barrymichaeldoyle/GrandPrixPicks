@@ -155,10 +155,10 @@ const SeasonPicksRow = memo(function SeasonPicksRow({
       accessibilityState={{ selected }}
       className={`flex-row items-center gap-2.5 px-1 py-2.5 ${
         selected
-          ? 'bg-broadcast-hover'
+          ? 'bg-row-hover'
           : isViewer
             ? 'bg-accent-muted'
-            : 'bg-broadcast-row'
+            : 'bg-row'
       }`}
       disabled={!username}
       onPress={username ? () => onPressRow(username) : undefined}

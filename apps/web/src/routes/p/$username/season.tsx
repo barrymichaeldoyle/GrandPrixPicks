@@ -345,7 +345,7 @@ function SeasonRecapPage() {
           </Link>
         </Button>
 
-        <div className="broadcast-field mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
+        <div className="night-field mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <Avatar
               avatarUrl={recap.player.avatarUrl}

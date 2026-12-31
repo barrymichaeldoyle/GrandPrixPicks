@@ -46,7 +46,7 @@ export function H2HMatchupGrid({
                 className="h-[5px] w-[5px] rounded-full"
                 style={{ backgroundColor: getTeamColor(matchup.team) }}
               />
-              <Text className="text-xs font-medium text-broadcast-muted">
+              <Text className="text-xs font-medium text-text-soft">
                 {displayTeamName(matchup.team)}
               </Text>
             </View>
@@ -90,7 +90,7 @@ function DriverCell({
       accessibilityLabel={`${teamLabel}, ${driver.displayName ?? driver.code}`}
       accessibilityRole={isInteractive ? 'button' : 'text'}
       accessibilityState={{ selected: isSelected }}
-      className={`min-h-14 flex-1 flex-row items-center gap-1 rounded-sm border px-2.5 py-2 ${isSelected ? 'border-accent bg-broadcast-hover' : 'border-transparent bg-broadcast-row'}`}
+      className={`min-h-14 flex-1 flex-row items-center gap-1 rounded-sm border px-2.5 py-2 ${isSelected ? 'border-accent bg-row-hover' : 'border-transparent bg-row'}`}
       disabled={!isInteractive}
       onPress={onPress}
     >
@@ -102,7 +102,7 @@ function DriverCell({
           {driver.nationality ? (
             <NationalityFlag code={driver.nationality} />
           ) : null}
-          <Text className="text-xs text-broadcast-muted">
+          <Text className="text-xs text-text-soft">
             {driver.code}
             {driver.number != null ? ` · #${driver.number}` : ''}
           </Text>

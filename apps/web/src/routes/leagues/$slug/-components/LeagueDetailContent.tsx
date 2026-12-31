@@ -59,7 +59,7 @@ export function LeagueDetailContent({ league }: { league: League }) {
               </Button>
             )}
           </div>
-          <div className="broadcast-field flex flex-wrap items-center gap-2 px-4 py-5 sm:px-6 sm:py-6">
+          <div className="night-field flex flex-wrap items-center gap-2 px-4 py-5 sm:px-6 sm:py-6">
             <h1 className="text-3xl font-black wrap-anywhere text-white italic">
               {league.name}
             </h1>

@@ -230,7 +230,7 @@ export function NotificationsScreen({
                 unreadHere > 0 ? `${label}, ${unreadHere} unread` : label
               }
               className={`min-h-11 flex-row items-center gap-1.5 rounded-sm px-3 ${
-                selected ? 'bg-button-accent' : 'bg-broadcast-row'
+                selected ? 'bg-button-accent' : 'bg-row'
               }`}
 
               key={value}
@@ -435,7 +435,7 @@ function NotificationRow({
       accessibilityLabel={[isUnread ? 'Unread' : null, title, subtitle, time]
         .filter(Boolean)
         .join(', ')}
-      className={`flex-row items-center gap-3 p-3 active:opacity-70 ${isUnread ? 'bg-broadcast-hover' : 'bg-broadcast-row'}`}
+      className={`flex-row items-center gap-3 p-3 active:opacity-70 ${isUnread ? 'bg-row-hover' : 'bg-row'}`}
       onPress={onPress}
     >
       <NotificationIcon notification={notification} />
@@ -502,5 +502,5 @@ function NotificationIcon({ notification }: { notification: Notification }) {
 
 /** Module scope: an inline component type remounted every separator per render. */
 function RowSeparator() {
-  return <View className="h-[2px] bg-broadcast-base" />;
+  return <View className="h-[2px] bg-ink" />;
 }

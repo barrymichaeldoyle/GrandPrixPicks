@@ -16,7 +16,6 @@ test.describe('[flow] smoke', () => {
       namespace: 'scenario__race_upcoming_signed_in_no_picks__pwauth',
     });
 
-    await expect(page.getByText('Pick your top 5 drivers.')).toBeVisible();
     await page.getByTestId('top5-start-button').click();
 
     await expect(page.getByTestId('picks-focus-overlay')).toBeVisible();

@@ -134,7 +134,9 @@ test.describe('[auth] smoke', () => {
       page.getByRole('heading', { name: fixture.ownedLeague.name }),
     ).toBeVisible();
     await expect(page.getByText('2 members')).toBeVisible();
-    await expect(page.getByText('Share League')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Copy invite link' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
   });
 });

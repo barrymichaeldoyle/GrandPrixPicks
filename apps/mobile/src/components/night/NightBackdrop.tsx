@@ -90,7 +90,7 @@ function Crowd({
  * `full` is for the game: lamps, bright beams and the crowd. `quiet` is for
  * lists and settings: the same light, low enough to read over.
  */
-const NightBackdrop = memo(function NightBackdrop({
+export const NightBackdrop = memo(function NightBackdrop({
   variant = 'full',
   lamps = true,
 }: {

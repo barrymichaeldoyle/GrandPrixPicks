@@ -1,9 +1,11 @@
 import { READABLE_COLUMN } from '../lib/layout';
+import { useLayoutClass } from '../lib/useLayoutClass';
 import { useSignInSheet } from '../lib/useSignInSheet';
 import { ScrollView, Text, View } from '../tw';
 import { nightPanel } from './night/classes';
 import { NightTitle } from './ui/Night';
 import { PrimaryButton } from './ui/PrimaryButton';
+import { GuestCarStand } from './yourCar/CarStand';
 
 type Props = { title: string; description: string };
 
@@ -25,13 +27,16 @@ export function SignInPanel({ title, description }: Props) {
   );
 }
 
+/** The panel alone on a phone. A big window parks a car over it. */
 export function SignedOutState(props: Props) {
+  const big = useLayoutClass() !== 'compact';
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="p-4"
+      contentContainerClassName={big ? 'grow justify-center gap-6 p-4' : 'p-4'}
       contentContainerStyle={READABLE_COLUMN}
     >
+      {big ? <GuestCarStand /> : null}
       <SignInPanel {...props} />
     </ScrollView>
   );

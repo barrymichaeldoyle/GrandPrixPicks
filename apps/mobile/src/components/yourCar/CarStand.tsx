@@ -30,3 +30,18 @@ export function CarStand({
     </View>
   );
 }
+
+/** The car of someone with no account yet, where a big window has room for it. */
+export function GuestCarStand() {
+  return (
+    <View
+      accessibilityElementsHidden
+      className="w-full max-w-[600px] self-center"
+      importantForAccessibility="no-hide-descendants"
+    >
+      <CarStand
+        player={{ carColor: 'cream', helmetColor: 'yellow', userId: 'guest' }}
+      />
+    </View>
+  );
+}

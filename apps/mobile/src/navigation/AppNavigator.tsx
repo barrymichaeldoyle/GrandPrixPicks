@@ -34,6 +34,7 @@ import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
 import { tabBarHeight, tabBarPaddingBottom } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { useLayoutClass } from '../lib/useLayoutClass';
 import { RUBIK } from '../theme/rubik';
 import { colors } from '../theme/tokens';
 import { useTypography } from '../theme/typography';
@@ -264,6 +265,7 @@ function MoreStackNavigator() {
 
 function TabsNavigator() {
   const insets = useSafeAreaInsets();
+  const layout = useLayoutClass();
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
   const unread = useQuery(
@@ -285,6 +287,10 @@ function TabsNavigator() {
           paddingBottom: 0,
           paddingTop: 0,
         },
+        // Beside its icon only where four full words fit. The navigator goes by
+        // the window's shape, which cut them short on the iPhone Duo.
+        tabBarLabelPosition:
+          layout === 'expanded' ? 'beside-icon' : 'below-icon',
         tabBarLabelStyle: {
           fontSize: 12,
           marginBottom: 0,

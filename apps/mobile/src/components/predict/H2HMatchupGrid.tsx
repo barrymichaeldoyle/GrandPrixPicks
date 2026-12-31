@@ -21,6 +21,8 @@ type H2HMatchupGridProps = {
 };
 
 const CELL_HEIGHT = 62;
+/** Low enough for the whole card on an upright iPhone Duo. */
+const MIN_CELL_HEIGHT = 56;
 const MAX_CELL_HEIGHT = 104;
 /** What a helmet, a code and a flag take at phone size, with their margins. */
 const CELL_WIDTH_NEEDED = 190;
@@ -30,7 +32,7 @@ const OTHER_PARTS = 230;
 
 /**
  * One battle to a row on a phone. A big window fits the whole card on screen:
- * one tall column where it is tall enough, else two.
+ * one column, or two where it is wide but not tall.
  */
 function useBattleGrid(count: number): {
   columns: 1 | 2;
@@ -45,10 +47,11 @@ function useBattleGrid(count: number): {
   }
   const room = height - OTHER_PARTS;
   const one = room / count - GAP;
-  const columns = one >= CELL_HEIGHT * 1.15 ? 1 : 2;
+  const fourAcross = width / 4 >= CELL_WIDTH_NEEDED;
+  const columns = one >= MIN_CELL_HEIGHT || !fourAcross ? 1 : 2;
   const fits = columns === 1 ? one : room / Math.ceil(count / 2) - GAP;
   const cellHeight = Math.round(
-    Math.min(MAX_CELL_HEIGHT, Math.max(CELL_HEIGHT, fits)),
+    Math.min(MAX_CELL_HEIGHT, Math.max(MIN_CELL_HEIGHT, fits)),
   );
   return {
     columns,

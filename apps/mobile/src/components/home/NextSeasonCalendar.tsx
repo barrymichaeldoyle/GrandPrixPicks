@@ -82,7 +82,9 @@ export function NextSeasonCalendar() {
             >
               <FlagImage raceSlug={race.slug} />
               <Text
+                adjustsFontSizeToFit
                 className="text-foreground min-w-0 flex-1 text-[17px] font-black"
+                minimumFontScale={0.8}
                 numberOfLines={1}
               >
                 {name}

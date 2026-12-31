@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, useWindowDimensions, View as RNView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
@@ -100,7 +101,7 @@ export function HeroPill({
 }
 
 /** The rest of Home's first screen: the bars, the lights, the name, a button. */
-const HERO_OTHER_PARTS = 540;
+const HERO_OTHER_PARTS = 500;
 
 /**
  * The circuit with the viewer's own helmet on it, or a yellow one. In a big
@@ -115,6 +116,7 @@ export function HeroCircuit({
   maxHeight?: number;
 }) {
   const { height } = useWindowDimensions();
+  const { bottom, top } = useSafeAreaInsets();
   const phone = useLayoutClass() === 'compact';
   const { convexEnabled } = useMobileConfig();
   const me = useQuery(api.users.me, convexEnabled ? {} : 'skip');
@@ -123,7 +125,10 @@ export function HeroCircuit({
       maxHeight={
         phone
           ? maxHeight
-          : Math.min(480, Math.max(200, height - HERO_OTHER_PARTS))
+          : Math.min(
+              480,
+              Math.max(200, height - top - bottom - HERO_OTHER_PARTS),
+            )
       }
       raceSlug={raceSlug}
       rider={(size) =>

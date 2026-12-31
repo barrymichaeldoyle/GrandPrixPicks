@@ -19,7 +19,7 @@ import {
   TabChrome,
 } from '../components/ui/TabChrome';
 import { TwoPane } from '../components/ui/TwoPane';
-import { CarStand } from '../components/yourCar/CarStand';
+import { CarStand, GuestCarStand } from '../components/yourCar/CarStand';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { api } from '../integrations/convex/api';
 import { useQuery } from '../integrations/convex/query';
@@ -67,7 +67,11 @@ export function MoreScreen() {
   // A phone goes straight to the rows. A big window has the room to park the
   // player's car over them, or beside them in two columns.
   const car =
-    me && username && layoutClass !== 'compact' ? (
+    layoutClass === 'compact' ? null : !isSignedIn ? (
+      <View className="pt-2 pb-3">
+        <GuestCarStand />
+      </View>
+    ) : me && username ? (
       <Pressable
         accessibilityElementsHidden
         accessible={false}

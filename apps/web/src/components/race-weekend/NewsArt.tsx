@@ -28,7 +28,7 @@ function lastName(displayName: string): string {
   );
 }
 
-export function subjectOf(
+function subjectOf(
   headline: string,
   drivers: readonly NewsDriver[],
 ): NewsSubject {

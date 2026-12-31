@@ -24,9 +24,7 @@ import { weatherForSession, type RaceWeather } from '@/lib/weatherPresentation';
 const HIGHLIGHT_ROWS = 6;
 
 function HighlightRow({ entry }: { entry: PracticeResult['entries'][number] }) {
-  // `card`: these rows run the width of the block on a phone, where it bleeds
-  // to the glass, so the tighter gutter left the position and the time on the
-  // edge of the screen and out of line with the headings above them.
+  // `card` lines the position and the time up with the heading above them.
   return <CompactPracticeRow entry={entry} size="md" gutter="card" />;
 }
 
@@ -90,7 +88,7 @@ function SessionColumn({
     <div className={pad}>
       {labelled ? (
         <div className="flex items-center justify-between gap-2 px-4 py-1.5">
-          <p className="text-xs font-medium text-text">
+          <p className="font-black">
             {PRACTICE_SESSION_LABELS[result.sessionType]}
           </p>
           {weatherFact}
@@ -145,12 +143,6 @@ function groupSessions(sessions: PracticeResult[]): PracticeResult[][] {
  * Stacked sessions run newest-first. On wider screens FP1 and FP2 retain their
  * chronological left-to-right order, with FP3 spanning the row above them.
  * P1 in each column is who was quick; the header does not say it again.
- *
- * On a phone it bleeds like the picks card and the news block: a nested frame
- * here was a card sitting in the gutter between two full-bleed neighbours.
- * They are separated by a seam rather than butted together — `pt-2` of page
- * background above the block's own hairline, which is what tells a reader the
- * practice times and the picks above them are two different things.
  */
 export function PracticeHighlights({
   results,
@@ -208,16 +200,13 @@ export function PracticeHighlights({
     <section
       aria-labelledby="dashboard-practice-heading"
       data-testid="dashboard-practice"
-      className="overflow-hidden border-y border-border/80 bg-surface max-md:-mx-4 max-md:pt-2 md:rounded-sm md:border"
+      className="night-panel overflow-hidden"
     >
       {/* No rule under the heading: the classification already divides on
           every row, and a second line between the title and P1 was one HR
           more than the block needed. */}
       <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-        <h2
-          id="dashboard-practice-heading"
-          className="text-xs font-medium text-accent"
-        >
+        <h2 id="dashboard-practice-heading" className="text-xl font-black">
           Practice
         </h2>
         <div className="flex items-center gap-3">
@@ -228,7 +217,7 @@ export function PracticeHighlights({
             onClick={openFullResults}
             // The header row is 40px; on a thumb the button borrows the
             // row's padding so the target reaches 44px without moving it.
-            className="gpp-touch-target shrink-0 text-sm text-text-muted hover:text-text pointer-coarse:-my-3 pointer-coarse:py-3"
+            className="gpp-touch-target shrink-0 font-bold text-text-muted hover:text-text pointer-coarse:-my-3 pointer-coarse:py-3"
           >
             Full results
           </button>
@@ -295,7 +284,7 @@ export function PracticeHighlights({
           type="button"
           aria-expanded={showEarlier}
           onClick={() => setShowEarlier((open) => !open)}
-          className="flex min-h-11 w-full items-center justify-center gap-1 border-t border-border px-4 text-sm text-text-muted hover:text-text sm:hidden"
+          className="flex min-h-11 w-full items-center justify-center gap-1 border-t border-border px-4 font-bold text-text-muted hover:text-text sm:hidden"
         >
           {showEarlier ? 'Hide' : 'Show'} {earlierLabels}
           <ChevronDown

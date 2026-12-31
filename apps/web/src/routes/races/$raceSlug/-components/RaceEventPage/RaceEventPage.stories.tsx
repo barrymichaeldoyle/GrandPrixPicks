@@ -27,6 +27,7 @@ import {
 } from '@/storybook/mockAppRuntime';
 import { StorybookRouter } from '@/stories/router-decorator';
 
+import { RaceWriteupWeekendSchedule } from '@/components/race-writeups/RaceWriteupWeekendSchedule';
 import { RaceEventPage } from './RaceEventPage';
 
 const meta = {
@@ -495,6 +496,16 @@ function Scenario({
     >
       <StorybookRouter>
         <RaceEventPage
+          sections={{
+            status: null,
+            sessions: (
+              <RaceWriteupWeekendSchedule
+                race={race}
+                timeZone={race.timeZone}
+                timeZoneLabel="Track time"
+              />
+            ),
+          }}
           race={race}
           isNextRace={isNextRace}
           viewer={{ isAuthLoaded, isSignedIn }}

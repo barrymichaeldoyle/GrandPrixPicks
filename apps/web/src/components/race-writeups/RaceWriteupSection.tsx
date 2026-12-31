@@ -1,18 +1,8 @@
 import type { ReactNode } from 'react';
 
-/**
- * The heading style every write-up section shares.
- *
- * Exported because a page that cannot use this shell — a photo section, an
- * archive block — still has to look like one.
- *
- * Extra-bold and tight, in the display register's voice
- *, a step below the landing page's
- * `.gpp-display-h2`: a write-up has a dozen of these and they head reading,
- * not a pitch.
- */
+/** The heading every write-up section shares, whichever surface it sits on. */
 export const RACE_WRITEUP_SECTION_HEADING =
-  'text-3xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance text-text sm:text-4xl';
+  'text-2xl leading-tight font-black tracking-[-0.02em] text-balance sm:text-3xl md:text-5xl';
 
 /**
  * A labelled write-up section: heading, prose, optional margin, optional extra.
@@ -46,7 +36,7 @@ export function RaceWriteupSection({
   );
 
   return (
-    <section className="py-8 sm:py-16" aria-labelledby={id}>
+    <section aria-labelledby={id}>
       {aside ? (
         // The aside floats into the prose rather than owning a column. As a
         // column it was pinned to the top of the section with nothing under
@@ -89,5 +79,5 @@ export function RaceWriteupSection({
  * keeps them findable at a glance.
  */
 export function RaceWriteupFigure({ children }: { children: string }) {
-  return <strong className="font-semibold text-text">{children}</strong>;
+  return <strong className="font-bold text-text">{children}</strong>;
 }

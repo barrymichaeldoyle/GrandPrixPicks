@@ -138,22 +138,17 @@ export function PracticeResultsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={raceName ? `${raceLabelId} ${titleId}` : titleId}
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-surface"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-4 border-ink bg-panel-deep"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-start justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             {raceName ? (
               <p id={raceLabelId} className="flex items-center gap-1.5">
                 {countryCode ? <Flag code={countryCode} size="xs" /> : null}
-                <span className="gpp-mono text-xs text-text-muted">
-                  {raceName}
-                </span>
+                <span className="font-bold text-text-muted">{raceName}</span>
               </p>
             ) : null}
-            <h2
-              id={titleId}
-              className={`font-title text-lg font-medium text-text ${raceName ? 'mt-0.5' : ''}`}
-            >
+            <h2 id={titleId} className={'text-2xl leading-tight font-black'}>
               {heading}
             </h2>
           </div>
@@ -161,7 +156,7 @@ export function PracticeResultsModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-text-muted hover:text-text"
+            className="gpp-touch-target flex size-11 shrink-0 items-center justify-center text-text-muted hover:text-text"
             aria-label="Close practice results"
           >
             <X className="h-5 w-5" />
@@ -172,7 +167,7 @@ export function PracticeResultsModal({
           (includeSprintQualifying && sprintQualifyingResult === undefined) ||
           (includeSprint && sprintResult === undefined) ||
           (includeQualifying && qualifyingResult === undefined) ? (
-            <p className="px-4 py-10 text-center text-sm text-text-muted">
+            <p className="px-4 py-10 text-center font-bold text-text-muted">
               Loading practice results…
             </p>
           ) : (

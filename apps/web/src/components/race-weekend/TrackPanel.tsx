@@ -56,8 +56,9 @@ export function TrackPanel({
   }
 
   return (
-    <div className="mx-auto max-w-(--page-max) md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-14 md:px-4 md:py-14">
-      <div className="sticky top-(--nav-height) z-10 border-b-4 border-ink bg-page px-4 py-2 md:top-[calc(var(--nav-height)+1.5rem)] md:order-2 md:self-start md:rounded-3xl md:border-4 md:p-6">
+    <div className="mx-auto max-w-(--page-max) md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-10 md:px-4 md:py-14 lg:grid-cols-2 lg:gap-14">
+      {/* Night-coloured in either theme, so it restates the night's text. */}
+      <div className="sticky top-(--nav-height) z-10 border-b-4 border-ink bg-page px-4 py-2 [--text-muted:rgb(var(--text-muted-rgb))] [--text:rgb(var(--text-rgb))] md:top-[calc(var(--nav-height)+1.5rem)] md:order-2 md:self-start md:rounded-3xl md:border-4 md:p-6">
         <CircuitLapMap
           lap={lap}
           circuitName={circuitName}

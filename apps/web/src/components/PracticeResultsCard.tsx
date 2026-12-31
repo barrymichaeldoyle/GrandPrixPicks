@@ -1,12 +1,9 @@
 import { api } from '@convex-generated/api';
-import type { Id } from '@convex-generated/dataModel';
 import type { FunctionReturnType } from 'convex/server';
 import {
   formatPracticeLap,
   practiceGapOrLap,
 } from '@grandprixpicks/shared/practice';
-import { useQuery } from '@/integrations/convex/query';
-import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -51,7 +48,6 @@ export function resultsSheetHeading(session: ResultsTab): string {
  * Re-exported for the call sites already importing it from this module; the
  * rule itself is shared with mobile's feed card.
  */
-export { practiceGapOrLap };
 
 /** Local alias: the full-classification table prints the lap on every row. */
 const formatLap = formatPracticeLap;
@@ -90,7 +86,7 @@ export function CompactPracticeRow({
     <div
       className={`grid grid-cols-[1.75rem_auto_minmax(4.5rem,1fr)] items-center gap-1.5 py-1.5 sm:gap-2 ${pad}`}
     >
-      <span className="gpp-mono text-xs font-semibold text-text-muted">
+      <span className="text-sm font-black text-text-muted tabular-nums">
         P{entry.position}
       </span>
       {/* Grid items stretch by default, which turned the chip into a wide
@@ -105,7 +101,7 @@ export function CompactPracticeRow({
           prerenderTooltip={false}
         />
       </span>
-      <span className="gpp-mono min-w-0 text-right text-xs font-semibold whitespace-nowrap text-text">
+      <span className="min-w-0 text-right text-sm font-bold whitespace-nowrap text-text tabular-nums">
         {figure ?? practiceGapOrLap(entry)}
       </span>
     </div>
@@ -147,7 +143,7 @@ function CompactCompetitiveRow({
 }) {
   return (
     <div className="grid grid-cols-[1.75rem_auto_minmax(4.5rem,1fr)] items-center gap-1.5 px-2 py-1.5 sm:gap-2 sm:px-3">
-      <span className="gpp-mono text-xs font-semibold text-text-muted">
+      <span className="text-sm font-black text-text-muted tabular-nums">
         P{position}
       </span>
       <span className="justify-self-start">
@@ -160,7 +156,7 @@ function CompactCompetitiveRow({
           prerenderTooltip={false}
         />
       </span>
-      <span className="gpp-mono min-w-0 text-right text-xs font-semibold whitespace-nowrap text-text-muted">
+      <span className="min-w-0 text-right text-sm font-bold whitespace-nowrap text-text-muted">
         {status ? (STATUS_LABELS[status] ?? status.toUpperCase()) : ''}
       </span>
     </div>
@@ -319,7 +315,7 @@ export function PracticeResultsPanel({
       : competitiveResults?.[selectedSession];
   if (!selectedPractice && !selectedCompetitive) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-text-muted">
+      <p className="px-4 py-10 text-center text-lg font-bold">
         Practice results have not been published yet.
       </p>
     );
@@ -328,7 +324,7 @@ export function PracticeResultsPanel({
   return (
     <>
       {availableSessions.length > 1 ? (
-        <div className="border-b border-border p-2">
+        <div className="px-3 pt-3 pb-1">
           <TabSwitch
             value={selectedSession}
             onChange={(session) => {
@@ -418,97 +414,5 @@ export function PracticeResultsPanel({
         ) : null}
       </div>
     </>
-  );
-}
-
-/** "FP3 · Norris fastest" — enough to decide whether it is worth opening. */
-function summarise(results: PracticeResult[]): string | null {
-  const latest = (['fp3', 'fp2', 'fp1'] as const)
-    .map((sessionType) =>
-      results.find((result) => result.sessionType === sessionType),
-    )
-    .find((result) => result !== undefined);
-  if (!latest) {
-    return null;
-  }
-  const leader = latest.entries.find((entry) => entry.position === 1);
-  if (!leader) {
-    return SESSION_LABELS[latest.sessionType];
-  }
-  return `${SESSION_LABELS[latest.sessionType]} · ${leader.displayName} fastest`;
-}
-
-/**
- * The weekend's timing sheets, closed.
- *
- * This used to render open, above the picks, as a full-width twenty-two row
- * classification. That put the least urgent thing on the page in front of the
- * most urgent one: someone landing here wants to make or check their picks,
- * and practice times are what you consult *while* deciding, not what you came
- * for. So it sits at the bottom now, shut, behind a summary line that says
- * whether there is anything new in it.
- *
- * Opening is client state only, deliberately not persisted: the default is the
- * one that keeps the page short, and a reader who wants the full sheet has the
- * practice page linked inside.
- */
-export function PracticeResultsCard({
-  raceId,
-  raceSlug,
-}: {
-  raceId: Id<'races'>;
-  raceSlug: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const results = useQuery(api.practiceResults.getPracticeResultsForRace, {
-    raceId,
-  });
-  if (!results || results.length === 0) {
-    return null;
-  }
-
-  const summary = summarise(results);
-
-  return (
-    <section
-      className="mt-5 overflow-hidden rounded-sm border border-border bg-surface-elevated"
-      data-testid="practice-results"
-    >
-      <button
-        type="button"
-        onClick={() => {
-          const next = !open;
-          setOpen(next);
-          if (next) {
-            captureAnalyticsEvent('session_results_expanded', {
-              race_slug: raceSlug,
-            });
-          }
-        }}
-        aria-expanded={open}
-        aria-controls="session-results-panel"
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted/40"
-      >
-        <span className="min-w-0">
-          <span className="block text-xs font-medium text-text-muted">
-            Session results
-          </span>
-          <span className="mt-0.5 block truncate text-sm font-semibold text-text">
-            {summary ?? 'Practice, sprint and qualifying times'}
-          </span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-accent">
-          {open ? 'Hide' : 'Show'}
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
-          />
-        </span>
-      </button>
-      {open ? (
-        <div id="session-results-panel" className="border-t border-border">
-          <PracticeResultsPanel results={results} layout="compact" />
-        </div>
-      ) : null}
-    </section>
   );
 }

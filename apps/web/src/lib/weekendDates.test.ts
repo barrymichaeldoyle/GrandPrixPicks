@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { weekendDates } from './weekendDates';
 
-const at = (iso: string) => Date.parse(iso);
+function at(iso: string) {
+  return Date.parse(iso);
+}
 
 describe('weekendDates', () => {
   it('runs from the first session to the race', () => {

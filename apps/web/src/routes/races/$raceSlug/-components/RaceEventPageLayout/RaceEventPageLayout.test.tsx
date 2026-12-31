@@ -1,23 +1,23 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RaceEventPageLayout } from './RaceEventPageLayout';
 
 vi.mock('@/components/RaceDetailHeader', () => ({
-  RaceDetailHeader: () => <h1>Race</h1>,
-}));
-vi.mock('@/components/WeekendScheduleList', () => ({
-  WeekendScheduleList: () => <section>Schedule</section>,
+  RaceDetailHeader: ({ entry }: { entry?: ReactNode }) => (
+    <>
+      <h1>Race</h1>
+      {entry}
+    </>
+  ),
 }));
 
-function pageProps(): ComponentProps<typeof RaceEventPageLayout> {
+type Props = ComponentProps<typeof RaceEventPageLayout>;
+
+function pageProps(): Props {
   return {
-    race: { status: 'upcoming' } as ComponentProps<
-      typeof RaceEventPageLayout
-    >['race'],
-    isNextRace: true,
-    isPredictable: true,
+    race: { status: 'upcoming' } as Props['race'],
     viewer: { isSignedIn: false, isAuthLoaded: true },
     isPredictionsLoading: false,
     weekendStatus: {
@@ -39,61 +39,89 @@ function pageProps(): ComponentProps<typeof RaceEventPageLayout> {
     onSelectedSessionChange: () => {},
     sessionTabOptions: [],
     showSessionTabs: false,
-    initialTop5Content: <section>Start picks</section>,
-    top5MainContent: <section>Try picks</section>,
-    h2hContent: null,
-    h2hResultsContent: <section>Published results</section>,
+    sessions: <section>Timetable</section>,
+    results: <section>Published results</section>,
   };
 }
 
-describe('open race page priorities', () => {
-  it('places the signed-out pick entry before the schedule', () => {
-    const html = renderToStaticMarkup(<RaceEventPageLayout {...pageProps()} />);
-    expect(html.indexOf('Try picks')).toBeLessThan(html.indexOf('Schedule'));
+function render(props: Props) {
+  return renderToStaticMarkup(<RaceEventPageLayout {...props} />);
+}
+
+/** Every one of them is on the page, in this order. */
+function expectOrder(html: string, words: readonly string[]) {
+  const found = words.map((word) => html.indexOf(word));
+  expect(found).not.toContain(-1);
+  expect(found).toEqual([...found].sort((a, b) => a - b));
+}
+
+describe('race page order', () => {
+  it('puts the way in above one timetable while the race is open', () => {
+    const html = render({
+      ...pageProps(),
+      entry: <button>Pick your 5</button>,
+    });
+    expectOrder(html, ['Pick your 5', 'Timetable']);
+    expect(html.match(/Timetable/g)).toHaveLength(1);
+    expect(html).not.toContain('Published results');
   });
 
-  it('keeps the initial signed-in entry before reference content', () => {
-    const props = pageProps();
-    props.viewer.isSignedIn = true;
-    const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
-    expect(html.indexOf('Start picks')).toBeLessThan(html.indexOf('Schedule'));
-  });
-
-  it.each([true, false])(
-    'puts the entry above one weekend timetable (signed in %s)',
-    (isSignedIn) => {
-      const props = pageProps();
-      props.viewer.isSignedIn = isSignedIn;
-      props.weekendScheduleContent = <section>Timetable</section>;
-      const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
-      const entry = html.indexOf(isSignedIn ? 'Start picks' : 'Try picks');
-      expect(entry).toBeGreaterThan(-1);
-      expect(entry).toBeLessThan(html.indexOf('Timetable'));
-      expect(html.match(/Timetable/g)).toHaveLength(1);
-      expect(html).not.toContain('Schedule');
-    },
-  );
-
-  it('shows a published session result while later sessions remain open', () => {
+  it('shows a published session while later sessions remain open', () => {
     const props = pageProps();
     props.weekendStatus.hasPublishedResults = true;
     props.schedule.isPublished = () => true;
-    const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
+    props.picks = <section>Open picks</section>;
+    const html = render(props);
     expect(html).toContain('Published results');
-    expect(html).not.toContain('Try picks');
+    expect(html).not.toContain('Open picks');
   });
 
-  it('places published results above the report on a finished race', () => {
+  it('shows the picks for a session that has no result yet', () => {
+    const props = pageProps();
+    props.weekendStatus.hasPublishedResults = true;
+    props.picks = <section>Open picks</section>;
+    const html = render(props);
+    expect(html).toContain('Open picks');
+    expect(html).not.toContain('Published results');
+  });
+
+  it('runs result, weekend, everyone, picks, news, track, next round', () => {
     const props = pageProps();
     props.race.status = 'finished';
-    props.isPredictable = false;
     props.weekendStatus.hasPublishedResults = true;
     props.schedule.isPublished = () => true;
-    props.raceReportContent = <p>Race report</p>;
-    const html = renderToStaticMarkup(<RaceEventPageLayout {...props} />);
-    expect(html.indexOf('Published results')).toBeGreaterThan(-1);
-    expect(html.indexOf('Published results')).toBeLessThan(
-      html.indexOf('Race report'),
-    );
+    const html = render({
+      ...props,
+      points: <p>42 points</p>,
+      board: <p>Everyone</p>,
+      allPicks: <p>All picks</p>,
+      startingGrid: <p>The grid</p>,
+      report: <p>Race report</p>,
+      news: <p>News</p>,
+      track: <p>The track</p>,
+      closing: <p>Next round</p>,
+    });
+    expectOrder(html, [
+      'Timetable',
+      '42 points',
+      'Published results',
+      'Everyone',
+      'All picks',
+      'The grid',
+      'Race report',
+      'News',
+      'The track',
+      'Next round',
+    ]);
+  });
+
+  it('holds the picks, not the public page, while sign-in resolves', () => {
+    const props = pageProps();
+    props.viewer.isAuthLoaded = false;
+    props.picks = <section>Open picks</section>;
+    const html = render({ ...props, news: <p>News</p> });
+    expect(html).toContain('race-page-loading');
+    expect(html).not.toContain('Open picks');
+    expectOrder(html, ['Timetable', 'News']);
   });
 });

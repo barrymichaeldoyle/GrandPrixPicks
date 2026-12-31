@@ -2,12 +2,15 @@ import { useRef } from 'react';
 
 import { CodePlate } from '@/components/night/CodePlate';
 import { DriverHelmet } from '@/components/night/DriverHelmet';
+import { ScoringPolicyNote } from '@/components/ScoringPolicyNote';
 import {
   GridRowNote,
   isPitLaneStart,
   type GridNewsLink,
   type StartingGridEntry,
 } from '@/components/StartingGridTable';
+
+import { newsListMentionsGridPenalty } from '@/lib/newsGridPenalty';
 
 import type { NewsItem } from './newsItem';
 import { newsAnchor } from './newsItem';
@@ -72,6 +75,11 @@ export function WeekendStartingGrid({
           </article>
         );
       })}
+      {/* The news list carries this note, unless the grid is the only story. */}
+      {grids.length === items.length &&
+      newsListMentionsGridPenalty([...items]) ? (
+        <ScoringPolicyNote className="mx-auto max-w-(--page-max) px-4 text-sm text-text-muted" />
+      ) : null}
     </div>
   );
 }
@@ -106,7 +114,7 @@ function StaggeredGrid({
               <span className="absolute top-3 left-0.5 text-[0.9375rem] leading-none font-black">
                 {isPitLaneStart(entry.note) ? 'PL' : entry.position}
               </span>
-              <span className="relative mx-auto -mb-2 block w-12.5 md:w-14.5">
+              <span className="relative mr-0.5 -mb-2 ml-auto block w-12.5 md:w-14.5">
                 <DriverHelmet
                   code={entry.code}
                   team={entry.team}

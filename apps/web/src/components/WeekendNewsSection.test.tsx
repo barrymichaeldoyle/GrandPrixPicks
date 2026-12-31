@@ -12,6 +12,8 @@ vi.mock('@/components/ScoringPolicyNote', () => ({
 }));
 
 const { WeekendNewsSection } = await import('./WeekendNewsSection');
+const { WeekendStartingGrid } =
+  await import('./race-weekend/WeekendStartingGrid');
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -41,7 +43,15 @@ const item = {
 };
 
 function render(items: Parameters<typeof WeekendNewsSection>[0]['items']) {
-  act(() => root.render(<WeekendNewsSection items={items} />));
+  // The grid is drawn above the news, from the same stories.
+  act(() =>
+    root.render(
+      <>
+        <WeekendStartingGrid items={items} />
+        <WeekendNewsSection items={items} />
+      </>,
+    ),
+  );
 }
 
 const gridItem = {
@@ -102,11 +112,16 @@ describe('WeekendNewsSection grid links', () => {
     expect(container.textContent).toContain('3-place penalty');
   });
 
-  it('reminds the reader that a penalty does not rewrite qualifying', () => {
-    render([gridItem, penaltyItem]);
-    expect(container.textContent).toContain(
-      'Grid penalties don’t change qualifying results.',
-    );
+  it.each([
+    ['with its story', [gridItem, penaltyItem]],
+    ['with the grid alone', [gridItem]],
+  ])('says once that a penalty does not rewrite qualifying, %s', (_, items) => {
+    render(items);
+    expect(
+      container.textContent?.match(
+        /Grid penalties don’t change qualifying results\./g,
+      ),
+    ).toHaveLength(1);
   });
 });
 
@@ -116,7 +131,7 @@ describe('WeekendNewsSection source date', () => {
       { ...item, sourcePublishedAt: Date.parse('2026-09-05T09:30:00Z') },
     ]);
     const time = container.querySelector('time');
-    expect(time?.textContent).toContain('5 Sept 2026');
+    expect(time?.textContent).toBe('5 Sept');
     // The machine-readable half. A date a reader can see and a crawler cannot
     // parse is half the reason this field exists.
     expect(time?.getAttribute('datetime')).toBe('2026-09-05');
@@ -160,29 +175,39 @@ describe('WeekendNewsSection fold', () => {
   }));
 
   function folded() {
-    return [...container.querySelectorAll('details article[id^="news-"]')].map(
-      (card) => card.id,
+    return [
+      ...container.querySelectorAll('div[hidden] > article[id^="news-"]'),
+    ].map((card) => card.id);
+  }
+
+  function moreButton() {
+    return [...container.querySelectorAll('button')].find((button) =>
+      button.textContent?.endsWith(' more'),
     );
   }
 
-  it('shows the newest six and folds the rest', () => {
+  it('shows the newest six and folds the rest behind one button', () => {
     render(many);
     expect(folded()).toEqual(['news-story-6', 'news-story-7', 'news-story-8']);
-    expect(container.querySelector('summary')?.textContent).toContain(
-      '3 earlier stories',
-    );
-    // Folded, not dropped: the server HTML still carries every card.
+    expect(moreButton()?.textContent).toBe('3 more');
+    // Folded, not dropped: the server HTML still carries every story.
     expect(container.textContent).toContain('Story 8');
+    act(() => moreButton()?.click());
+    expect(folded()).toEqual([]);
+    expect(moreButton()).toBeUndefined();
   });
 
   it('draws no fold when everything fits', () => {
     render(many.slice(0, 6));
-    expect(container.querySelector('details')).toBeNull();
+    expect(folded()).toEqual([]);
+    expect(moreButton()).toBeUndefined();
   });
 
   it('keeps a grid, and the cards it links to, out of the fold', () => {
     render([...many, gridItem, penaltyItem]);
-    expect(folded()).not.toContain('news-monza-starting-grid');
+    expect(
+      container.querySelector('#news-monza-starting-grid')?.closest('[hidden]'),
+    ).toBeNull();
     expect(folded()).not.toContain('news-piastri-monza-grid-penalty');
   });
 });
@@ -202,7 +227,12 @@ describe('WeekendNewsSection fold and shared links', () => {
         headline: `Story ${index}`,
       })),
     );
-    expect(container.querySelector('details')?.open).toBe(true);
+    const story = container.querySelector('#news-story-8');
+    expect(story?.closest('[hidden]')).toBeNull();
+    expect(story?.querySelector('button')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   });
 
   // A client navigation from the landing page's headlines is `pushState`, which
@@ -237,10 +267,10 @@ describe('WeekendNewsSection store card', () => {
     }));
   }
 
-  it('closes the grid with one store card', () => {
+  it('closes the news with one store card', () => {
     render(stories(2));
-    expect(storeCard()).toBeDefined();
-    expect(container.querySelector('article:last-of-type')).toBe(storeCard());
+    const cards = [...container.querySelectorAll('article')];
+    expect(cards.at(-1)).toBe(storeCard());
   });
 
   it('can present an archive recap without a competing store card', () => {
@@ -262,56 +292,41 @@ describe('WeekendNewsSection store card', () => {
     ).not.toBeNull();
     expect(storeCard()).toBeUndefined();
   });
-
-  it('takes both columns when one cell would leave the last row half empty', () => {
-    // Six stories is the usual lead: a seventh cell would sit beside a hole.
-    render(stories(6));
-    expect(storeCard()?.className).toContain('sm:col-span-2');
-  });
-
-  it('widens a lone card rather than leave a hole beside the grid card', () => {
-    render([...stories(3), gridItem]);
-    function card(key: string) {
-      return container.querySelector(`#news-${key}`);
-    }
-    expect(card('story-2')?.className).toContain('sm:col-span-2');
-    expect(card('story-0')?.className).not.toContain('sm:col-span-2');
-  });
-
-  it('takes one cell when that fills the last row', () => {
-    render(stories(5));
-    expect(storeCard()?.className).not.toContain('sm:col-span-2');
-  });
 });
 
-describe('WeekendNewsSection phone fold', () => {
+describe('WeekendNewsSection story rows', () => {
   function toggle(key: string) {
     return container.querySelector<HTMLButtonElement>(`#news-${key} h3 button`);
   }
+  function body(key: string) {
+    return container.querySelector<HTMLElement>(
+      `[id="${toggle(key)?.getAttribute('aria-controls')}"]`,
+    );
+  }
 
-  it('folds a story behind its headline until it is tapped', () => {
+  it('keeps a story behind its headline until it is tapped', () => {
     render([item]);
-    const button = toggle(item.key);
-    expect(button?.getAttribute('aria-expanded')).toBe('false');
-    const body = container.querySelector(`#news-${item.key} h3 + div`);
-    expect(body?.className).toContain('max-sm:hidden');
-    // Folded, not dropped: the story is in the HTML for a crawler.
-    expect(body?.textContent).toContain(item.body);
+    expect(toggle(item.key)?.getAttribute('aria-expanded')).toBe('false');
+    expect(body(item.key)?.hidden).toBe(true);
+    // Closed, not dropped: the story is in the HTML for a crawler.
+    expect(body(item.key)?.textContent).toContain(item.body);
 
-    act(() => button?.click());
+    act(() => toggle(item.key)?.click());
     expect(toggle(item.key)?.getAttribute('aria-expanded')).toBe('true');
-    expect(
-      container.querySelector(`#news-${item.key} h3 + div`)?.className,
-    ).not.toContain('max-sm:hidden');
+    expect(body(item.key)?.hidden).toBe(false);
   });
 
-  it('never folds a grid, or the card a shared link points at', () => {
+  it('never folds a grid, and opens the story a shared link points at', () => {
     window.history.replaceState(null, '', `/#news-${penaltyItem.key}`);
     Element.prototype.scrollIntoView = vi.fn();
     render([gridItem, penaltyItem, item]);
     expect(toggle(gridItem.key)).toBeNull();
-    expect(toggle(penaltyItem.key)).toBeNull();
-    expect(toggle(item.key)).not.toBeNull();
+    expect(container.textContent).toContain(gridItem.body);
+    expect(body(penaltyItem.key)?.hidden).toBe(false);
+    expect(body(item.key)?.hidden).toBe(true);
+    // The reader can still close it.
+    act(() => toggle(penaltyItem.key)?.click());
+    expect(body(penaltyItem.key)?.hidden).toBe(true);
     window.history.replaceState(null, '', '/');
   });
 });

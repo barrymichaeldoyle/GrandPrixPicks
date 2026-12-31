@@ -317,7 +317,6 @@ export function PicksCallToAction({
           open
           onClose={() => setPicksOpen(false)}
           title={`Your ${resolvedVenue ?? 'weekend'} Top 5`}
-          subtitle="Applies to every session this weekend"
         >
           <div className="pb-4 text-left sm:pb-0">
             <ErrorBoundary>

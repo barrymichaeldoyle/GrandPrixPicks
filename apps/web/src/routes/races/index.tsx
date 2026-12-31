@@ -3,12 +3,12 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/Button/Button';
 import { DevNowPanel } from '@/components/DevNowPanel';
+import { PageHeader } from '@/components/PageHeader';
 import { RaceCard } from '@/components/RaceCard';
+import { TabSwitch } from '@/components/TabSwitch';
 import { SHOW_DEV_TIME_CONTROLS } from '@/lib/devFlags';
 import { routeQuery } from '@/lib/routeQuery';
 import { isSeasonOver } from '@/lib/seasonOver';
@@ -19,7 +19,6 @@ import {
   siteConfig,
 } from '@/lib/site';
 import { useNow } from '@/lib/testing/now';
-import { PageHeader } from '@/components/PageHeader';
 
 export const Route = createFileRoute('/races/')({
   component: RacesPage,
@@ -137,183 +136,74 @@ function RacesPage() {
     }
     return !isCompleted && (nextRace == null || race.round >= nextRace.round);
   });
-  const completedCount = orderedRaces.filter(
-    (race) => race.status === 'finished' || race.status === 'cancelled',
-  ).length;
-  const upcomingCount = orderedRaces.filter(
-    (race) =>
-      race.status !== 'finished' &&
-      race.status !== 'cancelled' &&
-      (nextRace == null || race.round >= nextRace.round),
-  ).length;
-
-  // When predictions open for a race = previous non-cancelled race's start
-  function getPredictionOpenAt(race: (typeof races)[0]) {
-    if (race.round <= 1) {
-      return null;
-    }
-    const prev = races
-      .filter(
-        (r) =>
-          r.season === race.season &&
-          r.round < race.round &&
-          r.status !== 'cancelled',
-      )
-      .sort((a, b) => b.round - a.round)
-      .at(0);
-    return prev !== undefined ? prev.raceStartAt : null;
-  }
-
   const featuredRace =
     nextRace ??
     orderedRaces.find((race) => race.status !== 'cancelled') ??
     null;
-  const displayedFeaturedRace = displayedRaces.find(
-    (race) => race._id === nextRace?._id,
-  );
-  const compactRaces = displayedFeaturedRace
-    ? displayedRaces.filter((race) => race._id !== displayedFeaturedRace._id)
-    : displayedRaces;
-
   return (
     <>
-      <div className="min-h-screen">
-        <div className="mx-auto max-w-5xl px-4 py-6">
-          {races.length === 0 ? (
-            <div className="py-16 text-center">
-              <Calendar className="mx-auto mb-4 h-16 w-16 text-text-muted" />
-              <h2 className="mb-2 text-xl font-semibold text-text">
-                No races scheduled yet
-              </h2>
-              <p className="text-text-muted">
-                Check back soon for the {season} race calendar
-              </p>
-            </div>
-          ) : (
-            <div className="reveal-up reveal-delay-2">
-              <PageHeader
-                title={`${season} race calendar`}
-                subtitle={
-                  seasonOver
-                    ? `The ${season} season is over.`
-                    : 'Pick the top five before each session locks.'
-                }
-                actionsPlacement="below"
-                actions={
-                  <div
-                    className="grid grid-cols-3 gap-1 rounded-sm bg-surface-sunken p-1 sm:max-w-md"
-                    role="group"
-                    aria-label="Filter races"
-                  >
-                    <Button
-                      type="button"
-                      variant="tab"
-                      size="tab"
-                      active={view === 'upcoming'}
-                      aria-pressed={view === 'upcoming'}
-                      onClick={() => setView('upcoming')}
-                    >
-                      Upcoming
-                      <span className="ml-1 hidden text-xs opacity-75 sm:inline">
-                        {upcomingCount}
-                      </span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="tab"
-                      size="tab"
-                      active={view === 'completed'}
-                      aria-pressed={view === 'completed'}
-                      onClick={() => setView('completed')}
-                    >
-                      Completed
-                      <span className="ml-1 hidden text-xs opacity-75 sm:inline">
-                        {completedCount}
-                      </span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="tab"
-                      size="tab"
-                      active={view === 'all'}
-                      aria-pressed={view === 'all'}
-                      onClick={() => setView('all')}
-                    >
-                      All
-                      <span className="ml-1 hidden text-xs opacity-75 sm:inline">
-                        {orderedRaces.length}
-                      </span>
-                    </Button>
-                  </div>
-                }
+      <div className="mx-auto max-w-(--page-max) px-4 py-6 md:py-10">
+        <PageHeader
+          title={`${season} race calendar`}
+          subtitle={seasonOver ? `The ${season} season is over.` : undefined}
+          actionsPlacement="trailing"
+          actions={
+            orderedRaces.length > 0 ? (
+              <TabSwitch
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'upcoming', label: 'Upcoming' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'all', label: 'All' },
+                ]}
+                className="flex gap-1 self-start sm:self-auto"
+                buttonClassName="flex-1"
+                ariaLabel="Filter races"
               />
-              {displayedFeaturedRace ? (
-                <div className="mb-6">
-                  <p className="mb-2 text-xs font-semibold text-text-muted">
-                    Next event
-                  </p>
-                  <RaceCard
-                    race={displayedFeaturedRace}
-                    isNext
-                    predictionOpenAt={getPredictionOpenAt(
-                      displayedFeaturedRace,
-                    )}
-                  />
-                </div>
-              ) : null}
+            ) : undefined
+          }
+        />
+        {orderedRaces.length === 0 ? (
+          <p className="night-panel px-5 py-10 text-center text-xl font-black">
+            No races scheduled yet
+          </p>
+        ) : (
+          <ol className="space-y-2 md:space-y-2.5">
+            {displayedRaces.map((race) => (
+              <li key={race._id}>
+                <RaceCard race={race} isNext={race._id === nextRace?._id} />
+              </li>
+            ))}
+          </ol>
+        )}
 
-              {compactRaces.length > 0 ? (
-                <div className="grid gap-1">
-                  {compactRaces.map((race) => (
-                    <RaceCard
-                      key={race._id}
-                      race={race}
-                      compact
-                      predictionOpenAt={getPredictionOpenAt(race)}
-                    />
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          )}
-
-          {/*
-            Every round, linked, regardless of which tab is showing. The card
-            grid above renders the selected filter only, so on a default load a
-            crawler sees the upcoming races and nothing else, and a completed
-            round would drop out of the crawlable site. It used to lean on the
-            practice pages for that, which is one reason they were kept long
-            after nobody read them; this list does the job on its own.
-          */}
-          {orderedRaces.length > 0 ? (
-            <nav
-              aria-label="All rounds"
-              className="mt-10 border-t border-border pt-6"
-            >
-              <h2 className="font-title text-xl font-semibold text-text">
-                Every round of the {season} season
-              </h2>
-              <p className="mt-1 text-sm text-text-muted">
-                Session times, results and the picks you made, round by round.
-              </p>
-              {/* 24px rows are fine under a mouse and tight under a thumb,
-                  so coarse pointers get 44px rows and drop the gap. */}
-              <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 pointer-coarse:gap-y-0">
-                {orderedRaces.map((race) => (
-                  <li key={race._id}>
-                    <Link
-                      to="/races/$raceSlug"
-                      params={{ raceSlug: race.slug }}
-                      className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-                    >
-                      Round {race.round}: {race.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
-        </div>
+        {/*
+          Every round, linked, regardless of which tab is showing. The rows
+          above follow the selected filter, so on a default load a crawler sees
+          the upcoming races and nothing else, and a completed round would drop
+          out of the crawlable site.
+        */}
+        {orderedRaces.length > 0 ? (
+          <nav aria-label="All rounds" className="mt-12">
+            <h2 className="text-xl font-black">Every round</h2>
+            {/* 24px rows are fine under a mouse and tight under a thumb,
+                so coarse pointers get 44px rows and drop the gap. */}
+            <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 pointer-coarse:gap-y-0">
+              {orderedRaces.map((race) => (
+                <li key={race._id}>
+                  <Link
+                    to="/races/$raceSlug"
+                    params={{ raceSlug: race.slug }}
+                    className="night-link pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                  >
+                    Round {race.round}: {race.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
       </div>
       {SHOW_DEV_TIME_CONTROLS ? (
         <DevNowPanel race={featuredRace} now={now} />

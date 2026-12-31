@@ -110,20 +110,23 @@ export function RaceEventPageLayout({
 
   const bands = [
     report || news ? (
-      <div className="mx-auto max-w-(--page-max) space-y-8 px-4 py-9 md:py-14">
+      <div
+        key="news"
+        className="mx-auto max-w-(--page-max) space-y-8 px-4 py-9 md:py-14"
+      >
         {report}
         {news}
       </div>
     ) : null,
     track || context ? (
-      <>
+      <Fragment key="track">
         {track}
         {context ? (
           <div className="mx-auto max-w-(--page-max) space-y-10 px-4 pb-10 empty:hidden md:pb-14">
             {context}
           </div>
         ) : null}
-      </>
+      </Fragment>
     ) : null,
   ].filter((band) => band !== null);
 

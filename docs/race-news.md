@@ -68,14 +68,12 @@ weekend card flag the item on the Race tab and leave Qualifying alone, which is
 
 ### What `driverCodes` and `team` actually do
 
-They set the card's team colour, through one shared rule
-(`newsTeam` in `packages/shared/src/newsTeam.ts`), on every surface
-(`WeekendNewsSection` on the write-up, `RaceNewsItem` in the feed, the landing
-hero). `team` wins when set; otherwise the card takes the team every named
-driver drives for; drivers from two teams, or none, leave it neutral. Codes do
-not draw driver badges: those were deliberately removed, and the colour is
-what replaced them, so a run of news reads as a Ferrari story then a Williams
-one rather than as grey blocks.
+`team` is worked out through one shared rule (`newsTeam` in
+`packages/shared/src/newsTeam.ts`): `team` wins when set; otherwise it is the
+team every named driver drives for; drivers from two teams, or none, leave it
+empty. Neither field picks the card's picture. On the write-up, in the feed
+(`RaceNewsItem`) and in the landing hero that is `NewsArt`, which draws who the
+headline names (`newsSubject`). Codes do not draw driver badges.
 
 A one-team story that names no driver on the grid needs `team`, or it stays
 grey. Herta is not in `drivers`, so a story about him and Cadillac carries

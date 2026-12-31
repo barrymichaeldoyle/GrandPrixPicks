@@ -60,7 +60,6 @@ import { TrackStory } from '@/components/race-weekend/TrackStory';
 import { CircuitDrawing } from '@/components/race-weekend/CircuitDrawing';
 import { WeekendStartingGrid } from '@/components/race-weekend/WeekendStartingGrid';
 import { RaceVideoLinks } from '@/components/RaceVideoLinks';
-import { TEMP_PREVIEW_NEWS } from './-components/TEMP-PREVIEW-news';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { PreSeasonTesting } from '@/components/race-weekend/PreSeasonTesting';
@@ -236,7 +235,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         // The writing about the circuit, and a weekend page's map, from the
         // server: in the bundle they put all 24 circuits in every visitor's
         // download (`lib/circuitContent.ts`). Keyed by slug, so first wave.
-        loadRaceCircuitContent(params.raceSlug === 'abu-dhabi-2026' ? 'abu-dhabi-2027' : params.raceSlug /* TEMP-PREVIEW */).catch(nonEssential),
+        loadRaceCircuitContent(params.raceSlug).catch(nonEssential),
       ]);
       if (!race) {
         // `/races/melbourne`, `/races/albert-park`, `/races/australia`: the
@@ -270,12 +269,10 @@ export const Route = createFileRoute('/races/$raceSlug/')({
             routeQuery(api.races.listRaces, {}),
           ),
         );
-        if (params.raceSlug === 'abu-dhabi-2026') {
-          // TEMP-PREVIEW
-        } else if (retiredTo === '/races') {
+        if (retiredTo === '/races') {
           throw redirect({ to: '/races', statusCode: 301 });
         }
-        if (retiredTo && retiredTo !== '/races' && params.raceSlug !== 'abu-dhabi-2026') { // TEMP-PREVIEW
+        if (retiredTo) {
           throw redirect({
             to: '/races/$raceSlug',
             params: retiredTo,
@@ -619,18 +616,9 @@ function LeaderboardLink({ raceId }: { raceId: string }) {
 
 function RaceNotFound() {
   return (
-    <div className="min-h-full">
-      <div className="mx-auto max-w-4xl p-4">
-        <BackToRacesLink />
-        <div className="py-16 text-center">
-          <h1 className="mb-2 text-2xl font-semibold text-text">
-            Race not found
-          </h1>
-          <p className="text-text-muted">
-            This race doesn't exist or has been removed.
-          </p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-(--page-max) px-4 py-6">
+      <BackToRacesLink />
+      <h1 className="night-title mt-6">Race not found</h1>
     </div>
   );
 }
@@ -820,7 +808,7 @@ function RaceDetailPage() {
     drivers,
     trackTimeZone,
     weather: weekend?.weather ?? null,
-    news: race.slug === 'abu-dhabi-2026' ? TEMP_PREVIEW_NEWS : (weekend && (liveNews ?? weekend.news)) || null,
+    news: (weekend && (liveNews ?? weekend.news)) || null,
     now,
     championship: weekend?.championship ?? null,
     testing: liveTesting ?? weekend?.testing ?? null,

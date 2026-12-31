@@ -163,15 +163,21 @@ describe('WeekendWeatherHours', () => {
 
     const container = document.createElement('div');
     container.innerHTML = html;
-    const rows = container.querySelectorAll('dl > div');
+    const rows = container.querySelectorAll('ol > li');
     expect(rows).toHaveLength(5);
     for (const row of rows) {
-      expect(row.querySelector('dt')).not.toBeNull();
-      expect(row.querySelector('.race-forecast')).not.toBeNull();
       expect(row.querySelector('time')).not.toBeNull();
     }
+    // Practice 1 has run, so the forecast no longer covers it.
+    expect([...rows].map((row) => row.querySelector('svg') !== null)).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+    ]);
     expect(rows[3].textContent).toContain('Qualifying');
-    expect(rows[3].textContent).toContain('Sat 5 Sept, 16:00');
+    expect(rows[3].textContent).toMatch(/Sat 5 Sept.*16:00/);
     expect(html).toMatch(
       /aria-hidden="true">(Stormy|Wet|Showers|Windy|Hot|Cold|Dry)</,
     );

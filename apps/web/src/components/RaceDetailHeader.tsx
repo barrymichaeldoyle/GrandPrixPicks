@@ -69,7 +69,9 @@ export function RaceDetailHeader({
         >
           {name}
           {suffix ? (
-            <span className="block pt-1 text-[0.42em] [word-spacing:0.12em]">{suffix}</span>
+            <span className="block pt-1 text-[0.42em] [word-spacing:0.12em]">
+              {suffix}
+            </span>
           ) : null}
         </h1>
         <p className="mt-3 flex items-center gap-2.5 text-xl font-bold md:mt-4 md:text-[1.625rem]">

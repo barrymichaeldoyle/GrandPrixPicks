@@ -531,76 +531,83 @@ export function RaceEventPage({
         }
         picks={
           showPicks ? (
-            <div className="space-y-8">
-              <section data-testid="race-top5-section">
-                {showFollowPrompt && (
-                  <div className="mb-4">
-                    <FollowXPrompt
-                      onDismiss={() => setShowFollowPrompt(false)}
-                    />
-                  </div>
-                )}
-                {canEnterLate ? (
-                  <StartPicksCta
-                    icon={Trophy}
-                    description={`${SESSION_LABELS[selectedSession]} is still open.`}
-                    actionLabel="Pick your 5"
-                    onStart={() => setTop5StartTarget('late')}
-                    data-testid="top5-start-button"
-                  />
-                ) : (
-                  <>
-                    <div className="mb-3 flex items-center gap-2.5">
-                      <h3 className="text-xl font-black">Top 5</h3>
-                      {/* Locked shows as the absence of Edit, not as a badge. */}
-                      {canEditSelectedSession ? (
-                        <Button
-                          variant="text"
-                          size="inline"
-                          leftIcon={Pencil}
-                          onClick={() =>
-                            onTop5EditingSessionChange(selectedSession)
-                          }
-                          title={`Edit ${SESSION_LABELS[selectedSession]} Top 5 Predictions`}
-                          data-testid="top5-edit-button"
-                        >
-                          <span className="hidden sm:inline">Edit</span>
-                        </Button>
-                      ) : null}
+            // Side by side only while the board is not taking the other half.
+            <div className="lg:[&_.lg\:grid-cols-2]:grid-cols-1">
+              <div
+                className={`grid gap-x-12 gap-y-8 ${
+                  hasPublishedResults ? '' : 'lg:grid-cols-[1fr_1fr]'
+                }`}
+              >
+                <section data-testid="race-top5-section" className="min-w-0">
+                  {showFollowPrompt && (
+                    <div className="mb-4">
+                      <FollowXPrompt
+                        onDismiss={() => setShowFollowPrompt(false)}
+                      />
                     </div>
-                    {scoreCard}
-                  </>
-                )}
-                {/* Once the entry is complete this button moves into the H2H
+                  )}
+                  {canEnterLate ? (
+                    <StartPicksCta
+                      icon={Trophy}
+                      description={`${SESSION_LABELS[selectedSession]} is still open.`}
+                      actionLabel="Pick your 5"
+                      onStart={() => setTop5StartTarget('late')}
+                      data-testid="top5-start-button"
+                    />
+                  ) : (
+                    <>
+                      <div className="mb-3 flex items-center gap-2.5">
+                        <h3 className="text-xl font-black">Top 5</h3>
+                        {/* Locked shows as the absence of Edit, not as a badge. */}
+                        {canEditSelectedSession ? (
+                          <Button
+                            variant="text"
+                            size="inline"
+                            leftIcon={Pencil}
+                            onClick={() =>
+                              onTop5EditingSessionChange(selectedSession)
+                            }
+                            title={`Edit ${SESSION_LABELS[selectedSession]} Top 5 Predictions`}
+                            data-testid="top5-edit-button"
+                          >
+                            <span className="hidden sm:inline">Edit</span>
+                          </Button>
+                        ) : null}
+                      </div>
+                      {scoreCard}
+                    </>
+                  )}
+                  {/* Once the entry is complete this button moves into the H2H
                     section's share row, so the block ends in one cluster of
                     actions rather than one stranded under each half. */}
-                {canSharePicks && !entryComplete && (
-                  <div className="mt-3">{top5ShareButton}</div>
-                )}
-              </section>
-              {hasH2HPredictions || hasPredictions ? (
-                <section data-testid="race-h2h-section">
-                  <H2HSectionComponent
-                    race={race}
-                    selectedSession={selectedSession}
-                    editingSession={h2hEditing.session}
-                    onEditingSessionChange={h2hEditing.onSessionChange}
-                    canManagePredictions={canManagePredictions}
-                    onEditingDirtyChange={h2hEditing.onDirtyChange}
-                    hasUnsavedEditingChanges={h2hEditing.hasUnsavedChanges}
-                    showRandomizeButton={!hasH2HPredictions}
-                    hasPredictions={hasPredictions}
-                    hasH2HPredictions={hasH2HPredictions}
-                    initialPicksOpen={h2hInitialPicksOpen}
-                    onInitialPicksOpenChange={setH2hInitialPicksOpen}
-                    shareSlot={
-                      canSharePicks && entryComplete
-                        ? top5ShareButton
-                        : undefined
-                    }
-                  />
+                  {canSharePicks && !entryComplete && (
+                    <div className="mt-3">{top5ShareButton}</div>
+                  )}
                 </section>
-              ) : null}
+                {hasH2HPredictions || hasPredictions ? (
+                  <section data-testid="race-h2h-section" className="min-w-0">
+                    <H2HSectionComponent
+                      race={race}
+                      selectedSession={selectedSession}
+                      editingSession={h2hEditing.session}
+                      onEditingSessionChange={h2hEditing.onSessionChange}
+                      canManagePredictions={canManagePredictions}
+                      onEditingDirtyChange={h2hEditing.onDirtyChange}
+                      hasUnsavedEditingChanges={h2hEditing.hasUnsavedChanges}
+                      showRandomizeButton={!hasH2HPredictions}
+                      hasPredictions={hasPredictions}
+                      hasH2HPredictions={hasH2HPredictions}
+                      initialPicksOpen={h2hInitialPicksOpen}
+                      onInitialPicksOpenChange={setH2hInitialPicksOpen}
+                      shareSlot={
+                        canSharePicks && entryComplete
+                          ? top5ShareButton
+                          : undefined
+                      }
+                    />
+                  </section>
+                ) : null}
+              </div>
             </div>
           ) : undefined
         }
@@ -673,12 +680,12 @@ export function RaceEventPage({
         title={
           top5OverlaySession
             ? `${SESSION_LABELS[top5OverlaySession]}: Top 5`
-            : 'Top 5 Predictions'
+            : 'Your Top 5'
         }
         subtitle={
           top5OverlaySession
             ? 'Applies to this session only'
-            : 'Applies to every session this weekend'
+            : undefined
         }
       >
         {/* The overlay body has no mobile bottom padding (see PicksFocusOverlay);

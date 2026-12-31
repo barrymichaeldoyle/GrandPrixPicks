@@ -2574,6 +2574,24 @@
       "expiresAt": "2027-01-02T12:00:00.000Z",
       "status": "sent",
       "bufferPostId": "6b352c8ebb0f54f22d60a08c"
+    },
+    {
+      "id": "3c29979c9950fa2b9dd552d838bca5666dada0fdf19e65870d1107ff7ad75b29",
+      "deployment": "prod",
+      "organizationId": "64f9a17b902afdecc48c8d02",
+      "channelId": "6a6f4b8a99afb44349e9c0f4",
+      "stories": [
+        {
+          "raceSlug": null,
+          "key": "red-bull-ford-engine-progress-without-aduo",
+          "revision": "442df900e8224ede8df20f0890dd3b290956f0ee73a9925fa01daba38760412a"
+        }
+      ],
+      "text": "Red Bull's engine took big steps in 2026 with no hardware changes allowed. Ford says the gains came from energy management and holding performance steady across temperatures.",
+      "link": "https://www.autosport.com/f1/news/how-red-bull-made-major-strides-with-its-f1-engine-without-aduo-upgrades/10885705/",
+      "dueAt": "2026-12-31T17:15:00.000Z",
+      "expiresAt": "2027-01-02T12:00:00.000Z",
+      "status": "creating"
     }
   ]
 }

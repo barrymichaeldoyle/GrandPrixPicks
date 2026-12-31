@@ -163,7 +163,7 @@ const timeline = [
 
 function ResultsPolicyPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-5xl px-4 py-6">
         <PageHeader
           title="How results and penalties are scored"

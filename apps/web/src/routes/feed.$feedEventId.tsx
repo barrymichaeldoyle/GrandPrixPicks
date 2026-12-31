@@ -73,7 +73,7 @@ function FeedEventPage() {
   const isNews = feedEvent?.event.type === 'race_news';
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-2xl px-4 py-8">
         {isSignedIn && !isNews ? (
           <div className="mb-5">

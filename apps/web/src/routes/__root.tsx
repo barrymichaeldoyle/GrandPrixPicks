@@ -31,6 +31,7 @@ import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { MobileTabBar } from '@/components/MobileTabBar';
+import { NightBackdrop } from '@/components/night/NightBackdrop';
 import { NavigationProgress } from '@/components/NavigationProgress';
 import { PendingPickSubmitter } from '@/components/PendingPickSubmitter';
 import {
@@ -88,6 +89,7 @@ import { useInAppView } from '@/hooks/useInAppView';
 import { showsGlobalFooter } from '@/lib/globalFooter';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { seasonPicksPhase } from '@grandprixpicks/shared/startLights';
+import { nightBackdropVariant } from '@/lib/nightBackdropVariant';
 import { isNotificationArrival } from '@/lib/notificationArrival';
 import { setDefaultPageCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
@@ -278,31 +280,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
     links: [
       ...clerkOriginHints(loaderData?.initialAuth.isSignedIn ?? false),
-      // Only the faces that paint above the fold get preloaded, because a face
-      // discovered from @font-face sits three hops deep (document → CSS →
-      // font) and swaps in ~1.4s on a cold mobile load. Above the fold that is
-      // Archivo for all UI text, Plex Mono 400 for the countdown and driver
-      // codes (the countdown asks for 300, and with no 300 face CSS matching
-      // resolves it up to 400), and Plex Mono 600 for the position badges.
-      // Plex Mono 500 is points-only, which is always below the fold, so it
-      // loads on demand.
+      // The one face, preloaded: discovered from @font-face it sits three hops
+      // deep (document, CSS, font) and swaps in ~1.4s on a cold mobile load.
       {
         rel: 'preload',
-        href: '/fonts/archivo-latin-var.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'preload',
-        href: '/fonts/ibm-plex-mono-400-latin.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'preload',
-        href: '/fonts/ibm-plex-mono-600-latin.woff2',
+        href: '/fonts/rubik-latin-var.woff2',
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
@@ -414,10 +396,7 @@ function RootDocument({ children }: PropsWithChildren) {
         <HeadContent />
       </head>
       <body>
-        {/* The screen-blended atmosphere field and grain overlay that used to
-            sit here are gone: backgrounds are flat colour in this system, and
-            a full-viewport gradient is the single biggest thing standing
-            between the app and "calm". */}
+        <NightBackdrop variant={nightBackdropVariant(pathname)} />
         <AppMotionProvider>
           <ServerNowProvider serverNow={serverNow}>
             <InitialAuthProvider value={initialAuth}>
@@ -438,7 +417,7 @@ function RootDocument({ children }: PropsWithChildren) {
                   <AppShell>
                     <a
                       href="#main-content"
-                      className="sr-only focus:not-sr-only focus:absolute focus:z-[9999] focus:rounded-sm focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2 focus:text-text"
+                      className="sr-only focus:not-sr-only focus:absolute focus:z-[9999] focus:rounded-md focus:border-4 focus:border-ink focus:bg-text focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
                     >
                       Skip to main content
                     </a>
@@ -1000,16 +979,14 @@ function RuntimeBootCurtain() {
       aria-live="polite"
     >
       <Loader2
-        className="h-8 w-8 animate-spin text-accent motion-reduce:animate-none"
+        className="h-10 w-10 animate-spin text-accent motion-reduce:animate-none"
+        strokeWidth={3.5}
         aria-hidden
       />
       {/* Server and client pick independently, so a hydrated load can disagree
           on which line is up. Both are valid, so keep the server's rather than
           warning about it. */}
-      <p
-        className="text-xs font-medium text-text-muted"
-        suppressHydrationWarning
-      >
+      <p className="text-sm font-bold text-text" suppressHydrationWarning>
         {phrase}
       </p>
     </div>

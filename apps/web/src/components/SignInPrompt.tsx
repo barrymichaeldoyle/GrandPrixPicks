@@ -65,18 +65,16 @@ export function SignInPrompt({
   const warmHandlers = useClerkWarmHandlers();
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       {/* Same frame as every other page container, so the stripe, the panel
           and the footer columns all land on one left edge. */}
       <div className="mx-auto w-full max-w-(--page-max) px-4 py-10 sm:py-14">
         {/* Same rail track as the grid below, so the next-event panel and the
             public links form one column down the right of the page. */}
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <header className="night-field px-4 py-5 sm:px-6 sm:py-6">
+          <header className="night-field">
             <p className="gpp-label">{eyebrow}</p>
-            <h1 className="night-title mt-2 max-w-3xl text-white">
-              {title}
-            </h1>
+            <h1 className="night-title mt-2 max-w-3xl">{title}</h1>
             {meta ? (
               <p className="gpp-reading-meta mt-2 text-text-muted">{meta}</p>
             ) : null}
@@ -140,14 +138,12 @@ export function SignInPrompt({
         <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section>
             <h2 className="gpp-label">Behind sign-in</h2>
-            {/* Dashed hairline is the system's "awaiting input", which is what
-                a gate is. That carries the withheld meaning on its own: an
-                earlier version put a mono "--" in a right-hand column to stand
-                for the figure you would see signed in, and it just read as
-                four rows of stray punctuation. */}
-            <ul className="gpp-empty mt-3 divide-y divide-border rounded-lg">
+            <ul className="night-panel mt-3 divide-y divide-border overflow-hidden">
               {behind.map((row) => (
-                <li key={row} className="px-4 py-3 text-sm text-text">
+                <li
+                  key={row}
+                  className="px-4 py-3 text-base font-bold text-text"
+                >
                   {row}
                 </li>
               ))}

@@ -1,15 +1,10 @@
 /**
- * The brand mark: three bars descending like a timing tower, sheared -12deg to
- * echo the signature stripe.
+ * The brand mark: three bars like a timing tower, leaning -12deg.
  *
  * Authored in the Claude Design project (`assets/mark.svg`) and inlined here
  * rather than loaded as an image so it inherits `currentColor` — the mark is
  * accent-on-page in the header, but takes the surrounding colour anywhere else
  * (a disabled state, a print stylesheet) without needing a second file.
- *
- * The -12deg shear is safe here in a way it is not for `.gpp-stripe`: this is a
- * fixed 60x40 viewBox, so the displacement is bounded by the artwork rather
- * than by whatever height a container happens to be.
  */
 export function BrandMark({ className = '' }: { className?: string }) {
   return (

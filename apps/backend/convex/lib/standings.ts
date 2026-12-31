@@ -1,7 +1,7 @@
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
-import { toUserIdentity } from './userIdentity';
+import { toUserIdentity, type UserIdentity } from './userIdentity';
 import { isFamilyPlayer } from './familyPlayers';
 
 export const STANDINGS_SYNC_BATCH_SIZE = 200;
@@ -12,11 +12,7 @@ export const STANDINGS_SYNC_STEPS = [
 ] as const;
 
 export type StandingsSyncStep = (typeof STANDINGS_SYNC_STEPS)[number];
-export type StandingsSyncFields = {
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
-};
+export type StandingsSyncFields = UserIdentity;
 
 export function normalizeStandingsSyncFields(
   fields: StandingsSyncFields,
@@ -30,6 +26,12 @@ export function normalizeStandingsSyncFields(
   }
   if (fields.avatarUrl !== undefined) {
     normalized.avatarUrl = fields.avatarUrl;
+  }
+  if (fields.helmetColor !== undefined) {
+    normalized.helmetColor = fields.helmetColor;
+  }
+  if (fields.carColor !== undefined) {
+    normalized.carColor = fields.carColor;
   }
   return normalized;
 }

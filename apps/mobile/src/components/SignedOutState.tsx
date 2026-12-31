@@ -1,6 +1,8 @@
 import { READABLE_COLUMN } from '../lib/layout';
 import { useSignInSheet } from '../lib/useSignInSheet';
 import { ScrollView, Text, View } from '../tw';
+import { nightPanel } from './night/classes';
+import { NightTitle } from './ui/Night';
 import { PrimaryButton } from './ui/PrimaryButton';
 
 type Props = { title: string; description: string };
@@ -8,15 +10,12 @@ type Props = { title: string; description: string };
 export function SignInPanel({ title, description }: Props) {
   const openSignIn = useSignInSheet();
   return (
-    <View className="gap-4 bg-row p-4">
+    <View className={`gap-4 p-4 ${nightPanel}`}>
       <View className="gap-1">
-        <Text
-          accessibilityRole="header"
-          className="text-foreground text-lg font-bold"
-        >
-          {title}
+        <NightTitle compact>{title}</NightTitle>
+        <Text className="text-foreground text-[16px] leading-[22px]">
+          {description}
         </Text>
-        <Text className="text-muted text-sm leading-5">{description}</Text>
       </View>
       <PrimaryButton
         label="Sign in or create an account"
@@ -29,7 +28,7 @@ export function SignInPanel({ title, description }: Props) {
 export function SignedOutState(props: Props) {
   return (
     <ScrollView
-      className="flex-1 bg-page"
+      className="flex-1"
       contentContainerClassName="p-4"
       contentContainerStyle={READABLE_COLUMN}
     >

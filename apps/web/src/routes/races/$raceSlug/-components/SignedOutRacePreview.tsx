@@ -59,7 +59,7 @@ export function SignedOutRacePreview({
             type="button"
             {...warmHandlers}
             onClick={() => requestSignIn()}
-            className="min-h-11 text-sm font-medium text-[#1738aa] underline-offset-2 hover:underline"
+            className="min-h-11 text-sm font-medium text-text underline-offset-2 hover:underline"
           >
             Already playing? Sign in
           </button>

@@ -16,8 +16,7 @@ const NICKNAME_MAX_LENGTH = 20;
 
 const SAVE_ERROR = 'That change was not saved. Try again.';
 
-const INPUT_CLASS =
-  'w-full rounded-sm border border-border bg-page px-3 py-2 text-text placeholder:text-text-muted/50 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none';
+const INPUT_CLASS = 'night-input w-full px-3 py-2';
 
 type FamilyPlayer = {
   _id: Id<'users'>;

@@ -73,7 +73,7 @@ const DISCLOSURE = 'We earn a commission on purchases made through this link.';
  * `wide` takes both grid columns, for when a single cell would leave the
  * grid's last row half empty.
  *
- * Eleven team colours in the house lean are the card's picture: the grid is
+ * Eleven team colours are the card's picture: the grid is
  * what the store sells, and it is the one decoration that needs no asset.
  *
  * `storePage` is the race's slug. When the store sells merch named for the
@@ -88,22 +88,19 @@ const DISCLOSURE = 'We earn a commission on purchases made through this link.';
 export function RaceWriteupStoreCard({
   wide = false,
   storePage,
-  leanClassName = '',
   placement = 'news',
 }: {
   wide?: boolean;
   storePage?: string;
   /** Where the card sits, for the click event. */
   placement?: StorePlacement;
-  /** Which way the edge bar leans, from the grid that places this card. */
-  leanClassName?: string;
 }) {
   const products = useStoreProducts(storePage);
   const hasProducts = products.length > 0;
 
   return (
     <article
-      className={`flex flex-col bg-accent p-4 text-text-on-accent sm:p-6 ${leanClassName} ${
+      className={`flex flex-col bg-accent p-4 text-text-on-accent sm:p-6 ${
         wide
           ? hasProducts
             ? 'sm:col-span-2'
@@ -138,7 +135,7 @@ export function RaceWriteupStoreCard({
             {Object.entries(TEAM_COLORS).map(([team, colour]) => (
               <span
                 key={team}
-                className="h-7 w-3.5 [clip-path:polygon(var(--stripe-lean)_0,100%_0,calc(100%-var(--stripe-lean))_100%,0_100%)]"
+                className="h-7 w-4 rounded-sm border-2 border-ink"
                 style={{ background: colour }}
               />
             ))}

@@ -153,7 +153,7 @@ function SourceSettings() {
           onChange={(event) => setFeedUrl(event.target.value)}
         />
         <button
-          className="rounded bg-blue-600 px-4 py-2"
+          className="night-btn night-btn-md"
           disabled={busy}
           type="submit"
         >
@@ -428,7 +428,7 @@ function ProposalCard({
           Reject
         </button>
         <button
-          className="rounded bg-blue-600 px-4 py-2"
+          className="night-btn night-btn-md"
           disabled={busy}
           onClick={() => void decide('publish')}
         >

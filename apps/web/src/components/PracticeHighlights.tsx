@@ -27,9 +27,7 @@ function HighlightRow({ entry }: { entry: PracticeResult['entries'][number] }) {
   // `card`: these rows run the width of the block on a phone, where it bleeds
   // to the glass, so the tighter gutter left the position and the time on the
   // edge of the screen and out of line with the headings above them.
-  return (
-    <CompactPracticeRow entry={entry} size="md" fill="sunken" gutter="card" />
-  );
+  return <CompactPracticeRow entry={entry} size="md" gutter="card" />;
 }
 
 function practiceWeatherFact(
@@ -115,7 +113,7 @@ function SessionColumn({
  * Group sessions newest-first so stacked screens lead with the latest result.
  *
  * A hairline between FP1 and FP2 did not split them: two six-row stacks just
- * looked like one list that wrapped. `.gpp-column-split` is the same cut the
+ * looked like one list that wrapped. The ink column is the same cut the
  * compact classification already uses between P1–P11 and P12–P22.
  *
  * Once FP3 is published it gets the full first row. The two Friday sessions
@@ -266,7 +264,8 @@ export function PracticeHighlights({
               </div>
               {split ? (
                 <div
-                  className="gpp-column-split hidden sm:col-start-2 sm:row-start-1 sm:block"
+                  data-column-split
+                  className="hidden w-1 bg-ink sm:col-start-2 sm:row-start-1 sm:block"
                   aria-hidden
                 />
               ) : null}

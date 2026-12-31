@@ -52,13 +52,8 @@ export function GuestWeekendNews({
         return {
           id: item.key,
           story,
-          render: (foldable: boolean, reverse: boolean) => (
-            <RaceNewsCard
-              foldable={foldable}
-              grouped
-              reverse={reverse}
-              story={story}
-            />
+          render: (foldable: boolean) => (
+            <RaceNewsCard foldable={foldable} grouped story={story} />
           ),
         };
       })}

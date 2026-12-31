@@ -9,8 +9,7 @@ import { captureAnalyticsEvent } from '@/lib/analytics';
 
 const FAILED = 'You weren’t added to the list. Try again.';
 
-const fieldClass =
-  'w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none';
+const fieldClass = 'night-input w-full px-3 py-2 text-base';
 
 /**
  * The waiting list on `/f1-news-api` (`docs/news-api.md`). No account: the

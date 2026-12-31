@@ -145,7 +145,7 @@ export function EmailSaveDialog({
   }
 
   const inputClass =
-    'mt-1.5 block min-h-11 w-full rounded-sm border border-border bg-page px-3 text-base text-text placeholder:text-text-muted/60 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none disabled:opacity-60';
+    'night-input mt-1.5 block min-h-11 w-full px-3 text-base disabled:opacity-60';
 
   return createPortal(
     <div

@@ -14,20 +14,15 @@ type BadgeVariant =
   | 'finished'
   | 'cancelled';
 
-const successBadgeStyles =
-  'bg-success-muted text-success border border-success/30';
-const mutedBadgeStyles =
-  'bg-surface-elevated text-text-muted border border-border';
-
 const variantStyles: Record<BadgeVariant, string> = {
-  sprint: 'bg-sprint/15 text-sprint-text border border-sprint-border/45',
-  upcoming: successBadgeStyles,
-  not_yet_open: mutedBadgeStyles,
-  locked: 'border border-warning/50 bg-warning-muted text-warning',
+  sprint: 'bg-sprint-text text-ink',
+  upcoming: 'bg-success-muted text-success',
+  not_yet_open: 'bg-panel text-text-muted',
+  locked: 'bg-warning-muted text-warning',
   // Amber, not red: a cancelled race is information, not an alarm.
-  cancelled: 'border border-error/50 bg-error-muted text-error',
-  submitted: successBadgeStyles,
-  finished: mutedBadgeStyles,
+  cancelled: 'bg-error-muted text-error',
+  submitted: 'bg-success-muted text-success',
+  finished: 'bg-panel text-text-muted',
 };
 
 const statusIcons: Record<
@@ -75,10 +70,8 @@ export function Badge({ variant, icon, children }: BadgeProps) {
   const label = children ?? defaultLabel;
 
   return (
-    // A status badge is a micro label: 2px radius (pill is reserved for the
-    // 5px team dot), sentence case. Statuses are three words max.
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-1 text-xs font-medium ${variantStyles[variant]}`}
+      className={`night-chip shrink-0 px-2 py-1 text-xs ${variantStyles[variant]}`}
     >
       {showIcon}
       {label}

@@ -63,7 +63,7 @@ function MyPredictionsPage() {
   // Signed in but no username — can't redirect to profile
   if (me && !me.username) {
     return (
-      <div className="bg-page">
+      <div>
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"

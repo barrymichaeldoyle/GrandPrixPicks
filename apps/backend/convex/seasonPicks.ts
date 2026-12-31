@@ -28,6 +28,8 @@ import {
   teammateChoiceValidator,
   teammatePickValidator,
 } from './lib/seasonPicksValidators';
+import { toPlayerColors, type PlayerColors } from './lib/userIdentity';
+import { paintIdValidator } from './lib/validators';
 import { getHiddenUserIds } from './moderation';
 import schema from './schema';
 
@@ -392,6 +394,8 @@ export const getSeasonPicksBoard = query({
           userId: v.id('users'),
           username: v.union(v.string(), v.null()),
           avatarUrl: v.union(v.string(), v.null()),
+          helmetColor: v.optional(paintIdValidator),
+          carColor: v.optional(paintIdValidator),
           rank: v.union(v.number(), v.null()),
           topFive: v.array(v.id('drivers')),
           teammatePicks: v.array(teammatePickValidator),
@@ -430,16 +434,18 @@ export const getSeasonPicksBoard = query({
       .withIndex('by_season', (q) => q.eq('season', target.season))
       .take(MAX_SEASON_PICKS_ON_BOARD);
 
-    const entries: Array<{
-      userId: Id<'users'>;
-      username: string | null;
-      avatarUrl: string | null;
-      rank: number | null;
-      topFive: Id<'drivers'>[];
-      teammatePicks: TeammatePick[];
-      score: SeasonPickScore | null;
-      submittedAt: number;
-    }> = [];
+    const entries: Array<
+      PlayerColors & {
+        userId: Id<'users'>;
+        username: string | null;
+        avatarUrl: string | null;
+        rank: number | null;
+        topFive: Id<'drivers'>[];
+        teammatePicks: TeammatePick[];
+        score: SeasonPickScore | null;
+        submittedAt: number;
+      }
+    > = [];
     for (const row of rows) {
       if (hidden.has(row.userId)) {
         continue;
@@ -452,6 +458,7 @@ export const getSeasonPicksBoard = query({
         userId: row.userId,
         username: user.username ?? null,
         avatarUrl: user.avatarUrl ?? null,
+        ...toPlayerColors(user),
         rank: null,
         topFive: row.topFive,
         teammatePicks: row.teammatePicks,

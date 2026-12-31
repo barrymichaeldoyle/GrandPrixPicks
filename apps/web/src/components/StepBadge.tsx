@@ -7,10 +7,8 @@ import { Check } from 'lucide-react';
 export function StepBadge({ step, done }: { step: number; done: boolean }) {
   return (
     <span
-      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-        done
-          ? 'bg-accent text-text-on-accent'
-          : 'border border-border-strong bg-surface text-xs font-semibold text-text-muted'
+      className={`night-ball h-8 w-8 text-sm ${
+        done ? 'bg-button-accent' : 'bg-panel text-text'
       }`}
       // `role="img"`, because ARIA prohibits `aria-label` on a plain span: a
       // span has no role, and a label on a roleless element is discarded. The
@@ -21,7 +19,7 @@ export function StepBadge({ step, done }: { step: number; done: boolean }) {
       role="img"
       aria-label={done ? `Step ${step}, done` : `Step ${step}, not done`}
     >
-      {done ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : step}
+      {done ? <Check size={16} strokeWidth={4} aria-hidden="true" /> : step}
     </span>
   );
 }

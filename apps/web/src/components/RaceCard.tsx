@@ -142,9 +142,7 @@ export function RaceCard({
           : isMutedPastRace
             ? 'border-border opacity-60 hover:border-border-strong focus-visible:border-border-strong'
             : isNext
-              ? // The next race is the thing that matters on this page, so it
-                // gets the stripe rather than a brighter border.
-                'gpp-stripe border-border hover:border-border-strong'
+              ? 'border-accent'
               : 'border-border hover:border-border-strong focus-visible:border-border-strong'
       }`}
     >

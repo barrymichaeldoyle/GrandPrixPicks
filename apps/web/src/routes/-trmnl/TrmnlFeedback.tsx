@@ -155,7 +155,7 @@ export function TrmnlFeedback() {
             rows={4}
             required
             placeholder="What would make this better on your TRMNL?"
-            className="w-full resize-y rounded-sm border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+            className="night-input w-full resize-y px-3 py-2 text-base"
           />
           {error && (
             <p className="text-sm text-error" aria-live="assertive">

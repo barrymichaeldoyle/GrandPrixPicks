@@ -49,15 +49,15 @@ export function OpenF1FallbackPanel({
   livePreview: LivePreview | null;
 }) {
   return (
-    <div className="mb-4 rounded-lg border border-sky-500/30 bg-sky-500/10 p-4">
+    <div className="mb-4 rounded-lg border border-border bg-surface-muted p-4">
       <div className="flex items-start gap-3">
         {openF1Fallback.poll?.status === 'polling' ? (
-          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-sky-400" />
+          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-text-muted" />
         ) : (
-          <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-sky-400" />
+          <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-text-muted" />
         )}
         <div className="min-w-0">
-          <p className="text-sm font-medium text-sky-200">
+          <p className="text-sm font-medium text-text">
             OpenF1 fallback:{' '}
             {openF1Fallback.poll?.status.replaceAll('_', ' ') ?? 'scheduled'}
           </p>

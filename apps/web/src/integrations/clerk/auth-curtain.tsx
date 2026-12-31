@@ -303,16 +303,14 @@ function SigningInCurtain({ label }: { label: string }) {
       aria-live="polite"
     >
       <Loader2
-        className="h-8 w-8 animate-spin text-accent motion-reduce:animate-none"
+        className="h-10 w-10 animate-spin text-accent motion-reduce:animate-none"
+        strokeWidth={3.5}
         aria-hidden
       />
       {/* The label can be a randomly picked pit-lane line, which the server and
           the client choose independently. Keep whichever one is already on
           screen. */}
-      <p
-        className="text-xs font-medium text-text-muted"
-        suppressHydrationWarning
-      >
+      <p className="text-sm font-bold text-text" suppressHydrationWarning>
         {label}
       </p>
     </div>

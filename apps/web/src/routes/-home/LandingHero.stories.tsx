@@ -110,7 +110,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (
-      <div className="bg-page">
+      <div>
         <Story />
       </div>
     ),

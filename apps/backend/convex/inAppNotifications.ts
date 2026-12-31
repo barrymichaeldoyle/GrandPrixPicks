@@ -110,9 +110,27 @@ export const getMyNotifications = query({
 
     const result = await scoped.paginate(args.paginationOpts);
 
+    // Only new-follower rows show a player, so only they cost a read, once per
+    // follower on the page. Colours are read live, not frozen like the name.
+    const actorIds = [
+      ...new Set(result.page.flatMap((row) => row.actorUserId ?? [])),
+    ];
+    const actors = new Map(
+      await Promise.all(
+        actorIds.map(async (id) => [id, await ctx.db.get(id)] as const),
+      ),
+    );
+
     return {
       ...result,
-      page: result.page,
+      page: result.page.map((row) => {
+        const actor = row.actorUserId && actors.get(row.actorUserId);
+        return {
+          ...row,
+          actorHelmetColor: actor?.helmetColor,
+          actorCarColor: actor?.carColor,
+        };
+      }),
     };
   },
 });

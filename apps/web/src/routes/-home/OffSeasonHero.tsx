@@ -77,15 +77,15 @@ export function OffSeasonHero({
         aria-labelledby="landing-hero-title"
         data-landing-hero-cta="true"
       >
-        <div className="season-grid">
+        <div>
           <div className="landing-frame grid grid-cols-1 items-center gap-10 py-9 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
             <div>
-              <p className="gpp-mono flex items-center gap-3 text-xs font-semibold tracking-widest text-white uppercase before:h-3 before:w-5 before:-skew-x-20 before:bg-accent">
+              <p className="gpp-mono flex items-center gap-3 text-xs font-semibold text-white before:h-3 before:w-5 before:bg-accent">
                 {nextSeason} · F1 predictions
               </p>
               <h1
                 id="landing-hero-title"
-                className="mt-4 text-[clamp(1.875rem,9.5vw,4.75rem)] leading-[0.96] font-black tracking-display text-balance wrap-anywhere text-white uppercase italic lg:text-[clamp(3rem,5.25vw,4.75rem)]"
+                className="mt-4 text-[clamp(1.875rem,9.5vw,4.75rem)] leading-[0.96] font-black tracking-display text-balance wrap-anywhere text-white lg:text-[clamp(3rem,5.25vw,4.75rem)]"
               >
                 {seasonPicks?.phase === 'open' ? (
                   <>

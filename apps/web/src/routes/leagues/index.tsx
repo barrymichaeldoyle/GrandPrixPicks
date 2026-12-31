@@ -362,7 +362,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                 onChange={(e) => setDiscoverQuery(e.target.value)}
                 aria-label="Search public leagues"
                 placeholder="Search public leagues..."
-                className="w-full rounded-lg border border-border bg-surface py-2 pr-3 pl-9 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                className="night-input w-full py-2 pr-3 pl-9 text-base"
               />
             </div>
 

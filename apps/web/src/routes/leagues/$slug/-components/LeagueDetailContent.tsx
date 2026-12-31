@@ -40,7 +40,7 @@ export function LeagueDetailContent({ league }: { league: League }) {
   const isMember = league.viewerRole !== null;
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-4xl px-4 py-6">
         {/* Header */}
         <div className="mb-6">
@@ -218,7 +218,7 @@ function JoinSection({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
                   aria-label="League password"
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-center text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                  className="night-input w-full px-3 py-2 text-center text-base"
                 />
               </div>
             </div>

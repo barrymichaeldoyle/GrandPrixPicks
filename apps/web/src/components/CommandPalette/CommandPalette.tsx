@@ -132,7 +132,7 @@ export function CommandPalette({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 pt-[12vh]"
       onClick={onClose}
     >
       <div
@@ -141,7 +141,7 @@ export function CommandPalette({
         aria-modal="true"
         aria-label="Command palette"
         tabIndex={-1}
-        className="flex max-h-[70vh] w-full max-w-lg flex-col rounded-sm border border-border bg-surface outline-none"
+        className="night-panel flex max-h-[70vh] w-full max-w-lg flex-col overflow-hidden outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <label htmlFor="command-palette-input" className="sr-only">
@@ -170,7 +170,7 @@ export function CommandPalette({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          className="shrink-0 border-b border-border bg-transparent px-4 py-3 text-sm text-text placeholder:text-text-muted focus:outline-none pointer-coarse:text-base"
+          className="shrink-0 border-b-4 border-ink bg-surface-sunken px-4 py-3.5 text-lg font-bold text-text placeholder:text-text-muted focus:outline-none"
         />
 
         <div id={LISTBOX_ID} role="listbox" className="min-h-0 overflow-y-auto">
@@ -183,7 +183,7 @@ export function CommandPalette({
               <div key={section.group} role="group" aria-label={section.group}>
                 <p
                   aria-hidden
-                  className="px-4 pt-3 pb-1 text-xs font-medium text-text-muted"
+                  className="px-4 pt-3 pb-1 text-xs font-bold text-text-muted"
                 >
                   {section.group}
                 </p>
@@ -203,10 +203,8 @@ export function CommandPalette({
                       onMouseMove={() =>
                         setActiveIndex(visibleCommands.indexOf(command))
                       }
-                      className={`cursor-pointer px-4 py-2 text-sm ${
-                        isActive
-                          ? 'bg-surface-muted text-text'
-                          : 'text-text-muted'
+                      className={`mx-1.5 cursor-pointer rounded-md px-2.5 py-2 text-base ${
+                        isActive ? 'bg-text font-bold text-ink' : 'text-text'
                       }`}
                     >
                       {command.label}
@@ -230,7 +228,7 @@ export function CommandPalette({
 
         <p
           aria-hidden
-          className="shrink-0 border-t border-border px-4 py-2 text-xs text-text-muted"
+          className="shrink-0 border-t px-4 py-2 text-xs text-text-muted"
         >
           <kbd className="font-sans">↑↓</kbd> move{' '}
           <kbd className="ml-2 font-sans">↵</kbd> open{' '}

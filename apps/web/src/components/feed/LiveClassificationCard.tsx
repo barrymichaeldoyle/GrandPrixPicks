@@ -99,7 +99,6 @@ function KnockoutRow({
               team={entry.team ?? undefined}
               number={entry.driverNumber}
               size="sm"
-              fill="sunken"
               prerenderTooltip={false}
             />
           </li>
@@ -180,7 +179,6 @@ export function LiveClassificationCard() {
           <CompactPracticeRow
             entry={entry}
             size="md"
-            fill="sunken"
             gutter="card"
             figure={racing ? gapFor.get(entry.driverNumber) : undefined}
           />

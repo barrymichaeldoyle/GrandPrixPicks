@@ -14,17 +14,11 @@ import { APP_NAV_TABS, NavTab } from './NavTab.tsx';
 import { NotificationBell } from './NotificationBell.tsx';
 import { PublicNavigation } from './PublicNavigation';
 
-/**
- * Nav items are sentence case, like every other destination and heading in the
- * app. Uppercase is reserved for the micro label that heads a column or opens a
- * card (`.gpp-label`), and a nav item is neither. Active state is the signature
- * stripe rather than a filled chip — one stripe per container, pinned to the
- * thing that matters.
- */
-export const NAV_LINK_CLASS =
-  'rounded-sm border border-transparent px-3 py-1.5 text-xs font-medium whitespace-nowrap text-text-muted transition-colors duration-150 ease-out hover:bg-surface hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
-export const NAV_LINK_ACTIVE_CLASS =
-  'gpp-stripe rounded-sm border border-transparent px-3 py-1.5 text-xs font-medium whitespace-nowrap text-text transition-colors';
+const NAV_LINK_BASE =
+  'inline-flex min-h-9 items-center rounded-md px-3 py-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 ease-out';
+export const NAV_LINK_CLASS = `${NAV_LINK_BASE} text-text-muted hover:text-text`;
+/** Cream, like every other chosen option. The router appends this. */
+export const NAV_LINK_ACTIVE_CLASS = `${NAV_LINK_BASE} !bg-text !text-ink`;
 
 function DesktopNavLink({
   to,
@@ -104,10 +98,7 @@ export function Header({
   return (
     <header
       data-app-header
-      // Full-bleed, on the page background, with a hairline bottom border and
-      // nothing else — the previous diagonal sheen texture and 2px accent rail
-      // were decoration in empty space, which this direction does not do.
-      className="sticky top-0 z-50 h-(--nav-height) border-b border-border bg-surface-sunken text-text"
+      className="sticky top-0 z-50 h-(--nav-height) border-b-4 border-ink bg-page text-text"
     >
       {/* Same frame as every page container (`max-w-(--page-max) px-4`) so the
           nav tabs sit on the same gutters as the content below. */}
@@ -118,10 +109,8 @@ export function Header({
             // Wide but only as tall as the wordmark, so on a phone the "go
             // home" affordance was a 28px band. The header has room for the
             // full touch target without moving anything.
-            className="group flex shrink-0 items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none pointer-coarse:min-h-11"
+            className="group flex shrink-0 items-center gap-1.5 rounded-md pointer-coarse:min-h-11"
           >
-            {/* The brand mark, replacing the generic Lucide flag. Three bars
-                descending like a timing tower, sheared to echo the stripe. */}
             <BrandMark className="h-5 w-[1.875rem] shrink-0 text-accent" />
             {/* Below 440px the signed-out header hides both wordmarks, and the
                 brand mark is aria-hidden — which left this link with no
@@ -151,7 +140,7 @@ export function Header({
                 destinations are in the bottom bar — so the full wordmark fits
                 from 360px, with the compact one covering 320px-class screens. */}
             <span
-              className={`pr-1 text-lg font-semibold whitespace-nowrap transition-colors group-hover:text-accent ${
+              className={`pr-1 text-lg font-black tracking-tight whitespace-nowrap transition-colors group-hover:text-accent ${
                 showSignedOutNav
                   ? 'gpp-public-wordmark hidden min-[440px]:inline min-[844px]:hidden'
                   : 'min-[360px]:hidden'
@@ -160,7 +149,7 @@ export function Header({
               GP Picks
             </span>
             <span
-              className={`pr-1 text-lg font-semibold whitespace-nowrap transition-colors group-hover:text-accent ${
+              className={`pr-1 text-lg font-black tracking-tight whitespace-nowrap transition-colors group-hover:text-accent ${
                 showSignedOutNav
                   ? 'gpp-public-wordmark-full hidden min-[844px]:inline'
                   : 'hidden min-[360px]:inline'

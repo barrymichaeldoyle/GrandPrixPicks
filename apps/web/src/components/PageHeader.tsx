@@ -28,7 +28,7 @@ type PageHeaderProps = {
   className?: string;
 };
 
-/** Shared title panel for index and reading pages. */
+/** Shared title block for index and reading pages. */
 export function PageHeader({
   title,
   titleLoading = false,
@@ -39,11 +39,11 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const placeholderClass =
-    'block h-9 w-72 max-w-full animate-pulse rounded bg-surface-muted sm:h-10';
-  const subtitleClass = 'mt-2 max-w-2xl text-sm leading-relaxed text-white';
+    'block h-9 w-72 max-w-full animate-pulse rounded-lg bg-surface-hover sm:h-14';
+  const subtitleClass = 'mt-3 max-w-2xl text-base leading-relaxed text-text';
   const copy = (
     <>
-      <h1 className="night-title text-white">
+      <h1 className="night-title">
         {titleLoading ? (
           <>
             <span className="sr-only">{title}</span>
@@ -64,7 +64,7 @@ export function PageHeader({
     </>
   );
   const heading = (
-    <div className="night-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+    <div className="night-field min-w-0 flex-1 pt-2 pb-1">
       {highlight ? (
         <div className="@container">
           <div className="grid items-center gap-5 @lg:grid-cols-[3fr_2fr]">

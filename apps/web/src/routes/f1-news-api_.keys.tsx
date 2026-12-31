@@ -59,8 +59,7 @@ const FREE_TERMS = [
 const CREATE_FAILED = 'The key wasn’t created. Try again.';
 const REVOKE_FAILED = 'The key wasn’t revoked. Try again.';
 
-const fieldClass =
-  'w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none';
+const fieldClass = 'night-input w-full px-3 py-2 text-base';
 const codeClass =
   'gpp-mono overflow-x-auto rounded-md border border-border bg-surface p-4 text-xs leading-relaxed text-text';
 const quietLinkClass =
@@ -131,7 +130,7 @@ function NewsApiKeysContent() {
   }
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
         <PageHeader title="News API keys" />
 

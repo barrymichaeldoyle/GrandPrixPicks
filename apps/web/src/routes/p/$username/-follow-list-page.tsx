@@ -75,7 +75,7 @@ export function FollowListPage({
 
   if (!profile) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-2xl px-4 py-6">
           <NoticeCard
             level="page"
@@ -98,7 +98,7 @@ export function FollowListPage({
   const profileUsername = profile.username ?? username;
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-2xl px-4 py-6">
         <Button
           asChild

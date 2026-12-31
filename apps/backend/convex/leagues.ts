@@ -23,6 +23,7 @@ import {
 } from './lib/leaguePassword';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import { isOwnPick } from './lib/ownPicks';
+import { toPlayerColors } from './lib/userIdentity';
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]*[a-z0-9]$/;
 const RESERVED_LEAGUE_SLUGS = new Set(['create']);
@@ -401,6 +402,7 @@ export const getLeagueMembers = query({
           /** Managed by the viewer, who can remove them from the league. */
           managedByViewer: user?.managedBy === viewer._id,
           avatarUrl: user?.avatarUrl,
+          ...toPlayerColors(user),
           top5Picked:
             args.raceId !== undefined
               ? raceTop5Predictions.has(m.userId)

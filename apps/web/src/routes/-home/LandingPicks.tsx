@@ -535,9 +535,7 @@ export function LandingPicks({
               `aria-labelledby` target and the section's name. */}
           <h2
             id="landing-picks-step-heading"
-            className={
-              cardComplete ? 'sr-only' : 'gpp-display-h2 mt-1 text-text'
-            }
+            className={cardComplete ? 'sr-only' : 'gpp-display-h2 mt-1'}
           >
             {activeStep === 'top5'
               ? 'Choose your Top 5'

@@ -1,6 +1,6 @@
 import { useRouterState } from '@tanstack/react-router';
 /**
- * A thin chartreuse bar along the top edge while a navigation waits on its
+ * A thin yellow bar along the top edge while a navigation waits on its
  * loaders or a route chunk.
  *
  * Without it, a tap on a slow phone connection changed nothing on screen until
@@ -18,7 +18,7 @@ export function NavigationProgress() {
   }
   return (
     <div
-      className="gpp-nav-progress pointer-events-none fixed inset-x-0 top-0 z-[130] h-0.5 overflow-hidden"
+      className="gpp-nav-progress pointer-events-none fixed inset-x-0 top-0 z-[130] h-1 overflow-hidden"
       data-testid="navigation-progress"
       aria-hidden="true"
     >

@@ -5,72 +5,57 @@ import { Children, cloneElement, isValidElement } from 'react';
 
 import { Tooltip } from '@/components/Tooltip';
 
-/**
- * Nothing scales and nothing shifts position on press — the previous
- * `active:translate-y-px` was part of the raised-button look this direction
- * removes. Press is a colour change only, and there is no elevation left to
- * transition.
- */
-const base =
-  'inline-flex items-center justify-center gap-1 rounded-sm font-medium leading-none tracking-tight transition-[color,background-color,border-color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none [&_svg]:block [&_svg]:shrink-0';
+const flat =
+  'inline-flex items-center justify-center rounded-md font-bold leading-none tracking-tight transition-colors duration-150 ease-out';
+
+const icons = '[&_svg]:block [&_svg]:shrink-0';
 
 const variants = {
-  // The accent IS the primary action. Text on accent is near-black, and a
-  // primary button is the one place the accent is allowed to be a large fill.
-  primary:
-    'border border-transparent bg-accent hover:bg-accent-hover active:bg-accent-press text-text-on-accent font-semibold disabled:bg-surface-elevated disabled:text-text-disabled disabled:cursor-not-allowed',
-  // Destructive actions are amber, not red: the only red in this system is a
-  // downward position delta. Outlined at rest so a delete never out-weighs the
-  // primary action beside it, solid once the pointer has committed to it.
-  danger:
-    'border border-error/40 bg-transparent text-error hover:bg-error hover:text-text-on-accent disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-error',
-  saved:
-    'border border-success/30 bg-success-muted text-success cursor-default',
-  loading: 'cursor-wait opacity-70',
-  secondary:
-    'border border-border bg-transparent hover:border-border-strong hover:bg-surface-elevated text-text disabled:opacity-40 disabled:cursor-not-allowed',
-  text: 'border border-transparent bg-transparent text-text-muted hover:bg-surface hover:text-text disabled:text-text-disabled disabled:hover:bg-transparent disabled:cursor-not-allowed',
-  tab: 'border border-transparent text-text-muted hover:bg-surface hover:text-text disabled:bg-transparent disabled:text-text-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-disabled',
+  primary: 'night-btn',
+  /** Amber, not red: red belongs to missed picks. */
+  danger: 'night-btn night-btn-danger',
+  saved: 'night-btn',
+  secondary: 'night-btn night-btn-dark',
+  /** Cream: a second action that still needs to be seen, such as Back. */
+  light: 'night-btn night-btn-light',
+  text: `${flat} text-text-muted hover:bg-surface-hover hover:text-text disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent`,
+  tab: 'night-tog-option disabled:cursor-not-allowed',
 } as const;
 
 /**
- * Heights come from the density tokens: 36px compact, 44px touch target.
+ * Outlined buttons take their shape from `.night-btn-*` in styles.css; the
+ * flat ones have no outline or lip to size.
  *
- * The compact sizes grow to the touch target on coarse pointers. A 36px control
- * is comfortable under a mouse and awkward under a thumb, and the phone is
- * where most of these are actually used, so the density is spent where it buys
- * something rather than applied uniformly. `pointer-coarse` keys off the input
- * device, not the viewport, so a small window on a laptop stays compact and a
- * large tablet does not.
- *
- * Widths are untouched: only the vertical hit area was short.
- *
- * The icon-to-label gap is one step above the base 4px for both standard
- * sizes: at 4px a leading icon reads as glued to the first letter rather than
- * as its own mark. `inline` keeps the tighter base, where the whole control is
- * only slightly bigger than its text.
+ * `sm` grows to the 44px touch target on coarse pointers: 36px is comfortable
+ * under a mouse and awkward under a thumb. `inline` carries the 24px floor
+ * through `gpp-touch-target` on every pointer.
  */
 const sizes = {
-  // `gpp-touch-target` carries the AA floor (24px) on every pointer; the
-  // `pointer-coarse` bump above it goes on to the 44px touch target. Only the
-  // coarse case was handled before, which passed a thumb and failed a mouse on
-  // the same criterion — 2.5.8 is written about pointers, not touch. Measured
-  // at 57x20 for "Edit" on the dashboard, so it was short on the axis the
-  // padding could not fix without making an inline affordance look like a
-  // button.
-  inline:
-    'gpp-touch-target gap-1 rounded-sm px-1.5 py-0.5 text-xs pointer-coarse:min-h-11 pointer-coarse:px-2.5',
-  sm: 'h-9 gap-2 px-4 text-sm pointer-coarse:h-11',
-  md: 'h-11 gap-2 px-5 text-base',
-  tab: 'h-9 rounded-sm px-3 text-sm pointer-coarse:h-11',
+  inline: {
+    outlined: 'night-btn-sm min-h-7 gap-1 px-2 text-xs',
+    flat: 'gpp-touch-target gap-1 px-1.5 py-0.5 text-xs pointer-coarse:min-h-11 pointer-coarse:px-2.5',
+  },
+  sm: {
+    outlined: 'night-btn-sm',
+    flat: 'min-h-9 gap-2 px-3.5 text-sm pointer-coarse:min-h-11',
+  },
+  md: { outlined: 'night-btn-md', flat: 'min-h-11 gap-2 px-5 text-base' },
+  lg: { outlined: 'night-btn-lg', flat: 'min-h-14 gap-2 px-6 text-lg' },
+  tab: { outlined: 'night-btn-sm', flat: '' },
 } as const;
+
+function buttonClasses(variant: ButtonVariant, size: ButtonSize): string {
+  const shape = variant === 'text' || variant === 'tab' ? 'flat' : 'outlined';
+  return `${variants[variant]} ${sizes[size][shape]} ${icons}`;
+}
 
 /** Icon size (px) per button size for consistent alignment. */
 const iconSizes: Record<keyof typeof sizes, number> = {
   inline: 14,
   sm: 16,
   md: 20,
-  tab: 14,
+  lg: 24,
+  tab: 16,
 };
 
 type ButtonVariant = keyof typeof variants;
@@ -120,19 +105,12 @@ function Button({
   // `aria-disabled` plus a swallowed click instead.
   const busyOnly = loading && !disabled && !saved;
 
-  // Selected = raised surface + accent hairline, the system's one selection
-  // treatment. Applied to rows and slots as the stripe instead.
-  const activeStyles =
-    effectiveVariant === 'tab' && active
-      ? 'border border-accent-hairline bg-surface-elevated !text-accent hover:!bg-surface-elevated hover:!text-accent cursor-default pointer-events-none'
-      : '';
-
   const resolvedClassName = [
-    base,
-    sizes[size],
-    variants[effectiveVariant],
-    loading ? variants.loading : '',
-    activeStyles,
+    buttonClasses(effectiveVariant, size),
+    loading ? 'cursor-wait' : '',
+    effectiveVariant === 'tab' && active
+      ? 'pointer-events-none cursor-default'
+      : '',
     tooltip ? undefined : className,
   ]
     .filter(Boolean)
@@ -199,6 +177,8 @@ function Button({
       className={
         tooltip ? `${resolvedClassName} w-full`.trim() : resolvedClassName
       }
+      data-active={variant === 'tab' ? Boolean(active) : undefined}
+      data-saved={saved || undefined}
       {...rest}
       aria-disabled={busyOnly ? true : rest['aria-disabled']}
       aria-busy={loading ? true : rest['aria-busy']}
@@ -229,7 +209,7 @@ export { Button };
 
 /** Class names for styling a link as a primary button (e.g. Link from react-router). */
 export function primaryButtonStyles(size: ButtonSize = 'md'): string {
-  return [base, sizes[size], variants.primary].join(' ');
+  return buttonClasses('primary', size);
 }
 
 /**
@@ -238,5 +218,5 @@ export function primaryButtonStyles(size: ButtonSize = 'md'): string {
  * not compete with it for the accent.
  */
 export function secondaryButtonStyles(size: ButtonSize = 'md'): string {
-  return [base, sizes[size], variants.secondary].join(' ');
+  return buttonClasses('secondary', size);
 }

@@ -66,9 +66,7 @@ export function WeekendSplit({ className }: { className?: string }) {
                 height: CELL,
                 opacity: strengthAt(offset + column * CELL + CELL / 2, width),
                 backgroundColor:
-                  (row + column) % 2 === 0
-                    ? colors.edge
-                    : colors.row,
+                  (row + column) % 2 === 0 ? colors.edge : colors.row,
               }}
             />
           ))}

@@ -75,7 +75,7 @@ export function ProfileSection({
                   onChange={(event) => onDisplayNameChange(event.target.value)}
                   placeholder="Display name"
                   maxLength={50}
-                  className="w-full rounded-sm border border-border bg-page px-3 py-2 text-text placeholder:text-text-muted/50 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                  className="night-input w-full px-3 py-2"
                 />
                 {/* Where a name appears decides whether someone puts their
                     real one in it, so the field has to say. */}
@@ -93,7 +93,7 @@ export function ProfileSection({
                 </label>
                 <div className="flex items-center">
                   <span
-                    className="rounded-l-sm border border-r-0 border-border bg-surface-muted px-3 py-2 text-text-muted"
+                    className="rounded-l-md border border-r-0 border-border-strong bg-surface-muted px-3 py-2 text-text-muted"
                     aria-hidden="true"
                   >
                     @
@@ -106,7 +106,7 @@ export function ProfileSection({
                     placeholder="username"
                     maxLength={30}
                     disabled={isUsernameLocked}
-                    className="w-full rounded-r-sm border border-border bg-page px-3 py-2 text-text placeholder:text-text-muted/50 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                    className="night-input w-full rounded-l-none px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
                 {isUsernameLocked && usernameCooldownUntil && (

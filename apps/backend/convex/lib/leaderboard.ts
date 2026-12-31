@@ -1,30 +1,31 @@
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import type { Id } from '../_generated/dataModel';
+import {
+  toPlayerColors,
+  type PlayerColors,
+  type UserIdentity,
+} from './userIdentity';
 
-type RowBase = {
+type RowBase = UserIdentity & {
   userId: Id<'users'>;
   familyPlayer?: boolean;
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
   totalPoints: number;
   raceCount: number;
 };
 
-type RaceScoreRowBase = {
+type RaceScoreRowBase = UserIdentity & {
   userId: Id<'users'>;
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
   points: number;
   breakdown?: unknown;
 };
 
-type Viewer = {
-  _id: Id<'users'>;
-  username?: string;
-  displayName?: string;
-} | null;
+type Viewer =
+  | (PlayerColors & {
+      _id: Id<'users'>;
+      username?: string;
+      displayName?: string;
+    })
+  | null;
 
 export type RankedRow<T> = T & { rank: number };
 
@@ -103,6 +104,7 @@ export function buildViewerEntryFromRows<T extends RowBase>(
     userId: viewer._id,
     username: viewer.username ?? ANONYMOUS_NAME,
     displayName: viewer.displayName,
+    ...toPlayerColors(viewer),
     points: viewerRanked.totalPoints,
     raceCount: viewerRanked.raceCount,
     isViewer: true,
@@ -119,6 +121,7 @@ export function mapRowsToLeaderboardEntries<T extends RowBase>(
     username: row.username ?? ANONYMOUS_NAME,
     displayName: row.displayName,
     avatarUrl: row.avatarUrl,
+    ...toPlayerColors(row),
     points: row.totalPoints,
     raceCount: row.raceCount,
     isViewer: viewerId ? row.userId === viewerId : false,
@@ -227,6 +230,7 @@ export function mapRaceScoresToLeaderboardEntries<T extends RaceScoreRowBase>(
     username: score.username ?? ANONYMOUS_NAME,
     displayName: score.displayName,
     avatarUrl: score.avatarUrl,
+    ...toPlayerColors(score),
     points: score.points,
     breakdown: score.breakdown,
   }));

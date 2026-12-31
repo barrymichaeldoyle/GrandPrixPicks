@@ -14,6 +14,7 @@ import {
   resolvePlayer,
 } from './lib/familyPlayers';
 import { syncUserToStandings } from './lib/standings';
+import { toPlayerColors } from './lib/userIdentity';
 import { startUserDeletion } from './users';
 
 /**
@@ -41,6 +42,7 @@ export const myFamilyPlayers = query({
         return {
           _id: player._id,
           nickname: player.displayName ?? '',
+          ...toPlayerColors(player),
           leagueIds: memberships.map((membership) => membership.leagueId),
         };
       }),

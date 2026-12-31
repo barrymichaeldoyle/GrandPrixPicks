@@ -89,14 +89,11 @@ describe('H2HMatchupGrid', () => {
       cell.textContent?.includes('Picked'),
     );
 
-    expect(selectedCard?.className).not.toContain('gpp-stripe');
     expect(selectedCard?.className).not.toContain('accent');
     expect(selectedCard?.className).not.toContain('ring-');
-    expect(grid.querySelector('.gpp-stripe')).toBeNull();
   });
 
-  /* The stripe needed a wider left inset to clear it, so picking a driver
-     shifted their name sideways. Both states now share their padding. */
+  /* Picking a driver must not shift their name sideways. */
   it('keeps padding identical between picked and unpicked', () => {
     const grid = renderGrid();
     const cells = [...grid.querySelectorAll('div.rounded-sm.border')];

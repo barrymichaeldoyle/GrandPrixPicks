@@ -87,7 +87,7 @@ export function AppClerkProvider({
         theme: darkMode ? dark : undefined,
         variables: {
           colorPrimary: 'var(--accent)',
-          colorPrimaryForeground: '#ffffff',
+          colorPrimaryForeground: 'var(--text-on-accent)',
           colorDanger: 'var(--error)',
           colorSuccess: 'var(--success)',
           colorWarning: 'var(--warning)',
@@ -100,8 +100,8 @@ export function AppClerkProvider({
           colorInputForeground: 'var(--text)',
           colorRing: 'var(--accent)',
           colorShadow: '#000000',
-          fontFamily: 'inherit',
-          fontFamilyButtons: 'inherit',
+          fontFamily: 'var(--font-ui)',
+          fontFamilyButtons: 'var(--font-ui)',
         },
         elements: clerkElements,
       }}

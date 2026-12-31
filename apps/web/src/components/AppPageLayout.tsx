@@ -170,7 +170,7 @@ export function AppPageLayout({
     : '';
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto w-full max-w-(--page-max) px-4 py-5 sm:py-7">
         <div
           className={`grid gap-4 md:items-start md:gap-6 lg:gap-7 xl:gap-8 ${gridRows} ${gridColumns}`}

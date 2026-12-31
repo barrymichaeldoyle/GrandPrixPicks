@@ -160,7 +160,7 @@ export function TimezoneSelect({
           // hint of what it selects.
           aria-labelledby="timezone-select-label"
           onClick={() => setOpen(!open)}
-          className="flex w-full items-center justify-between gap-2 rounded-sm border border-border bg-page px-3 py-2 text-left text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="night-input flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
         >
           <span>{displayParts.name}</span>
           {displayParts.offset && (
@@ -180,7 +180,7 @@ export function TimezoneSelect({
                 // Not on touch screens: the keyboard opened over the list it
                 // was meant to filter.
                 autoFocus={!isCoarsePointer()}
-                className="w-full rounded border border-border bg-page px-2 py-1.5 text-sm text-text placeholder:text-text-muted/50 focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none pointer-coarse:text-base"
+                className="night-input w-full px-2 py-1.5 text-sm pointer-coarse:text-base"
               />
             </div>
             {filteredTimezones.map(({ tz }) => {

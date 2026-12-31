@@ -12,6 +12,8 @@ import { Sentry } from '../lib/sentry';
 import { getStoredStringSync, setStoredStringSync } from '../lib/storage';
 import { useMobileConfig } from '../providers/mobile-config';
 import { Text, View } from '../tw';
+import { NightScreen } from './night/NightBackdrop';
+import { NightTitle } from './ui/Night';
 import { PrimaryButton } from './ui/PrimaryButton';
 
 // Same listings as `site.apps` in apps/web/src/lib/site.ts. Android has no
@@ -126,25 +128,27 @@ export function AppUpdateGate({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-page px-8">
-      <Text className="text-foreground text-center text-xl font-bold">
-        Update Grand Prix Picks
-      </Text>
-      <Text className="text-muted text-center text-sm leading-5">
-        This version no longer works. Install the latest one to keep playing.
-      </Text>
-      <View className="w-full pt-2">
-        <PrimaryButton
-          icon={null}
-          label={Platform.OS === 'ios' ? 'Open the App Store' : 'Get the beta'}
-          onPress={() => {
-            captureAnalyticsEvent('app_update_opened');
-            void Linking.openURL(UPDATE_URL);
-          }}
-        />
+    <NightScreen>
+      <View className="flex-1 items-center justify-center gap-4 px-8">
+        <NightTitle compact>Update Grand Prix Picks</NightTitle>
+        <Text className="text-foreground text-center text-[17px] leading-6">
+          This version no longer works. Install the latest one to keep playing.
+        </Text>
+        <View className="w-full pt-2">
+          <PrimaryButton
+            icon={null}
+            label={
+              Platform.OS === 'ios' ? 'Open the App Store' : 'Get the beta'
+            }
+            onPress={() => {
+              captureAnalyticsEvent('app_update_opened');
+              void Linking.openURL(UPDATE_URL);
+            }}
+          />
+        </View>
       </View>
       {reader}
-    </View>
+    </NightScreen>
   );
 }
 

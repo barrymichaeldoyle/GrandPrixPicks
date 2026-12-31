@@ -164,10 +164,10 @@ function F1Calendar2027Page() {
   const finale = CALENDAR_2027[CALENDAR_2027.length - 1];
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-(--page-max) px-4 py-6 sm:py-8">
         <header className="night-field max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
-          <h1 className="night-title text-white">The 2027 F1 calendar</h1>
+          <h1 className="night-title">The 2027 F1 calendar</h1>
           <p className="gpp-label mt-3 text-text-muted">
             Last reviewed {CALENDAR_2027_REVIEWED_LABEL}
           </p>

@@ -26,8 +26,7 @@ export function LeaderboardRow({
     <>
       <Avatar avatarUrl={entry.avatarUrl} username={name} size="sm" />
       <span className="truncate">{name}</span>
-      {/* Screen-reader only on a phone: the stripe and raised row already
-          mark it, and the chip cost a long name its last few letters. */}
+      {/* Screen-reader only on a phone: the yellow row already marks it, and the chip cost a long name its last few letters. */}
       {entry.isViewer && (
         <span className="sr-only shrink-0 rounded-sm border border-accent/50 text-xs leading-5 font-medium text-accent sm:not-sr-only sm:px-1.5">
           You
@@ -44,13 +43,7 @@ export function LeaderboardRow({
       data-viewer={entry.isViewer}
       data-testid="leaderboard-entry"
     >
-      {/* The stripe is absolutely positioned, so the viewer's cell keeps the
-          same padding as every other row. Padding it to clear the stripe
-          pushed their rank out of line with the column. */}
-      <td
-        className={`w-14 py-2.5 pr-2 pl-4 ${entry.isViewer ? 'gpp-stripe' : ''}`}
-        data-testid="position"
-      >
+      <td className="w-14 py-2.5 pr-2 pl-4" data-testid="position">
         <RankMarker rank={entry.rank} isViewer={entry.isViewer} />
       </td>
       {/* The link's hit area is the whole cell, padding included: a 15px

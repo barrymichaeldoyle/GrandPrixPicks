@@ -11,7 +11,7 @@ import {
   loadCombinedSeasonRows,
 } from './leaderboards';
 import { getHiddenUserIds, isBlockedEitherWay } from './moderation';
-import { toUserIdentity } from './lib/userIdentity';
+import { toPlayerColors, toUserIdentity } from './lib/userIdentity';
 
 // The app currently treats follow relationships as a capped social graph rather than
 // an infinite feed substrate. Keep the hard limit aligned with read-side bounds.
@@ -222,6 +222,7 @@ export const getPlayersNearYou = query({
               username: row.username,
               displayName: row.displayName ?? row.username,
               avatarUrl: row.avatarUrl,
+              ...toPlayerColors(row),
               rank: row.rank,
               points: row.top5Points + row.h2hPoints,
               position: row.position,
@@ -489,6 +490,7 @@ export const getSuggestedLeagueMembersToFollow = query({
           username: user.username,
           displayName: user.displayName,
           avatarUrl: user.avatarUrl,
+          ...toPlayerColors(user),
           sharedLeagueCount: candidate.sharedLeagueCount,
           sharedLeagueNames: candidate.sharedLeagueNames,
         };
@@ -542,6 +544,7 @@ export const getSuggestedLeagueMembersToFollow = query({
                     username: user.username,
                     displayName: user.displayName,
                     avatarUrl: user.avatarUrl,
+                    ...toPlayerColors(user),
                   }
                 : null,
             )

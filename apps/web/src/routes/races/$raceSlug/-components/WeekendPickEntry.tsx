@@ -29,10 +29,10 @@ export function WeekendPickEntry({
   }
 
   return (
-    <section className="flex flex-col gap-4 bg-[#eaf2ff] p-4 text-ink sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
+    <section className="night-panel flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-5">
       <div className="min-w-0">
         <p
-          className="gpp-mono text-xs font-semibold text-balance text-[#1738aa] uppercase"
+          className="gpp-mono text-xs font-semibold text-balance text-text-muted"
           suppressHydrationWarning
         >
           {SESSION_LABELS[nextLock.session]} locks {formatDate(nextLock.lockAt)}{' '}
@@ -42,12 +42,12 @@ export function WeekendPickEntry({
             {formatTimeZoneAbbreviation(nextLock.lockAt, timezone)}
           </span>
         </p>
-        <h2 className="mt-1 text-xl leading-tight font-extrabold uppercase italic sm:text-2xl">
+        <h2 className="mt-1 text-xl leading-tight font-black sm:text-2xl">
           {signInLink ? `Predict the ${race.name} top 5` : 'Top 5 predictions'}
         </h2>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span
-            className="gpp-mono text-sm text-[#1738aa]"
+            className="gpp-mono text-sm font-bold text-accent"
             suppressHydrationWarning
           >
             {formatLockCountdown(nextLock.lockAt - now)} until lock

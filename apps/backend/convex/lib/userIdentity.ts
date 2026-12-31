@@ -1,6 +1,8 @@
+import type { PaintId } from '@grandprixpicks/shared/playerPaint';
+
 /**
- * The three fields every surface needs to render a person: who they are, what
- * to call them, and their picture.
+ * The fields every surface needs to render a person: who they are, what to
+ * call them, their picture, and their helmet and car colours.
  *
  * This projection was rebuilt inline 25 times across feed, leaderboards,
  * follows, results and users. The sources differ - a `users` document, an
@@ -12,11 +14,26 @@
  * rather than baking it in here: several deliberately return the raw values and
  * let the client decide.
  */
-export type UserIdentity = {
+export type PlayerColors = {
+  helmetColor?: PaintId;
+  carColor?: PaintId;
+};
+
+export type UserIdentity = PlayerColors & {
   username?: string;
   displayName?: string;
   avatarUrl?: string;
 };
+
+/**
+ * The colours a player chose. Absent until they choose, and the client then
+ * derives a pair from the user id (`playerPaint`), so nothing here fills in.
+ */
+export function toPlayerColors(
+  source: PlayerColors | null | undefined,
+): PlayerColors {
+  return { helmetColor: source?.helmetColor, carColor: source?.carColor };
+}
 
 /**
  * Note the return is always optional-valued. A call site that has guarded its
@@ -27,6 +44,21 @@ export type UserIdentity = {
 export function toUserIdentity(
   source: UserIdentity | null | undefined,
 ): UserIdentity {
+  return {
+    username: source?.username,
+    displayName: source?.displayName,
+    avatarUrl: source?.avatarUrl,
+    ...toPlayerColors(source),
+  };
+}
+
+/**
+ * The identity frozen onto a `feedEvents` row. No colours: feed rows are never
+ * re-synced, so the feed reads those from the author (`enrichAuthor`).
+ */
+export function toFeedIdentity(
+  source: UserIdentity | null | undefined,
+): Omit<UserIdentity, keyof PlayerColors> {
   return {
     username: source?.username,
     displayName: source?.displayName,

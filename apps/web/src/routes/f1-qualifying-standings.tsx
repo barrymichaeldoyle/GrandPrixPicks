@@ -224,7 +224,7 @@ function F1QualifyingStandingsPage() {
   const hasResults = drivers.length > 0 && roundsScored > 0;
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title={`${season} F1 Qualifying Championship`}

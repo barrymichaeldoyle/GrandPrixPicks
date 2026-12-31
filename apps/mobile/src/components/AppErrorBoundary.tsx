@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 
 import { Sentry } from '../lib/sentry';
+import { NightTitle } from './ui/Night';
 import { PrimaryButton } from './ui/PrimaryButton';
 import { Text, View } from '../tw';
 
@@ -36,10 +37,8 @@ export class AppErrorBoundary extends Component<Props, State> {
 
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-page px-8">
-        <Text className="text-foreground text-center text-xl font-bold">
-          Something went wrong
-        </Text>
-        <Text className="text-muted text-center text-sm leading-5">
+        <NightTitle compact>Something went wrong</NightTitle>
+        <Text className="text-foreground text-center text-[17px] leading-6">
           The app hit an unexpected error. It has been reported. Trying again
           usually clears it.
         </Text>

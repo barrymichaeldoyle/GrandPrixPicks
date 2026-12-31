@@ -9,19 +9,12 @@ type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * A feed block. Flush to both walls with a hairline above and below, like the
- * session and news cards beside it and like web's phone layout (`max-md:-mx-4
- * border-x-0`): the stream reads as one joined sheet broken only by the
- * weekend chequer, not a stack of inset tiles with gaps between them.
- */
+/** A feed block: one panel standing on the night. Never put one in another. */
 export function Card({ children, elevated = false, style }: CardProps) {
   return (
     <View
-      className={`gap-3 border-y p-4 ${
-        elevated
-          ? 'border-edge bg-row-hover'
-          : 'border-ink bg-row'
+      className={`mx-3 my-1.5 gap-3 overflow-hidden rounded-2xl border-4 border-ink p-4 ${
+        elevated ? 'bg-row-hover' : 'bg-panel'
       }`}
       style={style}
     >

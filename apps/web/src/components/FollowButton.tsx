@@ -105,9 +105,9 @@ export function FollowButton({
 
   const buttonClass = `${
     compact
-      ? 'inline-flex min-w-[5.5rem] items-center justify-start gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors'
-      : 'inline-flex min-w-[7rem] items-center justify-start gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors'
-  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:p-1.5' : ''}${
+      ? 'night-btn night-btn-sm min-h-8 min-w-[6rem] justify-start gap-1 px-2 text-xs'
+      : 'night-btn night-btn-sm min-w-[7.75rem] justify-start gap-1.5 px-3'
+  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:px-2.5' : ''}${
     labelOnlyOnPhone ? ' max-sm:min-w-0' : ''
   }`;
   const labelClass = iconOnlyOnPhone ? 'flex-1 max-sm:sr-only' : 'flex-1';
@@ -137,9 +137,7 @@ export function FollowButton({
         }}
         onBlur={() => setHeldSinceAction(false)}
         className={`${buttonClass} ${
-          offeringUnfollow
-            ? 'border border-error/30 bg-error/10 text-error'
-            : 'border border-border bg-surface-muted text-text-muted'
+          offeringUnfollow ? 'night-btn-danger' : 'night-btn-dark'
         }`}
       >
         <span className={iconWrapClass}>
@@ -168,11 +166,7 @@ export function FollowButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className={`${buttonClass} border border-accent/30 bg-accent-muted/35 text-accent-hover hover:bg-accent-muted/50`}
-    >
+    <button type="button" onClick={handleClick} className={buttonClass}>
       <span
         className={`flex shrink-0 items-center justify-center ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}${labelOnlyOnPhone ? ' max-sm:hidden' : ''}`}
       >

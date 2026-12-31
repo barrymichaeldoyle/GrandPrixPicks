@@ -2,6 +2,7 @@ import {
   loadFamilyPlayerIds,
   loadFamilyPlayers,
   removeFromAllLeagues,
+  resolvePlayer,
 } from './lib/familyPlayers';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import type { FunctionReference } from 'convex/server';
@@ -45,8 +46,8 @@ import {
   isObjectionableName,
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
-import { toUserIdentity } from './lib/userIdentity';
-import { unitSystemValidator } from './lib/validators';
+import { toPlayerColors, toUserIdentity } from './lib/userIdentity';
+import { paintIdValidator, unitSystemValidator } from './lib/validators';
 import {
   emailReminderModePatch,
   resolvedNotificationSettings,
@@ -82,6 +83,8 @@ const standingsSyncFieldsValidator = v.object({
   username: v.optional(v.string()),
   displayName: v.optional(v.string()),
   avatarUrl: v.optional(v.string()),
+  helmetColor: v.optional(paintIdValidator),
+  carColor: v.optional(paintIdValidator),
 });
 const standingsSyncStepValidator = v.union(
   ...STANDINGS_SYNC_STEPS.map((step) => v.literal(step)),
@@ -695,6 +698,7 @@ export async function loadMe(ctx: QueryCtx) {
       displayName: viewer.displayName,
       email: viewer.email,
       avatarUrl: viewer.avatarUrl,
+      ...toPlayerColors(viewer),
       usernameChangedAt: viewer.usernameChangedAt,
       ...resolvedNotificationSettings(viewer),
       timezone: viewer.timezone,
@@ -1224,6 +1228,7 @@ export const getProfileOgData = query({
       displayName: user.displayName ?? user.username ?? ANONYMOUS_NAME,
       username: user.username ?? 'anonymous',
       avatarUrl: user.avatarUrl,
+      ...toPlayerColors(user),
       totalPoints,
       seasonRank,
       totalPlayers: ranked.totalCount,
@@ -1324,6 +1329,33 @@ export const updateProfile = mutation({
   },
 });
 
+/**
+ * Set the helmet and car colours of the viewer, or of a family player they
+ * manage when `playerId` names one.
+ */
+export const setMyCarColors = mutation({
+  args: {
+    helmetColor: paintIdValidator,
+    carColor: paintIdValidator,
+    playerId: v.optional(v.id('users')),
+  },
+  returns: v.null(),
+  handler: async (ctx, { helmetColor, carColor, playerId }) => {
+    const viewer = requireViewer(await getOrCreateViewer(ctx));
+    const player = await resolvePlayer(ctx, viewer, playerId);
+    if (player.helmetColor === helmetColor && player.carColor === carColor) {
+      return null;
+    }
+    await ctx.db.patch(player._id, {
+      helmetColor,
+      carColor,
+      updatedAt: Date.now(),
+    });
+    await syncUserToStandings(ctx, player._id, { helmetColor, carColor });
+    return null;
+  },
+});
+
 export const syncUserToStandingsBatch = internalMutation({
   args: {
     userId: v.id('users'),
@@ -1339,6 +1371,13 @@ export const syncUserToStandingsBatch = internalMutation({
         step: args.step,
         patched: 0,
       };
+    }
+
+    // Trying a few colours in a row queues several syncs, which may not run in
+    // order. Writing the current colours means the last to run is still right.
+    if (fields.helmetColor !== undefined || fields.carColor !== undefined) {
+      const user = await ctx.db.get(args.userId);
+      Object.assign(fields, normalizeStandingsSyncFields(toPlayerColors(user)));
     }
 
     const paginationOpts = {

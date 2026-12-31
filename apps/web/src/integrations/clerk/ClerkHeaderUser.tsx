@@ -8,7 +8,7 @@ import { reportSignInOpened, reportSignInTimeout } from '@/lib/signInFunnel';
 import { signInOptions } from './signInOptions';
 
 const signInButtonClasses =
-  'inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-sm border border-border-strong bg-surface-elevated text-text hover:border-accent/55 hover:bg-accent-muted/35 hover:text-accent-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50';
+  'night-btn night-btn-dark night-btn-sm shrink-0 whitespace-nowrap';
 
 export function ClerkHeaderUser({
   isSignedIn,

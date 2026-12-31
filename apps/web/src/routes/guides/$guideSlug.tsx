@@ -115,7 +115,7 @@ function GuidePage() {
   }
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <InAppBackLink
           fallbackHref="/"
@@ -126,7 +126,7 @@ function GuidePage() {
 
         <article className="mt-6">
           <header className="night-field px-4 py-5 sm:px-6 sm:py-6">
-            <h1 className="night-title text-white">{guide.title}</h1>
+            <h1 className="night-title">{guide.title}</h1>
             <p className="gpp-reading-copy-lg mt-3 text-text-muted">
               {guide.summary}
             </p>

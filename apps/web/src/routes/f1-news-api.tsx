@@ -239,7 +239,7 @@ const leadClass = 'font-semibold text-text';
 
 function NewsApiPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <section
         aria-labelledby="news-api-title"
         className="overflow-hidden border-b border-border px-4 pt-8 pb-10 sm:pt-12 sm:pb-14"
@@ -248,10 +248,7 @@ function NewsApiPage() {
           className={`${frameClass} grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end`}
         >
           <div className="min-w-0">
-            <h1
-              id="news-api-title"
-              className="night-field night-title px-4 py-5 text-white sm:px-6 sm:py-6"
-            >
+            <h1 id="news-api-title" className="night-title">
               <span className="block">F1 news</span>
               <span className="mt-[0.12em] block text-accent">API</span>
             </h1>
@@ -346,7 +343,7 @@ function NewsApiPage() {
           className={`${frameClass} grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]`}
         >
           <div className="min-w-0">
-            <h2 id="news-api-story" className="gpp-display-h2 text-text">
+            <h2 id="news-api-story" className="gpp-display-h2">
               What a story holds
             </h2>
             <dl className="mt-6 border-t border-border">
@@ -373,7 +370,7 @@ function NewsApiPage() {
 
       <section aria-labelledby="news-api-sourcing" className={sectionClass}>
         <div className={frameClass}>
-          <h2 id="news-api-sourcing" className="gpp-display-h2 text-text">
+          <h2 id="news-api-sourcing" className="gpp-display-h2">
             Sources and corrections
           </h2>
           <div className="gpp-reading-copy mt-6 grid gap-x-12 gap-y-6 text-text-muted lg:grid-cols-3">
@@ -403,7 +400,7 @@ function NewsApiPage() {
 
       <section aria-labelledby="news-api-uses" className={sectionClass}>
         <div className={frameClass}>
-          <h2 id="news-api-uses" className="gpp-display-h2 text-text">
+          <h2 id="news-api-uses" className="gpp-display-h2">
             What you can build
           </h2>
           <ul className="mt-8 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
@@ -423,7 +420,7 @@ function NewsApiPage() {
 
       <section aria-labelledby="news-api-plans" className={sectionClass}>
         <div className={frameClass}>
-          <h2 id="news-api-plans" className="gpp-display-h2 text-text">
+          <h2 id="news-api-plans" className="gpp-display-h2">
             Plans and prices
           </h2>
           <ul className="mt-8 grid gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-3">
@@ -464,7 +461,7 @@ function NewsApiPage() {
         className="scroll-mt-24 px-4 py-12 sm:py-16"
       >
         <div className={frameClass}>
-          <h2 id="news-api-access" className="gpp-display-h2 text-text">
+          <h2 id="news-api-access" className="gpp-display-h2">
             Hobby and Commercial plans
           </h2>
           <p className="gpp-reading-copy mt-4 max-w-xl text-text-muted">

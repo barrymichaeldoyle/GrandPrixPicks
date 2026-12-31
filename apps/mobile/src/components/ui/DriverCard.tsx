@@ -1,6 +1,7 @@
-import { displayTeamName, getTeamColor } from '../../lib/teamColors';
-import { useTypography } from '../../theme/typography';
+import { displayTeamName } from '../../lib/teamColors';
 import { Modal, Pressable, Text, View } from '../../tw';
+import { CodePlate } from '../night/CodePlate';
+import { DriverHelmet } from '../night/Helmet';
 import { NationalityFlag } from './FlagImage';
 
 /** Who a driver chip stands for. Every field but the code can be missing. */
@@ -23,13 +24,8 @@ export function hasDriverDetail(driver: DriverIdentity): boolean {
 }
 
 /**
- * The driver profile card, opened by tapping a chip.
- *
- * The same card web shows on hover: the number and code in their own block,
- * then the flag, the name and the team. Mobile has no hover, so the tap is the
- * gesture and this is a modal rather than a tooltip — but it is deliberately
- * the tooltip's layout and nothing more. It answers "who is BOR", which is the
- * only question a three-letter code raises, and it is not a profile screen.
+ * The driver card, opened by tapping a code plate. It answers "who is BOR",
+ * which is the only question a three-letter code raises.
  *
  * Anywhere on the scrim dismisses. There is no button to close and no action
  * inside: a card that can only be read should not make you find its exit.
@@ -41,9 +37,6 @@ export function DriverCard({
   driver: DriverIdentity | null;
   onDismiss: () => void;
 }) {
-  const { numeralFontFamily } = useTypography();
-  const mono = numeralFontFamily ? { fontFamily: numeralFontFamily } : null;
-
   return (
     <Modal
       animationType="fade"
@@ -67,54 +60,43 @@ export function DriverCard({
         {driver ? (
           <View
             accessibilityViewIsModal
-            className="relative flex-row overflow-hidden rounded-md border border-ink bg-row"
+            className="flex-row items-center gap-4 rounded-2xl border-4 border-ink bg-panel p-4"
             onAccessibilityEscape={onDismiss}
           >
-            <View
-              className="absolute top-0 bottom-0 left-0 w-[3px]"
-              style={{ backgroundColor: getTeamColor(driver.team) }}
-            />
-            {/* Number over code, the block web gives them. Plain surface, not
-                a team-coloured tile: the colour is the 3px bar and nothing
-                else. */}
-            <View className="w-20 items-center justify-center gap-1 border-r border-border py-4 pl-1">
-              {driver.number != null ? (
-                <Text
-                  className="text-foreground text-2xl leading-none font-medium"
-                  style={mono}
-                >
-                  {driver.number}
+            <View className="items-center">
+              <DriverHelmet
+                code={driver.code}
+                number={driver.number}
+                size={84}
+                team={driver.team}
+              />
+              <CodePlate
+                code={driver.code}
+                style={{ marginTop: -8 }}
+                team={driver.team}
+              />
+            </View>
+            <View className="shrink gap-1.5">
+              {driver.displayName ? (
+                <Text className="text-foreground text-[21px] leading-[25px] font-black">
+                  {driver.displayName}
                 </Text>
               ) : null}
-              <Text
-                className="text-muted text-xs leading-none tracking-wide uppercase"
-                style={mono}
-              >
-                {driver.code}
-              </Text>
-            </View>
-
-            <View className="justify-center gap-1.5 px-4 py-3">
-              <View className="flex-row items-center gap-2">
-                {driver.nationality ? (
-                  <NationalityFlag code={driver.nationality} />
-                ) : null}
-                {driver.displayName ? (
-                  <Text className="text-foreground text-base font-medium">
-                    {driver.displayName}
-                  </Text>
-                ) : null}
-              </View>
               {driver.team ? (
-                <View className="flex-row items-center gap-1.5">
-                  {/* 5px dot, the team colour's only other permitted form. */}
-                  <View
-                    className="h-[5px] w-[5px] rounded-full"
-                    style={{ backgroundColor: getTeamColor(driver.team) }}
-                  />
-                  <Text className="text-muted text-xs">
-                    {displayTeamName(driver.team)}
-                  </Text>
+                <Text className="text-muted text-[16px] font-bold">
+                  {displayTeamName(driver.team)}
+                </Text>
+              ) : null}
+              {driver.number != null || driver.nationality ? (
+                <View className="flex-row items-center gap-2">
+                  {driver.nationality ? (
+                    <NationalityFlag code={driver.nationality} width={30} />
+                  ) : null}
+                  {driver.number != null ? (
+                    <Text className="text-foreground text-[18px] font-black">
+                      {driver.number}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
             </View>

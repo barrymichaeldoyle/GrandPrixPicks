@@ -138,8 +138,8 @@ export function prePaintCurtainScript(sessionCookieName: string | null) {
  */
 export const PRE_PAINT_CURTAIN_CSS = `
 html[${AUTH_HANDOFF_ATTRIBUTE}] [${APP_SHELL_ATTRIBUTE}]{visibility:hidden}
-html[${AUTH_HANDOFF_ATTRIBUTE}]::before{content:'';position:fixed;inset:0;z-index:150;background:var(--page,#101113)}
-html[${AUTH_HANDOFF_ATTRIBUTE}]::after{content:'';position:fixed;top:50%;left:50%;z-index:151;box-sizing:border-box;width:2rem;height:2rem;margin:-1rem 0 0 -1rem;border-radius:9999px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent,#d4ff3f);animation:gpp-pre-paint-spin .8s linear infinite}
+html[${AUTH_HANDOFF_ATTRIBUTE}]::before{content:'';position:fixed;inset:0;z-index:150;background:var(--page,#1b1911)}
+html[${AUTH_HANDOFF_ATTRIBUTE}]::after{content:'';position:fixed;top:50%;left:50%;z-index:151;box-sizing:border-box;width:2.5rem;height:2.5rem;margin:-1.25rem 0 0 -1.25rem;border-radius:9999px;border:5px solid rgba(255,255,255,.15);border-top-color:var(--accent,#d4ff3f);animation:gpp-pre-paint-spin .8s linear infinite}
 @keyframes gpp-pre-paint-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html[${AUTH_HANDOFF_ATTRIBUTE}]::after{animation:none}}
 `.trim();

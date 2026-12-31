@@ -101,7 +101,7 @@ function LeagueSettingsPage() {
 
   if (league === null) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"
@@ -124,7 +124,7 @@ function LeagueSettingsPage() {
 
   if (!isMember) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-3xl px-4 py-6">
           <NoticeCard
             icon={Settings}
@@ -157,7 +157,7 @@ function LeagueSettingsContent({
   isAdmin: boolean;
 }) {
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <Button
           asChild
@@ -171,9 +171,7 @@ function LeagueSettingsContent({
           </Link>
         </Button>
 
-        <h1 className="night-field night-title mb-2 px-4 py-5 text-white sm:px-6 sm:py-6">
-          League Settings
-        </h1>
+        <h1 className="night-title mb-2">League Settings</h1>
         <p className="mb-6 text-text-muted">{league.name}</p>
 
         <div className="space-y-4">
@@ -287,7 +285,7 @@ function AdminGeneralSettings({ league }: { league: League }) {
               placeholder="Enter password"
               aria-label="New league password"
               maxLength={50}
-              className="flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+              className="night-input flex-1 px-3 py-2"
             />
             <Button
               size="sm"
@@ -580,7 +578,7 @@ function DangerZone({
                   value={deleteConfirmSlug}
                   onChange={(e) => setDeleteConfirmSlug(e.target.value)}
                   placeholder={league.slug}
-                  className="gpp-mono w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus:border-error focus:ring-1 focus:ring-error focus:outline-none pointer-coarse:text-base"
+                  className="night-input gpp-mono w-full px-3 py-2 text-sm pointer-coarse:text-base"
                   disabled={isDeleting}
                   aria-label="Type league slug to confirm deletion"
                 />
@@ -705,7 +703,7 @@ function EditLeagueForm({
           onChange={(e) => setName(e.target.value)}
           maxLength={50}
           required
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="night-input w-full px-3 py-2"
         />
       </div>
       <div>
@@ -732,7 +730,7 @@ function EditLeagueForm({
             }
             maxLength={30}
             required
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+            className="night-input w-full px-3 py-2"
           />
           {slugChanged && slug.length >= 3 && (
             <span className="shrink-0">
@@ -760,7 +758,7 @@ function EditLeagueForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={200}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="night-input w-full px-3 py-2"
         />
       </div>
       {error && <p className="text-sm text-error">{error}</p>}

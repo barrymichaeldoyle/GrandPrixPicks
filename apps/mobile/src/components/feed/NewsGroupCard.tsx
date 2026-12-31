@@ -9,7 +9,6 @@ import { getTeamColor } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
 import { FlagImage } from '../ui/FlagImage';
-import { SlantedStripe } from '../ui/SlantedStripe';
 import { Numeral } from '../ui/Numeral';
 import type { FeedEvent } from './types';
 import { formatRelativeTime } from './helpers';
@@ -219,12 +218,10 @@ function StartingGrid({
 export function RaceNewsCard({
   story,
   grouped = false,
-  reverse = false,
   foldable = false,
 }: {
   story: NewsStory;
   grouped?: boolean;
-  reverse?: boolean;
   /**
    * Whether the story folds to its headline until tapped, as web's
    * `RaceNewsItem` does one column wide. A full story is a third of a phone
@@ -233,7 +230,6 @@ export function RaceNewsCard({
    */
   foldable?: boolean;
 }) {
-  const teamColour = story.team ? getTeamColor(story.team) : colors.accent;
   const [open, setOpen] = useState(!foldable);
   const headline = (
     <Text className="text-foreground text-sm font-semibold">
@@ -246,7 +242,6 @@ export function RaceNewsCard({
 
   return (
     <View className="overflow-hidden">
-      <SlantedStripe color={teamColour} reverse={reverse} />
       {/* No `flex-1`: it is `flexBasis: 0` in a column sized by its content,
           and Yoga could lay the story out at zero height. It showed as every
           headline in a run vanishing for a frame when one of them opened. */}
@@ -339,14 +334,13 @@ export function NewsGroupCard({ events }: { events: FeedEvent[] }) {
         id: String(event._id),
         story:
           event.type === 'lineup_change' ? null : storyFromFeedEvent(event),
-        render: (foldable, reverse) =>
+        render: (foldable) =>
           event.type === 'lineup_change' ? (
             <LineupChangeCard event={event} grouped />
           ) : (
             <RaceNewsCard
               foldable={foldable}
               grouped
-              reverse={reverse}
               story={storyFromFeedEvent(event)}
             />
           ),
@@ -366,7 +360,7 @@ export type NewsRunEntry = {
   id: string;
   /** Null for a lineup change, which has no story shape of its own. */
   story: NewsStory | null;
-  render: (foldable: boolean, reverse: boolean) => React.ReactNode;
+  render: (foldable: boolean) => React.ReactNode;
 };
 
 export function NewsRun({
@@ -392,13 +386,10 @@ export function NewsRun({
   );
   const earlier = entries.filter((entry) => !lead.includes(entry));
 
-  function cards(items: NewsRunEntry[], offset: number) {
-    return items.map((entry, index) => (
+  function cards(items: NewsRunEntry[]) {
+    return items.map((entry) => (
       <View key={entry.id}>
-        {entry.render(
-          entries.length > 1 && !pinned(entry),
-          (index + offset) % 2 === 0,
-        )}
+        {entry.render(entries.length > 1 && !pinned(entry))}
       </View>
     ));
   }
@@ -422,7 +413,7 @@ export function NewsRun({
           </View>
         ) : null}
       </View>
-      {cards(lead, 0)}
+      {cards(lead)}
       {earlier.length > 0 ? (
         <View className="border-t border-edge">
           <Pressable
@@ -440,7 +431,7 @@ export function NewsRun({
               size={16}
             />
           </Pressable>
-          {showEarlier ? <Reveal>{cards(earlier, lead.length)}</Reveal> : null}
+          {showEarlier ? <Reveal>{cards(earlier)}</Reveal> : null}
         </View>
       ) : null}
       {hasGridPenalty ? (

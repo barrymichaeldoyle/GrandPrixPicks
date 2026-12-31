@@ -10,11 +10,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { colors } from '../../theme/tokens';
+
 const PARTICLE_COUNT = 90;
 const DURATION_MS = 3200;
 /** How far above the top edge a piece starts, so none pops into view. */
 const START_ABOVE = 24;
-const palette = ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42'];
+const palette = [
+  colors.accent,
+  colors.resultExact,
+  colors.resultNear,
+  colors.resultMiss,
+  colors.text,
+];
 
 type Particle = {
   color: string;

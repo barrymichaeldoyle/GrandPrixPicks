@@ -232,7 +232,7 @@ const HAAS_SOURCES = [
 ] as const;
 
 /** Section headings in the display face, like the title and the grid. */
-const SECTION_HEADING = 'gpp-display-h2 text-text';
+const SECTION_HEADING = 'gpp-display-h2';
 
 const SOURCE_LINK_CLASS =
   'text-link underline decoration-border underline-offset-4 hover:decoration-current';
@@ -277,7 +277,7 @@ function TeamCard({ entry }: { entry: TeamLineUp }) {
 
 function F1LineUp2027Page() {
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-(--page-max) px-4 py-6 sm:py-8">
         <header>
           {/* The reviewed date takes the top corner from `sm` up, where the
@@ -286,7 +286,7 @@ function F1LineUp2027Page() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
             {/* The same heavy display type as the codes in the grid below, in
                 the two-line form `/how-to-play` uses. */}
-            <h1 className="night-field night-title px-4 py-5 text-white sm:px-6 sm:py-6">
+            <h1 className="night-title">
               <span className="block">The 2027 F1</span>
               <span className="mt-[0.12em] block text-accent">
                 driver line-up
@@ -392,7 +392,6 @@ function F1LineUp2027Page() {
                 style={
                   {
                     '--team-colour': teamColor(entry.team),
-                    '--team-bar-width': '6px',
                   } as CSSProperties
                 }
               >

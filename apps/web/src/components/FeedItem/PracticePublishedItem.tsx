@@ -37,7 +37,7 @@ export function PracticePublishedItem({ event }: { event: FeedEvent }) {
           <ol className="divide-y divide-border">
             {result.entries.slice(0, 6).map((entry) => (
               <li key={entry.driverNumber}>
-                <CompactPracticeRow entry={entry} size="md" fill="sunken" />
+                <CompactPracticeRow entry={entry} size="md" />
               </li>
             ))}
           </ol>

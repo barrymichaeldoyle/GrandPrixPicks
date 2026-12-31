@@ -49,7 +49,7 @@ export const Route = createFileRoute('/about')({
 
 function AboutPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title="About Grand Prix Picks"

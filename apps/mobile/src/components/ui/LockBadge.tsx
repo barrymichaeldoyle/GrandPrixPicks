@@ -1,7 +1,6 @@
 import type { LockStatusViewModel } from '@grandprixpicks/shared/picks';
 
-import { View } from '../../tw';
-import { Numeral } from './Numeral';
+import { Text, View } from '../../tw';
 
 type LockBadgeProps = {
   lockStatus: LockStatusViewModel;
@@ -10,21 +9,21 @@ type LockBadgeProps = {
 export function LockBadge({ lockStatus }: LockBadgeProps) {
   const isWarning = lockStatus.badgeTone === 'warning';
   const isLocked = lockStatus.isLocked;
-  const tone = isLocked ? 'muted' : isWarning ? 'warning' : 'gain';
 
   return (
     <View
-      className={`self-start rounded-full border px-2.5 py-[3px] ${
-        isLocked
-          ? 'border-border-strong bg-surface-muted'
-          : isWarning
-            ? 'border-warning bg-warning-muted'
-            : 'border-success bg-success-muted'
+      className={`self-start rounded-full border-[3px] border-ink px-2.5 py-[3px] ${
+        isLocked ? 'bg-panel-deep' : isWarning ? 'bg-warning' : 'bg-success'
       }`}
     >
-      <Numeral tone={tone} variant="small">
+      <Text
+        className={`text-[14px] font-black ${
+          isLocked ? 'text-muted' : 'text-ink'
+        }`}
+        maxFontSizeMultiplier={1.6}
+      >
         {lockStatus.label}
-      </Numeral>
+      </Text>
     </View>
   );
 }

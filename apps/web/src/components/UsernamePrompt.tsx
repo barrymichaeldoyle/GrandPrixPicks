@@ -82,7 +82,7 @@ export function UsernamePrompt({
         Choose a username for the leaderboards
       </label>
       <div className="mt-2 flex flex-wrap gap-2">
-        <div className="flex min-w-0 flex-1 basis-48 items-center rounded-sm border border-border bg-page focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+        <div className="night-input flex min-w-0 flex-1 basis-48 items-center">
           <AtSign
             className="ml-2.5 h-4 w-4 shrink-0 text-text-muted"
             aria-hidden

@@ -280,7 +280,7 @@ function SeasonRecapPage() {
 
   if (recap === null) {
     return (
-      <div className="bg-page">
+      <div>
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"
@@ -327,7 +327,7 @@ function SeasonRecapPage() {
     : undefined;
 
   return (
-    <div className="bg-page">
+    <div>
       <div className="mx-auto max-w-4xl px-4 py-6">
         <Button
           asChild

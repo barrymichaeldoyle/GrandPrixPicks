@@ -33,6 +33,7 @@ import {
   tallyTeammateBattles,
 } from './lib/teammateBattles';
 import { sessionTypeValidator } from './lib/validators';
+import { toPlayerColors } from './lib/userIdentity';
 
 function getWeekendSessions(hasSprint: boolean): Array<SessionType> {
   return hasSprint
@@ -355,6 +356,7 @@ export const getH2HSeasonLeaderboard = query({
             userId: viewer._id,
             username: viewer.username ?? ANONYMOUS_NAME,
             displayName: viewer.displayName,
+            ...toPlayerColors(viewer),
             points: ranked.viewerRow.totalPoints,
             raceCount: ranked.viewerRow.raceCount,
             correctPicks: ranked.viewerRow.correctPicks,
@@ -369,6 +371,7 @@ export const getH2HSeasonLeaderboard = query({
       username: row.username ?? ANONYMOUS_NAME,
       displayName: row.displayName,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
       points: row.totalPoints,
       raceCount: row.raceCount,
       correctPicks: row.correctPicks,

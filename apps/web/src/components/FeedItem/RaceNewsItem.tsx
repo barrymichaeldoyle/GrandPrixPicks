@@ -91,12 +91,7 @@ export function RaceNewsItem({
 
   return (
     <div
-      className={
-        // pl-4, not pl-3: the leaning bar is 8px across at its thick end, and
-        // 12px of padding left 4px between colour and copy on that end only,
-        // which reads as the text drifting rather than the bar tapering.
-        teamColour ? 'gpp-team-bar gpp-team-bar-lean p-2.5 pl-4' : 'p-2.5'
-      }
+      className={teamColour ? 'gpp-team-bar p-2.5 pl-4' : 'p-2.5'}
       style={
         teamColour
           ? ({ '--team-colour': teamColour } as CSSProperties)

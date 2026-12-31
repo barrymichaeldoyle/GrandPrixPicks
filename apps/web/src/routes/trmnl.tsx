@@ -170,7 +170,7 @@ function TrmnlPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-5xl px-4 py-6">
         <PageHeader
           title="Formula 1 Race Weekend for TRMNL"

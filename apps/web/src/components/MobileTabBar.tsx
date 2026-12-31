@@ -34,9 +34,9 @@ export function MobileTabBar() {
         // 844px rather than supplementing it, and `display: none` keeps the
         // other one out of the accessibility tree, so there is never a pair.
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-page pb-[env(safe-area-inset-bottom)] min-[844px]:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t-4 border-ink bg-panel-deep pb-[env(safe-area-inset-bottom)] min-[844px]:hidden"
       >
-        <div className="mx-auto flex h-(--mobile-nav-height) w-full max-w-(--page-max) items-stretch">
+        <div className="mx-auto flex h-(--mobile-nav-height) w-full max-w-(--page-max) items-stretch px-1">
           {APP_NAV_TABS.map((tab) => (
             <NavTab key={tab.to} tab={tab} variant="bar" />
           ))}

@@ -329,7 +329,7 @@ function TeammateBattlesPage() {
   }, [teams]);
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title={

@@ -12,7 +12,7 @@ export function RankMarker({
   const metal = metals[rank - 1];
   return (
     <span
-      className={`relative inline-flex h-8 min-w-9 shrink-0 items-center justify-center ${metal ?? (isViewer ? 'text-accent' : 'text-text-muted')}`}
+      className={`relative inline-flex h-8 min-w-9 shrink-0 items-center justify-center ${metal ?? (isViewer ? 'text-accent' : 'text-text')}`}
     >
       {metal ? (
         <svg
@@ -28,8 +28,8 @@ export function RankMarker({
       <span
         className={
           metal
-            ? 'text-base leading-none font-black italic'
-            : 'gpp-mono text-sm'
+            ? 'text-lg leading-none font-black'
+            : 'gpp-mono text-lg leading-none font-black'
         }
       >
         {rank}

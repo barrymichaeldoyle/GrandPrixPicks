@@ -169,7 +169,7 @@ function ProfilePage() {
 
   if (!currentProfile) {
     return (
-      <div className="bg-page">
+      <div>
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"
@@ -197,7 +197,7 @@ function ProfilePage() {
     .slice(0, 6);
 
   return (
-    <div className="bg-page">
+    <div>
       <div className="mx-auto max-w-4xl px-4 py-6">
         {from && (
           <Button

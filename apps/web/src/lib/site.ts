@@ -11,7 +11,7 @@ export const siteConfig = {
   title: 'Grand Prix Picks',
   description: `Predict the top 5 finishers for each Formula 1 race and compete with friends throughout the ${CURRENT_SEASON} season.`,
   url: 'https://grandprixpicks.com',
-  themeColor: '#101113',
+  themeColor: '#1b1911',
   author: {
     name: 'Barry Michael Doyle',
     url: 'https://barrymichaeldoyle.com',

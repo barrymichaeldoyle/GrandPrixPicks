@@ -29,8 +29,8 @@
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#101113",
-  "background_color": "#101113",
+  "theme_color": "#1b1911",
+  "background_color": "#1b1911",
   "shortcuts": [
     {
       "name": "Leaderboard",

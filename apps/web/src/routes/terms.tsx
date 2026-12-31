@@ -24,7 +24,7 @@ export const Route = createFileRoute('/terms')({
 function TermsPage() {
   const inApp = useInAppView();
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title="Terms of service"

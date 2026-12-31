@@ -1,7 +1,7 @@
 const VIEWBOX = 36;
 const CENTER = VIEWBOX / 2;
-const RADIUS = 16;
-const STROKE_WIDTH = 3;
+const RADIUS = 15;
+const STROKE_WIDTH = 5;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export function ScoreRing({
@@ -39,7 +39,7 @@ export function ScoreRing({
         r={RADIUS}
         fill="none"
         stroke="currentColor"
-        className="text-border"
+        className="text-ink"
         strokeWidth={STROKE_WIDTH}
         {...(!hasScores && {
           strokeDasharray: '2 4',
@@ -67,7 +67,7 @@ export function ScoreRing({
         y={CENTER}
         textAnchor="middle"
         dominantBaseline="central"
-        className={`text-xs font-semibold ${hasScores ? 'fill-accent' : 'fill-text-muted'}`}
+        className={`text-xs font-black ${hasScores ? 'fill-text' : 'fill-text-muted'}`}
       >
         {hasScores ? earned : emptyLabel}
       </text>

@@ -200,10 +200,10 @@ function SettingsPage() {
   }
 
   return (
-    <div className="bg-page">
+    <div>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         <header className="night-field mb-6 px-4 py-5 sm:px-6 sm:py-6">
-          <h1 className="night-title text-white">Settings</h1>
+          <h1 className="night-title">Settings</h1>
           <p className="gpp-reading-copy mt-2 text-text-muted">
             Manage your identity, regional preferences, alerts and family
             players.

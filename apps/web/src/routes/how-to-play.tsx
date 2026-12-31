@@ -143,7 +143,7 @@ function TeamChip({ code, team }: { code: string; team: string }) {
   );
 }
 
-const SECTION_HEADING = 'gpp-display-h2 text-text';
+const SECTION_HEADING = 'gpp-display-h2';
 
 /**
  * The rules page, in the display register:
@@ -153,10 +153,10 @@ const SECTION_HEADING = 'gpp-display-h2 text-text';
 function HowToPlayPage() {
   const inApp = useInAppView();
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
         <header className="pb-10 sm:pb-14">
-          <h1 className="night-field night-title px-4 py-5 text-white sm:px-6 sm:py-6">
+          <h1 className="night-title">
             <span className="block">How to play</span>
             <span className="mt-[0.12em] block text-accent">
               Grand Prix Picks

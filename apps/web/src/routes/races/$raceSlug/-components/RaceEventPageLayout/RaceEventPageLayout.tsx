@@ -176,7 +176,7 @@ export function RaceEventPageLayout({
     (!isSignedIn || !hasPredictions);
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-(--page-max) px-4 py-4 sm:py-6">
         {(backLink || leaderboardLink) && (
           <div className="mb-4 flex items-center justify-between">

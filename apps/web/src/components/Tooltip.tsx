@@ -345,7 +345,7 @@ export function Tooltip({
       }}
     >
       {isDefaultStyle ? (
-        <span className="block max-w-[calc(100vw-16px)] rounded-sm border border-border bg-surface-elevated px-2 py-1 text-xs font-medium whitespace-nowrap text-text">
+        <span className="night-chip max-w-[calc(100vw-16px)] bg-text px-2.5 py-1.5 text-sm whitespace-nowrap text-ink">
           {content}
         </span>
       ) : (

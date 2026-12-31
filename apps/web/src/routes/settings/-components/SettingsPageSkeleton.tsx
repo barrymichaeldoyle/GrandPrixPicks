@@ -6,7 +6,7 @@ const IN_APP_SKELETON_WIDTHS = ['w-40', 'w-32', 'w-32'];
 
 export function SettingsPageSkeleton() {
   return (
-    <div className="bg-page">
+    <div>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         <div className="mb-2 h-3 w-20 animate-pulse rounded-sm bg-surface-muted" />
         <div className="mb-2 h-10 w-48 animate-pulse rounded-sm bg-surface-muted" />

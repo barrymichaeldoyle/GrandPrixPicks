@@ -321,7 +321,7 @@ function DashboardSkeleton() {
     // Frame copied from `AppPageLayout` rather than imported: importing the
     // layout would pull the dashboard's frame onto the landing bundle for no
     // other gain.
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div
         className="mx-auto w-full max-w-(--page-max) px-4 py-5 sm:py-7"
         aria-label="Loading dashboard"
@@ -375,7 +375,7 @@ function PublicLandingPage() {
 
   return (
     <>
-      <div className="landing-page bg-ink">
+      <div className="landing-page">
         {/* The hero follows the calendar's next open session, so it
             re-labels itself each race week with no manual edit: the race,
             which session locks next, its schedule, forecast and news. */}

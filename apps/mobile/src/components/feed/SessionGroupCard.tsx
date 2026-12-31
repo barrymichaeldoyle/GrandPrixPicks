@@ -139,9 +139,7 @@ function LiveDot() {
 }
 
 function BandLabel({ children }: { children: string }) {
-  return (
-    <Text className="text-xs font-medium text-text-soft">{children}</Text>
-  );
+  return <Text className="text-xs font-medium text-text-soft">{children}</Text>;
 }
 
 function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {

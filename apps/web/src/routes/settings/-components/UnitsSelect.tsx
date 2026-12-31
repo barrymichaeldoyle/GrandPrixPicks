@@ -46,7 +46,7 @@ export function UnitsSelect({
         </div>
       </div>
       <div
-        className="flex gap-1 rounded-sm border border-border bg-page p-1"
+        className="night-tog flex gap-1"
         role="group"
         aria-labelledby="units-select-label"
       >
@@ -62,7 +62,7 @@ export function UnitsSelect({
                 onChange(system);
               }
             }}
-            className="h-8 max-h-8 min-h-8 flex-1"
+            className="flex-1"
           >
             {unitSystemLabel(system)}
           </Button>

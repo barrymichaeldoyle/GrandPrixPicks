@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { CalendarDays, Flag, Home } from 'lucide-react';
 import { useEffect } from 'react';
 
+import { primaryButtonStyles } from '@/components/Button/Button';
+
 /**
  * The 404.
  *
@@ -25,28 +27,23 @@ export function NotFoundPage() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center px-4">
       <div className="w-full max-w-md text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-warning-muted">
-          <Flag className="h-8 w-8 text-warning" aria-hidden="true" />
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border-4 border-ink bg-warning">
+          <Flag className="h-8 w-8 fill-current text-ink" aria-hidden="true" />
         </div>
 
-        <h1 className="mb-2 text-2xl font-semibold text-text">
-          Page not found
-        </h1>
+        <h1 className="night-title mb-4">Page not found</h1>
 
         {/* No apology and no "wrong turn": the voice guide rules out friendly
             filler in errors, and the only useful facts are that the URL is
             dead and where to go instead. Shorter also breaks cleanly at this
             width. */}
-        <p className="mb-8 text-text-muted">
+        <p className="mb-8 text-text">
           This page doesn't exist, or it has moved.
         </p>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-2.5 font-semibold text-text-on-accent transition-colors hover:bg-accent-hover"
-          >
-            <Home className="h-4 w-4" aria-hidden="true" />
+          <Link to="/" className={primaryButtonStyles()}>
+            <Home className="h-5 w-5" aria-hidden="true" />
             Go home
           </Link>
         </div>
@@ -63,7 +60,7 @@ export function NotFoundPage() {
         <div className="mt-6 flex flex-col items-center gap-2 text-sm sm:flex-row sm:justify-center sm:gap-6">
           <Link
             to="/races"
-            className="inline-flex items-center gap-1.5 font-medium text-text-muted underline-offset-4 hover:text-text hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 font-bold text-text underline-offset-4 hover:text-text hover:underline"
           >
             <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
             Race calendar

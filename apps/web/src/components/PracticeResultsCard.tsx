@@ -70,13 +70,11 @@ function splitIntoColumns<T>(entries: T[]): [T[], T[]] {
 export function CompactPracticeRow({
   entry,
   size = 'sm',
-  fill = 'elevated',
   gutter = 'tight',
   figure,
 }: {
   entry: PracticeResult['entries'][number];
   size?: 'sm' | 'md';
-  fill?: 'elevated' | 'sunken';
   /**
    * `card` when the row is the full width of a card rather than one of two
    * columns inside one: the position and the time then line up with the
@@ -104,7 +102,6 @@ export function CompactPracticeRow({
           team={entry.team ?? undefined}
           number={entry.driverNumber}
           size={size}
-          fill={fill}
           prerenderTooltip={false}
         />
       </span>
@@ -127,7 +124,7 @@ const STATUS_LABELS: Record<string, string> = {
  * Same grid template, padding and driver-badge treatment as
  * `CompactPracticeRow`: quali and the practice sessions sit in the same
  * modal, one tab switch apart, and used to sit in a narrower two-column grid
- * with no fill or tooltip settings of its own — every tab change shifted the
+ * with no tooltip settings of its own — every tab change shifted the
  * badge sideways and swapped how it rendered. A classified finisher has
  * nothing to put in the third column (there is no lap time here, only
  * finishing order), so it stays reserved but empty rather than filled with a
@@ -160,7 +157,6 @@ function CompactCompetitiveRow({
           team={team}
           number={number}
           size="sm"
-          fill="sunken"
           prerenderTooltip={false}
         />
       </span>
@@ -174,9 +170,7 @@ function CompactCompetitiveRow({
 /**
  * Two columns, top-to-bottom in order (P1..P11 | P12..P22). Always two
  * columns: a 22-row sheet that stacked on a phone was the scroll this exists
- * to avoid, and a compact row already fits in half of a 390px card. The cut
- * between them is the house stripe, not a hairline — a 1px rule did not split
- * two 11-row stacks.
+ * to avoid, and a compact row already fits in half of a 390px card.
  */
 export function CompactColumns<T>({
   entries,
@@ -204,7 +198,9 @@ export function CompactColumns<T>({
           <div key={getKey(entry)}>{renderRow(entry)}</div>
         ))}
       </div>
-      {split ? <div className="gpp-column-split" aria-hidden /> : null}
+      {split ? (
+        <div data-column-split className="w-1 bg-ink" aria-hidden />
+      ) : null}
       {split ? (
         <div className="divide-y divide-border pl-2">
           {right.map((entry) => (
@@ -413,7 +409,7 @@ export function PracticeResultsPanel({
               entries={selectedPractice.entries}
               getKey={(entry) => entry.driverNumber}
               renderRow={(entry) => (
-                <CompactPracticeRow entry={entry} size="md" fill="sunken" />
+                <CompactPracticeRow entry={entry} size="md" />
               )}
             />
           ) : (

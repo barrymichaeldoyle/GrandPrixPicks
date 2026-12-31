@@ -108,9 +108,7 @@ export function SeasonPicksBoard({
                   data-viewer={isViewer}
                   data-testid="season-picks-entry"
                 >
-                  <td
-                    className={`w-14 py-2.5 pr-2 pl-4 ${isViewer ? 'gpp-stripe' : ''}`}
-                  >
+                  <td className="w-14 py-2.5 pr-2 pl-4">
                     {entry.rank === null ? (
                       <span className="text-text-muted">–</span>
                     ) : (

@@ -169,7 +169,7 @@ function CreateLeagueContent() {
 
   if (isRedirecting) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-3xl px-4 py-6">
           <div className="rounded-xl border border-border bg-surface p-8 text-center">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent" />
@@ -186,7 +186,7 @@ function CreateLeagueContent() {
   }
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <PageHeader
           title="Create a league"
@@ -221,7 +221,7 @@ function CreateLeagueContent() {
                 required
                 autoCapitalize="words"
                 autoComplete="off"
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                className="night-input w-full px-3 py-2"
               />
             </div>
             <div>
@@ -243,7 +243,7 @@ function CreateLeagueContent() {
                   autoCapitalize="off"
                   autoComplete="off"
                   aria-describedby="league-slug-help league-slug-status"
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                  className="night-input w-full px-3 py-2"
                 />
                 {slug.length >= 3 && (
                   <span className="shrink-0">
@@ -291,7 +291,7 @@ function CreateLeagueContent() {
                 placeholder="A league for F1 fans"
                 maxLength={200}
                 autoCapitalize="sentences"
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                className="night-input w-full px-3 py-2"
               />
             </div>
             <div>
@@ -353,7 +353,7 @@ function CreateLeagueContent() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Leave empty for open league"
                   maxLength={50}
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                  className="night-input w-full px-3 py-2"
                 />
                 <p className="mt-1 text-xs text-text-muted">
                   If set, users will need this password to join your league.

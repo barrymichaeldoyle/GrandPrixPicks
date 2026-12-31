@@ -227,14 +227,7 @@ export function LandingHero({
 
           <div className="relative">
             <div className="flex items-center gap-3">
-              {flagCode ? (
-                <Flag
-                  code={flagCode}
-                  size="lg"
-                  shear
-                  className="gpp-hero-flag"
-                />
-              ) : null}
+              {flagCode ? <Flag code={flagCode} size="lg" /> : null}
               <p className="gpp-mono text-xs text-text-muted">
                 <span className="text-text">Round {race.round}</span>
                 {' · '}
@@ -257,9 +250,7 @@ export function LandingHero({
               <span className="block text-lg leading-tight font-normal text-text-muted sm:text-2xl">
                 Predict the F1 Top 5 at the
               </span>{' '}
-              <span className="gpp-display mt-2 block text-white sm:mt-3">
-                {place}
-              </span>
+              <span className="gpp-display mt-2 block sm:mt-3">{place}</span>
               {suffix ? (
                 <>
                   {' '}

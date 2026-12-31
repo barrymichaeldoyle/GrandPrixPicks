@@ -3,23 +3,15 @@ import type { ComponentProps, ReactNode } from 'react';
 import Animated from 'react-native-reanimated';
 
 import { TAB_CHROME_HEIGHT } from '../../lib/hideOnScroll';
-import { useTypography } from '../../theme/typography';
-import { Text, View } from '../../tw';
-import { NightField } from './Night';
+import { View } from '../../tw';
+import { NightTitle } from './Night';
 import { BrandMark } from './BrandMark';
 import { OfflineBanner } from './OfflineBanner';
 
-// Clip the same artwork into two slices so the system icons stay on blue
-// while the title slides out of view. Only the lower 44 points scroll.
+/** The status bar's height, left clear so the backdrop's lamps show in it. */
 export function TabStatusBar() {
   const { top } = useSafeAreaInsets();
-  return (
-    <View pointerEvents="none" style={{ height: top, overflow: 'hidden' }}>
-      <View style={{ height: top + TAB_CHROME_HEIGHT }}>
-        <NightField />
-      </View>
-    </View>
-  );
+  return <View pointerEvents="none" style={{ height: top }} />;
 }
 
 type TabChromeProps = {
@@ -37,50 +29,31 @@ type TabChromeProps = {
  * via a transform, so the inner layout never squashes.
  */
 export function TabChrome({ brand, title, action }: TabChromeProps) {
-  const { top } = useSafeAreaInsets();
-  const { headlineFontFamily } = useTypography();
-
   return (
     <View
       accessibilityRole="header"
-      className="flex-row items-center justify-between gap-3 overflow-hidden bg-panel px-4"
+      className="flex-row items-center justify-between gap-3 overflow-hidden px-4"
       style={{ height: TAB_CHROME_HEIGHT }}
     >
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: top + TAB_CHROME_HEIGHT,
-        }}
-      >
-        <NightField />
-      </View>
       {brand ? (
         <View
           accessibilityLabel="Grand Prix Picks"
           accessible
-          className="min-w-0 flex-1 flex-row items-center gap-1.5"
+          className="min-w-0 flex-1 flex-row items-center gap-2"
         >
-          <BrandMark size={20} />
-          <Text
-            className="text-[17px] text-white uppercase"
-            numberOfLines={1}
-            style={{ fontFamily: headlineFontFamily }}
-          >
-            Grand Prix Picks
-          </Text>
+          <BrandMark size={24} />
+          <View className="min-w-0 shrink">
+            <NightTitle numberOfLines={1} size={22}>
+              Grand Prix Picks
+            </NightTitle>
+          </View>
         </View>
       ) : (
-        <Text
-          className="text-foreground min-w-0 flex-1 text-[17px] uppercase"
-          numberOfLines={1}
-          style={{ fontFamily: headlineFontFamily }}
-        >
-          {title}
-        </Text>
+        <View className="min-w-0 flex-1">
+          <NightTitle numberOfLines={1} size={26}>
+            {title}
+          </NightTitle>
+        </View>
       )}
       {action ? <View className="shrink-0">{action}</View> : null}
     </View>
@@ -110,7 +83,7 @@ export function CollapsingChrome({
   chrome: ReactNode;
 }) {
   return (
-    <View className="flex-1 bg-page" style={{ overflow: 'hidden' }}>
+    <View className="flex-1" style={{ overflow: 'hidden' }}>
       <Animated.View
         style={[{ flex: 1, marginBottom: -TAB_CHROME_HEIGHT }, sheetStyle]}
       >

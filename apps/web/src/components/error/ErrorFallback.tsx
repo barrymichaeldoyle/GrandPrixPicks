@@ -128,11 +128,7 @@ export function ErrorFallback({
             wide as its longest line, and the row packs left leaving the clip
             short of the edge. */}
         <div className="min-w-0 sm:flex-1">
-          {/* Utilities are spelled out rather than using `gpp-label`, which
-              hard-sets the muted colour and beats a colour utility beside it.
-              `racing-red` is the system's one true red, so the flag reads as
-              the real thing instead of the amber `error` resolves to. */}
-          <p className="flex items-center gap-2 text-xs font-semibold text-racing-red">
+          <p className="flex items-center gap-2 text-sm font-bold text-racing-red">
             <Flag className="h-3.5 w-3.5 fill-current" aria-hidden />
             Red flag
           </p>
@@ -143,7 +139,7 @@ export function ErrorFallback({
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-title mt-3 text-4xl font-light text-text focus:outline-none sm:text-5xl"
+            className="night-title mt-3 focus:outline-none"
           >
             It's broken
           </h1>
@@ -151,7 +147,7 @@ export function ErrorFallback({
           {/* Deliberately no error message: even the mapped, "user facing"
               strings read as diagnostics to a player mid-picks. The technical
               detail lives in Sentry and in the dev-only block below. */}
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p className="gpp-reading-copy mt-4 text-text">
             Something on our side stopped working.
             <br />
             It isn't anything you did.
@@ -164,7 +160,7 @@ export function ErrorFallback({
             so without this the clip sits visibly high against the copy: the
             margin box gains 38px at the top, which moves the frame down by
             half that, exactly the offset being corrected. */}
-        <figure className="w-full shrink-0 overflow-hidden rounded-lg border border-border sm:mt-9.5 sm:w-80">
+        <figure className="w-full shrink-0 overflow-hidden rounded-2xl border-4 border-ink sm:mt-9.5 sm:w-80">
           <video
             ref={clipRef}
             className="block aspect-video w-full object-cover"
@@ -184,25 +180,21 @@ export function ErrorFallback({
           />
           {/* Sentence case, not `gpp-label`: uppercase is reserved for micro
               labels, and a full sentence set in it reads as shouting. */}
-          <figcaption className="border-t border-border bg-surface px-4 py-2.5 text-xs text-text-muted">
+          <figcaption className="border-t bg-panel-deep px-4 py-2.5 text-xs text-text-muted">
             Lando Norris, saying it better than we can.
           </figcaption>
         </figure>
       </div>
 
-      {/* A hairline rule on the page background rather than a bordered panel:
-          the clip is already a contained block, and stacking a second card
-          under it is the nested-card look this direction removes.
-
-          Unconditional, and it stays true even when `reportToSentry` is false:
+      {/* Unconditional, and it stays true even when `reportToSentry` is false:
           that flag exists only for ErrorBoundary, which has already captured
           the error in componentDidCatch by the time this renders. If a caller
           ever renders this fallback with nothing reporting behind it, this
           promise has to move behind a prop. */}
-      <div className="mt-10 flex items-start gap-3 border-t border-border pt-5">
+      <div className="mt-10 flex items-start gap-3 border-t-3 border-edge/50 pt-5">
         <ShieldCheck
           className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-          strokeWidth={1.5}
+          strokeWidth={2.5}
           aria-hidden
         />
         <p className="gpp-reading-meta text-text-muted">

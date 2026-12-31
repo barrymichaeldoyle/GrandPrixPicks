@@ -19,7 +19,7 @@ export function RaceStatusHeader({
           <span className="text-sm font-medium text-text-muted">
             Round {race.round} - {race.season}
           </span>
-          <h1 className="night-title mt-1 text-white">{race.name}</h1>
+          <h1 className="night-title mt-1">{race.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span

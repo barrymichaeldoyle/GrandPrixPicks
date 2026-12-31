@@ -14,7 +14,7 @@ import { Pressable, Text } from '../../tw';
 
 /**
  * One follow/unfollow control, matching web's `FollowButton`: same icon +
- * colour system (accent pill not-following, muted pill following), same
+ * colour system (yellow pill not-following, dark pill following), same
  * `compact` size for a dense list, same optimistic follow state.
  *
  * Self-contained like web's, not a dumb button that leaves the caller to
@@ -88,7 +88,7 @@ export function FollowButton({
   }
 
   const iconSize = compact ? 12 : 14;
-  const iconColor = isFollowing ? colors.textMuted : colors.accentHover;
+  const iconColor = isFollowing ? colors.textMuted : colors.ink;
 
   return (
     <Pressable
@@ -96,13 +96,9 @@ export function FollowButton({
       accessibilityState={{ selected: isFollowing }}
       // The compact pill is about 30pt tall; the full one already clears 44.
       hitSlop={compact ? 7 : undefined}
-      className={`flex-row items-center justify-center gap-1.5 rounded-full border ${
-        compact ? 'px-3 py-1.5' : 'min-h-11 min-w-28 px-4 py-2'
-      } ${
-        isFollowing
-          ? 'border-border bg-surface-muted'
-          : 'border-accent/30 bg-accent-muted/40'
-      }`}
+      className={`flex-row items-center justify-center gap-1.5 rounded-full border-[3px] border-ink ${
+        compact ? 'px-3 py-1.5' : 'min-h-[44px] min-w-28 px-4 py-2'
+      } ${isFollowing ? 'bg-panel' : 'bg-accent'}`}
       onPress={() => void handlePress()}
     >
       <Ionicons
@@ -111,8 +107,8 @@ export function FollowButton({
         size={iconSize}
       />
       <Text
-        className={`${compact ? 'text-xs' : 'text-sm'} font-bold ${
-          isFollowing ? 'text-muted' : 'text-accent-hover'
+        className={`${compact ? 'text-[14px]' : 'text-[16px]'} font-black ${
+          isFollowing ? 'text-muted' : 'text-ink'
         }`}
       >
         {isFollowing ? 'Following' : 'Follow'}

@@ -611,7 +611,7 @@ function LeaderboardLink({ raceId }: { raceId: string }) {
 
 function RaceNotFound() {
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-4xl p-4">
         <BackToRacesLink />
         <div className="py-16 text-center">

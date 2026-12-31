@@ -7,6 +7,9 @@ const SIZES = {
   lg: 48,
 } as const;
 
+/** Thinner on the small ones, which would otherwise be mostly outline. */
+const OUTLINE = { sm: 2, md: 3, lg: 3 } as const;
+
 type AvatarProps = {
   imageUrl?: string | null;
   name?: string | null;
@@ -30,11 +33,16 @@ export function Avatar({ imageUrl, name, size = 'md' }: AvatarProps) {
 
   return (
     <View
-      className="items-center justify-center overflow-hidden bg-surface-muted"
-      style={{ width: px, height: px, borderRadius: px / 2 }}
+      className="items-center justify-center overflow-hidden border-ink bg-surface-hover"
+      style={{
+        width: px,
+        height: px,
+        borderRadius: px / 2,
+        borderWidth: OUTLINE[size],
+      }}
     >
       {!imageUrl || loadedUrl !== imageUrl ? (
-        <Text className="text-foreground font-bold" style={{ fontSize }}>
+        <Text className="text-foreground font-black" style={{ fontSize }}>
           {initials}
         </Text>
       ) : null}
@@ -46,9 +54,7 @@ export function Avatar({ imageUrl, name, size = 'md' }: AvatarProps) {
           source={{ uri: imageUrl }}
           style={{
             position: 'absolute',
-            width: px,
-            height: px,
-            borderRadius: px / 2,
+            inset: 0,
           }}
         />
       ) : null}

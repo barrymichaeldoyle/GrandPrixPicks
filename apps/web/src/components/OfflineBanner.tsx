@@ -60,9 +60,9 @@ export function OfflineBanner() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-center gap-2 border-b border-warning/25 bg-warning/10 px-4 py-2 text-sm font-medium text-warning"
+            className="flex items-center justify-center gap-2 border-b-4 border-ink bg-warning px-4 py-2 text-sm font-bold text-ink"
           >
-            <WifiOff size={14} aria-hidden="true" />
+            <WifiOff size={18} strokeWidth={3} aria-hidden="true" />
             <span>No internet connection. Data may be outdated.</span>
           </div>
         </m.div>

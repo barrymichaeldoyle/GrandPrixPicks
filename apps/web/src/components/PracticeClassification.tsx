@@ -91,7 +91,7 @@ function NextSessionNote({
   return (
     <div
       aria-label={spoken}
-      className="gpp-stripe mt-3 overflow-hidden rounded-sm border border-border bg-surface px-4 py-3"
+      className="mt-3 overflow-hidden rounded-lg border border-accent bg-surface px-4 py-3"
     >
       <p className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-baseline gap-2">
@@ -177,9 +177,7 @@ export function PracticeClassification({
       <CompactColumns
         entries={top}
         getKey={(entry) => entry.driverNumber}
-        renderRow={(entry) => (
-          <CompactPracticeRow entry={entry} size="md" fill="sunken" />
-        )}
+        renderRow={(entry) => <CompactPracticeRow entry={entry} size="md" />}
       />
       {/* Keep the complete classification in the server-rendered article. */}
       <table hidden>

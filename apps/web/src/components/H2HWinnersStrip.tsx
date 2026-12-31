@@ -2,8 +2,8 @@ import type { Id } from '@convex-generated/dataModel';
 
 import { displayTeamName } from '@/lib/display';
 
-import { DriverBadge } from './DriverBadge';
 import type { H2HDriver, H2HMatchup } from './H2HMatchupGrid';
+import { CodePlate } from './night/CodePlate';
 
 interface H2HWinnersStripProps {
   matchups: H2HMatchup[];
@@ -25,19 +25,9 @@ function pickedDriver(
 }
 
 /**
- * A saved head-to-head entry, shown as its eleven answers rather than as the
- * picker that produced them.
- *
- * `H2HMatchupGrid` in `readonly` mode renders both drivers of every pair in a
- * card, so reporting eleven decisions the player had already made cost 22
- * cells, eleven team headers and about a thousand pixels on a phone. Here the
- * pick is the badge and the driver it beat is the muted code beside it: the
- * pairing survives, the card does not. The grid stays where its size is earned,
- * inside the edit overlay, where it is a picker rather than a receipt.
- *
- * Team identity comes from the badge's 3px bar plus the pair of codes, which is
- * as much as the grid's team header was carrying. The full name is in the
- * `sr-only` sentence, which is also what stands in for the `aria-hidden` badge.
+ * A saved head-to-head entry as its eleven answers: the pick as a team-colour
+ * plate, the driver it beat as the quiet code beside it. The full names are in
+ * the `sr-only` sentence.
  */
 export function H2HWinnersStrip({
   matchups,
@@ -57,9 +47,9 @@ export function H2HWinnersStrip({
           return (
             <li
               key={matchup._id}
-              className="inline-flex h-10 items-center rounded-sm border border-dashed border-border-strong px-2.5"
+              className="inline-flex h-10 items-center rounded-md border border-dashed border-border px-2.5"
             >
-              <span className="gpp-mono text-xs text-text-muted" aria-hidden>
+              <span className="text-sm font-black text-text-muted" aria-hidden>
                 {matchup.driver1.code} v {matchup.driver2.code}
               </span>
               <span className="sr-only">
@@ -78,23 +68,12 @@ export function H2HWinnersStrip({
         return (
           <li
             key={matchup._id}
-            className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-surface pr-2.5 pl-1.5"
+            className="inline-flex h-10 items-center gap-1.5 pr-2"
           >
-            {/* Covered by the sr-only sentence below, so the badge's tooltip
-                trigger must not also take a tab stop inside a region assistive
-                tech is told is not there. */}
             <span aria-hidden>
-              <DriverBadge
-                code={picked.code}
-                team={picked.team}
-                displayName={picked.displayName}
-                number={picked.number}
-                nationality={picked.nationality}
-                size="sm"
-                tooltipFocusable={false}
-              />
+              <CodePlate code={picked.code} team={picked.team} />
             </span>
-            <span className="gpp-mono text-xs text-text-muted" aria-hidden>
+            <span className="text-sm font-black text-text-muted" aria-hidden>
               {beaten.code}
             </span>
             <span className="sr-only">

@@ -33,7 +33,7 @@ export function WeatherAttribution({
         href={attribution.url}
         target="_blank"
         rel="noreferrer"
-        className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
+        className="underline underline-offset-4 hover:text-text"
       >
         {attribution.name}
       </a>{' '}
@@ -42,7 +42,7 @@ export function WeatherAttribution({
         href={attribution.licenseUrl}
         target="_blank"
         rel="noreferrer"
-        className="underline decoration-border-strong underline-offset-4 hover:text-text"
+        className="underline underline-offset-4 hover:text-text"
       >
         {attribution.licenseName}
       </a>{' '}

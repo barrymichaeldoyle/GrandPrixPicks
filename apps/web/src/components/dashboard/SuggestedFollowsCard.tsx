@@ -1,7 +1,6 @@
 import { api } from '@convex-generated/api';
 import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
-import { UserPlus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { reasonText } from '@grandprixpicks/shared/follows';
 
@@ -126,10 +125,9 @@ export function SuggestedFollowsCard() {
   }
 
   return (
-    <div ref={seenRef} className="rounded-sm bg-surface p-4">
+    <div ref={seenRef} className="night-panel overflow-hidden p-4">
       <div className="mb-3 flex items-center gap-2">
-        <UserPlus className="h-4 w-4 text-accent" aria-hidden />
-        <h2 className="text-sm font-bold text-text">Players to follow</h2>
+        <h2 className="text-lg font-black text-text">Players to follow</h2>
       </div>
 
       {/* Rows are separated by rule rather than gap: three name/reason pairs

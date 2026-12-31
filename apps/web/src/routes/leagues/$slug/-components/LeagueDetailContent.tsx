@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { useMutation } from 'convex/react';
 import { useQuery } from '@/integrations/convex/query';
 import {
+  ArrowLeft,
   Check,
   Copy,
   Crown,
@@ -42,55 +43,63 @@ export function LeagueDetailContent({ league }: { league: League }) {
   return (
     <div className="min-h-full">
       <div className="mx-auto max-w-4xl px-4 py-6">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <Button asChild size="sm" variant="text">
-              <Link to="/leagues">← Back to leagues</Link>
-            </Button>
-            {isAdmin && (
-              <Button asChild size="sm" variant="secondary" leftIcon={Settings}>
-                <Link
-                  to="/leagues/$slug/settings"
-                  params={{ slug: league.slug }}
-                >
-                  Settings
-                </Link>
-              </Button>
-            )}
-          </div>
-          <div className="night-field flex flex-wrap items-center gap-2 px-4 py-5 sm:px-6 sm:py-6">
-            <h1 className="text-3xl font-black wrap-anywhere text-white italic">
-              {league.name}
-            </h1>
-            {isAdmin && <Crown className="h-5 w-5 text-warning" />}
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                league.visibility === 'public'
-                  ? 'bg-accent/15 text-accent'
-                  : 'bg-surface-muted text-text-muted'
-              }`}
-            >
-              {league.visibility === 'public' ? (
-                <>
-                  <Globe className="h-3 w-3" />
-                  Public
-                </>
-              ) : (
-                <>
-                  <Lock className="h-3 w-3" />
-                  Private
-                </>
-              )}
+        <Button
+          asChild
+          size="sm"
+          variant="text"
+          leftIcon={ArrowLeft}
+          className="mb-4"
+        >
+          <Link to="/leagues">Back to leagues</Link>
+        </Button>
+        <header className="mb-6">
+          <h1 className="night-title wrap-anywhere">{league.name}</h1>
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="size-5" strokeWidth={2.5} aria-hidden />
+              {league.memberCount} member{league.memberCount !== 1 ? 's' : ''}
             </span>
-          </div>
-          {league.description && (
-            <p className="mt-1 text-text-muted">{league.description}</p>
-          )}
-          <p className="mt-1 text-sm text-text-muted">
-            {league.memberCount} member{league.memberCount !== 1 ? 's' : ''}
+            <span className="inline-flex items-center gap-1.5">
+              {league.visibility === 'public' ? (
+                <Globe className="size-5" strokeWidth={2.5} aria-hidden />
+              ) : (
+                <Lock className="size-5" strokeWidth={2.5} aria-hidden />
+              )}
+              {league.visibility === 'public' ? 'Public' : 'Private'}
+            </span>
+            {isAdmin ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Crown className="size-5" strokeWidth={2.5} aria-hidden />
+                Admin
+              </span>
+            ) : null}
           </p>
-        </div>
+          {league.description && (
+            <p className="mt-3 max-w-2xl text-text-soft">
+              {league.description}
+            </p>
+          )}
+          {isMember ? (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <InviteButtons slug={league.slug} leagueName={league.name} />
+              {isAdmin && (
+                <Button
+                  asChild
+                  size="sm"
+                  variant="secondary"
+                  leftIcon={Settings}
+                >
+                  <Link
+                    to="/leagues/$slug/settings"
+                    params={{ slug: league.slug }}
+                  >
+                    Settings
+                  </Link>
+                </Button>
+              )}
+            </div>
+          ) : null}
+        </header>
 
         {/* Join flow for non-members */}
         {!isMember && (
@@ -102,17 +111,12 @@ export function LeagueDetailContent({ league }: { league: League }) {
           />
         )}
 
-        {/* Share link — visible to all members */}
         {isMember && (
-          <ShareLinkSection slug={league.slug} leagueName={league.name} />
+          <LeagueTabs leagueId={league._id} leagueName={league.name} />
         )}
 
         {isMember && league.visibility === 'private' && (
           <LeagueFamilyPlayers leagueId={league._id} />
-        )}
-
-        {isMember && (
-          <LeagueTabs leagueId={league._id} leagueName={league.name} />
         )}
       </div>
     </div>
@@ -189,27 +193,27 @@ function JoinSection({
   }
 
   return (
-    <div className="mb-6 rounded-xl border border-border bg-surface p-6 text-center">
-      <Users className="mx-auto mb-4 h-12 w-12 text-accent" />
+    <div className="night-panel mb-6 px-5 py-7 text-center">
       {joinLimitReached ? (
         <>
-          <h2 className="mb-2 text-lg font-semibold text-text">
+          <h2 className="mb-3 text-2xl leading-tight font-black">
             You&apos;ve used all {joinLimit} league spots
           </h2>
-          <p className="mx-auto max-w-md text-base text-text-muted">
+          <p className="mx-auto max-w-md text-text-soft">
             Leave a league to join this one.
           </p>
         </>
       ) : (
         <>
-          <h2 className="mb-2 text-lg font-semibold text-text">
+          <h2 className="mb-3 text-2xl leading-tight font-black">
             Join this league
           </h2>
           {hasPassword && (
             <div className="mx-auto mb-3 max-w-xs">
               <div className="flex items-center gap-2">
                 <Lock
-                  className="h-4 w-4 shrink-0 text-text-muted"
+                  className="size-5 shrink-0"
+                  strokeWidth={2.5}
                   aria-hidden="true"
                 />
                 <input
@@ -225,7 +229,8 @@ function JoinSection({
           )}
           {error && <p className="mb-3 text-sm text-error">{error}</p>}
           <Button
-            size="sm"
+            size="lg"
+            className="min-w-48"
             loading={isJoining}
             onClick={() => void handleJoin()}
           >
@@ -237,7 +242,7 @@ function JoinSection({
   );
 }
 
-function ShareLinkSection({
+function InviteButtons({
   slug,
   leagueName,
 }: {
@@ -263,26 +268,15 @@ function ShareLinkSection({
   }
 
   return (
-    <div className="mb-6 rounded-xl border border-border bg-surface p-4">
-      <h3 className="mb-2 text-sm font-semibold text-text-muted">
-        Share League
-      </h3>
-      <div className="flex items-center gap-2">
-        <code className="flex-1 truncate rounded-lg bg-surface-muted px-3 py-2 text-sm text-text">
-          {leagueUrl}
-        </code>
-        <button
-          type="button"
-          onClick={() => void copyToClipboard()}
-          aria-label={copied ? 'Copied!' : 'Copy league link'}
-          className="shrink-0 rounded-lg border border-border p-2 text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
-        >
-          {copied ? (
-            <Check className="h-4 w-4 text-success" aria-hidden="true" />
-          ) : (
-            <Copy className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
+    <>
+      <Button
+        size="sm"
+        leftIcon={copied ? Check : Copy}
+        onClick={() => void copyToClipboard()}
+      >
+        {copied ? 'Link copied' : 'Copy invite link'}
+      </Button>
+      <Button asChild size="sm" variant="secondary">
         <a
           href={xShareUrl}
           target="_blank"
@@ -293,15 +287,14 @@ function ShareLinkSection({
             })
           }
           aria-label="Share league on X"
-          className="shrink-0 rounded-lg border border-border p-2 text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
         >
           <XLogoIcon className="h-4 w-4" />
         </a>
-        <span aria-live="polite" className="sr-only">
-          {copied ? 'Link copied!' : ''}
-        </span>
-      </div>
-    </div>
+      </Button>
+      <span aria-live="polite" className="sr-only">
+        {copied ? 'Link copied!' : ''}
+      </span>
+    </>
   );
 }
 

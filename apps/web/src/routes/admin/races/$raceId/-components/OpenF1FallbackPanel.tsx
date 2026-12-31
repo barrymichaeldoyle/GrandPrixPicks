@@ -61,30 +61,30 @@ export function OpenF1FallbackPanel({
             OpenF1 fallback:{' '}
             {openF1Fallback.poll?.status.replaceAll('_', ' ') ?? 'scheduled'}
           </p>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-text">
             Automatic polling starts{' '}
             {new Date(openF1Fallback.firstAttemptAt).toLocaleString()} and stops
             at {new Date(openF1Fallback.deadlineAt).toLocaleString()}. Manual
             publication always takes priority.
           </p>
-          <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-slate-200">
+          <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-text">
             <input
               type="checkbox"
               checked={openF1Fallback.unattended}
               disabled={isUpdatingUnattended}
               onChange={(event) => onUnattendedChange(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-500 bg-slate-800 text-yellow-400 disabled:cursor-wait"
+              className="mt-0.5 h-4 w-4 rounded border-border-strong bg-surface text-yellow-400 disabled:cursor-wait"
             />
             <span>
               I won&apos;t be watching this session live
-              <span className="mt-0.5 block text-xs text-slate-400">
+              <span className="mt-0.5 block text-xs text-text-muted">
                 From the estimated finish until results publish, show a banner
                 saying they&apos;ll arrive around 45 minutes later.
               </span>
             </span>
           </label>
           {openF1Fallback.poll && openF1Fallback.poll.attemptCount > 0 && (
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-text-muted">
               {openF1Fallback.poll.attemptCount}{' '}
               {openF1Fallback.poll.attemptCount === 1 ? 'attempt' : 'attempts'}
               {openF1Fallback.poll.lastError
@@ -108,7 +108,7 @@ export function OpenF1FallbackPanel({
             >
               {isFetchingNow ? 'Fetching from OpenF1...' : 'Fetch results now'}
             </Button>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-text-muted">
               Publishes automatically if OpenF1 already has the classification.
             </span>
             <Button
@@ -123,7 +123,7 @@ export function OpenF1FallbackPanel({
                 ? 'Reading live timing...'
                 : 'Preview from live timing'}
             </Button>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-text-muted">
               Fills the grid below from the live feed. Nothing is published
               until you press Publish.
             </span>

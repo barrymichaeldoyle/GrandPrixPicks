@@ -11,11 +11,12 @@ import { Link } from '@tanstack/react-router';
 import type { FunctionReturnType } from 'convex/server';
 import { Trophy } from 'lucide-react';
 
-import { Avatar } from '@/components/Avatar';
-import { Flag } from '@/components/Flag';
+import { CodePlate } from '@/components/night/CodePlate';
+import { Track } from '@/components/night/Track';
+import { TrackLane } from '@/components/night/TrackLane';
+import { trackProgress } from '@/components/night/trackProgress';
 import { NoticeCard } from '@/components/NoticeCard';
 import type { SeasonGrid } from '@/components/seasonPicks/grid';
-import { RankMarker } from '@/components/RankMarker';
 
 import { LeaderboardContentLoader } from './rows';
 
@@ -71,109 +72,66 @@ export function SeasonPicksBoard({
   }
   const drivers = new Map(grid.drivers.map((driver) => [driver._id, driver]));
   const status = seasonPicksBoardStatus(board);
+  const leaderPoints = Math.max(
+    0,
+    ...board.entries.map((entry) => entry.score?.points ?? 0),
+  );
 
   return (
     <div className="space-y-3" data-testid="season-picks-board">
       <p className="text-sm text-text-muted" data-testid="season-picks-status">
         {status}
       </p>
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
-        <table className="night-table w-full table-fixed">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="w-14 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">
-                Rank
-              </th>
-              <th className="py-2.5 pr-2 text-left text-xs font-medium text-text-muted">
-                Player
-              </th>
-              <th className="hidden py-2.5 pr-2 text-left text-xs font-medium text-text-muted sm:table-cell">
-                {SEASON_PICKS_TOP5_TITLE}
-              </th>
-              <th className="w-20 py-2.5 pr-4 pl-2 text-right text-xs font-medium text-text-muted">
-                Points
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {board.entries.map((entry) => {
-              const isViewer = entry.userId === viewerId;
-              const name = entry.username ?? ANONYMOUS_NAME;
-              return (
-                <tr
-                  key={entry.userId}
-                  className={`border-b border-border last:border-0 ${
-                    isViewer ? 'bg-surface-elevated' : ''
-                  }`}
-                  data-viewer={isViewer}
-                  data-testid="season-picks-entry"
-                >
-                  <td className="w-14 py-2.5 pr-2 pl-4">
-                    {entry.rank === null ? (
-                      <span className="text-text-muted">–</span>
-                    ) : (
-                      <RankMarker rank={entry.rank} isViewer={isViewer} />
-                    )}
-                  </td>
-                  <td className="max-w-0 py-2.5 pr-2">
-                    {entry.username ? (
+      <Track>
+        {board.entries.map((entry) => {
+          const isViewer = entry.userId === viewerId;
+          const username = entry.username;
+          const name = username ?? ANONYMOUS_NAME;
+          const points = entry.score?.points ?? null;
+          return (
+            <TrackLane
+              key={entry.userId}
+              player={{ ...entry, userId: entry.userId }}
+              rank={entry.rank}
+              points={points}
+              progress={trackProgress(points ?? 0, leaderPoints)}
+              isViewer={isViewer}
+              testId="season-picks-entry"
+              name={name}
+              renderRoad={
+                username
+                  ? (road) => (
                       <Link
                         to="/p/$username"
-                        params={{ username: entry.username }}
+                        params={{ username }}
                         search={{ from: undefined, fromLabel: undefined }}
-                        className="flex min-w-0 items-center gap-3 font-medium text-text hover:text-accent"
-                      >
-                        <Avatar
-                          avatarUrl={entry.avatarUrl ?? undefined}
-                          username={name}
-                          size="sm"
-                        />
-                        <span className="truncate">{name}</span>
-                      </Link>
-                    ) : (
-                      <span className="flex min-w-0 items-center gap-3 font-medium text-text">
-                        <Avatar username={name} size="sm" />
-                        <span className="truncate">{name}</span>
-                      </span>
-                    )}
-                  </td>
-                  <td className="hidden py-2.5 pr-2 sm:table-cell">
-                    <ol
-                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
-                      aria-label={`${name}’s championship Top 5`}
-                    >
-                      {entry.topFive.map((driverId, index) => {
-                        const driver = drivers.get(driverId);
-                        return (
-                          <li
-                            key={driverId}
-                            className="flex items-center gap-1 text-xs text-text"
-                          >
-                            <span className="gpp-mono text-text-muted">
-                              P{index + 1}
-                            </span>
-                            {driver?.nationality ? (
-                              <Flag code={driver.nationality} size="xs" />
-                            ) : null}
-                            <span className="gpp-mono">
-                              {driver?.code ?? '???'}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </td>
-                  <td className="py-2.5 pr-4 pl-2 text-right">
-                    <span className="gpp-mono font-medium text-text">
-                      {entry.score ? entry.score.points : '–'}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                        {...road}
+                      />
+                    )
+                  : undefined
+              }
+            >
+              <ol
+                className="flex gap-1 px-3 pt-1 pb-3 sm:pl-[3.625rem]"
+                aria-label={`${name}’s ${SEASON_PICKS_TOP5_TITLE}`}
+              >
+                {entry.topFive.map((driverId) => {
+                  const driver = drivers.get(driverId);
+                  return (
+                    <li key={driverId}>
+                      <CodePlate
+                        code={driver?.code ?? '???'}
+                        team={driver?.team}
+                        size="sm"
+                      />
+                    </li>
+                  );
+                })}
+              </ol>
+            </TrackLane>
+          );
+        })}
+      </Track>
     </div>
   );
 }

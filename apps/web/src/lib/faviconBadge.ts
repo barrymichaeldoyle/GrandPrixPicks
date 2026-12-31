@@ -13,7 +13,7 @@ import { colors } from '@grandprixpicks/shared/tokens';
  * rasterise a 415-byte file is a lot of machinery for three rectangles.
  */
 export const FAVICON_ARTWORK = `
-  <rect width="32" height="32" rx="6" fill="#101113"/>
+  <rect width="32" height="32" rx="6" fill="#0d0c08"/>
   <g fill="#D4FF3F" transform="translate(16 16) skewX(-12) translate(-16 -16)">
     <rect x="5" y="13" width="6" height="12"/>
     <rect x="14" y="7" width="6" height="18"/>
@@ -30,12 +30,12 @@ export const FAVICON_ARTWORK = `
  * inside a third of it is not a digit any more. The count lives in the title
  * and in the OS badge, both of which have room for it.
  *
- * The larger circle behind it is the page colour, punched out of the artwork so
+ * The larger circle behind it is the plate's ink, punched out of the artwork so
  * the amber never sits directly against the chartreuse bars: at tab size those
  * two hues are close enough to merge into one shape.
  */
 const BADGE = `
-  <circle cx="23" cy="9" r="9" fill="#101113"/>
+  <circle cx="23" cy="9" r="9" fill="#0d0c08"/>
   <circle cx="23" cy="9" r="6.5" fill="${colors.error}"/>
 `;
 

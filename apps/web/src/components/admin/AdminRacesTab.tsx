@@ -31,11 +31,11 @@ function AdminRaceRow({
     <Link
       to="/admin/races/$raceId"
       params={{ raceId: race._id }}
-      className={`flex items-center justify-between rounded-lg bg-slate-800/50 p-4 transition-colors hover:bg-slate-700/50 ${borderClassName}`}
+      className={`flex items-center justify-between rounded-lg bg-surface p-4 transition-colors hover:bg-surface-elevated ${borderClassName}`}
     >
       <div>
-        <span className="text-sm text-slate-500">Round {race.round}</span>
-        <h4 className="font-medium text-white">{race.name}</h4>
+        <span className="text-sm text-text-muted">Round {race.round}</span>
+        <h4 className="font-medium text-text">{race.name}</h4>
       </div>
       {children}
     </Link>
@@ -104,10 +104,10 @@ export function AdminRacesTab({
   return (
     <>
       <div className="mb-8">
-        <h2 className="mb-1 text-xl font-semibold text-white">
+        <h2 className="mb-1 text-xl font-semibold text-text">
           Races & Results
         </h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-muted">
           Publish session classifications for each race.
         </p>
       </div>
@@ -142,9 +142,12 @@ export function AdminRacesTab({
             headingClassName="text-emerald-400"
             dotClassName="bg-emerald-400"
             races={upcomingRaces}
-            rowBorderClassName="border border-slate-700"
+            rowBorderClassName="border border-border"
             renderRowSuffix={(race) => (
-              <span className="text-sm text-slate-400" suppressHydrationWarning>
+              <span
+                className="text-sm text-text-muted"
+                suppressHydrationWarning
+              >
                 {formatCalendarDate(race.raceStartAt)}
               </span>
             )}
@@ -153,12 +156,12 @@ export function AdminRacesTab({
           <AdminRaceSection
             title="Completed"
             count={finishedRaces.length}
-            headingClassName="text-slate-400"
-            dotClassName="bg-slate-400"
+            headingClassName="text-text-muted"
+            dotClassName="bg-text-muted"
             races={finishedRaces}
-            rowBorderClassName="border border-slate-700"
+            rowBorderClassName="border border-border"
             renderRowSuffix={() => (
-              <span className="rounded-full bg-slate-700 px-3 py-1 text-sm text-slate-400">
+              <span className="rounded-full bg-surface-elevated px-3 py-1 text-sm text-text-muted">
                 Completed
               </span>
             )}
@@ -179,12 +182,10 @@ export function AdminRacesTab({
           />
 
           {races.length === 0 && (
-            <div className="rounded-xl border border-slate-700 bg-slate-800/50 p-8 text-center">
-              <Flag className="mx-auto mb-4 h-16 w-16 text-slate-600" />
-              <h3 className="mb-2 text-xl font-semibold text-white">
-                No races
-              </h3>
-              <p className="text-slate-400">
+            <div className="rounded-xl border border-border bg-surface p-8 text-center">
+              <Flag className="mx-auto mb-4 h-16 w-16 text-text-muted" />
+              <h3 className="mb-2 text-xl font-semibold text-text">No races</h3>
+              <p className="text-text-muted">
                 Races are managed outside this interface.
               </p>
             </div>

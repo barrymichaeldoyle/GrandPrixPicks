@@ -16,7 +16,8 @@ import {
 import { useSignInSheet } from '../../lib/useSignInSheet';
 import { useToast } from '../../providers/ToastProvider';
 import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
-import { PrimaryButton } from '../ui/PrimaryButton';
+import { Text, View } from '../../tw';
+import { NightButton } from '../night/NightButton';
 
 /**
  * "Make your season picks" for a guest, in `StartLights` while season picks
@@ -53,13 +54,19 @@ export function GuestSeasonPicks({
 
   return (
     <>
-      <PrimaryButton
-        disabled={grid === undefined}
-        label="Make your season picks"
-        onPress={() => {
-          void start();
-        }}
-      />
+      <View className="gap-2">
+        <NightButton
+          disabled={grid === undefined}
+          label="Make your season picks"
+          onPress={() => {
+            void start();
+          }}
+          size="lg"
+        />
+        <Text className="text-foreground text-center text-[15px] font-bold">
+          {`Locks ${locks}`}
+        </Text>
+      </View>
       {editing && grid ? (
         <SeasonPicksEditorModal
           errorMessage="Your season picks weren’t saved. Try again."
@@ -90,7 +97,6 @@ export function GuestSeasonPicks({
           }}
           saveLabel="Save season picks"
           savesOnDevice
-          subtitle={`Locks ${locks}`}
           title={`${season} season picks`}
           top5Title={SEASON_PICKS_TOP5_TITLE}
         />

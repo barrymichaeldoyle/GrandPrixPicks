@@ -10,7 +10,7 @@ Read-mode extension of the existing guide layout: title, summary, dated
 decision status, credited Monza photo, sourced introduction, a section on why
 Bearman is not in the contest, five flat driver cards each with a credited
 square portrait, and the 14 October 2026 announcement that Haas signed
-Rafael Câmara. Inherit Archivo, semantic colours and existing reading widths;
+Rafael Câmara. Inherit Rubik, semantic colours and existing reading widths;
 stack the same content on phones. No new visual system.
 
 The Bearman section exists to separate what Haas announced from what is

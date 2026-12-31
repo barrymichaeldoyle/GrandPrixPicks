@@ -2,7 +2,6 @@ import { api } from '@convex-generated/api';
 import type { Doc } from '@convex-generated/dataModel';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Flag as FlagIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
@@ -228,14 +227,9 @@ export function PicksCallToAction({
       isSignedIn,
     );
     return (
-      <section
-        className={`rounded-sm border border-accent/25 bg-accent-muted/20 p-6 text-center sm:p-8 ${className ?? ''}`}
-      >
-        <FlagIcon className="mx-auto mb-3 h-7 w-7 text-accent" aria-hidden />
-        <h2 className="font-title text-xl font-semibold text-text">
-          {offSeason.heading}
-        </h2>
-        <p className="gpp-reading-copy mx-auto mt-2 max-w-xl text-text-muted">
+      <section className={`text-center ${className ?? ''}`}>
+        <h2 className="gpp-display-h2">{offSeason.heading}</h2>
+        <p className="gpp-reading-copy mx-auto mt-3 max-w-md text-text">
           {offSeason.body}
         </p>
         {offSeason.action?.kind === 'reminder' ? (
@@ -246,7 +240,7 @@ export function PicksCallToAction({
             marksPageCta={false}
           />
         ) : offSeason.action ? (
-          <Button asChild size="md" rightIcon={ArrowRight} className="mt-5">
+          <Button asChild size="lg" className="mt-6">
             <a
               href={offSeason.action.href}
               onClick={() =>
@@ -266,22 +260,16 @@ export function PicksCallToAction({
   }
 
   return (
-    <section
-      className={`rounded-sm border border-accent/25 bg-accent-muted/20 p-6 text-center sm:p-8 ${className ?? ''}`}
-    >
+    <section className={`text-center ${className ?? ''}`}>
       {countryCode ? (
         <Flag code={countryCode} size="lg" className="mx-auto mb-3" />
-      ) : (
-        <FlagIcon className="mx-auto mb-3 h-7 w-7 text-accent" aria-hidden />
-      )}
-      <h2 className="font-title text-xl font-semibold text-text">
-        {copy.heading}
-      </h2>
+      ) : null}
+      <h2 className="gpp-display-h2">{copy.heading}</h2>
       {/* The one line that makes the panel current rather than evergreen. It
           is absent until the round resolves, and once the whole weekend is
           locked, so it never counts down to a deadline that has gone. */}
       {deadline ? (
-        <p className="gpp-reading-meta mt-1 text-text-muted">
+        <p className="mt-3 text-base font-bold text-text">
           {deadline.label} picks lock{' '}
           <LockDateText
             lockAt={deadline.lockAt}
@@ -290,10 +278,10 @@ export function PicksCallToAction({
           />
         </p>
       ) : null}
-      <p className="gpp-reading-copy mx-auto mt-2 max-w-xl text-text-muted">
+      <p className="gpp-reading-copy mx-auto mt-3 max-w-md text-text">
         {copy.body}
       </p>
-      <Button asChild size="md" rightIcon={ArrowRight} className="mt-5">
+      <Button asChild size="lg" className="mt-6">
         {raceSlug ? (
           <Link
             to="/races/$raceSlug"
@@ -315,14 +303,10 @@ export function PicksCallToAction({
           the question a stranger actually has before they pick. */}
       {/* Not on /how-to-play itself, where the link would lead back here. */}
       {isSignedIn || placement === 'how_to_play' ? null : (
-        <p className="mt-4 text-sm leading-6 text-text-muted">
-          <Link
-            to="/how-to-play"
-            className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
-          >
+        <p className="mt-5">
+          <Link to="/how-to-play" className="night-link text-text">
             How scoring works
-          </Link>{' '}
-          covers the points for each position.
+          </Link>
         </p>
       )}
 

@@ -30,10 +30,7 @@ export function NotificationFilterNav({
   };
 }) {
   return (
-    <nav
-      aria-label="Notification filters"
-      className="rounded-lg border border-border bg-surface p-2"
-    >
+    <nav aria-label="Notification filters" className="night-panel p-2">
       <ul className="space-y-0.5">
         {NOTIFICATION_FILTERS.map(({ value, label, icon: Icon }) => {
           const selected = filter === value;
@@ -46,24 +43,23 @@ export function NotificationFilterNav({
                 replace
                 resetScroll={false}
                 aria-current={selected ? 'true' : undefined}
-                className={`flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm font-medium transition-colors ${
-                  selected
-                    ? 'bg-surface-muted/70 text-accent'
-                    : 'text-text hover:bg-surface-muted/60 hover:text-accent'
+                className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left font-bold transition-colors ${
+                  selected ? 'bg-text text-ink' : 'hover:bg-row-hover'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${selected ? 'text-accent' : 'text-text-muted'}`}
+                  className="size-5 shrink-0"
+                  strokeWidth={2.5}
                   aria-hidden
                 />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
                 {unread > 0 ? (
-                  <span className="gpp-mono shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-xs leading-none font-semibold text-text-on-accent">
+                  <span className="shrink-0 rounded-full border-2 border-ink bg-error px-1.5 py-0.5 text-xs leading-none font-black text-ink">
                     {formatNotificationCount(unread, countsTruncated)}
                     <span className="sr-only"> unread</span>
                   </span>
                 ) : total > 0 ? (
-                  <span className="gpp-mono shrink-0 text-xs text-text-muted">
+                  <span className="shrink-0 text-sm tabular-nums opacity-70">
                     {formatNotificationCount(total, countsTruncated)}
                     <span className="sr-only"> notifications, all read</span>
                   </span>

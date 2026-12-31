@@ -2,9 +2,11 @@ import { api } from '@convex-generated/api';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
 import { useQuery } from '@/integrations/convex/query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { UnitSystem } from '@grandprixpicks/shared/units';
 
+import { SettingsSection } from '@/components/SettingsSection';
+import { CarEditor } from '@/components/YourCar/CarEditor';
 import { PageLoader } from '@/components/PageLoader';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
@@ -41,11 +43,12 @@ export const Route = createFileRoute('/settings')({
 
 const SETTINGS_NAV = [
   { href: '#profile', label: 'Profile' },
+  { href: '#your-car', label: 'Your car' },
   { href: '#regional', label: 'Regional' },
   { href: '#notifications', label: 'Notifications' },
   { href: '#family', label: 'Family' },
 ] as const;
-/** Joins the nav after Profile once season picks are announced. */
+/** Joins the nav after your car once season picks are announced. */
 const DEFAULT_PICKS_NAV = { href: '#default-picks', label: 'Default picks' };
 
 const PUSH_SUBSCRIBE_ERROR =
@@ -57,7 +60,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const seasonPicksAnnounced = useSeasonPicksAnnounced();
   const settingsNav = seasonPicksAnnounced
-    ? [SETTINGS_NAV[0], DEFAULT_PICKS_NAV, ...SETTINGS_NAV.slice(1)]
+    ? [...SETTINGS_NAV.slice(0, 2), DEFAULT_PICKS_NAV, ...SETTINGS_NAV.slice(2)]
     : SETTINGS_NAV;
 
   const me = useQuery(api.users.me, isSignedIn ? {} : 'skip');
@@ -185,6 +188,17 @@ function SettingsPage() {
     });
   }
 
+  // The sections arrive after the page does, so a link to one of them has
+  // nothing to scroll to until they are here.
+  const ready = isSignedIn && isLoaded && Boolean(me);
+  useEffect(() => {
+    if (ready && window.location.hash) {
+      document
+        .getElementById(window.location.hash.slice(1))
+        ?.scrollIntoView({ block: 'start' });
+    }
+  }, [ready]);
+
   // Signed-out is resolved at SSR, so it renders before Clerk boots rather
   // than behind the loader.
   if (!isSignedIn) {
@@ -202,13 +216,7 @@ function SettingsPage() {
   return (
     <div>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-        <header className="night-field mb-6 px-4 py-5 sm:px-6 sm:py-6">
-          <h1 className="night-title">Settings</h1>
-          <p className="gpp-reading-copy mt-2 text-text-muted">
-            Manage your identity, regional preferences, alerts and family
-            players.
-          </p>
-        </header>
+        <h1 className="night-title mb-6">Settings</h1>
 
         <div className="grid items-start gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
           <nav
@@ -227,13 +235,13 @@ function SettingsPage() {
             // below the header instead — the same `calc()` shape the rails in
             // AppPageLayout use, so it keeps its current 2rem of breathing
             // room without hardcoding what the header happens to measure.
-            className="sticky top-(--nav-height) z-10 -mx-1 flex gap-1 overflow-x-auto bg-page px-1 py-1 md:top-[calc(var(--nav-height)+2rem)] md:mx-0 md:flex-col md:overflow-visible md:bg-transparent md:p-0"
+            className="sticky top-(--nav-height) z-10 -mx-4 flex gap-1 overflow-x-auto bg-page px-4 py-1.5 md:top-[calc(var(--nav-height)+2rem)] md:mx-0 md:flex-col md:overflow-visible md:bg-transparent md:p-0"
           >
             {settingsNav.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="shrink-0 rounded-sm px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-row-hover hover:text-text focus-visible:ring-2 focus-visible:ring-accent/55 focus-visible:outline-none md:px-2"
+                className="shrink-0 rounded-md px-3 py-2.5 text-sm font-bold text-text-muted transition-colors hover:bg-row-hover hover:text-text md:py-2"
               >
                 {item.label}
               </a>
@@ -242,6 +250,12 @@ function SettingsPage() {
 
           <div className="min-w-0 space-y-4">
             <ProfileSection user={me} {...profileForm} />
+
+            {me ? (
+              <SettingsSection id="your-car" title="Your car">
+                <CarEditor player={{ ...me, userId: me._id }} />
+              </SettingsSection>
+            ) : null}
 
             {seasonPicksAnnounced ? <DefaultPicksSettings /> : null}
 

@@ -63,6 +63,12 @@ first, plus anyone joined by "and". A driver gets their helmet and code, a team
 gets an empty car and its name, anything else gets a topic picture. Tagged
 drivers never choose the picture: they are only mentioned.
 
+## Share images
+
+Link previews and social cards (`apps/web/src/lib/og/`) use the same drawings:
+`kit.ts` turns `gridArt.ts` into SVG for satori, `templates.ts` lays out the
+cards. Helmets there have no number, because the images render without fonts.
+
 ## All picks
 
 After a session locks: one helmet per player stacked over each driver, drivers

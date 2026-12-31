@@ -1,17 +1,16 @@
 import { teamCode } from '@grandprixpicks/shared/teamCode';
-import {
-  displayTeamName,
-  getTeamColor,
-  getTeamFill,
-} from '../../lib/teamColors';
-import { Pressable, Text, View } from '../../tw';
-import type { DimensionValue } from 'react-native';
+import { useState } from 'react';
+
+import { displayTeamName } from '../../lib/teamColors';
+import { Pressable, View } from '../../tw';
+import { DriverTile, TILE_GAP, tileGrid } from '../predict/DriverTile';
 
 // `displayName` is what VoiceOver reads: a code like "LEC" is spoken as a word.
 type H2HDriver = {
   _id: string;
   code: string;
   displayName?: string | null;
+  nationality?: string | null;
 };
 
 export type H2HBarMatchup = {
@@ -21,124 +20,93 @@ export type H2HBarMatchup = {
   driver2: H2HDriver;
 };
 
+/** What VoiceOver reads for one battle, here and on the duel's progress dots. */
+export function battleLabel({
+  matchup,
+  index,
+  count,
+  selectedId,
+  inferred,
+}: {
+  matchup: H2HBarMatchup;
+  index: number;
+  count: number;
+  selectedId: string | undefined;
+  inferred: boolean;
+}): string {
+  const picked = [matchup.driver1, matchup.driver2].find(
+    (driver) => driver._id === selectedId,
+  );
+  return `Battle ${index + 1} of ${count}, ${displayTeamName(matchup.team)}. ${
+    picked
+      ? `${picked.displayName ?? picked.code} picked${inferred ? ' from your Top 5' : ''}`
+      : 'Not called yet'
+  }.`;
+}
+
+/**
+ * Every team-mate battle at a glance: the driver called in each, as a tile
+ * from the tray, or the team's code on an empty plate where none is.
+ */
 export function H2HPicksBar({
   matchups,
   selections,
-  activeIndex = -1,
   inferredMatchupIds,
   onSelectIndex,
-  tone = 'fill',
 }: {
   matchups: ReadonlyArray<H2HBarMatchup>;
   selections: Record<string, string | undefined>;
-  /** Cell currently being asked about in the duel sequence, or -1. */
-  activeIndex?: number;
-  /** Calls filled in from the Top 5: quieter than a tapped call. Same as web. */
+  /** Calls filled in from the Top 5, which VoiceOver says. */
   inferredMatchupIds?: ReadonlySet<string>;
   onSelectIndex?: (index: number) => void;
-  /**
-   * `fill` paints a call in its team's colour, inside the duel picker where
-   * the fill tells a call from an open battle. `quiet` keeps every cell dark
-   * with a team dot, for a saved card where every cell is a call.
-   * Same as web.
-   */
-  tone?: 'fill' | 'quiet';
 }) {
-  const interactive = onSelectIndex !== undefined;
-  const columns = Math.min(matchups.length, 6);
+  const [width, setWidth] = useState(0);
+  const { tileWidth } = tileGrid(width);
 
   return (
-    <View className="mt-2 flex-row flex-wrap gap-1">
-      {matchups.map((matchup, index) => {
-        const selectedId = selections[matchup._id];
-        const picked = [matchup.driver1, matchup.driver2].find(
-          (driver) => driver._id === selectedId,
-        );
-        const inferred = Boolean(
-          picked && inferredMatchupIds?.has(matchup._id),
-        );
-        const label = `Battle ${index + 1} of ${matchups.length}, ${displayTeamName(
-          matchup.team,
-        )}. ${
-          picked
-            ? `${picked.displayName ?? picked.code} picked${inferred ? ' from your Top 5' : ''}`
-            : 'Not called yet'
-        }.`;
-        const isActive = index === activeIndex;
-        // A decided duel wears the team's colour, as a Top 5 pick does, and
-        // that includes one decided by the Top 5 itself: left unfilled, the
-        // picks a player made first read as the ones still to make. The cell
-        // being edited keeps the accent edge. Same rule as web.
-        const teamFill =
-          tone === 'fill' && picked && !isActive
-            ? getTeamFill(matchup.team)
-            : null;
-        const className = `relative min-h-11 min-w-0 flex-row items-center justify-center overflow-hidden rounded-sm border px-0.5 ${
-          isActive
-            ? 'border-accent bg-row-hover'
-            : teamFill
-              ? ''
-              : picked
-                ? 'border-row-hover bg-row-hover'
-                : 'border-dashed border-edge bg-ink'
-        }`;
-        const fillStyle = teamFill
-          ? { backgroundColor: teamFill.fill, borderColor: teamFill.fill }
-          : null;
-        const content = (
-          <>
-            {teamFill ? null : (
-              <View
-                className="mr-1 h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: getTeamColor(matchup.team) }}
+    <View
+      className="flex-row flex-wrap justify-center"
+      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      style={{ columnGap: TILE_GAP, minHeight: 62, rowGap: 5 }}
+    >
+      {width === 0
+        ? null
+        : matchups.map((matchup, index) => {
+            const selectedId = selections[matchup._id];
+            const picked = [matchup.driver1, matchup.driver2].find(
+              (driver) => driver._id === selectedId,
+            );
+            const label = battleLabel({
+              matchup,
+              index,
+              count: matchups.length,
+              selectedId,
+              inferred: Boolean(inferredMatchupIds?.has(matchup._id)),
+            });
+            const tile = (
+              <DriverTile
+                code={picked ? picked.code : teamCode(matchup.team)}
+                empty={!picked}
+                nationality={picked?.nationality}
+                team={matchup.team}
+                width={tileWidth}
               />
-            )}
-            <Text
-              className={`text-xs leading-none ${
-                teamFill
-                  ? 'font-semibold'
-                  : picked
-                    ? isActive
-                      ? 'text-foreground'
-                      : 'text-foreground font-semibold'
-                    : 'text-muted'
-              }`}
-              numberOfLines={1}
-              style={teamFill ? { color: teamFill.ink } : undefined}
-            >
-              {picked ? picked.code : teamCode(matchup.team)}
-            </Text>
-          </>
-        );
-        const widthPercent = `${100 / columns - 1.2}%` as DimensionValue;
-
-        if (!interactive) {
-          return (
-            <View
-              accessibilityLabel={label}
-              className={className}
-              key={matchup._id}
-              style={[{ width: widthPercent }, fillStyle]}
-            >
-              {content}
-            </View>
-          );
-        }
-
-        return (
-          <Pressable
-            accessibilityLabel={label}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            className={className}
-            key={matchup._id}
-            onPress={() => onSelectIndex(index)}
-            style={[{ width: widthPercent }, fillStyle]}
-          >
-            {content}
-          </Pressable>
-        );
-      })}
+            );
+            return onSelectIndex ? (
+              <Pressable
+                accessibilityLabel={label}
+                accessibilityRole="button"
+                key={matchup._id}
+                onPress={() => onSelectIndex(index)}
+              >
+                {tile}
+              </Pressable>
+            ) : (
+              <View accessibilityLabel={label} accessible key={matchup._id}>
+                {tile}
+              </View>
+            );
+          })}
     </View>
   );
 }

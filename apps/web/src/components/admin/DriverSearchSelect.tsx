@@ -160,10 +160,10 @@ export function DriverSearchSelect({
   return (
     <div ref={containerRef} className="relative w-full">
       <div
-        className={`flex min-h-10 items-center gap-2 rounded-lg border bg-slate-800/50 transition-colors ${
+        className={`flex min-h-10 items-center gap-2 rounded-lg border bg-surface transition-colors ${
           open
             ? 'border-yellow-500/60 ring-1 ring-yellow-500/30'
-            : 'border-slate-600 hover:border-slate-500'
+            : 'border-border-strong hover:border-border-strong'
         } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
       >
         {positionLabel != null && (
@@ -173,17 +173,17 @@ export function DriverSearchSelect({
         )}
         {selectedDriver ? (
           <>
-            <div className="min-w-0 flex-1 truncate font-medium text-white">
+            <div className="min-w-0 flex-1 truncate font-medium text-text">
               {selectedDriver.displayName}
             </div>
-            <span className="shrink-0 text-sm text-slate-500">
+            <span className="shrink-0 text-sm text-text-muted">
               {selectedDriver.code}
             </span>
             {!disabled && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="shrink-0 rounded p-1 text-slate-400 transition-colors hover:bg-slate-600 hover:text-white"
+                className="shrink-0 rounded p-1 text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
                 aria-label="Clear selection"
               >
                 <X size={16} />
@@ -193,7 +193,7 @@ export function DriverSearchSelect({
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
-                className="shrink-0 rounded p-1 text-slate-400 transition-colors hover:bg-slate-600 hover:text-white"
+                className="shrink-0 rounded p-1 text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
                 aria-label="Change driver"
               >
                 <ChevronDown size={18} />
@@ -217,7 +217,7 @@ export function DriverSearchSelect({
               onFocus={() => setOpen(true)}
               placeholder={placeholder}
               disabled={disabled}
-              className="min-w-0 flex-1 bg-transparent py-2 pr-2 pl-0 text-white placeholder-slate-500 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2 pr-2 pl-0 text-text placeholder:text-text-muted focus:outline-none"
               aria-label={ariaLabel}
               // `aria-expanded` and `aria-controls` are not valid on the
               // implicit `textbox` role an input carries; the combobox role is
@@ -229,7 +229,7 @@ export function DriverSearchSelect({
             />
             <ChevronDown
               size={18}
-              className="shrink-0 text-slate-500"
+              className="shrink-0 text-text-muted"
               aria-hidden
             />
           </>
@@ -237,9 +237,9 @@ export function DriverSearchSelect({
       </div>
 
       {open && (
-        <div className="absolute top-full left-0 z-10 mt-1 w-full overflow-hidden rounded-lg border border-slate-600 bg-slate-800 shadow-xl">
+        <div className="absolute top-full left-0 z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-strong bg-surface shadow-xl">
           {selectedDriver && (
-            <div className="border-b border-slate-600 px-2 py-2">
+            <div className="border-b border-border-strong px-2 py-2">
               <input
                 type="text"
                 value={query}
@@ -249,7 +249,7 @@ export function DriverSearchSelect({
                 }}
                 placeholder="Type to filter…"
                 aria-label="Filter drivers"
-                className="w-full rounded border border-slate-600 bg-slate-700/80 px-2 py-1.5 text-sm text-white placeholder-slate-500 focus:border-yellow-500/50 focus:outline-none"
+                className="w-full rounded border border-border-strong bg-surface-elevated px-2 py-1.5 text-sm text-text placeholder:text-text-muted focus:border-yellow-500/50 focus:outline-none"
                 autoFocus
               />
             </div>
@@ -261,7 +261,7 @@ export function DriverSearchSelect({
             className="max-h-56 overflow-auto py-1"
           >
             {options.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-slate-500">
+              <li className="px-3 py-2 text-sm text-text-muted">
                 No matching drivers
               </li>
             ) : (
@@ -272,14 +272,14 @@ export function DriverSearchSelect({
                   aria-selected={driver._id === value}
                   className={`cursor-pointer px-3 py-2 text-sm transition-colors ${
                     i === highlightIndex
-                      ? 'bg-yellow-500/20 text-white'
-                      : 'text-slate-300 hover:bg-slate-700'
+                      ? 'bg-yellow-500/20 text-text'
+                      : 'text-text hover:bg-surface-elevated'
                   } ${driver._id === value ? 'font-medium' : ''}`}
                   onMouseEnter={() => setHighlightIndex(i)}
                   onClick={() => handleSelect(driver._id)}
                 >
                   <span className="font-medium">{driver.displayName}</span>
-                  <span className="ml-2 text-slate-500">{driver.code}</span>
+                  <span className="ml-2 text-text-muted">{driver.code}</span>
                 </li>
               ))
             )}

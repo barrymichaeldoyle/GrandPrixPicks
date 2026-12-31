@@ -1,36 +1,12 @@
 import type { DriverIdentity } from '../ui/DriverCard';
 import { hasDriverDetail } from '../ui/DriverCard';
-import { pickScoreBandClass } from '../../lib/pickScoreBand';
-import { getTeamColor } from '../../lib/teamColors';
 import { useDriverCard } from '../../providers/DriverCardProvider';
-import { useTypography } from '../../theme/typography';
-import { Pressable, Text, View } from '../../tw';
+import { Pressable, View } from '../../tw';
+import { CodePlate } from '../night/CodePlate';
+import { PointsBall } from '../night/PointsBall';
 
-function TeamDot({ team }: { team?: string | null }) {
-  return (
-    <View
-      className="h-1.5 w-1.5 rounded-full"
-      style={{ backgroundColor: getTeamColor(team) }}
-    />
-  );
-}
-
-function DriverCode({ code, size }: { code: string; size: 'pick' | 'result' }) {
-  const { numeralFontFamily } = useTypography();
-  return (
-    <Text
-      className={`uppercase ${
-        size === 'result'
-          ? 'text-foreground text-[13px] font-semibold'
-          : 'text-foreground text-xs'
-      }`}
-      numberOfLines={1}
-      style={numeralFontFamily ? { fontFamily: numeralFontFamily } : undefined}
-    >
-      {code}
-    </Text>
-  );
-}
+/** Five share a phone's width, so a plate is as narrow as its slot. */
+const PLATE = { minWidth: 0, paddingHorizontal: 0 } as const;
 
 /**
  * Opens the driver card when the chip has something to say beyond its code.
@@ -94,22 +70,21 @@ export function PickSlot({
   const pointsLabel =
     points === undefined
       ? `P${predictedPosition}: ${label}`
-      : `P${predictedPosition}: ${label} — ${points} ${points === 1 ? 'point' : 'points'}`;
+      : `P${predictedPosition}: ${label}, ${points} ${points === 1 ? 'point' : 'points'}`;
 
   return (
     <DriverPress
       accessibilityLabel={pointsLabel}
-      className="min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-ink py-1"
+      className="min-h-11 min-w-0 flex-1 items-stretch"
       driver={{ code, team, displayName, number, nationality }}
     >
-      <View className="flex-row items-center gap-1">
-        <TeamDot team={team} />
-        <DriverCode code={code} size="pick" />
-      </View>
+      <CodePlate code={code} style={PLATE} team={team} />
       {points !== undefined ? (
-        <Text className={`text-xs font-bold ${pickScoreBandClass(points)}`}>
-          {points > 0 ? `+${points}` : 0}
-        </Text>
+        <PointsBall
+          points={points}
+          size="sm"
+          style={{ alignSelf: 'center', marginTop: -6, zIndex: 1 }}
+        />
       ) : null}
     </DriverPress>
   );
@@ -118,7 +93,7 @@ export function PickSlot({
 /**
  * The published finishing position, above the players' picks.
  *
- * Unbanded: a bar under this row would read as a score.
+ * No points ball: one under this row would read as a score.
  */
 export function ResultSlot({
   code,
@@ -138,11 +113,10 @@ export function ResultSlot({
   return (
     <DriverPress
       accessibilityLabel={`P${position}: ${displayName ?? code}`}
-      className="min-h-11 min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-sm bg-row-hover"
+      className="min-w-0 flex-1 items-stretch"
       driver={{ code, team, displayName, number, nationality }}
     >
-      <TeamDot team={team} />
-      <DriverCode code={code} size="result" />
+      <CodePlate code={code} size="md" style={PLATE} team={team} />
     </DriverPress>
   );
 }
@@ -152,7 +126,7 @@ export function EmptySlot() {
   return (
     <View
       accessibilityElementsHidden
-      className="min-h-11 min-w-0 flex-1 rounded-sm border border-dashed border-edge"
+      className="h-[35px] min-w-0 flex-1 rounded-[10px] border-[3px] border-ink bg-panel-deep"
       importantForAccessibility="no"
     />
   );

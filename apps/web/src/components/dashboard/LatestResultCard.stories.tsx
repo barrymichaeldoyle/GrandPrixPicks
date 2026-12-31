@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { fakeId } from '@/storybook/fixtures';
+import { seasonGridFixture } from '@/storybook/seasonPicksFixtures';
 import { LatestResultCard } from './LatestResultCard';
 
 type Props = Parameters<typeof LatestResultCard>[0];
@@ -45,15 +46,24 @@ function leaderboard(entry: { top5Points: number; h2hPoints: number }) {
   } as NonNullable<Props['leaderboard']>;
 }
 
+const drivers = seasonGridFixture().drivers.slice(0, 5);
+const topFive: Props['topFive'] = {
+  sessionLabel: 'Race',
+  drivers,
+  picks: drivers.map((driver, index) => ({
+    driverId: driver._id,
+    points: [5, 3, 1, 0, 0][index] ?? 0,
+  })),
+};
+
 const meta = {
   title: 'Dashboard/LatestResultCard',
   component: LatestResultCard,
   parameters: { layout: 'centered' },
-  // The width the card gets in the dashboard's right rail, which is the only
-  // place it renders and the width its layout has to survive.
+  // The dashboard's centre column on a phone.
   decorators: [
     (Story) => (
-      <div style={{ width: 300 }}>
+      <div style={{ width: 360 }}>
         <Story />
       </div>
     ),
@@ -67,7 +77,7 @@ export const Scored: Story = {
   args: {
     weekend: weekend(),
     leaderboard: leaderboard({ top5Points: 82, h2hPoints: 11 }),
-    loading: false,
+    topFive,
   },
 };
 
@@ -79,7 +89,7 @@ export const WithoutLeaderboard: Story = {
   args: {
     weekend: weekend({ totalPoints: 47, top5Rank: 6, top5FieldSize: 14 }),
     leaderboard: undefined,
-    loading: false,
+    topFive,
   },
 };
 
@@ -91,15 +101,11 @@ export const LongRaceName: Story = {
       raceSlug: 'mexico-2026',
     }),
     leaderboard: leaderboard({ top5Points: 61, h2hPoints: 9 }),
-    loading: false,
+    topFive,
   },
 };
 
+/** The board is in before the Top 5: the blocks hold their space. */
 export const Loading: Story = {
-  args: { weekend: undefined, leaderboard: undefined, loading: true },
-};
-
-/** No scored weekend yet, in the rail where the placeholder earns its place. */
-export const Empty: Story = {
-  args: { weekend: undefined, leaderboard: undefined, loading: false },
+  args: { weekend: weekend(), leaderboard: undefined, topFive: undefined },
 };

@@ -12,3 +12,16 @@ export function trackProgress(
   }
   return Math.min(1, Math.max(0, (points - floor) / (leaderPoints - floor)));
 }
+
+/**
+ * The left edge for a season board: a little under last place, so players a
+ * few points apart after many races do not all bunch up at the front.
+ */
+export function trackFloor(points: readonly number[]): number {
+  if (points.length === 0) {
+    return 0;
+  }
+  const last = Math.min(...points);
+  const spread = Math.max(...points) - last;
+  return Math.max(0, last - spread * 0.15);
+}

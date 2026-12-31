@@ -142,7 +142,7 @@ describe('WeekendWeatherHours', () => {
       />,
     );
 
-    expect(html).toContain('Hour-by-hour forecast');
+    expect(html).toContain('Hour by hour');
     expect(html).not.toContain('Already run');
   });
 
@@ -206,7 +206,7 @@ it('keeps the modal and hero time controls in sync in both directions', async ()
       ),
     );
     await act(async () => button(container, 'My time').click());
-    await act(async () => button(container, 'Hour-by-hour forecast').click());
+    await act(async () => button(container, 'Hour by hour').click());
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(button(dialog, 'My time').getAttribute('aria-pressed')).toBe('true');
     const viewerHours = dialog.querySelector('time')!.textContent;

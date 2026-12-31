@@ -2,7 +2,6 @@ import { SprintBadge } from '@/components/SprintBadge';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import { ChevronRight, Flag, Users } from 'lucide-react';
 
 import { CALENDAR_2027, sprintRounds } from '@/lib/calendar2027';
 import {
@@ -18,7 +17,12 @@ import {
   shortName,
 } from '@/lib/calendar2027Starts';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
+import { PAGE_LINK, PageLinks } from '@/components/PageLinks';
 import { RaceFlag } from '@/components/RaceFlag';
+import { QuestionList } from '@/components/reading/QuestionList';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
+import { StandingsTableFrame } from '@/components/standings/StandingsTableFrame';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 import { F1StorePageLink } from '@/components/race-writeups/RaceWriteupStoreLink';
 import {
@@ -165,128 +169,122 @@ function F1Calendar2027Page() {
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-(--page-max) px-4 py-6 sm:py-8">
-        <header className="night-field max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <header>
           <h1 className="night-title">The 2027 F1 calendar</h1>
-          <p className="gpp-label mt-3 text-text-muted">
-            Last reviewed {CALENDAR_2027_REVIEWED_LABEL}
-          </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-text sm:text-lg">
             The FIA World Motor Sport Council approved the 2027 calendar on{' '}
             {CALENDAR_2027_ANNOUNCED_LABEL} and Formula 1 published it the same
             day. That is {CALENDAR_2027.length} rounds, from Bahrain on{' '}
             {opener.dates} to Abu Dhabi on {finale.dates}, with {sprints.length}{' '}
             sprint weekends.
           </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
-            <a
-              href="#support-series"
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <a href="#start-times" className={PAGE_LINK}>
+              Start times
+            </a>
+            <a href="#support-series" className={PAGE_LINK}>
               F2 and F3 weekend dates
-            </a>{' '}
-            are listed below alongside their F1 venues.
-          </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
-            <Link
-              to="/f1-2027-driver-line-up"
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
+            </a>
+            <Link to="/f1-2027-driver-line-up" className={PAGE_LINK}>
               The 2027 driver line-up
-            </Link>{' '}
-            is tracked on its own page, seat by seat.
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-text-soft">
+            Last reviewed {CALENDAR_2027_REVIEWED_LABEL}
           </p>
         </header>
 
-        <section aria-labelledby="every-round" className="mt-10 sm:mt-12">
-          <h2
-            id="every-round"
-            className="font-title text-2xl font-semibold text-text sm:text-3xl"
-          >
+        <section aria-labelledby="every-round" className="mt-10">
+          <h2 id="every-round" className="gpp-display-h2 mb-5">
             Every round
           </h2>
-          <div
-            role="region"
-            aria-label="2027 calendar"
-            tabIndex={0}
-            className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
+          <StandingsTableFrame label="2027 calendar">
             <table className="night-table w-full min-w-[20rem] text-sm sm:min-w-[40rem]">
               <caption className="sr-only">
                 The 2027 Formula 1 calendar: every round with its venue, dates
                 and whether it runs a sprint.
               </caption>
               <thead>
-                <tr className="bg-surface-muted/40 text-left">
-                  <th scope="col" className="gpp-label px-3 py-3 sm:px-4">
+                <tr className="text-left">
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 text-xs font-bold text-text-muted sm:px-4"
+                  >
                     Rd
                   </th>
-                  <th scope="col" className="gpp-label px-3 py-3 sm:px-4">
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 text-xs font-bold text-text-muted sm:px-4"
+                  >
                     Grand Prix
                   </th>
-                  <th scope="col" className="gpp-label px-3 py-3 sm:px-4">
+                  <th
+                    scope="col"
+                    className="px-2 py-2.5 text-right text-xs font-bold text-text-muted sm:px-4"
+                  >
                     Dates
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {CALENDAR_2027.map((round) => (
-                  <tr key={round.round} className="border-t border-border/70">
-                    <td className="gpp-mono px-3 py-3 align-top text-text-muted sm:px-4">
+                  <tr key={round.round}>
+                    <td className="gpp-mono w-10 px-2 py-3 text-lg font-black text-text-soft sm:w-14 sm:px-4 sm:text-xl">
                       {round.round}
                     </td>
                     <th
                       scope="row"
-                      className="px-3 py-3 text-left align-top font-medium text-text sm:px-4"
+                      className="px-2 py-3 text-left font-bold text-text sm:px-4"
                     >
-                      <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="flex items-center gap-3 sm:gap-4">
                         <RoundFlag slug={round.slug} />
-                        {round.name}
-                        {round.sprint ? <SprintBadge /> : null}
-                      </span>
-                      {/* The venue sits under the name rather than in a
-                          column of its own: a fourth column leaves the dates
-                          two words a line on a phone, and rendering it in both
-                          places put every venue into the page twice. */}
-                      <span className="gpp-reading-meta mt-1 block text-text-muted">
-                        {round.venue}
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base font-black sm:text-lg">
+                            {round.name}
+                            {round.sprint ? <SprintBadge /> : null}
+                          </span>
+                          {/* The venue sits under the name rather than in a
+                              column of its own: a fourth column leaves the
+                              dates two words a line on a phone, and rendering
+                              it in both places put every venue into the page
+                              twice. */}
+                          <span className="mt-0.5 block text-xs text-text-muted sm:text-sm">
+                            {round.venue}
+                          </span>
+                        </span>
                       </span>
                     </th>
-                    <td className="px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4">
+                    <td className="px-2 py-3 text-right font-bold text-text sm:px-4 sm:text-base sm:whitespace-nowrap">
                       {round.dates}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </StandingsTableFrame>
         </section>
 
-        <section aria-labelledby="start-times" className="mt-12 sm:mt-16">
-          <h2
-            id="start-times"
-            className="font-title text-2xl font-semibold text-text sm:text-3xl"
-          >
+        <section
+          aria-labelledby="start-times"
+          className="mt-14 scroll-mt-20 sm:mt-20"
+        >
+          <h2 id="start-times" className="gpp-display-h2 mb-5">
             Start times
           </h2>
-          <p className="gpp-reading-copy mt-3 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mb-5 max-w-3xl text-text-soft">
             The FIA published start times for every session on 9 December 2026.
             These are local times at each circuit. Practice times are on each
             round&rsquo;s page.
           </p>
-          <div
-            role="region"
-            aria-label="2027 start times"
-            tabIndex={0}
-            className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
+          <StandingsTableFrame label="2027 start times">
             <table className="night-table w-full min-w-[36rem] text-sm">
               <caption className="sr-only">
                 2027 Formula 1 start times in local time: sprint qualifying,
                 sprint, qualifying and race for every round.
               </caption>
               <thead>
-                <tr className="bg-surface-muted/40 text-left">
+                <tr className="text-left">
                   {[
                     'Grand Prix',
                     'Sprint qualifying',
@@ -297,7 +295,7 @@ function F1Calendar2027Page() {
                     <th
                       key={label}
                       scope="col"
-                      className="gpp-label px-3 py-3 sm:px-4"
+                      className="px-2 py-2.5 text-xs font-bold text-text-muted sm:px-4"
                     >
                       {label}
                     </th>
@@ -306,10 +304,10 @@ function F1Calendar2027Page() {
               </thead>
               <tbody>
                 {F1_RACES_2027.map((race) => (
-                  <tr key={race.slug} className="border-t border-border/70">
+                  <tr key={race.slug}>
                     <th
                       scope="row"
-                      className="px-3 py-3 text-left align-top font-medium sm:px-4"
+                      className="px-3 py-3 text-left font-bold sm:px-4"
                     >
                       <Link
                         to="/races/$raceSlug"
@@ -324,7 +322,7 @@ function F1Calendar2027Page() {
                       (iso, index) => (
                         <td
                           key={index}
-                          className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4"
+                          className="gpp-mono px-3 py-3 whitespace-nowrap text-text-muted sm:px-4"
                         >
                           {iso ? (
                             localStart(iso, race.slug)
@@ -334,17 +332,17 @@ function F1Calendar2027Page() {
                         </td>
                       ),
                     )}
-                    <td className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4">
+                    <td className="gpp-mono px-3 py-3 whitespace-nowrap text-text-muted sm:px-4">
                       {localStart(race.qualiDate, race.slug)}
                     </td>
-                    <td className="gpp-mono px-3 py-3 align-top whitespace-nowrap text-text sm:px-4">
+                    <td className="gpp-mono px-3 py-3 font-black whitespace-nowrap text-text sm:px-4">
                       {localStart(race.raceDate, race.slug)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </StandingsTableFrame>
           <p className="gpp-reading-meta mt-4 max-w-3xl text-text-muted">
             Las Vegas runs a day early, so its race is on Saturday night.
             Daylight saving ends in Australia overnight before the race. Dates
@@ -353,55 +351,50 @@ function F1Calendar2027Page() {
           </p>
         </section>
 
-        <section aria-labelledby="support-series" className="mt-12 sm:mt-16">
-          <h2
-            id="support-series"
-            className="font-title text-2xl font-semibold text-text sm:text-3xl"
-          >
+        <section
+          aria-labelledby="support-series"
+          className="mt-14 scroll-mt-20 sm:mt-20"
+        >
+          <h2 id="support-series" className="gpp-display-h2 mb-5">
             F2 and F3 in 2027
           </h2>
-          <p className="gpp-reading-copy mt-3 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mb-5 max-w-3xl text-text-soft">
             Formula 2 and Formula 3 published their calendars on 5 October 2026.
             All 14 F2 rounds and ten F3 rounds share a weekend with F1. Both
             calendars list Thursday starts in Montréal and Monaco; F3 finishes
             in Istanbul, while F2 continues to Abu Dhabi.
           </p>
-          <p className="gpp-reading-meta mt-3 text-text-muted">
+          <p className="gpp-reading-meta mb-5 text-text-soft">
             Official announcements:{' '}
             <a
               href={SUPPORT_CALENDAR_2027_SOURCES.f2}
-              className="font-medium text-accent underline-offset-2 hover:underline"
+              className="night-link text-text"
             >
               2027 Formula 2 calendar
             </a>{' '}
             and{' '}
             <a
               href={SUPPORT_CALENDAR_2027_SOURCES.f3}
-              className="font-medium text-accent underline-offset-2 hover:underline"
+              className="night-link text-text"
             >
               2027 Formula 3 calendar
             </a>
             .
           </p>
-          <div
-            role="region"
-            aria-label="2027 support-series weekends"
-            tabIndex={0}
-            className="mt-6 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
+          <StandingsTableFrame label="2027 support-series weekends">
             <table className="night-table w-full min-w-[28rem] text-sm">
               <caption className="sr-only">
                 2027 support-series weekends at F1 venues, with F2 and F3 round
                 numbers.
               </caption>
               <thead>
-                <tr className="bg-surface-muted/40 text-left">
+                <tr className="text-left">
                   {['Venue', 'Support dates', 'F2 round', 'F3 round'].map(
                     (label) => (
                       <th
                         key={label}
                         scope="col"
-                        className="gpp-label px-3 py-3 sm:px-4"
+                        className="px-2 py-2.5 text-xs font-bold text-text-muted sm:px-4"
                       >
                         {label}
                       </th>
@@ -415,13 +408,10 @@ function F1Calendar2027Page() {
                     (round) => round.slug === support.slug,
                   )!;
                   return (
-                    <tr
-                      key={support.slug}
-                      className="border-t border-border/70"
-                    >
+                    <tr key={support.slug}>
                       <th
                         scope="row"
-                        className="px-3 py-3 text-left align-top font-medium text-text sm:px-4"
+                        className="px-2 py-3 text-left font-bold text-text sm:px-4"
                       >
                         {round.venue}
                         {support.condition ? (
@@ -430,13 +420,13 @@ function F1Calendar2027Page() {
                           </span>
                         ) : null}
                       </th>
-                      <td className="px-3 py-3 align-top whitespace-nowrap text-text-muted sm:px-4">
+                      <td className="px-3 py-3 whitespace-nowrap text-text-muted sm:px-4">
                         {support.dates}
                       </td>
-                      <td className="gpp-mono px-3 py-3 align-top text-text-muted sm:px-4">
+                      <td className="gpp-mono px-3 py-3 text-text-muted sm:px-4">
                         {support.f2Round}
                       </td>
-                      <td className="gpp-mono px-3 py-3 align-top text-text-muted sm:px-4">
+                      <td className="gpp-mono px-3 py-3 text-text-muted sm:px-4">
                         {support.f3Round ?? (
                           <span aria-label="No F3 round">—</span>
                         )}
@@ -446,12 +436,12 @@ function F1Calendar2027Page() {
                 })}
               </tbody>
             </table>
-          </div>
+          </StandingsTableFrame>
           <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
             F1 Academy published a seven-round{' '}
             <a
               href={SUPPORT_CALENDAR_2027_SOURCES.academy}
-              className="font-medium text-accent underline-offset-2 hover:underline"
+              className="night-link text-text"
             >
               2027 calendar
             </a>{' '}
@@ -460,15 +450,14 @@ function F1Calendar2027Page() {
             its new venue.
           </p>
         </section>
+      </div>
 
-        <section aria-labelledby="what-changed" className="mt-12 sm:mt-16">
-          <h2
-            id="what-changed"
-            className="font-title text-2xl font-semibold text-text sm:text-3xl"
-          >
+      <ReadingSurface>
+        <section aria-labelledby="what-changed">
+          <h2 id="what-changed" className={READING_HEADING}>
             What changed from 2026
           </h2>
-          <p className="gpp-reading-copy mt-3 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mt-4">
             Portugal comes back at Portimão in mid-June and Türkiye comes back
             at Istanbul Park at the start of October, both for the first time
             since 2021. Formula 1 has signed Istanbul on a deal that runs to the
@@ -476,7 +465,7 @@ function F1Calendar2027Page() {
             Barcelona-Catalunya now alternates with Spa, so it sits out 2027 and
             returns in 2028. Madrid keeps the Spanish Grand Prix name.
           </p>
-          <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mt-4">
             The larger change is the sprint. There were six in 2026 and there
             are {sprints.length} in 2027. Bahrain, Australia, Japan, Monaco and
             Abu Dhabi run one for the first time, Italy, Brazil and Qatar bring
@@ -486,99 +475,39 @@ function F1Calendar2027Page() {
             before. Pre-season testing shrinks to a single four-day run at
             Sakhir from 24 to 27 February.
           </p>
-          <p className="gpp-reading-meta mt-4 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mt-4">
             A sprint weekend is four sessions to predict rather than two.{' '}
-            <Link
-              to="/guides/$guideSlug"
-              params={{ guideSlug: 'f1-race-weekend-format' }}
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
+            <Link to="/how-to-play" className="night-link text-rd-head">
               What happens across a race weekend
             </Link>{' '}
             covers the order they run in.
           </p>
         </section>
 
-        <section aria-labelledby="questions" className="mt-12 sm:mt-16">
-          <h2
-            id="questions"
-            className="font-title text-2xl font-semibold text-text"
-          >
-            Questions
-          </h2>
-          <dl className="mt-7 border-t border-border">
-            {faqs(raceStartsAnswer).map((faq) => (
-              <div
-                key={faq.question}
-                className="border-b border-border py-5 sm:grid sm:grid-cols-[minmax(0,1fr)_1.35fr] sm:items-start sm:gap-8 sm:py-6"
-              >
-                <dt className="font-semibold text-text">{faq.question}</dt>
-                <dd className="gpp-reading-copy mt-2 text-text-muted sm:mt-0">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <QuestionList
+          id="questions"
+          heading="Questions"
+          items={faqs(raceStartsAnswer)}
+          className="mt-14"
+        />
+      </ReadingSurface>
 
+      <div className="mx-auto max-w-5xl space-y-12 px-4 py-12">
+        <PicksCallToAction placement="f1_calendar_2027" />
         <F1StorePageLink
           page="calendars-2027"
           text="The 2027 wall calendars from F1 and the teams are on the F1 Store."
           label="Shop the F1 Store"
           placement="calendar"
         />
-
-        <aside
-          aria-labelledby="this-season"
-          className="mt-10 rounded-xl border border-border bg-surface p-5 sm:mt-12 sm:p-6"
-        >
-          <h2
-            id="this-season"
-            className="font-title text-lg font-semibold text-text"
-          >
-            The 2027 rounds and grid
-          </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            <li>
-              <Link
-                to="/races"
-                className="group flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:border-accent/40 hover:bg-surface-muted/30"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
-                  <Flag className="h-4 w-4 text-accent" aria-hidden />
-                  The 2027 race pages
-                  <ChevronRight
-                    className="h-4 w-4 text-text-muted group-hover:text-accent"
-                    aria-hidden
-                  />
-                </span>
-                <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Every round with its session times. Picks open on 24 February.
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/f1-2027-driver-line-up"
-                className="group flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:border-accent/40 hover:bg-surface-muted/30"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
-                  <Users className="h-4 w-4 text-accent" aria-hidden />
-                  The 2027 driver line-up
-                  <ChevronRight
-                    className="h-4 w-4 text-text-muted group-hover:text-accent"
-                    aria-hidden
-                  />
-                </span>
-                <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Who drives for each team in 2027.
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </aside>
-
-        <PicksCallToAction className="mt-10" placement="f1_calendar_2027" />
+        <PageLinks label="The 2027 rounds and grid">
+          <Link to="/races" className={PAGE_LINK}>
+            The 2027 race pages
+          </Link>
+          <Link to="/f1-2027-driver-line-up" className={PAGE_LINK}>
+            The 2027 driver line-up
+          </Link>
+        </PageLinks>
       </div>
     </div>
   );

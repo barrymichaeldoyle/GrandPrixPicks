@@ -92,12 +92,12 @@ export function PicksEditor({
         <li
           tabIndex={-1}
           aria-current={step === 'top5' ? 'step' : undefined}
-          className="flex items-center gap-2 border-b-2 border-border pb-3 aria-[current=step]:border-accent"
+          className="flex items-center gap-2 border-b border-ink pb-3 aria-[current=step]:border-button-accent"
         >
           <StepBadge step={1} done={step === 'teammates'} />
           <span
             className={
-              step === 'top5' ? 'font-semibold text-text' : 'text-text-muted'
+              step === 'top5' ? 'font-black text-text' : 'text-text-muted'
             }
           >
             {top5Title}
@@ -106,14 +106,12 @@ export function PicksEditor({
         <li
           tabIndex={-1}
           aria-current={step === 'teammates' ? 'step' : undefined}
-          className="flex items-center gap-2 border-b-2 border-border pb-3 aria-[current=step]:border-accent"
+          className="flex items-center gap-2 border-b border-ink pb-3 aria-[current=step]:border-button-accent"
         >
           <StepBadge step={2} done={false} />
           <span
             className={
-              step === 'teammates'
-                ? 'font-semibold text-text'
-                : 'text-text-muted'
+              step === 'teammates' ? 'font-black text-text' : 'text-text-muted'
             }
           >
             Team-mates
@@ -130,10 +128,9 @@ export function PicksEditor({
         />
       ) : (
         <>
-          <p className="mb-3 text-sm text-text-muted">
-            Who finishes ahead of their team-mate in the championship? You can
-            leave a team out.
-          </p>
+          <h3 className="gpp-display-h2 mb-5 text-center text-text">
+            Who finishes ahead?
+          </h3>
           <H2HMatchupGrid
             matchups={matchups}
             selections={selections}
@@ -147,7 +144,7 @@ export function PicksEditor({
         </>
       )}
 
-      <div className="sticky bottom-0 z-20 -mx-3 mt-3 border-t border-border bg-surface-sunken px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-bottom-5 sm:-mx-6 sm:px-6 sm:py-3">
+      <div className="sticky bottom-0 z-20 -mx-3 mt-3 border-t border-ink bg-page px-3 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-bottom-5 sm:-mx-6 sm:px-6 sm:py-3">
         {failed ? (
           <p className="mb-2 text-sm text-error" role="alert">
             {errorMessage}
@@ -158,7 +155,7 @@ export function PicksEditor({
           <p className="mb-2 text-right text-sm text-text-muted">{saveNote}</p>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 [&_button]:min-h-11 [&_button]:px-2 sm:[&_button]:px-4">
+        <div className="flex items-center justify-end gap-2">
           <Button
             variant="text"
             size="sm"
@@ -170,9 +167,9 @@ export function PicksEditor({
           </Button>
           {step === 'top5' ? (
             <Button
-              size="sm"
+              size="md"
               variant="primary"
-              className="min-w-20 disabled:text-text-muted!"
+              className="min-w-32"
               disabled={topFive.length !== 5}
               onClick={() => setStep('teammates')}
               data-testid={`${id}-next`}
@@ -182,16 +179,18 @@ export function PicksEditor({
           ) : (
             <>
               <Button
-                size="sm"
+                size="md"
                 variant="secondary"
+                className="max-sm:px-3!"
                 onClick={() => setStep('top5')}
                 disabled={saving}
               >
                 Back
               </Button>
               <Button
-                size="sm"
+                size="md"
                 variant="primary"
+                className="whitespace-nowrap max-sm:px-3! max-sm:text-base!"
                 onClick={() => void save()}
                 disabled={saving}
                 data-testid={`${id}-save`}

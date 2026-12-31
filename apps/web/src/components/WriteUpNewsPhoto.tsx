@@ -36,10 +36,7 @@ export function WriteUpNewsPhoto({
   modificationNote,
 }: WriteUpNewsPhotoProps) {
   // A portrait photo at the full width of a reading column paints taller than
-  // the viewport, and drags the section's 3px team bar down past everything it
-  // is meant to mark. Capped here rather than at the call site because it is a
-  // property of the image, not of where it is used, and the news card gets its
-  // images from Convex with no place to pass layout classes through.
+  // the viewport. Capped here because it is a property of the image.
   const isPortrait = height > width;
 
   return (
@@ -52,7 +49,7 @@ export function WriteUpNewsPhoto({
         height={height}
         decoding="async"
         loading="lazy"
-        className="h-auto w-full rounded-lg"
+        className="h-auto w-full rounded-2xl border-4 border-ink"
         alt={alt}
       />
       {/* The caption breaks between its two credits and nowhere else. It sits
@@ -70,7 +67,7 @@ export function WriteUpNewsPhoto({
             href={creditUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
+            className="underline underline-offset-4"
           >
             {creditName}
           </a>
@@ -81,7 +78,7 @@ export function WriteUpNewsPhoto({
             href={licenseUrl}
             target="_blank"
             rel="noreferrer"
-            className="underline decoration-border-strong underline-offset-4 hover:text-text"
+            className="underline underline-offset-4"
           >
             {licenseName}
           </a>

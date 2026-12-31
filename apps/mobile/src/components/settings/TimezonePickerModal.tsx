@@ -7,6 +7,10 @@ import { timezoneOffsetLabel } from '../../lib/timezoneOffset';
 import { colors } from '../../theme/tokens';
 import { FlatList, Modal, Pressable, Text, TextInput, View } from '../../tw';
 
+import { nightInput, nightRow } from '../night/classes';
+import { NightButton } from '../night/NightButton';
+import { NightTitle } from '../ui/Night';
+
 const COMMON_TIMEZONES = [
   'UTC',
   'Europe/London',
@@ -78,52 +82,47 @@ export function TimezonePickerModal({
       <SheetSafeArea>
         <View className="flex-1 bg-page px-4 pt-4">
           <View className="flex-row items-center justify-between pb-3">
-            <Text className="text-foreground text-[17px] font-bold">
-              Choose timezone
-            </Text>
-            <Pressable
+            <View className="min-w-0 flex-1">
+              <NightTitle compact>Time zone</NightTitle>
+            </View>
+            <NightButton
               accessibilityLabel="Close"
-              accessibilityRole="button"
-              hitSlop={10}
+              icon="close"
               onPress={onClose}
-            >
-              <Ionicons color={colors.text} name="close" size={22} />
-            </Pressable>
+              size="sm"
+              tone="dark"
+            />
           </View>
 
           <TextInput
             autoCapitalize="none"
             autoCorrect={false}
             onChangeText={setFilter}
-            placeholder="Search timezones…"
+            placeholder="Search"
             placeholderTextColor={colors.textMuted}
-            className="text-foreground mb-3 rounded-md border border-border bg-surface-elevated px-3 py-2.5 text-[15px]"
+            className={`mb-3 ${nightInput}`}
             value={filter}
           />
 
           <Pressable
             accessibilityRole="button"
-            className="mb-3 flex-row items-center gap-3 rounded-md border border-accent bg-accent-muted px-3.5 py-3"
+            className={`mb-3 ${nightRow}`}
             onPress={() => {
               onSelect(null);
               onClose();
             }}
           >
-            <Ionicons
-              color={colors.accent}
-              name="phone-portrait-outline"
-              size={18}
-            />
+            <Ionicons color={colors.text} name="phone-portrait" size={20} />
             <View className="flex-1 gap-0.5">
-              <Text className="text-foreground text-[15px] font-semibold">
-                Use device timezone
+              <Text className="text-foreground text-[17px] leading-[21px] font-bold">
+                Same as this phone
               </Text>
-              <Text className="text-muted text-xs font-semibold">
+              <Text className="text-muted text-[14px] leading-[18px] font-bold">
                 {getDeviceTimeZone() ?? 'UTC'}
               </Text>
             </View>
             {!currentValue ? (
-              <Ionicons color={colors.accent} name="checkmark" size={18} />
+              <Ionicons color={colors.accent} name="checkmark" size={24} />
             ) : null}
           </Pressable>
 
@@ -141,8 +140,8 @@ export function TimezonePickerModal({
               return (
                 <Pressable
                   accessibilityRole="button"
-                  className={`flex-row items-center gap-3 border-b border-border px-1.5 py-3 ${
-                    isSelected ? 'rounded-md bg-surface' : ''
+                  className={`min-h-[56px] flex-row items-center gap-3 border-b-[3px] border-ink px-1.5 py-2 ${
+                    isSelected ? 'bg-panel' : ''
                   }`}
                   onPress={() => {
                     onSelect(item);
@@ -150,10 +149,10 @@ export function TimezonePickerModal({
                   }}
                 >
                   <View className="flex-1 gap-0.5">
-                    <Text className="text-foreground text-[15px] font-semibold">
+                    <Text className="text-foreground text-[17px] leading-[21px] font-bold">
                       {item.replace(/_/g, ' ')}
                     </Text>
-                    <Text className="text-muted text-xs font-semibold">
+                    <Text className="text-muted text-[14px] leading-[18px] font-bold">
                       {timezoneOffsetLabel(item)}
                     </Text>
                   </View>
@@ -161,7 +160,7 @@ export function TimezonePickerModal({
                     <Ionicons
                       color={colors.accent}
                       name="checkmark"
-                      size={18}
+                      size={24}
                     />
                   ) : null}
                 </Pressable>

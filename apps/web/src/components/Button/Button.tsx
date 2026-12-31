@@ -165,6 +165,7 @@ function Button({
       ...(child.props && typeof child.props === 'object' ? child.props : {}),
       className: mergedClassName,
       children: renderContent(childProps.children),
+      ...(variant === 'tab' ? { 'data-active': Boolean(active) } : {}),
       ref,
     } as Record<string, unknown>);
   }

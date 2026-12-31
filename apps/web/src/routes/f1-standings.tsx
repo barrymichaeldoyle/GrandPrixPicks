@@ -4,13 +4,16 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { FaqItem } from '@/components/Faq';
 import { NoticeCard } from '@/components/NoticeCard';
-import { PageHeader } from '@/components/PageHeader';
+import { PAGE_LINK, PageLinks } from '@/components/PageLinks';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { ConstructorStandingsTable } from '@/components/standings/ConstructorStandingsTable';
 import { DriverStandingsTable } from '@/components/standings/DriverStandingsTable';
 import {
   chartRounds,
   driverSeries,
 } from '@/components/standings/charts/series';
+import { StandingsHeader } from '@/components/standings/StandingsHeader';
 import { StandingsChartsSection } from '@/components/standings/StandingsChartsSection';
 import { setChampionshipCacheHeaders } from '@/lib/championshipCacheHeaders';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
@@ -239,11 +242,11 @@ function StandingsMeta({
   roundsTotal: number;
 }) {
   return (
-    <dl className="mb-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-border py-4 text-sm sm:grid-cols-4">
+    <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-3 text-sm sm:text-base">
       {lastUpdated ? (
         <div>
-          <dt className="gpp-label text-text-muted">Updated</dt>
-          <dd className="mt-1 text-text">
+          <dt className="text-text-soft">Updated</dt>
+          <dd className="font-bold text-text">
             <time dateTime={new Date(lastUpdated).toISOString()}>
               {formatDateLong(lastUpdated, LAST_UPDATED_FORMAT)}
             </time>
@@ -252,15 +255,14 @@ function StandingsMeta({
       ) : null}
 
       <div>
-        <dt className="gpp-label text-text-muted">Last round</dt>
-        <dd className="mt-1 text-text">
+        <dt className="text-text-soft">
+          Round {lastRound?.round ?? roundsScored}
+          {roundsTotal > 0 ? ` of ${roundsTotal}` : ''}
+        </dt>
+        <dd className="font-bold text-text">
           {lastRound ? lastRound.name : `Round ${roundsScored}`}
-          <span className="gpp-mono mt-0.5 block text-xs text-text-muted">
-            Round {lastRound?.round ?? roundsScored}
-            {roundsTotal > 0 ? ` of ${roundsTotal}` : ''}
-          </span>
           {partialRound ? (
-            <span className="mt-0.5 block text-xs text-text-muted">
+            <span className="block text-sm font-normal text-text-soft">
               Plus the {partialRound}
             </span>
           ) : null}
@@ -269,21 +271,21 @@ function StandingsMeta({
 
       {pointsRemaining > 0 ? (
         <div>
-          <dt className="gpp-label text-text-muted">Points left</dt>
-          <dd className="gpp-mono mt-1 text-text">{pointsRemaining}</dd>
+          <dt className="text-text-soft">Points left</dt>
+          <dd className="font-bold text-text tabular-nums">
+            {pointsRemaining}
+          </dd>
         </div>
       ) : null}
 
       {nextRound ? (
         <div>
-          <dt className="gpp-label text-text-muted">Next race</dt>
-          <dd className="mt-1">
+          <dt className="text-text-soft">Next race</dt>
+          <dd>
             <Link
               to="/races/$raceSlug"
               params={{ raceSlug: nextRound.slug }}
-              // Underlined rather than accent colour alone: chartreuse on the
-              // page background does not reach 3:1 against the text beside it.
-              className="text-accent underline underline-offset-4"
+              className="night-link font-bold text-text"
             >
               {nextRound.name}
             </Link>
@@ -304,7 +306,7 @@ function StandingsNotes({
     return null;
   }
   return (
-    <ul className="mt-3 space-y-1 text-xs text-text-muted">
+    <ul className="mt-3 space-y-1 text-sm text-text-soft">
       {notes.map((note) => (
         <li key={note.text} id={note.id}>
           {note.text}
@@ -348,10 +350,7 @@ function DriversSection({ standings }: { standings: Championship }) {
 
   return (
     <section aria-labelledby="drivers-championship">
-      <h2
-        id="drivers-championship"
-        className="mb-3 text-lg font-semibold text-text"
-      >
+      <h2 id="drivers-championship" className="gpp-display-h2 mb-5">
         Drivers' Championship
       </h2>
 
@@ -396,10 +395,7 @@ function ConstructorsSection({ standings }: { standings: Championship }) {
 
   return (
     <section aria-labelledby="constructors-championship">
-      <h2
-        id="constructors-championship"
-        className="mb-3 text-lg font-semibold text-text"
-      >
+      <h2 id="constructors-championship" className="gpp-display-h2 mb-5">
         Constructors' Championship
       </h2>
 
@@ -442,35 +438,34 @@ function F1StandingsPage() {
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-4xl px-4 py-6">
-        <PageHeader
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <StandingsHeader
           title={`${season} F1 Championship Standings`}
-          subtitle={
+          summary={
             summary ??
             `The ${season} Formula 1 World Championship standings for drivers and constructors, scored from official race and sprint results.`
           }
-        />
+          drivers={hasResults ? drivers : []}
+        >
+          {hasResults ? (
+            <StandingsMeta
+              lastUpdated={lastUpdated}
+              lastRound={lastRound}
+              partialRound={partialRoundLabel(standings)}
+              nextRound={nextRound}
+              pointsRemaining={pointsRemaining}
+              roundsScored={roundsScored}
+              roundsTotal={roundsTotal}
+            />
+          ) : null}
+        </StandingsHeader>
 
         {hasResults ? (
-          <StandingsMeta
-            lastUpdated={lastUpdated}
-            lastRound={lastRound}
-            partialRound={partialRoundLabel(standings)}
-            nextRound={nextRound}
-            pointsRemaining={pointsRemaining}
-            roundsScored={roundsScored}
-            roundsTotal={roundsTotal}
-          />
-        ) : null}
-
-        {hasResults ? (
-          <>
-            <div className="space-y-14">
-              <DriversSection standings={standings} />
-              {standings.constructors.length > 0 && (
-                <ConstructorsSection standings={standings} />
-              )}
-            </div>
+          <div className="mt-10 space-y-14 sm:mt-14">
+            <DriversSection standings={standings} />
+            {standings.constructors.length > 0 && (
+              <ConstructorsSection standings={standings} />
+            )}
             {showChampionStore ? (
               <F1StorePageLink
                 page={CHAMPION_STORE_LINK.page}
@@ -479,65 +474,53 @@ function F1StandingsPage() {
                 placement="standings"
               />
             ) : null}
-          </>
+          </div>
         ) : (
           <NoticeCard
+            className="mt-8"
             description={`No ${season} results yet. The standings start after the first race.`}
           />
         )}
+      </div>
 
-        {/* `FaqSection` centres itself in its own narrower column, which
-            steps the questions in from the tables above them. The page column
-            is the right one here, so this section is local. */}
-        <section aria-labelledby="standings-faq" className="my-10">
-          <h2
-            id="standings-faq"
-            className="mb-1 text-lg font-semibold text-text"
-          >
+      <ReadingSurface>
+        <section aria-labelledby="standings-faq">
+          <h2 id="standings-faq" className={READING_HEADING}>
             Formula 1 standings questions
           </h2>
-          {FAQS.map((faq) => (
-            <FaqItem key={faq.question} question={faq.question}>
-              <p className="text-text-muted">{faq.answer}</p>
-            </FaqItem>
-          ))}
+          <div className="mt-4">
+            {FAQS.map((faq) => (
+              <FaqItem key={faq.question} question={faq.question}>
+                <p className="gpp-reading-copy">{faq.answer}</p>
+              </FaqItem>
+            ))}
+          </div>
         </section>
+      </ReadingSurface>
 
-        <PicksCallToAction className="my-10" placement="f1_standings" />
-
-        <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
-          <Link
-            to="/f1-qualifying-standings"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <PicksCallToAction placement="f1_standings" />
+        <PageLinks label="More F1 data" className="mt-12">
+          <Link to="/f1-qualifying-standings" className={PAGE_LINK}>
             Qualifying championship
           </Link>
-          <Link
-            to="/f1-2027-driver-line-up"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+          <Link to="/f1-2027-driver-line-up" className={PAGE_LINK}>
             2027 driver line-up
           </Link>
           <Link
             to="/guides/$guideSlug"
             params={{ guideSlug: 'f1-points-system-explained' }}
-            className="font-medium text-accent underline-offset-2 hover:underline"
+            className={PAGE_LINK}
           >
             How F1 points work
           </Link>
-          <Link
-            to="/races"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+          <Link to="/races" className={PAGE_LINK}>
             {season} race calendar
           </Link>
-          <Link
-            to="/"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
+          <Link to="/" className={PAGE_LINK}>
             Play Grand Prix Picks
           </Link>
-        </div>
+        </PageLinks>
       </div>
     </div>
   );

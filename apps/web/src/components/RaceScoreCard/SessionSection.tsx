@@ -1,4 +1,4 @@
-import { Lock, Trophy } from 'lucide-react';
+import { Lock } from 'lucide-react';
 
 import type { SessionType } from '@/lib/sessions';
 import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
@@ -27,7 +27,7 @@ export function SessionSection({
   // Hidden session (visitor before lock)
   if (sessionData.isHidden) {
     return (
-      <div className="flex items-center gap-2 rounded-lg bg-surface-muted/40 px-3 py-2.5">
+      <div className="night-row flex items-center gap-2 px-3 py-2.5">
         <span className="text-sm font-medium text-text-muted">
           {SESSION_LABELS[sessionType]}
         </span>
@@ -78,13 +78,10 @@ export function SessionSection({
       {/* Picks grid */}
       {sessionData.picks.length > 0 &&
         (variant === 'compact' ? (
-          <div className="rounded-lg border border-border/70 bg-surface-muted/25 px-3 py-2">
+          <div className="pt-2">
             <div className="mb-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-warning" />
-                <span className="font-title text-xs font-semibold text-text-muted">
-                  Top 5
-                </span>
+                <span className="text-sm font-bold text-text-muted">Top 5</span>
                 {sessionData.isDefault ? <DefaultPicksLabel /> : null}
               </div>
               {sessionData.points != null ? (
@@ -96,7 +93,6 @@ export function SessionSection({
             <SessionPicksGrid
               picks={sessionData.picks}
               breakdown={sessionData.breakdown}
-              compact
             />
           </div>
         ) : (
@@ -107,21 +103,20 @@ export function SessionSection({
             <SessionPicksGrid
               picks={sessionData.picks}
               breakdown={sessionData.breakdown}
-              compact={false}
             />
           </>
         ))}
 
       {/* No picks message */}
       {sessionData.picks.length === 0 && (
-        <p className="text-sm text-text-muted">No prediction submitted</p>
+        <p className="text-base font-bold text-text-muted">No picks</p>
       )}
 
       {extraContent ? <div className="mt-3">{extraContent}</div> : null}
 
       {/* Full results table (full variant only) */}
       {showResultsTable && (
-        <div className="mt-3">
+        <div className="mt-6">
           <SessionResultsTable
             classification={sessionData.fullClassification!}
             breakdown={sessionData.breakdown}

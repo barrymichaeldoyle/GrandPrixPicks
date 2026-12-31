@@ -6,7 +6,7 @@ import { useQuery } from '../../integrations/convex/query';
 import { Pressable, Text, View } from '../../tw';
 import { CompactPracticeRow } from '../races/CompactPracticeRow';
 import { PracticeResultsSheet } from '../races/practice-results-sheet';
-import { Card } from '../ui/Card';
+import { feedPanel, FeedPanelTitle } from './FeedPanel';
 import { formatRelativeTime } from './helpers';
 import type { FeedEvent } from './types';
 
@@ -27,38 +27,27 @@ export function PracticePublishedCard({ event }: { event: FeedEvent }) {
     : 'Practice';
 
   return (
-    <Card>
-      {/*
-        The session named in full, as web names it. This used to be
-        `sessionType.toUpperCase()`, so the feed said "FP1" while every other
-        surface in the product said "Free Practice 1".
-      */}
-      <Text className="text-foreground text-base font-semibold">
-        {event.raceName} · {sessionLabel} results
-      </Text>
-      <Text className="text-muted text-xs">
-        {formatRelativeTime(event.createdAt)}
-      </Text>
+    <View className={feedPanel}>
+      <FeedPanelTitle
+        note={formatRelativeTime(event.createdAt)}
+        raceSlug={event.raceSlug}
+        title={sessionLabel}
+      />
       {result ? (
         <>
-          <View>
-            {result.entries.slice(0, COLLAPSED_ROWS).map((entry, index) => (
-              <View key={entry.driverNumber}>
-                {/* Web separates these rows with `divide-y`; a hairline between
-                    siblings is the same rule written out. */}
-                {index > 0 ? <View className="h-px bg-border" /> : null}
-                <CompactPracticeRow entry={entry} />
-              </View>
+          <View className="px-3 pb-1.5">
+            {result.entries.slice(0, COLLAPSED_ROWS).map((entry) => (
+              <CompactPracticeRow entry={entry} key={entry.driverNumber} />
             ))}
           </View>
           <Pressable
             accessibilityRole="button"
-            className="min-h-11 items-center justify-center border-t border-edge py-2"
+            className="min-h-[52px] items-center justify-center border-t-[3px] border-ink active:bg-row-hover"
             onPress={() => setOpen(true)}
           >
-            {/* Muted, like web's: it is a way to see more, not the point of
-                the card. */}
-            <Text className="text-muted text-sm">View full results</Text>
+            <Text className="text-foreground text-[16px] font-black">
+              Full results
+            </Text>
           </Pressable>
           {event.raceId ? (
             <PracticeResultsSheet
@@ -72,12 +61,10 @@ export function PracticePublishedCard({ event }: { event: FeedEvent }) {
           ) : null}
         </>
       ) : (
-        <Text className="text-muted text-sm">
-          {results === undefined
-            ? 'Loading practice results…'
-            : 'Practice results are unavailable.'}
+        <Text className="text-muted px-3 pb-3 text-[15px]">
+          {results === undefined ? 'Loading…' : 'Results are unavailable.'}
         </Text>
       )}
-    </Card>
+    </View>
   );
 }

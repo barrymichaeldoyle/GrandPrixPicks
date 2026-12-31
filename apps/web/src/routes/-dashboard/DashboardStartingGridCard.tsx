@@ -43,14 +43,14 @@ export function DashboardStartingGridCard({ raceSlug }: { raceSlug: string }) {
     <section
       aria-labelledby="dashboard-grid-heading"
       data-testid="dashboard-starting-grid"
-      className="overflow-hidden border-y border-border/80 bg-surface max-md:-mx-4 max-md:pt-2 md:rounded-sm md:border"
+      className="pb-8 md:pb-4"
     >
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <h2
           id="dashboard-grid-heading"
-          className="text-xs font-medium text-accent"
+          className="text-2xl font-black text-text"
         >
-          Starting Grid
+          Starting grid
         </h2>
         {gridItem.sourceUrl && gridItem.sourceName ? (
           <a
@@ -64,19 +64,17 @@ export function DashboardStartingGridCard({ raceSlug }: { raceSlug: string }) {
           </a>
         ) : null}
       </div>
-      <p className="px-4 text-sm font-semibold text-text">
-        {gridItem.headline}
-      </p>
+      <p className="text-base font-bold text-text">{gridItem.headline}</p>
       {gridItem.body ? (
-        <p className="gpp-reading-copy mt-2 px-4 text-sm text-text-muted">
+        <p className="gpp-reading-copy mt-1 text-sm text-text-muted">
           {gridItem.body}
         </p>
       ) : null}
-      <div className="px-2 pb-3 sm:px-3">
+      <div className="mt-3">
         <StartingGridTable entries={gridItem.startingGrid} compact />
       </div>
       {newsMentionsGridPenalty(gridItem) ? (
-        <ScoringPolicyNote className="px-4 pb-3 text-xs text-text-muted" />
+        <ScoringPolicyNote className="mt-2 text-sm text-text-muted" />
       ) : null}
     </section>
   );

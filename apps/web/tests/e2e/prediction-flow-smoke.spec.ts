@@ -107,7 +107,7 @@ test.describe('[flow] smoke', () => {
 
     await editablePick.click();
     const submitButton = overlay
-      .getByRole('button', { name: 'Save H2H Changes' })
+      .getByRole('button', { name: 'Save changes' })
       .first();
     await expect(submitButton).toBeEnabled();
     await submitButton.click();

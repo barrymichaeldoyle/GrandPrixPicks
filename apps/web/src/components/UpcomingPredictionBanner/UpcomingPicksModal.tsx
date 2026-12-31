@@ -72,7 +72,6 @@ export function UpcomingPicksModal({
       weekend={ready}
       weather={null}
       initialDrivers={drivers}
-      leading={false}
       onModalClose={onClose}
     />
   );

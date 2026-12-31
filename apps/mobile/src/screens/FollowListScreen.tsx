@@ -7,10 +7,12 @@ import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 
-import { Avatar } from '../components/ui/Avatar';
+import { nightRow, nightRowNext } from '../components/night/classes';
+import { PlayerHelmet } from '../components/night/Helmet';
 import { EmptyState } from '../components/ui/EmptyState';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { NightTitle } from '../components/ui/Night';
 import { PrimaryButton } from '../components/ui/PrimaryButton';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import type { ConvexId } from '../integrations/convex/api';
@@ -32,7 +34,8 @@ type FollowRow = {
   _id: string;
   username?: string;
   displayName?: string;
-  avatarUrl?: string;
+  helmetColor?: string;
+  carColor?: string;
   seasonRank?: number;
   seasonPoints?: number;
   followsViewer?: boolean;
@@ -83,23 +86,17 @@ export function FollowListScreen({ route }: Props) {
   }
 
   if (profile === null) {
-    return (
-      <View className="flex-1 bg-page">
-        <EmptyState icon="person-outline" title="User not found." />
-      </View>
-    );
+    return <EmptyState icon="person-outline" title="Player not found" />;
   }
   if (profile === undefined || rows === undefined) {
     return <LoadingScreen />;
   }
   if (rows === null) {
     return (
-      <View className="flex-1 bg-page">
-        <EmptyState
-          icon="lock-closed-outline"
-          title="Sign in to see this list."
-        />
-      </View>
+      <EmptyState
+        icon="lock-closed-outline"
+        title="Sign in to see this list."
+      />
     );
   }
 
@@ -107,23 +104,29 @@ export function FollowListScreen({ route }: Props) {
 
   return (
     <FlatList
-      className="flex-1 bg-page"
-      contentContainerStyle={[READABLE_COLUMN, { flexGrow: 1 }]}
+      className="flex-1"
+      contentContainerStyle={[
+        READABLE_COLUMN,
+        { flexGrow: 1, paddingBottom: 24, paddingHorizontal: 16 },
+      ]}
       data={rows}
       keyExtractor={(user) => String(user._id)}
       ListHeaderComponent={
-        <View className="gap-4 px-4 pt-4 pb-3">
-          <View className="flex-row items-center gap-3">
-            <Avatar imageUrl={profile.avatarUrl} name={ownerName} size="lg" />
+        <View className="gap-4 pt-4 pb-4">
+          <View className="flex-row items-center gap-3.5">
+            <PlayerHelmet
+              player={{ ...profile, userId: profile._id }}
+              size={72}
+            />
             <View className="min-w-0 flex-1">
-              <Text
-                className="text-foreground text-xl font-bold"
-                numberOfLines={1}
-              >
+              <NightTitle numberOfLines={2} size={30}>
                 {ownerName}
-              </Text>
+              </NightTitle>
               {profile.username ? (
-                <Text className="text-muted text-sm" numberOfLines={1}>
+                <Text
+                  className="text-muted text-[16px] font-bold"
+                  numberOfLines={1}
+                >
                   @{profile.username}
                 </Text>
               ) : null}
@@ -148,10 +151,9 @@ export function FollowListScreen({ route }: Props) {
       ListEmptyComponent={
         <FollowListEmpty kind={kind} isOwner={profile.isOwner} />
       }
-      renderItem={({ item: user, index }) => (
+      renderItem={({ item: user }) => (
         <FollowListRow
           user={user}
-          isFirst={index === 0}
           isViewer={me ? user._id === me._id : false}
           source={`${kind}_list`}
           onOpen={() =>
@@ -207,13 +209,11 @@ function FollowListEmpty({
 
 function FollowListRow({
   user,
-  isFirst,
   isViewer,
   source,
   onOpen,
 }: {
   user: FollowRow;
-  isFirst: boolean;
   isViewer: boolean;
   source: string;
   onOpen: () => void;
@@ -229,53 +229,47 @@ function FollowListRow({
     .filter(Boolean)
     .join(', ');
 
+  const ink = isViewer ? 'text-ink' : 'text-foreground';
+  const quiet = isViewer ? 'text-ink' : 'text-muted';
+
   return (
     <View
-      className={`flex-row items-center gap-3 border-b border-border px-4 py-3 ${
-        isFirst ? 'border-t' : ''
-      } ${isViewer ? 'bg-accent/10' : ''}`}
+      className={isViewer ? nightRowNext : nightRow}
+      style={{ marginBottom: 8, paddingVertical: 4 }}
     >
       <Pressable
         accessibilityLabel={`${label}, view profile`}
         accessibilityRole="link"
-        className="min-h-12 flex-1 flex-row items-center gap-3"
+        className="min-h-[52px] min-w-0 flex-1 flex-row items-center gap-2.5"
         disabled={!user.username}
         onPress={onOpen}
       >
-        <Avatar imageUrl={user.avatarUrl} name={name} size="lg" />
-        <View className="min-w-0 flex-1 gap-0.5">
-          <View className="flex-row items-center gap-2">
-            <Text
-              className="text-foreground shrink text-base font-semibold"
-              numberOfLines={1}
-            >
-              {name}
+        <PlayerHelmet player={{ ...user, userId: user._id }} size={42} />
+        <View className="min-w-0 flex-1">
+          <Text
+            className={`text-[17px] leading-[21px] font-black ${ink}`}
+            numberOfLines={1}
+          >
+            {name}
+          </Text>
+          {user.followsViewer ? (
+            <Text className={`text-[14px] leading-[18px] font-bold ${quiet}`}>
+              Follows you
             </Text>
-            {isViewer ? (
-              <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-                You
-              </Text>
-            ) : null}
-          </View>
-          <View className="flex-row items-center gap-2">
-            {user.username ? (
-              <Text className="text-muted shrink text-[13px]" numberOfLines={1}>
-                @{user.username}
-              </Text>
-            ) : null}
-            {user.followsViewer ? (
-              <Text className="text-muted overflow-hidden rounded-full border border-border bg-surface-elevated px-1.5 py-px text-[11px] font-semibold">
-                Follows you
-              </Text>
-            ) : null}
-          </View>
+          ) : null}
         </View>
         {user.seasonRank !== undefined && user.seasonPoints !== undefined ? (
           <View className="items-end">
-            <Text className="text-foreground text-[15px] font-bold tabular-nums">
+            <Text
+              className={`text-[21px] leading-[24px] font-black ${ink}`}
+              maxFontSizeMultiplier={1.2}
+            >
               P{user.seasonRank}
             </Text>
-            <Text className="text-muted text-xs tabular-nums">
+            <Text
+              className={`text-[13px] leading-[16px] font-bold ${quiet}`}
+              maxFontSizeMultiplier={1.2}
+            >
               {user.seasonPoints} pts
             </Text>
           </View>

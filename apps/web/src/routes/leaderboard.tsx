@@ -14,11 +14,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ViewTransition, useDeferredValue, useEffect, useState } from 'react';
 
+import { PlayerCar } from '@/components/night/PlayerCar';
 import { RaceFlag } from '@/components/RaceFlag';
 import { RaceWeekendSelect } from '@/components/RaceWeekendSelect';
 import { TabSwitch } from '@/components/TabSwitch';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
-import { SESSION_LABELS, SESSION_LABELS_FULL } from '@/lib/sessions';
+import { SESSION_LABELS } from '@/lib/sessions';
 import { isRaceSelectableForLeaderboard } from '@/lib/raceSessions';
 import {
   breadcrumbSchema,
@@ -340,7 +341,7 @@ function LeaderboardPage() {
   // already moved on to next year while the standings are still this year's.
   const boardSeason = activeSeasonData?.season ?? season;
 
-  const headerViewerEntry = (() => {
+  const viewerEntry = (() => {
     if (timeScope === 'weekend') {
       if (
         !activeWeekendData ||
@@ -364,29 +365,6 @@ function LeaderboardPage() {
       : (activeSeasonData?.totalCount ?? 0);
 
   const activeViewKey = `${timeScope}:${scope}:${sessionScope}`;
-  // The card is a rank badge, so it only exists once there is a rank. Someone
-  // who has not scored this weekend got "Not ranked this weekend" next to a
-  // dash, which reads as a status report on a player who has done nothing
-  // wrong; the board below already tells them they are not on it.
-  // Match the name shown in the board. Authenticated leaderboard responses
-  // include display names; public responses keep usernames only.
-  const standingName =
-    headerViewerEntry?.displayName ??
-    viewer?.displayName ??
-    headerViewerEntry?.username ??
-    viewer?.username ??
-    'Your standing';
-
-  // What the rank is a rank of. Season, whole weekend and a single session are
-  // three different numbers, and the card was printing all three the same way.
-  // The race itself is named in the header line beside this card, so the label
-  // carries only the part that changes the number.
-  const standingScopeLabel =
-    timeScope === 'season'
-      ? `Your ${boardSeason} rank`
-      : scopedSessionType
-        ? `Your ${SESSION_LABELS_FULL[scopedSessionType].toLowerCase()} rank`
-        : 'Your weekend rank';
 
   const playerCountSuffix =
     activeTotalCount && activeTotalCount > 0
@@ -479,48 +457,28 @@ function LeaderboardPage() {
                 {heroSubtitle}
               </p>
             }
-            highlight={
+            actionsPlacement="trailing"
+            actions={
               champion ? (
-                <div className="flex min-w-0 items-center gap-3 text-white">
-                  <Trophy
-                    aria-hidden="true"
-                    className="size-11 shrink-0 text-podium-gold"
-                    strokeWidth={1.5}
+                <div className="flex min-w-0 items-center gap-3 sm:max-w-56">
+                  <PlayerCar
+                    player={champion}
+                    mood="happy"
+                    className="w-24 shrink-0"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold tracking-widest text-white uppercase">
-                      Season champion
+                    <p className="flex items-center gap-1.5 text-sm font-bold text-text-soft">
+                      <Trophy
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-podium-gold"
+                        strokeWidth={3}
+                      />
+                      Champion
                     </p>
-                    <p className="font-title text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+                    <p className="text-xl leading-tight font-black [overflow-wrap:anywhere]">
                       {champion.displayName ?? champion.username}
                     </p>
-                    <p className="gpp-mono text-sm">{champion.points} pts</p>
                   </div>
-                </div>
-              ) : undefined
-            }
-            actionsPlacement="below"
-            actions={
-              isSignedIn && headerViewerEntry ? (
-                <div className="min-h-14">
-                  <ViewTransition default="none" update="leaderboard-change">
-                    <div className="inline-flex items-center gap-3 rounded-lg bg-accent-muted px-3 py-2">
-                      <span className="gpp-mono flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-accent text-sm font-semibold text-text-on-accent">
-                        {headerViewerEntry.rank}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-text-muted">
-                          {standingScopeLabel}
-                        </div>
-                        <div className="truncate text-sm font-semibold text-text">
-                          {standingName}
-                        </div>
-                        <div className="text-sm font-semibold text-accent">
-                          {headerViewerEntry.points} pts
-                        </div>
-                      </div>
-                    </div>
-                  </ViewTransition>
                 </div>
               ) : undefined
             }
@@ -554,7 +512,7 @@ function LeaderboardPage() {
                     })
                   }
                   options={timeScopeOptions(showSeasonPicks)}
-                  className="flex gap-1 rounded-sm bg-surface-sunken p-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
+                  className="flex gap-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
                   buttonClassName="flex-1 @lg:flex-none @lg:px-4"
                   ariaLabel="Leaderboard time scope"
                 />
@@ -569,7 +527,7 @@ function LeaderboardPage() {
                       })
                     }
                     options={[...SCOPE_OPTIONS]}
-                    className="flex shrink-0 gap-1 rounded-sm bg-surface-sunken p-1 @sm:w-56 @4xl:order-2"
+                    className="flex shrink-0 gap-1 @sm:w-56 @4xl:order-2"
                     buttonClassName="flex-1"
                     ariaLabel="Leaderboard scope"
                   />
@@ -606,7 +564,7 @@ function LeaderboardPage() {
                         })
                       }
                       options={sessionScopeOptions(sessionBreakdown!.sessions)}
-                      className="flex gap-1 overflow-x-auto rounded-sm bg-surface-sunken p-1 @lg:inline-flex @lg:overflow-visible"
+                      className="flex gap-1 overflow-x-auto @lg:inline-flex @lg:overflow-visible"
                       buttonClassName="flex-1 whitespace-nowrap @lg:flex-none @lg:px-4"
                       ariaLabel="Leaderboard session"
                     />
@@ -641,6 +599,7 @@ function LeaderboardPage() {
                   isLoadingMore={isLoadingMore}
                   activeTotalCount={activeTotalCount ?? 0}
                   loadMoreSeason={() => void loadMoreSeason()}
+                  viewerEntry={viewerEntry}
                   seasonCombinedFollowing={stickySeasonCombinedFollowing}
                 />
               )}

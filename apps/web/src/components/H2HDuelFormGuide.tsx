@@ -20,10 +20,8 @@ import type { H2HMatchup } from './H2HMatchupGrid';
  * is made here. It reports and stops: nothing on it says who to pick (see
  * `duelFormGuideRows`).
  *
- * Set as a timing sheet, which is what it is: a label column and two mono
- * figure columns headed by the driver codes, the better figure in the text
- * colour and the other muted. The table is the only chrome; a card around a
- * four-line table in a takeover that already is a card was a frame in a frame.
+ * Each value sits under its own driver's card with the label between them, the
+ * better one in the text colour and the other muted.
  *
  * Every read is cached and shared: the season record is the same query the
  * team-mate battles page runs, practice is the same payload the dashboard
@@ -70,50 +68,38 @@ export function H2HDuelFormGuide({
 
   return (
     <table
-      className="mx-auto w-full max-w-xs border-collapse text-sm"
+      className="mx-auto w-full max-w-[47.5rem] border-collapse text-center"
       data-testid="h2h-duel-form-guide"
     >
       <caption className="sr-only">
         Form guide, {matchup.driver1.displayName} and{' '}
         {matchup.driver2.displayName}
       </caption>
-      <thead>
-        <tr className="text-xs text-text-muted">
-          <th scope="col" className="sr-only">
-            Measure
-          </th>
-          <th
-            scope="col"
-            className="gpp-mono w-14 pb-1 text-right font-medium uppercase"
-          >
-            {matchup.driver1.code}
-          </th>
-          <th
-            scope="col"
-            className="gpp-mono w-14 pb-1 text-right font-medium uppercase"
-          >
-            {matchup.driver2.code}
-          </th>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">{matchup.driver1.code}</th>
+          <th scope="col">Measure</th>
+          <th scope="col">{matchup.driver2.code}</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.key} className="border-t border-border">
-            <th
-              scope="row"
-              className="py-1 pr-3 text-left text-xs font-normal text-text-muted"
-            >
-              {row.label}
-            </th>
+          <tr key={row.key} className="text-lg font-black tabular-nums">
             <td
-              className={`gpp-mono py-1 text-right tabular-nums ${
+              className={`w-1/4 py-1 ${
                 row.edge === 'driver2' ? 'text-text-muted' : 'text-text'
               }`}
             >
               {row.values[0]}
             </td>
+            <th
+              scope="row"
+              className="px-1 py-1 text-sm font-semibold text-text-muted"
+            >
+              {row.label}
+            </th>
             <td
-              className={`gpp-mono py-1 text-right tabular-nums ${
+              className={`w-1/4 py-1 ${
                 row.edge === 'driver1' ? 'text-text-muted' : 'text-text'
               }`}
             >

@@ -312,9 +312,7 @@ describe('DashboardPicksSummary', () => {
     expect(
       el.querySelectorAll('[data-testid="summary-h2h-bar"] button'),
     ).toHaveLength(0);
-    expect(el.textContent).toContain(
-      'Locked in. Points land once the results are published.',
-    );
+    expect(el.textContent).toContain('Locked in');
   });
 
   it('prompts for the missing half when team-mate battles are unfinished', () => {
@@ -342,9 +340,7 @@ describe('DashboardPicksSummary', () => {
         el.querySelector('[data-testid="default-picks-label"]'),
       ).toBeNull();
       expect(el.textContent).toContain('Your Top 5');
-      expect(el.textContent).toContain(
-        'Locked in. Points land once the results are published.',
-      );
+      expect(el.textContent).toContain('Locked in');
       expect(el.textContent).not.toContain('default picks were used');
     });
 
@@ -363,7 +359,7 @@ describe('DashboardPicksSummary', () => {
       expect(el.textContent).toContain(
         'Your default picks were used. Points land once the results are published.',
       );
-      expect(el.textContent).not.toContain('Locked in.');
+      expect(el.textContent).not.toContain('Locked in');
     });
 
     it('labels default duel picks on their own', () => {

@@ -6,9 +6,16 @@ import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { useQuery } from '@tanstack/react-query';
 import type { FunctionReturnType } from 'convex/server';
 
-import { DriverBadge } from '@/components/DriverBadge';
+import { Flag } from '@/components/Flag';
+import { CodePlate } from '@/components/night/CodePlate';
+import { DriverHelmet } from '@/components/night/DriverHelmet';
 import { NoticeCard } from '@/components/NoticeCard';
-import { PageHeader } from '@/components/PageHeader';
+import { QuestionList } from '@/components/reading/QuestionList';
+import {
+  READING_HEADING,
+  READING_LINK,
+} from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { displayTeamName, pairingRoundSpanLabel } from '@/lib/display';
 import { hashId } from '@/lib/hashId';
@@ -20,7 +27,6 @@ import {
   pageMeta,
   siteConfig,
 } from '@/lib/site';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 
 const PATH = '/f1-team-mate-battles';
@@ -190,19 +196,8 @@ export const Route = createFileRoute('/f1-team-mate-battles')({
   },
 });
 
-function teamColor(team: string): string {
-  return TEAM_COLORS[team] || FALLBACK_TEAM_COLOR;
-}
-
 function margin(team: BattleTeam): number {
   return team.drivers[0].total - team.drivers[1].total;
-}
-
-/** A score cell: the higher of the two numbers in a pairing is the bright one. */
-function scoreClass(mine: number, theirs: number): string {
-  return `gpp-mono px-2 py-1.5 text-right ${
-    mine > theirs ? 'font-semibold text-text' : 'text-text-muted'
-  }`;
 }
 
 /**
@@ -240,44 +235,79 @@ function summary(battles: TeammateBattles): string | null {
   return lines.join(' ');
 }
 
-/** One driver's line in a pairing. The leader's numbers are the bright ones. */
-function DriverRow({
+/** One side of a duel: helmet outside, code and name inside. */
+function Racer({
   driver,
   rival,
   team,
+  side,
 }: {
   driver: BattleDriver;
   rival: BattleDriver;
   team: string;
+  side: 'left' | 'right';
+}) {
+  const lead = driver.total - rival.total;
+  const right = side === 'right';
+  return (
+    <span
+      className={`flex flex-col items-center gap-2 text-center sm:gap-4 ${
+        right ? 'sm:flex-row-reverse sm:text-right' : 'sm:flex-row sm:text-left'
+      }`}
+    >
+      <DriverHelmet
+        code={driver.code}
+        team={team}
+        number={driver.number}
+        mood={lead > 0 ? 'happy' : lead < 0 ? 'sad' : 'ok'}
+        blink={false}
+        className="max-w-14 shrink-0 sm:max-w-20"
+      />
+      <span className="min-w-0">
+        <span
+          className={`flex items-center justify-center gap-2 ${right ? 'sm:flex-row-reverse sm:justify-start' : 'sm:justify-start'}`}
+        >
+          <CodePlate code={driver.code} team={team} />
+          {driver.nationality ? (
+            <span className="hidden sm:inline-flex">
+              <Flag code={driver.nationality} size="md" />
+            </span>
+          ) : null}
+        </span>
+        <span className="mt-1.5 block text-sm leading-tight font-bold wrap-anywhere text-text sm:text-base">
+          {driver.displayName}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** One half of a score. The higher number is the bright one. */
+function Tally({ mine, theirs }: { mine: number; theirs: number }) {
+  return (
+    <span className={mine < theirs ? 'text-text-muted' : 'text-text'}>
+      {mine}
+    </span>
+  );
+}
+
+function SmallTally({
+  label,
+  left,
+  right,
+}: {
+  label: string;
+  left: number;
+  right: number;
 }) {
   return (
-    <tr>
-      <th scope="row" className="py-1.5 pr-2 pl-3 text-left font-normal">
-        <span className="flex items-center gap-2">
-          <span className="hidden min-[420px]:inline-flex">
-            <DriverBadge
-              code={driver.code}
-              team={team}
-              displayName={driver.displayName}
-              number={driver.number}
-              nationality={driver.nationality}
-              size="sm"
-              prerenderTooltip={false}
-            />
-          </span>
-          <span className="min-w-0 wrap-anywhere text-text">
-            {driver.displayName}
-          </span>
-        </span>
-      </th>
-      <td className={scoreClass(driver.total, rival.total)}>{driver.total}</td>
-      <td className={scoreClass(driver.qualifying, rival.qualifying)}>
-        {driver.qualifying}
-      </td>
-      <td className={`${scoreClass(driver.race, rival.race)} pr-0`}>
-        {driver.race}
-      </td>
-    </tr>
+    <span className="mt-1 flex items-baseline justify-center gap-1.5 text-xs whitespace-nowrap sm:text-sm">
+      <span className="text-text-muted">{label}</span>
+      <span className="font-bold tabular-nums">
+        <Tally mine={left} theirs={right} />-
+        <Tally mine={right} theirs={left} />
+      </span>
+    </span>
   );
 }
 
@@ -330,30 +360,29 @@ function TeammateBattlesPage() {
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-3xl px-4 py-6">
-        <PageHeader
-          title={
-            // The hyphen is a break opportunity, and on a phone the heading
-            // split as "team- / mate".
-            <>
-              {season} F1 <span className="whitespace-nowrap">team-mate</span>{' '}
-              head-to-head
-            </>
-          }
-          // Opens with a definition: the page's biggest queries are "h2h f1
-          // meaning" and its variants, ranked 4 to 5 on this sentence.
-          subtitle={`Head-to-head (H2H) is which driver finished ahead of their team-mate in a session.${intro ? ` ${intro}` : ''}`}
-          actions={
-            battles.lastUpdated ? (
-              <p className="text-xs text-text-muted">
-                Updated{' '}
-                <time dateTime={new Date(battles.lastUpdated).toISOString()}>
-                  {formatDateLong(battles.lastUpdated, LAST_UPDATED_FORMAT)}
-                </time>
-              </p>
-            ) : null
-          }
-        />
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+        <header>
+          <h1 className="night-title">
+            {/* The hyphen is a break opportunity, and on a phone the heading
+                split as "team- / mate". */}
+            {season} F1 <span className="whitespace-nowrap">team-mate</span>{' '}
+            head-to-head
+          </h1>
+          {/* Opens with a definition: the page's biggest queries are "h2h f1
+              meaning" and its variants, ranked 4 to 5 on this sentence. */}
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-text sm:text-lg">
+            Head-to-head (H2H) is which driver finished ahead of their team-mate
+            in a session.{intro ? ` ${intro}` : ''}
+          </p>
+          {battles.lastUpdated ? (
+            <p className="mt-3 text-sm text-text-soft">
+              Updated{' '}
+              <time dateTime={new Date(battles.lastUpdated).toISOString()}>
+                {formatDateLong(battles.lastUpdated, LAST_UPDATED_FORMAT)}
+              </time>
+            </p>
+          ) : null}
+        </header>
 
         {!hasData ? (
           <NoticeCard
@@ -362,36 +391,22 @@ function TeammateBattlesPage() {
           />
         ) : (
           <>
-            <table className="night-table standings-compact mt-8 w-full text-sm">
+            <table className="mt-8 w-full table-fixed border-separate border-spacing-0">
               <caption className="sr-only">
                 {season} Formula 1 team-mate head-to-head records: sessions won
                 by each driver against their team-mate, in total, in qualifying
                 and in Grands Prix.
               </caption>
-              <thead className="border-b border-border text-left text-xs font-medium text-text-muted">
+              <colgroup>
+                <col />
+                <col className="w-28 sm:w-44" />
+                <col />
+              </colgroup>
+              <thead className="sr-only">
                 <tr>
-                  <th scope="col" className="py-2.5 pr-2 font-medium">
-                    Driver
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-12 px-2 py-2.5 text-right font-medium sm:w-24"
-                  >
-                    Total
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-12 px-2 py-2.5 text-right font-medium sm:w-24"
-                  >
-                    <span className="sm:hidden">Quali</span>
-                    <span className="hidden sm:inline">Qualifying</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="w-12 py-2.5 pl-2 text-right font-medium sm:w-24"
-                  >
-                    Race
-                  </th>
+                  <th scope="col">Driver</th>
+                  <th scope="col">Sessions won</th>
+                  <th scope="col">Team-mate</th>
                 </tr>
               </thead>
               {battles.teams.map((team) => {
@@ -402,10 +417,7 @@ function TeammateBattlesPage() {
                     ? pairingRoundSpanLabel(team.fromRound, team.toRound)
                     : null;
                 return (
-                  <tbody
-                    key={team.matchupId}
-                    className="border-b border-border/60"
-                  >
+                  <tbody key={team.matchupId}>
                     <tr>
                       {/* A heading per team, as the cards had: "ferrari h2h
                           2026" and its variants rank 5 to 7. A <th> may not
@@ -414,34 +426,74 @@ function TeammateBattlesPage() {
                       {/* The team name is three levels down (h2 > a > text),
                           past the depth this rule looks. */}
                       {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
-                      <td colSpan={4} className="pt-4 pb-1">
+                      <td colSpan={3} className="pt-6 pb-2">
                         <h2
                           id={headingId}
-                          className="scroll-mt-20 text-xs font-medium text-text-muted"
+                          className="scroll-mt-20 text-center text-lg font-black text-text"
                         >
                           <a
                             href={`#${headingId}`}
-                            className="inline-flex items-center gap-2 hover:text-text"
+                            className="underline-offset-4 hover:underline"
                           >
-                            <span
-                              aria-hidden
-                              className="h-3 w-1 rounded-full"
-                              style={{ backgroundColor: teamColor(team.team) }}
-                            />
                             {displayTeamName(team.team)}
-                            {spanLabel ? ` · ${spanLabel}` : ''}
+                            {spanLabel ? (
+                              <span className="font-normal text-text-soft">
+                                {' '}
+                                · {spanLabel}
+                              </span>
+                            ) : null}
                           </a>
                         </h2>
                       </td>
                     </tr>
-                    <DriverRow driver={lead} rival={trail} team={team.team} />
-                    <DriverRow driver={trail} rival={lead} team={team.team} />
-                    <tr className="h-3" aria-hidden />
+                    <tr className="*:border-y-4 *:border-ink *:bg-panel *:py-4">
+                      <th
+                        scope="row"
+                        className="rounded-l-2xl border-l-4 pl-2 font-normal sm:pl-5"
+                      >
+                        <Racer
+                          driver={lead}
+                          rival={trail}
+                          team={team.team}
+                          side="left"
+                        />
+                      </th>
+                      <td className="text-center">
+                        <span className="block text-3xl leading-none font-black tracking-tight tabular-nums sm:text-5xl">
+                          <Tally mine={lead.total} theirs={trail.total} />
+                          <span className="text-text-muted">-</span>
+                          <Tally mine={trail.total} theirs={lead.total} />
+                        </span>
+                        <span className="mt-2 block sm:mt-3">
+                          <SmallTally
+                            label="Quali"
+                            left={lead.qualifying}
+                            right={trail.qualifying}
+                          />
+                          <SmallTally
+                            label="Race"
+                            left={lead.race}
+                            right={trail.race}
+                          />
+                        </span>
+                      </td>
+                      <th
+                        scope="row"
+                        className="rounded-r-2xl border-r-4 pr-2 font-normal sm:pr-5"
+                      >
+                        <Racer
+                          driver={trail}
+                          rival={lead}
+                          team={team.team}
+                          side="right"
+                        />
+                      </th>
+                    </tr>
                   </tbody>
                 );
               })}
             </table>
-            <p className="mt-3 text-xs text-text-muted">
+            <p className="mt-6 text-sm text-text-soft">
               Totals count all {battles.sessionsCounted} classified sessions:{' '}
               {counts.qualifying} qualifying, {counts.race}{' '}
               {counts.race === 1 ? 'Grand Prix' : 'Grands Prix'}
@@ -452,15 +504,14 @@ function TeammateBattlesPage() {
             </p>
           </>
         )}
+      </div>
 
-        <section className="mt-10" aria-labelledby="how-records-count">
-          <h2
-            id="how-records-count"
-            className="mb-3 text-lg font-semibold text-text"
-          >
+      <ReadingSurface>
+        <section aria-labelledby="how-records-count">
+          <h2 id="how-records-count" className={READING_HEADING}>
             How records are counted
           </h2>
-          <div className="gpp-reading-copy space-y-3 text-sm text-text-muted">
+          <div className="gpp-reading-copy mt-4 space-y-3">
             <p>
               A driver wins a session by finishing ahead of their team-mate in
               the official classification. Qualifying H2H counts qualifying
@@ -471,37 +522,21 @@ function TeammateBattlesPage() {
             </p>
             <p>
               Grid penalties don’t change qualifying results.{' '}
-              <Link
-                to="/results-policy"
-                className="font-medium text-accent underline-offset-2 hover:underline"
-              >
+              <Link to="/results-policy" className={READING_LINK}>
                 Results and penalties policy
               </Link>
             </p>
           </div>
         </section>
+        <QuestionList
+          id="common-questions"
+          heading="Common questions"
+          items={faqs(season)}
+          className="mt-12"
+        />
+      </ReadingSurface>
 
-        <section className="mt-10" aria-labelledby="common-questions">
-          <h2
-            id="common-questions"
-            className="mb-1 text-lg font-semibold text-text"
-          >
-            Common questions
-          </h2>
-          <dl className="border-t border-border">
-            {faqs(season).map((faq) => (
-              <div key={faq.question} className="border-b border-border py-4">
-                <dt className="font-medium text-text">{faq.question}</dt>
-                <dd className="gpp-reading-copy mt-1.5 text-sm text-text-muted">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <PicksCallToAction className="mt-10" placement="team_mate_battles" />
-      </div>
+      <PicksCallToAction className="px-4 py-12" placement="team_mate_battles" />
     </div>
   );
 }

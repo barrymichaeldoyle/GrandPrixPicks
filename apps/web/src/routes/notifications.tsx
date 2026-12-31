@@ -301,38 +301,27 @@ function NotificationsPage() {
         Settings live in the Delivery rail card, which also appears in the
         mobile widget stack, so the header carries no second link.
       */}
-      {/* The controls share the title's line rather than stacking under it: at
-          `md` and up the title is one short word and the row beside it was
-          empty, so a second row was spending vertical space on nothing. Below
-          `md` the title is `sr-only` and takes no width, so the control cluster
-          spreads across the full row exactly as it did before. */}
       {/* The row is held to the height of its tallest state. "Mark all read"
           is a 36px control (44px under a thumb) and the lens pill beside it is
           shorter, so without a floor the row shrank the instant the count hit
           zero and pulled the whole list up under the finger that had just
           tapped it. */}
-      <header className="mb-4 flex min-h-9 items-center justify-between gap-3 pointer-coarse:min-h-11">
-        <h1 className="night-field px-4 py-2 text-lg font-black text-white uppercase italic max-md:sr-only">
-          Notifications
-        </h1>
-        {/* The unread lens sits here rather than above the list, which also
-            fixes what the old header did at zero unread: it held an empty
-            paragraph open so the row would not collapse and yank the list up
-            under the thumb that had just marked everything read. A control
-            that is always present holds the row open by itself. */}
-        <div className="flex min-w-0 items-center gap-3 max-md:w-full max-md:justify-between">
+      <header className="mb-4 md:mb-5">
+        <h1 className="night-title max-md:sr-only">Notifications</h1>
+        <div className="flex min-h-9 items-center justify-between gap-3 md:mt-4 pointer-coarse:min-h-11">
           <NotificationUnreadToggle
             unreadOnly={unreadOnly}
             onUnreadOnlyChange={(next) => updateSearch({ unreadOnly: next })}
           />
           {unreadCount > 0 ? (
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm text-text-muted">
+              <span className="text-sm font-bold whitespace-nowrap text-text-soft max-sm:sr-only">
                 {unreadLabel} unread
               </span>
               <Button
                 size="sm"
-                variant="text"
+                variant="secondary"
+                className="whitespace-nowrap"
                 leftIcon={CheckCheck}
                 onClick={() => {
                   captureAnalyticsEvent('notifications_mark_all_read', {
@@ -389,11 +378,11 @@ function NotificationsPage() {
                   section labelled. */}
               <h2
                 id={group.id}
-                className={`gpp-label mb-2 text-text-muted ${groups.length === 1 ? 'sr-only' : ''}`}
+                className={`mb-2 text-lg font-black ${groups.length === 1 ? 'sr-only' : ''}`}
               >
                 {group.label}
               </h2>
-              <ul className="divide-y-2 divide-page overflow-hidden bg-row">
+              <ul className="night-panel divide-y divide-ink overflow-hidden">
                 {group.notifications.map((notification) => (
                   <NotificationItem
                     key={notification._id}
@@ -407,7 +396,7 @@ function NotificationsPage() {
           {isLoadingMore ? <NotificationListSkeleton rows={2} /> : null}
           {!isLoadingMore && loadMoreButton}
           {status === 'Exhausted' && notifications.length > 0 ? (
-            <p className="text-center text-xs text-text-muted">
+            <p className="text-center text-sm text-text-muted">
               That&apos;s your whole notification history.
             </p>
           ) : null}
@@ -434,22 +423,25 @@ function NotificationListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div
       aria-hidden
-      className="divide-y-2 divide-page overflow-hidden bg-row"
+      className="night-panel divide-y divide-ink overflow-hidden"
     >
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex items-start gap-3 px-4 py-3">
+        <div
+          key={row}
+          className="flex min-h-18 items-center gap-4 px-3 py-3 sm:px-4"
+        >
           {/* Same leading slot as NotificationItem's RowBody. */}
-          <div className="flex w-8 shrink-0 items-start pt-0.5">
-            <div className="h-8 w-8 animate-pulse rounded-full bg-surface-muted" />
+          <div className="flex w-12 shrink-0 items-center justify-center">
+            <div className="size-10 animate-pulse rounded-full bg-row-hover" />
           </div>
           <div className="min-w-0 flex-1">
             {/* `pr-5` matches the corner reserved for the mark-as-read control. */}
             <div className="pr-5">
               <div
-                className={`h-3.5 animate-pulse rounded bg-surface-muted ${titleWidths[row % titleWidths.length]}`}
+                className={`h-3.5 animate-pulse rounded bg-row-hover ${titleWidths[row % titleWidths.length]}`}
               />
             </div>
-            <div className="mt-1 h-3 w-28 animate-pulse rounded bg-surface-muted" />
+            <div className="mt-1 h-3 w-28 animate-pulse rounded bg-row-hover" />
           </div>
         </div>
       ))}
@@ -491,31 +483,26 @@ function EmptyState({
       : `No ${categoryLabel} yet`;
 
   return (
-    <div className="rounded-lg border border-border bg-surface px-5 py-10 text-center">
-      <p className="text-sm font-medium text-text">{title}</p>
-      <p className="mt-1 text-xs leading-relaxed text-text-muted">
+    <div className="night-panel px-5 py-10 text-center">
+      <p className="text-2xl leading-tight font-black">{title}</p>
+      <p className="mx-auto mt-2 max-w-sm text-text-soft">
         {isDefaultView
           ? "We'll ping you when sessions lock and when results publish."
           : readThemAll
             ? "You've read every one of these."
             : 'Try another filter, or check back after the next session.'}
       </p>
-      {isDefaultView ? (
-        <Link
-          to="/races"
-          className="mt-4 inline-flex rounded-lg border border-border px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent-hover"
-        >
-          View race calendar
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={onShowAll}
-          className="mt-4 inline-flex rounded-lg border border-border px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent-hover"
-        >
-          Show all notifications
-        </button>
-      )}
+      <div className="mt-5 flex justify-center">
+        {isDefaultView ? (
+          <Button asChild variant="secondary" size="md">
+            <Link to="/races">View race calendar</Link>
+          </Button>
+        ) : (
+          <Button variant="secondary" size="md" onClick={onShowAll}>
+            Show all notifications
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

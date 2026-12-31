@@ -161,7 +161,7 @@ export function EmailSaveDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-t-lg border border-border bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:mx-4 sm:rounded-lg sm:p-6"
+        className="relative w-full max-w-md rounded-t-2xl border border-ink bg-panel-deep p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:mx-4 sm:rounded-2xl sm:p-6"
         data-testid="email-save-dialog"
       >
         <button
@@ -173,7 +173,7 @@ export function EmailSaveDialog({
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
-        <h2 id={titleId} className="pr-10 text-lg font-semibold text-text">
+        <h2 id={titleId} className="pr-10 text-2xl font-black text-text">
           Save your picks
         </h2>
 
@@ -207,7 +207,7 @@ export function EmailSaveDialog({
             <ErrorLine id={errorId} error={error} onUseModal={useModal} />
             <Button
               type="submit"
-              size="md"
+              size="lg"
               className="mt-4 w-full"
               loading={busy}
             >
@@ -264,7 +264,7 @@ export function EmailSaveDialog({
             <ErrorLine id={errorId} error={error} onUseModal={useModal} />
             <Button
               type="submit"
-              size="md"
+              size="lg"
               className="mt-4 w-full"
               loading={busy}
               disabled={code.length !== CODE_LENGTH}

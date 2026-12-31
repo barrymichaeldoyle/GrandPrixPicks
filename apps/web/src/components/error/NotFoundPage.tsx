@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { CalendarDays, Flag, Home } from 'lucide-react';
+import { CalendarDays, Home } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { primaryButtonStyles } from '@/components/Button/Button';
+import { PlayerCar } from '@/components/night/PlayerCar';
 
 /**
  * The 404.
@@ -25,11 +26,13 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <div className="flex min-h-[50vh] items-center justify-center px-4">
-      <div className="w-full max-w-md text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border-4 border-ink bg-warning">
-          <Flag className="h-8 w-8 fill-current text-ink" aria-hidden="true" />
-        </div>
+    <div className="flex min-h-[60vh] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-lg text-center">
+        <PlayerCar
+          player={{ userId: '404', carColor: 'yellow', helmetColor: 'cream' }}
+          mood="sad"
+          className="mx-auto mb-6 max-w-56"
+        />
 
         <h1 className="night-title mb-4">Page not found</h1>
 
@@ -37,13 +40,13 @@ export function NotFoundPage() {
             filler in errors, and the only useful facts are that the URL is
             dead and where to go instead. Shorter also breaks cleanly at this
             width. */}
-        <p className="mb-8 text-text">
+        <p className="mb-8 text-lg text-text">
           This page doesn't exist, or it has moved.
         </p>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link to="/" className={primaryButtonStyles()}>
-            <Home className="h-5 w-5" aria-hidden="true" />
+          <Link to="/" className={primaryButtonStyles('lg')}>
+            <Home className="h-6 w-6" aria-hidden="true" />
             Go home
           </Link>
         </div>
@@ -58,10 +61,7 @@ export function NotFoundPage() {
          * state is not a place to put a site map.
          */}
         <div className="mt-6 flex flex-col items-center gap-2 text-sm sm:flex-row sm:justify-center sm:gap-6">
-          <Link
-            to="/races"
-            className="inline-flex min-h-11 items-center gap-1.5 font-bold text-text underline-offset-4 hover:text-text hover:underline"
-          >
+          <Link to="/races" className="night-btn night-btn-dark night-btn-md">
             <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
             Race calendar
           </Link>

@@ -12,17 +12,9 @@ const COPY: Record<SaveState, string> = {
 };
 
 /**
- * The receipt for an auto-saving picks form.
- *
- * Auto-save is the right behaviour here (a session can lock while you are still
- * deciding, so a change you made must never depend on you finding a button),
- * but a silent write leaves the exit button ambiguous: with nothing on screen
- * saying the picks are safe, "Done" reads as "discard". This is the line that
- * makes leaving obviously free.
- *
- * `unsaved` and `saving` share a tone deliberately. From the player's side they
- * are one state, "in flight", and the distinction between a debounce timer and
- * an open request is ours, not theirs.
+ * The receipt for an auto-saving picks form. Without it a silent write leaves
+ * "Done" reading as "discard". `unsaved` and `saving` share a tone: to the
+ * player both are "in flight".
  */
 export function PicksSaveStatus({
   state,
@@ -91,15 +83,15 @@ export function PicksFormActionRow({
 }) {
   return (
     <div
-      className="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2"
+      className="mx-auto mt-4 flex min-h-11 w-full max-w-md flex-col items-center gap-2 pb-4 sm:pb-0"
       data-testid="top5-handoff"
     >
       {children ??
         (primaryLabel ? (
           <Button
             variant="primary"
-            size="md"
-            className="w-full sm:w-auto"
+            size="lg"
+            className="w-full px-3!"
             disabled={!complete}
             onClick={() => void onPrimary?.()}
             data-testid={primaryTestId}

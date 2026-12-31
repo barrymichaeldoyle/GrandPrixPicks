@@ -1,11 +1,12 @@
 import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import { useMutation } from 'convex/react';
-import { Users } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { PlayerCar } from '@/components/night/PlayerCar';
+import { CarEditor } from '@/components/YourCar/CarEditor';
 import { SettingsSection } from '@/components/SettingsSection';
 import { useQuery } from '@/integrations/convex/query';
 import { toUserFacingMessage } from '@/lib/userFacingError';
@@ -21,6 +22,8 @@ const INPUT_CLASS = 'night-input w-full px-3 py-2';
 type FamilyPlayer = {
   _id: Id<'users'>;
   nickname: string;
+  helmetColor?: string;
+  carColor?: string;
 };
 
 /**
@@ -54,11 +57,7 @@ export function FamilySection() {
   const atLimit = (players?.length ?? 0) >= MAX_FAMILY_PLAYERS;
 
   return (
-    <SettingsSection
-      id="family"
-      title="Family"
-      icon={<Users className="h-5 w-5 text-accent" />}
-    >
+    <SettingsSection id="family" title="Family">
       <div className="space-y-4">
         <p className="text-sm text-text-muted">
           Pick for someone without an account, such as a child. They only appear
@@ -66,7 +65,7 @@ export function FamilySection() {
         </p>
 
         {players && players.length > 0 ? (
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="divide-y divide-border">
             {players.map((player) => (
               <FamilyPlayerRow key={player._id} player={player} />
             ))}
@@ -121,6 +120,7 @@ function FamilyPlayerRow({ player }: { player: FamilyPlayer }) {
   const rename = useMutation(api.familyPlayers.renameFamilyPlayer);
   const remove = useMutation(api.familyPlayers.removeFamilyPlayer);
   const [editing, setEditing] = useState(false);
+  const [painting, setPainting] = useState(false);
   const [draft, setDraft] = useState(player.nickname);
   const [saving, setSaving] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
@@ -187,17 +187,30 @@ function FamilyPlayerRow({ player }: { player: FamilyPlayer }) {
           </Button>
         </form>
       ) : (
-        <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate font-medium text-text">
-            {player.nickname}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="flex min-w-0 items-center gap-3 font-bold text-text">
+            <PlayerCar
+              player={{ ...player, userId: player._id }}
+              className="w-16 shrink-0"
+            />
+            <span className="truncate">{player.nickname}</span>
           </p>
           <div className="flex shrink-0 gap-1">
-            <Button size="tab" variant="tab" onClick={() => setEditing(true)}>
+            <Button
+              size="sm"
+              variant={painting ? 'light' : 'secondary'}
+              aria-expanded={painting}
+              onClick={() => setPainting((open) => !open)}
+            >
+              {painting ? 'Done' : 'Car'}
+              <span className="sr-only"> for {player.nickname}</span>
+            </Button>
+            <Button size="sm" variant="text" onClick={() => setEditing(true)}>
               Rename
             </Button>
             <Button
-              size="tab"
-              variant="tab"
+              size="sm"
+              variant="text"
               onClick={() => setConfirmingRemove(true)}
             >
               Remove
@@ -205,6 +218,13 @@ function FamilyPlayerRow({ player }: { player: FamilyPlayer }) {
           </div>
         </div>
       )}
+      {painting && !editing ? (
+        <CarEditor
+          player={{ ...player, userId: player._id }}
+          familyPlayerId={player._id}
+          className="py-4"
+        />
+      ) : null}
       {error ? (
         <p role="alert" className="mt-2 text-sm text-error">
           {error}

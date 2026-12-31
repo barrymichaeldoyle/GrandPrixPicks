@@ -216,14 +216,9 @@ export function H2HDuelFocusModal({
       open={open}
       onClose={onClose}
       title={
-        // The team's colour, where the team is named. It is the fastest way to
-        // know which battle you opened — you recognise papaya or Ferrari red
-        // before you have read the word — and the duel card in the eleven-step
-        // sequence already leads with the same dot, so the two surfaces now
-        // introduce a battle the same way.
         <span className="flex items-center gap-2">
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
+            className="size-4 shrink-0 rounded-full border-2 border-ink"
             style={{ backgroundColor: teamColor }}
             aria-hidden="true"
           />
@@ -233,11 +228,7 @@ export function H2HDuelFocusModal({
       subtitle={`${SESSION_LABELS[sessionType]} only`}
       fillBody
     >
-      {/* One question, so it takes the whole takeover rather than sitting in
-          the top third of it. `H2HDuelQuestion` is the same question the
-          landing page asks in its eleven-battle sequence, in its takeover
-          layout: the drivers stack on a phone and go side by side from `sm`.
-          The team is already the modal's title, so it is not repeated here. */}
+      {/* The team is already the modal's title, so it is not repeated. */}
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col pb-4 sm:block sm:pb-0">
         <H2HDuelQuestion
           matchup={shownMatchup}
@@ -260,7 +251,7 @@ export function H2HDuelFocusModal({
             ) : pending ? (
               'Saving…'
             ) : (
-              'Tap a driver to save this battle.'
+              ''
             )
           }
         />

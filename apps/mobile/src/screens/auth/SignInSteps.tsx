@@ -1,6 +1,8 @@
 import type { RefObject } from 'react';
 import type { TextInputInstance } from 'react-native';
 
+import { nightInput } from '../../components/night/classes';
+import { NightTitle } from '../../components/ui/Night';
 import { colors } from '../../theme/tokens';
 import { Text, TextInput } from '../../tw';
 import { AuthField, FormError, PrimaryButton, TextLink } from './SignInParts';
@@ -12,11 +14,7 @@ import { AuthField, FormError, PrimaryButton, TextLink } from './SignInParts';
  */
 
 function StepTitle({ children }: { children: string }) {
-  return (
-    <Text className="text-foreground text-center text-xl font-bold">
-      {children}
-    </Text>
-  );
+  return <NightTitle size={32}>{children}</NightTitle>;
 }
 
 export function CodeStep({
@@ -46,12 +44,13 @@ export function CodeStep({
   return (
     <>
       <StepTitle>Check your email</StepTitle>
-      <Text className="text-muted text-center text-sm leading-5">
+      <Text className="text-foreground text-[17px] leading-[23px]">
         We sent a 6-digit code to {email}.
       </Text>
       <TextInput
         autoComplete="one-time-code"
-        className="text-foreground h-[50px] rounded-md border border-border bg-surface px-3.5 text-center text-2xl tracking-[8px]"
+        className={`${nightInput} text-center`}
+        style={{ fontSize: 28, fontWeight: '900', letterSpacing: 8 }}
         keyboardType="number-pad"
         maxLength={6}
         onChangeText={onChangeCode}
@@ -71,7 +70,7 @@ export function CodeStep({
       {onResend ? (
         <TextLink disabled={loading} label="Resend code" onPress={onResend} />
       ) : null}
-      <TextLink label="← Back" onPress={onBack} />
+      <TextLink label="Back" onPress={onBack} />
       <FormError message={error} />
     </>
   );

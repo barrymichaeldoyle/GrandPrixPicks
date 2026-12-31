@@ -7,13 +7,13 @@ import {
 import { useQuery } from '@/integrations/convex/query';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import type { ReactNode } from 'react';
 
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { displayTeamName } from '@/lib/display';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
-import { DriverBadge } from '../DriverBadge';
+import { Button } from '../Button/Button';
+import { CodePlate } from '../night/CodePlate';
 
 /**
  * The duels to draw while the picks are in flight.
@@ -46,35 +46,43 @@ export function loadingRowsFor(teamOrder: readonly string[] | undefined) {
   );
 }
 
-/**
- * The team column, which the loading state can fill in for real.
- *
- * The grid's eleven teams are the same all season and the rows are sorted into
- * a fixed order, so a skeleton that greys them out is hiding something it
- * already knows. Only the duel itself has to wait — and that is now the part
- * that can genuinely change mid-season, when a driver swaps seats.
- */
-function TeamCell({ team }: { team: string }) {
+/** One duel: both codes in their team's colour, the one not picked dimmed. */
+function DuelRow({
+  team,
+  first,
+  second,
+  picked,
+  outcome,
+}: {
+  team: string;
+  first: { code: string; team?: string | null; displayName?: string };
+  second: { code: string; team?: string | null; displayName?: string };
+  /** Which of the two was backed. Neither while the picks load. */
+  picked?: 'first' | 'second';
+  outcome?: ReactNode;
+}) {
   return (
-    <span
-      className="flex min-w-0 flex-1 items-center gap-1.5"
-      style={
-        {
-          '--team-colour': TEAM_COLORS[team] ?? FALLBACK_TEAM_COLOR,
-        } as CSSProperties
-      }
-    >
-      <span className="gpp-team-dot" aria-hidden />
-      <span className="truncate text-xs leading-none text-text-muted">
+    <div className="flex h-11 items-center gap-2 px-4">
+      <span className="min-w-0 flex-1 truncate text-sm font-bold text-text-soft">
         {displayTeamName(team)}
       </span>
-    </span>
-  );
-}
-
-function VersusLabel() {
-  return (
-    <span className="shrink-0 text-xs leading-none text-text-muted/40">vs</span>
+      {[first, second].map((driver, index) => {
+        const isPicked = picked === (index === 0 ? 'first' : 'second');
+        return (
+          <span
+            key={driver.code}
+            title={driver.displayName}
+            className={`inline-flex shrink-0 ${isPicked ? '' : 'opacity-35'}`}
+          >
+            <CodePlate code={driver.code} team={driver.team ?? team} />
+            {isPicked ? <span className="sr-only"> picked</span> : null}
+          </span>
+        );
+      })}
+      <span className="flex w-6 shrink-0 items-center justify-end">
+        {outcome}
+      </span>
+    </div>
   );
 }
 
@@ -114,7 +122,7 @@ export function H2HPicksDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -127,29 +135,26 @@ export function H2HPicksDialog({
         aria-modal="true"
         aria-labelledby="h2h-picks-dialog-title"
         tabIndex={-1}
-        className="mx-4 w-full max-w-sm rounded-sm border border-border bg-surface outline-none"
+        className="night-panel mx-4 max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto outline-none"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between px-4 pt-4 pb-2">
-          <div>
-            <h3 id="h2h-picks-dialog-title" className="font-semibold text-text">
+        <div className="flex items-start justify-between gap-3 border-b border-ink px-4 py-3">
+          <div className="min-w-0">
+            <h3
+              id="h2h-picks-dialog-title"
+              className="text-2xl leading-tight font-black"
+            >
               Head to Head
             </h3>
-            <p className="text-xs text-text-muted">
-              {displayName}&apos;s picks
-            </p>
+            <p className="truncate font-bold text-text-soft">{displayName}</p>
           </div>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={X}
             onClick={onClose}
-            className="rounded p-0.5 text-text-muted hover:text-text"
             aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          />
         </div>
-
-        <div className="border-t border-border" />
 
         {/* Rows */}
         <div className="py-1">
@@ -160,88 +165,61 @@ export function H2HPicksDialog({
             // Nothing here is a different shape from the loaded row, so
             // nothing reflows when it arrives.
             loadingRowsFor(teamOrder).map((duel) => (
-              <div
+              <DuelRow
                 // Keyed on the pairing, not the team: a round-scoped line-up
                 // change can put two pairings under one team name.
                 key={`${duel.team}-${duel.driver1Code}-${duel.driver2Code}`}
-                className="flex h-9 items-center gap-2 px-4"
-              >
-                <TeamCell team={duel.team} />
-                <span className="inline-flex shrink-0 opacity-30">
-                  <DriverBadge
-                    code={duel.driver1Code}
-                    team={duel.team}
-                    size="sm"
-                  />
-                </span>
-                <VersusLabel />
-                <span className="inline-flex shrink-0 opacity-30">
-                  <DriverBadge
-                    code={duel.driver2Code}
-                    team={duel.team}
-                    size="sm"
-                  />
-                </span>
-                <span className="flex w-4 shrink-0 items-center">
-                  <span className="h-4 w-4 animate-pulse rounded-full bg-surface-muted" />
-                </span>
-              </div>
+                team={duel.team}
+                first={{ code: duel.driver1Code }}
+                second={{ code: duel.driver2Code }}
+                outcome={
+                  <span className="size-5 animate-pulse rounded-full bg-row-hover" />
+                }
+              />
             ))
           ) : !rows || rows.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-text-muted">
+            <p className="px-4 py-3 text-text-muted">
               No H2H picks for this session.
             </p>
           ) : (
-            rows.map((pick) => {
-              const d1Picked = pick.predictedWinnerId === pick.driver1._id;
-
-              return (
-                <div
-                  key={pick.matchupId}
-                  className="flex h-9 items-center gap-2 px-4"
-                >
-                  <TeamCell team={pick.team} />
-
-                  <span
-                    className={`inline-flex shrink-0 ${d1Picked ? '' : 'opacity-30'}`}
-                  >
-                    <DriverBadge
-                      code={pick.driver1.code}
-                      team={pick.driver1.team}
-                      displayName={pick.driver1.displayName}
-                      number={pick.driver1.number}
-                      nationality={pick.driver1.nationality}
-                      size="sm"
+            rows.map((pick) => (
+              <DuelRow
+                key={pick.matchupId}
+                team={pick.team}
+                first={{
+                  code: pick.driver1.code,
+                  team: pick.driver1.team,
+                  displayName: pick.driver1.displayName,
+                }}
+                second={{
+                  code: pick.driver2.code,
+                  team: pick.driver2.team,
+                  displayName: pick.driver2.displayName,
+                }}
+                picked={
+                  pick.predictedWinnerId === pick.driver1._id
+                    ? 'first'
+                    : 'second'
+                }
+                outcome={
+                  !pick.hasResult ? null : pick.correct ? (
+                    <Check
+                      className="size-6 text-success"
+                      strokeWidth={4}
+                      role="img"
+                      aria-label="Right"
                     />
-                  </span>
-
-                  <VersusLabel />
-
-                  <span
-                    className={`inline-flex shrink-0 ${!d1Picked ? '' : 'opacity-30'}`}
-                  >
-                    <DriverBadge
-                      code={pick.driver2.code}
-                      team={pick.driver2.team}
-                      displayName={pick.driver2.displayName}
-                      number={pick.driver2.number}
-                      nationality={pick.driver2.nationality}
-                      size="sm"
+                  ) : (
+                    <X
+                      className="size-6 text-error"
+                      strokeWidth={4}
+                      role="img"
+                      aria-label="Wrong"
                     />
-                  </span>
-
-                  <span className="flex w-4 shrink-0 items-center">
-                    {pick.hasResult ? (
-                      pick.correct ? (
-                        <Check className="h-4 w-4 text-success" />
-                      ) : (
-                        <X className="h-4 w-4 text-error" />
-                      )
-                    ) : null}
-                  </span>
-                </div>
-              );
-            })
+                  )
+                }
+              />
+            ))
           )}
         </div>
       </div>

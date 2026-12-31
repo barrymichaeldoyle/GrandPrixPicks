@@ -126,7 +126,7 @@ describe('SeasonPicksBoard', () => {
     ]);
     expect(rows[0]!.textContent).toContain('NOR');
     expect(rows[0]!.textContent).toContain('20');
-    expect(rows[1]!.className).toContain('bg-surface-elevated');
+    expect(rows[1]!.className).toContain('night-you');
   });
 
   it('shows picks without points before the first result', () => {

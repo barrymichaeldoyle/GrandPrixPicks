@@ -6,8 +6,6 @@ import type { ComponentType, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
-import { CircuitGuide } from '@/components/CircuitGuide';
-import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
 import {
@@ -16,8 +14,6 @@ import {
 } from '@/components/FollowXPrompt';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { PredictionForm } from '@/components/PredictionForm/PredictionForm';
-import { PracticeResultsCard } from '@/components/PracticeResultsCard';
-import { RaceVideoLinks } from '@/components/RaceVideoLinks';
 import {
   PracticeResultsButton,
   PracticeResultsModal,
@@ -49,12 +45,14 @@ import { NextRaceCta } from '@/routes/races/$raceSlug/-components/NextRaceCta';
 import { LiveScoringBoard } from '@/routes/races/$raceSlug/-components/LiveScoringBoard';
 import { H2HSection } from '@/routes/races/$raceSlug/-components/H2HSection';
 import { WeekendPickEntry } from '../WeekendPickEntry';
-import { SignedOutRacePreview } from '@/routes/races/$raceSlug/-components/SignedOutRacePreview';
+import {
+  SeasonDriverGrid,
+  SignedOutRacePreview,
+} from '@/routes/races/$raceSlug/-components/SignedOutRacePreview';
 import type { RaceWeekendInitialResults } from '@/routes/races/$raceSlug/-hooks/useRaceWeekendData';
 import { RaceEventPageLayout } from '@/routes/races/$raceSlug/-components/RaceEventPageLayout/RaceEventPageLayout';
-import { WeekendRecap } from '@/routes/races/$raceSlug/-components/WeekendRecap/WeekendRecap';
-import type { H2HSessionScore } from '@/routes/races/$raceSlug/-components/WeekendRecap/recap';
-import { deriveWeekendRecap } from '@/routes/races/$raceSlug/-components/WeekendRecap/recap';
+import { WeekendBoard } from '@/routes/races/$raceSlug/-components/WeekendBoard';
+import { WeekendPoints } from '@/routes/races/$raceSlug/-components/WeekendPoints';
 import type {
   PicksEditingState,
   SessionSchedule,
@@ -85,16 +83,14 @@ type H2HSectionSlotProps = {
   hasUnsavedEditingChanges: boolean;
   initialPicksOpen: boolean;
   onInitialPicksOpenChange: (open: boolean) => void;
-  compact?: boolean;
   shareSlot?: ReactNode;
 };
 
 type H2HResultsSectionSlotProps = {
   race: Doc<'races'>;
   selectedSession: SessionType;
-  initialDrivers?: Doc<'drivers'>[];
-  initialAvailableSessions?: SessionType[];
-  initialResultsBySession?: RaceWeekendInitialResults['resultsBySession'];
+  showScores: boolean;
+  picks?: ReactNode;
 };
 
 type RaceEventPageProps = {
@@ -125,8 +121,6 @@ type RaceEventPageProps = {
   /** Selected session has saved H2H picks (drives the step 2 indicator). */
   h2hSelectedSessionDone?: boolean;
   cardData: WeekendCardData | null;
-  /** The viewer's per-session H2H scores (drives the recap H2H record). */
-  h2hScoresBySession?: Partial<Record<SessionType, H2HSessionScore>>;
   liveSnapshot?: Parameters<typeof LiveScoringBoard>[0]['snapshot'];
   top5Editing: PicksEditingState;
   h2hEditing: PicksEditingState;
@@ -136,27 +130,18 @@ type RaceEventPageProps = {
   randomizeControl?: ReactNode;
   backLink?: ReactNode;
   leaderboardLink?: ReactNode;
-  /**
-   * The race weekend page's own sections (2027 on, `docs/race-weekend-page.md`):
-   * the schedule with its weather, the weekend's news, and the track story,
-   * which replaces the circuit guide. Absent on an older race page.
-   */
-  weekendContent?: {
-    status: string | null;
-    schedule: ReactNode;
-    news: ReactNode;
-    track: ReactNode;
-    /** The circuit map, beside the header. */
-    map: ReactNode;
-    championship: ReactNode;
-    /** Pre-season testing, on the season opener only. */
-    testing?: ReactNode;
-  } | null;
-  /**
-   * The circuit guide for an older race page, from the route's loader
-   * (`lib/circuitContent.ts`). A weekend page shows its track story instead.
-   */
-  circuitGuide?: CircuitGuideContent | null;
+  /** The sections the route builds from its own loader data. */
+  sections: {
+    /** Where the weekend is: "Qualifying in 2d 4h". */
+    status?: string | null;
+    sessions?: ReactNode;
+    startingGrid?: ReactNode;
+    news?: ReactNode;
+    track?: ReactNode;
+    /** The circuit drawing for the header. */
+    picture?: ReactNode;
+    context?: ReactNode;
+  };
   PredictionFormComponent?: ComponentType<PredictionFormSlotProps>;
   H2HSectionComponent?: ComponentType<H2HSectionSlotProps>;
   H2HResultsSectionComponent?: ComponentType<H2HResultsSectionSlotProps>;
@@ -180,7 +165,6 @@ export function RaceEventPage({
   top5SelectedSessionDone = false,
   h2hSelectedSessionDone = false,
   cardData,
-  h2hScoresBySession = {},
   liveSnapshot,
   top5Editing,
   h2hEditing,
@@ -188,8 +172,7 @@ export function RaceEventPage({
   randomizeControl,
   backLink,
   leaderboardLink,
-  weekendContent = null,
-  circuitGuide = null,
+  sections,
   PredictionFormComponent = PredictionForm,
   H2HSectionComponent = H2HSection,
   H2HResultsSectionComponent = H2HResultsSection,
@@ -219,10 +202,6 @@ export function RaceEventPage({
     hasSprint: race.hasSprint ?? false,
     resultsBySession: initialResults?.resultsBySession ?? {},
   });
-  // A signed-out visitor on the open race: swap the bare sign-in gate for a
-  // content-rich preview (driver grid + a clear "play free" CTA) so the page is
-  // useful to crawlers and gives first-timers a reason to sign up.
-  const showSignedOutPreview = isPredictable && !isSignedIn;
   const selectedSessionData = cardData?.sessions[selectedSession] ?? null;
   const canManagePredictions = isNextRace;
   const canEditSelectedSession = Boolean(
@@ -303,10 +282,8 @@ export function RaceEventPage({
     });
   }
 
-  // Mirrors the layout's own `entryComplete`: both halves of the selected
-  // session are saved, so the picks block is a receipt rather than a guided
-  // flow. Here it only decides whether H2H renders compactly and adopts the
-  // Top 5 share button, and both are moot unless the section renders at all.
+  // Both halves of the selected session are saved, so the Top 5 share button
+  // joins the Head-to-Head one instead of sitting under its own half.
   const entryComplete = top5SelectedSessionDone && h2hSelectedSessionDone;
 
   const selectedSessionPicks = selectedSessionData?.picks ?? [];
@@ -391,35 +368,22 @@ export function RaceEventPage({
     'share_score',
   );
 
-  // Post-race "moment": a celebratory weekend summary, shown once the viewer's
-  // own predictions are fully scored. Derived from the already-loaded card
-  // data + H2H scores, so it needs no extra query.
-  const showRecap = isSignedIn && hasAnyPicks && allEventsScored && cardData;
-  const recapContent = showRecap ? (
-    <ErrorBoundary>
-      <WeekendRecap
-        raceName={race.name}
-        recap={deriveWeekendRecap({
-          cardData,
-          weekendSessions: schedule.weekendSessions,
-          h2hScoresBySession,
-        })}
-        shareSlot={
-          <ShareOnXButton
-            text={shareScoreText}
-            url={shareScoreUrl}
-            analyticsEvent="score_shared_x"
-            analyticsProps={{
-              race_slug: race.slug,
-              all_events_scored: allEventsScored,
-              points: pointsSoFar,
-            }}
-            label="Share my weekend"
-          />
-        }
-      />
-    </ErrorBoundary>
-  ) : null;
+  const shareScoreButton = (
+    <ShareOnXButton
+      text={shareScoreText}
+      url={shareScoreUrl}
+      analyticsEvent="score_shared_x"
+      analyticsProps={{
+        race_slug: race.slug,
+        all_events_scored: allEventsScored,
+        points: pointsSoFar,
+      }}
+      label={allEventsScored ? 'Share my weekend' : 'Share my score'}
+    />
+  );
+  const perfectSessions = schedule.weekendSessions
+    .filter((session) => cardData?.sessions[session]?.points === 25)
+    .map((session) => SESSION_LABELS[session]);
 
   const selectedSessionCardData =
     cardData == null
@@ -429,62 +393,76 @@ export function RaceEventPage({
           sessions: Object.fromEntries(
             Object.entries(cardData.sessions).map(([session, data]) => [
               session,
-              session === selectedSession ? data : null,
+              // The finishing order is on the session's own row, so the card
+              // is only told about the picks.
+              session === selectedSession && data
+                ? { ...data, fullClassification: null }
+                : null,
             ]),
           ) as WeekendCardData['sessions'],
         };
 
-  function renderInitialCtas() {
-    if (
-      !isPredictable ||
-      !isSignedIn ||
-      hasPredictions ||
-      isViewerPredictionDataLoading
-    ) {
-      return null;
-    }
+  const isLoading = !viewer.isAuthLoaded || isPredictionsLoading;
+  const canEnter =
+    isPredictable && !isLoading && (!isSignedIn || !hasPredictions);
+  // Earlier sessions have locked and this one has not: one way in, for it only.
+  const canEnterLate =
+    !isPredictable &&
+    isSignedIn &&
+    !hasPredictions &&
+    canEditSelectedSession &&
+    !isViewerPredictionDataLoading;
+  const isLive =
+    race.status !== 'cancelled' &&
+    (isPredictable ||
+      race.status === 'locked' ||
+      (race.status !== 'finished' && hasPredictions));
+  const showPicks =
+    isSignedIn && isLive && (hasAnyPicks || canEnterLate || !isPredictable);
 
-    return (
-      <>
-        <WeekendPickEntry
-          race={race}
-          onStartPicks={() => setTop5StartTarget('cascade')}
+  const scoreCard =
+    cardData && selectedSessionCardData ? (
+      <ErrorBoundary>
+        <RaceScoreCard
+          data={selectedSessionCardData}
+          variant="full"
+          viewer={{ isSignedIn, isOwner: true }}
+          isNextRace={isNextRace}
+          onEditSession={
+            canManagePredictions ? onTop5EditingSessionChange : undefined
+          }
         />
-        <p className="mt-3 text-sm text-text-muted">
-          Save your Top 5 before picking team-mate winners.
-        </p>
-      </>
-    );
-  }
+      </ErrorBoundary>
+    ) : null;
 
-  function renderLateSessionEntryCta() {
-    if (
-      isPredictable ||
-      !isSignedIn ||
-      hasPredictions ||
-      !canEditSelectedSession ||
-      isViewerPredictionDataLoading
-    ) {
-      return null;
-    }
-
-    return (
-      <StartPicksCta
-        icon={Trophy}
-        description={`Earlier sessions are closed, but ${SESSION_LABELS[selectedSession]} is still open. These picks will apply to this session only.`}
-        actionLabel="Pick Your Top 5"
-        onStart={() => setTop5StartTarget('late')}
-        data-testid="top5-start-button"
-      />
-    );
-  }
+  const raceOrder =
+    cardData?.sessions.race?.fullClassification ??
+    initialResults?.resultsBySession?.race?.enrichedClassification;
+  const consensusSessions = Object.entries(consensusBySession).map(
+    ([session, consensus]) => ({
+      session: session as SessionType,
+      consensus,
+      classification:
+        initialResults?.resultsBySession?.[session as SessionType]
+          ?.enrichedClassification,
+    }),
+  );
+  const opensAt = cardData?.predictionOpenAt;
+  // The date a round opens is the one thing a visitor who cannot play yet
+  // needs. In the track's own day, so it is right in the server HTML too.
+  const opensLine =
+    race.status === 'upcoming' && !isNextRace && opensAt
+      ? `Picks open ${new Intl.DateTimeFormat('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          timeZone: schedule.trackTimeZone,
+        }).format(opensAt)}`
+      : null;
 
   return (
     <>
       <RaceEventPageLayout
         race={race}
-        isNextRace={isNextRace}
-        isPredictable={isPredictable}
         viewer={viewer}
         isPredictionsLoading={isPredictionsLoading}
         weekendStatus={weekendStatus}
@@ -496,13 +474,39 @@ export function RaceEventPage({
           schedule.weekendSessions.length > 1 &&
           (hasAnyPicks || hasPublishedResults)
         }
-        top5Done={top5SelectedSessionDone}
-        h2hDone={h2hSelectedSessionDone}
-        randomizeControl={randomizeControl}
         backLink={backLink}
         leaderboardLink={leaderboardLink}
-        recapContent={recapContent}
-        liveScoringContent={
+        // The button counts down to its own lock, so it needs no second line.
+        statusLine={canEnter ? null : (opensLine ?? sections.status)}
+        podium={raceOrder?.slice(0, 3)}
+        picture={sections.picture}
+        entry={
+          !canEnter ? undefined : isSignedIn ? (
+            <>
+              <WeekendPickEntry
+                race={race}
+                onStartPicks={() => setTop5StartTarget('cascade')}
+              />
+              {randomizeControl ? (
+                <div className="mt-3">{randomizeControl}</div>
+              ) : null}
+            </>
+          ) : (
+            <SignedOutRacePreview
+              race={race}
+              onStartPicks={() => setTop5StartTarget('cascade')}
+            />
+          )
+        }
+        sessions={
+          <>
+            {sections.sessions}
+            {canEnter && !isSignedIn ? (
+              <SeasonDriverGrid season={race.season} drivers={drivers} />
+            ) : null}
+          </>
+        }
+        liveScoring={
           <LiveScoringBoard
             race={race}
             snapshot={liveSnapshot}
@@ -514,170 +518,153 @@ export function RaceEventPage({
             }
           />
         }
-        raceReportContent={
+        points={
+          isSignedIn && hasAnyPicks && hasPublishedResults ? (
+            <WeekendPoints
+              raceId={race._id}
+              points={pointsSoFar}
+              perfectSessions={perfectSessions}
+              isFinal={allEventsScored}
+              shareSlot={shareScoreButton}
+            />
+          ) : null
+        }
+        picks={
+          showPicks ? (
+            <div className="space-y-8">
+              <section data-testid="race-top5-section">
+                {showFollowPrompt && (
+                  <div className="mb-4">
+                    <FollowXPrompt
+                      onDismiss={() => setShowFollowPrompt(false)}
+                    />
+                  </div>
+                )}
+                {canEnterLate ? (
+                  <StartPicksCta
+                    icon={Trophy}
+                    description={`${SESSION_LABELS[selectedSession]} is still open.`}
+                    actionLabel="Pick your 5"
+                    onStart={() => setTop5StartTarget('late')}
+                    data-testid="top5-start-button"
+                  />
+                ) : (
+                  <>
+                    <div className="mb-3 flex items-center gap-2.5">
+                      <h3 className="text-xl font-black">Top 5</h3>
+                      {/* Locked shows as the absence of Edit, not as a badge. */}
+                      {canEditSelectedSession ? (
+                        <Button
+                          variant="text"
+                          size="inline"
+                          leftIcon={Pencil}
+                          onClick={() =>
+                            onTop5EditingSessionChange(selectedSession)
+                          }
+                          title={`Edit ${SESSION_LABELS[selectedSession]} Top 5 Predictions`}
+                          data-testid="top5-edit-button"
+                        >
+                          <span className="hidden sm:inline">Edit</span>
+                        </Button>
+                      ) : null}
+                    </div>
+                    {scoreCard}
+                  </>
+                )}
+                {/* Once the entry is complete this button moves into the H2H
+                    section's share row, so the block ends in one cluster of
+                    actions rather than one stranded under each half. */}
+                {canSharePicks && !entryComplete && (
+                  <div className="mt-3">{top5ShareButton}</div>
+                )}
+              </section>
+              {hasH2HPredictions || hasPredictions ? (
+                <section data-testid="race-h2h-section">
+                  <H2HSectionComponent
+                    race={race}
+                    selectedSession={selectedSession}
+                    editingSession={h2hEditing.session}
+                    onEditingSessionChange={h2hEditing.onSessionChange}
+                    canManagePredictions={canManagePredictions}
+                    onEditingDirtyChange={h2hEditing.onDirtyChange}
+                    hasUnsavedEditingChanges={h2hEditing.hasUnsavedChanges}
+                    showRandomizeButton={!hasH2HPredictions}
+                    hasPredictions={hasPredictions}
+                    hasH2HPredictions={hasH2HPredictions}
+                    initialPicksOpen={h2hInitialPicksOpen}
+                    onInitialPicksOpenChange={setH2hInitialPicksOpen}
+                    shareSlot={
+                      canSharePicks && entryComplete
+                        ? top5ShareButton
+                        : undefined
+                    }
+                  />
+                </section>
+              ) : null}
+            </div>
+          ) : undefined
+        }
+        results={
+          <H2HResultsSectionComponent
+            race={race}
+            selectedSession={selectedSession}
+            showScores={isSignedIn && hasAnyPicks}
+            picks={scoreCard}
+          />
+        }
+        board={<WeekendBoard raceId={race._id} />}
+        allPicks={
+          <SessionConsensusSections
+            sessions={consensusSessions}
+            viewer={
+              me && cardData
+                ? {
+                    player: {
+                      userId: me._id,
+                      helmetColor: me.helmetColor,
+                      carColor: me.carColor,
+                    },
+                    picksBySession: Object.fromEntries(
+                      schedule.weekendSessions.map((session) => [
+                        session,
+                        (cardData.sessions[session]?.picks ?? []).map(
+                          (pick) => pick.code,
+                        ),
+                      ]),
+                    ),
+                  }
+                : undefined
+            }
+          />
+        }
+        startingGrid={sections.startingGrid}
+        report={
           raceReport.length > 0 ? (
-            <p className="gpp-reading-copy-lg mt-6 max-w-[68ch] text-text-muted">
+            <p className="gpp-reading-copy max-w-[68ch]">
               {raceReport.join(' ')}
             </p>
           ) : null
         }
-        nextRaceCtaContent={
-          // Only once this weekend is done, and never pointing at itself.
+        news={sections.news}
+        track={sections.track}
+        context={sections.context}
+        closing={
+          canEnter ? (
+            <section className="mx-auto flex max-w-(--page-max) flex-col items-center gap-6 px-4 py-14 text-center md:py-20">
+              <h2 className="night-title">Who&rsquo;s your five?</h2>
+              <Button
+                size="lg"
+                className="w-full max-w-sm"
+                onClick={() => setTop5StartTarget('cascade')}
+              >
+                Pick your 5
+              </Button>
+            </section>
+          ) : // Only once this weekend is done, and never pointing at itself.
           allEventsScored && nextRace && nextRace._id !== race._id ? (
             <NextRaceCta nextRace={nextRace} />
           ) : null
         }
-        practiceResultsContent={
-          <>
-            <PracticeResultsCard raceId={race._id} raceSlug={race.slug} />
-            <RaceVideoLinks raceSlug={race.slug} />
-          </>
-        }
-        initialTop5Content={renderInitialCtas()}
-        /* No lock badge here. The session line above already carries one
-           "Locked" pill for the whole session, and this header sat under it
-           saying the same thing a third time (the session tab says it too).
-           One status mechanism, in the session header — the absent Edit
-           button is what tells you this half is closed. */
-        top5HeaderAside={
-          canManagePredictions && selectedSessionData ? (
-            <div className="flex items-center gap-2">
-              {canEditSelectedSession ? (
-                <Button
-                  variant="text"
-                  size="inline"
-                  leftIcon={Pencil}
-                  onClick={() => onTop5EditingSessionChange(selectedSession)}
-                  title={`Edit ${SESSION_LABELS[selectedSession]} Top 5 Predictions`}
-                  data-testid="top5-edit-button"
-                >
-                  <span className="hidden sm:inline">Edit</span>
-                </Button>
-              ) : null}
-            </div>
-          ) : null
-        }
-        top5MainContent={
-          showSignedOutPreview ? (
-            <SignedOutRacePreview
-              race={race}
-              drivers={drivers}
-              onStartPicks={() => setTop5StartTarget('cascade')}
-            />
-          ) : (
-            <>
-              {showFollowPrompt && (
-                <div className="mb-4">
-                  <FollowXPrompt onDismiss={() => setShowFollowPrompt(false)} />
-                </div>
-              )}
-              {renderLateSessionEntryCta() ??
-                (cardData && selectedSessionCardData ? (
-                  <ErrorBoundary>
-                    <RaceScoreCard
-                      data={selectedSessionCardData}
-                      variant="full"
-                      viewer={{
-                        isSignedIn,
-                        isOwner: true,
-                      }}
-                      isNextRace={isNextRace}
-                      onEditSession={
-                        canManagePredictions
-                          ? onTop5EditingSessionChange
-                          : undefined
-                      }
-                    />
-                  </ErrorBoundary>
-                ) : null)}
-              {/* Once the entry is complete this button moves into the H2H
-                  section's share row, so the block ends in one cluster of
-                  actions rather than one stranded under each half. */}
-              {canSharePicks && !entryComplete && (
-                <div className="mt-3">{top5ShareButton}</div>
-              )}
-            </>
-          )
-        }
-        h2hContent={
-          <H2HSectionComponent
-            race={race}
-            selectedSession={selectedSession}
-            editingSession={h2hEditing.session}
-            onEditingSessionChange={h2hEditing.onSessionChange}
-            canManagePredictions={canManagePredictions}
-            onEditingDirtyChange={h2hEditing.onDirtyChange}
-            hasUnsavedEditingChanges={h2hEditing.hasUnsavedChanges}
-            showRandomizeButton={!hasH2HPredictions}
-            hasPredictions={hasPredictions}
-            hasH2HPredictions={hasH2HPredictions}
-            initialPicksOpen={h2hInitialPicksOpen}
-            onInitialPicksOpenChange={setH2hInitialPicksOpen}
-            compact={entryComplete}
-            shareSlot={
-              canSharePicks && entryComplete ? top5ShareButton : undefined
-            }
-          />
-        }
-        h2hResultsContent={
-          <>
-            <H2HResultsSectionComponent
-              race={race}
-              selectedSession={selectedSession}
-              initialDrivers={drivers}
-              initialAvailableSessions={initialResults?.availableSessions}
-              initialResultsBySession={initialResults?.resultsBySession}
-            />
-            {/* When fully scored, the weekend-score share lives in the recap at
-                the top of the page; here it only covers a partially-scored
-                weekend (e.g. quali in, race pending). */}
-            {isSignedIn && hasAnyPicks && !allEventsScored && (
-              <div className="mt-5 flex justify-center">
-                <ShareOnXButton
-                  text={shareScoreText}
-                  url={shareScoreUrl}
-                  analyticsEvent="score_shared_x"
-                  analyticsProps={{
-                    race_slug: race.slug,
-                    all_events_scored: allEventsScored,
-                    points: pointsSoFar,
-                  }}
-                  label="Share my score"
-                />
-              </div>
-            )}
-          </>
-        }
-        consensusContent={
-          <SessionConsensusSections
-            sessions={Object.entries(consensusBySession).map(
-              ([session, consensus]) => ({
-                session: session as SessionType,
-                consensus,
-                classification:
-                  initialResults?.resultsBySession?.[session as SessionType]
-                    ?.enrichedClassification,
-              }),
-            )}
-          />
-        }
-        circuitGuideContent={
-          weekendContent ? (
-            weekendContent.track
-          ) : (
-            <CircuitGuide
-              guide={circuitGuide}
-              raceSlug={race.slug}
-              raceName={race.name}
-            />
-          )
-        }
-        weekendScheduleContent={weekendContent?.schedule}
-        headerStatusLine={weekendContent?.status}
-        headerMapContent={weekendContent?.map}
-        preSeasonTestingContent={weekendContent?.testing}
-        championshipContent={weekendContent?.championship}
-        newsContent={weekendContent?.news}
       />
       <PicksFocusOverlay
         open={top5OverlayOpen}

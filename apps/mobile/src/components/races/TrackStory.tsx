@@ -9,6 +9,8 @@ import {
 import * as WebBrowser from 'expo-web-browser';
 
 import { Text, View } from '../../tw';
+import { CircuitLapMap } from './CircuitLapMap';
+import { ReadingTitle } from './ReadingTitle';
 
 /**
  * The race screen's track section: the circuit piece and this weekend's
@@ -17,7 +19,14 @@ import { Text, View } from '../../tw';
  *
  * Renders nothing until the circuit has a reviewed piece.
  */
-export function TrackStory({ raceSlug }: { raceSlug: string }) {
+export function TrackStory({
+  raceSlug,
+  withMap = false,
+}: {
+  raceSlug: string;
+  /** Once the podium has taken the map's place at the top of the page. */
+  withMap?: boolean;
+}) {
   const piece = getCircuitPieceForRace(raceSlug);
   if (!piece) {
     return null;
@@ -30,22 +39,18 @@ export function TrackStory({ raceSlug }: { raceSlug: string }) {
   );
 
   return (
-    <View className="gap-3">
-      <View className="gap-0.5">
-        <Text
-          accessibilityRole="header"
-          className="text-foreground text-lg font-bold"
-        >
-          {circuit?.name ?? raceSlug}
-        </Text>
+    <View className="gap-4">
+      <View>
+        <ReadingTitle>{circuit?.name ?? raceSlug}</ReadingTitle>
         {circuit ? (
-          <Text className="text-muted text-xs">
+          <Text className="text-muted text-[15px] font-bold">
             {circuit.locality === circuit.country
               ? circuit.country
               : `${circuit.locality}, ${circuit.country}`}
           </Text>
         ) : null}
       </View>
+      {withMap ? <CircuitLapMap raceSlug={raceSlug} /> : null}
       <RaceContent body={piece.body} />
       {notes ? <RaceContent body={notes.body} /> : null}
       <Sources sources={sources} />
@@ -63,13 +68,16 @@ function RaceContent({ body }: { body: string }) {
             // oxlint-disable-next-line react/no-array-index-key
             key={index}
             accessibilityRole="header"
-            className="text-foreground pt-1 text-base font-bold"
+            className="text-foreground pt-1 text-[20px] leading-[24px] font-black"
           >
             {block.text}
           </Text>
         ) : (
           // oxlint-disable-next-line react/no-array-index-key
-          <Text key={index} className="text-muted text-sm leading-6">
+          <Text
+            key={index}
+            className="text-foreground text-[17px] leading-[26px]"
+          >
             {block.inlines.map((inline, inlineIndex) => (
               // oxlint-disable-next-line react/no-array-index-key
               <Inline key={inlineIndex} inline={inline} />
@@ -91,7 +99,7 @@ function Inline({ inline }: { inline: RaceContentInline }) {
       return (
         <Text
           accessibilityRole="link"
-          className="text-foreground font-semibold underline"
+          className="font-bold text-accent underline"
           onPress={() => {
             void WebBrowser.openBrowserAsync(inline.href);
           }}
@@ -104,7 +112,7 @@ function Inline({ inline }: { inline: RaceContentInline }) {
 
 function Sources({ sources }: { sources: readonly RaceContentSource[] }) {
   return (
-    <Text className="text-muted text-xs leading-5">
+    <Text className="text-muted text-[14px] leading-[20px]">
       Sources:{' '}
       {sources.map((source, index) => (
         <Text key={source.href}>

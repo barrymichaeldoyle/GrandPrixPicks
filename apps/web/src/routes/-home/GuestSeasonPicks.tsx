@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { api } from '@convex-generated/api';
 import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
@@ -65,8 +64,7 @@ export function GuestSeasonPicks({ season }: { season: number }) {
     <>
       <Button
         type="button"
-        size="md"
-        rightIcon={ArrowRight}
+        size="lg"
         className="w-full sm:w-auto"
         data-page-cta="true"
         data-testid="guest-season-picks-start"

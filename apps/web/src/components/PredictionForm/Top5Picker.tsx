@@ -1,30 +1,21 @@
 import type { Id } from '@convex-generated/dataModel';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { closestCenter, DndContext } from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/sortable';
+import { useLayoutEffect, useRef } from 'react';
 
-import { useRef, useLayoutEffect } from 'react';
-import { MobilePickSummary } from './MobilePickSummary';
 import type { RosterDriver } from '@/lib/roster';
 import { pickPool } from '@/lib/roster';
-import { emptySlotId } from './dndIds';
+
 import { DriverPoolSection } from './DriverPool';
-import {
-  EmptySlotDroppable,
-  PickPositionGutter,
-  SortablePickRow,
-} from './PickRows';
-import { PicksListHeader } from './PicksListHeader';
+import { PickSlots } from './PickSlots';
+import { PickStatusRow } from './PickStatusRow';
 import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
-import { useDriverSlotTooltip } from './useDriverSlotTooltip';
+import { usePickHop } from './usePickHop';
 
 /**
- * The Top 5 picker on its own: the same pick list, driver pool and drag and
- * drop as `PredictionForm`, without a race behind it.
+ * The Top 5 picker on its own: the same podium, tray and drag and drop as
+ * `PredictionForm`, without a race behind it.
  *
  * `PredictionForm` is bound to one race weekend (its lock, its cascade, its
  * draft on this device, the save mutation and its analytics). Season picks and
@@ -45,49 +36,22 @@ export function Top5Picker({
   onChange: (picks: Id<'drivers'>[]) => void;
 }) {
   const review = useRef<HTMLDivElement>(null);
-  const reviewId = id + '-review';
-  const pickedDrivers = picks.flatMap(
-    (pick) => drivers.find((driver) => driver._id === pick) ?? [],
-  );
   const previousCount = useRef(picks.length);
+  const { boardRef, launch } = usePickHop(picks);
+  const sensors = useTop5Sensors();
 
-  function showOrder(position?: number) {
-    const list = review.current;
-    if (!list) {
-      return;
-    }
-    const row = position
-      ? list.querySelector<HTMLElement>(
-          `[data-testid="picked-driver-${position}"]`,
-        )
-      : null;
-    (row ?? list).scrollIntoView?.({ block: 'start' });
-    (
-      row?.querySelector<HTMLElement>(
-        '[aria-roledescription="sortable"], [data-testid^="remove-pick-"]',
-      ) ?? list
-    ).focus({
-      preventScroll: true,
-    });
-  }
-
-  // The stacked pool disappears at five. Keep focus in the editor and
-  // bring the order into view even when the last pick was far down the grid.
+  // The tile just pressed turns disabled, and so does a block just emptied:
+  // either would drop focus to <body>. The fifth pick lands on the podium, and
+  // the first removal on a tile that can be picked.
   useLayoutEffect(() => {
     const previous = previousCount.current;
     previousCount.current = picks.length;
-    const columns = review.current?.parentElement;
-    if (!columns || columns.clientWidth >= 875) {
-      return;
-    }
+    const region = review.current;
     if (previous < 5 && picks.length === 5) {
-      showOrder();
+      region?.focus({ preventScroll: true });
+      region?.scrollIntoView?.({ block: 'nearest' });
     } else if (previous === 5 && picks.length < 5) {
-      const pool = columns.querySelector<HTMLElement>(
-        '[data-testid="driver-pool"]',
-      );
-      pool?.scrollIntoView?.({ block: 'start' });
-      pool
+      region?.parentElement
         ?.querySelector<HTMLButtonElement>(
           '[data-testid="driver-selection"] button:enabled',
         )
@@ -95,27 +59,12 @@ export function Top5Picker({
     }
   }, [picks.length]);
 
-  const sensors = useTop5Sensors();
-  const driverSlotTooltip = useDriverSlotTooltip(false);
-
-  function add(driverId: Id<'drivers'>, at = picks.length) {
+  function add(driverId: Id<'drivers'>, helmet: Element | null) {
     if (picks.length >= 5 || picks.includes(driverId)) {
       return;
     }
-    const next = [...picks];
-    next.splice(at, 0, driverId);
-    onChange(next.slice(0, 5));
-  }
-
-  function remove(driverId: Id<'drivers'>) {
-    onChange(picks.filter((pick) => pick !== driverId));
-  }
-
-  function move(from: number, to: number) {
-    if (to < 0 || to >= picks.length) {
-      return;
-    }
-    onChange(arrayMove(picks, from, to));
+    launch(helmet, picks.length);
+    onChange([...picks, driverId]);
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
@@ -135,14 +84,6 @@ export function Top5Picker({
     );
   }
 
-  const pickStatus = (
-    <span className="text-sm font-normal text-text-muted" aria-live="polite">
-      {picks.length >= 5
-        ? 'Remove a pick to change'
-        : `${5 - picks.length} left`}
-    </span>
-  );
-
   return (
     <DndContext
       id={id}
@@ -151,76 +92,31 @@ export function Top5Picker({
       onDragEnd={handleDragEnd}
       accessibility={top5DndAccessibility(picks, driverName)}
     >
-      <div className="@container">
-        <div className="flex flex-col gap-4 sm:gap-6 @min-[875px]:flex-row @min-[875px]:items-start @min-[875px]:gap-8">
-          <div
-            ref={review}
-            id={reviewId}
-            tabIndex={-1}
-            role="region"
-            aria-label="Review your Top 5"
-            data-testid="your-picks"
-            className="order-2 scroll-mt-3 @min-[875px]:order-1 @min-[875px]:w-[min(100%,380px)] @min-[875px]:min-w-0 @min-[875px]:shrink-0"
-          >
-            <PicksListHeader
-              hidePicksHeading={false}
-              showTapHint={false}
-              pickCount={picks.length}
-              pickStatus={pickStatus}
-              inlineSaveStatus={null}
-            />
-            <div className="flex overflow-hidden rounded-sm border border-border bg-surface">
-              <PickPositionGutter pickCount={picks.length} />
-              <SortableContext
-                items={picks}
-                strategy={verticalListSortingStrategy}
-              >
-                <div
-                  role="group"
-                  aria-label="Your Top 5"
-                  className="flex min-w-0 flex-1 flex-col"
-                >
-                  {picks.map((driverId, index) => {
-                    const driver = drivers.find((d) => d._id === driverId);
-                    return driver ? (
-                      <SortablePickRow
-                        key={driverId}
-                        driverId={driverId}
-                        driver={driver}
-                        index={index}
-                        picksLength={picks.length}
-                        moveUp={(i) => move(i, i - 1)}
-                        moveDown={(i) => move(i, i + 1)}
-                        removeDriver={remove}
-                      />
-                    ) : null;
-                  })}
-                  {Array.from({ length: 5 - picks.length }).map((_, i) => (
-                    <EmptySlotDroppable
-                      key={emptySlotId(picks.length + i)}
-                      slotIndex={picks.length + i}
-                      driverSlotTooltip={driverSlotTooltip}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-            </div>
-          </div>
-          <DriverPoolSection
-            drivers={pickPool(drivers)}
+      <div>
+        <div
+          ref={review}
+          tabIndex={-1}
+          role="region"
+          aria-label="Review your Top 5"
+          data-testid="your-picks"
+          className="scroll-mt-3 outline-none"
+        >
+          <PickSlots
             picks={picks}
-            mobileActionFirst
-            summary={
-              <MobilePickSummary
-                drivers={pickedDrivers}
-                reviewId={reviewId}
-                onReview={showOrder}
-              />
+            drivers={drivers}
+            boardRef={boardRef}
+            onRemove={(driverId) =>
+              onChange(picks.filter((pick) => pick !== driverId))
             }
-            pickStatus={null}
-            onAddDriver={(driverId) => add(driverId)}
+            onMove={(from, to) => onChange(arrayMove(picks, from, to))}
           />
         </div>
+        <DriverPoolSection
+          drivers={pickPool(drivers)}
+          picks={picks}
+          status={<PickStatusRow pickCount={picks.length} />}
+          onAddDriver={add}
+        />
       </div>
     </DndContext>
   );

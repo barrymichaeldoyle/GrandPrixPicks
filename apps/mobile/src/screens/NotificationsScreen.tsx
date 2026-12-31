@@ -14,6 +14,9 @@ import { useMutation } from 'convex/react';
 import { usePaginatedQuery, useQuery } from '../integrations/convex/query';
 import * as Haptics from 'expo-haptics';
 
+import { nightPanelRow } from '../components/night/classes';
+import { PlayerHelmet } from '../components/night/Helmet';
+import { NightSwitch } from '../components/night/NightSwitch';
 import { SignedOutState } from '../components/SignedOutState';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -36,7 +39,6 @@ import { colors } from '../theme/tokens';
 import {
   ActivityIndicator,
   FlatList,
-  Switch,
   Pressable,
   RefreshControl,
   Text,
@@ -53,6 +55,9 @@ type Notification = NotificationContent & {
   raceId?: string;
   raceSlug?: string;
   linkPath?: string;
+  actorUserId?: string;
+  actorHelmetColor?: string;
+  actorCarColor?: string;
 };
 
 /**
@@ -143,7 +148,7 @@ export function NotificationsScreen({
 
   if (!convexEnabled) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         {tabChrome ? <TabChrome title="Notifications" /> : null}
         <View className="px-4 pt-3">
           {tabChrome ? null : <Header subtitle="Notifications" />}
@@ -160,7 +165,7 @@ export function NotificationsScreen({
   // Only block on identity. The list handles loading between filters.
   if (unread === undefined) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         {tabChrome ? <TabChrome title="Notifications" /> : null}
         <LoadingScreen />
       </View>
@@ -182,7 +187,7 @@ export function NotificationsScreen({
       return signedOut;
     }
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <TabChrome title="Notifications" />
         {signedOut}
       </View>
@@ -196,10 +201,12 @@ export function NotificationsScreen({
     unreadCount > 0 ? (
       <Pressable
         accessibilityRole="button"
-        hitSlop={8}
+        className="min-h-[44px] justify-center"
         onPress={() => void handleMarkAll()}
       >
-        <Text className="text-xs font-bold text-accent">Mark all read</Text>
+        <Text className="text-[15px] font-black text-accent">
+          Mark all read
+        </Text>
       </Pressable>
     ) : null;
 
@@ -229,10 +236,9 @@ export function NotificationsScreen({
               accessibilityLabel={
                 unreadHere > 0 ? `${label}, ${unreadHere} unread` : label
               }
-              className={`min-h-11 flex-row items-center gap-1.5 rounded-sm px-3 ${
-                selected ? 'bg-button-accent' : 'bg-row'
+              className={`min-h-[44px] flex-row items-center gap-1.5 rounded-full border-4 border-ink px-3.5 ${
+                selected ? 'bg-foreground' : 'bg-panel'
               }`}
-
               key={value}
               onPress={() => {
                 void Haptics.selectionAsync();
@@ -240,16 +246,16 @@ export function NotificationsScreen({
               }}
             >
               <Text
-                className={`text-xs font-bold ${
-                  selected ? 'text-text-on-accent' : 'text-muted'
+                className={`text-[15px] font-black ${
+                  selected ? 'text-ink' : 'text-foreground'
                 }`}
               >
                 {label}
               </Text>
               {unreadHere > 0 ? (
                 <Text
-                  className={`text-xs font-bold ${
-                    selected ? 'text-text-on-accent' : 'text-accent'
+                  className={`text-[15px] font-black ${
+                    selected ? 'text-ink' : 'text-accent'
                   }`}
                 >
                   {unreadHere}
@@ -261,18 +267,12 @@ export function NotificationsScreen({
       </NativeScrollView>
       <View className="min-h-11 flex-row items-center justify-between gap-2">
         <View className="flex-row items-center gap-2">
-          <Switch
+          <NightSwitch
             accessibilityLabel="Unread only"
-            value={unreadOnly}
             onValueChange={setUnreadOnly}
-            thumbColor={colors.text}
-            trackColor={{
-              false: colors.surfaceMuted,
-              true: colors.buttonAccent,
-            }}
-            ios_backgroundColor={colors.surfaceMuted}
+            value={unreadOnly}
           />
-          <Text className="text-foreground text-sm font-semibold">
+          <Text className="text-foreground text-[16px] font-bold">
             Unread only
           </Text>
         </View>
@@ -296,23 +296,24 @@ export function NotificationsScreen({
             <ActivityIndicator color={colors.textMuted} />
           </View>
         ) : isDefaultView ? (
-          <EmptyState
-            icon="notifications-outline"
-            title="No notifications yet"
-          />
+          <View className="pt-12">
+            <EmptyState
+              icon="notifications-outline"
+              title="No notifications yet"
+            />
+          </View>
         ) : (
           <EmptyState
             action={
               <Pressable
                 accessibilityRole="button"
-                className="mt-2"
-                hitSlop={8}
+                className="min-h-[44px] justify-center"
                 onPress={() => {
                   setFilter('all');
                   setUnreadOnly(false);
                 }}
               >
-                <Text className="text-xs font-bold text-accent">
+                <Text className="text-[16px] font-black text-accent">
                   Show all notifications
                 </Text>
               </Pressable>
@@ -324,7 +325,6 @@ export function NotificationsScreen({
           />
         )
       }
-      ItemSeparatorComponent={RowSeparator}
       // Paging on scroll rather than a button: a phone list has no obvious
       // bottom edge to put one against.
       onEndReached={() => {
@@ -354,8 +354,10 @@ export function NotificationsScreen({
           tintColor={colors.accent}
         />
       }
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <NotificationRow
+          first={index === 0}
+          last={index === notifications.length - 1}
           notification={item}
           onPress={() => {
             if (!item.readAt) {
@@ -383,7 +385,7 @@ export function NotificationsScreen({
   }
 
   return (
-    <View className="flex-1 bg-page pt-3">
+    <View className="flex-1 pt-3">
       <View className="px-4">
         <Header
           action={markAll}
@@ -413,17 +415,24 @@ function Header({
   // here read as a glitch, so the page header carries only the status line.
   return (
     <View className="flex-row items-center justify-between gap-3 pb-3">
-      <Text className="text-muted flex-1 text-xs">{subtitle ?? ''}</Text>
+      <Text className="text-muted flex-1 text-[15px] font-bold">
+        {subtitle ?? ''}
+      </Text>
       {action ?? null}
     </View>
   );
 }
 
+/** Rows share one panel, so the first and last carry its corners. */
 function NotificationRow({
   notification,
+  first,
+  last,
   onPress,
 }: {
   notification: Notification;
+  first: boolean;
+  last: boolean;
   onPress: () => void;
 }) {
   const isUnread = !notification.readAt;
@@ -435,72 +444,65 @@ function NotificationRow({
       accessibilityLabel={[isUnread ? 'Unread' : null, title, subtitle, time]
         .filter(Boolean)
         .join(', ')}
-      className={`flex-row items-center gap-3 p-3 active:opacity-70 ${isUnread ? 'bg-row-hover' : 'bg-row'}`}
+      className={`${nightPanelRow} active:opacity-70 ${isUnread ? 'bg-row-hover' : 'bg-panel'}`}
       onPress={onPress}
+      style={{
+        borderBottomLeftRadius: last ? 22 : 0,
+        borderBottomRightRadius: last ? 22 : 0,
+        borderBottomWidth: last ? 4 : 0,
+        borderColor: colors.ink,
+        borderLeftWidth: 4,
+        borderRightWidth: 4,
+        borderTopLeftRadius: first ? 22 : 0,
+        borderTopRightRadius: first ? 22 : 0,
+        borderTopWidth: first ? 4 : 3,
+        minHeight: 64,
+      }}
     >
       <NotificationIcon notification={notification} />
-      <View className="flex-1 gap-1">
-        <View className="flex-row items-center gap-2">
-          <Text className="text-foreground flex-1 text-sm font-bold">
-            {title}
-          </Text>
-          {isUnread ? (
-            <View className="h-2 w-2 rounded-full bg-accent" />
-          ) : null}
-          <Text className="text-muted text-xs">{time}</Text>
-        </View>
-        {subtitle ? (
-          <Text className="text-muted text-[13px]">{subtitle}</Text>
-        ) : null}
+      <View className="min-w-0 flex-1 pl-1">
+        <Text
+          className={`text-[16px] leading-[20px] ${isUnread ? 'text-foreground font-black' : 'text-muted font-bold'}`}
+        >
+          {title}
+        </Text>
+        <Text className="text-muted text-[14px] leading-[18px]">
+          {subtitle ? `${subtitle} · ${time}` : time}
+        </Text>
       </View>
+      {isUnread ? (
+        <View className="h-[14px] w-[14px] rounded-full border-[3px] border-ink bg-accent" />
+      ) : null}
     </Pressable>
   );
 }
 
+const ICONS = {
+  results_published: 'trophy',
+  results_amended: 'alert',
+  announcement: 'megaphone',
+  new_follower: 'person-add',
+  season_recap: 'ribbon',
+  session_locked: 'lock-closed',
+} as const;
+
+/** The player who followed you, or what the notice is about. */
 function NotificationIcon({ notification }: { notification: Notification }) {
-  if (notification.type === 'results_published') {
+  if (notification.type === 'new_follower' && notification.actorUserId) {
     return (
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-accent-muted">
-        <Ionicons color={colors.accent} name="trophy" size={18} />
-      </View>
-    );
-  }
-  if (notification.type === 'results_amended') {
-    return (
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-warning/20">
-        <Ionicons color={colors.warning} name="alert-circle" size={18} />
-      </View>
-    );
-  }
-  if (notification.type === 'announcement') {
-    return (
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-accent/20">
-        <Ionicons color={colors.accent} name="megaphone" size={18} />
-      </View>
-    );
-  }
-  if (notification.type === 'new_follower') {
-    return (
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-accent/20">
-        <Ionicons color={colors.accent} name="person-add" size={18} />
-      </View>
-    );
-  }
-  if (notification.type === 'season_recap') {
-    return (
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-accent-muted">
-        <Ionicons color={colors.accent} name="ribbon" size={18} />
-      </View>
+      <PlayerHelmet
+        player={{
+          userId: notification.actorUserId,
+          helmetColor: notification.actorHelmetColor,
+          carColor: notification.actorCarColor,
+        }}
+        size={42}
+      />
     );
   }
   return (
-    <View className="h-9 w-9 items-center justify-center rounded-full bg-warning/20">
-      <Ionicons color={colors.warning} name="lock-closed" size={18} />
+    <View className="bg-foreground h-[42px] w-[42px] items-center justify-center rounded-full border-[3px] border-ink">
+      <Ionicons color={colors.ink} name={ICONS[notification.type]} size={20} />
     </View>
   );
-}
-
-/** Module scope: an inline component type remounted every separator per render. */
-function RowSeparator() {
-  return <View className="h-[2px] bg-ink" />;
 }

@@ -10,14 +10,14 @@ export function UserLink({
 }) {
   const name = resolveDisplayName({ displayName, username });
   if (!username) {
-    return <span className="font-semibold text-text">{name}</span>;
+    return <span className="font-bold text-text">{name}</span>;
   }
   return (
     <Link
       to="/p/$username"
       params={{ username }}
       search={{ from: undefined, fromLabel: undefined }}
-      className="gpp-touch-target font-semibold text-accent hover:text-accent-hover"
+      className="gpp-touch-target font-bold text-text hover:text-accent"
     >
       {name}
     </Link>

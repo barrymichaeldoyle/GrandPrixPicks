@@ -1,5 +1,4 @@
 import type { UnitSystem } from '@grandprixpicks/shared/units';
-import { Globe } from 'lucide-react';
 
 import { SettingsSection } from '@/components/SettingsSection';
 import { TimeFormatSelect } from '@/components/TimeFormatSelect';
@@ -39,15 +38,11 @@ export function RegionalSection({
   }
 
   return (
-    <SettingsSection
-      id="regional"
-      title="Regional"
-      icon={<Globe className="h-5 w-5 text-accent" />}
-    >
+    <SettingsSection id="regional" title="Regional">
       <div className="space-y-4">
         <p className="text-sm text-text-muted">
-          Emails, the race calendar and race pages use your timezone and time
-          format. The dashboard and race write-ups follow your browser.
+          Used in emails, the race calendar and race pages. The dashboard and
+          race write-ups follow your browser.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">

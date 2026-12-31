@@ -76,11 +76,9 @@ describe('DashboardSeasonCard', () => {
     container.remove();
   });
 
-  function render(offSeason: OffSeasonRecap, leading = true) {
+  function render(offSeason: OffSeasonRecap) {
     act(() => {
-      root.render(
-        <DashboardSeasonCard offSeason={offSeason} leading={leading} />,
-      );
+      root.render(<DashboardSeasonCard offSeason={offSeason} />);
     });
     return container;
   }
@@ -96,7 +94,7 @@ describe('DashboardSeasonCard', () => {
     expect(card.textContent).toContain('Monaco Grand Prix');
     expect(card.textContent).toContain('P1 of 2');
     const recapLink = [...card.querySelectorAll('a')].find(
-      (link) => link.textContent === 'View your season recap',
+      (link) => link.textContent === 'See your season',
     );
     expect(recapLink?.getAttribute('href')).toBe('/p/viewer/season');
     expect(card.querySelector('a[aria-label="Share on X"]')).not.toBeNull();
@@ -110,13 +108,5 @@ describe('DashboardSeasonCard', () => {
     expect(card.textContent).not.toContain('Points');
     expect(card.textContent).toContain('Full standings');
     expect(card.querySelector('a[aria-label="Share on X"]')).toBeNull();
-  });
-
-  it('takes the leading offset only when it leads the page', () => {
-    function section(leading: boolean) {
-      return render(base, leading).querySelector('section')?.className ?? '';
-    }
-    expect(section(true)).toContain('-mt-5');
-    expect(section(false)).not.toContain('-mt-5');
   });
 });

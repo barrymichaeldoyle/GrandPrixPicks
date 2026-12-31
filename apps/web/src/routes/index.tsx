@@ -397,6 +397,7 @@ function PublicLandingPage() {
             now={now}
             weather={featuredRace === nextRace ? nextRaceWeather : null}
             news={featuredRace === nextRace ? nextRaceNews : null}
+            drivers={drivers}
             cta={
               nextRace && nextSession ? (
                 <ScrollToPicksCta targetId={LANDING_PICKS_ANCHOR} />

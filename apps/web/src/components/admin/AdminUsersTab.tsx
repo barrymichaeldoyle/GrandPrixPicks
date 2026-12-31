@@ -56,18 +56,18 @@ export function AdminUsersTab({
 }: AdminUsersTabProps) {
   return (
     <section className="space-y-4">
-      <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-4 sm:p-5">
-        <h2 className="text-lg font-semibold text-white">
+      <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+        <h2 className="text-lg font-semibold text-text">
           User Prediction Status
         </h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-text-muted">
           See which users have completed predictions for a race weekend.
         </p>
 
         <div className="mt-4">
           <label
             htmlFor="admin-users-race"
-            className="mb-2 block text-xs font-medium tracking-wide text-slate-400 uppercase"
+            className="mb-2 block text-xs font-medium tracking-wide text-text-muted uppercase"
           >
             Race
           </label>
@@ -75,7 +75,7 @@ export function AdminUsersTab({
             id="admin-users-race"
             value={selectedRaceId ?? ''}
             onChange={(e) => onSelectRace(e.target.value as Id<'races'>)}
-            className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white focus:border-teal-400 focus:ring-2 focus:ring-teal-400/30 focus:outline-none"
+            className="w-full rounded-lg border border-border-strong bg-surface-sunken px-3 py-2 text-sm text-text focus:border-teal-400 focus:ring-2 focus:ring-teal-400/30 focus:outline-none"
           >
             {(races ?? []).map((race) => (
               <option key={race._id} value={race._id}>
@@ -86,8 +86,8 @@ export function AdminUsersTab({
         </div>
 
         {selectedRaceId && (
-          <div className="mt-4 border-t border-slate-700 pt-4">
-            <p className="mb-3 text-sm text-slate-400">
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="mb-3 text-sm text-text-muted">
               Send reminder emails now to users who haven&apos;t submitted their
               Top 5 picks, and H2H nudges to users who finished Top 5 but not
               H2H.
@@ -96,7 +96,7 @@ export function AdminUsersTab({
               type="button"
               disabled={sendingReminders}
               onClick={() => onSendReminders(selectedRaceId)}
-              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-text transition-colors hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {sendingReminders ? 'Sending…' : 'Send Reminders Now'}
             </button>
@@ -109,32 +109,32 @@ export function AdminUsersTab({
       ) : predictionStatus ? (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-3">
-              <p className="text-xs tracking-wide text-slate-400 uppercase">
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <p className="text-xs tracking-wide text-text-muted uppercase">
                 Total Users
               </p>
-              <p className="mt-1 text-2xl font-semibold text-white">
+              <p className="mt-1 text-2xl font-semibold text-text">
                 {predictionStatus.totals.totalUsers}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-3">
-              <p className="text-xs tracking-wide text-slate-400 uppercase">
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <p className="text-xs tracking-wide text-text-muted uppercase">
                 Top 5 Done
               </p>
               <p className="mt-1 text-2xl font-semibold text-emerald-300">
                 {predictionStatus.totals.usersCompleted}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-3">
-              <p className="text-xs tracking-wide text-slate-400 uppercase">
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <p className="text-xs tracking-wide text-text-muted uppercase">
                 H2H Done
               </p>
               <p className="mt-1 text-2xl font-semibold text-emerald-300">
                 {predictionStatus.totals.h2hUsersCompleted}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-3">
-              <p className="text-xs tracking-wide text-slate-400 uppercase">
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <p className="text-xs tracking-wide text-text-muted uppercase">
                 No Top 5
               </p>
               <p className="mt-1 text-2xl font-semibold text-rose-300">
@@ -143,13 +143,13 @@ export function AdminUsersTab({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+          <div className="rounded-xl border border-border bg-surface-sunken p-4">
             <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <h3 className="text-base font-semibold text-white">
+              <h3 className="text-base font-semibold text-text">
                 {predictionStatus.race.name} (Round{' '}
                 {predictionStatus.race.round})
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-text-muted">
                 Required sessions: {predictionStatus.requiredSessions.length}
               </p>
             </div>
@@ -175,14 +175,14 @@ export function AdminUsersTab({
                 return (
                   <article
                     key={user.userId}
-                    className="rounded-lg border border-slate-700 bg-slate-800/60 p-3"
+                    className="rounded-lg border border-border bg-surface p-3"
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-white">
+                        <p className="truncate text-sm font-semibold text-text">
                           {label}
                         </p>
-                        <p className="truncate text-xs text-slate-400">
+                        <p className="truncate text-xs text-text-muted">
                           {user.username
                             ? `@${user.username}`
                             : (user.email ?? '')}
@@ -194,14 +194,14 @@ export function AdminUsersTab({
                         {statusText}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-slate-300">
+                    <div className="mt-2 flex items-center justify-between text-xs text-text">
                       <span>
                         Top 5: {user.completedSessions}/
                         {user.requiredSessionCount}
                       </span>
                       {user.latestSubmittedAt ? (
                         <span
-                          className="text-slate-400"
+                          className="text-text-muted"
                           suppressHydrationWarning
                         >
                           Last update:{' '}
@@ -209,7 +209,7 @@ export function AdminUsersTab({
                         </span>
                       ) : null}
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-xs text-slate-300">
+                    <div className="mt-1 flex items-center justify-between text-xs text-text">
                       <span>
                         H2H: {user.h2hCompletedSessions}/
                         {user.requiredSessionCount}

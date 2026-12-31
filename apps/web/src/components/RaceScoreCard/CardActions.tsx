@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Ban, Lock, LogIn } from 'lucide-react';
+import { Ban, Lock } from 'lucide-react';
 
 import { useUserDateFormat } from '@/lib/useUserDateFormat';
 import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
@@ -20,11 +20,10 @@ export function CardActions({ data, cardState, variant }: CardActionsProps) {
       <>
         <div className="mb-2 flex items-center gap-2">
           <Ban className="h-5 w-5 text-error" />
-          <h2 className="text-xl font-semibold text-text">Race called off</h2>
+          <h2 className="text-2xl font-black text-text">Race called off</h2>
         </div>
         <p className="text-sm text-text-muted">
-          This race has been cancelled. No predictions or results will be
-          recorded for this round.
+          No picks or points for this round.
         </p>
       </>
     );
@@ -35,20 +34,17 @@ export function CardActions({ data, cardState, variant }: CardActionsProps) {
       <>
         <div className="mb-2 flex items-center gap-2">
           <Lock className="h-5 w-5 text-text-muted" />
-          <h2 className="text-xl font-semibold text-text">Not yet open</h2>
+          <h2 className="text-2xl font-black text-text">Not yet open</h2>
         </div>
         {/* No fallback line when the date is unknown: "Check back soon" is
             filler, and this is the only copy a visitor who cannot play yet
             gets. The date is loader-seeded on the race page so it is present
             in the server HTML too. */}
         <div className="text-sm text-text-muted">
-          <p>
-            Predictions for this race will open after the previous race is
-            complete.
-          </p>
+          <p>Picks open after the previous race.</p>
           {data.predictionOpenAt != null && (
             <p className="mt-2">
-              Predictions open{' '}
+              Picks open{' '}
               <strong className="text-text" suppressHydrationWarning>
                 {formatDate(data.predictionOpenAt)} at{' '}
                 {formatTime(data.predictionOpenAt)}
@@ -62,16 +58,11 @@ export function CardActions({ data, cardState, variant }: CardActionsProps) {
 
   if (cardState === 'open_no_picks_unauth' && variant === 'full') {
     return (
-      <div className="rounded-lg border-2 border-dashed border-border px-4 py-8 text-center">
-        <LogIn className="mx-auto mb-4 h-12 w-12 text-text-muted" />
-        <p className="mb-1 font-semibold text-text">
-          Sign in to make your prediction
+      <div className="px-4 py-8 text-center">
+        <p className="mb-4 text-2xl font-black text-text">
+          Sign in to make your picks
         </p>
-        <p className="mb-4 text-sm text-text-muted">
-          Pick your Top 5 for each session and choose who finishes ahead in each
-          team. It&apos;s free to play.
-        </p>
-        <SignInActionButton size="sm">Sign in</SignInActionButton>
+        <SignInActionButton size="lg">Sign in</SignInActionButton>
       </div>
     );
   }

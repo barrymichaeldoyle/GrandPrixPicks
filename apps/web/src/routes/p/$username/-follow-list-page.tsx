@@ -4,11 +4,10 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 
-import { Avatar } from '@/components/Avatar';
 import { Button, primaryButtonStyles } from '@/components/Button/Button';
 import { FollowButton } from '@/components/FollowButton';
 import { NoticeCard } from '@/components/NoticeCard';
-import { Pill } from '@/components/Pill';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { useQuery } from '@/integrations/convex/query';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
 import { keepSeenRows } from '@grandprixpicks/shared/follows';
@@ -17,7 +16,8 @@ type FollowListKind = 'followers' | 'following';
 
 type FollowListUser = {
   _id: Id<'users'>;
-  avatarUrl?: string | null;
+  helmetColor?: string;
+  carColor?: string;
   username?: string | null;
   displayName?: string | null;
   seasonRank?: number;
@@ -27,7 +27,8 @@ type FollowListUser = {
 
 type FollowListProfile = {
   _id: Id<'users'>;
-  avatarUrl?: string | null;
+  helmetColor?: string;
+  carColor?: string;
   username?: string | null;
   displayName?: string | null;
   isOwner: boolean;
@@ -116,25 +117,22 @@ export function FollowListPage({
           </Link>
         </Button>
 
-        <header className="night-field mb-5 flex items-center gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
-          <Avatar
-            avatarUrl={profile.avatarUrl}
-            username={profile.username}
-            size="lg"
+        <header className="mb-6 flex items-center gap-4">
+          <PlayerHelmet
+            player={{ ...profile, userId: profile._id }}
+            className="w-20 shrink-0 sm:w-24"
           />
           <div className="min-w-0">
-            <h1 className="font-title truncate text-xl font-black wrap-anywhere text-white italic sm:text-2xl">
-              {displayName}
-            </h1>
+            <h1 className="night-title wrap-anywhere">{displayName}</h1>
             {profile.username && (
-              <p className="truncate text-text-muted">@{profile.username}</p>
+              <p className="mt-1 truncate font-bold">@{profile.username}</p>
             )}
           </div>
         </header>
 
         <nav
           aria-label={`${displayName}'s follows`}
-          className="mb-4 grid grid-cols-2 gap-1 rounded-md border border-border bg-surface p-1"
+          className="night-tog mb-4 grid grid-cols-2"
         >
           <FollowListTab
             active={kind === 'followers'}
@@ -171,7 +169,7 @@ export function FollowListPage({
             }
           />
         ) : (
-          <ul className="divide-y-2 divide-page overflow-hidden bg-row">
+          <ul className="space-y-2">
             {rows.map((user) => (
               <FollowListUserRow
                 key={user._id}
@@ -215,11 +213,7 @@ function FollowListTab({
         replace
       >
         {label}
-        <span
-          className={`ml-1.5 tabular-nums ${active ? '' : 'text-text-muted'}`}
-        >
-          {count ?? ''}
-        </span>
+        <span className="ml-1.5 tabular-nums">{count ?? ''}</span>
       </Link>
     </Button>
   );
@@ -235,53 +229,43 @@ function FollowListUserRow({
   const name = resolveDisplayName(user);
 
   return (
-    <li className={`relative ${isViewer ? 'bg-accent/10' : ''}`}>
-      <div className="flex items-center gap-3 px-3 py-3 transition-colors focus-within:bg-row-hover hover:bg-row-hover sm:px-4">
-        <Avatar avatarUrl={user.avatarUrl} username={user.username} size="md" />
-        <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-center gap-2">
-            {/* The name's link covers the row; the follow button sits above it. */}
-            <Link
-              to="/p/$username"
-              params={{ username: user.username ?? 'anonymous' }}
-              search={{ from: undefined, fromLabel: undefined }}
-              className="truncate font-semibold text-text after:absolute after:inset-0"
-            >
-              {name}
-            </Link>
-            {isViewer && (
-              <span className="shrink-0 rounded-full bg-accent px-1.5 text-xs font-extrabold text-text-on-accent">
-                You
-              </span>
-            )}
-          </p>
-          <p className="flex min-w-0 items-center gap-2 text-sm text-text-muted">
-            {user.username && (
-              <span className="truncate">@{user.username}</span>
-            )}
-            {user.followsViewer && (
-              <Pill size="sm" className="shrink-0">
-                Follows you
-              </Pill>
-            )}
-          </p>
-        </div>
-        <div className="w-16 shrink-0 text-right leading-tight">
-          {user.seasonRank !== undefined && user.seasonPoints !== undefined && (
-            <>
-              <p className="font-semibold text-text tabular-nums">
-                P{user.seasonRank}
-              </p>
-              <p className="text-xs text-text-muted tabular-nums">
-                {user.seasonPoints} pts
-              </p>
-            </>
-          )}
-        </div>
-        <div className="relative z-10 w-[5.5rem] shrink-0">
-          {!isViewer && <FollowButton compact followeeId={user._id} />}
-        </div>
+    <li
+      className={`night-row relative flex items-center gap-3 px-3 py-2 hover:bg-row-hover ${isViewer ? 'night-you' : ''}`}
+    >
+      <PlayerHelmet
+        player={{ ...user, userId: user._id }}
+        className="w-12 shrink-0"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="flex min-w-0 items-center gap-2">
+          {/* The name's link covers the row; the follow button sits above it. */}
+          <Link
+            to="/p/$username"
+            params={{ username: user.username ?? 'anonymous' }}
+            search={{ from: undefined, fromLabel: undefined }}
+            className="truncate text-lg font-black after:absolute after:inset-0"
+          >
+            {name}
+          </Link>
+          {isViewer && <span className="sr-only">You</span>}
+        </p>
+        {user.followsViewer && (
+          <p className="text-sm font-bold text-text-soft">Follows you</p>
+        )}
       </div>
+      {user.seasonRank !== undefined && user.seasonPoints !== undefined && (
+        <div className="shrink-0 text-right leading-none">
+          <p className="text-2xl font-black tabular-nums">P{user.seasonRank}</p>
+          <p className="mt-1 text-xs font-bold tabular-nums">
+            {user.seasonPoints} pts
+          </p>
+        </div>
+      )}
+      {!isViewer && (
+        <div className="relative z-10 shrink-0">
+          <FollowButton compact quiet followeeId={user._id} />
+        </div>
+      )}
     </li>
   );
 }

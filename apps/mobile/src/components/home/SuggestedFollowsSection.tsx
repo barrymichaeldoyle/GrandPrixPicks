@@ -10,7 +10,14 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import type { HomeStackParamList } from '../../navigation/types';
+import { READABLE_COLUMN } from '../../lib/layout';
 import { Pressable, Text, View } from '../../tw';
+import {
+  nightPanel,
+  nightPanelRow,
+  nightPanelRowDivider,
+} from '../night/classes';
+import { NightTitle } from '../ui/Night';
 
 /**
  * Who to follow, ranked by mutual followers and shared leagues — matching
@@ -82,63 +89,59 @@ export function SuggestedFollowsSection() {
     return null;
   }
 
-  // Full-bleed and flat, as the sections around it on Home are (the weekend
-  // card, the start lights, the finished season): a header row, then one
-  // row per player on a hairline. It used to be a rounded card inset from
-  // the edges, the only boxed thing in the column.
   return (
-    <View className="border-b border-border">
-      <Text
-        accessibilityRole="header"
-        className="text-foreground px-4 pt-4 pb-2 text-base font-semibold"
-      >
-        Players to follow
-      </Text>
-      {rows.map((user) => (
-        <View
-          className="min-h-14 flex-row items-center gap-3 border-t border-border px-4 py-2"
-          key={String(user._id)}
-        >
-          <Pressable
-            accessibilityLabel={`${user.displayName}${
-              user.reason ? `, ${user.reason}` : ''
-            }, view profile`}
-            accessibilityRole="link"
-            className="min-h-11 flex-1 flex-row items-center gap-3"
-            onPress={() =>
-              user.username
-                ? navigation.navigate('PublicProfile', {
-                    username: user.username,
-                  })
-                : null
-            }
+    <View className="gap-2 px-4 pb-6" style={READABLE_COLUMN}>
+      <NightTitle compact>Players to follow</NightTitle>
+      <View className={nightPanel}>
+        {rows.map((user, index) => (
+          <View
+            className={`${nightPanelRow} ${index > 0 ? nightPanelRowDivider : ''}`}
+            key={String(user._id)}
           >
-            <Avatar
-              imageUrl={user.avatarUrl}
-              name={user.displayName}
-              size="sm"
-            />
-            <View className="min-w-0 flex-1">
-              <Text
-                className="text-foreground text-sm font-semibold"
-                numberOfLines={1}
-              >
-                {user.displayName}
-              </Text>
-              {user.reason ? (
-                <Text className="text-muted text-xs" numberOfLines={1}>
-                  {user.reason}
+            <Pressable
+              accessibilityLabel={`${user.displayName}${
+                user.reason ? `, ${user.reason}` : ''
+              }, view profile`}
+              accessibilityRole="link"
+              className="min-h-[44px] flex-1 flex-row items-center gap-3"
+              onPress={() =>
+                user.username
+                  ? navigation.navigate('PublicProfile', {
+                      username: user.username,
+                    })
+                  : null
+              }
+            >
+              <Avatar
+                imageUrl={user.avatarUrl}
+                name={user.displayName}
+                size="md"
+              />
+              <View className="min-w-0 flex-1">
+                <Text
+                  className="text-foreground text-[17px] leading-[21px] font-bold"
+                  numberOfLines={1}
+                >
+                  {user.displayName}
                 </Text>
-              ) : null}
-            </View>
-          </Pressable>
-          <FollowButton
-            compact
-            followeeId={user._id}
-            source="suggested_follows"
-          />
-        </View>
-      ))}
+                {user.reason ? (
+                  <Text
+                    className="text-muted text-[14px] leading-[18px]"
+                    numberOfLines={1}
+                  >
+                    {user.reason}
+                  </Text>
+                ) : null}
+              </View>
+            </Pressable>
+            <FollowButton
+              compact
+              followeeId={user._id}
+              source="suggested_follows"
+            />
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

@@ -22,7 +22,7 @@ export function FeedEventDetailScreen({ route }: Props) {
 
   if (!convexEnabled) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <EmptyState
           body="Configure Convex to view this prediction."
           icon="cloud-offline-outline"
@@ -38,20 +38,16 @@ export function FeedEventDetailScreen({ route }: Props) {
 
   if (detail === null) {
     return (
-      <View className="flex-1 bg-page">
-        <EmptyState
-          body="This feed item doesn't exist or is no longer available."
-          icon="alert-circle-outline"
-          title="Not found"
-        />
+      <View className="flex-1">
+        <EmptyState icon="alert-circle-outline" title="Not found" />
       </View>
     );
   }
 
   return (
     <ScrollView
-      className="flex-1 bg-page"
-      contentContainerClassName="px-4 pb-8 pt-3"
+      className="flex-1"
+      contentContainerClassName="pb-8 pt-1.5"
       contentContainerStyle={READABLE_COLUMN}
       contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}

@@ -1,15 +1,13 @@
 import { isSeasonOver } from '@/lib/seasonOver';
-import { CalendarDays, Globe, ListOrdered, Trophy, Users } from 'lucide-react';
 
 const TIME_SCOPE_OPTIONS = [
-  { value: 'season', label: 'Season', leftIcon: Trophy },
-  { value: 'weekend', label: 'Race weekend', leftIcon: CalendarDays },
+  { value: 'season', label: 'Season' },
+  { value: 'weekend', label: 'Race weekend' },
 ] as const;
 
 const SEASON_PICKS_SCOPE_OPTION = {
   value: 'season_picks',
   label: 'Season picks',
-  leftIcon: ListOrdered,
 } as const;
 
 /**
@@ -23,8 +21,8 @@ export function timeScopeOptions(withSeasonPicks: boolean) {
 }
 
 export const SCOPE_OPTIONS = [
-  { value: 'global', label: 'Global', leftIcon: Globe },
-  { value: 'following', label: 'Following', leftIcon: Users },
+  { value: 'global', label: 'Global' },
+  { value: 'following', label: 'Following' },
 ] as const;
 
 export function defaultBoard(

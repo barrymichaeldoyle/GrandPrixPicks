@@ -158,7 +158,7 @@ describe('H2HPredictionForm fills duels from the Top 5', () => {
         getWebH2HDraftStorageKey(RACE_ID),
       )?.selections,
     ).toEqual({ m_mer: 'driver_RUS' });
-    expect(container.textContent).toContain('All matchups selected');
+    expect(container.textContent).toContain('All team-mate picks made');
   });
 
   it('lets a filled-in call be changed, and records the hedge', () => {

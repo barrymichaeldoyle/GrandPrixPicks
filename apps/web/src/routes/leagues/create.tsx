@@ -71,8 +71,6 @@ function CreateLeagueContent() {
   const [isRedirecting, setIsRedirecting] = useState(false);
   // Derived, not declared: a league created in January must belong to the
   // season the app is actually in, not the one this file was written during.
-  // Derived, not declared: a league created in January must belong to the
-  // season the app is actually in, not the one this file was written during.
   const season = useQuery(api.races.getCurrentSeasonNumber) ?? CURRENT_SEASON;
 
   const leagueUsage = useQuery(api.leagues.getMyLeagueUsage, {
@@ -171,11 +169,9 @@ function CreateLeagueContent() {
     return (
       <div className="min-h-full">
         <div className="mx-auto max-w-3xl px-4 py-6">
-          <div className="rounded-xl border border-border bg-surface p-8 text-center">
+          <div className="night-panel p-8 text-center">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent" />
-            <h2 className="mb-1 text-lg font-semibold text-text">
-              League created
-            </h2>
+            <h2 className="mb-1 text-2xl font-black">League created</h2>
             <p className="text-sm text-text-muted">
               Redirecting you to your new league...
             </p>
@@ -193,22 +189,19 @@ function CreateLeagueContent() {
           subtitle={`Set up a league for the ${season} season and invite friends.`}
         />
 
-        <div className="reveal-up reveal-delay-1 mb-6 rounded-xl border border-border bg-surface p-4">
+        <div className="reveal-up reveal-delay-1 night-panel mb-6 p-4 sm:p-6">
           {privateCreateLimitReached && visibility === 'private' ? (
-            <div className="mb-3 rounded-lg border border-warning/30 bg-warning-muted/40 p-3">
-              <p className="text-base text-text">
+            <div className="mb-4">
+              <p className="font-bold text-warning">
                 You&apos;ve reached the private league creation limit for{' '}
                 {season}.
               </p>
             </div>
           ) : null}
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
             <div>
-              <label
-                htmlFor="league-name"
-                className="mb-1 block text-sm font-medium text-text"
-              >
+              <label htmlFor="league-name" className="mb-1.5 block font-black">
                 Name
               </label>
               <input
@@ -221,15 +214,12 @@ function CreateLeagueContent() {
                 required
                 autoCapitalize="words"
                 autoComplete="off"
-                className="night-input w-full px-3 py-2"
+                className="night-input min-h-12 w-full px-3 py-2"
               />
             </div>
             <div>
-              <label
-                htmlFor="league-slug"
-                className="mb-1 block text-sm font-medium text-text"
-              >
-                Slug (URL identifier)
+              <label htmlFor="league-slug" className="mb-1.5 block font-black">
+                Link
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -243,7 +233,7 @@ function CreateLeagueContent() {
                   autoCapitalize="off"
                   autoComplete="off"
                   aria-describedby="league-slug-help league-slug-status"
-                  className="night-input w-full px-3 py-2"
+                  className="night-input min-h-12 w-full px-3 py-2"
                 />
                 {slug.length >= 3 && (
                   <span className="shrink-0">
@@ -257,20 +247,23 @@ function CreateLeagueContent() {
                   </span>
                 )}
               </div>
-              <p id="league-slug-help" className="mt-1 text-xs text-text-muted">
+              <p
+                id="league-slug-help"
+                className="mt-1.5 text-sm text-text-muted"
+              >
                 grandprixpicks.com/leagues/{slug || '...'}
               </p>
               {slug.length > 0 && slug.length < 3 ? (
                 <p
                   id="league-slug-status"
-                  className="mt-0.5 text-xs text-error"
+                  className="mt-0.5 text-sm text-error"
                 >
                   Slug must be at least 3 characters.
                 </p>
               ) : (
                 <p
                   id="league-slug-status"
-                  className="mt-0.5 text-xs text-text-muted"
+                  className="mt-0.5 text-sm text-text-muted"
                 >
                   3–30 characters: lowercase letters, numbers and hyphens.
                 </p>
@@ -279,7 +272,7 @@ function CreateLeagueContent() {
             <div>
               <label
                 htmlFor="league-description"
-                className="mb-1 block text-sm font-medium text-text"
+                className="mb-1.5 block font-black"
               >
                 Description (optional)
               </label>
@@ -291,15 +284,13 @@ function CreateLeagueContent() {
                 placeholder="A league for F1 fans"
                 maxLength={200}
                 autoCapitalize="sentences"
-                className="night-input w-full px-3 py-2"
+                className="night-input min-h-12 w-full px-3 py-2"
               />
             </div>
             <div>
-              <span className="mb-2 block text-sm font-medium text-text">
-                Visibility
-              </span>
+              <span className="mb-1.5 block font-black">Visibility</span>
               <div
-                className="flex gap-1 rounded-lg border border-border bg-surface p-1"
+                className="night-tog flex gap-1"
                 role="group"
                 aria-label="League visibility"
               >
@@ -310,7 +301,7 @@ function CreateLeagueContent() {
                   active={visibility === 'private'}
                   aria-pressed={visibility === 'private'}
                   onClick={() => setVisibility('private')}
-                  className="h-8 max-h-8 min-h-8 flex-1"
+                  className="flex-1"
                 >
                   Private
                 </Button>
@@ -322,18 +313,18 @@ function CreateLeagueContent() {
                   aria-pressed={visibility === 'public'}
                   disabled={publicCreateLimitReached}
                   onClick={() => setVisibility('public')}
-                  className="h-8 max-h-8 min-h-8 flex-1"
+                  className="flex-1"
                 >
                   Public
                 </Button>
               </div>
-              <p className="mt-1 text-sm text-text-muted">
+              <p className="mt-1.5 text-sm text-text-muted">
                 Private leagues are invite-only. Public leagues can appear in
                 the league directory and on member profiles; they cannot have a
                 password.
               </p>
               {publicCreateLimitReached ? (
-                <p className="mt-1 text-sm text-text-muted">
+                <p className="mt-1.5 text-sm text-text-muted">
                   You already run a public league. You can run one a season.
                 </p>
               ) : null}
@@ -342,7 +333,7 @@ function CreateLeagueContent() {
               <div>
                 <label
                   htmlFor="league-password"
-                  className="mb-1 block text-sm font-medium text-text"
+                  className="mb-1.5 block font-black"
                 >
                   Password (optional)
                 </label>
@@ -353,20 +344,20 @@ function CreateLeagueContent() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Leave empty for open league"
                   maxLength={50}
-                  className="night-input w-full px-3 py-2"
+                  className="night-input min-h-12 w-full px-3 py-2"
                 />
-                <p className="mt-1 text-xs text-text-muted">
+                <p className="mt-1.5 text-sm text-text-muted">
                   If set, users will need this password to join your league.
                 </p>
               </div>
             )}
 
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="font-bold text-error">{error}</p>}
 
             <div className="flex gap-2">
               <Button
                 type="submit"
-                size="sm"
+                size="md"
                 loading={isSubmitting}
                 disabled={
                   !name ||

@@ -1,12 +1,6 @@
 import type { Announcements, ScreenReaderInstructions } from '@dnd-kit/core';
-import {
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
-import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
 
 import { DRIVER_POOL_DROPPABLE_ID, parseEmptySlotId } from './dndIds';
 
@@ -23,15 +17,15 @@ const TOP5_SIZE = 5;
  * keep iOS from claiming the drag, which made a scroll that started on a
  * pick row reorder the list instead. Touch drags start after a short
  * press-and-hold; a swipe that moves first is left to the browser to scroll.
+ *
+ * No keyboard sensor: `PickSlots` moves a pick with the arrow keys and removes
+ * it with Enter, which that sensor would take over.
  */
 export function useTop5Sensors() {
   return useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 200, tolerance: 5 },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
 }
@@ -120,7 +114,7 @@ export function top5DndAccessibility(
     },
     screenReaderInstructions: {
       draggable:
-        'To move a pick, press space or enter, use the arrow keys, then press space or enter again to drop it. Press escape to cancel.',
+        'To move a pick, press the left or right arrow key. Press enter to remove it.',
     },
   };
 }

@@ -23,6 +23,11 @@ import { useSignInWithApple } from '@clerk/expo/apple';
 import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
+import {
+  AppleAuthenticationButton,
+  AppleAuthenticationButtonStyle,
+  AppleAuthenticationButtonType,
+} from 'expo-apple-authentication';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
@@ -30,7 +35,9 @@ import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NightButton } from '../../components/night/NightButton';
 import { BrandMark } from '../../components/ui/BrandMark';
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import type { RootStackParamList } from '../../navigation/types';
 import { NightField, NightTitle } from '../../components/ui/Night';
@@ -55,7 +62,6 @@ import {
   unfinishedAuthMessage,
 } from './signInMessages';
 import {
-  AppleLogo,
   AuthField,
   FormError,
   GoogleLogo,
@@ -67,6 +73,12 @@ import { CodeStep, NewPasswordStep, UsernameStep } from './SignInSteps';
 WebBrowser.maybeCompleteAuthSession();
 
 type Mode = 'signIn' | 'signUp';
+
+const MODES = [
+  { value: 'signIn', label: 'Sign in' },
+  { value: 'signUp', label: 'Sign up' },
+] as const;
+
 type Screen =
   | 'auth'
   | 'verify'
@@ -731,6 +743,8 @@ export function SignInScreen() {
     (!isSignUp || username.trim().length >= 4) &&
     !loading;
 
+  const canUseSocial = authReady && !loading;
+
   return (
     <View
       className="flex-1 bg-page"
@@ -748,14 +762,12 @@ export function SignInScreen() {
           <View className="flex-row items-center gap-3 px-4 py-4">
             <NightField />
             <BrandMark size={36} />
-            <View className="flex-1">
+            <View className="min-w-0 flex-1">
               <NightTitle compact>Grand Prix Picks</NightTitle>
             </View>
-            <Pressable
+            <NightButton
               accessibilityLabel="Close"
-              accessibilityRole="button"
-              className="min-h-11 justify-center px-3"
-              hitSlop={8}
+              icon="close"
               onPress={() => {
                 if (navigation.canGoBack()) {
                   navigation.goBack();
@@ -763,11 +775,11 @@ export function SignInScreen() {
                 }
                 navigation.navigate('Tabs');
               }}
-            >
-              <Text className="font-semibold text-white">Close</Text>
-            </Pressable>
+              size="sm"
+              tone="dark"
+            />
           </View>
-          <View className="gap-3 border-t border-border px-6 pt-7 pb-12">
+          <View className="gap-3 border-t-4 border-ink px-5 pt-6 pb-12">
             {screen === 'verify' ||
             screen === 'signInCode' ||
             screen === 'resetCode' ? (
@@ -844,97 +856,65 @@ export function SignInScreen() {
             ) : (
               /* ── Sign in / Sign up ── */
               <>
-                {/* Mode toggle */}
-                <View
-                  accessibilityRole="tablist"
-                  className="mb-1 flex-row border-b border-border"
-                >
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === 'signIn' }}
-                    className={`flex-1 items-center border-b-2 py-2.5 ${
-                      mode === 'signIn' ? 'border-accent' : 'border-transparent'
-                    }`}
-                    onPress={() => {
-                      switchMode('signIn');
-                    }}
-                  >
-                    <Text
-                      className={`text-[13px] font-bold ${
-                        mode === 'signIn' ? 'text-foreground' : 'text-muted'
-                      }`}
-                    >
-                      Sign in
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === 'signUp' }}
-                    className={`flex-1 items-center border-b-2 py-2.5 ${
-                      mode === 'signUp' ? 'border-accent' : 'border-transparent'
-                    }`}
-                    onPress={() => {
-                      switchMode('signUp');
-                    }}
-                  >
-                    <Text
-                      className={`text-[13px] font-bold ${
-                        mode === 'signUp' ? 'text-foreground' : 'text-muted'
-                      }`}
-                    >
-                      Sign up
-                    </Text>
-                  </Pressable>
+                <View className="mb-1">
+                  <SegmentedTabs
+                    onChange={switchMode}
+                    options={MODES}
+                    value={mode}
+                  />
                 </View>
 
                 {!authReady ? (
-                  <Text className="text-muted pb-1 text-center text-[13px]">
+                  <Text className="text-muted pb-1 text-center text-[15px]">
                     {NOT_READY_MESSAGE}
                   </Text>
                 ) : null}
 
                 {/* OAuth */}
                 {Platform.OS === 'ios' ? (
-                  <Pressable
-                    accessibilityLabel={
-                      isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'
-                    }
-                    accessibilityRole="button"
-                    className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-black ${
-                      authReady ? 'active:opacity-80' : 'opacity-50'
-                    }`}
-                    disabled={!authReady || loading}
-                    onPress={() => void handleApple()}
+                  // Apple's own button, so its mark and wording are always the
+                  // approved ones. It cannot be disabled, so its box is.
+                  <View
+                    className={canUseSocial ? '' : 'opacity-50'}
+                    pointerEvents={canUseSocial ? 'auto' : 'none'}
                   >
-                    <AppleLogo />
-                    <Text className="text-[17px] font-semibold text-white">
-                      {isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'}
-                    </Text>
-                  </Pressable>
+                    <AppleAuthenticationButton
+                      buttonStyle={AppleAuthenticationButtonStyle.WHITE}
+                      buttonType={
+                        isSignUp
+                          ? AppleAuthenticationButtonType.SIGN_UP
+                          : AppleAuthenticationButtonType.SIGN_IN
+                      }
+                      cornerRadius={16}
+                      // The native button keeps the wording it was made with.
+                      key={mode}
+                      onPress={() => void handleApple()}
+                      style={{ height: 52, width: '100%' }}
+                    />
+                  </View>
                 ) : null}
                 <Pressable
                   accessibilityLabel={
                     isSignUp ? 'Sign up with Google' : 'Sign in with Google'
                   }
                   accessibilityRole="button"
-                  className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-white ${
-                    authReady ? 'active:opacity-80' : 'opacity-50'
+                  className={`min-h-[52px] flex-row items-center justify-center gap-3 rounded-[16px] bg-white ${
+                    authReady
+                      ? 'active:opacity-80'
+                      : 'opacity-50 active:opacity-50'
                   }`}
                   disabled={!authReady || loading}
                   onPress={() => void handleSSO('oauth_google')}
                 >
                   <GoogleLogo />
-                  <Text className="text-[17px] font-semibold text-[#3c4043]">
+                  <Text className="text-[19px] font-semibold text-[#1f1f1f]">
                     {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
                   </Text>
                 </Pressable>
 
-                {/* Divider */}
-                <View className="my-1 flex-row items-center gap-2.5">
-                  <View className="h-px flex-1 bg-border" />
-                  <Text className="text-muted text-xs">or</Text>
-                  <View className="h-px flex-1 bg-border" />
-                </View>
+                <Text className="text-muted text-center text-[16px] font-bold">
+                  or
+                </Text>
 
                 {/* Email / password */}
                 {isSignUp ? (
@@ -995,7 +975,7 @@ export function SignInScreen() {
                   value={password}
                 />
                 {!isSignUp ? (
-                  <View className="flex-row justify-between">
+                  <View className="flex-row flex-wrap justify-between gap-x-4">
                     <TextLink
                       disabled={loading || !authReady}
                       label="Email me a code"
@@ -1028,12 +1008,12 @@ export function SignInScreen() {
 
                 {isSignUp ? <View nativeID="clerk-captcha" /> : null}
 
-                <Text className="text-muted -mb-2 pt-3 text-center text-xs">
+                <Text className="text-muted -mb-2 pt-3 text-center text-[14px]">
                   By continuing you agree to our
                 </Text>
-                <Text className="text-muted text-center text-xs">
+                <Text className="text-muted text-center text-[14px]">
                   <Text
-                    className="text-xs text-accent-hover underline"
+                    className="text-[14px] font-bold text-accent underline"
                     onPress={() =>
                       void WebBrowser.openBrowserAsync(siteUrl('/terms'))
                     }
@@ -1042,7 +1022,7 @@ export function SignInScreen() {
                   </Text>
                   {' and '}
                   <Text
-                    className="text-xs text-accent-hover underline"
+                    className="text-[14px] font-bold text-accent underline"
                     onPress={() =>
                       void WebBrowser.openBrowserAsync(siteUrl('/privacy'))
                     }

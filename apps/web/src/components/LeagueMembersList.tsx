@@ -1,15 +1,22 @@
-import { ArrowUpRight, Crown, UserCheck, UserPlus } from 'lucide-react';
+import { Crown, UserCheck, UserPlus } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { sizedAvatarUrl } from '@/lib/avatar';
+import { Track } from './night/Track';
+import { TrackLane } from './night/TrackLane';
+import { trackFloor, trackProgress } from './night/trackProgress';
 
-import { Tooltip } from './Tooltip';
+/** From this place down, the viewer's own lane is pinned above the board. */
+const PINNED_FROM = 8;
+/** Past this many players the lanes are short and have no car. */
+const CARS_UP_TO = 50;
 
 export type LeagueMembersListItem = {
   _id: string;
   userId: string;
   username: string;
   displayName: string;
-  avatarUrl?: string;
+  helmetColor?: string;
+  carColor?: string;
   role: 'admin' | 'member';
   top5Picked?: boolean;
   h2hPicked?: boolean;
@@ -29,14 +36,16 @@ export type LeagueMembersListItem = {
 type ProfileLinkProps = {
   username: string;
   className?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 type Props = {
   members: LeagueMembersListItem[];
   showPredictionStatus: boolean;
   gameMode?: 'combined' | 'top5' | 'h2h';
-  renderProfileLink: (props: ProfileLinkProps) => React.ReactNode;
+  /** A season of points: start the track near last place, not at zero. */
+  season?: boolean;
+  renderProfileLink: (props: ProfileLinkProps) => ReactNode;
   onFollow?: (userId: string) => void;
   onUnfollow?: (userId: string) => void;
 };
@@ -60,283 +69,140 @@ function getPredictionIndicatorLabel(
   return 'Predictions not made';
 }
 
-// Row widths for varied-width skeleton bars (name, username)
-const SKELETON_ROWS: { name: string; username: string }[] = [
-  { name: 'w-32', username: 'w-20' },
-  { name: 'w-40', username: 'w-24' },
-  { name: 'w-28', username: 'w-16' },
-  { name: 'w-36', username: 'w-28' },
-  { name: 'w-24', username: 'w-20' },
-];
-
 export function LeagueMembersListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div
-      className="animate-pulse overflow-hidden rounded-xl border border-border bg-surface"
-      aria-hidden
-    >
-      {Array.from({ length: rows }).map((_, index) => {
-        const widths = SKELETON_ROWS[index % SKELETON_ROWS.length];
-        return (
-          <div
-            key={index}
-            className={`flex items-center gap-2 py-2 pr-2 pl-3 sm:gap-3 sm:py-3 sm:pr-3 sm:pl-4 ${
-              index < rows - 1 ? 'border-b border-border' : ''
-            }`}
-          >
-            {/* Rank — desktop only */}
-            <div className="hidden w-8 shrink-0 sm:block">
-              <span className="block h-4 w-6 rounded bg-surface-muted" />
-            </div>
-
-            {/* Avatar */}
-            <span className="h-8 w-8 shrink-0 rounded-full bg-surface-muted" />
-
-            {/* Name + username */}
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <span
-                className={`block h-4 rounded bg-surface-muted ${widths.name}`}
-              />
-              <span
-                className={`block h-3 rounded bg-surface-muted ${widths.username}`}
-              />
-            </div>
-
-            {/* Points — desktop only */}
-            <div className="hidden shrink-0 space-y-1 text-right sm:block">
-              <span className="block h-4 w-14 rounded bg-surface-muted" />
-            </div>
-
-            {/* Follow button — desktop only */}
-            <div className="hidden h-11 w-11 shrink-0 rounded-lg bg-surface-muted sm:block" />
-          </div>
-        );
-      })}
+    <div className="night-track animate-pulse" aria-hidden>
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="night-lane h-18" />
+      ))}
     </div>
   );
 }
 
+/**
+ * A league's standings as a track. Members without a score are at the start of
+ * it, with no rank.
+ */
 export function LeagueMembersList({
   members,
   showPredictionStatus,
   gameMode = 'top5',
+  season = false,
   renderProfileLink,
   onFollow,
   onUnfollow,
 }: Props) {
-  return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      {members.map((member, index) => {
-        const profileLink = member.familyPlayer
-          ? ({ className, children }: ProfileLinkProps) => (
-              <span
-                className={className
-                  ?.replace('text-accent hover:text-accent-hover', 'text-text')
-                  .trim()}
-              >
-                {children}
-              </span>
-            )
-          : renderProfileLink;
-        return (
-          <div
-            key={member._id}
-            className={`flex items-center gap-2 py-2 pr-2 pl-3 sm:gap-3 sm:py-3 sm:pr-3 sm:pl-4 ${
-              index < members.length - 1 ? 'border-b border-border' : ''
-            } ${member.isViewer ? 'night-you' : ''}`}
-          >
-            {/* Rank — desktop only, left column */}
-            <div className="hidden w-8 shrink-0 text-right sm:block">
-              <span className="gpp-mono text-sm text-text-muted">
-                {member.rank != null ? `#${member.rank}` : '—'}
-              </span>
-            </div>
+  const scores = members.flatMap((member) => member.points ?? []);
+  const leaderPoints = Math.max(0, ...scores);
+  const floor = season ? trackFloor(scores) : 0;
+  const viewerIndex = members.findIndex((member) => member.isViewer);
+  const offersFollow = members.some((member) => canFollow(member));
 
-            {/* Avatar */}
-            {profileLink({
-              username: member.username,
-              className: 'shrink-0',
-              children: member.avatarUrl ? (
-                <img
-                  src={sizedAvatarUrl(member.avatarUrl, 32)}
-                  alt={member.displayName}
-                  width={32}
-                  height={32}
-                  loading="lazy"
-                  decoding="async"
-                  className={`h-8 w-8 rounded-full object-cover ${
-                    member.isViewer
-                      ? 'ring-2 ring-accent/30 ring-offset-2 ring-offset-surface'
-                      : ''
-                  }`}
+  function lane(member: LeagueMembersListItem, dense: boolean) {
+    const picked = showPredictionStatus
+      ? getPredictionIndicatorLabel(member.top5Picked, member.h2hPicked)
+      : null;
+    const correct =
+      gameMode === 'h2h' &&
+      member.correctPicks !== undefined &&
+      member.totalPicks !== undefined
+        ? `${member.correctPicks}/${member.totalPicks} correct`
+        : null;
+    const notes = [
+      member.familyPlayer ? 'Family player' : null,
+      correct,
+      picked,
+    ].filter((note) => note !== null);
+    return (
+      <TrackLane
+        key={member._id}
+        player={member}
+        rank={member.rank ?? null}
+        points={member.points ?? null}
+        progress={trackProgress(member.points ?? 0, leaderPoints, floor)}
+        isViewer={member.isViewer}
+        mood={member.rank !== undefined && member.rank <= 3 ? 'happy' : 'ok'}
+        dense={dense}
+        name={
+          <>
+            {member.displayName}
+            {member.isViewer ? <span className="sr-only"> (you)</span> : null}
+            {member.role === 'admin' ? (
+              <>
+                <Crown
+                  className="ml-1.5 inline size-4 align-[-0.125em]"
+                  strokeWidth={3}
+                  aria-hidden
                 />
-              ) : (
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
-                    member.isViewer
-                      ? 'bg-surface-muted text-text ring-2 ring-accent/30 ring-offset-2 ring-offset-surface'
-                      : 'bg-surface-muted text-text-muted'
-                  }`}
+                <span className="sr-only"> Admin</span>
+              </>
+            ) : null}
+          </>
+        }
+        renderRoad={
+          member.familyPlayer
+            ? undefined
+            : (road) =>
+                renderProfileLink({ username: member.username, ...road })
+        }
+        trailing={
+          offersFollow ? (
+            <span className="flex w-[3.25rem] shrink-0 sm:w-14">
+              {canFollow(member) ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    member.isFollowing
+                      ? onUnfollow?.(member.userId)
+                      : onFollow?.(member.userId)
+                  }
+                  aria-label={
+                    member.isFollowing
+                      ? `Unfollow @${member.username}`
+                      : `Follow @${member.username}`
+                  }
+                  className="night-btn night-btn-sm night-btn-dark w-10 shrink-0 px-0 pointer-coarse:w-11"
                 >
-                  {member.displayName.charAt(0).toUpperCase()}
-                </span>
-              ),
-            })}
-
-            {/* Name + meta */}
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                {profileLink({
-                  username: member.username,
-                  className:
-                    'truncate font-medium text-accent hover:text-accent-hover',
-                  children: member.displayName,
-                })}
-                {member.isViewer && (
-                  <span className="rounded-full border border-accent/20 bg-accent/10 px-1.5 py-0.5 text-xs font-semibold text-accent">
-                    You
-                  </span>
-                )}
-                {member.role === 'admin' && (
-                  <Tooltip content="League Admin">
-                    <span className="inline-flex shrink-0 text-warning">
-                      <Crown className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="sr-only">Admin</span>
-                    </span>
-                  </Tooltip>
-                )}
-              </div>
-              <p className="truncate text-xs text-text-muted">
-                {member.familyPlayer ? 'Family player' : `@${member.username}`}
-              </p>
-              {/* Rank + points — mobile only */}
-              <div className="mt-1 flex items-center gap-4 text-xs sm:hidden">
-                <span className="text-text-muted">
-                  Rank{' '}
-                  <span
-                    className={
-                      member.rank != null
-                        ? 'font-semibold text-text'
-                        : 'text-text-muted'
-                    }
-                  >
-                    {member.rank != null ? `#${member.rank}` : '—'}
-                  </span>
-                </span>
-                <span className="text-text-muted">
-                  Points{' '}
-                  <span
-                    className={
-                      member.points != null
-                        ? 'font-semibold text-accent'
-                        : 'text-text-muted'
-                    }
-                  >
-                    {member.points != null ? member.points : '—'}
-                  </span>
-                </span>
-              </div>
-              {showPredictionStatus &&
-                getPredictionIndicatorLabel(
-                  member.top5Picked,
-                  member.h2hPicked,
-                ) && (
-                  <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-text-muted">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        member.top5Picked && member.h2hPicked
-                          ? 'bg-success'
-                          : 'bg-warning'
-                      }`}
-                      aria-hidden="true"
+                  {member.isFollowing ? (
+                    <UserCheck
+                      className="size-4 text-accent"
+                      strokeWidth={3}
+                      aria-hidden
                     />
-                    {getPredictionIndicatorLabel(
-                      member.top5Picked,
-                      member.h2hPicked,
-                    )}
-                  </span>
-                )}
-            </div>
+                  ) : (
+                    <UserPlus className="size-4" strokeWidth={3} aria-hidden />
+                  )}
+                </button>
+              ) : null}
+            </span>
+          ) : null
+        }
+      >
+        {notes.length > 0 ? (
+          <p className="px-3 pb-2 text-sm font-bold text-text-soft">
+            {notes.join(' · ')}
+          </p>
+        ) : null}
+      </TrackLane>
+    );
+  }
 
-            {/* Points — desktop only, right column */}
-            <div className="hidden shrink-0 text-right sm:block">
-              <span
-                className={`gpp-mono text-sm font-semibold ${
-                  member.points != null ? 'text-accent' : 'text-text-muted'
-                }`}
-              >
-                {member.points != null ? `${member.points} pts` : '—'}
-              </span>
-              {gameMode === 'h2h' &&
-                member.correctPicks != null &&
-                member.totalPicks != null && (
-                  <p className="mt-0.5 text-xs text-text-muted">
-                    {member.correctPicks}/{member.totalPicks} correct
-                  </p>
-                )}
-            </div>
-
-            {/* Right actions: view top, follow bottom on mobile; side-by-side on desktop */}
-            <div
-              className={`flex shrink-0 flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-1.5 ${
-                !member.isViewer &&
-                !member.familyPlayer &&
-                member.isFollowing !== undefined
-                  ? 'justify-between self-stretch'
-                  : 'justify-center'
-              }`}
-            >
-              {member.familyPlayer
-                ? null
-                : renderProfileLink({
-                    username: member.username,
-                    className:
-                      'flex items-center justify-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text',
-                    children: (
-                      <>
-                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                        View
-                      </>
-                    ),
-                  })}
-              {!member.isViewer &&
-                !member.familyPlayer &&
-                member.isFollowing !== undefined && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      member.isFollowing
-                        ? onUnfollow?.(member.userId)
-                        : onFollow?.(member.userId)
-                    }
-                    aria-label={
-                      member.isFollowing
-                        ? `Unfollow @${member.username}`
-                        : `Follow @${member.username}`
-                    }
-                    className={`flex items-center justify-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      member.isFollowing
-                        ? 'border-success/40 bg-success/10 text-success hover:border-error/40 hover:bg-error/10 hover:text-error'
-                        : 'border-border bg-surface text-text-muted hover:bg-surface-muted hover:text-text'
-                    }`}
-                  >
-                    {member.isFollowing ? (
-                      <>
-                        <UserCheck className="h-3 w-3" aria-hidden="true" />
-                        Following
-                      </>
-                    ) : (
-                      <>
-                        <UserPlus className="h-3 w-3" aria-hidden="true" />
-                        Follow
-                      </>
-                    )}
-                  </button>
-                )}
-            </div>
-          </div>
-        );
-      })}
+  return (
+    <div className="space-y-3">
+      {viewerIndex >= PINNED_FROM ? (
+        <Track>{lane(members[viewerIndex]!, false)}</Track>
+      ) : null}
+      <Track>
+        {members.map((member, index) =>
+          lane(member, index >= CARS_UP_TO && !member.isViewer),
+        )}
+      </Track>
     </div>
+  );
+}
+
+function canFollow(member: LeagueMembersListItem): boolean {
+  return (
+    !member.isViewer && !member.familyPlayer && member.isFollowing !== undefined
   );
 }

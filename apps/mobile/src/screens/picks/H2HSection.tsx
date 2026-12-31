@@ -1,4 +1,3 @@
-import { Ionicons } from '../../components/ui/Ionicons';
 import {
   SESSION_LABELS,
   SESSION_LABELS_SHORT,
@@ -15,16 +14,15 @@ import {
   type H2HDuelMatchup,
 } from '../../components/predict/H2HDuelQuestion';
 import { H2HMatchupGrid } from '../../components/predict/H2HMatchupGrid';
-import { PrimaryButton } from '../../components/ui/PrimaryButton';
+import { NightButton } from '../../components/night/NightButton';
 import { useAutoSaveOnFirstComplete } from '../../hooks/useAutoSaveOnFirstComplete';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { loadConnectedDraft, patchConnectedDraft } from '../../lib/picksDrafts';
-import { displayTeamName } from '../../lib/teamColors';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import { useToast } from '../../providers/ToastProvider';
-import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
+import { View } from '../../tw';
+import { DraftNote } from './DraftNote';
 import {
   CASCADE_DRAFT_SESSION,
   H2H_AUTO_SAVE_DELAY_MS,
@@ -43,21 +41,14 @@ export function toTopFivePositions(
   return Object.fromEntries(picks.map((id, index) => [id, index + 1]));
 }
 
-/** The editor's title: the team for a single battle, as web's takeover does. */
+/** The editor's title. A single battle also says which session it is for. */
 export function h2hEditorTitle(
-  matchups: ReadonlyArray<Matchup>,
   visibleMatchupId: string | undefined,
   session: SessionType,
 ): { title: string; subtitle?: string } {
-  const matchup = visibleMatchupId
-    ? matchups.find((m) => m._id === visibleMatchupId)
-    : undefined;
-  return matchup
-    ? {
-        title: displayTeamName(matchup.team),
-        subtitle: `${SESSION_LABELS[session]} only`,
-      }
-    : { title: 'Team-mate picks' };
+  return visibleMatchupId
+    ? { title: 'Who wins?', subtitle: `${SESSION_LABELS[session]} only` }
+    : { title: 'Who wins?' };
 }
 
 export function H2HEditor({
@@ -210,6 +201,9 @@ export function H2HEditor({
   const isComplete =
     matchups.length > 0 &&
     matchups.every((matchup) => selections[matchup._id] !== undefined);
+  const missing = matchups.filter(
+    (matchup) => selections[matchup._id] === undefined,
+  ).length;
   const canSave = isComplete && !sessionIsLocked;
 
   // First-time picks save themselves as the last matchup is tapped — users
@@ -268,12 +262,13 @@ export function H2HEditor({
         closeTimerRef.current = setTimeout(onCancel, DUEL_CONFIRM_HOLD_MS);
         return;
       }
-      showToast(
-        cascadeMode
-          ? '🏁 H2H locked in for the weekend'
-          : `Saved ${SESSION_LABELS[selectedSession]} H2H`,
-        'success',
-      );
+      // A whole card ends on "You're in!", which says it.
+      if (!cascadeMode) {
+        showToast(
+          `Saved ${SESSION_LABELS[selectedSession]} team-mate picks`,
+          'success',
+        );
+      }
       onCancel();
     } catch (error) {
       setDuelStatus('idle');
@@ -331,26 +326,18 @@ export function H2HEditor({
   }
 
   return (
-    <View className={`mt-1 gap-3.5 ${visibleMatchup ? 'flex-1' : ''}`}>
+    <View className="grow gap-4">
       {restoredDraftAt ? (
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className="text-muted flex-1 text-xs">
-            H2H draft from {formatDateTime(restoredDraftAt)}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={6}
-            onPress={() => {
-              void handleDiscardDraft();
-            }}
-          >
-            <Text className="text-xs font-bold text-accent">Discard</Text>
-          </Pressable>
-        </View>
+        <DraftNote
+          label={`Draft from ${formatDateTime(restoredDraftAt)}`}
+          onDiscard={() => {
+            void handleDiscardDraft();
+          }}
+        />
       ) : null}
 
       {visibleMatchup ? (
-        <View className="flex-1 pb-4">
+        <View className="pt-4">
           <H2HDuelQuestion
             disabled={sessionIsLocked || duelStatus !== 'idle'}
             insight={renderInsight(visibleMatchup)}
@@ -367,21 +354,15 @@ export function H2HEditor({
             }}
             selectedDriverId={selections[visibleMatchup._id]}
             status={
-              duelStatus === 'saved' ? (
-                <View className="flex-row items-center gap-1.5">
-                  <Ionicons color={colors.accent} name="checkmark" size={14} />
-                  <Text className="text-sm text-accent">Saved</Text>
-                </View>
-              ) : duelStatus === 'saving' ? (
-                'Saving…'
-              ) : sessionIsLocked ? (
-                'Session locked'
-              ) : (
-                'Tap a driver to save this battle.'
-              )
+              duelStatus === 'saved'
+                ? 'Saved'
+                : duelStatus === 'saving'
+                  ? 'Saving…'
+                  : sessionIsLocked
+                    ? 'Session locked'
+                    : ''
             }
             topFivePositions={topFivePositions}
-            variant="takeover"
           />
         </View>
       ) : useDuelSequence ? (
@@ -406,37 +387,31 @@ export function H2HEditor({
 
       {/* The sequence shows no Save button until every battle is called: a
           disabled "Pick 11 more" under the first duel only restated the
-          counter. A signed-in first entry saves itself on the last pick, so
+          dots. A signed-in first entry saves itself on the last pick, so
           this is the signed-out save and the fallback if that write fails. */}
       {visibleMatchup ||
       (useDuelSequence &&
         (!isComplete || (isSignedIn && !saveFailed))) ? null : (
-        <PrimaryButton
-          disabled={!canSave || isSubmitting}
-          label={
-            isSubmitting
-              ? 'Saving…'
-              : sessionIsLocked
+        <View className="mt-auto pt-2">
+          <NightButton
+            busy={isSubmitting}
+            disabled={!canSave}
+            label={
+              sessionIsLocked
                 ? 'Session locked'
                 : !isComplete
-                  ? `Pick ${
-                      matchups.filter(
-                        (matchup) => selections[matchup._id] === undefined,
-                      ).length
-                    } more`
+                  ? `${matchups.length - missing}/${matchups.length}`
                   : cascadeMode
-                    ? 'Save weekend H2H'
-                    : `Save ${SESSION_LABELS_SHORT[selectedSession]} H2H`
-          }
-          onPress={() => {
-            void handleSave();
-          }}
-        />
+                    ? 'Save weekend picks'
+                    : `Save ${SESSION_LABELS_SHORT[selectedSession]} picks`
+            }
+            onPress={() => {
+              void handleSave();
+            }}
+            size="lg"
+          />
+        </View>
       )}
     </View>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────
-// Empty / fallback states
-// ─────────────────────────────────────────────────────────────────────────

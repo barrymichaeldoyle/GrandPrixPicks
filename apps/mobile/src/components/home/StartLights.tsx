@@ -9,6 +9,7 @@ import {
 } from '@grandprixpicks/shared/startLights';
 import { colors } from '@grandprixpicks/shared/tokens';
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -23,11 +24,10 @@ import { announcedAtFromStatus } from '../../lib/seasonPicks';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { useLayoutClass } from '../../lib/useLayoutClass';
 import { useSignInSheet } from '../../lib/useSignInSheet';
-import { PrimaryButton } from '../ui/PrimaryButton';
+import { Text, View } from '../../tw';
+import { NightButton } from '../night/NightButton';
 import { GuestSeasonPicks } from './GuestSeasonPicks';
-
-import { Pressable, Text, View } from '../../tw';
-import { NightField, NightTitle } from '../ui/Night';
+import { HeroCircuit, HeroPill, HeroTitle } from './HomeHero';
 
 /** A beat of darkness, then one pod per second, as a real start runs. */
 const FIRST_LIGHT_MS = 1000;
@@ -45,14 +45,20 @@ export function startLightsDue(now: number): boolean {
 }
 
 /**
- * Home between seasons: web's off-season landing hero
- * (`apps/web/src/routes/-home/OffSeasonHero.tsx`) for the app. Five lights,
- * one per milestone on the way to round 1 (`startLights` in
+ * Home between seasons, set like a race weekend: round 1's name, the days
+ * left, its circuit and one thing to do. Over it hang the start lights, one
+ * per milestone on the way to round 1 (`startLights` in
  * `@grandprixpicks/shared/startLights`), red once passed and switched on one
- * per second when Home opens; then the count to round 1 and where season
- * picks stand. The finished season's card sits under it.
+ * per second when Home opens.
  */
-export function StartLights({ signedIn }: { signedIn: boolean }) {
+export function StartLights({
+  signedIn,
+  seasonPicks,
+}: {
+  signedIn: boolean;
+  /** A signed-in player's season picks: the button, or what they picked. */
+  seasonPicks?: ReactNode;
+}) {
   // Read once per mount: the lights and the day count move at most daily.
   const [now] = useState(() => Date.now());
 
@@ -70,23 +76,12 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
   const lights = startLights(now, opener.season, opener, announcedAt);
   const days = daysUntilRaceDay(opener.raceDate, now);
   const phase = seasonPicksPhase(now, opener.season, announcedAt);
-  const announcement =
-    signedIn && phase?.phase === 'open'
-      ? null
-      : seasonPicksSentence(phase, opener.season);
-  const raceDay = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(raceDayAt(opener.raceDate))
-    .replace(',', '');
+  const soon =
+    phase?.phase === 'soon' ? seasonPicksSentence(phase, opener.season) : null;
   let litOrder = 0;
 
   return (
-    <View className="border-b border-border bg-page px-4 py-5">
-      <NightField />
+    <View className="gap-4 pt-4">
       <View
         accessible
         accessibilityLabel={`On the way to ${opener.season}: ${lights
@@ -97,7 +92,7 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
               }`,
           )
           .join('. ')}`}
-        className="mx-auto w-full max-w-[360px] flex-row justify-center gap-1"
+        className="flex-row justify-center gap-1.5"
       >
         {lights.map((light) => (
           <Pod
@@ -108,61 +103,48 @@ export function StartLights({ signedIn }: { signedIn: boolean }) {
         ))}
       </View>
 
-      <View className="mt-5">
-        <NightTitle>
-          {announcement && phase?.phase === 'open'
-            ? 'Who takes the title?'
-            : (announcement?.lead ??
-              `Lights out in ${days} ${days === 1 ? 'day' : 'days'}`)}
-        </NightTitle>
-        {announcement && phase ? (
-          <Text className="mt-2 text-sm leading-5 text-white">
-            {opener.season} picks lock {phase.locks}.
-          </Text>
-        ) : null}
-        {!signedIn && phase?.phase === 'open' ? (
-          <View className="mt-4">
-            <GuestSeasonPicks locks={phase.locks} season={opener.season} />
-          </View>
-        ) : null}
-        {!inlineSignIn ? null : phase?.phase === 'open' ? (
-          <Pressable
-            accessibilityRole="button"
-            className="mt-1 min-h-11 items-center justify-center"
-            onPress={openSignIn}
-          >
-            <Text className="text-sm font-semibold text-accent">Sign in</Text>
-          </Pressable>
-        ) : (
-          <View className="mt-4">
-            <PrimaryButton
-              label="Sign in or create an account"
-              onPress={openSignIn}
-            />
-          </View>
-        )}
-        {!announcement ? (
-          <Text className="mt-2 text-sm font-semibold text-white">
-            {opener.name} Grand Prix · {raceDay}
-          </Text>
-        ) : null}
+      <View className="gap-1">
+        <HeroTitle>{opener.name}</HeroTitle>
+        <HeroPill raceSlug={opener.slug}>
+          {`${days} ${days === 1 ? 'day' : 'days'}`}
+        </HeroPill>
       </View>
+
+      <HeroCircuit maxHeight={260} raceSlug={opener.slug} />
+
+      {seasonPicks}
+      {soon ? (
+        <Text className="text-foreground text-center text-[17px] font-bold">
+          {soon.lead}
+        </Text>
+      ) : null}
+      {!signedIn && phase?.phase === 'open' ? (
+        <GuestSeasonPicks locks={phase.locks} season={opener.season} />
+      ) : null}
+      {inlineSignIn ? (
+        <NightButton
+          label={
+            phase?.phase === 'open' ? 'Sign in' : 'Sign in or create an account'
+          }
+          onPress={openSignIn}
+          size={phase?.phase === 'open' ? 'md' : 'lg'}
+          tone={phase?.phase === 'open' ? 'dark' : 'yellow'}
+        />
+      ) : null}
     </View>
   );
 }
 
 function Pod({ light, order }: { light: StartLight; order: number }) {
   return (
-    <View className="min-w-0 flex-1 items-center">
-      <View className="gap-1.5 rounded-lg border border-border bg-surface-sunken p-1.5">
-        <Bulb lit={light.lit} order={order} />
-        <Bulb lit={light.lit} order={order} />
-      </View>
+    <View className="gap-1.5 rounded-[14px] border-4 border-ink bg-panel-deep p-1.5">
+      <Bulb lit={light.lit} order={order} />
+      <Bulb lit={light.lit} order={order} />
     </View>
   );
 }
 
-const BULB = 30;
+const BULB = 26;
 
 function Bulb({ lit, order }: { lit: boolean; order: number }) {
   const reduceMotion = useReducedMotion();
@@ -188,7 +170,10 @@ function Bulb({ lit, order }: { lit: boolean; order: number }) {
         width: BULB,
         height: BULB,
         borderRadius: BULB / 2,
-        backgroundColor: colors.surfaceHover,
+        backgroundColor: colors.panel,
+        borderColor: colors.ink,
+        borderWidth: 3,
+        overflow: 'hidden',
       }}
     >
       {lit ? (
@@ -197,26 +182,11 @@ function Bulb({ lit, order }: { lit: boolean; order: number }) {
             {
               position: 'absolute',
               inset: 0,
-              borderRadius: BULB / 2,
               backgroundColor: colors.startLight,
-              boxShadow: `0 0 14px 2px ${colors.startLight}99`,
             },
             glow,
           ]}
-        >
-          {/* The lens catching the light, up and to the left. */}
-          <View
-            style={{
-              position: 'absolute',
-              top: BULB * 0.18,
-              left: BULB * 0.22,
-              width: BULB * 0.3,
-              height: BULB * 0.3,
-              borderRadius: BULB * 0.15,
-              backgroundColor: 'rgba(255,255,255,0.35)',
-            }}
-          />
-        </Animated.View>
+        />
       ) : null}
     </View>
   );

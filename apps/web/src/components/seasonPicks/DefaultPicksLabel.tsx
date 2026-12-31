@@ -10,7 +10,7 @@
 export function DefaultPicksLabel({ className = '' }: { className?: string }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-sm border border-border px-1.5 text-xs leading-5 font-medium text-text-muted ${className}`}
+      className={`night-chip shrink-0 px-2 py-1 text-xs ${className}`}
       data-testid="default-picks-label"
     >
       Default picks

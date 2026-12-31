@@ -95,16 +95,24 @@ describe('/settings: default picks', () => {
 
   it('is unchanged while season picks are unannounced', () => {
     expect(render(false)).toEqual({
-      nav: ['Profile', 'Regional', 'Notifications', 'Family'],
-      sections: ['profile', 'regional', 'notifications', 'family'],
+      nav: ['Profile', 'Your car', 'Regional', 'Notifications', 'Family'],
+      sections: ['profile', 'your-car', 'regional', 'notifications', 'family'],
     });
   });
 
   it('adds the default picks section and its nav entry once announced', () => {
     expect(render(true)).toEqual({
-      nav: ['Profile', 'Default picks', 'Regional', 'Notifications', 'Family'],
+      nav: [
+        'Profile',
+        'Your car',
+        'Default picks',
+        'Regional',
+        'Notifications',
+        'Family',
+      ],
       sections: [
         'profile',
+        'your-car',
         'default-picks',
         'regional',
         'notifications',

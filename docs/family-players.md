@@ -121,7 +121,7 @@ Web:
 
 - Settings, Family section (`routes/settings/-components/FamilySection.tsx`):
   add, rename, remove.
-- Dashboard, "Family picks" card under the weekend card
+- Dashboard, "Family picks" rows under the weekend picks
   (`routes/-dashboard/DashboardFamilyPicks.tsx`): one row per family player,
   opening the same Top 5 and team-mate pickers with `playerId`. A family
   player's picks always cascade to every open session. Local drafts are kept

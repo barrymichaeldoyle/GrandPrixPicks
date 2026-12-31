@@ -29,7 +29,7 @@ export type LivePreview = SessionOutcome<LivePreviewResult>;
 
 export function LivePreviewCard({ livePreview }: { livePreview: LivePreview }) {
   return (
-    <div className="mt-3 rounded-lg border border-slate-600 bg-slate-900/60 p-3">
+    <div className="mt-3 rounded-lg border border-border-strong bg-surface-sunken p-3">
       <p
         className={`text-sm font-medium ${
           livePreview.ok
@@ -66,14 +66,14 @@ export function LivePreviewCard({ livePreview }: { livePreview: LivePreview }) {
             <li
               key={entry.driverId}
               className={`flex items-baseline gap-2 text-sm ${
-                entry.blocked ? 'text-amber-300' : 'text-slate-200'
+                entry.blocked ? 'text-amber-300' : 'text-text'
               }`}
             >
-              <span className="w-6 shrink-0 text-right text-slate-400 tabular-nums">
+              <span className="w-6 shrink-0 text-right text-text-muted tabular-nums">
                 {entry.position}
               </span>
               <span className="font-medium">{entry.code}</span>
-              <span className="truncate text-slate-400">
+              <span className="truncate text-text-muted">
                 {entry.displayName}
               </span>
               {entry.blocked && (

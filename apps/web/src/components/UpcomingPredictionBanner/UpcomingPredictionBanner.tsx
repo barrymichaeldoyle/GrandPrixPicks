@@ -280,7 +280,7 @@ function UpcomingPredictionBannerInner() {
   }
 
   const { activeRace, shouldShowH2HNudge, dismiss } = bannerState;
-  const ctaLabel = shouldShowH2HNudge ? 'Submit H2H' : 'Make picks';
+  const ctaLabel = shouldShowH2HNudge ? 'Pick team-mates' : 'Make picks';
 
   return (
     <>

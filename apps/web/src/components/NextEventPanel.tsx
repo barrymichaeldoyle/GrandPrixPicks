@@ -13,22 +13,13 @@ import {
 import { SESSION_LABELS, type SessionType } from '@/lib/sessions';
 
 /**
- * The next race weekend, as the timing sheet it is.
+ * The next race and when it locks, beside a signed-out gate.
  *
- * Rendered beside a signed-out gate, where the page's own content is an
- * argument for signing in and the right-hand column was otherwise empty. It is
- * the one thing on that page that is happening whether or not the reader has an
- * account, and it gives the "try a pick" action its deadline.
- *
- * Fetched client-side rather than in a route loader on purpose. A loader would
- * put this query on the SSR path of `/settings` and `/notifications` for signed
- * -in visitors too, who never see this panel. The grid track it sits in is a
- * fixed width, so arriving late moves nothing.
- *
- * No accent anywhere in here. The gate's sign-in button is the one action on
- * the screen, and a countdown is neither an action nor a state.
+ * Fetched client-side rather than in a route loader on purpose: a loader would
+ * put this query on the SSR path of `/settings` and `/notifications` for
+ * signed-in visitors too, who never see this panel. The grid track it sits in
+ * is a fixed width, so arriving late moves nothing.
  */
-
 export function NextEventPanel() {
   const race = useQuery(api.races.getNextRace);
   if (!race) {
@@ -49,11 +40,8 @@ function NextEvent({ race }: { race: NonNullable<RaceDoc> }) {
   const circuit = getCircuitForRace(race.slug);
 
   return (
-    <aside
-      aria-labelledby="next-event-heading"
-      className="border-t border-border pt-4 lg:border-t-0 lg:pt-0"
-    >
-      <h2 id="next-event-heading" className="gpp-label">
+    <aside aria-labelledby="next-event-heading" className="night-panel p-5">
+      <h2 id="next-event-heading" className="text-sm font-bold text-text-muted">
         Next event
       </h2>
 
@@ -61,7 +49,9 @@ function NextEvent({ race }: { race: NonNullable<RaceDoc> }) {
         {countryCode ? (
           <Flag code={countryCode} size="sm" className="shrink-0" />
         ) : null}
-        <p className="font-title text-lg font-medium text-text">{race.name}</p>
+        <p className="text-2xl leading-tight font-black text-text">
+          {race.name}
+        </p>
       </div>
       <p className="gpp-reading-meta mt-1 text-text-muted">
         Round {race.round}
@@ -70,8 +60,8 @@ function NextEvent({ race }: { race: NonNullable<RaceDoc> }) {
           : ''}
       </p>
 
-      <div className="mt-4 border-t border-border pt-4">
-        <p className="gpp-label">
+      <div className="mt-4">
+        <p className="text-sm font-bold text-text-muted">
           {nextSession
             ? `${SESSION_LABELS[nextSession.type]} locks in`
             : 'Locks in'}
@@ -80,14 +70,14 @@ function NextEvent({ race }: { race: NonNullable<RaceDoc> }) {
             disagree by design. */}
         <p
           suppressHydrationWarning
-          className="gpp-mono mt-1 text-2xl text-text"
+          className="mt-1 text-3xl font-black text-accent tabular-nums"
         >
           {countdown}
         </p>
       </div>
 
       {sessions.length > 0 ? (
-        <ul className="mt-4 divide-y divide-border border-t border-border">
+        <ul className="mt-4 space-y-1">
           {sessions.map((entry) => (
             <SessionRow
               key={entry.type}
@@ -106,9 +96,11 @@ function SessionRow({ type, startAt }: { type: SessionType; startAt: number }) {
   // otherwise, with the server's own values through hydration.
   const { formatDate, formatTime } = useUserDateFormat();
   return (
-    <li className="flex items-baseline justify-between gap-3 py-2">
-      <span className="text-sm text-text-muted">{SESSION_LABELS[type]}</span>
-      <span className="gpp-mono text-xs text-text-muted">
+    <li className="flex items-baseline justify-between gap-3 py-1">
+      <span className="text-sm font-bold text-text">
+        {SESSION_LABELS[type]}
+      </span>
+      <span className="text-sm text-text-muted tabular-nums">
         {formatDate(startAt)} {formatTime(startAt)}
       </span>
     </li>

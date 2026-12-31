@@ -1,14 +1,13 @@
-import { newsTeam } from '@grandprixpicks/shared/newsTeam';
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ExternalLink } from 'lucide-react';
-import { type CSSProperties, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 
+import { NewsArt } from '@/components/race-weekend/NewsArt';
 import {
   StartingGridTable,
   type GridNewsLink,
 } from '@/components/StartingGridTable';
 import { newsMentionsGridPenalty } from '@/lib/newsGridPenalty';
-import { TEAM_COLORS } from '@/lib/teamColors';
 
 import { formatRelativeTime } from './helpers';
 import type { FeedEvent } from './types';
@@ -28,16 +27,11 @@ export type FeedNewsLink = GridNewsLink;
  * driver badges and a row of REVISIT session chips, and in a feed that is two
  * labelled rows above two sentences: the badges repeated codes the headline had
  * already named, and the chips read "Qualifying, Race" on nearly every item.
- * The driver survives as the team colour on the edge, which is the one thing
- * the headline cannot say at a glance.
+ * `NewsArt` draws who the headline is about, which is not always a driver the
+ * item is tagged with.
  *
  * `affectsSessions` is still required when publishing — see `docs/race-news.md`
  * — and still drives the write-up page. This surface stops repeating it.
- *
- * The card owns its own padding rather than taking it from `FeedItem`, because
- * the team bar is drawn on this element: with the padding outside, the bar was
- * inset from the block's edge and short of its neighbours, and a run of leaning
- * bars only lines up if each one runs the full height of its row.
  *
  * One column wide the card folds to headline, time and source until tapped,
  * the same fold the write-up's cards take (`WeekendNewsSection`): a full story
@@ -73,35 +67,19 @@ export function RaceNewsItem({
   /** Smooth-scrolls to a linked card and focuses its source link. */
   onNoteSelect?: (newsKey: string) => void;
 }) {
-  // A grid card belongs to no one driver — `driverCodes` is deliberately left
-  // off when it is published, see `docs/race-news.md` — so it gets no team
-  // bar at all rather than one painted in the generic accent. Two columns are
-  // the separator here instead.
   const hasGrid = (event.newsStartingGrid?.length ?? 0) > 0;
   const collapsible = foldable && !hasGrid;
   const [open, setOpen] = useState(false);
 
-  // The item's own colour, from the team it is about (`newsTeam`, the rule
-  // every news surface shares). Events written before `newsTeam` was set on
-  // race news fall back to the same rule over their drivers.
-  const team = newsTeam(event.newsTeam, event.newsDrivers);
-  const teamColour = hasGrid
-    ? null
-    : (team && TEAM_COLORS[team]) || 'var(--accent)';
-
   return (
-    <div
-      className={teamColour ? 'gpp-team-bar p-2.5 pl-4' : 'p-2.5'}
-      style={
-        teamColour
-          ? ({ '--team-colour': teamColour } as CSSProperties)
-          : undefined
-      }
-    >
-      {grouped ? null : (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-accent">
-          Weekend news
-        </p>
+    <div className="flow-root p-3 sm:p-4">
+      {hasGrid ? null : (
+        <span className="float-left mr-3 mb-1 sm:mr-4">
+          <NewsArt
+            headline={event.newsHeadline ?? ''}
+            drivers={event.newsDrivers ?? []}
+          />
+        </span>
       )}
 
       {/* Full-width headline so it wraps consistently with the body copy.
@@ -109,22 +87,17 @@ export function RaceNewsItem({
           and plain text from it, because `aria-expanded` on a button that no
           longer toggles anything would tell a desktop screen reader the open
           story is closed. Only one is displayed, so only one is read. */}
-      <p className="text-sm font-semibold text-text not-first:mt-1.5">
+      <p className="text-lg leading-tight font-black tracking-tight">
         {collapsible ? (
           <button
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((current) => !current)}
-            className="flex w-full items-start justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
+            className="flex w-full items-start justify-between gap-3 text-left sm:hidden"
           >
-            <span>
-              {event.newsHeadline}
-              <span className="ml-1.5 text-xs font-normal whitespace-nowrap text-text-muted">
-                · {formatRelativeTime(event.createdAt)}
-              </span>
-            </span>
+            <span>{event.newsHeadline}</span>
             <ChevronDown
-              className={`mt-0.5 size-4 shrink-0 text-text-muted transition-transform ${
+              className={`mt-0.5 size-5 shrink-0 transition-transform ${
                 open ? 'rotate-180' : ''
               }`}
               aria-hidden
@@ -133,17 +106,12 @@ export function RaceNewsItem({
         ) : null}
         <span className={collapsible ? 'max-sm:hidden' : undefined}>
           {event.newsHeadline}
-          <span className="ml-1.5 text-xs font-normal whitespace-nowrap text-text-muted">
-            · {formatRelativeTime(event.createdAt)}
-          </span>
         </span>
       </p>
 
       <div className={collapsible && !open ? 'max-sm:hidden' : undefined}>
         {event.newsBody ? (
-          <p className="gpp-reading-copy mt-2 text-sm text-text-muted">
-            {event.newsBody}
-          </p>
+          <p className="mt-2 text-text-soft">{event.newsBody}</p>
         ) : null}
 
         {/* Two columns, no names, from the smallest screen: compact enough to
@@ -159,43 +127,41 @@ export function RaceNewsItem({
         ) : null}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-          {event.newsSourceUrl && event.newsSourceName ? (
-            // Attribution rather than decoration: the card states something as
-            // fact, so where it came from travels with it, the same standard the
-            // write-up pages hold.
-            <a
-              href={event.newsSourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              // Where a grid row's note lands a reader: the point of jumping
-              // here is to read the source, not just to see the card.
-              data-feed-news-source
-              className="gpp-touch-target inline-flex items-center gap-1 text-xs text-text-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-text"
-            >
-              {event.newsSourceName}
-              <ExternalLink className="size-3 shrink-0" aria-hidden />
-            </a>
-          ) : null}
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+        <span suppressHydrationWarning>
+          {formatRelativeTime(event.createdAt)}
+        </span>
+        {event.newsSourceUrl && event.newsSourceName ? (
+          // Attribution rather than decoration: the card states something as
+          // fact, so where it came from travels with it, the same standard the
+          // write-up pages hold.
+          <a
+            href={event.newsSourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            // Where a grid row's note lands a reader: the point of jumping
+            // here is to read the source, not just to see the card.
+            data-feed-news-source
+            className="gpp-touch-target night-link"
+          >
+            {event.newsSourceName}
+          </a>
+        ) : null}
 
-          {/* The one thing the chips carried that was worth keeping: what these
-            picks are scored against, which is the half readers get wrong about
-            a grid penalty. It moves a start, it does not rewrite a
-            classification. Only when this card is itself a penalty: a livery
-            or a pit-lane start has no scoring question to answer. Grouped,
+        {/* What these picks are scored against, which is the half readers get
+            wrong about a grid penalty. It moves a start, it does not rewrite a
+            classification. Only when this card is itself a penalty. Grouped,
             `NewsGroup` says it once for the whole run instead. */}
-          {grouped || !newsMentionsGridPenalty(event) ? null : (
-            <Link
-              to="/results-policy"
-              hash="sessions-heading"
-              className="text-xs whitespace-nowrap text-text-muted underline decoration-border-strong underline-offset-4 hover:text-text"
-            >
-              How these are scored
-            </Link>
-          )}
-        </div>
-      </div>
+        {grouped || !newsMentionsGridPenalty(event) ? null : (
+          <Link
+            to="/results-policy"
+            hash="sessions-heading"
+            className="night-link whitespace-nowrap"
+          >
+            How these are scored
+          </Link>
+        )}
+      </p>
     </div>
   );
 }

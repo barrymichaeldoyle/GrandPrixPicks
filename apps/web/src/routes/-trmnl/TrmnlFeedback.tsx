@@ -124,12 +124,9 @@ export function TrmnlFeedback() {
   return (
     <section
       aria-labelledby="trmnl-feedback-heading"
-      className="mt-8 border-t border-border pt-6"
+      className="night-panel mt-10 p-4 sm:p-6"
     >
-      <h2
-        id="trmnl-feedback-heading"
-        className="text-lg font-semibold text-text"
-      >
+      <h2 id="trmnl-feedback-heading" className="text-2xl font-black text-text">
         Feedback on the plugin
       </h2>
 

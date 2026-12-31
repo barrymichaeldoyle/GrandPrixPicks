@@ -1,75 +1,41 @@
-import {
-  DriverBadge,
-  DriverBadgeSkeleton,
-  ScoredDriverBadge,
-} from '@/components/DriverBadge';
+import { Podium } from '@/components/night/Podium';
+import { PodiumSlot } from '@/components/night/PodiumSlot';
+import { pickMood } from '@/components/TopFivePodium';
+
 import type { DriverRef, PickBreakdown } from './types';
 
 interface SessionPicksGridProps {
   picks: DriverRef[];
   breakdown: PickBreakdown[] | null;
-  /** Compact mode uses smaller layout */
-  compact?: boolean;
 }
 
-export function SessionPicksGrid({
-  picks,
-  breakdown,
-  compact,
-}: SessionPicksGridProps) {
+/** One session's Top 5 as podium blocks, with what each pick earned. */
+export function SessionPicksGrid({ picks, breakdown }: SessionPicksGridProps) {
   if (picks.length === 0) {
     return null;
   }
 
   return (
-    <div className="flex flex-wrap gap-2.5">
-      {picks.map((pick, position) => {
-        const breakdownItem = breakdown?.find(
-          (b) => b.predictedPosition === position + 1,
-        );
-
+    <Podium className="mx-auto max-w-[47.5rem]">
+      {picks.map((pick, index) => {
+        const points = breakdown?.find(
+          (item) => item.predictedPosition === index + 1,
+        )?.points;
         return (
-          <div key={position} className="flex flex-col items-center gap-0.5">
-            <span className="text-xs font-semibold text-text-muted">
-              P{position + 1}
-            </span>
-            {pick.code !== '???' ? (
-              <div className="flex items-center gap-1.5">
-                {breakdownItem !== undefined ? (
-                  <>
-                    <ScoredDriverBadge
-                      code={pick.code}
-                      team={pick.team}
-                      displayName={pick.displayName}
-                      number={pick.number}
-                      nationality={pick.nationality}
-                      size={compact ? 'md' : 'md'}
-                      pickPoints={breakdownItem.points}
-                    />
-                    <span
-                      className={`shrink-0 text-xs font-semibold ${
-                        breakdownItem.points ? 'text-success' : 'text-error/60'
-                      }`}
-                    >
-                      {breakdownItem.points ? `+${breakdownItem.points}` : '-'}
-                    </span>
-                  </>
-                ) : (
-                  <DriverBadge
-                    code={pick.code}
-                    team={pick.team}
-                    displayName={pick.displayName}
-                    number={pick.number}
-                    nationality={pick.nationality}
-                  />
-                )}
-              </div>
-            ) : (
-              <DriverBadgeSkeleton />
-            )}
-          </div>
+          <PodiumSlot
+            key={index}
+            position={index + 1}
+            driver={{
+              // Still loading: the pick keeps its block.
+              code: pick.code === '???' ? '' : pick.code,
+              team: pick.team,
+              nationality: pick.nationality,
+            }}
+            points={points}
+            mood={points === undefined ? undefined : pickMood(points)}
+          />
         );
       })}
-    </div>
+    </Podium>
   );
 }

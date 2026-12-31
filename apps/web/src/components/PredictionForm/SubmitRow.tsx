@@ -33,18 +33,18 @@ export function SubmitRow({
   onSubmit: () => void;
 }) {
   return (
-    <div className="mt-3 flex min-h-11 flex-wrap items-center justify-center gap-3 sm:mt-4 sm:gap-4">
+    <div className="mt-5 flex flex-col items-center gap-3">
       <Button
         variant="primary"
-        size="md"
-        className="w-100 max-w-full"
+        size="lg"
+        className="w-full max-w-md"
         loading={showSaving}
         saved={saved}
         disabled={disabled}
         onClick={onSubmit}
         data-testid="submit-prediction"
       >
-        {saved ? <Check size={20} className="shrink-0" /> : null}
+        {saved ? <Check size={24} className="mr-2 shrink-0" /> : null}
         {/* The label keeps its own element: browser translation replaces text
             nodes, and React throws when it removes or inserts beside one. */}
         <span>
@@ -61,8 +61,8 @@ export function SubmitRow({
                     // costs.
                     'Save your picks'
                   : isEdit
-                    ? 'Save Changes'
-                    : 'Save Predictions'}
+                    ? 'Save changes'
+                    : 'Save picks'}
         </span>
       </Button>
 
@@ -76,8 +76,8 @@ export function SubmitRow({
       )}
 
       {showSuccess && (
-        <span className="text-sm text-success" aria-live="polite">
-          Predictions saved. You can edit them until this session starts.
+        <span className="sr-only" aria-live="polite">
+          Picks saved
         </span>
       )}
 

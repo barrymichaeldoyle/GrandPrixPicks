@@ -10,22 +10,24 @@ import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ArrowLeft, Trophy, User } from 'lucide-react';
-import type { CSSProperties } from 'react';
 
-import { Avatar } from '@/components/Avatar';
+import { BigStat } from '@/components/BigStat';
 import { Button, primaryButtonStyles } from '@/components/Button/Button';
+import { CodePlate } from '@/components/night/CodePlate';
+import { DriverHelmet } from '@/components/night/DriverHelmet';
+import { PointsBall } from '@/components/night/PointsBall';
 import { NoticeCard } from '@/components/NoticeCard';
 import { PageLoader } from '@/components/PageLoader';
 import { RaceFlag } from '@/components/RaceFlag';
 import { ShareOnXButton } from '@/components/ShareOnXButton';
 import { SharePicksButton } from '@/components/SharePicksButton';
+import { CarStand } from '@/components/YourCar/CarStand';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { useQuery as useConvexQuery } from '@/integrations/convex/query';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { SESSION_LABELS } from '@/lib/sessions';
 import { buildSeasonRecapShareText } from '@/lib/share';
 import { pageMeta, seasonRecapOgImageUrl, siteConfig } from '@/lib/site';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 export const Route = createFileRoute('/p/$username/season')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -36,12 +38,23 @@ export const Route = createFileRoute('/p/$username/season')({
   }),
   loaderDeps: ({ search }) => ({ season: search.season }),
   loader: async ({ context, params, deps }) => {
-    const recap = await context.queryClient.ensureQueryData(
-      convexQuery(api.seasonRecap.getSeasonRecap, {
-        username: params.username,
-        season: deps.season,
-      }),
-    );
+    const [recap] = await Promise.all([
+      context.queryClient.ensureQueryData(
+        convexQuery(api.seasonRecap.getSeasonRecap, {
+          username: params.username,
+          season: deps.season,
+        }),
+      ),
+      // Only for the player's id, which their car's default paint comes from.
+      // The page reads without it, so a failure must not cost the page.
+      context.queryClient
+        .ensureQueryData(
+          convexQuery(api.users.getProfileByUsername, {
+            username: params.username,
+          }),
+        )
+        .catch(() => null),
+    ]);
     if (!recap) {
       throw notFound();
     }
@@ -72,46 +85,11 @@ export const Route = createFileRoute('/p/$username/season')({
   component: SeasonRecapPage,
 });
 
-function teamStyle(team: string | null) {
-  return {
-    '--team-colour': (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR,
-  } as CSSProperties;
-}
-
-function Stat({
-  value,
-  label,
-  accent = false,
-}: {
-  value: string | number;
-  label: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="bg-surface px-3 py-4 text-center">
-      <div
-        className={`font-title text-2xl font-semibold ${accent ? 'text-accent' : 'text-text'}`}
-      >
-        {value}
-      </div>
-      <div className="text-xs font-semibold text-text-muted">{label}</div>
-    </div>
-  );
-}
-
 function SectionHeading({ children }: { children: string }) {
-  return (
-    <h2 className="font-title mb-2 text-sm font-semibold text-text">
-      {children}
-    </h2>
-  );
+  return <h2 className="gpp-display-h2 mb-4">{children}</h2>;
 }
 
-/**
- * The scoring bands of every pick in the season as one bar, in the same
- * purple / green / yellow / red the pick slots use, so a player who knows the
- * score card reads it without a key. The counts beneath are the key anyway.
- */
+/** Every pick of the season, counted by the points it scored. */
 function PickBands({
   exact,
   near,
@@ -123,47 +101,34 @@ function PickBands({
   topFive: number;
   total: number;
 }) {
-  const misses = total - exact - near - topFive;
   const bands = [
-    { count: exact, label: 'Exact', className: 'bg-result-exact' },
-    { count: near, label: 'One off', className: 'bg-result-near' },
-    { count: topFive, label: 'In the top 5', className: 'bg-result-top5' },
-    { count: misses, label: 'Missed', className: 'bg-racing-red' },
+    { points: 5, count: exact, label: 'Exact' },
+    { points: 3, count: near, label: 'One off' },
+    { points: 1, count: topFive, label: 'In the top 5' },
+    { points: 0, count: total - exact - near - topFive, label: 'Missed' },
   ];
   return (
-    <div>
-      <div
-        className="flex h-2 gap-px overflow-hidden rounded-xs"
-        role="img"
-        aria-label={`${exact} exact, ${near} one off, ${topFive} in the top 5, ${misses} missed`}
-      >
-        {bands.map((band) =>
-          band.count > 0 ? (
-            <div
-              key={band.label}
-              className={band.className}
-              style={{ flexGrow: band.count }}
-            />
-          ) : null,
-        )}
-      </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-        {bands.map((band) => (
-          <div key={band.label} className="flex items-baseline gap-2">
-            <dt className="flex items-center gap-1.5 text-xs text-text-muted">
-              <span
-                className={`inline-block h-2 w-2 rounded-xs ${band.className}`}
-                aria-hidden="true"
-              />
-              {band.label}
-            </dt>
-            <dd className="gpp-mono text-sm font-semibold text-text">
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+      {bands.map((band) => (
+        <div key={band.label} className="flex items-center gap-3">
+          <dt className="contents">
+            <PointsBall points={band.points} size="md" />
+            <span className="sr-only">{band.label}</span>
+          </dt>
+          <dd>
+            <span className="block text-3xl leading-none font-black tabular-nums">
               {band.count}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+            </span>
+            <span
+              className="mt-1 block text-sm font-bold text-text-soft"
+              aria-hidden="true"
+            >
+              {band.label}
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -223,13 +188,13 @@ function NextSeasonPicks({
   }
   if (Date.now() >= openAt && seasonPicksAnnounced(Date.now())) {
     return (
-      <section className="mb-7 border-y border-border py-4">
+      <section className="night-panel mb-10 p-5">
         <SectionHeading>{`${season} season picks are open`}</SectionHeading>
-        <p className="text-sm text-text">
+        <p>
           Predict the championship Top 5 and every team-mate battle before
           testing starts on {dayAndMonth(lockAt)}.
         </p>
-        <Link to="/" className={`${primaryButtonStyles('sm')} mt-3`}>
+        <Link to="/" className={`${primaryButtonStyles('md')} mt-4`}>
           Make your season picks
         </Link>
       </section>
@@ -237,21 +202,21 @@ function NextSeasonPicks({
   }
   const isOwner = me != null && me.username === username;
   return (
-    <section className="mb-7 border-y border-border py-4">
+    <section className="night-panel mb-10 p-5">
       <SectionHeading>{`${season} season picks`}</SectionHeading>
-      <p className="text-sm text-text">
+      <p>
         Open in {monthOf(openAt)}: the championship Top 5 and every team-mate
         battle, until testing starts on {dayAndMonth(lockAt)}.
       </p>
       {isOwner ? (
         me.emailSeasonUpdates ? (
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-text-soft">
             We&rsquo;ll email you when they open.
           </p>
         ) : (
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-text-soft">
             Turn on season update emails in{' '}
-            <Link to="/settings" className="text-accent hover:underline">
+            <Link to="/settings" className="night-link">
               settings
             </Link>{' '}
             to hear when they open.
@@ -269,6 +234,9 @@ function SeasonRecapPage() {
 
   const { data: liveRecap } = useQuery(
     convexQuery(api.seasonRecap.getSeasonRecap, { username, season }),
+  );
+  const { data: profile } = useQuery(
+    convexQuery(api.users.getProfileByUsername, { username }),
   );
   // `undefined` is "not loaded yet"; a live `null` means the player was
   // renamed or deleted and must not fall back to the loader's copy.
@@ -345,108 +313,98 @@ function SeasonRecapPage() {
           </Link>
         </Button>
 
-        <div className="night-field mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 sm:py-6">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <Avatar
-              avatarUrl={recap.player.avatarUrl}
-              username={recap.player.username}
-              size="lg"
-            />
-            <div className="min-w-0">
-              <h1 className="font-title text-xl font-black wrap-anywhere text-white italic sm:text-2xl lg:text-3xl">
-                {title}
-              </h1>
-              {isChampion ? (
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-accent">
-                  <Trophy className="h-4 w-4" aria-hidden="true" />
-                  {recap.season} champion
-                </p>
-              ) : recap.seasonComplete ? null : (
-                <p className="text-sm text-text-muted">
-                  {recap.roundsFinished} of {recap.roundsInSeason} rounds run
-                </p>
-              )}
+        <header className="mb-8 grid items-center gap-6 sm:grid-cols-[1fr_18rem]">
+          <div className="min-w-0">
+            <h1 className="night-title wrap-anywhere">{title}</h1>
+            {isChampion ? (
+              <p className="mt-3 flex items-center gap-2 text-lg font-black">
+                <Trophy className="h-6 w-6 text-accent" aria-hidden="true" />
+                {recap.season} champion
+              </p>
+            ) : recap.seasonComplete ? null : (
+              <p className="mt-3 font-bold text-text-soft">
+                {recap.roundsFinished} of {recap.roundsInSeason} rounds run
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <SharePicksButton
+                appearance="outline"
+                text={shareText}
+                url={pageUrl}
+                analyticsProps={{ surface: 'season_recap' }}
+              />
+              <ShareOnXButton
+                label="Post"
+                text={shareText}
+                url={pageUrl}
+                analyticsEvent="season_recap_shared_x"
+                analyticsProps={{ season: recap.season }}
+              />
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <SharePicksButton
-              appearance="outline"
-              text={shareText}
-              url={pageUrl}
-              analyticsProps={{ surface: 'season_recap' }}
-            />
-            <ShareOnXButton
-              label="Post"
-              text={shareText}
-              url={pageUrl}
-              analyticsEvent="season_recap_shared_x"
-              analyticsProps={{ season: recap.season }}
-            />
+          <div className="mx-auto min-h-40 w-full max-w-sm">
+            {profile ? (
+              <CarStand player={{ ...profile, userId: profile._id }} />
+            ) : null}
           </div>
-        </div>
+        </header>
 
-        <div className="mb-7 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-4">
+        <dl className="mb-10 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
           {/* The season board, as `/leaderboard` ranks it: Top 5 plus H2H. */}
-          <Stat value={combined.points} label="Points" accent />
-          <Stat
-            value={combined.rank === null ? '—' : `P${combined.rank}`}
-            label={
-              combined.rank === null ? 'Rank' : `Rank of ${combined.players}`
-            }
+          <BigStat
+            value={combined.rank === null ? '–' : `P${combined.rank}`}
+            label={combined.rank === null ? 'Rank' : `of ${combined.players}`}
+            accent
           />
-          <Stat
+          <BigStat value={combined.points} label="Points" />
+          <BigStat
             value={combined.weekendsScored}
             label={`of ${recap.roundsInSeason} weekends`}
           />
-          <Stat
-            value={h2h ? h2h.correct : '—'}
+          <BigStat
+            value={h2h ? h2h.correct : '–'}
             label={h2h ? `of ${h2h.total} duels right` : 'Duels'}
           />
-        </div>
+        </dl>
 
         {recap.seasonComplete ? (
           <NextSeasonPicks season={recap.season + 1} username={username} />
         ) : null}
 
         {weekends.length === 0 ? (
-          <p className="text-sm text-text-muted">No scored weekends yet.</p>
+          <p className="night-panel px-4 py-8 text-center font-bold">
+            No scored weekends yet.
+          </p>
         ) : (
           <>
-            <div className="mb-7 grid gap-7 sm:grid-cols-2">
+            <div className="mb-10 grid gap-8 sm:grid-cols-2">
               {bestWeekend ? (
                 <section>
                   <SectionHeading>Best weekend</SectionHeading>
                   <Link
                     to="/races/$raceSlug"
                     params={{ raceSlug: bestWeekend.raceSlug }}
-                    className="group flex items-center gap-3 border-y border-border py-3"
+                    className="night-row flex min-h-20 items-center gap-3 px-4 py-3"
                   >
                     {bestWeekendCountry ? (
                       <RaceFlag countryCode={bestWeekendCountry} size="md" />
                     ) : null}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-text group-hover:text-accent">
-                        {bestWeekend.raceName}
-                      </span>
-                      <span className="block text-xs text-text-muted">
-                        Round {bestWeekend.round} · {bestWeekend.points} pts
-                      </span>
+                    <span className="min-w-0 flex-1 font-black">
+                      {bestWeekend.raceName}
                     </span>
-                    <span className="shrink-0 text-right">
-                      <span className="gpp-mono block text-xl font-semibold text-accent">
-                        {bestWeekend.rank !== null
-                          ? `P${bestWeekend.rank}`
-                          : bestWeekend.points}
-                      </span>
-                      <span className="block text-xs text-text-muted">
-                        {bestWeekend.rank !== null
-                          ? `of ${bestWeekend.players}`
-                          : 'pts'}
+                    <span className="shrink-0 text-right leading-none">
+                      {bestWeekend.rank !== null ? (
+                        <span className="block text-3xl font-black text-accent">
+                          P{bestWeekend.rank}
+                        </span>
+                      ) : null}
+                      <span className="mt-1 block text-sm font-bold">
+                        {bestWeekend.points} pts
                       </span>
                     </span>
                   </Link>
                   {bestSession ? (
-                    <p className="mt-2 text-xs text-text-muted">
+                    <p className="mt-3 text-sm text-text-soft">
                       Best session: {bestSession.raceName}{' '}
                       {SESSION_LABELS[bestSession.sessionType]},{' '}
                       {bestSession.points} pts
@@ -461,28 +419,24 @@ function SeasonRecapPage() {
               {mostBacked ? (
                 <section>
                   <SectionHeading>Most backed</SectionHeading>
-                  <div
-                    className="gpp-team-bar flex items-center gap-3 border-y border-border py-3 pl-3"
-                    style={teamStyle(mostBacked.team)}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-text">
-                        {mostBacked.name}
-                      </span>
-                      <span className="block text-xs text-text-muted">
-                        {mostBacked.team ?? 'No team'}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="gpp-mono block text-xl font-semibold text-text">
+                  <div className="night-row flex min-h-20 items-center gap-3 px-4 py-2">
+                    <DriverHelmet
+                      code={mostBacked.code}
+                      team={mostBacked.team}
+                      className="w-14 shrink-0"
+                    />
+                    <CodePlate code={mostBacked.code} team={mostBacked.team} />
+                    <span className="sr-only">{mostBacked.name}</span>
+                    <span className="ml-auto shrink-0 text-right leading-none">
+                      <span className="block text-3xl font-black tabular-nums">
                         {mostBacked.timesPicked}
                       </span>
-                      <span className="block text-xs text-text-muted">
+                      <span className="mt-1 block text-sm font-bold">
                         {mostBacked.timesPicked === 1 ? 'pick' : 'picks'}
                       </span>
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-text-muted">
+                  <p className="mt-3 text-sm text-text-soft">
                     Finished in the top 5 on {mostBacked.timesInTopFive} of
                     those.
                   </p>
@@ -491,7 +445,7 @@ function SeasonRecapPage() {
             </div>
 
             {topFive.totalPicks > 0 ? (
-              <section className="mb-7">
+              <section className="mb-10">
                 <SectionHeading>Picks</SectionHeading>
                 <PickBands
                   exact={topFive.exactPicks}
@@ -499,7 +453,7 @@ function SeasonRecapPage() {
                   topFive={topFive.topFivePicks}
                   total={topFive.totalPicks}
                 />
-                <p className="mt-3 text-xs text-text-muted">
+                <p className="mt-4 text-sm text-text-soft">
                   Called the winner in {topFive.winnerCalls} of{' '}
                   {topFive.sessionsScored}{' '}
                   {topFive.sessionsScored === 1 ? 'session' : 'sessions'}.
@@ -509,49 +463,42 @@ function SeasonRecapPage() {
 
             <section>
               <SectionHeading>Weekend by weekend</SectionHeading>
-              <ol className="border-t border-border">
+              <ol className="space-y-2">
                 {weekends.map((weekend) => {
                   const countryCode = getCountryCodeForRace({
                     slug: weekend.raceSlug,
                   });
                   return (
-                    <li key={weekend.raceId} className="border-b border-border">
+                    <li key={weekend.raceId}>
                       <Link
                         to="/races/$raceSlug"
                         params={{ raceSlug: weekend.raceSlug }}
-                        className="group flex items-center gap-3 py-2.5"
+                        className="night-row flex items-center gap-3 px-3 py-2"
                       >
-                        <span className="gpp-mono w-6 shrink-0 text-xs text-text-muted">
-                          R{weekend.round}
-                        </span>
                         {countryCode ? (
-                          <RaceFlag countryCode={countryCode} size="sm" />
+                          <RaceFlag countryCode={countryCode} size="md" />
                         ) : null}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-text group-hover:text-accent">
+                          <span className="block truncate font-bold">
                             {weekend.raceName}
                           </span>
                           <span
-                            className={`mt-1 block h-1 rounded-xs ${weekend.rank === 1 ? 'bg-accent' : 'bg-accent/40'}`}
+                            className={`mt-1.5 block h-2 rounded-full ${weekend.rank === 1 ? 'bg-accent' : 'bg-text-muted'}`}
                             style={{
-                              width: `${Math.max(2, shareOfFieldBeaten(weekend.rank, weekend.players) * 100)}%`,
+                              width: `${Math.max(3, shareOfFieldBeaten(weekend.rank, weekend.players) * 100)}%`,
                             }}
                             aria-hidden="true"
                           />
                         </span>
-                        <span className="shrink-0 text-right">
+                        <span className="w-16 shrink-0 text-right leading-none">
                           {weekend.rank !== null ? (
                             <span
-                              className={`gpp-mono block text-sm font-semibold ${weekend.rank === 1 ? 'text-accent' : 'text-text'}`}
+                              className={`block text-2xl font-black tabular-nums ${weekend.rank === 1 ? 'text-accent' : ''}`}
                             >
                               P{weekend.rank}
-                              <span className="font-normal text-text-muted">
-                                {' '}
-                                of {weekend.players}
-                              </span>
                             </span>
                           ) : null}
-                          <span className="block text-xs text-text-muted">
+                          <span className="mt-1 block text-xs font-bold">
                             {weekend.points} pts
                           </span>
                         </span>

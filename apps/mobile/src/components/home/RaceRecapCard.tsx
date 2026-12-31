@@ -7,8 +7,12 @@ import { useIsBefore } from '../../lib/useNow';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useMobileConfig } from '../../providers/mobile-config';
-import { useTypography } from '../../theme/typography';
+import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
+import { nightPanel } from '../night/classes';
+import { TopFivePicksBar } from '../picks/TopFivePicksBar';
+import { Ionicons } from '../ui/Ionicons';
+import { NightTitle } from '../ui/Night';
 import { Avatar } from '../ui/Avatar';
 import { FlagImage } from '../ui/FlagImage';
 import { Numeral } from '../ui/Numeral';
@@ -37,7 +41,6 @@ export function RaceRecapCard({
   className?: string;
 } = {}) {
   const { convexEnabled } = useMobileConfig();
-  const { titleFontFamily } = useTypography();
   const recap = useQuery(api.home.getRaceRecap, convexEnabled ? {} : 'skip');
   const weekend = useQuery(
     api.races.getCurrentWeekend,
@@ -53,79 +56,101 @@ export function RaceRecapCard({
     // is showing a different race, so hold the card until it has.
     withinWindow && weekend !== undefined,
   );
+  const viewer = promoted?.viewer ?? null;
+  const race = promoted?.race;
+  const scores = useQuery(
+    api.results.getMyScoresForRace,
+    race && viewer ? { raceId: race.id } : 'skip',
+  );
+  const drivers = useQuery(
+    api.drivers.listDrivers,
+    race && viewer
+      ? {
+          round: race.round,
+          season: new Date(race.raceStartAt).getUTCFullYear(),
+          includeNotRacing: true,
+        }
+      : 'skip',
+  );
   if (!promoted) {
     return null;
   }
 
-  const viewer = promoted.viewer;
   /*
    * One binding, not a boolean beside a nullable field: TypeScript narrows the
    * property expression rather than the object, so a boolean's guard would not
    * travel to the reads below. Non-null means "a session is running".
    */
   const live = promoted.status === 'live' ? promoted.live : null;
+  const breakdown = live ? [] : (scores?.race?.enrichedBreakdown ?? []);
 
   return (
     <Pressable
       accessibilityRole="button"
-      className={`gap-3 rounded-xl border border-ink bg-row p-4 active:opacity-80 ${className}`}
+      className={`gap-3 p-4 active:bg-row-hover ${nightPanel} ${className}`}
       onPress={() =>
         navigation.navigate('RaceDetail', { raceSlug: promoted.race.slug })
       }
     >
       <View className="flex-row items-center gap-3">
-        <FlagImage raceSlug={promoted.race.slug} />
-        <View className="flex-1">
-          <View className="flex-row items-center gap-1.5">
-            {live ? (
-              <View className="h-1.5 w-1.5 rounded-full bg-accent" />
-            ) : null}
-            <Text className="text-muted text-xs font-medium">
-              {`Round ${promoted.race.round} · ${
-                live
-                  ? `${SESSION_LABELS[live.sessionType]} in progress`
-                  : 'Result'
-              }`}
-            </Text>
-          </View>
-          <Text
-            className="text-foreground mt-0.5 text-lg font-bold"
-            numberOfLines={1}
-            style={
-              titleFontFamily ? { fontFamily: titleFontFamily } : undefined
-            }
-          >
-            {promoted.race.name}
-          </Text>
+        <View className="min-w-0 flex-1">
+          <NightTitle compact numberOfLines={1}>
+            {promoted.race.name.replace(/ Grand Prix$/, '')}
+          </NightTitle>
         </View>
+        <FlagImage raceSlug={promoted.race.slug} />
+        <Ionicons color={colors.text} name="chevron-forward" size={18} />
       </View>
+      {live ? (
+        <Text className="text-foreground text-[15px] font-bold">
+          {`${SESSION_LABELS[live.sessionType]} in progress`}
+        </Text>
+      ) : null}
 
       {promoted.status === 'pending' ? (
-        <Text className="text-muted text-[13px]">Results pending.</Text>
+        <Text className="text-foreground text-[16px]">Results pending.</Text>
       ) : viewer ? (
-        <View className="flex-row items-end justify-between gap-3">
-          <View className="flex-row items-baseline gap-1">
-            <Numeral tone="accent" variant="large">
-              {viewer.points}
-            </Numeral>
-            <Text className="text-muted text-xs font-bold">pts</Text>
+        <>
+          <View className="flex-row items-end justify-between gap-3">
+            <View className="flex-row items-baseline gap-1.5">
+              <Text
+                className="text-foreground text-[46px] leading-[52px] font-black"
+                maxFontSizeMultiplier={1.1}
+              >
+                {viewer.points}
+              </Text>
+              <Text className="text-muted text-[16px] font-bold">
+                {viewer.points === 1 ? 'point' : 'points'}
+              </Text>
+            </View>
+            <View className="items-end">
+              <Text className="text-foreground text-[20px] leading-[25px] font-black">
+                {`P${viewer.rank} of ${viewer.fieldSize}`}
+              </Text>
+              {viewer.seasonRank == null ? null : (
+                <View className="flex-row items-center gap-1.5">
+                  <Text className="text-muted text-[15px] font-bold">
+                    {`Season P${viewer.seasonRank}`}
+                  </Text>
+                  <SeasonMove delta={viewer.seasonRankDelta} />
+                </View>
+              )}
+            </View>
           </View>
-          <View className="items-end gap-0.5">
-            <Numeral variant="body">
-              {`P${viewer.rank} of ${viewer.fieldSize}`}
-            </Numeral>
-            {viewer.seasonRank == null ? null : (
-              <View className="flex-row items-center gap-1.5">
-                <Text className="text-muted text-xs">
-                  {`Season P${viewer.seasonRank}`}
-                </Text>
-                <SeasonMove delta={viewer.seasonRankDelta} />
-              </View>
-            )}
-          </View>
-        </View>
+          {breakdown.length > 0 && drivers ? (
+            <TopFivePicksBar
+              drivers={drivers}
+              picks={breakdown.map((pick) => String(pick.driverId))}
+              pointsByDriver={
+                new Map(
+                  breakdown.map((pick) => [String(pick.driverId), pick.points]),
+                )
+              }
+            />
+          ) : null}
+        </>
       ) : (
-        <Text className="text-muted text-[13px]">
+        <Text className="text-foreground text-[16px]">
           You had no picks for this race.
         </Text>
       )}
@@ -133,42 +158,37 @@ export function RaceRecapCard({
       {/* Said once, under the numbers it qualifies, in the same words the web
           card and the race page's live board use. */}
       {live ? (
-        <Text className="text-muted text-xs">
+        <Text className="text-muted text-[14px] leading-[18px]">
           The running order is live and can change, including after the flag.
         </Text>
       ) : null}
 
       {promoted.friends.length > 1 ? (
-        <View className="gap-1 border-t border-border pt-3">
-          <Text className="text-muted mb-1 text-xs font-medium">
-            Players you follow
-          </Text>
+        <View className="border-t-[3px] border-ink pt-2">
           {promoted.friends.map((player) => (
             <View
-              className="flex-row items-center gap-2.5 py-1"
+              className="min-h-[36px] flex-row items-center gap-2.5"
               key={player.userId}
             >
-              <View className="w-9">
-                <Numeral tone="muted" variant="small">
-                  {`P${player.rank}`}
-                </Numeral>
-              </View>
+              <Text className="text-foreground w-10 text-[16px] font-black">
+                {`P${player.rank}`}
+              </Text>
               <Avatar
                 imageUrl={player.avatarUrl}
                 name={resolveDisplayName(player)}
                 size="sm"
               />
               <Text
-                className={`flex-1 text-[13px] ${
-                  player.isViewer
-                    ? 'text-foreground font-bold'
-                    : 'text-foreground'
+                className={`flex-1 text-[16px] ${
+                  player.isViewer ? 'font-black text-accent' : 'text-foreground'
                 }`}
                 numberOfLines={1}
               >
                 {resolveDisplayName(player)}
               </Text>
-              <Numeral variant="small">{`${player.points} pts`}</Numeral>
+              <Text className="text-foreground text-[16px] font-black">
+                {player.points}
+              </Text>
             </View>
           ))}
         </View>
@@ -183,10 +203,10 @@ export function RaceRecapCard({
  */
 function SeasonMove({ delta }: { delta: number | null }) {
   if (delta === null) {
-    return <Text className="text-muted text-xs font-medium">New</Text>;
+    return <Text className="text-muted text-[15px] font-bold">New</Text>;
   }
   if (delta === 0) {
-    return <Text className="text-muted text-xs">—</Text>;
+    return <Text className="text-muted text-[15px]">=</Text>;
   }
 
   const up = delta > 0;

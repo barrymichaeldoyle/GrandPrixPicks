@@ -11,7 +11,7 @@ import { createElement as e } from 'react';
 import satori from 'satori';
 
 import { loadFonts } from '../src/lib/og/fonts';
-import { brandMark } from '../src/lib/og/templates';
+import { brandMark } from '../src/lib/og/kit';
 
 /**
  * The Madrid lap map, as a post.

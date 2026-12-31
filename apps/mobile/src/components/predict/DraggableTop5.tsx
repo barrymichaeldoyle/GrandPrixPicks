@@ -1,29 +1,38 @@
-import { Ionicons } from '../ui/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useLayoutEffect } from 'react';
-import { View as RNView } from 'react-native';
+import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import {
+  Pressable as RNPressable,
+  useWindowDimensions,
+  View as RNView,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
+  withDelay,
+  withSequence,
   withSpring,
+  withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { compareDriversByTeam } from '@grandprixpicks/shared/teams';
 
 import type { ConvexDoc } from '../../integrations/convex/api';
-import { useEditorScrollToTop } from '../../lib/editorScroll';
-import {
-  displayTeamName,
-  getTeamColor,
-  getTeamFill,
-} from '../../lib/teamColors';
+import { announce } from '../../lib/announce';
+import { EDITOR_CHROME_HEIGHT } from '../../lib/editorScroll';
+import { READABLE_MAX_WIDTH } from '../../lib/layout';
+import { displayTeamName } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
-import { NationalityFlag } from '../ui/FlagImage';
-import { Numeral } from '../ui/Numeral';
+import { Text, View } from '../../tw';
+import { PodiumSlot } from '../night/Podium';
+import { Ionicons } from '../ui/Ionicons';
+import { DriverTile, driverTileSize, TILE_GAP, tileGrid } from './DriverTile';
 
 /**
  * As `listDrivers` returns them: the team for the round that was asked about,
@@ -46,31 +55,35 @@ type DraggableTop5Props = {
   drivers: Driver[];
   onChange: (picks: string[]) => void;
   disabled?: boolean;
-  /** Parent scroll should lock while a row is being dragged. */
+  /** Parent scroll should lock while a driver is being dragged. */
   onDraggingChange?: (dragging: boolean) => void;
-  /** Primary action (Save CTA), rendered between the picks and the pool. */
-  action?: React.ReactNode;
+  /** The one button, under the tray. */
+  action?: ReactNode;
+  /** Height of anything the editor shows above the podium. */
+  reservedHeight?: number;
 };
 
 const MAX_PICKS = 5;
-/** Slot height, shared with the P1–P5 rail so the two columns line up. `h-14` is
- * not the same thing: NativeWind's rem is 14px, so it renders 49pt. */
-const ROW_HEIGHT = 56;
+const SLOT_GAP = 6;
+/** Block heights from first to fifth at full size. */
+const BLOCKS = [156, 142, 130, 119, 110];
+/** A block needs this much for its number, code and flag. */
+const MIN_BLOCK = 100;
+/** The editor's own padding, the gaps between the parts, and the button. */
+const SIDE_PADDING = 16;
+const PODIUM_GAP = 16;
+const TRAY_ROW_GAP = 5;
+const BUTTON_AND_GAPS = 68 + 16 + 24;
 
-/*
- * The row's controls fill its height. They were 21pt squares stacked with no
- * gap, half Apple's 44pt minimum and easy to miss: up and down now split the
- * row between them and Remove takes all of it.
- */
-const MOVE_BUTTON = { height: ROW_HEIGHT / 2, width: 36 } as const;
-const MOVE_HIT_SLOP = { left: 6 } as const;
-const REMOVE_BUTTON = { height: ROW_HEIGHT, width: 44 } as const;
-/** Same spring the web picker uses for layout (`stiffness: 350, damping: 30`). */
 const SPRING = { damping: 30, mass: 1, stiffness: 350 };
 /** Matches web `@dnd-kit` PointerSensor `activationConstraint.distance`. */
 const ACTIVATION_DISTANCE = 8;
+const FLIGHT_MS = 300;
 
 type PickedItem = { driverId: string; driver: Driver; index: number };
+
+/** Where a helmet starts from, measured from the slot it lands in. */
+type Flight = { driverId: string; dx: number; dy: number; scale: number };
 
 /** Stands in for a picked driver this round's roster does not include. */
 function unknownDriver(id: string): Driver {
@@ -80,10 +93,6 @@ function unknownDriver(id: string): Driver {
     displayName: 'Driver unavailable',
     racing: false,
   } as unknown as Driver;
-}
-
-function driverSurname(driver: Driver): string {
-  return driver.familyName || driver.displayName.split(' ').slice(1).join(' ');
 }
 
 function arrayMove(items: string[], from: number, to: number): string[] {
@@ -96,102 +105,156 @@ function arrayMove(items: string[], from: number, to: number): string[] {
   return next;
 }
 
-function TeamDot({ team }: { team?: string | null }) {
-  return (
-    <View
-      className="h-[5px] w-[5px] rounded-full"
-      style={{ backgroundColor: getTeamColor(team) }}
-    />
-  );
-}
-
-/**
- * The row is a driver the player picked, and a pick wears its team: the
- * number block is filled with the team colour, ink chosen to read on it
- * (same as web `PickRows`).
- */
-function DriverPickBadge({ driver }: { driver: Driver }) {
-  const { fill, ink } = getTeamFill(driver.team);
-  return (
-    <View
-      className="w-12 shrink-0 items-center justify-center gap-0.5"
-      style={{ backgroundColor: fill }}
-    >
-      {driver.number != null ? (
-        <Numeral style={{ color: ink }} variant="small">
-          {driver.number}
-        </Numeral>
-      ) : null}
-      <Numeral style={{ color: ink, opacity: 0.75 }} variant="small">
-        {driver.code}
-      </Numeral>
-    </View>
-  );
-}
-
 function hapticSelection() {
   void Haptics.selectionAsync();
 }
 
-function PickedRow({
+/**
+ * The pool arrives from `listDrivers` in championship order already, computed
+ * from this season's results. This exists for the mock roster the
+ * unconfigured-Convex dev shell renders, which has no server to sort it, and
+ * it shares the web comparator so the two cannot drift.
+ */
+function sortDrivers(drivers: Driver[]): Driver[] {
+  return [...drivers].sort((a, b) => compareDriversByTeam(a, b));
+}
+
+/** The helmet's hop from the tray to its block. Plays once, on mount. */
+function LandingHelmet({
+  flight,
+  children,
+}: {
+  flight: Flight | null;
+  children: ReactNode;
+}) {
+  const progress = useSharedValue(flight ? 0 : 1);
+  const squash = useSharedValue(0);
+  // Fixed at mount: a later pick must not move this helmet's start.
+  const [from] = useState(flight);
+
+  useEffect(() => {
+    if (!from) {
+      return;
+    }
+    progress.set(
+      withTiming(1, {
+        duration: FLIGHT_MS,
+        easing: Easing.bezier(0.3, 0.6, 0.4, 1),
+      }),
+    );
+    squash.set(
+      withDelay(
+        FLIGHT_MS - 40,
+        withSequence(
+          withTiming(1, { duration: 90 }),
+          withSpring(0, { damping: 9, stiffness: 320 }),
+        ),
+      ),
+    );
+  }, [from, progress, squash]);
+
+  const style = useAnimatedStyle(() => {
+    const left = 1 - progress.value;
+    const scale = from ? from.scale + (1 - from.scale) * progress.value : 1;
+    return {
+      transform: [
+        { translateX: (from?.dx ?? 0) * left },
+        {
+          translateY:
+            (from?.dy ?? 0) * left -
+            (from ? 26 * Math.sin(Math.PI * progress.value) : 0) +
+            squash.value * 5,
+        },
+        { scaleX: scale * (1 + squash.value * 0.12) },
+        { scaleY: scale * (1 - squash.value * 0.14) },
+      ],
+    };
+  });
+
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/**
+ * One place on the podium, empty or not. It stays mounted for as long as the
+ * editor does: unmounting a gesture detector under the finger that emptied it
+ * swallowed the next tap anywhere on the screen.
+ */
+function PodiumPlace({
   item,
+  next,
   index,
   count,
   disabled,
+  width,
+  height,
+  flight,
   dragIndex,
   hoverIndex,
   dragTranslation,
-  onMoveUp,
-  onMoveDown,
+  onMove,
   onRemove,
   onReorder,
   onDraggingChange,
 }: {
-  item: PickedItem;
+  item: PickedItem | undefined;
+  /** The next pick lands here. */
+  next: boolean;
   index: number;
   count: number;
   disabled: boolean;
+  width: number;
+  height: number;
+  flight: Flight | null;
   dragIndex: SharedValue<number>;
   hoverIndex: SharedValue<number>;
   dragTranslation: SharedValue<number>;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  onRemove: () => void;
+  onMove: (index: number, direction: -1 | 1) => void;
+  onRemove: (index: number) => void;
   onReorder: (from: number, to: number) => void;
   onDraggingChange?: (dragging: boolean) => void;
 }) {
   const notifyDragging = onDraggingChange;
+  const step = width + SLOT_GAP;
   const animatedStyle = useAnimatedStyle(() => {
     const from = dragIndex.value;
     if (from === index) {
       return {
         zIndex: 10,
-        opacity: 0.6,
-        transform: [{ translateY: dragTranslation.value }],
+        transform: [
+          { translateX: dragTranslation.value },
+          { translateY: -10 },
+          { rotate: '-4deg' },
+        ],
       };
     }
     let shift = 0;
     const to = hoverIndex.value;
     if (from >= 0 && to >= 0 && from !== to) {
       if (from < to && index > from && index <= to) {
-        shift = -ROW_HEIGHT;
+        shift = -step;
       } else if (from > to && index >= to && index < from) {
-        shift = ROW_HEIGHT;
+        shift = step;
       }
     }
     return {
       zIndex: 0,
-      opacity: 1,
-      transform: [{ translateY: withSpring(shift, SPRING) }],
+      transform: [
+        // Off a drag there is nothing to slide back from: the picks have
+        // already been put in their new order.
+        { translateX: from < 0 ? 0 : withSpring(shift, SPRING) },
+        { translateY: 0 },
+        { rotate: '0deg' },
+      ],
     };
   });
 
   const pan = Gesture.Pan()
-    .enabled(!disabled && count > 1)
+    .enabled(!disabled && item !== undefined && count > 1)
     .maxPointers(1)
-    .minDistance(ACTIVATION_DISTANCE)
+    // Sideways only, so a phone too short for the whole editor still scrolls.
+    .activeOffsetX([-ACTIVATION_DISTANCE, ACTIVATION_DISTANCE])
     // `onStart`, not `onBegin`: begin fires on touch-down, so every plain tap
-    // on a row toggled the screen's scroll lock and re-rendered it twice.
+    // toggled the screen's scroll lock and re-rendered it twice.
     .onStart(() => {
       if (notifyDragging) {
         runOnJS(notifyDragging)(true);
@@ -207,8 +270,8 @@ function PickedRow({
     })
     .onUpdate((event) => {
       // oxlint-disable-next-line react/immutability
-      dragTranslation.value = event.translationY;
-      const next = Math.round(index + event.translationY / ROW_HEIGHT);
+      dragTranslation.value = event.translationX;
+      const next = Math.round(index + event.translationX / step);
       const clamped = Math.max(0, Math.min(count - 1, next));
       if (clamped !== hoverIndex.value) {
         // oxlint-disable-next-line react/immutability
@@ -220,7 +283,7 @@ function PickedRow({
       const from = dragIndex.value;
       const to = hoverIndex.value;
       // oxlint-disable-next-line react/immutability
-      dragTranslation.value = (to - from) * ROW_HEIGHT;
+      dragTranslation.value = (to - from) * step;
       runOnJS(onReorder)(from, to);
     })
     .onFinalize(() => {
@@ -229,291 +292,79 @@ function PickedRow({
       }
     });
 
-  const handle = (
-    <>
-      <DriverPickBadge driver={item.driver} />
-      <View className="min-w-0 flex-1 justify-center gap-0.5 px-2.5">
-        <View className="flex-row items-center gap-2">
-          {item.driver.nationality ? (
-            <NationalityFlag code={item.driver.nationality} />
-          ) : null}
-          <Text
-            className="text-foreground min-w-0 flex-1 text-[13px] font-medium"
-            numberOfLines={1}
-          >
-            {item.driver.displayName}
-          </Text>
-        </View>
-        {item.driver.racing === false ? (
-          <Text className="text-xs text-error" numberOfLines={1}>
-            Not racing this round
-          </Text>
-        ) : item.driver.team ? (
-          <View className="flex-row items-center gap-1.5">
-            <TeamDot team={item.driver.team} />
-            <Text
-              className="text-muted min-w-0 flex-1 text-xs"
-              numberOfLines={1}
-            >
-              {displayTeamName(item.driver.team)}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-    </>
+  const driver = item?.driver;
+  const editable = !disabled && driver !== undefined;
+  // A plain press, not a gesture-handler tap. A drag cancels it by itself.
+  const slot = (
+    <RNPressable
+      accessibilityActions={
+        editable
+          ? [
+              ...(index > 0 ? [{ name: 'earlier', label: 'Move up' }] : []),
+              ...(index < count - 1
+                ? [{ name: 'later', label: 'Move down' }]
+                : []),
+            ]
+          : undefined
+      }
+      accessibilityHint={editable ? 'Removes this pick' : undefined}
+      accessibilityLabel={
+        driver
+          ? [
+              `P${index + 1}`,
+              driver.displayName,
+              displayTeamName(driver.team),
+              isRacing(driver) ? null : 'not racing this round',
+            ]
+              .filter(Boolean)
+              .join(', ')
+          : `P${index + 1}, empty`
+      }
+      accessibilityRole={editable ? 'button' : 'text'}
+      accessible
+      collapsable={false}
+      disabled={!editable}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'earlier') {
+          onMove(index, -1);
+        } else if (nativeEvent.actionName === 'later') {
+          onMove(index, 1);
+        }
+      }}
+      onPress={() => onRemove(index)}
+    >
+      <RNView pointerEvents="none">
+        <PodiumSlot
+          driver={driver}
+          height={height}
+          position={index + 1}
+          renderHelmet={(helmet) => (
+            <LandingHelmet flight={flight} key={item?.driverId}>
+              {helmet}
+            </LandingHelmet>
+          )}
+          state={driver ? 'filled' : next ? 'next' : 'empty'}
+        />
+      </RNView>
+    </RNPressable>
   );
 
   return (
-    <Animated.View
-      collapsable={false}
-      style={[{ height: ROW_HEIGHT }, animatedStyle]}
-    >
-      {/* A number, not `h-14`: a rem is 14px here, so that class is 49pt and
-          left the row 7pt short of the rail cell beside it. */}
-      <View
-        className="flex-row items-stretch border-b border-border bg-surface-muted"
-        style={{ height: ROW_HEIGHT }}
-      >
-        {disabled || count <= 1 ? (
-          <View className="min-w-0 flex-1 flex-row items-stretch">
-            {handle}
-          </View>
-        ) : (
-          <GestureDetector gesture={pan}>
-            <RNView
-              // Five rows that all said "Drag to reorder" gave VoiceOver no
-              // way to tell the picks apart; the action belongs in the hint.
-              accessibilityHint="Drag to reorder"
-              accessibilityLabel={`P${index + 1}, ${item.driver.displayName}, ${displayTeamName(item.driver.team)}`}
-              accessibilityRole="button"
-              collapsable={false}
-              style={{
-                alignItems: 'stretch',
-                alignSelf: 'stretch',
-                flex: 1,
-                flexDirection: 'row',
-                minWidth: 0,
-              }}
-            >
-              {handle}
-            </RNView>
-          </GestureDetector>
-        )}
-        {!disabled ? (
-          <View className="flex-row items-stretch border-l border-border">
-            <View>
-              <Pressable
-                accessibilityLabel={`Move ${item.driver.displayName} up`}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: index === 0 }}
-                className="items-center justify-end pb-0.5"
-                disabled={index === 0}
-                hitSlop={MOVE_HIT_SLOP}
-                onPress={onMoveUp}
-                style={{ ...MOVE_BUTTON, opacity: index === 0 ? 0.3 : 1 }}
-              >
-                <Ionicons color={colors.accent} name="chevron-up" size={14} />
-              </Pressable>
-              <Pressable
-                accessibilityLabel={`Move ${item.driver.displayName} down`}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: index >= count - 1 }}
-                className="items-center justify-start pt-0.5"
-                disabled={index >= count - 1}
-                hitSlop={MOVE_HIT_SLOP}
-                onPress={onMoveDown}
-                style={{
-                  ...MOVE_BUTTON,
-                  opacity: index >= count - 1 ? 0.3 : 1,
-                }}
-              >
-                <Ionicons color={colors.accent} name="chevron-down" size={14} />
-              </Pressable>
-            </View>
-            <Pressable
-              accessibilityLabel={`Remove ${item.driver.displayName} from your picks`}
-              accessibilityRole="button"
-              className="items-center justify-center"
-              onPress={onRemove}
-              style={REMOVE_BUTTON}
-            >
-              <Ionicons color={colors.error} name="close" size={16} />
-            </Pressable>
-          </View>
-        ) : null}
-      </View>
+    <Animated.View collapsable={false} style={[{ width }, animatedStyle]}>
+<GestureDetector gesture={pan}>{slot}</GestureDetector>
     </Animated.View>
   );
 }
 
-function PoolDriverCard({
-  driver,
-  pickedPosition,
-  poolFull,
-  disabled,
-  onPress,
-}: {
-  driver: Driver;
-  pickedPosition: number | null;
-  poolFull: boolean;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const picked = pickedPosition !== null;
-  const isDisabled = disabled || (!picked && poolFull);
-  const surname = driverSurname(driver);
-  // Unpicked, the team colour is a dot and the pool stays quiet; the
-  // five a player chose wear it as the card's fill (web `DriverPool`).
-  const teamFill = picked ? getTeamFill(driver.team) : null;
-
-  return (
-    <Pressable
-      // Read as the driver, not the code and surname on the card.
-      accessibilityLabel={
-        picked
-          ? `${driver.displayName}, picked at P${pickedPosition}`
-          : driver.displayName
-      }
-      accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled && !picked, selected: picked }}
-      className={`min-h-11 flex-row overflow-hidden rounded-sm border ${
-        teamFill ? '' : 'border-transparent bg-row'
-      }`}
-      disabled={isDisabled && !picked}
-      onPress={onPress}
-      style={
-        teamFill
-          ? { backgroundColor: teamFill.fill, borderColor: teamFill.fill }
-          : { opacity: isDisabled ? 0.4 : 1 }
-      }
-    >
-      <View className="min-w-0 flex-1 justify-center gap-1 px-2 py-2">
-        <View className="flex-row items-center justify-between">
-          <Numeral
-            style={teamFill ? { color: teamFill.ink } : undefined}
-            variant="small"
-          >
-            {driver.code}
-          </Numeral>
-          {picked ? (
-            <Text
-              className="text-xs font-bold"
-              style={{ color: teamFill?.ink }}
-            >
-              P{pickedPosition}
-            </Text>
-          ) : (
-            <TeamDot team={driver.team} />
-          )}
-        </View>
-        {surname ? (
-          <Text
-            className={`text-xs ${teamFill ? '' : 'text-text-soft'}`}
-            numberOfLines={1}
-            style={teamFill ? { color: teamFill.ink } : undefined}
-          >
-            {surname}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 /**
- * The pool arrives from `listDrivers` in championship order already, computed
- * from this season's results. This exists for the mock roster the
- * unconfigured-Convex dev shell renders, which has no server to sort it, and
- * it shares the web comparator so the two cannot drift.
+ * The Top 5 picker: five podium blocks over the whole grid as a tray of
+ * helmets. Tap a helmet and it hops onto the next block, tap a block to take
+ * the driver off, drag a block sideways to reorder.
+ *
+ * Every size is worked out from the window before anything is drawn, so it
+ * fits one phone screen and a pick moves nothing: the blocks, the tray and the
+ * button hold their places from the first tap to the fifth.
  */
-function sortDrivers(drivers: Driver[]): Driver[] {
-  return [...drivers].sort((a, b) => compareDriversByTeam(a, b));
-}
-
-/**
- * The picks so far, while there are drivers left to add: five slots of a fixed
- * height, so the pool under them never moves. The full rows used to grow by
- * one per pick, which pushed the next driver down just as a thumb reached for
- * it. Web's `MobilePickSummary` does the same job on a phone.
- */
-function PickSummary({
-  items,
-  onRemove,
-}: {
-  items: PickedItem[];
-  onRemove: (index: number) => void;
-}) {
-  return (
-    <View className="flex-row gap-1.5">
-      {Array.from({ length: MAX_PICKS }, (_, index) => {
-        const item = items[index];
-        if (!item) {
-          return (
-            <View
-              accessibilityLabel={`P${index + 1}, empty`}
-              accessible
-              className={`flex-1 items-center justify-center gap-0.5 rounded-sm border ${index === items.length ? 'border-accent bg-accent-muted' : 'border-dashed border-border'}`}
-              key={index}
-              style={{ height: ROW_HEIGHT }}
-            >
-              <Numeral
-                tone={index === items.length ? 'accent' : 'muted'}
-                variant="small"
-              >{`P${index + 1}`}</Numeral>
-              <Numeral tone="muted" variant="small">
-                {index === items.length ? '+' : '—'}
-              </Numeral>
-            </View>
-          );
-        }
-        const { fill, ink } = getTeamFill(item.driver.team);
-        const out = !isRacing(item.driver);
-        return (
-          <Pressable
-            accessibilityHint="Removes this pick"
-            accessibilityLabel={`P${index + 1}, ${item.driver.displayName}${
-              out ? ', not racing this round' : ''
-            }`}
-            accessibilityRole="button"
-            className={`flex-1 items-center justify-center gap-0.5 rounded-sm border ${
-              out ? 'border-error' : 'border-transparent'
-            }`}
-            key={item.driverId}
-            onPress={() => onRemove(index)}
-            style={{ backgroundColor: fill, height: ROW_HEIGHT }}
-          >
-            <Numeral style={{ color: ink, opacity: 0.75 }} variant="small">
-              {`P${index + 1}`}
-            </Numeral>
-            <Numeral style={{ color: ink }} variant="small">
-              {item.driver.code}
-            </Numeral>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-/** One P-label per filled row: the empty slots are not drawn, see below. */
-function TimingRail({ count }: { count: number }) {
-  return (
-    <View className="border-r border-border bg-surface-muted">
-      {[1, 2, 3, 4, 5].slice(0, count).map((n) => (
-        <View
-          className="w-10 items-center justify-center border-b border-border last:border-b-0"
-          key={n}
-          style={{ height: ROW_HEIGHT }}
-        >
-          <Numeral tone="accent" variant="small">
-            {`P${n}`}
-          </Numeral>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export function DraggableTop5({
   picks,
   drivers,
@@ -521,7 +372,13 @@ export function DraggableTop5({
   disabled = false,
   onDraggingChange,
   action,
+  reservedHeight = 0,
 }: DraggableTop5Props) {
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const [flight, setFlight] = useState<Flight | null>(null);
+
   // The pool only offers drivers in a car this round; the lookup keeps
   // everyone, so a saved pick naming a driver who has since lost their seat
   // still renders in its slot instead of leaving four picks where five were
@@ -530,23 +387,42 @@ export function DraggableTop5({
   const driverMap = new Map<string, Driver>(
     drivers.map((d) => [d._id as string, d]),
   );
-  const pickSet = new Set(picks);
   const poolFull = picks.length >= MAX_PICKS;
 
-  // One row per pick, always. A pick whose driver is missing from this round's
-  // list (a restored draft naming an FP1-only reserve, say) used to be
-  // dropped from the rows but not from `picks`: four rows showed, the pool
-  // read as full, and Remove or Move on a row acted on a different pick,
-  // because the rows and their handlers counted in different index spaces.
-  // It renders as a placeholder the player can remove instead.
+  // One block per pick, always. A pick whose driver is missing from this
+  // round's list (a restored draft naming an FP1-only reserve, say) renders as
+  // a placeholder the player can remove, so the blocks and their handlers
+  // always count in the same index space as `picks`.
   const pickedItems: PickedItem[] = picks.map((id, index) => ({
     driverId: id,
     driver: driverMap.get(id) ?? unknownDriver(id),
     index,
   }));
+  const notRacing = pickedItems.filter((item) => !isRacing(item.driver));
 
-  // The rows appear with the fifth pick, above a pool that may be scrolled.
-  const scrollToTop = useEditorScrollToTop();
+  const width = Math.min(window.width, READABLE_MAX_WIDTH) - SIDE_PADDING * 2;
+  const slotWidth = (width - SLOT_GAP * (MAX_PICKS - 1)) / MAX_PICKS;
+  const slotHelmetWidth = slotWidth * 0.9;
+  /** The helmet, less the 9 points of it that stand behind the block. */
+  const slotHelmetHeight = slotHelmetWidth * 0.92;
+  const { columns, tileWidth } = tileGrid(width);
+  const tile = driverTileSize(tileWidth);
+  const rows = Math.ceil(sortedDrivers.length / columns);
+  const trayHeight = rows * tile.height + (rows - 1) * TRAY_ROW_GAP;
+  const room =
+    window.height -
+    insets.top -
+    insets.bottom -
+    EDITOR_CHROME_HEIGHT -
+    reservedHeight -
+    (slotHelmetHeight - 9) -
+    trayHeight -
+    PODIUM_GAP -
+    BUTTON_AND_GAPS;
+  const blockScale = Math.min(1.15, Math.max(0.64, room / BLOCKS[0]!));
+  const blocks = BLOCKS.map((height) =>
+    Math.max(MIN_BLOCK, Math.round(height * blockScale)),
+  );
 
   const dragIndex = useSharedValue(-1);
   const hoverIndex = useSharedValue(-1);
@@ -563,28 +439,51 @@ export function DraggableTop5({
     dragTranslation.value = 0;
   }, [dragIndex, dragTranslation, hoverIndex, picks]);
 
-  function handlePoolTap(driverId: string) {
-    if (pickSet.has(driverId)) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onChange(picks.filter((id) => id !== driverId));
-    } else if (!poolFull) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      onChange([...picks, driverId]);
-      if (picks.length === MAX_PICKS - 1) {
-        scrollToTop();
-      }
-    }
+  /** From a helmet in the tray to the slot it is about to fill. */
+  function flightTo(driverId: string, slot: number): Flight {
+    const at = sortedDrivers.findIndex((driver) => driver._id === driverId);
+    const row = Math.floor(at / columns);
+    const inRow = Math.min(columns, sortedDrivers.length - row * columns);
+    const rowWidth = inRow * tileWidth + (inRow - 1) * TILE_GAP;
+    const fromX =
+      (width - rowWidth) / 2 +
+      (at % columns) * (tileWidth + TILE_GAP) +
+      tile.helmetX;
+    const fromY =
+      PODIUM_GAP + row * (tile.height + TRAY_ROW_GAP) + tile.helmetY;
+    const toX = slot * (slotWidth + SLOT_GAP) + slotWidth / 2;
+    const toY = -(blocks[slot]! - 9) - slotHelmetHeight / 2;
+    return {
+      driverId,
+      dx: fromX - toX,
+      dy: fromY - toY,
+      scale: tile.helmetWidth / slotHelmetWidth,
+    };
   }
 
-  function handleMove(index: number, direction: 'up' | 'down') {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= picks.length) {
+  function handlePoolTap(driver: Driver) {
+    const at = picks.indexOf(driver._id);
+    if (at !== -1) {
+      handleRemove(at);
+      return;
+    }
+    if (poolFull) {
+      return;
+    }
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setFlight(reduceMotion ? null : flightTo(driver._id, picks.length));
+    announce(`${driver.displayName}, P${picks.length + 1}`);
+    onChange([...picks, driver._id]);
+  }
+
+  function handleMove(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= picks.length) {
       return;
     }
     void Haptics.selectionAsync();
-    const next = [...picks];
-    [next[index], next[targetIndex]] = [next[targetIndex]!, next[index]!];
-    onChange(next);
+    announce(`${pickedItems[index]?.driver.displayName}, P${target + 1}`);
+    onChange(arrayMove(picks, index, target));
   }
 
   function handleRemove(index: number) {
@@ -606,77 +505,100 @@ export function DraggableTop5({
   }
 
   return (
-    <View className="gap-3.5">
-      {/* Rows to reorder once there are five to put in order, or once the
-          session has locked; until then the fixed-height summary. */}
-      {!disabled && !poolFull ? (
-        <PickSummary items={pickedItems} onRemove={handleRemove} />
-      ) : pickedItems.length > 0 ? (
-        <View className="overflow-hidden rounded-sm border border-border bg-surface">
-          <View className="flex-row">
-            <TimingRail count={pickedItems.length} />
-            <View className="min-w-0 flex-1">
-              {pickedItems.map((item, index) => (
-                <PickedRow
-                  count={pickedItems.length}
-                  disabled={disabled}
-                  dragIndex={dragIndex}
-                  dragTranslation={dragTranslation}
-                  hoverIndex={hoverIndex}
-                  index={index}
-                  item={item}
-                  key={item.driverId}
-                  onDraggingChange={onDraggingChange}
-                  onMoveDown={() => handleMove(index, 'down')}
-                  onMoveUp={() => handleMove(index, 'up')}
-                  onRemove={() => handleRemove(index)}
-                  onReorder={handleReorder}
-                />
-              ))}
-            </View>
-          </View>
-        </View>
+    <View className="grow justify-end">
+      {/* Over the tray, because a helmet flies up out of it. */}
+      <View
+        className="flex-row items-end self-center"
+        style={{ gap: SLOT_GAP, width, zIndex: 2 }}
+      >
+        {Array.from({ length: MAX_PICKS }, (_, index) => {
+          const item = pickedItems[index];
+          return (
+            <PodiumPlace
+              count={pickedItems.length}
+              disabled={disabled}
+              dragIndex={dragIndex}
+              dragTranslation={dragTranslation}
+              flight={
+                item && flight?.driverId === item.driverId ? flight : null
+              }
+              height={blocks[index]!}
+              hoverIndex={hoverIndex}
+              index={index}
+              item={item}
+              key={index}
+              next={index === picks.length && !disabled}
+              onDraggingChange={onDraggingChange}
+              onMove={handleMove}
+              onRemove={handleRemove}
+              onReorder={handleReorder}
+              width={slotWidth}
+            />
+          );
+        })}
+      </View>
+
+      {notRacing.length > 0 ? (
+        <Text className="text-foreground mt-2 text-center text-[14px] font-bold">
+          {notRacing.map((item) => item.driver.code).join(', ')} not racing this
+          round
+        </Text>
       ) : null}
 
-      {/* The primary action sits above the pool so a completed list never
-          buries Save beneath a grid of already-dimmed drivers. */}
-      {poolFull && !disabled ? action : null}
-
-      {!disabled ? (
-        <View className="gap-2.5">
-          <Text accessibilityLiveRegion="polite" className="text-muted text-sm">
-            {poolFull
-              ? 'Drag a row to reorder'
-              : `Choose a driver for P${picks.length + 1}`}
+      {disabled ? (
+        <View className="grow items-center justify-center gap-2 py-8">
+          <Ionicons color={colors.textSoft} name="lock-closed" size={28} />
+          <Text className="text-foreground text-[17px] font-bold">
+            Session locked
           </Text>
-          <View className="-mx-[3px] flex-row flex-wrap">
+        </View>
+      ) : (
+        <>
+          <View
+            className="flex-row flex-wrap justify-center self-center"
+            style={{
+              columnGap: TILE_GAP,
+              marginTop: PODIUM_GAP,
+              rowGap: TRAY_ROW_GAP,
+              width,
+            }}
+          >
             {sortedDrivers.map((driver) => {
-              const pickIndex = picks.indexOf(driver._id);
+              const at = picks.indexOf(driver._id);
+              const picked = at !== -1;
+              const shut = poolFull && !picked;
               return (
-                <View className="w-1/4 p-[3px]" key={driver._id}>
-                  <PoolDriverCard
-                    disabled={disabled}
-                    driver={driver}
-                    onPress={() => handlePoolTap(driver._id)}
-                    pickedPosition={pickIndex === -1 ? null : pickIndex + 1}
-                    poolFull={poolFull}
+                <RNPressable
+                  // Read as the driver, not the code on the plate.
+                  accessibilityLabel={
+                    picked
+                      ? `${driver.displayName}, picked at P${at + 1}`
+                      : driver.displayName
+                  }
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: shut, selected: picked }}
+                  disabled={shut}
+                  key={driver._id}
+                  onPress={() => handlePoolTap(driver)}
+                  style={({ pressed }) => ({
+                    opacity: picked ? 0.2 : shut ? 0.5 : 1,
+                    transform: [
+                      { scale: pressed && !reduceMotion && !picked ? 0.88 : 1 },
+                    ],
+                  })}
+                >
+                  <DriverTile
+                    code={driver.code}
+                    nationality={driver.nationality}
+                    team={driver.team}
+                    width={tileWidth}
                   />
-                </View>
+                </RNPressable>
               );
             })}
           </View>
-        </View>
-      ) : (
-        <View className="flex-row items-center gap-1.5 py-1">
-          <Ionicons
-            color={colors.textMuted}
-            name="lock-closed-outline"
-            size={14}
-          />
-          <Text className="text-muted text-xs">
-            Session locked. Picks are read-only.
-          </Text>
-        </View>
+          <View className="mt-4">{action}</View>
+        </>
       )}
     </View>
   );

@@ -7,6 +7,8 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
+import { practiceGapOrLap } from '@grandprixpicks/shared/practice';
+import type { FunctionReturnType } from 'convex/server';
 import { ArrowLeft, Trophy } from 'lucide-react';
 
 import { Button } from '@/components/Button/Button';
@@ -55,7 +57,11 @@ import {
   type ScheduleOutcome,
 } from '@/components/race-writeups/RaceWriteupWeekendSchedule';
 import { TrackStory } from '@/components/race-weekend/TrackStory';
-import { CircuitLapMap } from '@/components/race-writeups/CircuitLapMap';
+import { CircuitDrawing } from '@/components/race-weekend/CircuitDrawing';
+import { WeekendStartingGrid } from '@/components/race-weekend/WeekendStartingGrid';
+import { RaceVideoLinks } from '@/components/RaceVideoLinks';
+import { TEMP_PREVIEW_NEWS } from './-components/TEMP-PREVIEW-news';
+import { captureAnalyticsEvent } from '@/lib/analytics';
 import { RaceWriteupChampionshipContext } from '@/components/race-writeups/RaceWriteupChampionshipContext';
 import { PreSeasonTesting } from '@/components/race-weekend/PreSeasonTesting';
 import { WeekendNewsSection } from '@/components/WeekendNewsSection';
@@ -230,7 +236,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         // The writing about the circuit, and a weekend page's map, from the
         // server: in the bundle they put all 24 circuits in every visitor's
         // download (`lib/circuitContent.ts`). Keyed by slug, so first wave.
-        loadRaceCircuitContent(params.raceSlug).catch(nonEssential),
+        loadRaceCircuitContent(params.raceSlug === 'abu-dhabi-2026' ? 'abu-dhabi-2027' : params.raceSlug /* TEMP-PREVIEW */).catch(nonEssential),
       ]);
       if (!race) {
         // `/races/melbourne`, `/races/albert-park`, `/races/australia`: the
@@ -264,10 +270,12 @@ export const Route = createFileRoute('/races/$raceSlug/')({
             routeQuery(api.races.listRaces, {}),
           ),
         );
-        if (retiredTo === '/races') {
+        if (params.raceSlug === 'abu-dhabi-2026') {
+          // TEMP-PREVIEW
+        } else if (retiredTo === '/races') {
           throw redirect({ to: '/races', statusCode: 301 });
         }
-        if (retiredTo) {
+        if (retiredTo && retiredTo !== '/races' && params.raceSlug !== 'abu-dhabi-2026') { // TEMP-PREVIEW
           throw redirect({
             to: '/races/$raceSlug',
             params: retiredTo,
@@ -661,7 +669,6 @@ function RaceDetailPage() {
     ...routeQuery(api.practiceResults.getPracticeResultsForRaceSlug, {
       raceSlug,
     }),
-    enabled: weekend !== null,
   });
   const { data: liveTesting } = useQuery({
     ...routeQuery(api.preSeasonTesting.getForRaceSlug, { raceSlug }),
@@ -694,7 +701,6 @@ function RaceDetailPage() {
     hasPublishedResults,
     publishedSessionSet,
     h2hPointsBySession,
-    h2hScoresBySession,
     liveSnapshot,
     resultsBySession,
     pointsSoFar,
@@ -759,33 +765,16 @@ function RaceDetailPage() {
       (scores?.[session]?.points ?? 0) + h2hPointsBySession[session];
     const sessionPicksComplete =
       isTop5SavedForSession(session) && isH2HSavedForSession(session);
-    // `+N` is the viewer's own score for the session. Signed out it is always
-    // `+0`, so show the session's state instead of a meaningless zero.
-    const secondaryIsScore = hasResults && isSignedIn;
-    const secondaryLabel = secondaryIsScore
-      ? `+${sessionPoints}`
-      : hasResults
-        ? 'Scored'
-        : isLocked
-          ? 'Locked'
-          : sessionPicksComplete
-            ? 'Picked'
-            : 'Open';
-    // The accent marks the *selected* tab and nothing else here. It used to
-    // also colour every "results in" and "picked" badge, so a fully scored
-    // weekend put five chartreuse elements in one 36px strip and the active
-    // tab stopped reading as active. Amber still means attention (locked).
-    // `hasResults` is checked before `isLocked` because a scored session is
-    // also a locked one: ordering these the other way painted all four badges
-    // amber on a finished weekend, which is the same "one loud colour across
-    // the whole strip" problem the accent had.
-    const secondaryClassName = secondaryIsScore
-      ? 'gpp-mono text-text'
-      : hasResults
-        ? 'text-text-muted'
-        : isLocked
-          ? 'text-warning'
-          : 'text-text-muted';
+    // The viewer's own score once there is one. Everything else about a
+    // session is on its row above, so it is only said to a screen reader.
+    const score = hasResults && hasAnyPicks ? sessionPoints : null;
+    const state = hasResults
+      ? 'scored'
+      : isLocked
+        ? 'locked'
+        : sessionPicksComplete
+          ? 'picked'
+          : 'open';
 
     const fullLabel = SESSION_LABELS[session];
     const shortLabel = hasSprintWeekend
@@ -795,21 +784,19 @@ function RaceDetailPage() {
     return {
       value: session,
       label: (
-        // Stacked on mobile so the status badge fits: it used to be
-        // `hidden sm:inline`, which left phone users with no session status
-        // at all. The abbreviation is spoken in full rather than explained by
-        // a tooltip, which touch cannot open.
-        <span className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5">
+        <span className="flex items-baseline gap-1.5 whitespace-nowrap">
           <span aria-hidden="true">
             <span className="hidden sm:inline">{fullLabel}</span>
             <span className="sm:hidden">{shortLabel}</span>
           </span>
-          <span className="sr-only">{fullLabel}</span>
-          <span
-            className={`text-xs leading-none font-medium ${secondaryClassName}`}
-          >
-            {secondaryLabel}
+          <span className="sr-only">
+            {fullLabel}, {score === null ? state : `${score} points`}
           </span>
+          {score === null ? null : (
+            <span aria-hidden="true" className="tabular-nums opacity-70">
+              {score}
+            </span>
+          )}
         </span>
       ),
     };
@@ -828,36 +815,30 @@ function RaceDetailPage() {
     isSyntheticRaceSlug(currentRace.slug);
   const isPredictable = currentRace.status === 'upcoming' && isNextRace;
 
-  const weekendContent = weekend
-    ? buildWeekendContent({
-        race: currentRace,
-        trackTimeZone,
-        weather: weekend.weather,
-        news: liveNews ?? weekend.news,
-        now,
-        championship: weekend.championship,
-        testing: liveTesting ?? weekend.testing ?? null,
-        circuitContent,
-        status: weekendStatusLine({
-          race: currentRace,
-          now,
-          winner:
-            resultsBySession.race?.enrichedClassification?.[0]?.displayName,
-        }),
-        outcomes: weekendOutcomes({
-          race: currentRace,
-          resultsBySession,
-          practice: livePractice ?? weekend.practice ?? [],
-          liveSnapshot,
-        }),
-      })
-    : null;
+  const sections = buildSections({
+    race: currentRace,
+    drivers,
+    trackTimeZone,
+    weather: weekend?.weather ?? null,
+    news: race.slug === 'abu-dhabi-2026' ? TEMP_PREVIEW_NEWS : (weekend && (liveNews ?? weekend.news)) || null,
+    now,
+    championship: weekend?.championship ?? null,
+    testing: liveTesting ?? weekend?.testing ?? null,
+    circuitContent,
+    isFinished: allEventsScored,
+    winner: resultsBySession.race?.enrichedClassification?.[0]?.displayName,
+    outcomes: weekendOutcomes({
+      race: currentRace,
+      resultsBySession,
+      practice: livePractice ?? weekend?.practice ?? [],
+      liveSnapshot,
+    }),
+  });
 
   return (
     <>
       <RaceEventPage
-        weekendContent={weekendContent}
-        circuitGuide={circuitContent?.guide ?? null}
+        sections={sections}
         race={currentRace}
         isNextRace={isNextRace}
         nextRace={nextRace}
@@ -892,7 +873,6 @@ function RaceDetailPage() {
         top5SelectedSessionDone={isTop5SavedForSession(selectedSession)}
         h2hSelectedSessionDone={isH2HSavedForSession(selectedSession)}
         cardData={cardData}
-        h2hScoresBySession={h2hScoresBySession}
         liveSnapshot={liveSnapshot}
         top5Editing={top5Editing}
         h2hEditing={h2hEditing}
@@ -915,26 +895,32 @@ function RaceDetailPage() {
 }
 
 /**
- * The race weekend page's own sections (`docs/race-weekend-page.md`). The
- * game around them is the race page as it was.
+ * The sections built from the route's own data (`docs/race-weekend-page.md`).
+ * A race from before weekend pages has no news, weather or map; the rest is
+ * the same page.
  *
  * Weather follows the write-up rule: a forecast while picks can still change,
  * the conditions each session ran in once the race is finished, and nothing
  * in between, when a forecast is stale and the record is not complete.
  */
-function buildWeekendContent({
+function buildSections({
   race,
+  drivers,
   trackTimeZone,
   weather,
   news,
   now,
   outcomes,
-  status,
+  isFinished,
+  winner,
   championship,
   testing,
   circuitContent,
 }: {
-  status: string | null;
+  winner: string | undefined;
+  /** Every session has its result. */
+  isFinished: boolean;
+  drivers: Parameters<typeof WeekendNewsSection>[0]['drivers'];
   circuitContent: RaceCircuitContent | null;
   testing: Parameters<typeof PreSeasonTesting>[0]['testing'] | null;
   championship:
@@ -946,13 +932,22 @@ function buildWeekendContent({
   weather: Parameters<typeof RaceWriteupWeekendSchedule>[0]['weather'];
   news: { items: Parameters<typeof WeekendNewsSection>[0]['items'] } | null;
   now: number;
-}) {
+}): Parameters<typeof RaceEventPage>[0]['sections'] {
   const phase = getRaceWriteupPhase(race, now);
   const circuit = getCircuitForRace(race.slug);
+  const isOver = race.status === 'finished' || race.status === 'cancelled';
+  const newsItems = news?.items ?? [];
+  const showTesting = testing && !isOver;
+  // Standings only in the three weeks before the race, while they are what
+  // the weekend is being fought over. Outside that window the block is the
+  // text consecutive rounds' pages share most (`docs/race-weekend-page.md`).
+  const showChampionship =
+    championship && !isOver && race.raceStartAt - now <= CHAMPIONSHIP_WINDOW_MS;
   return {
-    status,
-    schedule: (
-      <div className="mt-4">
+    // Once there is a podium the winner is standing on it.
+    status: winner ? null : weekendStatusLine({ race, now }),
+    sessions: (
+      <>
         <RaceWriteupWeekendSchedule
           race={race}
           getLockAt={(session) => getRaceSessionLockAt(race, session)}
@@ -963,58 +958,56 @@ function buildWeekendContent({
           }
           now={now}
           outcomes={outcomes}
+          newestFirst={isFinished}
+          onOpenResults={() =>
+            captureAnalyticsEvent('session_results_expanded', {
+              race_slug: race.slug,
+            })
+          }
         />
-      </div>
+        <RaceVideoLinks raceSlug={race.slug} kind="radio" />
+      </>
     ),
-    news:
-      news && news.items.length > 0 ? (
-        <div className="mt-10">
-          <WeekendNewsSection items={news.items} storePage={race.slug} />
-        </div>
-      ) : null,
-    track: (
-      <TrackStory
-        raceSlug={race.slug}
-        raceName={race.name}
-        piece={circuitContent?.piece ?? null}
-        notes={circuitContent?.notes ?? null}
-        guide={circuitContent?.guide ?? null}
+    startingGrid: newsItems.some((item) => item.startingGrid?.length) ? (
+      <WeekendStartingGrid items={newsItems} />
+    ) : null,
+    news: newsItems.some((item) => !item.startingGrid?.length) ? (
+      <WeekendNewsSection
+        items={newsItems}
+        drivers={drivers}
+        storePage={race.slug}
       />
-    ),
-    map:
-      circuit && circuitContent?.lap ? (
-        <CircuitLapMap
+    ) : null,
+    track:
+      circuitContent?.piece || circuitContent?.guide ? (
+        <TrackStory
+          raceSlug={race.slug}
+          raceName={race.name}
+          piece={circuitContent.piece}
+          notes={circuitContent.notes}
+          guide={circuitContent.guide}
           lap={circuitContent.lap}
-          circuitName={circuit.name}
           corners={circuitContent.corners}
         />
       ) : null,
-    // Testing until the opener is run. After that its own result says more
-    // about the order than three days of unpublished fuel loads did.
-    testing:
-      testing && race.status !== 'finished' && race.status !== 'cancelled' ? (
-        <PreSeasonTesting testing={testing} />
-      ) : null,
-    // Standings only in the three weeks before the race, while they are what
-    // the weekend is being fought over. Outside that window the block is the
-    // text consecutive rounds' pages share most (`docs/race-weekend-page.md`).
-    championship:
-      championship &&
-      race.status !== 'finished' &&
-      race.status !== 'cancelled' &&
-      race.raceStartAt - now <= CHAMPIONSHIP_WINDOW_MS ? (
-        <RaceWriteupChampionshipContext
-          championship={championship}
-          venueName={circuit?.locality ?? race.name}
-        />
+    picture: circuitContent?.lap ? (
+      <CircuitDrawing lap={circuitContent.lap} />
+    ) : null,
+    context:
+      showTesting || showChampionship ? (
+        <>
+          {/* Testing until the opener is run. After that its own result says
+              more about the order than three days of unpublished fuel loads. */}
+          {showTesting ? <PreSeasonTesting testing={testing} /> : null}
+          {showChampionship ? (
+            <RaceWriteupChampionshipContext
+              championship={championship}
+              venueName={circuit?.locality ?? race.name}
+            />
+          ) : null}
+        </>
       ) : null,
   };
-}
-
-function top3(drivers: readonly { code: string; displayName: string }[]) {
-  return drivers
-    .slice(0, 3)
-    .map(({ code, displayName }) => ({ code, displayName }));
 }
 
 const CHAMPIONSHIP_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
@@ -1025,8 +1018,12 @@ const PRACTICE_START_FIELD = {
   fp3: 'fp3StartAt',
 } as const;
 
+type ResultsBySession = ReturnType<
+  typeof useRaceWeekendData
+>['resultsBySession'];
+
 /**
- * The schedule rows' outcome lines: each published session's top three,
+ * The session rows' outcomes: each published session's classification,
  * practice included, and the running order of the session in progress.
  * Every input is a live subscription, so a row fills in as its result lands.
  */
@@ -1037,52 +1034,54 @@ function weekendOutcomes({
   liveSnapshot,
 }: {
   race: NonNullable<ReturnType<typeof Route.useLoaderData>['race']>;
-  resultsBySession: Partial<
-    Record<
-      SessionType,
-      {
-        enrichedClassification?: { code: string; displayName: string }[];
-      } | null
-    >
+  resultsBySession: ResultsBySession;
+  practice: FunctionReturnType<
+    typeof api.practiceResults.getPracticeResultsForRaceSlug
   >;
-  practice: readonly {
-    sessionType: string;
-    entries: readonly { code: string; displayName: string; position: number }[];
-  }[];
-  liveSnapshot:
-    | {
-        sessionType: SessionType;
-        order: readonly { code: string; displayName: string }[];
-      }
-    | null
-    | undefined;
+  liveSnapshot: ReturnType<typeof useRaceWeekendData>['liveSnapshot'];
 }): ScheduleOutcome[] {
   const outcomes: ScheduleOutcome[] = [];
   for (const result of practice) {
-    const field =
-      PRACTICE_START_FIELD[
-        result.sessionType as keyof typeof PRACTICE_START_FIELD
-      ];
-    const startsAt = field ? race[field] : undefined;
+    const startsAt = race[PRACTICE_START_FIELD[result.sessionType]];
     if (startsAt !== undefined) {
       outcomes.push({
         startsAt,
         live: false,
-        top: top3([...result.entries].sort((a, b) => a.position - b.position)),
+        order: [...result.entries]
+          .sort((a, b) => a.position - b.position)
+          .map((entry) => ({
+            code: entry.code,
+            displayName: entry.displayName,
+            team: entry.team ?? null,
+            figure: practiceGapOrLap(entry),
+          })),
+        highlights: {
+          videoId: result.highlightsVideoId,
+          kind: result.sessionType,
+        },
       });
     }
   }
   for (const session of getSessionsForWeekend(race.hasSprint ?? false)) {
-    const classification =
-      resultsBySession[session]?.enrichedClassification ?? [];
+    const result = resultsBySession[session];
+    const classification = result?.enrichedClassification ?? [];
     const isLive =
       classification.length === 0 && liveSnapshot?.sessionType === session;
-    const drivers = isLive ? (liveSnapshot?.order ?? []) : classification;
-    if (drivers.length > 0) {
+    const order = isLive ? (liveSnapshot?.order ?? []) : classification;
+    if (order.length > 0) {
       outcomes.push({
         startsAt: getRaceSessionStartAt(race, session),
         live: isLive,
-        top: top3(drivers),
+        order,
+        amendment:
+          result?.amendedAt != null && result.amendmentNote
+            ? {
+                note: result.amendmentNote,
+                amendedAt: result.amendedAt,
+                sourceUrl: result.amendmentSourceUrl,
+              }
+            : undefined,
+        highlights: { videoId: result?.highlightsVideoId, kind: session },
       });
     }
   }

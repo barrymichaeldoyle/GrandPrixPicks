@@ -3,31 +3,11 @@ import type { TextInputInstance } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
 import { colors } from '../../theme/tokens';
+import { nightInput } from '../../components/night/classes';
+import { NightButton } from '../../components/night/NightButton';
 import { Pressable, Text, TextInput } from '../../tw';
 
-/**
- * Primary button styling, with a disabled state that is a state rather than a
- * dimmed version of the enabled one.
- *
- * `opacity-40` over `bg-button-accent` turned chartreuse into a murky olive
- * and the white label into low-contrast grey — it read as a rendering fault,
- * not as "fill this in first". A flat surface with muted text is the system's
- * own vocabulary for an inert container and states the same thing legibly.
- */
-function primaryButtonClass(enabled: boolean): string {
-  return `h-[50px] items-center justify-center rounded-lg ${
-    enabled
-      ? 'bg-button-accent active:bg-accent-press'
-      : 'border border-border bg-surface'
-  }`;
-}
-
-function primaryButtonTextClass(enabled: boolean): string {
-  return `text-[15px] font-bold ${
-    enabled ? 'text-text-on-accent' : 'text-muted'
-  }`;
-}
-
+/** The step's one button. Disabled it is a flat dark slab, not a dimmed one. */
 export function PrimaryButton({
   enabled,
   label,
@@ -37,21 +17,14 @@ export function PrimaryButton({
   label: string;
   onPress: () => void;
 }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className={primaryButtonClass(enabled)}
-      disabled={!enabled}
-      onPress={onPress}
-    >
-      <Text className={primaryButtonTextClass(enabled)}>{label}</Text>
-    </Pressable>
-  );
+  return <NightButton disabled={!enabled} label={label} onPress={onPress} />;
 }
 
 export function FormError({ message }: { message: string | null }) {
   return message ? (
-    <Text className="text-center text-[13px] text-error">{message}</Text>
+    <Text className="text-center text-[16px] leading-[21px] font-bold text-error">
+      {message}
+    </Text>
   ) : null;
 }
 
@@ -68,11 +41,12 @@ export function TextLink({
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      // A 13px text line is a 16pt target on its own.
-      hitSlop={14}
+      className="min-h-[44px] justify-center"
       onPress={onPress}
     >
-      <Text className="text-center text-[13px] text-accent-hover">{label}</Text>
+      <Text className="text-center text-[16px] font-black text-accent">
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -86,7 +60,7 @@ export function AuthField({
 }) {
   return (
     <TextInput
-      className="text-foreground h-[50px] rounded-md border border-border bg-surface text-[15px]"
+      className={nightInput}
       placeholderTextColor={colors.textMuted}
       ref={inputRef}
       // Not a class: Android's text input ignored `px-3.5` and set its text
@@ -94,18 +68,6 @@ export function AuthField({
       style={{ paddingHorizontal: 14 }}
       {...props}
     />
-  );
-}
-
-// Apple logo glyph (white on black, matches HIG "Sign in with Apple" mark).
-export function AppleLogo() {
-  return (
-    <Svg height={20} viewBox="0 0 24 24" width={20}>
-      <Path
-        d="M17.05 12.04c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.1-2.01-3.77-2.04-1.6-.16-3.13.94-3.95.94-.83 0-2.07-.92-3.41-.89-1.75.03-3.37 1.02-4.27 2.59-1.83 3.17-.47 7.85 1.31 10.41.87 1.26 1.91 2.66 3.27 2.61 1.32-.05 1.82-.85 3.42-.85 1.59 0 2.04.85 3.43.82 1.42-.02 2.31-1.27 3.17-2.54.99-1.46 1.4-2.88 1.42-2.96-.03-.01-2.72-1.05-2.75-4.14zM14.5 4.6c.72-.87 1.21-2.08 1.07-3.29-1.04.04-2.3.69-3.04 1.56-.66.77-1.25 2.01-1.09 3.2 1.16.09 2.34-.59 3.06-1.47z"
-        fill="#ffffff"
-      />
-    </Svg>
   );
 }
 

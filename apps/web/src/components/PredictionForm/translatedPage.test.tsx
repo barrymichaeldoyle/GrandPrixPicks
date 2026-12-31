@@ -113,6 +113,6 @@ describe('picker on a browser-translated page', () => {
     expect(label()).toBe('Saved');
     translatePage(container);
     render(row({}));
-    expect(label()).toBe('Save Changes');
+    expect(label()).toBe('Save changes');
   });
 });

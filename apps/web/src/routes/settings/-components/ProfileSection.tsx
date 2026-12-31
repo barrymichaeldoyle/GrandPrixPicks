@@ -1,4 +1,4 @@
-import { AlertTriangle, User } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button/Button';
@@ -47,11 +47,7 @@ export function ProfileSection({
     username.trim().toLowerCase() !== (user?.username ?? '');
 
   return (
-    <SettingsSection
-      id="profile"
-      title="Profile"
-      icon={<User className="h-5 w-5 text-accent" />}
-    >
+    <SettingsSection id="profile" title="Profile">
       {isEditing ? (
         <div className="space-y-4">
           <div className="flex items-center gap-4">
@@ -128,20 +124,20 @@ export function ProfileSection({
           )}
 
           {error && (
-            <div className="rounded-sm border border-error/30 bg-error/10 px-3 py-2.5 text-sm text-error">
+            <p role="alert" className="text-sm text-error">
               {error}
-            </div>
+            </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="text"
               onClick={onCancelEditing}
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-text-muted hover:text-text"
             >
               Cancel
-            </button>
+            </Button>
             <Button size="sm" loading={isSubmitting} onClick={onSave}>
               {showUsernameConfirm ? 'Confirm change' : 'Save'}
             </Button>
@@ -156,7 +152,7 @@ export function ProfileSection({
               size="md"
             />
             <div className="min-w-0">
-              <p className="font-medium text-text">
+              <p className="font-bold text-text">
                 {user ? resolveDisplayName(user) : ANONYMOUS_NAME}
               </p>
               {user?.username && (
@@ -164,7 +160,7 @@ export function ProfileSection({
               )}
             </div>
           </div>
-          <Button size="tab" variant="tab" onClick={onStartEditing}>
+          <Button size="sm" variant="secondary" onClick={onStartEditing}>
             Edit
           </Button>
         </div>
@@ -175,7 +171,7 @@ export function ProfileSection({
 
 function UsernameWarning({ confirm = false }: { confirm?: boolean }) {
   return (
-    <div className="flex items-start gap-2 rounded-sm border border-warning/30 bg-warning/10 px-3 py-2.5">
+    <div className="flex items-start gap-2 rounded-md bg-warning/10 px-3 py-2.5">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
       <p className="text-sm font-normal text-warning">
         {confirm

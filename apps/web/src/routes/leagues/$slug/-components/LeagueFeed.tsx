@@ -2,7 +2,6 @@ import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import { useStickyValue } from '@/hooks/useStickyValue';
 import { useQuery } from '@/integrations/convex/query';
-import { Gauge } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
@@ -96,10 +95,7 @@ export function LeagueFeed({ leagueId }: { leagueId: Id<'leagues'> }) {
 
   if (allEvents.length === 0) {
     return (
-      <FeedEmptyState
-        icon={Gauge}
-        message="No activity yet. Scores will appear here once race results are published."
-      />
+      <FeedEmptyState message="No activity yet. Scores will appear here once race results are published." />
     );
   }
 
@@ -131,7 +127,7 @@ export function LeagueFeed({ leagueId }: { leagueId: Id<'leagues'> }) {
   }
 
   return (
-    <div className="space-y-0 md:space-y-3">
+    <div className="space-y-4">
       {groups.map((group) => {
         if (group.kind === 'standalone') {
           return <FeedItem key={group.event._id} event={group.event} />;

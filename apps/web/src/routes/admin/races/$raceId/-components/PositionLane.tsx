@@ -45,7 +45,7 @@ export function PositionLane({
     <div className="flex items-stretch gap-2">
       {/* Fixed position label */}
       <div
-        className="flex w-12 shrink-0 items-center justify-center rounded-l-lg border border-r-0 border-slate-600 bg-slate-800/80 text-sm font-bold text-yellow-400"
+        className="flex w-12 shrink-0 items-center justify-center rounded-l-lg border border-r-0 border-border-strong bg-surface text-sm font-bold text-yellow-400"
         aria-hidden
       >
         P{index + 1}
@@ -53,8 +53,8 @@ export function PositionLane({
       {/* Droppable lane */}
       <div
         ref={setNodeRef}
-        className={`min-h-[52px] min-w-0 flex-1 rounded-r-lg border border-slate-600 transition-colors ${
-          isOver ? 'border-yellow-500 bg-yellow-500/10' : 'bg-slate-800/30'
+        className={`min-h-[52px] min-w-0 flex-1 rounded-r-lg border border-border-strong transition-colors ${
+          isOver ? 'border-yellow-500 bg-yellow-500/10' : 'bg-surface'
         } ${isPlaceholder ? 'border-dashed' : ''}`}
       >
         {driverId != null && !isPlaceholder ? (
@@ -71,7 +71,7 @@ export function PositionLane({
             />
           </div>
         ) : isPlaceholder ? (
-          <div className="flex h-full min-h-[50px] items-center justify-center rounded border-2 border-dashed border-slate-500 text-sm text-slate-500">
+          <div className="flex h-full min-h-[50px] items-center justify-center rounded border-2 border-dashed border-border-strong text-sm text-text-muted">
             Drop here
           </div>
         ) : (

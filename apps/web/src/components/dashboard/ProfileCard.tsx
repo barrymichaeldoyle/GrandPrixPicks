@@ -11,7 +11,7 @@ export function ProfileCard({ me }: { me: Me | undefined }) {
   if (me === undefined) {
     return (
       <div
-        className="rounded-sm bg-surface p-3"
+        className="night-panel overflow-hidden p-3"
         aria-busy="true"
         aria-label="Loading profile"
       >
@@ -33,7 +33,7 @@ export function ProfileCard({ me }: { me: Me | undefined }) {
       to="/p/$username"
       params={{ username: me.username }}
       search={{ from: undefined, fromLabel: undefined }}
-      className="block rounded-sm bg-surface p-3 transition-colors hover:bg-surface-hover"
+      className="night-panel block p-3 transition-colors hover:bg-row-hover"
     >
       <div className="flex items-center gap-2.5">
         <Avatar avatarUrl={me.avatarUrl} username={me.username} size="md" />
@@ -41,7 +41,7 @@ export function ProfileCard({ me }: { me: Me | undefined }) {
           {/* The rail leaves ~140px for text, so a full three-word name only
               fits once it wraps. Two lines at text-sm covers real names; the
               username below stays single-line because it cannot break. */}
-          <p className="line-clamp-2 text-sm leading-snug font-semibold break-words text-text">
+          <p className="line-clamp-2 text-base leading-snug font-black break-words text-text">
             {displayName}
           </p>
           <p className="mt-0.5 truncate text-xs text-text-muted">

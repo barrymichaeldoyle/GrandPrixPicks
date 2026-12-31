@@ -10,7 +10,9 @@ export function SeasonContent({
   activeTotalCount,
   loadMoreSeason,
   seasonCombinedFollowing,
+  viewerEntry,
 }: {
+  viewerEntry: LeaderboardEntry | null;
   scope: Scope;
   seasonEntries: LeaderboardEntry[];
   seasonHasMore: boolean;
@@ -41,6 +43,7 @@ export function SeasonContent({
       totalCount={activeTotalCount}
       isLoadingMore={isLoadingMore}
       onLoadMore={loadMoreSeason}
+      viewerEntry={viewerEntry}
     />
   );
 }

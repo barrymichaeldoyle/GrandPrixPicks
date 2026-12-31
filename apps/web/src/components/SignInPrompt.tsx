@@ -47,8 +47,7 @@ type SignInPromptProps = {
  * pages are frequently a first touch from a shared link, so there is always
  * somewhere public to go next.
  *
- * A gate is a container awaiting input, so the panel naming what is behind it
- * takes the system's dashed hairline. That is the whole withheld treatment: a
+ * There is no withheld treatment beyond the panel naming what is behind it: a
  * centred card with an icon over "Sign In Required" made a page with plenty
  * behind it look like it had nothing.
  */
@@ -73,18 +72,17 @@ export function SignInPrompt({
             public links form one column down the right of the page. */}
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <header className="night-field">
-            <p className="gpp-label">{eyebrow}</p>
-            <h1 className="night-title mt-2 max-w-3xl">{title}</h1>
-            {meta ? (
-              <p className="gpp-reading-meta mt-2 text-text-muted">{meta}</p>
-            ) : null}
-            <p className="gpp-reading-copy mt-4 max-w-xl text-pretty text-text-muted">
+            <p className="text-lg font-black">{eyebrow}</p>
+            <h1 className="night-title mt-2 max-w-3xl wrap-anywhere">
+              {title}
+            </h1>
+            {meta ? <p className="mt-3 font-bold">{meta}</p> : null}
+            <p className="mt-4 max-w-xl text-lg text-pretty text-text-soft">
               {description}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
               <Button
-                size="md"
-                className="h-auto min-h-11 py-2"
+                size="lg"
                 /* Suppresses the header's own chartreuse CTA (see styles.css):
                  the accent marks one action per screen, and on this page the
                  action is here. */
@@ -137,8 +135,8 @@ export function SignInPrompt({
             with half the page empty. */}
         <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section>
-            <h2 className="gpp-label">Behind sign-in</h2>
-            <ul className="night-panel mt-3 divide-y divide-border overflow-hidden">
+            <h2 className="text-xl font-black">Behind sign-in</h2>
+            <ul className="night-panel mt-3 divide-y divide-ink overflow-hidden">
               {behind.map((row) => (
                 <li
                   key={row}
@@ -151,20 +149,20 @@ export function SignInPrompt({
           </section>
 
           <nav aria-labelledby="signed-out-public-pages">
-            <h2 id="signed-out-public-pages" className="gpp-label">
+            <h2 id="signed-out-public-pages" className="text-xl font-black">
               Open to everyone
             </h2>
-            <ul className="mt-3 border-t border-border">
+            <ul className="mt-3 space-y-1">
               {[
                 { to: '/how-to-play', label: 'How the game works' },
                 { to: '/races', label: 'F1 race calendar' },
                 { to: '/leaderboard', label: 'Season leaderboard' },
                 { to: '/f1-standings', label: 'F1 championship standings' },
               ].map((link) => (
-                <li key={link.to} className="border-b border-border">
+                <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="block py-3 text-sm text-text-muted transition-colors hover:text-accent"
+                    className="inline-flex min-h-11 items-center font-bold underline decoration-transparent decoration-3 underline-offset-4 hover:decoration-accent"
                   >
                     {link.label}
                   </Link>

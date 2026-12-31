@@ -8,15 +8,19 @@ import { useQuery } from '../../integrations/convex/query';
 import { OfflineSaveError } from '../../lib/userFacingError';
 import { useNowAtBoundaries } from '../../lib/useNow';
 import { useToast } from '../../providers/ToastProvider';
-import { Pressable, Text, View } from '../../tw';
+import { nightRow } from '../../components/night/classes';
+import { NightButton } from '../../components/night/NightButton';
+import { NightTitle } from '../../components/ui/Night';
+import { Text, View } from '../../tw';
 import { H2HEditor, toTopFivePositions } from './H2HSection';
-import { PickEditorModal } from './PicksStates';
+import { PickEditorModal, PicksDone } from './PicksStates';
 import { Top5Editor } from './Top5Section';
-import type {
-  DriverDoc,
-  DriverId,
-  RaceDoc,
-  SessionCapability,
+import {
+  podiumDrivers,
+  type DriverDoc,
+  type DriverId,
+  type RaceDoc,
+  type SessionCapability,
 } from './picksShared';
 
 type FamilyPlayer = { _id: ConvexId<'users'>; nickname: string };
@@ -59,13 +63,8 @@ export function FamilyPicks({
   );
 
   return (
-    <View className="border-b border-border bg-surface">
-      <Text
-        accessibilityRole="header"
-        className="px-4 pt-4 pb-1 text-xs font-medium text-accent"
-      >
-        Family picks
-      </Text>
+    <View className="gap-2">
+      <NightTitle compact>Family picks</NightTitle>
       {players.map((player) => (
         <FamilyPlayerRow
           key={player._id}
@@ -105,9 +104,10 @@ function FamilyPlayerRow({
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
   const { isWebSocketConnected } = useConvexConnectionState();
   const { celebratePicks } = useToast();
-  const [editor, setEditor] = useState<'top5' | 'h2h' | null>(null);
+  const [editor, setEditor] = useState<'top5' | 'h2h' | 'done' | null>(null);
   const [dragging, setDragging] = useState(false);
   const continueToH2HRef = useRef(false);
+  const cardCompleteRef = useRef(false);
 
   if (predictions === undefined || h2h === undefined) {
     return null;
@@ -140,8 +140,12 @@ function FamilyPlayerRow({
       picks: picks as DriverId[],
       playerId: player._id,
     });
-    celebratePicks();
     continueToH2HRef.current = !savedH2H && matchups.length > 0;
+    if (savedTop5) {
+      celebratePicks();
+    } else {
+      cardCompleteRef.current = !continueToH2HRef.current;
+    }
   }
 
   async function saveH2H(picks: Record<string, string>) {
@@ -156,11 +160,22 @@ function FamilyPlayerRow({
       })),
       playerId: player._id,
     });
-    celebratePicks();
+    if (savedH2H || doneDrivers.length === 0) {
+      celebratePicks();
+    } else {
+      cardCompleteRef.current = true;
+    }
   }
 
-  /** The Top 5 editor closing itself after a save, or the player's Close. */
-  function finishTop5() {
+  const doneDrivers = podiumDrivers(savedTop5, drivers);
+
+  /** An editor closing itself after a save. */
+  function finishEditor() {
+    if (cardCompleteRef.current) {
+      cardCompleteRef.current = false;
+      setEditor('done');
+      return;
+    }
     if (continueToH2HRef.current) {
       continueToH2HRef.current = false;
       setEditor('h2h');
@@ -170,72 +185,72 @@ function FamilyPlayerRow({
   }
 
   return (
-    <View className="flex-row items-center justify-between gap-3 px-4 py-3">
+    <View className={nightRow}>
       <View className="min-w-0 flex-1">
-        <Text className="text-foreground font-medium" numberOfLines={1}>
+        <Text
+          className="text-foreground text-[18px] leading-[22px] font-black"
+          numberOfLines={1}
+        >
           {player.nickname}
         </Text>
-        <Text className="text-muted text-sm">{status}</Text>
+        <Text className="text-muted text-[14px] leading-[18px]">{status}</Text>
       </View>
       {openSession ? (
-        <Pressable
+        <NightButton
           accessibilityLabel={`${savedTop5 ? 'Edit' : 'Pick'} for ${player.nickname}`}
-          accessibilityRole="button"
-          className={`min-h-11 items-center justify-center rounded-sm px-4 ${
-            savedTop5
-              ? 'border border-border active:bg-surface-elevated'
-              : 'bg-accent active:bg-accent-press'
-          }`}
+          label={savedTop5 ? 'Edit' : 'Pick'}
           onPress={() => setEditor('top5')}
-        >
-          <Text
-            className={`text-sm font-semibold ${
-              savedTop5 ? 'text-foreground' : 'text-text-on-accent'
-            }`}
-          >
-            {savedTop5 ? 'Edit' : 'Pick'}
-          </Text>
-        </Pressable>
+          size="sm"
+          tone={savedTop5 ? 'cream' : 'yellow'}
+        />
       ) : null}
 
-      {editor === 'top5' && openSession ? (
+      {editor !== null && openSession ? (
         <PickEditorModal
+          celebrate={editor === 'done'}
+          onClose={() => setEditor(null)}
           scrollEnabled={!dragging}
-          title={`Top 5 for ${player.nickname}`}
-          onClose={() => setEditor(null)}
+          {...(editor === 'done'
+            ? {}
+            : {
+                title: editor === 'top5' ? 'Top 5' : 'Who wins?',
+                subtitle: `For ${player.nickname}`,
+              })}
         >
-          <Top5Editor
-            cascadeMode
-            draftScope={`player:${player._id}`}
-            drivers={drivers}
-            existingPicks={savedTop5 ?? []}
-            onCancel={finishTop5}
-            onDraggingChange={setDragging}
-            onSubmit={saveTop5}
-            race={race}
-            selectedLockAt={openSession.lockAt ?? undefined}
-            selectedSession={session}
-            sessionIsLocked={false}
-          />
-        </PickEditorModal>
-      ) : null}
-      {editor === 'h2h' && openSession ? (
-        <PickEditorModal
-          title={`Team-mate picks for ${player.nickname}`}
-          onClose={() => setEditor(null)}
-        >
-          <H2HEditor
-            cascadeMode
-            draftScope={`player:${player._id}`}
-            existingPicks={savedH2H ?? {}}
-            matchups={matchups}
-            onCancel={() => setEditor(null)}
-            onSubmit={saveH2H}
-            race={race}
-            selectedSession={session}
-            sessionIsLocked={false}
-            topFivePositions={toTopFivePositions(savedTop5 ?? [])}
-          />
+          {editor === 'top5' ? (
+            <Top5Editor
+              cascadeMode
+              draftScope={`player:${player._id}`}
+              drivers={drivers}
+              existingPicks={savedTop5 ?? []}
+              onCancel={finishEditor}
+              onDraggingChange={setDragging}
+              onSubmit={saveTop5}
+              race={race}
+              selectedLockAt={openSession.lockAt ?? undefined}
+              selectedSession={session}
+              sessionIsLocked={false}
+            />
+          ) : editor === 'h2h' ? (
+            <H2HEditor
+              cascadeMode
+              draftScope={`player:${player._id}`}
+              existingPicks={savedH2H ?? {}}
+              matchups={matchups}
+              onCancel={finishEditor}
+              onSubmit={saveH2H}
+              race={race}
+              selectedSession={session}
+              sessionIsLocked={false}
+              topFivePositions={toTopFivePositions(savedTop5 ?? [])}
+            />
+          ) : (
+            <PicksDone
+              drivers={doneDrivers}
+              onDone={() => setEditor(null)}
+              title={`${player.nickname} is in!`}
+            />
+          )}
         </PickEditorModal>
       ) : null}
     </View>

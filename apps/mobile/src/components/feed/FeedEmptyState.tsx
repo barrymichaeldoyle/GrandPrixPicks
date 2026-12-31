@@ -6,11 +6,10 @@ import type { ConvexId } from '../../integrations/convex/api';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import type { RootTabParamList } from '../../navigation/types';
-import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { Avatar } from '../ui/Avatar';
+import { PlayerHelmet } from '../night/Helmet';
 import { FollowButton } from '../ui/FollowButton';
-import { Ionicons } from '../ui/Ionicons';
+import { feedPanel } from './FeedPanel';
 
 /**
  * What a signed-in player sees under the picks card when the activity stream
@@ -63,12 +62,9 @@ export function FeedEmptyState() {
 
   if (mode === 'quiet') {
     return (
-      <View className="mt-3 bg-row px-4 py-4">
-        <Text className="text-foreground text-center text-sm font-semibold">
-          No recent activity yet
-        </Text>
-        <Text className="text-muted mt-1 text-center text-sm leading-5">
-          The players in your feed have not posted any new scores yet.
+      <View className={`p-4 ${feedPanel}`}>
+        <Text className="text-foreground text-center text-[17px] font-black">
+          Nothing new yet
         </Text>
       </View>
     );
@@ -79,7 +75,8 @@ export function FeedEmptyState() {
     username: player.username,
     rank: player.rank,
     points: player.points,
-    avatarUrl: player.avatarUrl,
+    helmetColor: player.helmetColor,
+    carColor: player.carColor,
   }));
   const top =
     nearby.length > 0
@@ -87,78 +84,59 @@ export function FeedEmptyState() {
       : (topPlayers?.entries ?? [])
           .filter((player) => !player.isViewer)
           .slice(0, 5);
-  const listLabel =
-    nearby.length > 0
-      ? 'Near you on the season board'
-      : 'Top players this season';
 
   return (
-    <View className="mt-3 overflow-hidden bg-row">
-      <View className="px-4 py-4">
-        <Text className="text-foreground text-base font-semibold">
-          Find players to follow
+    <View className={feedPanel}>
+      <View className="gap-1 px-3 pt-3 pb-3">
+        <Text
+          accessibilityRole="header"
+          className="text-foreground text-[21px] leading-[25px] font-black"
+        >
+          Follow some players
         </Text>
-        <Text className="text-muted mt-1 text-sm leading-5">
-          Follow players to see their picks and results here.
+        <Text className="text-foreground text-[16px] leading-[22px]">
+          Their picks and points show up here.
         </Text>
       </View>
-      {top.length > 0 ? (
-        <>
-          <Text className="text-muted border-t border-edge px-4 pt-3 text-xs font-medium">
-            {listLabel}
-          </Text>
-          <View className="mt-1">
-            {top.map((player, index) => (
-              <View
-                className={`flex-row items-center gap-2.5 px-4 py-2.5 ${
-                  index > 0 ? 'border-t border-edge/40' : ''
-                }`}
-                key={String(player.userId)}
+      {top.map((player) => (
+        <View
+          className="min-h-[56px] flex-row items-center gap-2.5 border-t-[3px] border-ink bg-row-hover px-3 py-2"
+          key={String(player.userId)}
+        >
+          <Pressable
+            accessibilityLabel={`${player.username}, rank ${player.rank}, ${player.points} points`}
+            accessibilityRole="button"
+            className="min-w-0 flex-1 flex-row items-center gap-2.5"
+            onPress={() =>
+              navigation.navigate('HomeTab', {
+                screen: 'PublicProfile',
+                params: { username: player.username },
+              })
+            }
+          >
+            <PlayerHelmet player={player} size={34} />
+            <View className="min-w-0 flex-1">
+              <Text
+                className="text-foreground text-[17px] leading-[21px] font-bold"
+                numberOfLines={1}
               >
-                <Pressable
-                  accessibilityLabel={`${player.username}, rank ${player.rank}, ${player.points} points`}
-                  accessibilityRole="button"
-                  className="min-w-0 flex-1 flex-row items-center gap-2.5"
-                  onPress={() =>
-                    navigation.navigate('HomeTab', {
-                      screen: 'PublicProfile',
-                      params: { username: player.username },
-                    })
-                  }
-                >
-                  <Avatar
-                    imageUrl={player.avatarUrl}
-                    name={player.username}
-                    size="sm"
-                  />
-                  <View className="min-w-0 flex-1">
-                    <Text
-                      className="text-foreground text-sm font-semibold"
-                      numberOfLines={1}
-                    >
-                      {player.username}
-                    </Text>
-                    <Text
-                      className="text-muted mt-px text-xs"
-                      numberOfLines={1}
-                    >
-                      {`P${player.rank} · ${player.points} pts`}
-                    </Text>
-                  </View>
-                </Pressable>
-                <FollowButton
-                  compact
-                  followeeId={player.userId as ConvexId<'users'>}
-                  source="feed_empty_state"
-                />
-              </View>
-            ))}
-          </View>
-        </>
-      ) : null}
+                {player.username}
+              </Text>
+              <Text className="text-muted text-[14px]" numberOfLines={1}>
+                {`P${player.rank}, ${player.points} points`}
+              </Text>
+            </View>
+          </Pressable>
+          <FollowButton
+            compact
+            followeeId={player.userId as ConvexId<'users'>}
+            source="feed_empty_state"
+          />
+        </View>
+      ))}
       <Pressable
         accessibilityRole="button"
-        className="flex-row items-center justify-center gap-2 border-t border-edge py-3 active:bg-row-hover"
+        className="min-h-[52px] items-center justify-center border-t-[3px] border-ink px-3 active:bg-row-hover"
         onPress={() =>
           navigation.navigate('LeaderboardTab', {
             screen: 'LeaderboardMain',
@@ -166,9 +144,8 @@ export function FeedEmptyState() {
           })
         }
       >
-        <Ionicons color={colors.accent} name="trophy-outline" size={15} />
-        <Text className="text-sm font-semibold text-accent">
-          See full leaderboard
+        <Text className="text-foreground text-[16px] font-black">
+          Leaderboard
         </Text>
       </Pressable>
     </View>

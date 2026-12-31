@@ -11,7 +11,8 @@ const SHUT = 'translate(0 45.9) scale(1 0.1)';
 /** Spelled out: react-native-svg keeps the last transform if it is removed. */
 const OPEN = 'translate(0 0) scale(1 1)';
 
-function ShapeNode({
+/** One shape, for a drawing that puts several pictures in one `Svg`. */
+export function ShapeNode({
   shape,
   shut,
   fontFamily,

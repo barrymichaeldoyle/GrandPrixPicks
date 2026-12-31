@@ -40,6 +40,7 @@ export const TrackLane = memo(function TrackLane({
   progress,
   isViewer = false,
   last = false,
+  selected = false,
   mood,
   onPress,
   accessibilityLabel,
@@ -53,6 +54,8 @@ export const TrackLane = memo(function TrackLane({
   isViewer?: boolean;
   /** The last lane has no line under it. */
   last?: boolean;
+  /** Its profile is open beside the board. */
+  selected?: boolean;
   mood?: HelmetMood;
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -141,7 +144,11 @@ export const TrackLane = memo(function TrackLane({
 
   const style = {
     alignItems: 'center',
-    backgroundColor: isViewer ? colors.accent : colors.rowHover,
+    backgroundColor: isViewer
+      ? colors.accent
+      : selected
+        ? colors.surfaceHover
+        : colors.rowHover,
     borderBottomWidth: isViewer && !last ? 4 : 0,
     borderColor: colors.ink,
     flexDirection: 'row',
@@ -152,7 +159,7 @@ export const TrackLane = memo(function TrackLane({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      accessibilityState={{ selected: isViewer }}
+      accessibilityState={{ selected: isViewer || selected }}
       onPress={onPress}
       style={({ pressed }) => [style, pressed ? { opacity: 0.8 } : null]}
     >

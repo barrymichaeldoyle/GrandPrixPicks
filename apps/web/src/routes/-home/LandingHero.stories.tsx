@@ -1,5 +1,8 @@
+import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
+import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { mockDrivers } from '@/storybook/fixtures';
 import type { RaceWeather, WeatherHour } from '@/lib/weatherPresentation';
 
 import { LandingHero, ScrollToPicksCta } from './LandingHero';
@@ -117,6 +120,8 @@ const meta = {
   ],
   args: {
     race,
+    lap: getCircuitLap(getCircuitForRace(race.slug)?.slug) ?? null,
+    drivers: Object.values(mockDrivers),
     lockSession: { label: 'Qualifying', startAt: race.qualiStartAt },
     now,
     weather,

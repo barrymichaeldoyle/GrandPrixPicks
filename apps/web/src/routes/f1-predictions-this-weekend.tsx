@@ -1,12 +1,13 @@
 import { api } from '@convex-generated/api';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Fragment } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { FunctionReturnType } from 'convex/server';
-import { ArrowDown, ArrowRight } from 'lucide-react';
 
 import { OffSeasonReminder } from '@/components/OffSeasonReminder';
+import { CodePlate } from '@/components/night/CodePlate';
+import { TeamCar } from '@/components/night/TeamCar';
 import { PageHeader } from '@/components/PageHeader';
+import { PAGE_LINK, PageLinks } from '@/components/PageLinks';
 import { primaryButtonStyles } from '@/components/Button/Button';
 import { upcomingSeason } from '@/lib/nextSeason';
 import { RaceFlag } from '@/components/RaceFlag';
@@ -33,7 +34,6 @@ import {
   siteConfig,
   sportsEventSchema,
 } from '@/lib/site';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import {
@@ -287,10 +287,6 @@ export const Route = createFileRoute('/f1-predictions-this-weekend')({
   },
 });
 
-function teamColor(team: string): string {
-  return TEAM_COLORS[team] || FALLBACK_TEAM_COLOR;
-}
-
 function PredictionsThisWeekendPage() {
   const {
     race: initialRace,
@@ -344,12 +340,10 @@ function PredictionsThisWeekendPage() {
     });
   }
   const offSeason = offSeasonOpening(now);
-  const actionClass =
-    'inline-flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-base font-semibold text-text-on-accent transition-colors hover:bg-accent-hover';
 
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-(--page-max) px-4 py-6">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <PageHeader
           title={headingFor(race, now)}
           subtitle={
@@ -391,22 +385,20 @@ function PredictionsThisWeekendPage() {
                 <a
                   href={`#${RACE_WRITEUP_PICKS_ANCHOR}`}
                   onClick={() => trackPrimaryAction('picks_anchor')}
-                  className={actionClass}
+                  className={primaryButtonStyles('lg')}
                   data-page-cta="true"
                 >
                   {raceWriteupPrimaryAction(phase, venueName, true)}
-                  <ArrowDown className="h-4 w-4" aria-hidden />
                 </a>
               ) : (
                 <Link
                   to="/races/$raceSlug"
                   params={{ raceSlug: race.slug }}
                   onClick={() => trackPrimaryAction('race_page')}
-                  className={actionClass}
+                  className={primaryButtonStyles('lg')}
                   data-page-cta="true"
                 >
                   {raceWriteupPrimaryAction(phase, venueName, true)}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               )
             ) : null
@@ -421,49 +413,43 @@ function PredictionsThisWeekendPage() {
             // having an account (`GuestSeasonPicks`).
             <Link
               to="/"
-              className={`${primaryButtonStyles('md')} mt-6`}
+              className={`${primaryButtonStyles('lg')}`}
               data-page-cta="true"
             >
               Make your season picks
             </Link>
           ) : (
-            <OffSeasonReminder
-              season={offSeason.season}
-              className="mt-6 max-w-md"
-            />
+            <OffSeasonReminder season={offSeason.season} className="max-w-md" />
           )
         ) : null}
 
         {!race ? (
-          <section className="mt-10" aria-labelledby="key-dates">
-            <h2
-              id="key-dates"
-              className="font-title text-xl font-semibold text-text"
-            >
+          <section className="mt-14" aria-labelledby="key-dates">
+            <h2 id="key-dates" className="gpp-display-h2">
               Key dates
             </h2>
-            <ol className="mt-5 max-w-xl border-t border-border">
+            <ol className="mt-5 max-w-xl space-y-2">
               {offSeasonDates(now, offSeason.season, offSeasonOpener).map(
                 (row) => (
                   <li
                     key={row.key}
-                    className="flex items-baseline gap-4 border-b border-border py-3"
+                    className="night-row flex items-center gap-4 px-4 py-3"
                   >
-                    <span className="gpp-mono w-16 shrink-0 text-sm text-text-muted">
+                    <span className="gpp-mono w-16 shrink-0 text-base font-black text-accent">
                       {row.date}
                     </span>
                     <span
                       className={
                         row.past
                           ? 'text-base text-text-muted'
-                          : 'text-base text-text'
+                          : 'text-base font-bold text-text'
                       }
                     >
                       {row.raceSlug ? (
                         <Link
                           to="/races/$raceSlug"
                           params={{ raceSlug: row.raceSlug }}
-                          className="underline decoration-border-strong underline-offset-4 hover:decoration-text"
+                          className="night-link"
                         >
                           {row.label}
                         </Link>
@@ -513,44 +499,35 @@ function PredictionsThisWeekendPage() {
             is played on. Numbers and full names because three-letter codes
             mean nothing to someone arriving from a search result. */}
         {teams.length > 0 ? (
-          <section className="mt-10" aria-labelledby="round-line-up">
-            <h2
-              id="round-line-up"
-              className="font-title text-xl font-semibold text-text"
-            >
+          <section className="mt-14" aria-labelledby="round-line-up">
+            <h2 id="round-line-up" className="gpp-display-h2">
               {race ? 'The grid for this round' : `The ${gridFor?.season} grid`}
             </h2>
-            <ul className="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {teams.map(({ team, drivers: lineup }) => (
-                <li
-                  key={team}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border py-3"
-                >
-                  <span className="flex min-w-32 items-baseline gap-2">
-                    <span
-                      aria-hidden
-                      className="h-2 w-2 shrink-0 translate-y-px rounded-full"
-                      style={{ backgroundColor: teamColor(team) }}
-                    />
-                    <span className="text-base font-semibold text-text">
+                <li key={team} className="night-row px-3 py-3 sm:px-4">
+                  <span className="flex items-center gap-3">
+                    <TeamCar team={team} className="max-w-14 shrink-0" />
+                    <span className="text-lg font-black text-text">
                       {displayTeamName(team)}
                     </span>
                   </span>
-                  {/* Two fixed columns rather than a wrapping row: the numbers
-                      are the left edge of a timing sheet, and letting driver
-                      names start wherever the previous one ended made eleven
-                      rows of the same two facts look like eleven different
-                      shapes. */}
-                  <span className="grid flex-1 grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-base sm:grid-cols-[auto_1fr_auto_1fr]">
+                  <span className="mt-2.5 grid grid-cols-2 gap-3 text-sm sm:text-base">
                     {lineup.map((driver) => (
-                      <Fragment key={driver.code}>
-                        <span className="gpp-mono self-baseline text-right text-sm text-text-muted">
-                          {driver.number ?? ''}
-                        </span>
-                        <span className="self-baseline text-text">
+                      <span
+                        key={driver.code}
+                        className="flex min-w-0 items-center gap-2"
+                      >
+                        <CodePlate code={driver.code} team={team} size="sm" />
+                        <span className="min-w-0 leading-tight wrap-anywhere text-text">
                           {driver.displayName}
+                          {driver.number ? (
+                            <span className="ml-1.5 text-sm text-text-muted tabular-nums">
+                              {driver.number}
+                            </span>
+                          ) : null}
                         </span>
-                      </Fragment>
+                      </span>
                     ))}
                   </span>
                 </li>
@@ -559,76 +536,47 @@ function PredictionsThisWeekendPage() {
           </section>
         ) : null}
 
-        <section className="mt-10" aria-labelledby="how-picks-score">
-          <h2
-            id="how-picks-score"
-            className="font-title text-xl font-semibold text-text"
-          >
+        <section className="mt-14" aria-labelledby="how-picks-score">
+          <h2 id="how-picks-score" className="gpp-display-h2">
             How picks score
           </h2>
-          <ScoringBands className="mt-5 md:grid-cols-3" />
-          <p className="mt-5 max-w-3xl text-lg leading-7 text-text-muted">
+          <ScoringBands className="mt-6 md:grid-cols-3" />
+          <p className="gpp-reading-copy mt-6 max-w-3xl text-text">
             Every session scores out of 25, and each one locks at its own start
-            time, so qualifying can be settled while the race is still open.{' '}
-            <Link
-              to="/how-to-play"
-              className="font-medium text-accent hover:underline"
-            >
-              See the full rules
-            </Link>
-            .
+            time, so qualifying can be settled while the race is still open.
           </p>
+          <Link
+            to="/how-to-play"
+            className="night-btn night-btn-dark night-btn-md mt-5"
+          >
+            See the full rules
+          </Link>
         </section>
 
         {/* The team-mate game used to be described here, in prose, on a page
             that could not play it. The picker above plays it, so what is left
             worth linking is the season's records, which belong with the other
             related pages rather than in a section of their own. */}
-        <nav className="mt-10 border-t border-border pt-6" aria-label="Related">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-base">
-            <li>
-              {race ? (
-                <Link
-                  to="/races"
-                  className="font-medium text-accent hover:underline"
-                >
-                  Full {race.season} race calendar
-                </Link>
-              ) : (
-                <Link
-                  to="/f1-2027-calendar"
-                  className="font-medium text-accent hover:underline"
-                >
-                  The 2027 calendar
-                </Link>
-              )}
-            </li>
-            <li>
-              <Link
-                to="/f1-team-mate-battles"
-                className="font-medium text-accent hover:underline"
-              >
-                Team-mate battle records
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/leaderboard"
-                className="font-medium text-accent hover:underline"
-              >
-                Global leaderboard
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/f1-standings"
-                className="font-medium text-accent hover:underline"
-              >
-                F1 championship standings
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <PageLinks label="Related" className="mt-14">
+          {race ? (
+            <Link to="/races" className={PAGE_LINK}>
+              Full {race.season} race calendar
+            </Link>
+          ) : (
+            <Link to="/f1-2027-calendar" className={PAGE_LINK}>
+              The 2027 calendar
+            </Link>
+          )}
+          <Link to="/f1-team-mate-battles" className={PAGE_LINK}>
+            Team-mate battle records
+          </Link>
+          <Link to="/leaderboard" className={PAGE_LINK}>
+            Global leaderboard
+          </Link>
+          <Link to="/f1-standings" className={PAGE_LINK}>
+            F1 championship standings
+          </Link>
+        </PageLinks>
       </div>
     </div>
   );

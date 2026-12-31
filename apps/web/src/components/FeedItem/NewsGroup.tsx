@@ -1,7 +1,7 @@
 import { newsRunWeekend } from '@grandprixpicks/shared/feedGroups';
 import { ChevronDown } from 'lucide-react';
 
-import { Flag } from '@/components/Flag';
+import { RaceFlag } from '@/components/RaceFlag';
 import { ScoringPolicyNote } from '@/components/ScoringPolicyNote';
 import { newsListMentionsGridPenalty } from '@/lib/newsGridPenalty';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
@@ -92,7 +92,7 @@ export function NewsGroup({
 
   function cards(items: FeedEvent[]) {
     return (
-      <div className="divide-y divide-border">
+      <div className="divide-y divide-ink">
         {items.map((event) => (
           <FeedItem
             key={event._id}
@@ -109,31 +109,12 @@ export function NewsGroup({
 
   return (
     <section
-      /* Edge to edge on a phone, the same bleed the weekend picks card takes at
-         the top of the dashboard (`weekendCardShell`), and for the same
-         reasons: the side borders and radius go, because a rounded corner flush
-         to the glass reads as a clipping bug, and the block buys back the 32px
-         the frame's `px-4` was taking, which on a phone is most of a word per
-         line of body copy. Inner padding is untouched: the block bleeds, the
-         copy never does. */
-      className="overflow-hidden border-y border-border/80 bg-surface max-md:-mx-4 max-md:pt-2 md:rounded-sm md:border"
+      className="night-panel overflow-hidden"
       aria-label={raceName ? `Weekend news, ${raceName}` : 'News'}
     >
-      {/* The eyebrow and the race name already mark this as the news block;
-          a rule under them doubled the classification-style dividers the
-          stories themselves carry. `pt-2` on the section is the seam between
-          this block and whatever it follows on a phone: the same one practice
-          takes, so the two never read as one long list. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2.5 py-2">
-        <p className="text-xs font-medium text-accent">
-          {raceName ? 'Weekend news' : 'News'}
-        </p>
-        {raceName ? (
-          <p className="flex items-center gap-1.5">
-            {countryCode ? <Flag code={countryCode} size="xs" /> : null}
-            <span className="gpp-mono text-xs text-text-muted">{raceName}</span>
-          </p>
-        ) : null}
+      <div className="flex items-center gap-3 border-b border-ink px-3 py-3 text-lg leading-tight font-black tracking-tight sm:px-4">
+        {countryCode ? <RaceFlag countryCode={countryCode} size="md" /> : null}
+        <p>{raceName ? `${raceName} news` : 'News'}</p>
       </div>
 
       {cards(lead)}
@@ -141,8 +122,8 @@ export function NewsGroup({
       {/* Native `<details>`, as on the write-up: the folded cards are still in
           the HTML, and in-page search opens it. */}
       {earlier.length > 0 ? (
-        <details className="group border-t border-border/80">
-          <summary className="gpp-touch-target flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-2 text-sm font-medium text-text-muted marker:content-none hover:text-text focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+        <details className="group border-t border-ink">
+          <summary className="gpp-touch-target flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-bold marker:content-none hover:bg-row-hover sm:px-4 [&::-webkit-details-marker]:hidden">
             {earlier.length} earlier{' '}
             {earlier.length === 1 ? 'story' : 'stories'}
             <ChevronDown
@@ -150,12 +131,12 @@ export function NewsGroup({
               aria-hidden
             />
           </summary>
-          {cards(earlier)}
+          <div className="border-t border-ink">{cards(earlier)}</div>
         </details>
       ) : null}
 
       {newsListMentionsGridPenalty(events) ? (
-        <ScoringPolicyNote className="border-t border-border/80 px-2.5 py-2 text-xs text-text-muted" />
+        <ScoringPolicyNote className="border-t border-ink px-3 py-3 text-sm text-text-muted sm:px-4" />
       ) : null}
     </section>
   );

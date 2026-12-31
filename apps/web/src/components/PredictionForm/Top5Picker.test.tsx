@@ -37,7 +37,7 @@ describe('Top5Picker accessibility', () => {
     container.remove();
   });
 
-  it('keeps review and driver selection reachable as the mobile pool hides and returns', () => {
+  it('moves focus to the picks at five, and back to the tray at four', () => {
     const drivers = seasonGridFixture().drivers;
     function render(count: number) {
       act(() =>
@@ -53,15 +53,11 @@ describe('Top5Picker accessibility', () => {
     }
     render(4);
     const review = container.querySelector('[data-testid="your-picks"]');
-    const summary = container.querySelector(
-      '[data-testid="mobile-pick-summary"]',
-    );
-    expect(summary?.textContent).toContain('4/5');
-    const button = summary?.querySelector('button');
-    expect(button?.getAttribute('aria-controls')).toBe(review?.id);
-    act(() => button!.click());
-    expect(document.activeElement).toBe(review);
-    button!.focus();
+    container
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="driver-selection"] button:enabled',
+      )!
+      .focus();
     render(5);
     expect(document.activeElement).toBe(review);
     render(4);
@@ -85,7 +81,7 @@ describe('Top5Picker accessibility', () => {
       );
     });
     expect(document.body.textContent).toContain(
-      'To move a pick, press space or enter',
+      'To move a pick, press the left or right arrow key',
     );
     expect(document.body.textContent).not.toContain(
       'To pick up a draggable item',

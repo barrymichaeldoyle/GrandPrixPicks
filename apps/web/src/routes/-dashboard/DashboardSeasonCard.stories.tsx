@@ -43,7 +43,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { offSeason: offSeason(), leading: false },
+  args: { offSeason: offSeason() },
 } satisfies Meta<typeof DashboardSeasonCard>;
 
 export default meta;

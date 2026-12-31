@@ -1,16 +1,14 @@
 import { Link } from '@tanstack/react-router';
 import { hasProfile } from '@grandprixpicks/shared/displayName';
+import { ArrowRight } from 'lucide-react';
 
-import { ArrowRight, Trophy } from 'lucide-react';
-
-import { primaryButtonStyles } from '@/components/Button/Button';
+import { Button } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
+import { Track } from '@/components/night/Track';
+import { TrackLane } from '@/components/night/TrackLane';
+import { trackFloor, trackProgress } from '@/components/night/trackProgress';
 import { captureAnalyticsEvent } from '@/lib/analytics';
-import { RankMarker } from '@/components/RankMarker';
-import { sizedAvatarUrl } from '@/lib/avatar';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
-
-import { PointsCell } from './TimingTower';
 
 /**
  * One race weekend's global board, as the home loader projects it from
@@ -49,31 +47,7 @@ export type SeasonPodium = {
   }[];
 };
 
-function PlayerAvatar({ name, url }: { name: string; url?: string }) {
-  if (url) {
-    return (
-      <img
-        src={sizedAvatarUrl(url, 28)}
-        alt=""
-        width={28}
-        height={28}
-        className="h-7 w-7 shrink-0 rounded-full object-cover"
-        loading="lazy"
-        decoding="async"
-      />
-    );
-  }
-
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-text-muted"
-    >
-      {(name || '?').slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
-
+/** The leaders as a track: a car each, placed by points. */
 function Standings({
   title,
   players,
@@ -88,8 +62,9 @@ function Standings({
   if (!leader) {
     return null;
   }
+  const floor = race ? 0 : trackFloor(players.map((player) => player.points));
   return (
-    <article className="@container min-w-0">
+    <article className="min-w-0">
       <h2>
         <Link
           to="/leaderboard"
@@ -99,72 +74,44 @@ function Standings({
               source: 'landing_competition',
             })
           }
-          className="flex min-h-14 items-center gap-2 py-2 font-black text-white uppercase italic hover:text-accent @sm:gap-3 @md:text-xl"
+          className="flex min-h-14 items-center gap-3 py-2 text-xl font-black tracking-tight text-text hover:text-accent sm:text-2xl"
         >
-          {race ? (
-            countryCode ? (
-              <Flag code={countryCode} size="sm" />
-            ) : null
-          ) : (
-            <Trophy className="size-5 shrink-0 text-podium-gold" aria-hidden />
-          )}
-          <span>{title}</span>
-          {race ? (
-            <span className="gpp-label ml-auto hidden shrink-0 text-text-muted not-italic @sm:block">
-              Round {race.round}
-            </span>
-          ) : null}
+          {countryCode ? <Flag code={countryCode} size="md" /> : null}
+          <span className="min-w-0 flex-1">{title}</span>
           <ArrowRight
             aria-hidden
-            className={`size-5 shrink-0 text-accent ${race ? 'ml-auto @sm:ml-0' : 'ml-auto'}`}
+            strokeWidth={3}
+            className="size-6 shrink-0 text-accent"
           />
         </Link>
       </h2>
-      <ol aria-label={`Global leaderboard for ${title}`} className="grid gap-1">
-        {players.map((player) => {
-          const first = player.rank === 1;
-          const gap = leader.points - player.points;
-          const row = (
-            <>
-              <RankMarker rank={player.rank} />
-              <span className="hidden @sm:block">
-                <PlayerAvatar name={player.username} url={player.avatarUrl} />
-              </span>
-              <span
-                className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${first ? 'text-base font-bold @sm:text-lg' : 'text-sm font-semibold'}`}
-              >
-                {player.username}
-              </span>
-              {gap > 0 ? (
-                <span className="gpp-mono hidden text-xs text-text-muted @md:inline">
-                  <span className="sr-only">Gap to first </span>−{gap}
-                </span>
-              ) : null}
-              <PointsCell
-                points={player.points}
-                className={`shrink-0 text-right @md:min-w-24 ${first ? 'text-lg' : 'text-sm'}`}
-              />
-            </>
-          );
-          const style = `flex items-center gap-2 px-3 py-2 @sm:gap-3 @sm:px-4 ${first ? 'min-h-16 bg-surface-elevated' : 'min-h-12 bg-row'}`;
-          return (
-            <li key={player.userId} className="min-w-0">
-              {hasProfile(player.username) ? (
-                <Link
-                  to="/p/$username"
-                  params={{ username: player.username }}
-                  search={{ from: undefined, fromLabel: undefined }}
-                  className={`${style} hover:text-accent`}
-                >
-                  {row}
-                </Link>
-              ) : (
-                <div className={style}>{row}</div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <div role="group" aria-label={`Global leaderboard for ${title}`}>
+        <Track>
+          {players.map((player) => (
+            <TrackLane
+              key={player.userId}
+              player={player}
+              rank={player.rank}
+              points={player.points}
+              progress={trackProgress(player.points, leader.points, floor)}
+              mood={player.rank <= 3 ? 'happy' : 'ok'}
+              name={player.username}
+              renderRoad={
+                hasProfile(player.username)
+                  ? (road) => (
+                      <Link
+                        to="/p/$username"
+                        params={{ username: player.username }}
+                        search={{ from: undefined, fromLabel: undefined }}
+                        {...road}
+                      />
+                    )
+                  : undefined
+              }
+            />
+          ))}
+        </Track>
+      </div>
     </article>
   );
 }
@@ -185,12 +132,9 @@ export function CompetitionSection({
   }
   const paired = season && race;
   return (
-    <section
-      aria-label="Global standings"
-      className="border-y border-white/10 py-6 sm:py-9"
-    >
+    <section aria-label="Global standings" className="py-8 sm:py-12">
       <div
-        className={`landing-frame grid grid-cols-1 gap-5 lg:gap-12 ${paired || picksAnchorId ? 'md:grid-cols-2' : 'max-w-3xl'}`}
+        className={`landing-frame grid grid-cols-1 gap-8 lg:gap-12 ${paired || picksAnchorId ? 'md:grid-cols-2' : 'max-w-3xl'}`}
       >
         {season ? (
           <Standings
@@ -207,22 +151,30 @@ export function CompetitionSection({
         ) : null}
         {picksAnchorId ? (
           <div className="self-center">
-            <h2 className="night-title">Weekend standings</h2>
-            <p className="gpp-reading-copy-lg mt-3 text-text-muted">
-              Everyone starts each Grand Prix on zero. Your points also count
-              towards the season and any leagues you join.
+            <h2 className="gpp-display-h2">
+              Everyone starts each Grand Prix on zero.
+            </h2>
+            <p className="mt-3 text-text-muted">
+              Your points also count towards the season and any leagues you
+              join.
             </p>
-            <a
-              href={`#${picksAnchorId}`}
-              className={`mt-6 ${primaryButtonStyles('md')}`}
-              onClick={() =>
-                captureAnalyticsEvent('landing_hero_cta_clicked', {
-                  placement: 'competition',
-                })
-              }
+            <Button
+              asChild
+              variant="light"
+              size="md"
+              className="mt-5 max-sm:w-full"
             >
-              Make your picks <ArrowRight size={20} aria-hidden />
-            </a>
+              <a
+                href={`#${picksAnchorId}`}
+                onClick={() =>
+                  captureAnalyticsEvent('landing_hero_cta_clicked', {
+                    placement: 'competition',
+                  })
+                }
+              >
+                Make your picks
+              </a>
+            </Button>
           </div>
         ) : null}
       </div>

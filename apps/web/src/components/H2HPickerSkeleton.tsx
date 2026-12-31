@@ -7,13 +7,13 @@ const VARIANTS = {
   /** Dashboard focus overlay: a narrow sheet. */
   overlay: {
     grid: 'grid grid-cols-1 gap-2 pb-2 sm:grid-cols-2',
-    tile: 'h-[88px] rounded-lg border border-border bg-surface-muted/40',
+    tile: 'h-16 rounded-lg bg-row',
     count: 6,
   },
   /** Landing card: the full eleven duels, laid out as the form lays them. */
   page: {
-    grid: 'grid grid-cols-1 gap-2 pb-2 lg:grid-cols-2 xl:grid-cols-3',
-    tile: 'h-[88px] rounded-lg border border-border bg-surface',
+    grid: 'grid grid-cols-1 gap-2 pb-2 sm:grid-cols-2 lg:grid-cols-3',
+    tile: 'h-16 rounded-lg bg-row',
     count: 11,
   },
 } as const;

@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { Button, primaryButtonStyles } from '@/components/Button/Button';
 import { Flag } from '@/components/Flag';
+import { NewsArt, type NewsDriver } from '@/components/race-weekend/NewsArt';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { WeatherTimeToggle } from '@/components/weather/WeatherTimeToggle';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -14,7 +14,6 @@ import type { HeroLap as HeroLapShape } from '@/lib/circuitContent';
 import { formatWeekendSpan } from '@/lib/weekendSpan';
 import { useSessionTimeView } from '@/lib/sessionTimeView';
 import { useUnitSystem } from '@/lib/useUnitSystem';
-import { readableTeamFill, TEAM_COLORS } from '@/lib/teamColors';
 import {
   buildWeatherSessions,
   sessionWeatherLine,
@@ -32,18 +31,12 @@ import {
 } from './countdown';
 
 /**
- * The landing hero: the race weekend as the page's one visual event.
+ * The landing hero: the race weekend. The place, when the picks lock and the
+ * one button lead; the circuit is the picture. Under them, when each session
+ * runs and what the paddock is talking about.
  *
- * This is the display register, the
- * one place outside social cards where the product's quiet timing-sheet rules
- * are deliberately broken: black-weight display type, team colour as a fill,
- * a lap outline that draws itself in. Everything a visitor would otherwise go
- * looking for sits inside it: which race, when the picks lock, when each
- * session runs in their time, what the weather will do, and what the paddock
- * is talking about.
- *
- * Between seasons there is no race to show, so it falls back to the bare
- * product line and the calendar.
+ * Between seasons `OffSeasonHero` takes over. With no race to show at all this
+ * falls back to the bare product line and the calendar.
  */
 
 export type LandingHeroRace = {
@@ -180,29 +173,26 @@ export function LandingHero({
   now,
   weather,
   news,
+  drivers = [],
   cta,
 }: {
   race: LandingHeroRace | null;
-  /** The circuit's outline, drawn behind the race name (`loadHeroLap`). */
+  /** The circuit's outline, beside the race name (`loadHeroLap`). */
   lap?: HeroLapShape | null;
   /** The next session whose picks lock, or null when none is left. */
   lockSession: { label: string; startAt: number } | null;
   now: number;
   weather: RaceWeather | null;
   news: LandingNews | null;
+  /** The grid, for who a headline names (`NewsArt`). */
+  drivers?: readonly NewsDriver[];
   cta: ReactNode;
 }) {
   if (!race) {
     return (
-      <section
-        className="border-b border-border px-4 pt-10 pb-12"
-        aria-labelledby="landing-hero-title"
-      >
-        <div className="mx-auto w-full max-w-(--page-max)">
-          <h1
-            id="landing-hero-title"
-            className="gpp-display max-w-3xl text-text"
-          >
+      <section className="pt-10 pb-12" aria-labelledby="landing-hero-title">
+        <div className="landing-frame">
+          <h1 id="landing-hero-title" className="gpp-display max-w-3xl">
             Predict the F1 Top 5
           </h1>
           <div className="mt-8">{cta}</div>
@@ -217,28 +207,18 @@ export function LandingHero({
   const items = news?.items ?? [];
 
   return (
-    <section
-      className="relative overflow-hidden border-b border-border"
-      aria-labelledby="landing-hero-title"
-    >
-      <div className="mx-auto grid w-full max-w-(--page-max) px-4 pt-6 sm:pt-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-12 lg:[grid-template-areas:'title_news'_'board_board']">
-        <div className="night-field night-opener relative min-w-0 overflow-hidden px-4 pt-6 sm:px-7 lg:[grid-area:title]">
-          {lap ? <HeroLap lap={lap} /> : null}
-
-          <div className="relative">
-            <div className="flex items-center gap-3">
-              {flagCode ? <Flag code={flagCode} size="lg" /> : null}
-              <p className="gpp-mono text-xs text-text-muted">
-                <span className="text-text">Round {race.round}</span>
+    <section aria-labelledby="landing-hero-title" className="pt-7 sm:pt-12">
+      <div className="landing-frame">
+        <div className="night-opener grid items-center gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div>
+            <p className="flex items-center gap-2.5 text-sm font-bold text-text">
+              {flagCode ? <Flag code={flagCode} size="md" /> : null}
+              <span>
+                Round {race.round}
                 {' · '}
                 {formatWeekendSpan(race, circuit?.timeZone ?? 'UTC')}
-                {/* The circuit's name would wrap the line on a phone, and the
-                    title under it already names the place. */}
-                {circuit ? (
-                  <span className="hidden sm:inline"> · {circuit.name}</span>
-                ) : null}
-              </p>
-            </div>
+              </span>
+            </p>
 
             {/*
              * One sentence to a screen reader and a search engine: "Predict
@@ -246,15 +226,15 @@ export function LandingHero({
              * block spans are load-bearing for the same reason: without them
              * the text content runs the words together.
              */}
-            <h1 id="landing-hero-title" className="mt-4 text-text">
-              <span className="block text-lg leading-tight font-normal text-text-muted sm:text-2xl">
+            <h1 id="landing-hero-title" className="mt-4">
+              <span className="block text-lg leading-tight font-bold text-text sm:text-2xl">
                 Predict the F1 Top 5 at the
               </span>{' '}
-              <span className="gpp-display mt-2 block sm:mt-3">{place}</span>
+              <span className="gpp-display mt-2 block">{place}</span>
               {suffix ? (
                 <>
                   {' '}
-                  <span className="gpp-display mt-[0.12em] block text-white">
+                  <span className="mt-1 block text-3xl leading-none font-black tracking-display text-text sm:text-4xl">
                     {suffix}
                   </span>
                 </>
@@ -270,8 +250,9 @@ export function LandingHero({
               />
             ) : null}
 
-            <div className="mt-5 pb-6 sm:mt-6 sm:pb-7">{cta}</div>
+            <div className="mt-6">{cta}</div>
           </div>
+          {lap ? <HeroLap lap={lap} /> : null}
         </div>
 
         <HeroSchedule
@@ -290,6 +271,7 @@ export function LandingHero({
             racePath={`/races/${race.slug}`}
             total={news?.total ?? items.length}
             items={items}
+            drivers={drivers}
             now={now}
           />
         ) : null}
@@ -299,20 +281,23 @@ export function LandingHero({
 }
 
 /**
- * The lap, behind the race name. It draws in once, a single car runs it
- * once, and then it is still: a poster, not a screensaver.
+ * The circuit in the race page's line (`CircuitDrawing`), without its corners:
+ * the hero loads the outline alone. One car runs it once, and then it is still.
  */
 function HeroLap({ lap }: { lap: HeroLapShape }) {
   return (
     <svg
-      className="gpp-hero-lap"
-      viewBox={`-30 -30 ${lap.width + 60} ${lap.height + 60}`}
+      className="mx-auto block max-h-52 w-full max-w-md lg:max-h-96 lg:max-w-none"
+      viewBox={`-40 -40 ${lap.width + 80} ${lap.height + 80}`}
       aria-hidden="true"
       focusable="false"
     >
-      <path className="gpp-hero-lap-asphalt" d={lap.d} />
-      <path className="gpp-hero-lap-line" d={lap.d} pathLength={1000} />
-      <path className="gpp-hero-lap-car" d={lap.d} pathLength={1000} />
+      <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path d={lap.d} stroke="var(--ink)" strokeWidth={62} />
+        <path d={lap.d} stroke="var(--button-accent)" strokeWidth={44} />
+        <path d={lap.d} stroke="var(--row-hover)" strokeWidth={28} />
+        <path className="gpp-hero-lap-car" d={lap.d} pathLength={1000} />
+      </g>
     </svg>
   );
 }
@@ -344,15 +329,15 @@ function HeroCountdown({
     : segments.map(accessibleSegment).join(', ');
 
   return (
-    <div className="mt-5 flex flex-wrap items-end gap-x-7 gap-y-2 sm:mt-6">
+    <div className="mt-6 flex flex-wrap items-end gap-x-7 gap-y-2">
       <p
         className="text-sm text-text-muted sm:min-w-[12.5rem] sm:pb-1.5 sm:text-base"
         aria-hidden="true"
       >
-        <span className="block font-semibold text-text">
+        <span className="block font-black text-text">
           {label} picks lock in
         </span>
-        <span className="gpp-mono">
+        <span className="tabular-nums">
           {day} {time}
           {zone ? ` ${zone}` : null}
         </span>
@@ -420,148 +405,127 @@ function HeroSchedule({
   return (
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="relative -mx-4 border-t border-border bg-row px-4 lg:mx-0 lg:px-0 lg:[grid-area:board]"
+      className="mt-8"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-5 lg:grid-cols-[12.5rem_repeat(5,minmax(0,1fr))]">
-        {/* The column head: what the times below are in, and the control
-            that changes it. Pinned label and toggle, so a zone with a longer
-            name cannot slide the toggle under the cursor. */}
-        <div className="flex items-center justify-between gap-3 border-b border-border py-3 sm:col-span-5 lg:col-span-1 lg:flex-col lg:items-start lg:justify-center lg:border-r lg:border-b-0 lg:py-4 lg:pr-4">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-text">{zoneLabel}</p>
-            {forecast ? (
-              <p className="mt-0.5 text-xs text-text-muted">
-                Forecast:{' '}
-                <a
-                  href={weather!.attribution.url}
-                  className="underline decoration-border-strong underline-offset-2 hover:text-text"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  {weather!.attribution.name}
-                </a>
-                {weather!.isStale ? ' (last available)' : null}
-              </p>
-            ) : null}
-          </div>
-          {showToggle ? (
-            <WeatherTimeToggle
-              showViewerTime={showViewerTime}
-              onTimeViewChange={setInViewerTime}
-            />
-          ) : null}
-        </div>
-
-        <ol className="contents">
-          {scheduleRows(race).map((row) => {
-            const isLock = row.startAt !== undefined && row.startAt === lockAt;
-            const session = sessionWindows.find(
-              (candidate) => candidate.startsAt === row.startAt,
-            );
-            const started = row.startAt !== undefined && row.startAt <= now;
-            const past = started && (!session || session.endsAt <= now);
-            const live = started && !past;
-            const summary =
-              forecast && session && !past
-                ? summarizeSessionWindow(forecast, session)
-                : null;
-            const when =
-              row.startAt === undefined
-                ? null
-                : dayAndTime(row.startAt, activeTimeZone);
-            return (
-              <li
-                key={row.key}
-                className={`gpp-hero-session relative grid grid-cols-[minmax(0,1fr)_auto_5.5rem] items-center gap-x-4 border-b border-border py-2.5 last:border-b-0 sm:block sm:border-r sm:border-b-0 sm:px-3 sm:py-4 sm:last:border-r-0 lg:px-4 ${
-                  row.scored && !started
-                    ? isLock
-                      ? 'gpp-hero-session-lock'
-                      : 'gpp-hero-session-scored'
-                    : ''
-                } ${past ? '[&_*]:!text-text-muted' : ''}`}
+      {/* What the times below are in, and the control that changes it. The
+          toggle keeps to the right edge, so a zone with a longer name cannot
+          slide it under the cursor. */}
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-sm font-bold text-text">
+          {zoneLabel}
+          {forecast ? (
+            <span className="text-xs font-normal text-text-muted">
+              Forecast:{' '}
+              <a
+                href={weather!.attribution.url}
+                className="underline underline-offset-2 hover:text-text"
+                rel="noreferrer"
+                target="_blank"
               >
-                <p className="flex flex-col items-start gap-1 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-sm font-medium text-text sm:text-xs">
-                    {row.label}
-                  </span>
-                  {isLock ? (
-                    <span className="gpp-mono rounded-xs bg-accent px-1.5 text-[0.6875rem] whitespace-nowrap text-text-on-accent">
-                      Next lock
-                    </span>
-                  ) : live ? (
-                    <span className="gpp-mono rounded-xs bg-text px-1.5 text-[0.6875rem] whitespace-nowrap text-page">
-                      Live
-                    </span>
-                  ) : row.scored && !started ? (
-                    <span className="gpp-mono rounded-xs bg-surface-elevated px-1.5 text-[0.6875rem] whitespace-nowrap text-text-muted">
-                      Picks
-                    </span>
-                  ) : null}
-                  {past ? <span className="sr-only">Has run</span> : null}
-                </p>
-                <p className="gpp-mono flex items-baseline gap-2 whitespace-nowrap sm:mt-2">
-                  {when ? (
-                    <>
-                      <span className="w-[3ch] text-sm text-text-muted">
-                        {when.day}
-                      </span>
-                      <span
-                        className={`text-xl leading-none font-semibold tracking-tight sm:text-[1.75rem] lg:text-[2rem] ${
-                          row.scored ? 'text-text' : 'text-text-muted'
-                        }`}
-                      >
-                        {when.time}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-sm text-text-muted">TBC</span>
-                  )}
-                </p>
-                {summary ? (
-                  <p className="flex items-center gap-2 text-sm text-text sm:mt-2.5">
-                    <WeatherIcon
-                      conditionCode={summary.conditionCode}
-                      className="h-4 w-4 shrink-0 text-text-muted"
-                    />
-                    <span className="sr-only">
-                      {sessionWeatherLine(summary, { units })}
-                    </span>
-                    {/* Stacked on a phone: "Showers 11°C" on one line is
-                        wider than the column and ran over the start time. */}
-                    <span
-                      className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-2"
-                      aria-hidden="true"
-                    >
-                      <span>{weatherWord(summary)}</span>
-                      <span className="gpp-mono text-xs text-text-muted sm:text-sm sm:text-text">
-                        {temperatureFigure(
-                          Math.round(summary.temperatureC),
-                          units,
-                        )}
-                      </span>
-                    </span>
-                  </p>
-                ) : (
-                  // Holds the row's height, so a forecast arriving for one
-                  // session does not make the board taller than the others.
-                  <p
-                    className="hidden h-5 sm:mt-2.5 sm:block"
-                    aria-hidden="true"
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
+                {weather!.attribution.name}
+              </a>
+              {weather!.isStale ? ' (last available)' : null}
+            </span>
+          ) : null}
+        </p>
+        {showToggle ? (
+          <WeatherTimeToggle
+            showViewerTime={showViewerTime}
+            onTimeViewChange={setInViewerTime}
+          />
+        ) : null}
       </div>
+
+      <ol className="mt-2 grid gap-1.5 sm:grid-cols-5 sm:gap-2">
+        {scheduleRows(race).map((row) => {
+          const isLock = row.startAt !== undefined && row.startAt === lockAt;
+          const session = sessionWindows.find(
+            (candidate) => candidate.startsAt === row.startAt,
+          );
+          const started = row.startAt !== undefined && row.startAt <= now;
+          const past = started && (!session || session.endsAt <= now);
+          const live = started && !past;
+          const summary =
+            forecast && session && !past
+              ? summarizeSessionWindow(forecast, session)
+              : null;
+          const when =
+            row.startAt === undefined
+              ? null
+              : dayAndTime(row.startAt, activeTimeZone);
+          const badge = isLock
+            ? 'Next lock'
+            : live
+              ? 'Live'
+              : row.scored && !started
+                ? 'Picks'
+                : null;
+          return (
+            <li
+              key={row.key}
+              className={`gpp-hero-session night-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-2 sm:flex sm:flex-col sm:items-start sm:py-3 lg:px-4 ${
+                isLock ? 'night-you' : ''
+              } ${past ? 'bg-panel-deep! [&_*]:!text-text-muted' : ''}`}
+            >
+              <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-tight font-bold text-text">
+                {row.label}
+                {badge ? (
+                  <span
+                    className={`rounded-sm px-1.5 py-0.5 text-xs font-black whitespace-nowrap ${
+                      isLock
+                        ? 'bg-ink text-text-on-accent'
+                        : live
+                          ? 'bg-text text-ink'
+                          : 'bg-ink text-text'
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                ) : null}
+                {past ? <span className="sr-only">Has run</span> : null}
+              </p>
+              <p className="col-start-2 row-start-1 flex items-baseline gap-1.5 whitespace-nowrap tabular-nums sm:mt-auto sm:pt-2">
+                {when ? (
+                  <>
+                    <span className="text-sm text-text-muted">{when.day}</span>
+                    <span
+                      className={`text-xl leading-none font-black tracking-tight lg:text-3xl ${
+                        row.scored ? 'text-text' : 'text-text-muted'
+                      }`}
+                    >
+                      {when.time}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-sm text-text-muted">TBC</span>
+                )}
+              </p>
+              {summary ? (
+                <p className="col-span-2 flex items-center gap-1.5 text-sm text-text sm:mt-1.5">
+                  <WeatherIcon
+                    conditionCode={summary.conditionCode}
+                    className="h-4 w-4 shrink-0"
+                  />
+                  <span className="sr-only">
+                    {sessionWeatherLine(summary, { units })}
+                  </span>
+                  <span aria-hidden="true">
+                    {weatherWord(summary)}{' '}
+                    {temperatureFigure(Math.round(summary.temperatureC), units)}
+                  </span>
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
 
 /**
- * The weekend's news, a band each. A story about one team wears that team's
- * colour as its field; a story about the tyres or the venue stays on the page
- * surface. The text lives on the race page, so each band links into its card.
+ * The weekend's news: a picture of who each story is about (`NewsArt`), and
+ * the headline. The text lives on the race page, so each links into its card.
  */
 function HeroNews({
   place,
@@ -569,6 +533,7 @@ function HeroNews({
   racePath,
   total,
   items,
+  drivers,
   now,
 }: {
   place: string;
@@ -576,6 +541,7 @@ function HeroNews({
   racePath: string;
   total: number;
   items: LandingNews['items'];
+  drivers: readonly NewsDriver[];
   now: number;
 }) {
   function track(target: string) {
@@ -586,92 +552,51 @@ function HeroNews({
   }
 
   return (
-    <section
-      aria-labelledby="landing-hero-news"
-      className="relative pb-8 lg:pb-6 lg:[grid-area:news]"
-    >
-      <div className="mt-8 mb-2.5 flex items-baseline justify-between gap-4 lg:mt-0">
-        <h2
-          id="landing-hero-news"
-          className="gpp-mono text-xs font-medium text-text-muted"
-        >
+    <section aria-labelledby="landing-hero-news" className="mt-8">
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <h2 id="landing-hero-news" className="text-xl font-black text-text">
           {place} news
         </h2>
         <Link
           to={racePath}
           hash="weekend-news"
-          className="gpp-mono text-xs text-text underline decoration-border-strong underline-offset-4 hover:text-accent hover:decoration-accent"
+          className="night-link inline-flex min-h-11 items-center text-sm font-bold"
           onClick={() => track('writeup')}
         >
           {total === 1 ? 'Read the story' : `All ${total} stories`}
         </Link>
       </div>
-      <ol className="grid gap-1">
-        {items.map((item, index) => {
-          const fill = item.team ? TEAM_COLORS[item.team] : undefined;
-          const readable = fill ? readableTeamFill(fill) : null;
-          const style = readable
-            ? ({
-                '--band-fill': readable.fill,
-                '--band-ink': readable.ink,
-                animationDelay: `${120 + index * 50}ms`,
-              } as CSSProperties)
-            : ({ animationDelay: `${120 + index * 50}ms` } as CSSProperties);
-          const eyebrow = [item.driverCodes.slice(0, 3).join(' '), item.team]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <li
-              key={item.key}
-              className="gpp-hero-band max-sm:[&:nth-child(n+4)]:hidden"
-              style={style}
+      <ol className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {items.map((item) => (
+          <li key={item.key} className="max-sm:[&:nth-child(n+4)]:hidden">
+            <Link
+              to={racePath}
+              hash={`news-${item.key}`}
+              className="group flex items-start gap-3 lg:flex-col"
+              onClick={() => track('headline')}
             >
-              <Link
-                to={racePath}
-                hash={`news-${item.key}`}
-                className={`gpp-hero-band-link flex flex-col justify-center px-4 py-3 ${
-                  fill ? 'gpp-hero-band-team' : 'bg-surface-elevated text-text'
-                }`}
-                onClick={() => track('headline')}
-              >
-                {/* Who the story is about, when it names anyone. A story
-                    about the tyres or the venue has no line here rather than
-                    an empty cell. */}
-                {eyebrow || item.affectsPicks ? (
-                  <span className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {eyebrow ? (
-                      <span className="gpp-mono text-xs font-semibold tracking-wide">
-                        {eyebrow}
-                      </span>
-                    ) : null}
-                    {/* The one thing a player needs from a headline before
-                        reading it. Page-on-ink in a band of any colour, like
-                        the slot badge on a picked driver. */}
-                    {item.affectsPicks ? (
-                      <span className="gpp-mono rounded-xs bg-page px-1.5 text-[0.6875rem] whitespace-nowrap text-text">
-                        Affects picks
-                      </span>
-                    ) : null}
+              <NewsArt headline={item.headline} drivers={drivers} />
+              <span className="min-w-0">
+                {/* The one thing a player needs from a headline before
+                    reading it. */}
+                {item.affectsPicks ? (
+                  <span className="mb-1 block w-fit rounded-sm bg-text px-1.5 py-0.5 text-xs font-black text-ink">
+                    Affects picks
                   </span>
                 ) : null}
-                <span className="text-[0.9375rem] leading-snug font-semibold text-pretty">
+                <span className="block leading-snug font-bold text-pretty text-text group-hover:text-accent">
                   {item.headline}
                 </span>
-                {/* Full ink, no opacity: `readableTeamFill` holds 4.5:1 only
-                    at full strength, and Williams' source line fell to 3.3:1
-                    at 75%. Size and face set it apart instead. */}
-                <span
-                  className={`gpp-mono mt-1 text-xs ${fill ? '' : 'text-text-muted'}`}
-                >
+                <span className="mt-1 block text-xs text-text-muted">
                   {item.sourceName}
                   {item.sourcePublishedAt ? (
                     <> · {publishedAgo(item.sourcePublishedAt, now)}</>
                   ) : null}
                 </span>
-              </Link>
-            </li>
-          );
-        })}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ol>
     </section>
   );
@@ -700,7 +625,7 @@ export function ScrollToPicksCta({ targetId }: { targetId: string }) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
       <a
         href={`#${targetId}`}
-        className={`${primaryButtonStyles('md')} max-sm:w-full max-sm:justify-center`}
+        className={`${primaryButtonStyles('lg')} max-sm:w-full`}
         // Suppresses the duplicate CTA in the app header while this page owns
         // the action (see `.gpp-public-header-cta` in styles.css). The header
         // button takes it back the moment this scrolls away.
@@ -712,7 +637,6 @@ export function ScrollToPicksCta({ targetId }: { targetId: string }) {
         }
       >
         Make your picks
-        <ArrowRight size={20} aria-hidden="true" />
       </a>
     </div>
   );
@@ -724,7 +648,7 @@ export function ScrollToPicksCta({ targetId }: { targetId: string }) {
  */
 export function BrowseRacesCta() {
   return (
-    <Button asChild variant="primary" size="md" rightIcon={ArrowRight}>
+    <Button asChild variant="primary" size="lg" className="max-sm:w-full">
       <Link to="/races">See the race calendar</Link>
     </Button>
   );

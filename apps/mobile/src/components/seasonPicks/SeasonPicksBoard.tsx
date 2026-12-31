@@ -1,4 +1,3 @@
-import { RankMarker } from '../ui/RankMarker';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import { seasonPicksBoardStatus } from '@grandprixpicks/shared/seasonPicksSurfaces';
 import type { FunctionReturnType } from 'convex/server';
@@ -19,7 +18,6 @@ import { Avatar } from '../ui/Avatar';
 import { CHROME_END_PADDING } from '../ui/TabChrome';
 import { EmptyState } from '../ui/EmptyState';
 import { LoadingScreen } from '../ui/LoadingScreen';
-import { Numeral } from '../ui/Numeral';
 
 type Board = NonNullable<
   FunctionReturnType<typeof api.seasonPicks.getSeasonPicksBoard>
@@ -100,7 +98,7 @@ export function SeasonPicksBoard({
         <View>
           {header}
           {board && board.entries.length > 0 ? (
-            <Text className="text-muted mb-2 text-sm">
+            <Text className="text-foreground mb-2 text-center text-[15px] font-bold">
               {seasonPicksBoardStatus(board)}
             </Text>
           ) : null}
@@ -153,40 +151,44 @@ const SeasonPicksRow = memo(function SeasonPicksRow({
       })}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`flex-row items-center gap-2.5 px-1 py-2.5 ${
-        selected ? 'bg-row-hover' : isViewer ? 'bg-accent-muted' : 'bg-row'
+      className={`min-h-[60px] flex-row items-center gap-2.5 px-3 py-2 active:opacity-80 ${
+        isViewer ? 'bg-accent' : selected ? 'bg-surface-hover' : 'bg-row-hover'
       }`}
       disabled={!username}
       onPress={username ? () => onPressRow(username) : undefined}
     >
-      <RankMarker rank={entry.rank} isViewer={isViewer} />
-      <Avatar imageUrl={entry.avatarUrl} name={name} size="sm" />
+      <Text
+        className={`w-9 text-center text-[22px] font-black ${isViewer ? 'text-ink' : 'text-foreground'}`}
+        maxFontSizeMultiplier={1.1}
+        numberOfLines={1}
+      >
+        {entry.rank ?? '–'}
+      </Text>
+      <Avatar imageUrl={entry.avatarUrl} name={name} size="md" />
       <View className="min-w-0 flex-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={1}
-          >
-            {name}
-          </Text>
-          {isViewer ? (
-            <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-              You
-            </Text>
-          ) : null}
-        </View>
-        <Text className="text-muted mt-px text-xs" numberOfLines={1}>
-          {codes.map((code, index) => `P${index + 1} ${code}`).join('  ')}
+        <Text
+          className={`text-[17px] leading-[21px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}
+          numberOfLines={1}
+        >
+          {name}
+        </Text>
+        <Text
+          className={`text-[14px] leading-[18px] font-bold ${isViewer ? 'text-ink' : 'text-muted'}`}
+          numberOfLines={1}
+        >
+          {codes.join(' ')}
         </Text>
       </View>
-      <View className="min-w-11 items-end">
-        <Numeral variant="small">{points === null ? '–' : points}</Numeral>
-        <Text className="text-muted text-xs font-medium">pts</Text>
-      </View>
+      <Text
+        className={`min-w-11 text-right text-[22px] font-black ${isViewer ? 'text-ink' : 'text-foreground'}`}
+        maxFontSizeMultiplier={1.1}
+      >
+        {points === null ? '–' : points}
+      </Text>
     </Pressable>
   );
 });
 
 function RowSeparator() {
-  return <View className="ml-[52px] h-px bg-border" />;
+  return <View className="h-[3px] bg-ink" />;
 }

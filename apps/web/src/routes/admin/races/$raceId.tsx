@@ -376,7 +376,7 @@ function AdminRaceDetailPage() {
     return (
       <div className="min-h-screen bg-page">
         <div className="mx-auto max-w-4xl px-4 py-6">
-          <p className="text-white">Race not found</p>
+          <p className="text-text">Race not found</p>
         </div>
       </div>
     );
@@ -594,7 +594,7 @@ function AdminRaceDetailPage() {
         <div className="rounded-sm border border-border bg-surface p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-2">
             <Trophy className="h-5 w-5 text-yellow-400" />
-            <h2 className="text-xl font-semibold text-white">
+            <h2 className="text-xl font-semibold text-text">
               {existingResult ? 'Update Results' : 'Publish Results'}
             </h2>
           </div>

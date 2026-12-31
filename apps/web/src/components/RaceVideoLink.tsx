@@ -19,10 +19,12 @@ export function RaceVideoLink({
   videoId,
   kind,
   raceSlug,
+  className = '',
 }: {
   videoId: string | undefined;
   kind: VideoKind;
   raceSlug?: string;
+  className?: string;
 }) {
   if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
     return null;
@@ -33,7 +35,7 @@ export function RaceVideoLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${VIDEO_LABELS[kind]} on YouTube (opens in a new tab)`}
-      className="gpp-touch-target inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+      className={`gpp-touch-target night-link inline-flex items-center gap-1.5 text-sm ${className}`}
       onClick={() =>
         captureAnalyticsEvent('race_video_clicked', {
           video_id: videoId,

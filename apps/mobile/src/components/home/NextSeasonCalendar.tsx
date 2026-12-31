@@ -12,11 +12,16 @@ import type {
   RootTabParamList,
 } from '../../navigation/types';
 import { useMobileConfig } from '../../providers/mobile-config';
-import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
+import {
+  nightPanel,
+  nightPanelRow,
+  nightPanelRowDivider,
+} from '../night/classes';
+import { NightButton } from '../night/NightButton';
+import { NightTitle } from '../ui/Night';
 import { SprintBadge } from '../ui/SprintBadge';
 import { FlagImage } from '../ui/FlagImage';
-import { Ionicons } from '../ui/Ionicons';
 
 /** Enough to answer "when does it start, and what comes next". */
 const ROUNDS_SHOWN = 5;
@@ -51,53 +56,50 @@ export function NextSeasonCalendar() {
   }
 
   return (
-    <View className="border-b border-ink bg-row">
-      <View className="px-4 pt-4 pb-1">
-        <Text accessibilityRole="header" className="text-muted text-xs">
-          {current.season} calendar
-        </Text>
-      </View>
-      {rounds.map((race) => {
-        const name = race.name.replace(/ Grand Prix$/, ' GP');
-        const date = safeFormatDate(
-          new Date(race.weekendStart),
-          settings.locale,
-          {
-            day: 'numeric',
-            month: 'short',
-            timeZone: getRaceTimeZoneFromSlug(race.slug) ?? 'UTC',
-          },
-        );
-        return (
-          <Pressable
-            accessibilityLabel={`${name}${race.hasSprint ? ', sprint weekend' : ''}, ${date}`}
-            accessibilityRole="link"
-            className="min-h-11 flex-row items-center gap-3 border-t border-border px-4 py-2 active:bg-row-hover"
-            key={race.slug}
-            onPress={() =>
-              navigation.navigate('RaceDetail', { raceSlug: race.slug })
-            }
-          >
-            <FlagImage raceSlug={race.slug} />
-            <Text
-              className="text-foreground min-w-0 flex-1 text-sm"
-              numberOfLines={1}
+    <View className="gap-2">
+      <NightTitle compact>{current.season} calendar</NightTitle>
+      <View className={nightPanel}>
+        {rounds.map((race, index) => {
+          const name = race.name.replace(/ Grand Prix$/, ' GP');
+          const date = safeFormatDate(
+            new Date(race.weekendStart),
+            settings.locale,
+            {
+              day: 'numeric',
+              month: 'short',
+              timeZone: getRaceTimeZoneFromSlug(race.slug) ?? 'UTC',
+            },
+          );
+          return (
+            <Pressable
+              accessibilityLabel={`${name}${race.hasSprint ? ', sprint weekend' : ''}, ${date}`}
+              accessibilityRole="link"
+              className={`${nightPanelRow} active:bg-row-hover ${index > 0 ? nightPanelRowDivider : ''}`}
+              key={race.slug}
+              onPress={() =>
+                navigation.navigate('RaceDetail', { raceSlug: race.slug })
+              }
             >
-              {name}
-            </Text>
-            {race.hasSprint ? <SprintBadge /> : null}
-            <Text className="text-muted w-14 text-right text-xs">{date}</Text>
-          </Pressable>
-        );
-      })}
-      <Pressable
-        accessibilityRole="link"
-        className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-row-hover"
+              <FlagImage raceSlug={race.slug} />
+              <Text
+                className="text-foreground min-w-0 flex-1 text-[17px] font-black"
+                numberOfLines={1}
+              >
+                {name}
+              </Text>
+              {race.hasSprint ? <SprintBadge /> : null}
+              <Text className="text-foreground text-right text-[16px] font-bold">
+                {date}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <NightButton
+        label="Full calendar"
         onPress={() => rootNav.navigate('MoreTab', { screen: 'Races' })}
-      >
-        <Text className="text-xs font-semibold text-accent">Full calendar</Text>
-        <Ionicons color={colors.accent} name="arrow-forward" size={12} />
-      </Pressable>
+        tone="dark"
+      />
     </View>
   );
 }

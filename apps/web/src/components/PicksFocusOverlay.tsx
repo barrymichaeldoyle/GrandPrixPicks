@@ -184,7 +184,7 @@ export function PicksFocusOverlay({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="flex h-full w-full flex-col bg-page outline-none sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:overflow-hidden sm:rounded-lg sm:border sm:border-border"
+            className="flex h-full w-full flex-col bg-page outline-none sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:overflow-hidden sm:rounded-2xl sm:border sm:border-ink"
             // One gesture that works at both sizes: a small rise on the way in
             // and a settle back on the way out. The panel is the whole screen
             // on a phone, where anything larger reads as the page itself
@@ -202,17 +202,17 @@ export function PicksFocusOverlay({
             {/* A div, not a <header>: outside a sectioning element a header
                 is the page's banner landmark, so the dialog announced a second
                 one. The dialog is already named by the h2 below. */}
-            <div className="night-field flex shrink-0 items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-3 pt-3 sm:px-6 sm:pt-5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="min-w-0">
                   <h2
                     id={titleId}
-                    className="text-lg leading-tight font-black text-white uppercase italic sm:text-xl"
+                    className="text-2xl leading-tight font-black tracking-tight text-text sm:text-3xl"
                   >
                     {title}
                   </h2>
                   {subtitle ? (
-                    <p className="mt-1 text-xs text-white sm:text-sm">
+                    <p className="text-sm font-semibold text-text-muted">
                       {subtitle}
                     </p>
                   ) : null}
@@ -223,9 +223,9 @@ export function PicksFocusOverlay({
                 onClick={requestClose}
                 aria-label="Close"
                 data-testid="picks-focus-close"
-                className="grid size-11 shrink-0 place-items-center rounded-sm text-white transition-colors hover:bg-black/20"
+                className="night-btn night-btn-dark size-12 shrink-0 rounded-full! p-0!"
               >
-                <X size={20} aria-hidden />
+                <X size={20} strokeWidth={3} aria-hidden />
               </button>
             </div>
             {/* No bottom padding on mobile: a sticky bottom bar (H2H submit) can't

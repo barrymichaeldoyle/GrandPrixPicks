@@ -1,93 +1,66 @@
 import { hasProfile } from '@grandprixpicks/shared/displayName';
-import { formatWeekendCount } from '@grandprixpicks/shared/counts';
+// Manual memo on purpose: mobile has no React Compiler.
+// oxlint-disable-next-line no-restricted-imports
+import { memo } from 'react';
+
 import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
 import { standingDetail } from '../lib/standings';
-import { RankMarker } from './ui/RankMarker';
-import { Pressable, Text, View } from '../tw';
-import { Avatar } from './ui/Avatar';
-import { Numeral } from './ui/Numeral';
+import type { NightPlayer } from './night/Helmet';
+import { TrackLane, trackProgress } from './night/TrackLane';
 
-type Standing = {
+export type Standing = NightPlayer & {
   rank: number;
   username: string;
   displayName?: string;
-  avatarUrl?: string;
   points: number;
-  raceCount?: number;
   isViewer?: boolean;
 };
 
-export function StandingRow({
+/**
+ * One player's lane on a board, with what VoiceOver says about it. Lanes sit
+ * in a `nightTrack`, or in a list drawn as one.
+ */
+export const StandingRow = memo(function StandingRow({
   entry,
   leaderPoints,
+  from = 0,
   final = false,
-  selected = false,
+  selected,
+  last = false,
   onPress,
 }: {
   entry: Standing;
   leaderPoints?: number;
+  /** Points at the left end of the lane. See `trackProgress`. */
+  from?: number;
   final?: boolean;
+  /** Open in the column beside the board. */
   selected?: boolean;
-  onPress: () => void;
+  last?: boolean;
+  /** Takes the username, so a list can pass one stable function. */
+  onPress: (username: string) => void;
 }) {
   const name = entry.displayName ?? entry.username;
-  const detail = standingDetail(entry.rank, entry.points, leaderPoints, final);
-  const subline = [
-    detail,
-    !detail && entry.raceCount ? formatWeekendCount(entry.raceCount) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const canOpen = hasProfile(entry.username);
-  const fill = selected
-    ? 'bg-panel'
-    : entry.isViewer
-      ? 'bg-accent-muted'
-      : entry.rank === 1
-        ? 'bg-row-hover'
-        : 'bg-row';
   return (
-    <Pressable
-      accessible
-      accessibilityRole={canOpen ? 'button' : 'text'}
-      accessibilityLabel={leaderboardRowLabel({ ...entry, name, subline })}
-      accessibilityState={{ selected }}
-      disabled={!canOpen}
-      onPress={onPress}
-      className={`min-h-14 flex-row items-center gap-2.5 px-3 py-2.5 active:bg-row-hover ${fill}`}
-    >
-      <RankMarker rank={entry.rank} isViewer={entry.isViewer} />
-      <Avatar imageUrl={entry.avatarUrl} name={name} size="sm" />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={2}
-          >
-            {name}
-          </Text>
-          {entry.isViewer ? (
-            <Text className="text-xs font-bold text-accent">You</Text>
-          ) : null}
-        </View>
-        {subline ? (
-          <Text
-            className={
-              final && entry.rank === 1
-                ? 'text-xs font-semibold text-accent'
-                : 'text-muted text-xs'
-            }
-          >
-            {subline}
-          </Text>
-        ) : null}
-      </View>
-      <View className="items-end">
-        <Numeral variant={entry.rank === 1 ? 'large' : 'body'}>
-          {entry.points}
-        </Numeral>
-        <Text className="text-muted text-xs">pts</Text>
-      </View>
-    </Pressable>
+    <TrackLane
+      accessibilityLabel={leaderboardRowLabel({
+        ...entry,
+        name,
+        subline: standingDetail(entry.rank, entry.points, leaderPoints, final),
+      })}
+      isViewer={entry.isViewer}
+      last={last}
+      mood={entry.rank <= 3 ? 'happy' : 'ok'}
+      name={name}
+      onPress={
+        // A player without a username has no profile to open.
+        hasProfile(entry.username) ? () => onPress(entry.username) : undefined
+      }
+      player={entry}
+      points={entry.points}
+      progress={trackProgress(entry.points, leaderPoints ?? entry.points, from)}
+      rank={entry.rank}
+      selected={selected}
+    />
   );
-}
+});

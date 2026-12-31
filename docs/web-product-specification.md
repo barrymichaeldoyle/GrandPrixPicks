@@ -271,6 +271,8 @@ Requirements:
 - H2H selections can be revised until the relevant session locks;
 - the first complete selection may save automatically when the final matchup is
   chosen, as indicated by the web interaction;
+- on the dashboard, a first entry ends on "You're in!" (`PicksDone`), which the
+  player closes with Done;
 - every matchup the session's Top 5 answers starts out selected (a driver in
   the Top 5 beats a team-mate outside it; of two team-mates in it, the higher
   slot wins). The duel sequence only asks the rest, the picks strip shows the

@@ -30,17 +30,15 @@ export function ProseFold({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className="font-title flex min-h-11 w-full items-center justify-between gap-3 border-y border-border text-left text-lg font-semibold text-text sm:hidden"
+        className="night-row flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-lg leading-tight font-black sm:hidden"
       >
         {title}
         <ChevronDown
-          className={`h-5 w-5 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`size-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden
         />
       </button>
-      <h2 className="font-title hidden text-2xl font-semibold text-text sm:block">
-        {title}
-      </h2>
+      <h2 className="gpp-display-h2 hidden sm:block">{title}</h2>
       <div id={id} className={open ? '' : 'max-sm:hidden'}>
         {children}
       </div>

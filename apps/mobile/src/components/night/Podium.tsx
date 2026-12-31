@@ -1,4 +1,5 @@
 import type { HelmetMood } from '@grandprixpicks/shared/gridArt';
+import type { ReactElement, ReactNode } from 'react';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -72,6 +73,7 @@ export const PodiumSlot = memo(function PodiumSlot({
   spotlight = false,
   onPress,
   accessibilityLabel,
+  renderHelmet,
 }: {
   position: number;
   driver?: PodiumDriver | null;
@@ -83,11 +85,22 @@ export const PodiumSlot = memo(function PodiumSlot({
   spotlight?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** Wraps the helmet, so the picker can fly it in from the tray. */
+  renderHelmet?: (helmet: ReactElement) => ReactNode;
 }) {
   const team = driver ? getTeamFill(driver.team) : null;
   const next = state === 'next';
   const fill = team?.fill ?? (next ? colors.accent : EMPTY_FILL);
   const ink = team?.ink ?? (next ? colors.ink : colors.textMuted);
+
+  const helmet = driver ? (
+    <DriverHelmet
+      code={driver.code}
+      mood={driver.mood}
+      size="100%"
+      team={driver.team}
+    />
+  ) : null;
 
   const content = (
     <>
@@ -110,14 +123,7 @@ export const PodiumSlot = memo(function PodiumSlot({
         }}
       >
         {next ? <Spotlight /> : null}
-        {driver ? (
-          <DriverHelmet
-            code={driver.code}
-            mood={driver.mood}
-            size="100%"
-            team={driver.team}
-          />
-        ) : null}
+        {helmet && renderHelmet ? renderHelmet(helmet) : helmet}
       </View>
       <Slab
         color={fill}

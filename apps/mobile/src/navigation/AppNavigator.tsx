@@ -27,6 +27,7 @@ import { PublicProfileScreen } from '../screens/PublicProfileScreen';
 import { RaceDetailScreen } from '../screens/RaceDetailScreen';
 import { RacesScreen } from '../screens/RacesScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { YourCarScreen } from '../screens/YourCarScreen';
 import { FeedScreen } from '../screens/feed/FeedScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { flushPendingPushRoute } from '../lib/pushRouting';
@@ -123,6 +124,8 @@ function useNavigationTheme(): Theme {
 }
 
 const RACE_DETAIL_OPTIONS = { title: 'Race' };
+/** Draws its own header, under the lamps. */
+const YOUR_CAR_OPTIONS = { headerShown: false, title: 'Your car' };
 
 function followListOptions({
   route,
@@ -175,6 +178,11 @@ function HomeStackNavigator() {
         name="RaceDetail"
         options={RACE_DETAIL_OPTIONS}
       />
+      <HomeStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
+      />
     </HomeStack.Navigator>
   );
 }
@@ -199,6 +207,11 @@ function LeaderboardStackNavigator() {
         component={FollowListScreen}
         name="FollowList"
         options={followListOptions}
+      />
+      <LeaderboardStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
       />
     </LeaderboardStack.Navigator>
   );
@@ -239,6 +252,11 @@ function MoreStackNavigator() {
         component={FollowListScreen}
         name="FollowList"
         options={followListOptions}
+      />
+      <MoreStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
       />
     </MoreStack.Navigator>
   );

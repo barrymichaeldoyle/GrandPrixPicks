@@ -4,6 +4,9 @@ import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { FlatList as NativeFlatList } from 'react-native';
 
+import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+import { nightRow, nightRowNext } from '../components/night/classes';
+import { placeName, weekendDates } from '../lib/raceNames';
 import { SprintBadge } from '../components/ui/SprintBadge';
 import { FlagImage } from '../components/ui/FlagImage';
 import { Ionicons } from '../components/ui/Ionicons';
@@ -76,55 +79,57 @@ export function RacesScreen() {
         }, 50);
       }}
       ref={listRef}
-      style={{ backgroundColor: colors.page, flex: 1 }}
-      ItemSeparatorComponent={RowSeparator}
+      style={{ flex: 1 }}
       keyExtractor={(race) => race.slug}
       renderItem={({ item: race }) => {
         const isNext = race.slug === nextSlug;
         const isPast = new Date(race.weekendStart).getTime() <= now;
         return (
           <Pressable
-            accessibilityLabel={`Round ${race.round}, ${race.name}${race.hasSprint ? ', sprint weekend' : ''}${isNext ? ', next race' : ''}`}
+            accessibilityLabel={`Round ${race.round}, ${race.name}, ${formatShortDate(race.weekendStart)}${race.hasSprint ? ', sprint weekend' : ''}${isNext ? ', next race' : ''}`}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 bg-row px-3 py-3 active:opacity-70"
+            className={
+              isNext
+                ? `${nightRowNext} active:opacity-80`
+                : `${nightRow} active:opacity-80`
+            }
             onPress={() =>
               navigation.navigate('RaceDetail', { raceSlug: race.slug })
             }
+            style={{ marginBottom: 8, minHeight: 64 }}
           >
             <FlagImage raceSlug={race.slug} />
-            <View className="flex-1 gap-0.5">
-              <View className="flex-row flex-wrap items-center gap-2">
-                <Text className="text-muted text-xs">Round {race.round}</Text>
-                {race.hasSprint ? <SprintBadge /> : null}
-              </View>
+            <View className="min-w-0 flex-1 pl-0.5">
               <Text
-                className={`text-[15px] font-semibold ${isPast ? 'text-muted' : 'text-foreground'}`}
+                className={`text-[19px] leading-[23px] font-black ${
+                  isNext
+                    ? 'text-ink'
+                    : isPast
+                      ? 'text-muted'
+                      : 'text-foreground'
+                }`}
                 numberOfLines={2}
               >
-                {race.name}
+                {placeName(race.name)}
+              </Text>
+              <Text
+                className={`text-[15px] leading-[19px] font-bold ${isNext ? 'text-ink' : 'text-muted'}`}
+              >
+                {weekendDates(
+                  race.weekendStart,
+                  getCircuitForRace(race.slug)?.timeZone,
+                )}
               </Text>
             </View>
-            <View className="items-end gap-0.5">
-              {isNext ? (
-                <Text className="text-xs font-bold text-accent">Next</Text>
-              ) : null}
-              <Text className="text-muted text-xs">
-                {formatShortDate(race.weekendStart)}
-              </Text>
-            </View>
+            {race.hasSprint ? <SprintBadge /> : null}
             <Ionicons
-              color={colors.textMuted}
+              color={isNext ? colors.ink : colors.textMuted}
               name="chevron-forward"
-              size={16}
+              size={18}
             />
           </Pressable>
         );
       }}
     />
   );
-}
-
-/** Module scope: an inline component type remounted every separator per render. */
-function RowSeparator() {
-  return <View className="h-[3px] bg-page" />;
 }

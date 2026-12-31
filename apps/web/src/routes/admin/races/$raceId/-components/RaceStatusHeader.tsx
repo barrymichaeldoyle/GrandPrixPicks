@@ -30,7 +30,7 @@ export function RaceStatusHeader({
                   ? 'bg-amber-500/20 text-amber-400'
                   : race.status === 'cancelled'
                     ? 'bg-red-500/20 text-red-400'
-                    : 'bg-slate-500/20 text-text-muted'
+                    : 'bg-surface-hover text-text-muted'
             }`}
           >
             {race.status === 'cancelled' ? 'Called Off' : race.status}
@@ -41,7 +41,7 @@ export function RaceStatusHeader({
               <button
                 onClick={onRestore}
                 disabled={isCancelling}
-                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCancelling ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -54,7 +54,7 @@ export function RaceStatusHeader({
               <button
                 onClick={onCancel}
                 disabled={isCancelling}
-                className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCancelling ? (
                   <Loader2 size={14} className="animate-spin" />

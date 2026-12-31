@@ -37,6 +37,11 @@ interface FollowButtonProps {
    * the 88px the full button holds cost a 320px phone the name entirely.
    */
   labelOnlyOnPhone?: boolean;
+  /**
+   * A dark icon button with its label read to screen readers only. For a long
+   * list, where a yellow button on every row would drown the list itself.
+   */
+  quiet?: boolean;
 }
 
 export function FollowButton({
@@ -46,6 +51,7 @@ export function FollowButton({
   compact = false,
   iconOnlyOnPhone = false,
   labelOnlyOnPhone = false,
+  quiet = false,
 }: FollowButtonProps) {
   const { isAuthenticated } = useConvexAuth();
   const queriedIsFollowing = useQuery(
@@ -101,6 +107,38 @@ export function FollowButton({
     } catch {
       setOptimistic(null);
     }
+  }
+
+  if (quiet) {
+    const Icon = following ? (offeringUnfollow ? User : UserCheck) : UserPlus;
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') {
+            setIsHovered(true);
+          }
+        }}
+        onPointerLeave={() => {
+          setIsHovered(false);
+          setHeldSinceAction(false);
+        }}
+        onBlur={() => setHeldSinceAction(false)}
+        className={`night-btn night-btn-sm w-10 shrink-0 px-0 pointer-coarse:w-11 ${
+          following && offeringUnfollow ? 'night-btn-danger' : 'night-btn-dark'
+        }`}
+      >
+        <Icon
+          className={`h-4 w-4 ${following && !offeringUnfollow ? 'text-accent' : ''}`}
+          strokeWidth={3}
+          aria-hidden
+        />
+        <span className="sr-only">
+          {following ? (offeringUnfollow ? 'Unfollow' : 'Following') : 'Follow'}
+        </span>
+      </button>
+    );
   }
 
   const buttonClass = `${

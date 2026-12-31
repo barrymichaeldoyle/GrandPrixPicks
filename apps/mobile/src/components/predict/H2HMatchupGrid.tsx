@@ -1,9 +1,10 @@
-import { Ionicons } from '../ui/Ionicons';
+import { Pressable as RNPressable, View as RNView } from 'react-native';
 
-import { displayTeamName, getTeamColor } from '../../lib/teamColors';
+import { displayTeamName, getTeamFill } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
-
+import { Text, View } from '../../tw';
+import { DriverHelmet } from '../night/Helmet';
+import { Slab } from '../night/Slab';
 import { NationalityFlag } from '../ui/FlagImage';
 import type { H2HDuelDriver, H2HDuelMatchup } from './H2HDuelQuestion';
 
@@ -15,8 +16,9 @@ type H2HMatchupGridProps = {
 };
 
 /**
- * Every battle at once, for someone editing a saved card, where scanning beats
- * stepping. The team colour belongs to the pair, the check to the pick.
+ * Every battle at once, for someone editing a saved card or picking a season,
+ * where scanning beats stepping. The same two cards as a duel, small: the one
+ * you called smiles, the other fades.
  */
 export function H2HMatchupGrid({
   matchups,
@@ -26,11 +28,9 @@ export function H2HMatchupGrid({
 }: H2HMatchupGridProps) {
   if (matchups.length === 0) {
     return (
-      <View className="py-2">
-        <Text className="text-muted text-[13px]">
-          No team-mate battles this season.
-        </Text>
-      </View>
+      <Text className="text-foreground py-4 text-center text-[16px]">
+        No team-mate battles this season.
+      </Text>
     );
   }
 
@@ -38,31 +38,55 @@ export function H2HMatchupGrid({
     <View className="gap-2">
       {matchups.map((matchup) => {
         const selected = selections[matchup._id];
-
         return (
-          <View className="gap-1.5" key={matchup._id}>
-            <View className="flex-row items-center gap-1.5 pt-1">
-              <View
-                className="h-[5px] w-[5px] rounded-full"
-                style={{ backgroundColor: getTeamColor(matchup.team) }}
+          <RNView key={matchup._id} style={{ flexDirection: 'row', gap: 8 }}>
+            {[matchup.driver1, matchup.driver2].map((driver) => (
+              <DriverCell
+                driver={driver}
+                interactive={mode === 'interactive'}
+                key={driver._id}
+                lost={selected !== undefined && selected !== driver._id}
+                onPress={() => onSelect?.(matchup._id, driver._id)}
+                team={matchup.team}
+                won={selected === driver._id}
               />
-              <Text className="text-xs font-medium text-text-soft">
-                {displayTeamName(matchup.team)}
-              </Text>
-            </View>
-            <View className="flex-row gap-1.5">
-              {[matchup.driver1, matchup.driver2].map((driver) => (
-                <DriverCell
-                  driver={driver}
-                  isSelected={selected === driver._id}
-                  key={driver._id}
-                  mode={mode}
-                  onPress={() => onSelect?.(matchup._id, driver._id)}
-                  teamLabel={displayTeamName(matchup.team)}
-                />
-              ))}
-            </View>
-          </View>
+            ))}
+            <RNView
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+              style={{
+                alignItems: 'center',
+                bottom: 0,
+                justifyContent: 'center',
+                left: 0,
+                position: 'absolute',
+                right: 0,
+                top: 0,
+              }}
+            >
+              <RNView
+                style={{
+                  alignItems: 'center',
+                  backgroundColor: colors.accent,
+                  borderColor: colors.ink,
+                  borderRadius: 15,
+                  borderWidth: 3,
+                  height: 30,
+                  justifyContent: 'center',
+                  width: 30,
+                }}
+              >
+                <Text
+                  className="font-black text-ink"
+                  maxFontSizeMultiplier={1}
+                  style={{ fontSize: 12, lineHeight: 15 }}
+                >
+                  vs
+                </Text>
+              </RNView>
+            </RNView>
+          </RNView>
         );
       })}
     </View>
@@ -71,50 +95,68 @@ export function H2HMatchupGrid({
 
 function DriverCell({
   driver,
-  teamLabel,
-  isSelected,
-  mode,
+  team,
+  won,
+  lost,
+  interactive,
   onPress,
 }: {
   driver: H2HDuelDriver;
-  teamLabel: string;
-  isSelected: boolean;
-  mode: 'interactive' | 'readonly';
+  team: string;
+  won: boolean;
+  lost: boolean;
+  interactive: boolean;
   onPress: () => void;
 }) {
-  const isInteractive = mode === 'interactive';
-  const surname = (driver.displayName ?? driver.code).split(' ').pop();
-
+  const { fill, ink } = getTeamFill(team);
   return (
-    <Pressable
-      accessibilityLabel={`${teamLabel}, ${driver.displayName ?? driver.code}`}
-      accessibilityRole={isInteractive ? 'button' : 'text'}
-      accessibilityState={{ selected: isSelected }}
-      className={`min-h-14 flex-1 flex-row items-center gap-1 rounded-sm border px-2.5 py-2 ${isSelected ? 'border-accent bg-row-hover' : 'border-transparent bg-row'}`}
-      disabled={!isInteractive}
+    <RNPressable
+      accessibilityLabel={`${displayTeamName(team)}, ${driver.displayName ?? driver.code}`}
+      accessibilityRole={interactive ? 'button' : 'text'}
+      accessibilityState={{ selected: won }}
+      disabled={!interactive}
       onPress={onPress}
+      style={{ flex: 1, opacity: lost ? 0.4 : 1 }}
     >
-      <View className="min-w-0 flex-1 gap-1">
-        <Text className="text-sm font-semibold text-white" numberOfLines={2}>
-          {surname}
-        </Text>
-        <View className="flex-row items-center gap-1.5">
-          {driver.nationality ? (
-            <NationalityFlag code={driver.nationality} />
-          ) : null}
-          <Text className="text-xs text-text-soft">
+      {({ pressed }) => (
+        <Slab
+          color={fill}
+          depth={6}
+          faceStyle={{
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: 8,
+            justifyContent: 'center',
+            paddingHorizontal: 8,
+          }}
+          pressed={pressed}
+          radius={16}
+          style={{ minHeight: 62 }}
+        >
+          <DriverHelmet
+            code={driver.code}
+            mood={won ? 'happy' : lost ? 'sad' : 'ok'}
+            size={42}
+            team={team}
+          />
+          <Text
+            className="font-black"
+            maxFontSizeMultiplier={1.1}
+            numberOfLines={1}
+            style={{
+              color: ink,
+              fontSize: 25,
+              letterSpacing: -0.8,
+              lineHeight: 29,
+            }}
+          >
             {driver.code}
-            {driver.number != null ? ` · #${driver.number}` : ''}
           </Text>
-        </View>
-      </View>
-      {isSelected || isInteractive ? (
-        <Ionicons
-          name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-          color={isSelected ? colors.accent : colors.textMuted}
-          size={18}
-        />
-      ) : null}
-    </Pressable>
+          {driver.nationality ? (
+            <NationalityFlag code={driver.nationality} width={24} />
+          ) : null}
+        </Slab>
+      )}
+    </RNPressable>
   );
 }

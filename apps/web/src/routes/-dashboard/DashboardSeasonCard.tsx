@@ -7,10 +7,10 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Avatar } from '@/components/Avatar';
+import { Button } from '@/components/Button/Button';
 import { RaceFlag } from '@/components/RaceFlag';
 import { ShareOnXButton } from '@/components/ShareOnXButton';
 import { SharePicksButton } from '@/components/SharePicksButton';
-import { weekendCardShell } from '@/components/WeekendCardSkeleton';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 import { buildSeasonRecapShareText } from '@/lib/share';
 import { siteConfig } from '@/lib/site';
@@ -20,7 +20,7 @@ export type OffSeasonRecap = NonNullable<
 >;
 
 const LINK_CLASS =
-  'inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover pointer-coarse:min-h-11';
+  'night-link inline-flex min-h-11 items-center gap-1 text-base';
 
 /**
  * The dashboard's lead card between seasons (`docs/season-rollover.md`).
@@ -35,16 +35,11 @@ const LINK_CLASS =
  * thing.
  * The champion is named only to a viewer with no season of their own: on
  * "Your 2026 season" it is someone else's result.
- *
- * `leading` as for the picks card (`weekendCardShell`): false while the race
- * that just finished leads the page from the feed above.
  */
 export function DashboardSeasonCard({
   offSeason,
-  leading,
 }: {
   offSeason: OffSeasonRecap;
-  leading: boolean;
 }) {
   const { season, champions, viewer } = offSeason;
   const username = viewer?.username ?? null;
@@ -55,89 +50,71 @@ export function DashboardSeasonCard({
 
   return (
     <section
-      className={weekendCardShell(leading)}
+      className="pb-8 text-center md:pb-4"
       aria-labelledby="dashboard-season-title"
       data-testid="dashboard-season-card"
     >
-      <div className="night-field p-4 sm:p-5">
-        {/* `h1` for the reason the picks card gives: with no weekend on the
-            page, the season is the page's subject. */}
-        <h1
-          id="dashboard-season-title"
-          className="text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
-        >
-          {viewer ? `Your ${season} season` : `${season} season`}
-        </h1>
-      </div>
+      {/* `h1`: with no weekend on the page, the season is its subject. */}
+      <h1 id="dashboard-season-title" className="night-title">
+        {viewer ? `Your ${season} season` : `${season} season`}
+      </h1>
 
-      <dl className="grid gap-1 bg-page py-1 [&>div]:bg-row">
+      <dl className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-x-10 gap-y-5">
         {/* The champion stands in for a season of the viewer's own: a player
             who scored gets their own figures instead. */}
         {viewer === null && champions.length > 0 ? (
-          <Row label={champions.length > 1 ? 'Champions' : 'Champion'}>
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Fact label={champions.length > 1 ? 'Champions' : 'Champion'}>
+            <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               {champions.map((champion) => (
                 <ChampionName key={champion.userId} {...champion} />
               ))}
             </span>
-          </Row>
+          </Fact>
         ) : null}
         {viewer ? (
           <>
             {viewer.rank === null ? null : (
-              <Row label="Rank">
-                <span className="gpp-mono text-text">
-                  P{viewer.rank}
-                  <span className="text-text-muted"> of {viewer.players}</span>
-                </span>
-              </Row>
+              <Fact label="Rank">
+                P{viewer.rank}
+                <span className="text-text-muted"> of {viewer.players}</span>
+              </Fact>
             )}
-            <Row label="Points">
-              <span className="gpp-mono font-semibold text-accent">
-                {viewer.points}
-              </span>
-            </Row>
+            <Fact label="Points">{viewer.points}</Fact>
             {bestWeekend ? (
-              <Row label="Best weekend">
-                <span className="flex min-w-0 items-center justify-between gap-3">
-                  <Link
-                    to="/races/$raceSlug"
-                    params={{ raceSlug: bestWeekend.raceSlug }}
-                    className="flex min-w-0 items-center gap-2 text-text hover:text-accent"
-                  >
-                    {bestWeekendCountry ? (
-                      <RaceFlag
-                        countryCode={bestWeekendCountry}
-                        size="sm"
-                        className="shrink-0 overflow-hidden rounded-sm border border-border"
-                      />
-                    ) : null}
-                    <span className="truncate">{bestWeekend.raceName}</span>
-                  </Link>
-                  <span className="gpp-mono shrink-0 text-text">
+              <Fact label="Best weekend">
+                <Link
+                  to="/races/$raceSlug"
+                  params={{ raceSlug: bestWeekend.raceSlug }}
+                  className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 text-text hover:text-accent"
+                >
+                  {bestWeekendCountry ? (
+                    <RaceFlag countryCode={bestWeekendCountry} size="sm" />
+                  ) : null}
+                  <span>{bestWeekend.raceName}</span>
+                  <span className="text-text-muted">
                     {bestWeekend.rank !== null
                       ? `P${bestWeekend.rank} of ${bestWeekend.players}`
                       : `${bestWeekend.points} pts`}
                   </span>
-                </span>
-              </Row>
+                </Link>
+              </Fact>
             ) : null}
           </>
         ) : null}
       </dl>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+      <div className="mt-6 flex flex-col items-center gap-3">
         {viewer && username ? (
           <>
-            <Link
-              to="/p/$username/season"
-              params={{ username }}
-              search={{ season, from: undefined, fromLabel: undefined }}
-              className={LINK_CLASS}
-            >
-              View your season recap
-              <ArrowRight className="h-3 w-3" aria-hidden />
-            </Link>
+            <Button asChild size="lg" className="w-full max-w-md px-3!">
+              <Link
+                to="/p/$username/season"
+                params={{ username }}
+                search={{ season, from: undefined, fromLabel: undefined }}
+              >
+                See your season
+              </Link>
+            </Button>
             <SeasonShareButtons
               season={season}
               username={username}
@@ -151,7 +128,7 @@ export function DashboardSeasonCard({
             className={LINK_CLASS}
           >
             Full standings
-            <ArrowRight className="h-3 w-3" aria-hidden />
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
         )}
       </div>
@@ -159,11 +136,13 @@ export function DashboardSeasonCard({
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-3 border-b border-border px-4 py-2.5 text-sm last:border-b-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:px-5">
-      <dt className="text-xs text-text-muted">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
+    <div className="min-w-0">
+      <dt className="text-sm font-bold text-text-muted">{label}</dt>
+      <dd className="mt-1 text-2xl leading-tight font-black text-text">
+        {children}
+      </dd>
     </div>
   );
 }

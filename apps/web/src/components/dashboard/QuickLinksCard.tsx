@@ -46,11 +46,11 @@ const f1Links = [
 // Nav rows land at 37px from padding alone, which is short of the touch
 // target for a list people scan and tap one-handed.
 const itemClass =
-  'flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm font-medium text-text transition-colors hover:bg-surface-muted/60 hover:text-accent pointer-coarse:min-h-11';
+  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-bold text-text transition-colors hover:bg-row-hover pointer-coarse:min-h-11';
 
 export function QuickLinksCard() {
   return (
-    <nav aria-label="Quick links" className="rounded-sm bg-surface p-2">
+    <nav aria-label="Quick links" className="night-panel overflow-hidden p-2">
       <ul className="space-y-0.5">
         {gameLinks.map(({ to, label, icon: Icon }) => (
           <li key={to}>

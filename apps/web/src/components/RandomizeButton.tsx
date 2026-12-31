@@ -58,13 +58,11 @@ export function RandomizeButton({
   const needsH2H = !hasH2HPredictions;
   const dataLoading = matchups === undefined;
 
-  const label = needsTop5
-    ? 'Randomize All Predictions'
-    : 'Randomize H2H Predictions';
+  const label = needsTop5 ? 'Random picks' : 'Random team-mate picks';
 
   const description = needsTop5
-    ? 'This will randomly select your Top 5 drivers and Head-to-Head picks for all sessions this weekend. You can edit individual sessions afterwards.'
-    : 'This will randomly select your Head-to-Head picks for all sessions this weekend. You can edit individual sessions afterwards.';
+    ? 'Fills your Top 5 and team-mate picks for every session. You can change them after.'
+    : 'Fills your team-mate picks for every session. You can change them after.';
 
   async function handleConfirm() {
     if (!matchups) {
@@ -115,7 +113,7 @@ export function RandomizeButton({
     }
   }
 
-  const buttonLabel = isNarrow ? 'Randomize' : label;
+  const buttonLabel = isNarrow ? 'Random' : label;
   const button = (
     // Secondary, not primary. Randomising is a shortcut, not the action the
     // page is asking for — with both in accent it out-shouted "Pick your top
@@ -148,7 +146,7 @@ export function RandomizeButton({
           </span>
         }
         description={description}
-        confirmLabel="Randomize"
+        confirmLabel="Fill them in"
         loading={loading}
         error={error}
       />

@@ -54,11 +54,7 @@ function useNearViewport() {
 function ChartPlaceholder({ height }: { height: number }) {
   return (
     <div style={{ minHeight: height }}>
-      <div
-        aria-hidden
-        style={{ height }}
-        className="w-full rounded-lg border border-border/60 bg-surface-muted/30"
-      />
+      <div aria-hidden style={{ height }} className="w-full" />
       <noscript>
         <p className="mt-2 text-xs text-text-muted">
           The chart needs JavaScript. The same figures are in the table below.
@@ -89,19 +85,19 @@ function RoundMatrixTable({
 }) {
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer text-accent underline-offset-2 hover:underline">
+      <summary className="cursor-pointer font-bold text-accent">
         View as table
       </summary>
       <div
         role="region"
         aria-label={caption}
         tabIndex={0}
-        className="mt-2 overflow-x-auto rounded-lg border border-border"
+        className="mt-2 overflow-x-auto"
       >
         <table className="w-full border-collapse text-xs">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="bg-surface-muted/50 text-left text-text-muted">
+            <tr className="text-left text-text-muted">
               <th scope="col" className="px-2 py-2">
                 Round
               </th>
@@ -118,7 +114,7 @@ function RoundMatrixTable({
           </thead>
           <tbody>
             {rounds.map((round) => (
-              <tr key={round.round} className="border-t border-border/70">
+              <tr key={round.round} className="border-t">
                 <th scope="row" className="px-2 py-1.5 text-left font-normal">
                   {round.round}. {round.name}
                   {round.hasSprint ? ' (sprint)' : ''}
@@ -169,9 +165,9 @@ export function StandingsChartsSection({
     <section
       ref={ref}
       aria-labelledby={headingId}
-      className="mt-8 border-t border-border pt-6"
+      className="night-panel mt-6 p-4 sm:p-6"
     >
-      <h3 id={headingId} className="mb-3 text-base font-semibold text-text">
+      <h3 id={headingId} className="mb-3 text-xl font-black text-text">
         Points by round
         <span className="sr-only"> ({unit}s)</span>
       </h3>

@@ -58,7 +58,7 @@ const ogBaseUrl =
   siteConfig.url;
 
 /** Temporary shared OG image until per-page variants are finalized. */
-export const defaultOgImage = `${ogBaseUrl}/og-default.png?v=20260731`;
+export const defaultOgImage = `${ogBaseUrl}/og-default.png?v=20261231`;
 
 /**
  * Absolute URL for the site's own OG card, rendered against the next race.

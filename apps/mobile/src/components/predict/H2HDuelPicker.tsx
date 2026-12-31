@@ -2,12 +2,14 @@ import { Ionicons } from '../ui/Ionicons';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Pressable as RNPressable, View as RNView } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { useAnnounceOnIOS } from '../../lib/announce';
 import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
-import { H2HPicksBar } from '../picks/H2HPicksBar';
+import { Text, View } from '../../tw';
+import { NightButton } from '../night/NightButton';
+import { battleLabel, H2HPicksBar } from '../picks/H2HPicksBar';
 import type { H2HDuelMatchup } from './H2HDuelQuestion';
 import { H2HDuelQuestion } from './H2HDuelQuestion';
 
@@ -18,12 +20,10 @@ import { H2HDuelQuestion } from './H2HDuelQuestion';
  */
 const ADVANCE_DELAY_MS = 420;
 
-const LABEL = 'text-muted text-xs font-medium';
-
 /**
  * The eleven team-mate battles, one at a time. Port of web's `H2HDuelPicker`:
- * the picks bar is the progress (and the way back to any battle), the duel
- * card asks the question, and a finished card folds down to the bar alone.
+ * the dots are the progress (and the way back to any battle), the two cards
+ * ask the question, and a finished card folds down to every call at once.
  */
 export function H2HDuelPicker({
   matchups,
@@ -77,7 +77,6 @@ export function H2HDuelPicker({
     .map((_, index) => index)
     .filter((index) => !inferredMatchupIds?.has(matchups[index]._id));
   const askedPosition = askedIndexes.indexOf(activeIndex);
-  const inferredCount = matchups.length - askedIndexes.length;
   const previousAskedIndex = [...askedIndexes]
     .reverse()
     .find((index) => index < activeIndex);
@@ -171,6 +170,10 @@ export function H2HDuelPicker({
         candidate._id === matchup._id ||
         selections[candidate._id] !== undefined,
     );
+    if (answered) {
+      // Holds the last battle on screen for its winner, like the others.
+      setEditingIndex(activeIndex);
+    }
     timerRef.current = setTimeout(
       () =>
         answered ? setEditingIndex(null) : goToNextOpenMatchup(matchup._id),
@@ -183,80 +186,106 @@ export function H2HDuelPicker({
   }
 
   return (
-    <View>
-      <View className={collapsed ? '' : 'mb-4'}>
-        <View className="flex-row items-center justify-between gap-3">
+    <View className="gap-4">
+      {collapsed ? (
+        <>
           <View
             accessibilityLiveRegion="polite"
-            className="flex-row items-center gap-1.5"
+            className="mt-2 flex-row items-center justify-center gap-2"
           >
-            {collapsed ? (
-              <Ionicons color={colors.accent} name="checkmark" size={14} />
-            ) : null}
-            <Text className={LABEL}>{progressLabel}</Text>
-          </View>
-          {collapsed ? (
-            <Text className="text-muted text-xs">Tap one to change it</Text>
-          ) : inferredCount > 0 ? (
-            <Text className="text-muted text-xs">
-              {inferredCount} set from your Top 5
+            <Ionicons color={colors.accent} name="checkmark" size={22} />
+            <Text className="text-foreground text-[17px] font-bold">
+              {progressLabel}
             </Text>
-          ) : null}
-        </View>
-        <H2HPicksBar
-          activeIndex={collapsed ? -1 : activeIndex}
-          inferredMatchupIds={inferredMatchupIds}
-          matchups={matchups}
-          onSelectIndex={disabled ? undefined : goTo}
-          selections={selections}
-        />
-      </View>
-
-      {collapsed ? null : (
+          </View>
+          <H2HPicksBar
+            inferredMatchupIds={inferredMatchupIds}
+            matchups={matchups}
+            onSelectIndex={disabled ? undefined : goTo}
+            selections={selections}
+          />
+        </>
+      ) : (
         <>
-          <View className="rounded-xl border border-border bg-surface p-3">
-            <H2HDuelQuestion
-              disabled={disabled}
-              insight={renderInsight?.(matchup)}
-              matchup={matchup}
-              onPick={pick}
-              selectedDriverId={selections[matchup._id]}
-              showTeam
-              topFivePositions={topFivePositions}
-            />
-          </View>
-
-          <View className="mt-3 min-h-9 flex-row items-center justify-between gap-3">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{
-                disabled: previousAskedIndex === undefined,
-              }}
-              className={`min-h-11 flex-row items-center gap-1.5 pr-3 ${
-                previousAskedIndex === undefined ? 'opacity-40' : ''
-              }`}
-              disabled={previousAskedIndex === undefined}
-              hitSlop={6}
-              onPress={() => {
-                if (previousAskedIndex !== undefined) {
-                  goTo(previousAskedIndex);
-                }
-              }}
-            >
-              <Ionicons color={colors.text} name="arrow-back" size={14} />
-              <Text className="text-foreground text-sm font-medium">
-                Previous
-              </Text>
-            </Pressable>
-            <View className="flex-row items-center gap-1.5">
-              {complete ? (
-                <Ionicons color={colors.accent} name="checkmark" size={14} />
-              ) : null}
-              <Text className="text-muted text-sm">
-                {complete ? 'All team-mate picks made' : 'Pick one to continue'}
-              </Text>
+          {/* Undo, then one dot per battle: yellow once called, cream when the
+              Top 5 called it, a ring round the one on screen. Any dot opens
+              its battle. */}
+          <View className="flex-row items-center gap-2">
+            <View style={{ opacity: previousAskedIndex === undefined ? 0 : 1 }}>
+              <NightButton
+                accessibilityLabel="Previous"
+                disabled={previousAskedIndex === undefined}
+                icon="arrow-undo"
+                onPress={() => {
+                  if (previousAskedIndex !== undefined) {
+                    goTo(previousAskedIndex);
+                  }
+                }}
+                size="sm"
+                tone="dark"
+              />
             </View>
+            <View
+              accessibilityLiveRegion="polite"
+              className="min-w-0 flex-1 flex-row justify-center"
+            >
+              {matchups.map((candidate, index) => {
+                const inferred = Boolean(
+                  inferredMatchupIds?.has(candidate._id),
+                );
+                const called = selections[candidate._id] !== undefined;
+                const active = index === activeIndex;
+                return (
+                  <RNPressable
+                    accessibilityLabel={battleLabel({
+                      matchup: candidate,
+                      index,
+                      count: matchups.length,
+                      selectedId: selections[candidate._id],
+                      inferred,
+                    })}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    disabled={disabled}
+                    key={candidate._id}
+                    onPress={() => goTo(index)}
+                    style={{
+                      alignItems: 'center',
+                      flex: 1,
+                      height: 44,
+                      justifyContent: 'center',
+                      maxWidth: 30,
+                    }}
+                  >
+                    <RNView
+                      style={{
+                        backgroundColor: inferred
+                          ? colors.text
+                          : called
+                            ? colors.accent
+                            : colors.edge,
+                        borderColor: active ? colors.text : colors.ink,
+                        borderRadius: 99,
+                        borderWidth: 3,
+                        height: active ? 22 : 16,
+                        width: active ? 22 : 16,
+                      }}
+                    />
+                  </RNPressable>
+                );
+              })}
+            </View>
+            {/* As wide as the button, so the dots sit in the middle. */}
+            <View className="w-[44px]" />
           </View>
+          <H2HDuelQuestion
+            disabled={disabled}
+            insight={renderInsight?.(matchup)}
+            matchup={matchup}
+            onPick={pick}
+            selectedDriverId={selections[matchup._id]}
+            topFivePositions={topFivePositions}
+          />
         </>
       )}
     </View>

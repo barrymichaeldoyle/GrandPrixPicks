@@ -8,10 +8,8 @@ import {
 } from '@grandprixpicks/shared/ownPicks';
 import { formatLockCountdown } from '@grandprixpicks/shared/picks';
 import {
-  ArrowRight,
   BarChart3,
   ChevronLeft,
-  Clock3,
   Flag,
   Lock,
   Pencil,
@@ -25,6 +23,7 @@ import { H2HDuelFormGuide } from '@/components/H2HDuelFormGuide';
 import { H2HPickerSkeleton } from '@/components/H2HPickerSkeleton';
 import type { H2HMatchup } from '@/components/H2HMatchupGrid';
 import { NoticeCard } from '@/components/NoticeCard';
+import { PicksDone } from '@/components/PicksDone';
 import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { picksOverlayHeading } from '@/lib/picksOverlayHeading';
 import { PicksFormActionRow } from '@/components/PicksSaveStatus';
@@ -32,12 +31,10 @@ import { PracticeResultsModal } from '@/components/PracticeResultsModal';
 import { PredictionForm } from '@/components/PredictionForm/PredictionForm';
 import { RaceFlag } from '@/components/RaceFlag';
 import { TopFivePicksBar } from '@/components/TopFivePicksBar';
+import { TopFivePodium } from '@/components/TopFivePodium';
 import { UsernamePrompt } from '@/components/UsernamePrompt';
 import { WeatherSessionLine } from '@/components/weather/WeatherSessionLine';
-import {
-  weekendCardShell,
-  WeekendCardSkeleton,
-} from '@/components/WeekendCardSkeleton';
+import { WeekendCardSkeleton } from '@/components/WeekendCardSkeleton';
 import { deferUntilAfterLoad } from '@/lib/deferUntilAfterLoad';
 import { usePicksFunnel } from '@/hooks/usePicksFunnel';
 import {
@@ -55,7 +52,7 @@ import {
 } from '@/integrations/clerk/auth-curtain';
 import { useNow } from '@/lib/testing/now';
 
-import { DashboardPicksSummary } from './DashboardPicksSummary';
+import { DashboardPicksSummary, SharedTopFive } from './DashboardPicksSummary';
 import {
   getDashboardWeekendAction,
   getSessionClockState,
@@ -104,7 +101,6 @@ export function DashboardWeekendPicks({
   initialMatchups,
   initialPredictions,
   initialH2H,
-  leading = true,
 }: {
   weekend: CurrentWeekend | null | undefined;
   weather: RaceWeather | null | undefined;
@@ -114,8 +110,6 @@ export function DashboardWeekendPicks({
    *  card filled in rather than an empty one. See `./ssr`. */
   initialPredictions?: MyWeekendPredictions;
   initialH2H?: MyH2HPredictions;
-  /** False while the feed sits above this card; see `weekendCardShell`. */
-  leading?: boolean;
 }) {
   // `undefined` (no answer yet) and the pre-auth payload both land here:
   // everything below reads the weekend's per-session capabilities, and
@@ -148,7 +142,6 @@ export function DashboardWeekendPicks({
       initialMatchups={initialMatchups}
       initialPredictions={initialPredictions}
       initialH2H={initialH2H}
-      leading={leading}
     />
   );
 }
@@ -160,7 +153,6 @@ export function DashboardWeekendPicksReady({
   initialMatchups,
   initialPredictions,
   initialH2H,
-  leading,
   onModalClose,
 }: {
   weekend: CurrentWeekend;
@@ -169,7 +161,6 @@ export function DashboardWeekendPicksReady({
   initialMatchups?: H2HMatchup[];
   initialPredictions?: MyWeekendPredictions;
   initialH2H?: MyH2HPredictions;
-  leading: boolean;
   /** Render only the picker, initially open, for entry points outside Home. */
   onModalClose?: () => void;
 }) {
@@ -302,16 +293,24 @@ export function DashboardWeekendPicksReady({
     });
   }, [dispatch, actionKind, existingTop5Key]);
 
-  // The last duel saves itself, and that save is what moves the weekend to
-  // `summary` — it does not go through the form's `onSuccess`. Without this the
-  // overlay stayed open over a step that no longer renders anything, so
-  // finishing the card left an empty sheet with only a close button.
+  // The last duel saves itself, and that save (or the form's `onSuccess`,
+  // whichever lands first) ends the entry on "You're in!" rather than closing
+  // the overlay under the player.
+  const [duelsSaved, setDuelsSaved] = useState(false);
+  const entrySaved =
+    duelsSaved ||
+    weekend.sessions.some((session) => session.hasTop5 && session.hasH2H);
+  const showDone =
+    pickerOpen && (duelsSaved || (step === 'summary' && entrySaved));
+
+  // The other way to reach the summary with the picker open is every session
+  // locking first. Nothing was finished, so it just closes.
   useEffect(() => {
-    if (step === 'summary' && pickerOpen) {
+    if (step === 'summary' && pickerOpen && !entrySaved) {
       setPickerOpen(false);
       onModalClose?.();
     }
-  }, [step, pickerOpen, onModalClose]);
+  }, [step, pickerOpen, entrySaved, onModalClose]);
 
   useEffect(() => {
     return deferUntilAfterLoad(() => void loadH2HPredictionForm());
@@ -444,6 +443,7 @@ export function DashboardWeekendPicksReady({
    */
   function closePicker() {
     setPickerOpen(false);
+    setDuelsSaved(false);
     dispatch({ type: 'remountPickers' });
     onModalClose?.();
   }
@@ -452,13 +452,33 @@ export function DashboardWeekendPicksReady({
     <PicksFocusOverlay
       open={pickerOpen}
       onClose={closePicker}
-      {...picksOverlayHeading(step === 'h2h' ? 'h2h' : 'top5')}
+      {...(showDone
+        ? { title: weekend.race.name }
+        : picksOverlayHeading(step === 'h2h' ? 'h2h' : 'top5'))}
     >
       <div className="pb-4 sm:pb-0">
-        {step === 'h2h' && topFiveComplete ? (
+        {showDone ? (
+          <PicksDone
+            picks={topFivePicks}
+            drivers={drivers}
+            onDone={closePicker}
+            share={
+              defaultSession ? (
+                <SharedTopFive
+                  raceSlug={weekend.race.slug}
+                  raceName={weekend.race.name}
+                  session={defaultSession}
+                  picks={topFivePicks}
+                  drivers={drivers}
+                />
+              ) : null
+            }
+          />
+        ) : null}
+        {!showDone && step === 'h2h' && topFiveComplete ? (
           <button
             type="button"
-            className="mb-4 -ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+            className="night-link mb-3 inline-flex min-h-9 items-center gap-0.5 text-sm"
             onClick={goBackToTop5}
           >
             <ChevronLeft className="size-3.5" aria-hidden />
@@ -501,7 +521,7 @@ export function DashboardWeekendPicksReady({
           />
         ) : null}
 
-        {step === 'h2h' && h2hVisited ? (
+        {!showDone && step === 'h2h' && h2hVisited ? (
           matchups === undefined ? (
             <H2HPickerSkeleton variant="overlay" />
           ) : (
@@ -513,7 +533,7 @@ export function DashboardWeekendPicksReady({
                 existingPicks={existingH2H ?? undefined}
                 entryMethod="top5_handoff"
                 topFivePositions={topFiveSlots}
-                onSuccess={closePicker}
+                onSuccess={() => setDuelsSaved(true)}
                 onExitPrevious={goBackToTop5}
                 renderInsight={(matchup) => (
                   <H2HDuelFormGuide
@@ -543,95 +563,42 @@ export function DashboardWeekendPicksReady({
   }
 
   return (
+    // No card: the race is the page, so its name, clock and picks sit straight
+    // on the night.
     <section
       id="dashboard-weekend-picks"
-      className={`scroll-mt-28 ${weekendCardShell(leading)}`}
+      className="scroll-mt-28 pb-8 text-center md:pb-4"
       aria-labelledby="dashboard-weekend-title"
       data-testid="dashboard-weekend-hero"
     >
-      {/* No divider here: the tab row below carries it, so the selected tab can
-          sit on the line the way a tab strip should. */}
-      <div className="night-field p-4 sm:p-5">
-        {/* The top-right used to hold a "Full weekend" link that competed with
-            the write-up row at the foot of the card. The race page is still a
-            tap away from the calendar; this corner now holds the forecast for
-            the session the card is on. */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
-            {countryCode ? (
-              <RaceFlag
-                countryCode={countryCode}
-                size="lg"
-                className="overflow-hidden rounded-sm border border-border"
-              />
-            ) : null}
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-text-muted">
-                Round {weekend.race.round}
-                {weekend.race.hasSprint ? ' · Sprint weekend' : ''}
-              </p>
-              {/* `h1`, not `h2`. The dashboard had no `h1` at all — the
-                  highest heading on it was "Season standing" in the rail — so
-                  heading navigation started one level down and skipped the
-                  subject of the page entirely. The race this weekend is that
-                  subject, and this card is only ever rendered on the
-                  dashboard, so it can hold the level. Purely semantic: the
-                  size lives in the class, so nothing moves. */}
-              <h1
-                id="dashboard-weekend-title"
-                className="mt-1 text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
-              >
-                {weekend.race.name}
-              </h1>
-            </div>
-          </div>
-          {/* The forecast used to be a labelled row under the picks, which
-              read as another footer link next to the weekend preview. The
-              fact belongs up here with the race: what it will be like while
-              this session is open. */}
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <WeatherSessionLine
-              race={weekend.race}
-              weather={weather}
-              sessionKey={clockSession?.sessionType}
-              className="mt-0.5"
-            />
-            <WeekendResultsButton
-              raceId={weekend.race._id}
-              onClick={() => setShowResults(true)}
-            />
-          </div>
-        </div>
+      {/* `h1`: this weekend's race is the subject of the page. */}
+      <h1 id="dashboard-weekend-title" className="night-title">
+        {weekend.race.name}
+      </h1>
+
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        {countryCode ? <RaceFlag countryCode={countryCode} size="lg" /> : null}
+        {/* Countdown, tabs and picks all describe the same session. */}
+        <SessionClockLine session={clockSession} now={now} />
+        <WeatherSessionLine
+          race={weekend.race}
+          weather={weather}
+          sessionKey={clockSession?.sessionType}
+        />
+        <WeekendResultsButton
+          raceId={weekend.race._id}
+          onClick={() => setShowResults(true)}
+        />
       </div>
 
-      {/* One row, not two.
-          The countdown used to be its own line under the race name, which put
-          "Qualifying locks in 6d" directly above a tab reading "QUALIFYING":
-          the same word twice, in two rows, with a clock icon on each. The tabs
-          say which session, so the clock only has to say when, and the two
-          belong on the same line. */}
-      <div className="flex items-center gap-3 border-b border-border px-4 sm:px-5">
-        {/* One session row, two jobs. While the picks are still being made it
-            is status only — the picks cascade, so offering a session to choose
-            would be asking a question with no consequence. Once there is a
-            saved card it becomes the tab strip for it, which is what keeps
-            per-session edits on the dashboard instead of on the race page. */}
-        {/* `nowrap` is the contract, and the overflow is the safety net for it:
-            shortened copy fits four sprint sessions at 320px, but a longer
-            session name or a large text setting must scroll rather than
-            reflow. `-mx-*`/`px-*` keeps the scroll edge flush with the card
-            while the chips stay aligned to its padding. */}
-        {/* Arrow keys, because the strip uses a roving tabindex: every chip but
-            the selected one is `tabIndex={-1}`, so Tab reaches the strip and
-            then leaves it, and without a key handler the other sessions could
-            not be reached from the keyboard at all. `TabSwitch` on the race
-            page has carried this since it went to real tabs; this strip is
-            hand-rolled and never got it. Focus follows selection, which is the
-            right model here — the panel below is one re-keyed summary, so
-            selecting is cheap and there is nothing to defer. */}
+      {/* One row, two jobs. While the picks are still being made it is status
+          only, because one entry covers every session. Once there is a saved
+          card it is the tab strip for it. It never wraps: a long set of
+          sessions scrolls. Arrow keys move along it (`handleTabKeyDown`). */}
+      <div className="mt-5 flex justify-center">
         <div
           ref={tabStripRef}
-          className="-mb-px flex min-w-0 flex-1 [scrollbar-width:none] gap-x-4 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="flex max-w-full [scrollbar-width:none] gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           role={showInteractive ? undefined : 'tablist'}
           aria-label={showInteractive ? undefined : 'Weekend sessions'}
           onKeyDown={showInteractive ? undefined : handleTabKeyDown}
@@ -652,19 +619,11 @@ export function DashboardWeekendPicksReady({
             />
           ))}
         </div>
-
-        {/* Keeps its slot whatever the selected session is. It used to render
-            only for an open session, so switching to a locked tab removed it
-            and jumped everything below up by a line. A locked session has
-            something to say here anyway. */}
-        <SessionClockLine session={clockSession} now={now} />
       </div>
 
-      {/* Only a panel while the strip above is actually a tab strip. When
-          picks are still being made the strip is status text, so a
-          `tabpanel` here would name a role that has no tab pointing at it. */}
+      {/* Only a panel while the strip above is actually a tab strip. */}
       <div
-        className="p-4 sm:p-5"
+        className="mt-5"
         id={showInteractive ? undefined : SESSION_TABPANEL_ID}
         role={showInteractive ? undefined : 'tabpanel'}
         aria-labelledby={
@@ -704,11 +663,6 @@ export function DashboardWeekendPicksReady({
         ) : null}
       </div>
 
-      {/* Both steps live in here, and the card outside is only ever an
-          invitation into it. Picking is the one thing on this page that wants
-          the whole screen: twenty-two drivers and then eleven duels do not fit
-          beside a leagues rail, and inline they pushed everything else on the
-          dashboard below the fold. */}
       {picker}
       <PracticeResultsModal
         open={showResults}
@@ -779,18 +733,9 @@ function firstWeekendH2H(
 }
 
 /**
- * The right-hand end of the tab row: when the selected session locks.
- *
- * It says "locks in", not "Qualifying locks in". The tab it sits beside is
- * already the session's name, in accent, and repeating it made the header read
- * as two rows saying the same word. It carries no icon either, for the same
- * reason: the tabs carry clock / lock / trophy, and a second one here was the
- * third clock in a two-row header.
- *
- * It always renders, even when there is nothing to count down to: switching
- * tabs is a comparison, and a line that disappears under a locked session
- * shifts the whole card mid-comparison. Locked and scored sessions have their
- * own thing to say in the slot.
+ * When the selected session locks. The tabs name the session, so this only
+ * says when, and it always says something: a line that vanished under a locked
+ * session would shift the page mid-comparison.
  */
 function SessionClockLine({
   session,
@@ -799,63 +744,28 @@ function SessionClockLine({
   session: DashboardSessionState | null;
   now: number;
 }) {
-  // Icon and tone follow the same state as the words, so they cannot disagree.
-  // They used to be derived from the capability flags directly, which let an
-  // open session with no `lockAt` pair a clock icon with the sentence "is
-  // locked".
   const clock = getSessionClockState(session, now);
 
   return (
     <p
-      // `shrink-0` against a strip that is `flex-1 min-w-0`: on a narrow phone
-      // the four sprint chips scroll rather than squeezing the clock, because a
-      // half-visible countdown is worse than a scrollable strip.
-      className="gpp-mono flex min-h-5 shrink-0 items-center py-2.5 text-xs whitespace-nowrap text-text-muted"
+      className="night-chip min-h-10 px-3 text-lg whitespace-nowrap tabular-nums"
       suppressHydrationWarning
     >
       {session ? (
         clock?.kind === 'countdown' ? (
-          <>
-            locks in
-            <strong className="ml-1.5 font-medium text-text">
-              {formatLockCountdown(clock.msRemaining)}
-            </strong>
-          </>
+          <>Locks in {formatLockCountdown(clock.msRemaining)}</>
         ) : clock?.kind === 'locking' ? (
-          <>locking now</>
+          <>Locking now</>
         ) : clock?.kind === 'results' ? (
-          <>results published</>
+          <>Results in</>
         ) : (
-          <>locked</>
+          <>Locked</>
         )
       ) : null}
     </p>
   );
 }
 
-/**
- * Picks cascade across the weekend, so per-session *pick* state is almost
- * always identical and saying it four times adds nothing. These report the
- * thing that does vary per session, and once a card is saved they double as the
- * control that switches which session's card is on screen.
- */
-/**
- * The weekend write-up, as the last thing in the card.
- *
- * The only route to the write-up from this card, now that the header's "Full
- * weekend" link is gone. Those two were competing: same underline, same corner,
- * one a place to go and do something and the other a thing to read, and side by
- * side neither looked worth the tap.
- *
- * Down here it gets the whole width and can ask outright. The row reads as a
- * continuation of the card (same left stripe, a divider rather than a box)
- * instead of an advert bolted underneath it, and the accent arrow is the only
- * bright thing, which is the one job the accent has in this system.
- *
- * Placed after the picks on purpose. A player arrives to answer "have I
- * picked?", and the invitation to go deeper belongs after that question is
- * answered, not in front of it.
- */
 /**
  * Opens the same session-results modal the race page's picker offers, but
  * from the dashboard hero, where there is no picker to hang it off — this is
@@ -879,8 +789,8 @@ function WeekendResultsButton({
   return (
     <Button
       type="button"
-      variant="text"
-      size="inline"
+      variant="secondary"
+      size="sm"
       leftIcon={BarChart3}
       onClick={onClick}
     >
@@ -889,6 +799,7 @@ function WeekendResultsButton({
   );
 }
 
+/** One session: its state as an icon, and the tab for its picks once saved. */
 function SessionChip({
   session,
   selected = false,
@@ -901,23 +812,10 @@ function SessionChip({
 }) {
   const isOpen = session.canCreate || session.canEdit;
   const status = session.hasResult ? 'Results' : isOpen ? 'Open' : 'Locked';
-  const Icon = session.hasResult ? Trophy : isOpen ? Clock3 : Lock;
-  const tone = session.hasResult
-    ? 'text-success'
-    : isOpen
-      ? 'text-accent'
-      : 'text-warning';
-  // This row must never wrap. Four chips reading "Sprint Quali · Locked" ran
-  // past the card at every width that mattered, and a tab strip that reflows
-  // to a second line stops reading as one control.
-  //
-  // The status word is what got cut. The icon carries it (lock / clock /
-  // trophy) and so does the colour, so spelling it out was the third copy of
-  // the same fact — it stays for screen readers, which get neither. Names go
-  // short below `sm` on top of that.
+  const Icon = session.hasResult ? Trophy : isOpen ? null : Lock;
   const label = (
     <>
-      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
       <span className="sm:hidden">
         {SESSION_LABELS_SHORT[session.sessionType]}
       </span>
@@ -927,23 +825,9 @@ function SessionChip({
       <span className="sr-only">· {status}</span>
     </>
   );
-  // A real tab: the strip sits on the card's divider and the selected chip
-  // draws its own 2px of it in accent. It used to be a text underline, which at
-  // this size is a hairline 6px under a word and reads as emphasis rather than
-  // selection — especially when both sessions are open and therefore both
-  // already accent-coloured. Every chip reserves the 2px, so nothing moves when
-  // selection changes.
-  //
-  // The colour is only ever set once. `border-b-2 border-transparent` in the
-  // base with `border-accent` appended lost: they are the same specificity, so
-  // the winner is whichever Tailwind emits last, and that was `transparent`.
-  const base =
-    'inline-flex shrink-0 items-center gap-1 border-b-2 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors';
 
   if (!onSelect) {
-    return (
-      <span className={`${base} ${tone} border-transparent`}>{label}</span>
-    );
+    return <span className="night-tog-option">{label}</span>;
   }
 
   return (
@@ -955,12 +839,9 @@ function SessionChip({
       aria-controls={SESSION_TABPANEL_ID}
       tabIndex={selected ? 0 : -1}
       onClick={onSelect}
+      data-active={selected}
       data-testid={`session-tab-${session.sessionType}`}
-      className={`${base} ${tone} gpp-touch-target -mx-1 px-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none ${
-        selected
-          ? 'border-accent'
-          : 'border-transparent opacity-60 hover:opacity-100'
-      }`}
+      className="night-tog-option shrink-0"
     >
       {label}
     </button>
@@ -968,13 +849,8 @@ function SessionChip({
 }
 
 /**
- * What the card shows while there is still picking to do: what the step is,
- * what is already down, and one button into the full-screen picker.
- *
- * The pickers used to render here. Twenty-two driver tiles and then eleven
- * duels is more than a dashboard card can hold — it buried the rail, the
- * standings and everything else below a screen and a half of picker, and made
- * the card look like the page rather than one thing on it.
+ * While there is still picking to do: what is already down, and one button
+ * into the full-screen picker.
  */
 function PicksInvitation({
   step,
@@ -992,49 +868,33 @@ function PicksInvitation({
 
   return (
     <div data-testid="dashboard-picks-invitation">
-      <p className="text-xs font-medium text-accent">
-        Step {onH2H ? '2' : '1'} of 2
-      </p>
-      {/* `h2`, not `h3`. The card's title is the page `h1`, and nothing sits
-          between them, so an `h3` here skipped a level and axe failed the
-          dashboard on `heading-order`. The rail cards are all `h2` too, so
-          this is the level the card body belongs at. Purely semantic: the
-          size lives in the class. */}
-      <h2 className="mt-1 text-lg font-semibold text-text sm:text-xl">
-        {onH2H ? 'Choose who finishes ahead' : 'Choose your Top 5'}
-      </h2>
-      <p className="mt-1 text-sm text-text-muted">
-        {onH2H
-          ? 'Choose one driver from each team. Each correct pick earns one point.'
-          : 'Tap drivers in finishing order. One card covers every open session.'}
-      </p>
-
       {hasTopFive ? (
-        <div className="mt-4">
-          <p className="text-xs font-medium text-text-muted">Your Top 5</p>
-          <TopFivePicksBar picks={topFivePicks} drivers={drivers} />
-        </div>
+        <TopFivePodium
+          picks={topFivePicks}
+          drivers={drivers}
+          className="mb-6"
+        />
       ) : null}
-
-      <div className="mt-4">
-        <Button
-          variant="primary"
-          size="md"
-          className="w-full sm:w-auto"
-          onClick={onOpen}
-          rightIcon={ArrowRight}
-          data-testid="open-picks-picker"
-        >
-          {onH2H
-            ? 'Make your team-mate picks'
-            : hasTopFive
-              ? 'Edit your Top 5'
-              : 'Make your picks'}
-        </Button>
-      </div>
+      <Button
+        variant="primary"
+        size="lg"
+        className="w-full max-w-md px-3! max-sm:text-xl!"
+        onClick={onOpen}
+        data-testid="open-picks-picker"
+      >
+        {onH2H
+          ? 'Make your team-mate picks'
+          : hasTopFive
+            ? 'Edit your Top 5'
+            : 'Make your picks'}
+      </Button>
       {/* A saved Top 5 is the first point the picks are safe, which is when
           a new player is asked for the name the boards will show. */}
-      {hasTopFive ? <UsernamePrompt surface="dashboard_invitation" /> : null}
+      {hasTopFive ? (
+        <div className="text-left">
+          <UsernamePrompt surface="dashboard_invitation" />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1055,11 +915,11 @@ function TopFiveStrip({
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-text-muted">Your Top 5</p>
+        <p className="text-lg font-black text-text">Your Top 5</p>
         {onEditTopFive ? (
           <Button
-            variant="text"
-            size="inline"
+            variant="secondary"
+            size="sm"
             leftIcon={Pencil}
             onClick={onEditTopFive}
           >

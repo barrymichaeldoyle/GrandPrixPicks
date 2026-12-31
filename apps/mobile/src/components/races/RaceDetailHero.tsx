@@ -1,32 +1,48 @@
-import { NightField, NightTitle } from '../ui/Night';
-import { useUserDateFormat } from '../../lib/dates';
-import { FlagImage } from '../ui/FlagImage';
+import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
+
+import { placeName, weekendDates } from '../../lib/raceNames';
 import type { RaceWeekend } from '../../types';
-
 import { Text, View } from '../../tw';
+import type { PodiumDriver } from '../night/Podium';
+import { Podium } from '../night/Podium';
+import { FlagImage } from '../ui/FlagImage';
+import { NightTitle } from '../ui/Night';
+import { SprintBadge } from '../ui/SprintBadge';
 
-type RaceDetailHeroProps = {
+/**
+ * The top of a race page: the place, the host's flag with its dates, and the
+ * podium once there is one. The flag stays with the dates: next to a winner it
+ * would read as theirs.
+ */
+export function RaceDetailHero({
+  race,
+  podium,
+}: {
   race: RaceWeekend;
-  /** Optional explicit round number to display in the eyebrow. */
-  round?: number;
-};
-
-export function RaceDetailHero({ race, round }: RaceDetailHeroProps) {
-  const { formatLongDate } = useUserDateFormat();
+  /** The first three of the race, in order. */
+  podium?: readonly PodiumDriver[];
+}) {
+  const place = placeName(race.name);
   return (
-    <View className="gap-2 overflow-hidden px-4 py-5">
-      <NightField />
-      <View className="flex-row items-center gap-2">
-        <FlagImage raceSlug={race.slug} />
-        <Text className="text-xs font-bold text-white uppercase">
-          {round != null ? `Round ${round}` : race.country}
-          {race.hasSprint ? '  ·  Sprint' : ''}
-        </Text>
+    <View className="gap-1.5">
+      <View accessibilityLabel={race.name} accessible>
+        <NightTitle size={place.length > 11 ? 42 : 54}>{place}</NightTitle>
       </View>
-      <NightTitle>{race.name}</NightTitle>
-      <Text className="text-sm text-white">
-        {formatLongDate(race.weekendStart)}
-      </Text>
+      <View className="flex-row flex-wrap items-center gap-2.5">
+        <FlagImage raceSlug={race.slug} />
+        <Text className="text-foreground text-[19px] font-bold">
+          {weekendDates(
+            race.weekendStart,
+            getCircuitForRace(race.slug)?.timeZone,
+          )}
+        </Text>
+        {race.hasSprint ? <SprintBadge /> : null}
+      </View>
+      {podium && podium.length > 0 ? (
+        <View className="pt-5">
+          <Podium drivers={podium} layout="three" />
+        </View>
+      ) : null}
     </View>
   );
 }

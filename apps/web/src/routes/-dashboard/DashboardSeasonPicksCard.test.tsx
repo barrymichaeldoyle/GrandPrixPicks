@@ -95,7 +95,6 @@ describe('DashboardSeasonPicksCard', () => {
         <DashboardSeasonPicksCard
           seasonPicks={seasonPicks}
           grid={grid}
-          leading
           serverNow={now}
         />,
       );

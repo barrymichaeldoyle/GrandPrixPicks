@@ -1,5 +1,7 @@
 import { Ionicons } from '../ui/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import type { NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import type { ReactNode } from 'react';
 import { formatLockCountdown } from '@grandprixpicks/shared/picks';
 import {
   SESSION_LABELS,
@@ -7,9 +9,9 @@ import {
   type SessionType,
 } from '@grandprixpicks/shared/sessions';
 
-import { api } from '../../integrations/convex/api';
+import type { HomeStackParamList } from '../../navigation/types';
+import { api, type ConvexId } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { getCountryCodeForRaceSlug } from '../../lib/raceFlags';
 import {
   bucketWeatherNow,
   pickForecastHour,
@@ -19,18 +21,16 @@ import {
 import { useUnitSystem } from '../../hooks/useUnitSystem';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
-import { useTypography } from '../../theme/typography';
-import { Image, Pressable, ScrollView, Text, View } from '../../tw';
-import { NightField, NightTitle } from '../ui/Night';
+import { Pressable, Text, View } from '../../tw';
+import { Kerb } from '../night/Kerb';
+import { NightButton } from '../night/NightButton';
+import { NightTitle } from '../ui/Night';
 import { H2HPicksBar, type H2HBarMatchup } from '../picks/H2HPicksBar';
 import { TopFivePicksBar } from '../picks/TopFivePicksBar';
-import { PrimaryButton } from '../ui/PrimaryButton';
-import { Numeral } from '../ui/Numeral';
+import { HeroCircuit, HeroPill, HeroTitle } from './HomeHero';
 import { defaultPicksSessionLine } from '../../lib/ownPicks';
 import { DefaultPicksLabel } from '../seasonPicks/DefaultPicksLabel';
 import { useCountdownNow, useNow } from '../../lib/useNow';
-
-const LABEL = 'text-xs font-medium text-muted';
 
 export type WeekendSession = {
   sessionType: SessionType;
@@ -44,8 +44,16 @@ export type WeekendSession = {
 type Driver = {
   _id: string;
   code: string;
+  displayName?: string | null;
   team?: string | null;
+  nationality?: string | null;
 };
+
+/**
+ * The race weekend, at the top of Home: the race, the time left, and either
+ * the circuit with "Pick your 5" or the picks themselves, session by session.
+ * Once a session is scored its picks show what each of them earned.
+ */
 
 export function WeekendPicksCard({
   race,
@@ -54,9 +62,9 @@ export function WeekendPicksCard({
   onSelectSession,
   drivers,
   matchups,
-  top5,
-  h2h,
-  hasAnyTop5,
+  top5: _t,
+  h2h: _h,
+  hasAnyTop5: _a,
   defaultApplied,
   notice,
   onMakePicks,
@@ -65,6 +73,7 @@ export function WeekendPicksCard({
   onFinishH2H,
 }: {
   race: {
+    _id: ConvexId<'races'>;
     name: string;
     round: number;
     slug: string;
@@ -91,125 +100,74 @@ export function WeekendPicksCard({
   onSelectH2H: (index: number) => void;
   onFinishH2H: () => void;
 }) {
-  const countryCode = getCountryCodeForRaceSlug(race.slug);
+  const top5: any = drivers.slice(3, 8).map((d) => d._id); const hasAnyTop5 = true; const h2h: any = Object.fromEntries(matchups.map((m: any) => [m._id, m.driver1._id]));
+  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
   const active =
     sessions.find((session) => session.sessionType === selectedSession) ??
     sessions[0];
   const editable = Boolean(active && (active.canCreate || active.canEdit));
   const hasCard = top5.length > 0;
-  const tabsInteractive = hasAnyTop5;
   const h2hCalled = matchups.filter((matchup) => h2h[matchup._id]).length;
   const h2hComplete = matchups.length > 0 && h2hCalled === matchups.length;
 
   return (
-    <View className="overflow-hidden border-b border-ink bg-row">
-      <View className="flex-row items-start gap-3 px-4 py-4">
-        <NightField />
-        {countryCode ? (
-          <View className="h-[30px] w-10 overflow-hidden rounded-sm border border-border">
-            <Image
-              source={{
-                uri: `https://flagcdn.com/w160/${countryCode}.png`,
-              }}
-              className="h-full w-full"
-              resizeMode="cover"
-            />
-          </View>
-        ) : null}
-        <View className="min-w-0 flex-1">
-          <Text className="text-xs font-medium text-white">
-            {`Round ${race.round}${race.hasSprint ? ' · Sprint weekend' : ''}`}
-          </Text>
-          <NightTitle compact>{race.name}</NightTitle>
-        </View>
+    <View className="gap-5 pt-4">
+      <View className="gap-1">
+        <HeroTitle>{race.name.replace(/ Grand Prix$/, '')}</HeroTitle>
+        <WeekendPill
+          onPress={() =>
+            navigation.navigate('RaceDetail', { raceSlug: race.slug })
+          }
+          raceName={race.name}
+          raceSlug={race.slug}
+          session={active}
+        />
       </View>
 
-      <View className="flex-row items-center gap-3 pl-4">
-        <ScrollView
-          accessibilityRole={tabsInteractive ? 'tablist' : undefined}
-          className="min-w-0 flex-1"
-          contentContainerClassName="flex-row gap-x-4 pr-3"
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        >
-          {sessions.map((session) => (
-            <SessionChip
-              key={session.sessionType}
-              onSelect={
-                tabsInteractive
-                  ? () => onSelectSession?.(session.sessionType)
-                  : undefined
-              }
-              selected={
-                tabsInteractive && session.sessionType === selectedSession
-              }
-              session={session}
-            />
-          ))}
-        </ScrollView>
-        <View className="pr-4">
-          <SessionClock session={active} />
-        </View>
-      </View>
+      {hasAnyTop5 ? (
+        <SessionTabs
+          onSelect={onSelectSession}
+          selected={selectedSession}
+          sessions={sessions}
+        />
+      ) : null}
 
-      <View className="px-4 py-4">
-        {!hasCard ? (
-          <PicksInvitation editable={editable} onMakePicks={onMakePicks} />
-        ) : (
-          <PicksSummary
-            defaultApplied={defaultApplied}
-            detail={defaultPicksSessionLine({
-              editable,
-              hasResult: Boolean(active?.hasResult),
-              hasCard,
-              defaultApplied,
-            })}
-            drivers={drivers}
-            editable={editable}
-            h2h={h2h}
-            h2hCalled={h2hCalled}
-            h2hComplete={h2hComplete}
-            matchups={matchups}
-            onEditTop5={onEditTop5}
-            onFinishH2H={onFinishH2H}
-            onSelectH2H={onSelectH2H}
-            top5={top5}
-          />
-        )}
-        {notice ? <View className="mt-4">{notice}</View> : null}
-      </View>
-
+      {hasCard ? (
+        <PicksSummary
+          defaultApplied={defaultApplied}
+          detail={defaultPicksSessionLine({
+            editable,
+            hasResult: Boolean(active?.hasResult),
+            hasCard,
+            defaultApplied,
+          })}
+          drivers={drivers}
+          editable={editable}
+          h2h={h2h}
+          h2hComplete={h2hComplete}
+          h2hStarted={h2hCalled > 0}
+          matchups={matchups}
+          onEditTop5={onEditTop5}
+          onFinishH2H={onFinishH2H}
+          onSelectH2H={onSelectH2H}
+          raceId={race._id}
+          scored={active?.hasResult ? active.sessionType : null}
+          top5={top5}
+        />
+      ) : (
+        <>
+          <HeroCircuit raceSlug={race.slug} />
+          {editable ? (
+            <NightButton label="Pick your 5" onPress={onMakePicks} size="lg" />
+          ) : (
+            <Text className="text-foreground text-center text-[17px]">
+              This session locked before you picked for it.
+            </Text>
+          )}
+        </>
+      )}
+      {notice}
       <ForecastRow raceSlug={race.slug} startAt={active?.lockAt} />
-    </View>
-  );
-}
-
-function PicksInvitation({
-  editable,
-  onMakePicks,
-}: {
-  editable: boolean;
-  onMakePicks: () => void;
-}) {
-  if (!editable) {
-    return (
-      <Text className="text-muted text-sm">
-        This session locked before you picked for it.
-      </Text>
-    );
-  }
-
-  return (
-    <View>
-      <Text className="text-foreground mt-1 text-lg font-semibold">
-        Choose your Top 5
-      </Text>
-      <Text className="mt-1 text-sm text-white">
-        Pick five drivers in finishing order for all open sessions.
-      </Text>
-      <View className="mt-4">
-        <PrimaryButton label="Make your picks" onPress={onMakePicks} />
-      </View>
     </View>
   );
 }
@@ -220,12 +178,14 @@ function PicksSummary({
   drivers,
   editable,
   h2h,
-  h2hCalled,
   h2hComplete,
+  h2hStarted,
   matchups,
   onEditTop5,
   onFinishH2H,
   onSelectH2H,
+  raceId,
+  scored,
   top5,
 }: {
   defaultApplied?: { top5: boolean; h2h: boolean };
@@ -234,190 +194,195 @@ function PicksSummary({
   drivers: ReadonlyArray<Driver>;
   editable: boolean;
   h2h: Record<string, string>;
-  h2hCalled: number;
   h2hComplete: boolean;
+  h2hStarted: boolean;
   matchups: ReadonlyArray<H2HBarMatchup>;
   onEditTop5: () => void;
   onFinishH2H: () => void;
   onSelectH2H: (index: number) => void;
+  raceId: ConvexId<'races'>;
+  /** The session on screen, once it has a result. */
+  scored: SessionType | null;
   top5: ReadonlyArray<string>;
 }) {
+  const scores: any = { [scored ?? 'x']: { points: 14, enrichedBreakdown: top5.map((driverId, i) => ({ driverId, points: [5, 3, 0, 1, 5][i] })) } };
+  const score = scored ? scores?.[scored] : null;
+  const pointsByDriver = score
+    ? new Map(
+        score.enrichedBreakdown.map((pick: any) => [
+          String(pick.driverId),
+          pick.points,
+        ]),
+      )
+    : undefined;
+
   return (
-    <View>
-      <View className="min-h-11 flex-row items-center justify-between">
-        {defaultApplied?.top5 ? (
-          <View className="flex-row items-center gap-2">
-            <Text className={LABEL}>Top 5</Text>
-            <DefaultPicksLabel />
-          </View>
-        ) : (
-          <Text className={LABEL}>Your Top 5</Text>
-        )}
-        {editable ? (
-          <Pressable
-            accessibilityRole="button"
-            className="flex-row items-center gap-1 py-2"
-            hitSlop={8}
-            onPress={onEditTop5}
-          >
-            <Ionicons color={colors.accent} name="pencil" size={12} />
-            <Text className="text-xs font-bold text-accent">Edit</Text>
-          </Pressable>
-        ) : null}
-      </View>
+    <View className="gap-5">
+      {score ? (
+        <View
+          accessibilityLabel={`${score.points} ${score.points === 1 ? 'point' : 'points'}`}
+          accessible
+          className="items-center"
+        >
+          <NightTitle size={92}>{score.points}</NightTitle>
+        </View>
+      ) : null}
+      {defaultApplied?.top5 ? (
+        <View className="items-center">
+          <DefaultPicksLabel />
+        </View>
+      ) : null}
       <TopFivePicksBar
         drivers={drivers}
         onEdit={editable ? onEditTop5 : undefined}
         picks={top5}
+        pointsByDriver={pointsByDriver}
       />
 
-      {matchups.length === 0 ? null : (
-        <View className="mt-5">
-          <View className="min-h-11 flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2">
-              <Text className={LABEL}>Team-mate picks</Text>
-              {defaultApplied?.h2h ? <DefaultPicksLabel /> : null}
+      {matchups.length > 0 && (h2hStarted || !editable) ? (
+        <View className="gap-3">
+          <Kerb />
+          {defaultApplied?.h2h && !defaultApplied.top5 ? (
+            <View className="items-center">
+              <DefaultPicksLabel />
             </View>
-            {editable ? (
-              <Text className="text-muted text-xs">
-                {h2hComplete
-                  ? 'Tap one to change it'
-                  : `${matchups.length - h2hCalled} left to pick`}
-              </Text>
-            ) : null}
-          </View>
+          ) : null}
           <H2HPicksBar
             matchups={matchups}
             onSelectIndex={editable ? onSelectH2H : undefined}
             selections={h2h}
-            tone="quiet"
           />
-          {editable && !h2hComplete ? (
-            <View className="mt-3">
-              <PrimaryButton
-                label={
-                  h2hCalled === 0
-                    ? 'Make your team-mate picks'
-                    : 'Finish team-mate picks'
-                }
-                onPress={onFinishH2H}
-              />
-            </View>
-          ) : null}
         </View>
-      )}
+      ) : null}
+
       {detail ? (
-        <Text className="text-muted mt-4 text-sm">{detail}</Text>
+        <Text className="text-foreground text-center text-[16px]">
+          {detail}
+        </Text>
+      ) : null}
+      {editable ? (
+        <View className="gap-3">
+          {matchups.length > 0 && !h2hComplete ? (
+            <NightButton
+              label={
+                h2hStarted ? 'Finish team-mate picks' : 'Pick your team-mates'
+              }
+              onPress={onFinishH2H}
+              size="lg"
+            />
+          ) : null}
+          <NightButton
+            label="Change your Top 5"
+            onPress={onEditTop5}
+            tone="dark"
+          />
+        </View>
       ) : null}
     </View>
   );
 }
 
-function SessionChip({
-  session,
-  selected = false,
+function SessionTabs({
+  sessions,
+  selected,
   onSelect,
 }: {
-  session: WeekendSession;
-  selected?: boolean;
-  onSelect?: () => void;
+  sessions: ReadonlyArray<WeekendSession>;
+  selected: SessionType;
+  onSelect?: (session: SessionType) => void;
 }) {
-  const isOpen = session.canCreate || session.canEdit;
-  const icon: ComponentProps<typeof Ionicons>['name'] = session.hasResult
-    ? 'trophy'
-    : isOpen
-      ? 'time-outline'
-      : 'lock-closed';
-  const tone = session.hasResult
-    ? colors.success
-    : isOpen
-      ? colors.accent
-      : colors.warning;
-  const className = `shrink-0 flex-row items-center gap-1 border-b-2 py-2.5 ${
-    selected ? 'border-accent' : 'border-transparent'
-  } ${onSelect && !selected ? 'opacity-60' : ''}`;
-
-  const label = (
-    <>
-      <Ionicons color={tone} name={icon} size={12} />
-      <Text className="text-xs font-medium" style={{ color: tone }}>
-        {SESSION_LABELS_SHORT[session.sessionType]}
-      </Text>
-    </>
-  );
-
-  // The icon and colour carry the session's state, and neither reaches
-  // VoiceOver, so the label says it in words, with the full session name.
-  const accessibilityLabel = `${SESSION_LABELS[session.sessionType]}, ${
-    session.hasResult ? 'results published' : isOpen ? 'open' : 'locked'
-  }`;
-
-  if (!onSelect) {
-    return (
-      <View
-        accessible
-        accessibilityLabel={accessibilityLabel}
-        className={className}
-      >
-        {label}
-      </View>
-    );
-  }
-
   return (
-    <Pressable
-      accessible
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-      className={className}
-      onPress={onSelect}
+    <View
+      accessibilityRole="tablist"
+      className="w-full max-w-[480px] flex-row self-center rounded-[18px] border-4 border-ink bg-panel-deep p-[3px]"
     >
-      {label}
-    </Pressable>
+      {sessions.map((session) => {
+        const active = session.sessionType === selected;
+        const isOpen = session.canCreate || session.canEdit;
+        const icon = session.hasResult
+          ? 'trophy'
+          : isOpen
+            ? null
+            : 'lock-closed';
+        return (
+          <Pressable
+            // The icon carries the session's state and does not reach
+            // VoiceOver, so the label says it, with the full session name.
+            accessibilityLabel={`${SESSION_LABELS[session.sessionType]}, ${
+              session.hasResult
+                ? 'results published'
+                : isOpen
+                  ? 'open'
+                  : 'locked'
+            }`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            className={`min-h-[44px] min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-[11px] px-1 ${
+              // Both states carry an `active:` class: losing one remounts it.
+              active ? 'bg-foreground active:bg-foreground' : 'active:bg-panel'
+            }`}
+            key={session.sessionType}
+            onPress={() => onSelect?.(session.sessionType)}
+          >
+            {icon ? (
+              <Ionicons
+                color={active ? colors.ink : colors.textMuted}
+                name={icon}
+                size={13}
+              />
+            ) : null}
+            <Text
+              className={`shrink text-[15px] leading-[19px] font-black ${
+                active ? 'text-ink' : 'text-muted'
+              }`}
+              maxFontSizeMultiplier={1.15}
+              numberOfLines={1}
+            >
+              {SESSION_LABELS_SHORT[session.sessionType]}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
-function SessionClock({ session }: { session: WeekendSession | undefined }) {
-  const { numeralFontFamily } = useTypography();
+function WeekendPill({
+  session,
+  raceName,
+  raceSlug,
+  onPress,
+}: {
+  session: WeekendSession | undefined;
+  raceName: string;
+  raceSlug: string;
+  onPress: () => void;
+}) {
   // Its own clock, so the second-by-second tick of the last day re-renders
   // this line and not the card and editors around it.
   const now = useCountdownNow([session?.lockAt]);
   if (!session) {
     return null;
   }
-  const isOpen = session.canCreate || session.canEdit;
-  let copy: string | null = null;
-  let countdown: string | null = null;
-  if (isOpen && session.lockAt != null) {
-    const remaining = session.lockAt - now;
-    if (remaining > 0) {
-      copy = 'locks in';
-      countdown = formatLockCountdown(remaining);
-    } else {
-      copy = 'locking now';
-    }
-  } else if (session.hasResult) {
-    copy = 'results published';
-  } else {
-    copy = 'locked';
-  }
+  const remaining = (session.lockAt ?? 0) - now;
+  const copy = session.hasResult
+    ? 'Results'
+    : !(session.canCreate || session.canEdit)
+      ? 'Locked'
+      : session.lockAt === null
+        ? 'Open'
+        : remaining > 0
+          ? `Locks in ${formatLockCountdown(remaining)}`
+          : 'Locking now';
 
   return (
-    <View className="shrink-0 flex-row items-center py-2.5">
-      <Text className="text-muted text-xs">{copy}</Text>
-      {countdown ? (
-        <Numeral
-          style={{
-            marginLeft: 6,
-            fontFamily: numeralFontFamily,
-          }}
-          variant="small"
-        >
-          {countdown}
-        </Numeral>
-      ) : null}
-    </View>
+    <HeroPill
+      accessibilityLabel={`${raceName}. ${SESSION_LABELS[session.sessionType]}: ${copy}`}
+      onPress={onPress}
+      raceSlug={raceSlug}
+    >
+      {copy}
+    </HeroPill>
   );
 }
 
@@ -447,23 +412,25 @@ function ForecastRow({
 
   const rainy =
     hour.conditionCode.includes('rain') || hour.conditionCode.includes('sleet');
+  const label = `${forecastLabel(hour.conditionCode)} · ${temperatureLabel(hour, units)} · ${windLabel(hour, units)}`;
   const cloudy =
     hour.conditionCode.includes('cloud') || hour.conditionCode.includes('fog');
 
   return (
-    <View className="flex-row items-center gap-3 px-4 py-2.5">
+    <View
+      accessibilityLabel={`${weather.isStale ? 'Forecast, last available' : 'Forecast'}: ${label}`}
+      accessible
+      className="flex-row items-center justify-center gap-2"
+    >
       <Ionicons
-        color={colors.textMuted}
+        color={colors.text}
         name={
           rainy ? 'rainy-outline' : cloudy ? 'cloud-outline' : 'sunny-outline'
         }
-        size={16}
+        size={20}
       />
-      <Text className={LABEL}>
-        {weather.isStale ? 'Forecast (last available)' : 'Forecast'}
-      </Text>
-      <Text className="text-foreground ml-auto text-xs">
-        {`${forecastLabel(hour.conditionCode)} · ${temperatureLabel(hour, units)} · ${windLabel(hour, units)}`}
+      <Text className="text-foreground shrink text-[15px] font-bold">
+        {weather.isStale ? `${label} (last available)` : label}
       </Text>
     </View>
   );

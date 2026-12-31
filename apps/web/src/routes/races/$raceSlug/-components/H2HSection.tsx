@@ -18,7 +18,6 @@ import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { RandomizeButton } from '@/components/RandomizeButton';
 import { ShareOnXButton } from '@/components/ShareOnXButton';
 import { StartPicksCta } from '@/components/StartPicksCta';
-import { StepBadge } from '@/components/StepBadge';
 import { encodeShareCardSearch } from '@/lib/og/shareCard';
 import { getRaceSessionLockAt } from '@/lib/raceSessions';
 import type { SessionType } from '@/lib/sessions';
@@ -54,12 +53,6 @@ interface H2HSectionProps {
   initialPicksOpen?: boolean;
   onInitialPicksOpenChange?: (open: boolean) => void;
   /**
-   * Receipt mode: the whole entry for this session is saved, so this section is
-   * one row of a summary block rather than step 2 of a guided flow. Drops the
-   * step badge and demotes the heading; the parent owns the block's title.
-   */
-  compact?: boolean;
-  /**
    * A sibling share action (the Top 5 one) to sit alongside this section's own,
    * so a finished entry ends in a single row of buttons instead of one stranded
    * under each half.
@@ -80,7 +73,6 @@ export function H2HSection({
   hasUnsavedEditingChanges = false,
   initialPicksOpen: controlledInitialPicksOpen,
   onInitialPicksOpenChange,
-  compact = false,
   shareSlot,
 }: H2HSectionProps) {
   const [internalEditing, setInternalEditing] = useState<SessionType | null>(
@@ -206,31 +198,9 @@ export function H2HSection({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2.5">
-          {!compact && (
-            <StepBadge step={2} done={Boolean(selectedSessionHasH2H)} />
-          )}
-          <h2
-            className={
-              compact
-                ? 'text-sm font-semibold text-text'
-                : 'text-xl font-semibold text-text'
-            }
-          >
-            {compact ? (
-              'Head-to-Head'
-            ) : (
-              <>
-                <span className="sm:hidden">H2H Predictions</span>
-                <span className="hidden sm:inline">
-                  Head-to-Head Predictions
-                </span>
-              </>
-            )}
-          </h2>
+          <h3 className="text-xl font-black">Head-to-Head</h3>
           {selectedSessionIsDefault ? <DefaultPicksLabel /> : null}
-          {/* Locked shows as the absence of Edit, not as a badge: the
-              session line above already says "Locked" once for both halves.
-              See `top5HeaderAside`. */}
+          {/* Locked shows as the absence of Edit, not as a badge. */}
           {hasH2HPredictions && canEditSelectedSession && (
             <Button
               variant="text"
@@ -290,7 +260,7 @@ export function H2HSection({
         ) : canManagePredictions ? (
           <StartPicksCta
             icon={Swords}
-            description="Pick each team-mate matchup once. We'll apply it across the weekend, and you can edit sessions before they start."
+            description="One pick per team, for the whole weekend."
             actionLabel="Pick H2H Winners"
             onStart={() => setInitialPicksOpen(true)}
             data-testid="h2h-start-button"

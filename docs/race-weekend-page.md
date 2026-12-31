@@ -59,58 +59,58 @@ internal links.
 
 ## Page, top to bottom
 
-One layout for every race and every phase. Sections appear and disappear with
-the phase; they never move. Phase comes from `getRaceWriteupPhase`
+One layout for every race and every phase (`RaceEventPageLayout`; the route's
+`buildSections` fills it). Sections appear and disappear with the phase; they
+never move. Phase comes from `getRaceWriteupPhase`
 (`apps/web/src/lib/raceWriteupPhase.ts`): preview, evidence, race picks, picks
 locked, finished, cancelled. The database status is authoritative for finished
 and cancelled; a clock crossing the race start only means picks are locked.
 
-1. **Header** (`RaceDetailHeader` with `statusLine`, from
-   `weekendStatusLine` in `apps/web/src/lib/raceWeekendPage.ts`; the line
-   ticks with `useNow`). Flag, race name, round,
-   circuit, the weekend's dates in the viewer's time zone, and one status line
-   in words: "Qualifying in 2d 4h", "Practice 2 is on", "Waiting for the
-   official result", "Kimi Antonelli won", "Called off". A session counts as
-   on for an hour after its start (two for the Grand Prix). Mobile does not
-   get the line: its session rows already carry countdowns.
+1. **Header** (`RaceDetailHeader`). Race name, the host's flag beside the
+   weekend's dates (track days, `lib/weekendDates.ts`), and one status line
+   from `weekendStatusLine` in `apps/web/src/lib/raceWeekendPage.ts`:
+   "Qualifying in 2d 4h", "Practice 2 is on", "Waiting for the official
+   result", "Called off". A session counts as on for an hour after its start
+   (two for the Grand Prix). While picks are open for a reader without any,
+   the line is the next lock and the button is the way in
+   (`WeekendPickEntry`, `SignedOutRacePreview`). Before the race the picture
+   is the circuit (`CircuitDrawing`); once it has a result, the podium.
 
-   Beside it on a wide screen, the **circuit map** (`CircuitLapMap`, web
-   `components/race-writeups/` and mobile `components/races/`, from
-   `packages/shared/src/circuitLaps.ts`; on the web the lap arrives in the
-   loader data, see above): sectors in colour, numbered
-   corners, the start/finish line. On a phone it sits under the header held
-   to 240px wide, so the picks stay near the top. Under it, a legend of the
-   corners the circuit piece names (`raceContent/namedCorners.ts`): only
-   names the reviewed piece already uses, and none until it is reviewed.
-
-2. **The weekend** (`RaceWriteupWeekendSchedule` with `outcomes`, built by
-   `weekendOutcomes` in the route). Schedule, weather and results in one
-   list, because they are facts about the same session. Each session row
-   moves through:
+2. **Sessions** (`RaceWriteupWeekendSchedule` with `outcomes`, built by
+   `weekendOutcomes` in the route). One row per session, practice included:
    - **upcoming:** day and time, plus the forecast once the session is inside
-     the forecast window and picks can still change (`weatherNow`,
-     `weatherPresentation`);
+     the forecast window (`weatherNow`, `weatherPresentation`). The yellow row
+     is the next session whose picks lock;
    - **live:** a "Live" tag and the top three of the live snapshot's running
      order (`liveScoring.getActiveSnapshot`, scored sessions only);
-   - **done:** the top three of the official classification, practice
-     included, and, once the race is finished, the conditions it ran in. The
-     full classification stays in the session results below.
+   - **done:** the top three, opening to the full classification, who did not
+     finish, any amendment note and the highlights link
+     (`SessionClassification`). The closed row keeps all of it in the HTML.
 
-   Every input is a live subscription, so a row fills in as its result lands.
-   Session times default to the viewer's time zone, with track time one tap
-   away (see "Time zones").
+   A finished weekend leads with the Grand Prix. Every input is a live
+   subscription. Session times default to the viewer's time zone, with track
+   time one tap away (see "Time zones"). `LiveScoringBoard` follows while a
+   scored session runs.
 
-3. **Your picks** (signed in, or a guest with a draft). The existing race-page
-   picker and duels while picks are open; your score per session after. This is
-   the same `RaceEventPage` game surface that `/races/<slug>` renders today,
-   moved, not rewritten.
+3. **Your weekend.** `WeekendPoints` (points and place), then the picks for
+   one session at a time: the picks with their Edit until it is scored, the
+   score card and duels after (`H2HResultsSection`). Beside it, **Everyone**
+   (`WeekendBoard`). Signed out, the duel results stand alone.
 
-4. **News.** `raceNews` for the race, newest first. The newest six are
-   headlines; the rest fold into a `<details>`, as `WeekendNewsSection` does on
-   the 2026 write-ups. News stays after the race: it is the record of the
-   weekend.
+4. **All picks** (`SessionConsensus`). A helmet per player stacked over each
+   driver, in finishing order once there is one; past 20 players a helmet is a
+   share of them. A visually hidden list carries every name and number. Only
+   once that session has locked. Never before: product rule, outranks
+   everything.
 
-5. **The track** (`TrackStory`, web `components/race-weekend/` and mobile
+5. **Starting grid** (`WeekendStartingGrid`), drawn from the news item that
+   carries it. See `docs/race-news.md`.
+
+6. **News** (`WeekendNewsSection`), on the reading surface (`night-read`,
+   which follows the device's light or dark setting) with everything below it.
+   News stays after the race: it is the record of the weekend.
+
+7. **The track** (`TrackStory`, web `components/race-weekend/` and mobile
    `components/races/`; until a circuit has a reviewed piece web falls back to
    the old `CircuitGuide`, mobile shows nothing). Two pieces of hand-written,
    sourced prose (see "Content"):
@@ -121,29 +121,26 @@ and cancelled; a clock crossing the race start only means picks are locked.
      (a format change, a tyre rule, last year's result, a resurfacing). Absent
      when there is nothing to say.
 
-   Plus a few sourced facts (length, laps, corners, the compounds once Pirelli
-   names them). The map is in the header, not here.
+   On the web the map stays beside the text (above it on a phone) and marks
+   the corners the paragraph being read names (`TrackPanel`,
+   `lib/cornerMentions.ts`, from `raceContent/namedCorners.ts`). Enlarged, it
+   numbers every corner with a legend. Geometry is
+   `packages/shared/src/circuitLaps.ts`; the OpenStreetMap credit stays.
 
-6. **How players picked** (`SessionConsensus`). Per session, only once that
-   session has locked. Never before: product rule, outranks everything.
+8. **Pre-season testing and the championship**, before the race only.
+   `PreSeasonTesting` (web `components/race-weekend/`, mobile
+   `components/races/`; sentences from
+   `packages/shared/src/preSeasonTesting.ts`) is round 1 only: the fastest
+   lap and the mileage, then every driver's best lap behind a disclosure,
+   with no positions, because a testing order is not a classification. Data
+   from OpenF1's "Pre-Season Testing" meetings, fetched hourly from January to
+   March by `preSeasonTesting.pollPreSeasonTesting` into `preSeasonTestDays`.
+   `RaceWriteupChampionshipContext` (`f1Standings.getF1Championship`) shows
+   only in the last 21 days: outside that window it is the main text two pages
+   share, which is the duplication the SEO policy measures.
 
-7. **Pre-season testing** (`PreSeasonTesting`, web
-   `components/race-weekend/` and mobile `components/races/`; sentences from
-   `packages/shared/src/preSeasonTesting.ts`). Round 1 only, until it is
-   finished. The fastest lap and which teams ran the most and fewest laps,
-   then every driver's best lap and laps behind a disclosure, with no
-   positions: a testing order is not a classification. Data from OpenF1's
-   "Pre-Season Testing" meetings, fetched hourly from January to March by
-   `preSeasonTesting.pollPreSeasonTesting` into `preSeasonTestDays`.
-
-8. **Championship** (`RaceWriteupChampionshipContext`, the race's own
-   season from `f1Standings.getF1Championship`). Standings going into the
-   weekend, shown only in the last 21 days before the race and gone once it
-   is finished.
-   Outside that window this block is the main text two pages share, which is
-   the duplication the SEO policy measures.
-
-9. **Next round.** Link to the following race's page.
+9. **Next round** (`NextRaceCta`) once the weekend is scored. While picks are
+   open the page closes on the pick button instead.
 
 No FAQ section. The 2026 FAQs mostly restated the page, and FAQ rich results
 are no longer shown for sites like this one.
@@ -303,9 +300,11 @@ there is only ever one edition live per venue.
 `RaceDetailScreen` gets the same sections, from the same Convex queries and
 the same `packages/shared/src/raceContent` files. It already had the sessions
 (local and track time) and results; for a weekend-page race it now adds the
-news (`GuestWeekendNews`, used for every reader there), `TrackStory`,
+news (`RaceNews`), `TrackStory`,
 `PreSeasonTesting` and `ChampionshipContext` (the same three-week window as
-web), in that order, after the schedule and the picks button. A change to the web page ships to mobile in the
+web), in that order, below the kerb. Above it are the sessions, the picks
+button or the viewer's picks (`YourPicks`), everyone's scores
+(`WeekendTable`) and `AllPicks`. A change to the web page ships to mobile in the
 same task.
 
 ## Build order
@@ -313,8 +312,8 @@ same task.
 1. Done: content format (`raceContent/markup.ts`, registry, tests).
 2. Done: `/races/$raceSlug` for 2027 races adds the header status line, the
    schedule with weather and each session's top three, news, `TrackStory`
-   and the championship window to the existing game surface (`weekendContent`
-   on `RaceEventPage`).
+   and the championship window to the game surface (`sections` on
+   `RaceEventPage`).
 3. Done: aliases, `noindex` and sitemap until the circuit piece is reviewed,
    `lastmod`. To do with the 2026 retirement: the `/circuits` redirect.
 4. Done: mobile news and track sections.

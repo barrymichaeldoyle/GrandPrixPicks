@@ -49,7 +49,9 @@ test.describe('[flow] smoke', () => {
 
     await expect(page.getByTestId('picks-focus-overlay')).toHaveCount(0);
     await expect(page.getByTestId('race-top5-section')).toBeVisible();
-    await expect(page.getByText('Top 5 Predictions')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Top 5', exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId('your-picks')).toHaveCount(0);
     await expect(page.getByTestId('h2h-start-button')).toBeVisible();
   });

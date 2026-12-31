@@ -82,7 +82,7 @@ function DriverTile({
        */}
       <span
         translate="no"
-        className="relative block rounded-[11px] border border-ink bg-(--plate-fill) pt-1.5 pb-2 text-[1.25rem] leading-none font-black tracking-tight text-(--plate-ink) shadow-[inset_0_-4px_0_#0003] @min-[640px]:text-2xl"
+        className="relative block rounded-[11px] border border-ink bg-(--plate-fill) pt-1.5 pb-2 text-[1.25rem] leading-none font-black tracking-tight text-(--plate-ink) shadow-[inset_0_-4px_0_#0003] @min-[860px]:text-2xl"
       >
         {driver.code}
       </span>
@@ -105,7 +105,7 @@ function DriverTile({
   );
 }
 
-/** The whole grid as a tray of helmets: six to a row on a phone, eleven wide. */
+/** The whole grid as a tray of helmets: six to a row until eleven fit at full size. */
 export function DriverPoolSection({
   drivers,
   picks,
@@ -130,7 +130,7 @@ export function DriverPoolSection({
         // Also a drop target: a pick dropped back here is removed.
         ref={setNodeRef}
         data-testid="driver-selection"
-        className={`mx-auto flex w-full max-w-lg flex-wrap justify-center gap-x-1 gap-y-1.5 rounded-xl @min-[640px]:max-w-[58rem] ${
+        className={`mx-auto flex w-full max-w-lg flex-wrap justify-center gap-x-1 gap-y-1.5 rounded-xl @min-[860px]:max-w-[58rem] ${
           isOver ? 'bg-panel' : ''
         }`}
       >
@@ -140,7 +140,7 @@ export function DriverPoolSection({
           return (
             <div
               key={driver._id}
-              className="w-[calc((100%-1.25rem)/6)] @min-[640px]:w-[calc((100%-2.5rem)/11)]"
+              className="w-[calc((100%-1.25rem)/6)] @min-[860px]:w-[calc((100%-2.5rem)/11)]"
             >
               <DriverTile
                 driver={driver}

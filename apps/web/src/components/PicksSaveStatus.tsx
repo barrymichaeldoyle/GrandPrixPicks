@@ -91,7 +91,7 @@ export function PicksFormActionRow({
           <Button
             variant="primary"
             size="lg"
-            className="w-full px-3!"
+            className="w-full px-3! max-sm:text-xl!"
             disabled={!complete}
             onClick={() => void onPrimary?.()}
             data-testid={primaryTestId}

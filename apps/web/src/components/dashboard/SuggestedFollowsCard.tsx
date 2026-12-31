@@ -1,3 +1,4 @@
+import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 import { api } from '@convex-generated/api';
 import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
@@ -5,6 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { reasonText } from '@grandprixpicks/shared/follows';
 
 import { Avatar } from '@/components/Avatar';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { FollowButton } from '@/components/FollowButton';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -57,7 +59,8 @@ type CardRow = {
   _id: Suggestion['_id'];
   username: string;
   displayName: string;
-  avatarUrl?: string;
+  helmetColor?: PaintId;
+  carColor?: PaintId;
   reason: string;
   /** League suggestions carry these; the season-board fallback has none. */
   mutuals: Suggestion | null;
@@ -79,7 +82,8 @@ export function SuggestedFollowsCard() {
             _id: user._id,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
             reason: reasonText(user),
             mutuals: user,
           }))
@@ -87,7 +91,8 @@ export function SuggestedFollowsCard() {
             _id: user._id,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
             reason: `P${user.rank} · ${user.points} pts`,
             mutuals: null,
           }));
@@ -149,10 +154,9 @@ export function SuggestedFollowsCard() {
               tabIndex={-1}
               aria-hidden="true"
             >
-              <Avatar
-                avatarUrl={user.avatarUrl}
-                username={user.username}
-                size="sm"
+              <PlayerHelmet
+                player={{ ...user, userId: user._id }}
+                className="w-9"
               />
             </Link>
 

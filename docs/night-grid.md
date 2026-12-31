@@ -47,7 +47,8 @@ start on a pair settled by their user id and can change both under "Your car".
 The choice is `users.helmetColor` and `users.carColor` (paint ids, unset until
 chosen), written by `users.setMyCarColors`.
 The helmet stripe takes the car's colour. Standings are a track: each player is
-a car, placed by points. A player's photo is still used on their own profile.
+a car, placed by points. Web also shows a player's photo on their profile;
+mobile shows only the car.
 
 ## Reading pages
 

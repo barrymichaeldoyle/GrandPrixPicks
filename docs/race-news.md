@@ -174,15 +174,17 @@ surfaces, and the second one is public: the write-up page renders them under
 in front of them. So a body opens on what happened, and any line about how to
 read the session comes last and only when it changes something. "Treat Russell
 as unpenalised at Monza" and "Use FP2 for your first comparison" were both cut
-for this. The section ends with the scoring-policy note and every card links
-"How these are scored", so an instruction in the prose is the weakest sentence
+for this. The section carries the scoring-policy note when a story is a grid
+penalty (`ScoringPolicyNote`), so an instruction in the prose is the weakest sentence
 on the card as well as the one that dates fastest.
 
-The write-up shows the newest six cards and folds the rest under "N earlier
-stories" (`WeekendNewsSection`), and so does each run of news in the feed
-(`NewsGroup`). On a phone a card on either surface folds to headline, date and
-source until tapped (`RaceNewsItem` in the feed). A starting grid, and any card
-a grid row links to, always stays visible and open. When a card says what a
+The race page shows the newest six stories and puts the rest behind one "N
+more" button (`WeekendNewsSection`), and each run of news in the feed folds too
+(`NewsGroup`). A story is a row with a picture of who it is about (`NewsArt`,
+from `newsSubject` in shared), headline, source and date; a tap opens it. Every
+body is in the server HTML, and a `#news-…` link opens its story. The starting
+grid is drawn above the news (`WeekendStartingGrid`) and never folds, and a
+story a grid row links to stays among the first. When a card says what a
 hand-written section of the write-up already says, keep it off the write-up
 with `writeUpSelected: false`.
 
@@ -234,7 +236,7 @@ decisions before the race, then correct the same news key in place if needed.
 
 Both surfaces show every place, never behind a disclosure: the write-up because
 it is a public page, the grid is what the reader searched for, and a crawler
-does not press buttons; the feed because the grid is the one card a reader
+does not press buttons (on a phone the drawing scrolls sideways); the feed because the grid is the one card a reader
 scrolls back to. The feed's table is the compact one, two columns of codes with
 no names (`StartingGridTable` with `compact`), so twenty-two rows do not push
 the sessions either side of it off the screen.
@@ -243,7 +245,8 @@ the sessions either side of it off the screen.
 
 A grid row's `note` says _what_ ("3-place penalty", "Pit lane"). The story
 behind it is usually already published as its own item, so `newsKey` on the
-entry points at it and the write-up turns the note into a link to that card.
+entry points at it and the race page lists the note under the grid as a link to that
+story.
 
 ```json
 {

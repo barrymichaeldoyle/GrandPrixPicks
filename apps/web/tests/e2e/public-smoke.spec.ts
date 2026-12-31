@@ -162,7 +162,6 @@ test.describe('[public] smoke', () => {
     // Same split for the breakdown: the classification is public, the
     // viewer's per-session points are not.
     await expect(page.getByTestId('session-points-breakdown')).toBeVisible();
-    await expect(page.getByText('Session results')).toBeVisible();
     await expect(page.getByText('Session Points Breakdown')).toHaveCount(0);
   });
 });

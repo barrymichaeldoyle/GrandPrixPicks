@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Avatar } from '@/components/Avatar';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { Button } from '@/components/Button/Button';
 import { RaceFlag } from '@/components/RaceFlag';
 import { ShareOnXButton } from '@/components/ShareOnXButton';
@@ -147,13 +147,11 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function ChampionName({
-  username,
-  avatarUrl,
-}: OffSeasonRecap['champions'][number]) {
+function ChampionName(champion: OffSeasonRecap['champions'][number]) {
+  const { username } = champion;
   const name = (
     <>
-      <Avatar avatarUrl={avatarUrl} username={username} size="xs" />
+      <PlayerHelmet player={champion} className="w-8 shrink-0" />
       <span className="truncate font-semibold">
         {username ?? ANONYMOUS_NAME}
       </span>

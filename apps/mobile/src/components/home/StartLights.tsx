@@ -22,7 +22,7 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { announcedAtFromStatus } from '../../lib/seasonPicks';
 import { useMobileConfig } from '../../providers/mobile-config';
-import { useLayoutClass } from '../../lib/useLayoutClass';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { useSignInSheet } from '../../lib/useSignInSheet';
 import { Text, View } from '../../tw';
 import { NightButton } from '../night/NightButton';
@@ -64,8 +64,6 @@ export function StartLights({
 
   const opener = NEXT_SEASON_OPENER;
   const openSignIn = useSignInSheet();
-  const layout = useLayoutClass();
-  const inlineSignIn = !signedIn && layout !== 'expanded';
 
   // The announcement is the backend's (the bundle's switch only moves with a
   // store release), so guests ask too: the gantry is theirs as well.
@@ -121,7 +119,7 @@ export function StartLights({
       {!signedIn && phase?.phase === 'open' ? (
         <GuestSeasonPicks locks={phase.locks} season={opener.season} />
       ) : null}
-      {inlineSignIn ? (
+      {!signedIn ? (
         <NightButton
           label={
             phase?.phase === 'open' ? 'Sign in' : 'Sign in or create an account'
@@ -144,10 +142,12 @@ function Pod({ light, order }: { light: StartLight; order: number }) {
   );
 }
 
+/** On a phone. */
 const BULB = 26;
 
 function Bulb({ lit, order }: { lit: boolean; order: number }) {
   const reduceMotion = useReducedMotion();
+  const size = Math.round(BULB * useArtScale());
   const on = useSharedValue(lit && reduceMotion ? 1 : 0);
 
   useEffect(() => {
@@ -167,9 +167,9 @@ function Bulb({ lit, order }: { lit: boolean; order: number }) {
   return (
     <View
       style={{
-        width: BULB,
-        height: BULB,
-        borderRadius: BULB / 2,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
         backgroundColor: colors.panel,
         borderColor: colors.ink,
         borderWidth: 3,

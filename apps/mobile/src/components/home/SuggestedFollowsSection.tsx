@@ -11,7 +11,6 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import type { HomeStackParamList } from '../../navigation/types';
-import { READABLE_COLUMN } from '../../lib/layout';
 import { Pressable, Text, View } from '../../tw';
 import {
   nightPanel,
@@ -94,7 +93,7 @@ export function SuggestedFollowsSection() {
   }
 
   return (
-    <View className="gap-2 px-4 pb-6" style={READABLE_COLUMN}>
+    <View className="gap-2 px-4 pb-6">
       <NightTitle compact>Players to follow</NightTitle>
       <View className={nightPanel}>
         {rows.map((user, index) => (

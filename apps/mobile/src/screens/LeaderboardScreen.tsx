@@ -345,7 +345,7 @@ export function LeaderboardScreen() {
   if (!convexEnabled) {
     return (
       <View className="flex-1">
-        <TabChrome title="Leaderboard" />
+        <TabChrome title="Leaderboard" twoPane />
         <EmptyState
           body="Configure Convex to see standings."
           icon="trophy-outline"
@@ -365,7 +365,7 @@ export function LeaderboardScreen() {
   ) {
     return (
       <View className="flex-1">
-        <TabChrome title="Leaderboard" />
+        <TabChrome title="Leaderboard" twoPane />
         <LoadingScreen />
       </View>
     );
@@ -662,7 +662,7 @@ export function LeaderboardScreen() {
 
   return (
     <CollapsingChrome
-      chrome={<TabChrome title="Leaderboard" />}
+      chrome={<TabChrome title="Leaderboard" twoPane />}
       sheetStyle={hide.sheetStyle}
     >
       {twoColumns ? (

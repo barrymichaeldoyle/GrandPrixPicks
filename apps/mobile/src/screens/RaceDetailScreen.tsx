@@ -31,9 +31,13 @@ import { LockBadge } from '../components/ui/LockBadge';
 import { PageHeader } from '../components/ui/PageHeader';
 import { api } from '../integrations/convex/api';
 import { useUserDateFormat } from '../lib/dates';
-import { RAIL_WIDTH, READABLE_COLUMN, READABLE_MAX_WIDTH } from '../lib/layout';
+import { paneWidths, READABLE_COLUMN } from '../lib/layout';
 import { formatCountdown, getLockStatusViewModel } from '../lib/lockTime';
-import { useLayoutClass } from '../lib/useLayoutClass';
+import {
+  ColumnWidth,
+  useContentWidth,
+  useLayoutClass,
+} from '../lib/useLayoutClass';
 import { useCountdownNow } from '../lib/useNow';
 import { mapConvexRaceToWeekend } from '../lib/races';
 import { useRaceWeekends } from '../lib/useRaceWeekends';
@@ -70,6 +74,7 @@ export function RaceDetailScreen({ route }: Props) {
   const [pickedSession, setPickedSession] = useState<SessionType | null>(null);
   const [resultsSheet, setResultsSheet] = useState<ResultTab | null>(null);
   const twoColumns = useLayoutClass() === 'expanded';
+  const panes = paneWidths(useContentWidth());
 
   const raceIndex = races.findIndex(
     (item) => item.slug === route.params.raceSlug,
@@ -338,22 +343,23 @@ export function RaceDetailScreen({ route }: Props) {
     return (
       <ScrollView
         className="flex-1"
-        contentContainerClassName="flex-row justify-center gap-8 px-4 pb-8 pt-3"
+        contentContainerClassName="flex-row justify-center pb-8 pt-3"
         showsVerticalScrollIndicator={false}
       >
-        <View
-          className="gap-8"
-          style={{ flex: 1, maxWidth: READABLE_MAX_WIDTH }}
-        >
-          {hero}
-          {you}
-          {allPicks}
-          {reading}
-        </View>
-        <View className="gap-8" style={{ width: RAIL_WIDTH }}>
-          {sessions}
-          {everyone}
-        </View>
+        <ColumnWidth.Provider value={panes.main}>
+          <View className="gap-8 px-4" style={{ width: panes.main }}>
+            {hero}
+            {you}
+            {allPicks}
+            {reading}
+          </View>
+        </ColumnWidth.Provider>
+        <ColumnWidth.Provider value={panes.side}>
+          <View className="gap-8 px-4" style={{ width: panes.side }}>
+            {sessions}
+            {everyone}
+          </View>
+        </ColumnWidth.Provider>
         {sheet}
       </ScrollView>
     );

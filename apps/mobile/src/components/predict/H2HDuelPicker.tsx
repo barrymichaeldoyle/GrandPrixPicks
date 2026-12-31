@@ -6,6 +6,7 @@ import { Pressable as RNPressable, View as RNView } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { useAnnounceOnIOS } from '../../lib/announce';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { NightButton } from '../night/NightButton';
@@ -55,6 +56,7 @@ export function H2HDuelPicker({
   renderInsight?: (matchup: H2HDuelMatchup) => ReactNode;
 }) {
   const reduceMotion = useReducedMotion();
+  const scale = useArtScale();
   const firstOpenIndex = (() => {
     const index = matchups.findIndex((matchup) => !selections[matchup._id]);
     return index === -1 ? Math.max(0, matchups.length - 1) : index;
@@ -254,7 +256,7 @@ export function H2HDuelPicker({
                       flex: 1,
                       height: 44,
                       justifyContent: 'center',
-                      maxWidth: 30,
+                      maxWidth: 30 * scale,
                     }}
                   >
                     <RNView
@@ -267,8 +269,8 @@ export function H2HDuelPicker({
                         borderColor: active ? colors.text : colors.ink,
                         borderRadius: 99,
                         borderWidth: 3,
-                        height: active ? 22 : 16,
-                        width: active ? 22 : 16,
+                        height: (active ? 22 : 16) * scale,
+                        width: (active ? 22 : 16) * scale,
                       }}
                     />
                   </RNPressable>

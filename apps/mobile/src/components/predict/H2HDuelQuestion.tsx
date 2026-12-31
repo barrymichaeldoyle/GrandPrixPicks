@@ -15,8 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAnnounceOnIOS } from '../../lib/announce';
 import { EDITOR_CHROME_HEIGHT } from '../../lib/editorScroll';
-import { READABLE_MAX_WIDTH } from '../../lib/layout';
 import { getTeamFill } from '../../lib/teamColors';
+import { useArtScale, useColumnWidth } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { DriverHelmet } from '../night/Helmet';
@@ -84,7 +84,9 @@ export function H2HDuelQuestion({
   useAnnounceOnIOS(typeof status === 'string' ? status : null);
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const width = Math.min(window.width, READABLE_MAX_WIDTH) - SIDE_PADDING * 2;
+  const width = useColumnWidth() - SIDE_PADDING * 2;
+  const scale = useArtScale();
+  const versus = Math.round(62 * scale);
   const cardWidth = (width - CARD_GAP) / 2;
   const room =
     window.height -
@@ -92,7 +94,7 @@ export function H2HDuelQuestion({
     insets.bottom -
     EDITOR_CHROME_HEIGHT -
     OTHER_PARTS;
-  const cardHeight = Math.min(430, Math.max(240, room));
+  const cardHeight = Math.min(430 * scale, Math.max(240, room));
 
   return (
     <View className="gap-6">
@@ -112,6 +114,7 @@ export function H2HDuelQuestion({
             onPress={() => onPick(driver._id)}
             teamFallback={matchup.team}
             topFivePosition={topFivePositions?.[driver._id]}
+            scale={scale}
             width={cardWidth}
             won={selectedDriverId === driver._id}
           />
@@ -124,20 +127,20 @@ export function H2HDuelQuestion({
             alignItems: 'center',
             backgroundColor: colors.accent,
             borderColor: colors.ink,
-            borderRadius: 31,
+            borderRadius: versus / 2,
             borderWidth: 5,
-            height: 62,
+            height: versus,
             justifyContent: 'center',
-            left: width / 2 - 31,
+            left: (width - versus) / 2,
             position: 'absolute',
-            top: cardHeight / 2 - 31,
-            width: 62,
+            top: (cardHeight - versus) / 2,
+            width: versus,
           }}
         >
           <Text
             className="font-black text-ink"
             maxFontSizeMultiplier={1.1}
-            style={{ fontSize: 23, lineHeight: 27 }}
+            style={{ fontSize: 23 * scale, lineHeight: 27 * scale }}
           >
             vs
           </Text>
@@ -177,6 +180,7 @@ function DuelCard({
   lost,
   topFivePosition,
   onPress,
+  scale,
   width,
   height,
   disabled,
@@ -187,6 +191,8 @@ function DuelCard({
   lost: boolean;
   topFivePosition?: number;
   onPress: () => void;
+  /** 1 on a phone. */
+  scale: number;
   width: number;
   height: number;
   disabled: boolean;
@@ -194,6 +200,7 @@ function DuelCard({
   const reduceMotion = useReducedMotion();
   const team = driver.team ?? teamFallback;
   const { fill, ink } = getTeamFill(team);
+  const codeSize = Math.min(84 * scale, width * 0.32, height * 0.3);
   const name = driver.displayName ?? driver.code;
   const surname = name.split(' ').slice(1).join(' ') || name;
 
@@ -254,7 +261,7 @@ function DuelCard({
               code={driver.code}
               mood={won ? 'happy' : lost ? 'sad' : 'ok'}
               number={driver.number}
-              size={Math.min(190, width * 0.66, height * 0.42)}
+              size={Math.min(190 * scale, width * 0.66, height * 0.42)}
               team={team}
             />
             <Text
@@ -264,9 +271,9 @@ function DuelCard({
               numberOfLines={1}
               style={{
                 color: ink,
-                fontSize: Math.min(84, width * 0.32),
+                fontSize: codeSize,
                 letterSpacing: -2,
-                lineHeight: Math.min(84, width * 0.32) * 1.08,
+                lineHeight: codeSize * 1.08,
               }}
             >
               {driver.code}
@@ -280,12 +287,19 @@ function DuelCard({
               }}
             >
               {driver.nationality ? (
-                <NationalityFlag code={driver.nationality} width={30} />
+                <NationalityFlag
+                  code={driver.nationality}
+                  width={Math.round(30 * scale)}
+                />
               ) : null}
               <Text
                 className="shrink font-bold"
                 numberOfLines={1}
-                style={{ color: ink, fontSize: 17, lineHeight: 21 }}
+                style={{
+                  color: ink,
+                  fontSize: 17 * scale,
+                  lineHeight: 21 * scale,
+                }}
               >
                 {surname}
               </Text>

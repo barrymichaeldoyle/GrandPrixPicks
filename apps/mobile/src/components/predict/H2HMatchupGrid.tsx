@@ -1,6 +1,11 @@
-import { Pressable as RNPressable, View as RNView } from 'react-native';
+import {
+  Pressable as RNPressable,
+  useWindowDimensions,
+  View as RNView,
+} from 'react-native';
 
 import { displayTeamName, getTeamFill } from '../../lib/teamColors';
+import { useColumnWidth, useLayoutClass } from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { DriverHelmet } from '../night/Helmet';
@@ -15,6 +20,46 @@ type H2HMatchupGridProps = {
   onSelect?: (matchupId: string, driverId: string) => void;
 };
 
+const CELL_HEIGHT = 62;
+const MAX_CELL_HEIGHT = 104;
+/** What a helmet, a code and a flag take at phone size, with their margins. */
+const CELL_WIDTH_NEEDED = 190;
+const GAP = 8;
+/** The bars, the title and the save button around the battles. */
+const OTHER_PARTS = 230;
+
+/**
+ * One battle to a row on a phone. A big window fits the whole card on screen:
+ * one tall column where it is tall enough, else two.
+ */
+function useBattleGrid(count: number): {
+  columns: 1 | 2;
+  cellHeight: number;
+  /** Of what is drawn in a cell. */
+  scale: number;
+} {
+  const { height } = useWindowDimensions();
+  const width = useColumnWidth();
+  if (useLayoutClass() === 'compact') {
+    return { columns: 1, cellHeight: CELL_HEIGHT, scale: 1 };
+  }
+  const room = height - OTHER_PARTS;
+  const one = room / count - GAP;
+  const columns = one >= CELL_HEIGHT * 1.15 ? 1 : 2;
+  const fits = columns === 1 ? one : room / Math.ceil(count / 2) - GAP;
+  const cellHeight = Math.round(
+    Math.min(MAX_CELL_HEIGHT, Math.max(CELL_HEIGHT, fits)),
+  );
+  return {
+    columns,
+    cellHeight,
+    scale: Math.min(
+      cellHeight / CELL_HEIGHT,
+      width / columns / 2 / CELL_WIDTH_NEEDED,
+    ),
+  };
+}
+
 /**
  * Every battle at once, for someone editing a saved card or picking a season,
  * where scanning beats stepping. The same two cards as a duel, small: the one
@@ -26,6 +71,7 @@ export function H2HMatchupGrid({
   mode,
   onSelect,
 }: H2HMatchupGridProps) {
+  const { columns, cellHeight, scale } = useBattleGrid(matchups.length);
   if (matchups.length === 0) {
     return (
       <Text className="text-foreground py-4 text-center text-[16px]">
@@ -35,14 +81,23 @@ export function H2HMatchupGrid({
   }
 
   return (
-    <View className="gap-2">
+    <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2">
       {matchups.map((matchup) => {
         const selected = selections[matchup._id];
         return (
-          <RNView key={matchup._id} style={{ flexDirection: 'row', gap: 8 }}>
+          <RNView
+            key={matchup._id}
+            style={{
+              flexDirection: 'row',
+              gap: GAP,
+              width: columns === 1 ? '100%' : '48%',
+            }}
+          >
             {[matchup.driver1, matchup.driver2].map((driver) => (
               <DriverCell
                 driver={driver}
+                height={cellHeight}
+                scale={scale}
                 interactive={mode === 'interactive'}
                 key={driver._id}
                 lost={selected !== undefined && selected !== driver._id}
@@ -95,6 +150,8 @@ export function H2HMatchupGrid({
 
 function DriverCell({
   driver,
+  height,
+  scale,
   team,
   won,
   lost,
@@ -102,6 +159,8 @@ function DriverCell({
   onPress,
 }: {
   driver: H2HDuelDriver;
+  height: number;
+  scale: number;
   team: string;
   won: boolean;
   lost: boolean;
@@ -131,12 +190,12 @@ function DriverCell({
           }}
           pressed={pressed}
           radius={16}
-          style={{ minHeight: 62 }}
+          style={{ minHeight: height }}
         >
           <DriverHelmet
             code={driver.code}
             mood={won ? 'happy' : lost ? 'sad' : 'ok'}
-            size={42}
+            size={42 * scale}
             team={team}
           />
           <Text
@@ -145,15 +204,18 @@ function DriverCell({
             numberOfLines={1}
             style={{
               color: ink,
-              fontSize: 25,
+              fontSize: 25 * scale,
               letterSpacing: -0.8,
-              lineHeight: 29,
+              lineHeight: 29 * scale,
             }}
           >
             {driver.code}
           </Text>
           {driver.nationality ? (
-            <NationalityFlag code={driver.nationality} width={24} />
+            <NationalityFlag
+              code={driver.nationality}
+              width={Math.round(24 * scale)}
+            />
           ) : null}
         </Slab>
       )}

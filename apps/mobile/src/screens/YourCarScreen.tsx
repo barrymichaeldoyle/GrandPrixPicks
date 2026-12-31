@@ -2,7 +2,10 @@ import { PAINTS } from '@grandprixpicks/shared/playerPaint';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 // The raw Pressable: a swatch's look comes from `pressed`, not from a class.
-import { Pressable as NativePressable } from 'react-native';
+import {
+  Pressable as NativePressable,
+  useWindowDimensions,
+} from 'react-native';
 import {
   useAnimatedStyle,
   useReducedMotion,
@@ -26,7 +29,9 @@ import type { CarPart } from '../components/yourCar/useCarColors';
 import { useCarColors } from '../components/yourCar/useCarColors';
 import { api } from '../integrations/convex/api';
 import { useQuery } from '../integrations/convex/query';
+import { PAIRED_COLUMNS, READABLE_MAX_WIDTH } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { useLayoutClass } from '../lib/useLayoutClass';
 import { useMobileConfig } from '../providers/mobile-config';
 import { colors } from '../theme/tokens';
 import { Pressable, ScrollView, View } from '../tw';
@@ -44,13 +49,24 @@ export function YourCarScreen() {
   const isSignedIn = useIsSignedIn();
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
+  const window = useWindowDimensions();
+  // The car beside its paints in a big window on its side, over them in every
+  // other.
+  const beside =
+    useLayoutClass() === 'expanded' && window.width > window.height;
   const me = useQuery(api.users.me, convexEnabled && isSignedIn ? {} : 'skip');
 
   return (
     <NightScreen variant="full">
       <View
         className="flex-row items-center justify-center px-4"
-        style={{ marginTop: top + 6, minHeight: 56 }}
+        style={{
+          alignSelf: 'center',
+          marginTop: top + 6,
+          maxWidth: beside ? PAIRED_COLUMNS.maxWidth : READABLE_MAX_WIDTH,
+          minHeight: 56,
+          width: '100%',
+        }}
       >
         <View className="absolute left-4">
           <NightButton
@@ -72,6 +88,7 @@ export function YourCarScreen() {
         />
       ) : me ? (
         <CarEditor
+          beside={beside}
           onDone={() => navigation.goBack()}
           player={{
             userId: me._id,
@@ -86,10 +103,15 @@ export function YourCarScreen() {
   );
 }
 
+/** The controls keep a phone's width: swatches the size of plates are no use. */
+const CONTROLS_WIDTH = 440;
+
 function CarEditor({
+  beside,
   player,
   onDone,
 }: {
+  beside: boolean;
   player: NightPlayer;
   onDone: () => void;
 }) {
@@ -119,15 +141,20 @@ function CarEditor({
     <ScrollView
       className="flex-1"
       contentContainerStyle={{
+        alignItems: 'center',
         alignSelf: 'center',
+        flexDirection: beside ? 'row' : 'column',
         flexGrow: 1,
-        maxWidth: 440,
+        gap: beside ? 40 : 0,
+        maxWidth: beside ? PAIRED_COLUMNS.maxWidth : READABLE_MAX_WIDTH,
         paddingBottom: Math.max(16, bottom ? 12 : 16),
         paddingHorizontal: 16,
         width: '100%',
       }}
     >
-      <View className="min-h-[230px] grow justify-center py-6">
+      <View
+        className={`min-h-[230px] justify-center py-6 ${beside ? 'flex-1' : 'w-full grow'}`}
+      >
         <CarStand
           carStyle={rolling}
           player={{
@@ -157,35 +184,44 @@ function CarEditor({
         </CarStand>
       </View>
 
-      <PillSwitch
-        accessibilityLabel="What to paint"
-        onChange={setPart}
-        options={PARTS}
-        size="lg"
-        value={part}
-      />
-
       <View
-        accessibilityLabel={part === 'helmet' ? 'Helmet colour' : 'Car colour'}
-        accessibilityRole="radiogroup"
-        className="mt-4 mb-5 gap-[5px]"
+        style={{
+          maxWidth: CONTROLS_WIDTH - 32,
+          width: beside ? '42%' : '100%',
+        }}
       >
-        {ROWS.map((row, index) => (
-          <View className="flex-row gap-[5px]" key={index}>
-            {row.map((option) => (
-              <Swatch
-                chosen={paints[part] === option.id}
-                hex={option.hex}
-                key={option.id}
-                label={option.label}
-                onPress={() => choose(option.id)}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
+        <PillSwitch
+          accessibilityLabel="What to paint"
+          onChange={setPart}
+          options={PARTS}
+          size="lg"
+          value={part}
+        />
 
-      <NightButton label="Done" onPress={onDone} size="lg" />
+        <View
+          accessibilityLabel={
+            part === 'helmet' ? 'Helmet colour' : 'Car colour'
+          }
+          accessibilityRole="radiogroup"
+          className="mt-4 mb-5 gap-[5px]"
+        >
+          {ROWS.map((row, index) => (
+            <View className="flex-row gap-[5px]" key={index}>
+              {row.map((option) => (
+                <Swatch
+                  chosen={paints[part] === option.id}
+                  hex={option.hex}
+                  key={option.id}
+                  label={option.label}
+                  onPress={() => choose(option.id)}
+                />
+              ))}
+            </View>
+          ))}
+        </View>
+
+        <NightButton label="Done" onPress={onDone} size="lg" />
+      </View>
     </ScrollView>
   );
 }

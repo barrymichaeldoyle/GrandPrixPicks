@@ -1,6 +1,7 @@
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import { DefaultPicksSettings } from '../components/settings/DefaultPicksSettings';
-import { READABLE_COLUMN } from '../lib/layout';
+import { PAIRED_COLUMNS, READABLE_COLUMN } from '../lib/layout';
+import { useLayoutClass } from '../lib/useLayoutClass';
 import { Ionicons } from '../components/ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
@@ -189,6 +190,7 @@ const NOTIFICATION_DEFAULTS: Record<NotificationKey, boolean> & {
 };
 
 export function SettingsScreen() {
+  const twoColumns = useLayoutClass() === 'expanded';
   const { clerkEnabled, convexEnabled } = useMobileConfig();
   const navigation = useNavigation<NavigationProp<MoreStackParamList>>();
   const signOut = useSignOutWithCleanup();
@@ -454,15 +456,8 @@ export function SettingsScreen() {
     );
   }
 
-  return (
-    <ScrollView
-      className="flex-1"
-      contentContainerClassName="gap-7 px-4 pb-10 pt-3"
-      contentContainerStyle={READABLE_COLUMN}
-      // Save and Cancel sit beside the display name field. Without this the
-      // first tap on either only put the keyboard away.
-      keyboardShouldPersistTaps="handled"
-    >
+  const you = (
+    <>
       {/* Profile */}
       <SettingsSection title="Profile">
         {me ? (
@@ -613,7 +608,10 @@ export function SettingsScreen() {
 
       {/* Renders nothing until season picks are announced. */}
       <DefaultPicksSettings />
-
+    </>
+  );
+  const app = (
+    <>
       {/* Push */}
       <SettingsSection title="Push notifications">
         <PushPermissionRow
@@ -756,7 +754,29 @@ export function SettingsScreen() {
           </Text>
         </View>
       </SettingsSection>
+    </>
+  );
 
+  return (
+    <ScrollView
+      className="flex-1"
+      contentContainerClassName="gap-7 px-4 pb-10 pt-3"
+      contentContainerStyle={twoColumns ? PAIRED_COLUMNS : READABLE_COLUMN}
+      // Save and Cancel sit beside the display name field. Without this the
+      // first tap on either only put the keyboard away.
+      keyboardShouldPersistTaps="handled"
+    >
+      {twoColumns ? (
+        <View className="flex-row gap-7">
+          <View className="flex-1 gap-7">{you}</View>
+          <View className="flex-1 gap-7">{app}</View>
+        </View>
+      ) : (
+        <>
+          {you}
+          {app}
+        </>
+      )}
       <VersionFooter />
     </ScrollView>
   );

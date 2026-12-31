@@ -16,6 +16,7 @@ import {
 } from '../../lib/offSeason';
 import { siteUrl } from '../../lib/siteUrl';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
+import { useLayoutClass } from '../../lib/useLayoutClass';
 import type {
   HomeStackParamList,
   RootTabParamList,
@@ -59,6 +60,10 @@ function bestWeekendFigure(weekend: {
  * last one is complete (`seasonRecap.getMyOffSeasonRecap`, see
  * `docs/season-rollover.md`), otherwise `NoUpcomingRaceCard`.
  *
+ * In two columns a guest has no feed to fill the second one, so what follows
+ * the gantry goes there instead: `NoRaceHome` draws the gantry and
+ * `GuestSeason` the rest.
+ *
  * Before the next season's round 1, the start gantry (`StartLights`) leads,
  * for guests too, and the finished season's card follows for a signed-in
  * player. Otherwise the query is signed-in only (it answers null for a
@@ -66,6 +71,7 @@ function bestWeekendFigure(weekend: {
  * the no-race card does not flash before the season card replaces it.
  */
 export function NoRaceHome() {
+  const twoColumns = useLayoutClass() === 'expanded';
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
   const offSeason = useQuery(
@@ -88,12 +94,14 @@ export function NoRaceHome() {
           }
           signedIn={isSignedIn}
         />
-        {offSeason ? (
-          <OffSeasonCard offSeason={offSeason} />
-        ) : !isSignedIn && convexEnabled ? (
-          <GuestPodium />
-        ) : null}
-        <NextSeasonCalendar />
+        {isSignedIn ? (
+          <>
+            {offSeason ? <OffSeasonCard offSeason={offSeason} /> : null}
+            <NextSeasonCalendar />
+          </>
+        ) : twoColumns ? null : (
+          <GuestSeason />
+        )}
       </>
     );
   }
@@ -107,6 +115,17 @@ export function NoRaceHome() {
     <>
       <SeasonPicksCard slot="lead" weekendRace={null} />
       <NoUpcomingRaceCard />
+    </>
+  );
+}
+
+/** What a guest reads between seasons: how the last one ended, what is next. */
+export function GuestSeason() {
+  const { convexEnabled } = useMobileConfig();
+  return (
+    <>
+      {convexEnabled ? <GuestPodium /> : null}
+      <NextSeasonCalendar />
     </>
   );
 }

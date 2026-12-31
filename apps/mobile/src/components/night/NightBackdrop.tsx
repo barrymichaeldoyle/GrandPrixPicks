@@ -14,6 +14,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+import { layoutClassForWidth } from '../../lib/layout';
 import { colors } from '../../theme/tokens';
 
 export type NightBackdropVariant = 'full' | 'quiet';
@@ -38,18 +39,34 @@ const MIN_LAMP_INSET = 20;
 const CROWD_SIZE = 64;
 const HEAD = 'M8 54C6 22 26 4 50 4s44 18 42 50v60H8Z';
 
-function Crowd({ width, height }: { width: number; height: number }) {
+/**
+ * Where the lights hang, across the width. A phone has one in each corner. A
+ * big window's corners hold the clock and the battery, so there they hang
+ * further in, clear of both and of the iPad's window controls in the middle.
+ */
+const PHONE_LIGHTS = [0.02, 0.98];
+const BIG_LIGHTS = [0.24, 0.76];
+
+function Crowd({
+  width,
+  height,
+  size,
+}: {
+  width: number;
+  height: number;
+  /** The width of one head and the gap beside it. */
+  size: number;
+}) {
   return [0, 1].map((row) => {
-    const y = height - CROWD_SIZE * (1.05 - row * 0.55);
+    const y = height - size * (1.05 - row * 0.55);
     const heads = Array.from(
-      { length: Math.ceil(width / CROWD_SIZE) + 1 },
-      (_, index) =>
-        index * CROWD_SIZE - CROWD_SIZE / 2 + (row * CROWD_SIZE) / 2,
+      { length: Math.ceil(width / size) + 1 },
+      (_, index) => index * size - size / 2 + (row * size) / 2,
     );
     return heads.map((x) => (
       <G
         key={`${row}-${x}`}
-        transform={`translate(${x} ${y}) scale(${CROWD_SIZE / 104})`}
+        transform={`translate(${x} ${y}) scale(${size / 104})`}
       >
         <Path
           d={HEAD}
@@ -68,6 +85,8 @@ function Crowd({ width, height }: { width: number; height: number }) {
  *
  * The lamps hang in the status bar strip at the two edges, the one place no
  * screen puts text, and are left out where that strip is too short for them.
+ * In a big window everything here is bigger, and the crowd stays for `quiet`
+ * too: there is far more empty stand to fill.
  * `full` is for the game: lamps, bright beams and the crowd. `quiet` is for
  * lists and settings: the same light, low enough to read over.
  */
@@ -83,6 +102,8 @@ const NightBackdrop = memo(function NightBackdrop({
   const { top } = useSafeAreaInsets();
   const [size, setSize] = useState<{ width: number; height: number }>();
   const { width, height } = size ?? window;
+  const big = layoutClassForWidth(width) !== 'compact';
+  const fadeIn = big && !lamps;
   const light = LIGHT[variant];
   const hung = lamps && top >= MIN_LAMP_INSET;
   const lampScale = Math.min(1, (top - 6) / 40);
@@ -110,7 +131,17 @@ const NightBackdrop = memo(function NightBackdrop({
       >
         <Defs>
           <LinearGradient id="beam" x1="0" x2="0" y1="0" y2="1">
-            <Stop offset="0" stopColor={BEAM} stopOpacity={light.beam} />
+            {/* Under a header the light fades in, or it starts at a hard edge. */}
+            <Stop
+              offset="0"
+              stopColor={BEAM}
+              stopOpacity={fadeIn ? 0 : light.beam}
+            />
+            <Stop
+              offset={fadeIn ? 0.14 : 0}
+              stopColor={BEAM}
+              stopOpacity={light.beam}
+            />
             <Stop offset="1" stopColor={colors.accent} stopOpacity={0} />
           </LinearGradient>
           <RadialGradient cx="50%" cy="50%" id="haze" r="50%">
@@ -125,17 +156,17 @@ const NightBackdrop = memo(function NightBackdrop({
           rx={width * 0.72}
           ry={height * 0.42}
         />
-        {[0.02, 0.98].map((side) => {
+        {(big ? BIG_LIGHTS : PHONE_LIGHTS).map((side) => {
           const x = side * width;
           const middle = width / 2 + (x - width / 2) * 0.25;
-          const spread = width > 700 ? 170 : 130;
+          const spread = big ? width * 0.24 : 130;
           return (
             <G key={side}>
               <Path
                 d={`M${x - 22} ${lampY}H${x + 22}L${middle + spread} ${height * 0.82}H${middle - spread}Z`}
                 fill="url(#beam)"
               />
-              {variant === 'full' ? (
+              {variant === 'full' && !big ? (
                 <Path
                   d={`M${x} ${lampY}V${height}`}
                   stroke={colors.ink}
@@ -166,13 +197,25 @@ const NightBackdrop = memo(function NightBackdrop({
             </G>
           );
         })}
-        {variant === 'full' ? <Crowd height={height} width={width} /> : null}
+        {variant === 'full' || big ? (
+          <G opacity={variant === 'full' ? 1 : 0.6}>
+            <Crowd
+              height={height}
+              size={big ? Math.max(CROWD_SIZE, width / 13) : CROWD_SIZE}
+              width={width}
+            />
+          </G>
+        ) : null}
       </Svg>
     </View>
   );
 });
 
-/** A screen standing on the night. Nothing inside may paint `bg-page`. */
+/**
+ * A screen standing on the night. Nothing inside may paint `bg-page`. The night
+ * runs to every edge; the screen keeps clear of the side insets, which only the
+ * iPhone Duo has.
+ */
 export function NightScreen({
   variant,
   lamps,
@@ -182,10 +225,13 @@ export function NightScreen({
   lamps?: boolean;
   children: ReactNode;
 }) {
+  const { left, right } = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: colors.page, flex: 1 }}>
       <NightBackdrop lamps={lamps} variant={variant} />
-      {children}
+      <View style={{ flex: 1, marginLeft: left, marginRight: right }}>
+        {children}
+      </View>
     </View>
   );
 }

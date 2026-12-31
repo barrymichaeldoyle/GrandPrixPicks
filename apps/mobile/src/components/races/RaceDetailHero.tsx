@@ -2,6 +2,7 @@ import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 
 import { placeName, weekendDates } from '../../lib/raceNames';
 import type { RaceWeekend } from '../../types';
+import { useArtScale } from '../../lib/useLayoutClass';
 import { Text, View } from '../../tw';
 import type { PodiumDriver } from '../night/Podium';
 import { Podium } from '../night/Podium';
@@ -23,10 +24,13 @@ export function RaceDetailHero({
   podium?: readonly PodiumDriver[];
 }) {
   const place = placeName(race.name);
+  const scale = Math.min(1.35, useArtScale());
   return (
     <View className="gap-1.5">
       <View accessibilityLabel={race.name} accessible>
-        <NightTitle size={place.length > 11 ? 42 : 54}>{place}</NightTitle>
+        <NightTitle size={Math.round((place.length > 11 ? 42 : 54) * scale)}>
+          {place}
+        </NightTitle>
       </View>
       <View className="flex-row flex-wrap items-center gap-2.5">
         <FlagImage raceSlug={race.slug} />

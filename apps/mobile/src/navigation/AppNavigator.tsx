@@ -296,6 +296,10 @@ function TabsNavigator() {
           elevation: 0,
           height: tabBarHeight(insets.bottom, Platform.OS),
           paddingBottom: tabBarPaddingBottom(insets.bottom, Platform.OS),
+          // Each side its own: the navigator pads both by the wider inset, and
+          // the iPhone Duo's is on one side only.
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
           paddingTop: 10,
         },
       })}

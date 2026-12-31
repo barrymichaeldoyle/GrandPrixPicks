@@ -9,9 +9,11 @@ import { DriverHelmet } from '../night/Helmet';
 import { Slab } from '../night/Slab';
 import { NationalityFlag } from '../ui/FlagImage';
 
+/** The plate, and how far the helmet stands behind it, on a phone. */
 const PLATE_HEIGHT = 38;
-/** How far the helmet stands behind the plate. */
 const OVERLAP = 8;
+/** Wider than any phone's tile. Past it the plate grows with the tile. */
+const PHONE_TILE = 72;
 const HELMET = 0.56;
 const HELMET_RATIO = 0.92;
 
@@ -19,8 +21,14 @@ const HELMET_RATIO = 0.92;
 export function driverTileSize(width: number) {
   const helmetWidth = width * HELMET;
   const helmetHeight = helmetWidth * HELMET_RATIO;
+  const scale = Math.max(1, width / PHONE_TILE);
+  const overlap = OVERLAP * scale;
+  const plateHeight = Math.round(PLATE_HEIGHT * scale);
   return {
-    height: helmetHeight - OVERLAP + PLATE_HEIGHT,
+    scale,
+    overlap,
+    plateHeight,
+    height: helmetHeight - overlap + plateHeight,
     helmetWidth,
     /** Centre of the helmet, from the tile's top left corner. */
     helmetX: (width - helmetWidth - width * 0.36) / 2 + helmetWidth / 2,
@@ -60,7 +68,7 @@ export const DriverTile = memo(function DriverTile({
             alignItems: 'flex-end',
             flexDirection: 'row',
             justifyContent: 'center',
-            marginBottom: -OVERLAP,
+            marginBottom: -size.overlap,
           }}
         >
           <DriverHelmet
@@ -69,7 +77,7 @@ export const DriverTile = memo(function DriverTile({
             size={size.helmetWidth}
             team={team}
           />
-          <View style={{ marginBottom: OVERLAP + 1, width: width * 0.36 }}>
+          <View style={{ marginBottom: size.overlap + 1, width: width * 0.36 }}>
             {nationality ? (
               <NationalityFlag
                 code={nationality}
@@ -84,8 +92,8 @@ export const DriverTile = memo(function DriverTile({
         color={fill}
         depth={4}
         faceStyle={{ alignItems: 'center', justifyContent: 'center' }}
-        radius={11}
-        style={{ height: PLATE_HEIGHT }}
+        radius={11 * size.scale}
+        style={{ height: size.plateHeight }}
       >
         <Text
           className="font-black"
@@ -94,9 +102,9 @@ export const DriverTile = memo(function DriverTile({
           numberOfLines={1}
           style={{
             color: ink,
-            fontSize: Math.min(21, Math.round(width * 0.36)),
+            fontSize: Math.min(21 * size.scale, Math.round(width * 0.36)),
             letterSpacing: -0.6,
-            lineHeight: 25,
+            lineHeight: 25 * size.scale,
           }}
         >
           {code}
@@ -106,16 +114,16 @@ export const DriverTile = memo(function DriverTile({
   );
 });
 
-/** Six to a row on a phone, eight where there is room. Even, so that
- * team-mates stay side by side. */
 export const TILE_GAP = 4;
+const MAX_TILE = 118;
 
-export function tileGrid(width: number) {
-  const columns = width >= 540 ? 8 : 6;
+/** Six to a row. The picker asks for eight in a big window with little height.
+ * Always even, so that team-mates stay side by side. */
+export function tileGrid(width: number, columns: 6 | 8 = 6) {
   return {
     columns,
     tileWidth: Math.min(
-      80,
+      MAX_TILE,
       Math.floor((width - TILE_GAP * (columns - 1)) / columns),
     ),
   };

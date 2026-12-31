@@ -8,6 +8,7 @@ import { createElement as e } from 'react';
 import satori from 'satori';
 
 import { loadFonts } from '../src/lib/og/fonts';
+import { col, night, podium, row, title } from '../src/lib/og/kit';
 import { colors as ogColors } from '../src/lib/og/styles';
 
 /**
@@ -42,6 +43,14 @@ import { colors as ogColors } from '../src/lib/og/styles';
  * so small mono type stays crisp after Reddit resamples the upload.
  */
 const X_AVATAR_COLUMN = 340;
+
+const PLAY_HELMET_COLORS = [
+  colors.accent,
+  '#ff5a5f',
+  '#ff9d2e',
+  '#2df069',
+  '#e36bff',
+];
 
 /** The shared two-line lockup; only the final phrase gets the brand accent. */
 function brandHeadline(fontSize: number, align: 'left' | 'center'): ReactNode {
@@ -646,40 +655,25 @@ function redditCommunityMobileBanner(): ReactNode {
  * the app name beside it, so everything sits well inside and neither repeats.
  */
 function playFeatureGraphic(width: number, height: number): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        position: 'relative' as const,
-        width,
-        height,
-        backgroundColor: colors.accent,
-        fontFamily: 'Archivo',
-        color: X_INK,
-        overflow: 'hidden' as const,
-      },
-    },
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          position: 'absolute' as const,
-          left: 84,
-          top: 162,
-          fontSize: 60,
-          fontWeight: 600,
-          letterSpacing: -2.4,
-          lineHeight: 1.02,
-        },
-      },
-      e('div', {}, 'Pick your F1'),
-      e('div', {}, 'top five for'),
-      e('div', {}, 'every session.'),
+  // Plain colours and no codes: a driver or a livery would date it.
+  const helmets = PLAY_HELMET_COLORS.map((color) => ({ code: '', color }));
+  return night(
+    { width, height },
+    '0 64px',
+    row(
+      { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
+      col(
+        {},
+        title('Pick your F1', 58),
+        title('top five for', 58),
+        title('every session.', 58),
+      ),
+      // Standing on the kerb.
+      row(
+        { alignSelf: 'flex-end' },
+        podium(helmets, { width: 450, height: 290, gap: 8 }),
+      ),
     ),
-    gamesCard(width - 84 - 380, 118, 380),
   );
 }
 

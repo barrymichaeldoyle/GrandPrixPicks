@@ -14,8 +14,9 @@
  */
 const { AndroidConfig, withAndroidStyles } = require('expo/config-plugins');
 
+// `accent` and `surface` in packages/shared/src/tokens.ts.
 const ACCENT = '#D4FF3F';
-const SURFACE = '#212226';
+const SURFACE = '#252216';
 
 const DARK_APP_THEME = 'Theme.AppCompat.NoActionBar';
 const DIALOG = 'AppAlertDialog';

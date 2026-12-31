@@ -153,6 +153,13 @@ async function main() {
      * renders as a centred mark on a flat background.
      */
     renderTo(Resvg, squarePlate(svg), mobileAsset('icon.png'), 1024),
+    // Google Play's listing icon. Play rounds the corners itself.
+    renderTo(
+      Resvg,
+      squarePlate(svg),
+      join(MOBILE_ASSETS, '../store-screenshots/play/icon-512.png'),
+      512,
+    ),
     renderTo(
       Resvg,
       insetForAdaptiveIcon(svg),

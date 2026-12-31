@@ -1,3 +1,4 @@
+import { placeName } from '../../lib/raceNames';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
@@ -95,7 +96,7 @@ export function RaceRecapCard({
       <View className="flex-row items-center gap-3">
         <View className="min-w-0 flex-1">
           <NightTitle compact numberOfLines={1}>
-            {promoted.race.name.replace(/ Grand Prix$/, '')}
+            {placeName(promoted.race.name)}
           </NightTitle>
         </View>
         <FlagImage raceSlug={promoted.race.slug} />

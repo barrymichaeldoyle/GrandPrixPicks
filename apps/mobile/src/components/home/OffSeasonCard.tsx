@@ -1,3 +1,4 @@
+import { placeName } from '../../lib/raceNames';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import type { FunctionReturnType } from 'convex/server';
@@ -198,7 +199,7 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
                     className="text-foreground text-[17px] leading-[21px] font-black"
                     numberOfLines={1}
                   >
-                    {bestWeekend.raceName.replace(/ Grand Prix$/, '')}
+                    {placeName(bestWeekend.raceName)}
                   </Text>
                   <Text className="text-muted text-[14px] leading-[18px]">
                     Best weekend

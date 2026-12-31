@@ -1,3 +1,4 @@
+import { placeName } from '../../lib/raceNames';
 import { Ionicons } from '../ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
@@ -112,7 +113,7 @@ export function WeekendPicksCard({
   return (
     <View className="gap-5 pt-4">
       <View className="gap-1">
-        <HeroTitle>{race.name.replace(/ Grand Prix$/, '')}</HeroTitle>
+        <HeroTitle>{placeName(race.name)}</HeroTitle>
         <WeekendPill
           onPress={() =>
             navigation.navigate('RaceDetail', { raceSlug: race.slug })

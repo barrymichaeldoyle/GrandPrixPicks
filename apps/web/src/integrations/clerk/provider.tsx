@@ -27,6 +27,20 @@ interface AppClerkProviderProps extends PropsWithChildren {
 }
 
 const clerkElements = {
+  // The sign-in card and account window: the night panel, its yellow pressed
+  // button and its plain fields. Clerk's stylesheet is unlayered, so every
+  // class that restyles one of its parts needs `!`.
+  modalBackdrop: '!bg-ink/80 !backdrop-blur-none',
+  cardBox:
+    '!rounded-2xl !border-(length:--outline-base) !border-ink !shadow-none',
+  card: '!rounded-none !border-0 !shadow-none',
+  headerTitle: '!text-2xl !font-black !tracking-tight !text-text',
+  formButtonPrimary:
+    '!min-h-13 !rounded-lg !border-4 !border-solid !border-ink !bg-(--button-accent) !pb-1.5 !text-lg !font-black !text-ink !shadow-[inset_0_-6px_0_var(--button-accent-shadow)] hover:!bg-(--button-accent-hover)',
+  formFieldInput:
+    '!min-h-11 !rounded-md !border-2 !border-solid !border-border-strong !bg-surface-sunken !text-base !shadow-none',
+  socialButtonsBlockButton:
+    '!min-h-11 !rounded-md !border-2 !border-solid !border-ink !bg-row !font-bold !shadow-none',
   // The only UserButton in the app is the header's account tab, so its trigger
   // wears the shared nav-tab chrome: avatar over a "Me" label with a caret,
   // flush with Home and Notifications. Clerk owns the trigger's markup, so the
@@ -45,10 +59,10 @@ const clerkElements = {
   userButtonAvatarBox: 'ring-0 !h-6 !w-6',
   userButtonPopoverRootBox: 'z-[120]',
   userButtonPopoverCard:
-    'overflow-hidden rounded-lg border border-border bg-surface text-text',
+    '!overflow-hidden !rounded-xl !border-(length:--outline-base) !border-solid !border-ink !bg-panel-deep !text-text !shadow-none',
   userButtonPopoverMain: 'bg-transparent',
-  userButtonPopoverFooter: 'border-t border-border/50 bg-surface-muted/20',
-  userButtonPopoverActions: 'border-border/50 bg-transparent',
+  userButtonPopoverFooter: '!border-t-2 !border-ink !bg-panel-deep',
+  userButtonPopoverActions: '!border-ink bg-transparent',
   userButtonPopoverActionButton:
     'rounded-none text-text-muted transition-colors hover:bg-surface-muted/55 hover:text-text focus:bg-surface-muted/55 focus:text-text',
   userButtonPopoverCustomItemButton:
@@ -91,12 +105,12 @@ export function AppClerkProvider({
           colorDanger: 'var(--error)',
           colorSuccess: 'var(--success)',
           colorWarning: 'var(--warning)',
-          colorBackground: 'var(--page)',
+          colorBackground: 'rgb(var(--panel-deep-rgb))',
           colorForeground: 'var(--text)',
           colorMuted: 'var(--surface)',
           colorMutedForeground: 'var(--text-muted)',
           colorBorder: 'var(--border)',
-          colorInput: 'var(--surface-elevated)',
+          colorInput: 'var(--surface-sunken)',
           colorInputForeground: 'var(--text)',
           colorRing: 'var(--accent)',
           colorShadow: '#000000',

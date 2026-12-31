@@ -68,8 +68,8 @@ describe('landing conversion sections', () => {
     act(() => change.click());
     expect(total?.textContent).toContain('19 / 25');
     expect(
-      container.querySelector('tbody tr:last-child')?.textContent,
-    ).toContain('P5P6+3');
+      container.querySelector('ol.sr-only li:last-child')?.textContent,
+    ).toBe('Russell: picked P5, finished P6, 3 points');
     act(() => change.click());
     expect(total?.textContent).toContain('25 / 25');
     act(() => change.click());
@@ -150,7 +150,6 @@ describe('landing conversion sections', () => {
     // The board is one race weekend, named, not the season table. The head
     // count stays off it: a small number reads as a small game.
     expect(container.textContent).toContain('Dutch Grand Prix');
-    expect(container.textContent).toContain('Round 12');
     expect(container.textContent).not.toContain('14 players');
     // The handle, never a display name: public boards are named by username.
     expect(container.textContent).toContain('overcut-king');

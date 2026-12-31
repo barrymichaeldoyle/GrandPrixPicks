@@ -452,6 +452,9 @@ function LeaderboardPage() {
         <div className="mx-auto w-full max-w-4xl">
           <PageHeader
             title="Leaderboard"
+            // Beside the rails below 1280px, the title and the champion do not
+            // fit on one row.
+            className="md:max-xl:[&>div]:flex-col md:max-xl:[&>div]:items-start"
             subtitle={
               <p className="flex items-center gap-x-2 font-medium">
                 {heroSubtitle}
@@ -502,7 +505,7 @@ function LeaderboardPage() {
               className="reveal-up reveal-delay-1 flex flex-col gap-2.5 @lg:flex-row @lg:flex-wrap @lg:items-center @lg:gap-3"
               aria-label="Leaderboard filters"
             >
-              <div className="flex flex-col gap-2.5 @sm:flex-row @sm:items-center @sm:gap-4 @lg:contents">
+              <div className="flex flex-col gap-2.5 @lg:contents">
                 <TabSwitch
                   value={timeScope}
                   onChange={(v) =>
@@ -512,7 +515,7 @@ function LeaderboardPage() {
                     })
                   }
                   options={timeScopeOptions(showSeasonPicks)}
-                  className="flex gap-1 @sm:flex-1 @lg:w-auto @lg:grow-0 @lg:basis-auto"
+                  className="flex gap-1"
                   buttonClassName="flex-1 @lg:flex-none @lg:px-4"
                   ariaLabel="Leaderboard time scope"
                 />
@@ -527,7 +530,7 @@ function LeaderboardPage() {
                       })
                     }
                     options={[...SCOPE_OPTIONS]}
-                    className="flex shrink-0 gap-1 @sm:w-56 @4xl:order-2"
+                    className="flex gap-1 @lg:w-56 @lg:shrink-0 @4xl:order-2"
                     buttonClassName="flex-1"
                     ariaLabel="Leaderboard scope"
                   />

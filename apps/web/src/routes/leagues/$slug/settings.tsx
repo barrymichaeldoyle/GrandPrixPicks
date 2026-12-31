@@ -559,7 +559,7 @@ function DangerZone({
             {showDeleteConfirm ? (
               <div className="space-y-3">
                 <p>
-                  Type the league slug{' '}
+                  Type{' '}
                   <code className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-sm font-bold">
                     {league.slug}
                   </code>{' '}

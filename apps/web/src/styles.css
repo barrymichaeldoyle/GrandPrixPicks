@@ -1600,7 +1600,7 @@
     border-bottom: 0;
   }
 
-  .night-lane[data-viewer='true'] {
+  .night-lane[data-viewer='true']:not(:last-child) {
     border-bottom: var(--outline-base) solid var(--ink);
   }
 

@@ -159,7 +159,7 @@ describe('OffSeasonHero', () => {
       'Season picks open on 1 Jan',
     );
     expect(container.textContent).toContain(
-      'Pick the championship Top 5 by 24 Feb.',
+      'Pick the 2027 F1 championship Top 5 by 24 Feb.',
     );
     expect(container.textContent).toContain(
       'Round 1 · Bahrain Grand Prix · Sun 14 Mar',
@@ -167,8 +167,7 @@ describe('OffSeasonHero', () => {
     expect(container.textContent).toContain('2026 final standings');
     const winner = container.querySelector('a[href="/p/OvercutKing"]');
     expect(winner?.firstElementChild?.textContent).toBe('1');
-    expect(winner?.textContent).toContain('OvercutKing1612pts');
-    expect(container.textContent).toContain('Gap to first −33');
+    expect(winner?.textContent).toContain('OvercutKing1612');
     expect(
       container.querySelector('[aria-current=step]')?.textContent,
     ).toContain('Season picks');

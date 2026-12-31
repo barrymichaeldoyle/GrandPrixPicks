@@ -53,17 +53,16 @@ export function CalendarSubscribe({ surface }: { surface: string }) {
     // tab, and a row vanishing under the tap would read as a failure.
   }
 
-  const linkClass =
-    'inline-flex min-h-9 items-center rounded-sm border border-border-strong px-3 text-sm font-medium text-text hover:bg-surface-hover pointer-coarse:min-h-11';
+  const linkClass = 'night-btn night-btn-dark night-btn-sm';
 
   return (
     <div
-      className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4"
+      className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2"
       data-testid="calendar-subscribe"
     >
-      <p className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-sm text-text-muted">
-        <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
-        Get every weekend’s lock time in your calendar.
+      <p className="flex min-w-0 flex-1 basis-56 items-center gap-2 font-bold">
+        <CalendarPlus className="size-5 shrink-0" aria-hidden />
+        Lock times in your calendar
       </p>
       <div className="flex items-center gap-2">
         <a
@@ -84,7 +83,7 @@ export function CalendarSubscribe({ surface }: { surface: string }) {
         </a>
         <button
           type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-text-muted hover:bg-surface-hover hover:text-text pointer-coarse:h-11 pointer-coarse:w-11"
+          className="inline-flex size-11 items-center justify-center text-text-muted hover:text-text"
           aria-label="No thanks"
           onClick={() => {
             captureAnalyticsEvent('calendar_subscribe_dismissed', { surface });
@@ -92,7 +91,7 @@ export function CalendarSubscribe({ surface }: { surface: string }) {
             setVisible(false);
           }}
         >
-          <X className="h-4 w-4" aria-hidden />
+          <X className="size-5" aria-hidden />
         </button>
       </div>
     </div>

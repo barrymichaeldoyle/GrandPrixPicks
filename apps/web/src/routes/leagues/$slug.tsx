@@ -116,7 +116,7 @@ function LeagueDetailPage() {
 
   if (league === null) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"

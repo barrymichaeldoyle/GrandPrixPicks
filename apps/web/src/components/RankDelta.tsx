@@ -29,7 +29,7 @@ export function RankDelta({ delta }: { delta: number | null }) {
         className="inline-flex items-center text-delta-flat"
         aria-label="No change in position"
       >
-        <Minus size={12} aria-hidden="true" />
+        <Minus size={14} strokeWidth={4} aria-hidden="true" />
       </span>
     );
   }
@@ -38,7 +38,7 @@ export function RankDelta({ delta }: { delta: number | null }) {
   return (
     <span
       role="img"
-      className={`gpp-mono inline-flex items-center gap-0.5 text-xs font-medium ${
+      className={`gpp-mono inline-flex items-center gap-0.5 text-xs font-bold ${
         up ? 'text-delta-up' : 'text-delta-down'
       }`}
       aria-label={`${up ? 'Up' : 'Down'} ${Math.abs(delta)} ${
@@ -46,7 +46,7 @@ export function RankDelta({ delta }: { delta: number | null }) {
       }`}
     >
       <Triangle
-        size={9}
+        size={10}
         fill="currentColor"
         strokeWidth={0}
         className={up ? undefined : 'rotate-180'}

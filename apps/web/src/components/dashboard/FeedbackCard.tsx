@@ -1,4 +1,4 @@
-import { MessageSquare, MessageSquarePlus } from 'lucide-react';
+import { MessageSquarePlus } from 'lucide-react';
 import { useState } from 'react';
 
 import { FeedbackModal } from '@/components/FeedbackModal';
@@ -19,21 +19,20 @@ export function FeedbackCard() {
 
   return (
     <section
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="night-panel overflow-hidden"
       aria-labelledby="feedback-card-heading"
     >
       <div className="p-4">
         <div className="flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-accent" aria-hidden />
           <p
             id="feedback-card-heading"
-            className="text-xs font-medium text-text-muted"
+            className="text-lg font-black text-text"
           >
             Feedback
           </p>
         </div>
-        <p className="mt-2 text-sm text-text-muted">
-          Something broken, missing, or just annoying? Tell us in a line.
+        <p className="mt-1 text-sm text-text-muted">
+          Broken, missing or annoying? Tell us.
         </p>
       </div>
       <RailCardAction

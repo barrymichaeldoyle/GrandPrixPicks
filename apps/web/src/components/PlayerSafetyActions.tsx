@@ -59,7 +59,7 @@ export function PlayerSafetyActions({
 
   if (blocked) {
     return (
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-surface px-4 py-3">
+      <div className="night-row mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <p className="text-sm text-text-muted">You blocked {name}.</p>
         <Button
           size="sm"
@@ -74,7 +74,7 @@ export function PlayerSafetyActions({
   }
 
   return (
-    <div className="-mt-3 mb-6 flex gap-4">
+    <div className="mt-10 flex justify-center gap-2">
       <Button
         size="sm"
         variant="text"

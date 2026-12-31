@@ -95,7 +95,7 @@ describe('FollowListPage', () => {
     );
     const rows = [...view.querySelectorAll('li')];
     expect(rows[0]?.textContent).toContain('P3');
-    expect(rows[0]?.textContent).toContain('1,470 pts');
+    expect(rows[0]?.textContent).toContain('1470 pts');
     expect(rows[0]?.textContent).toContain('Follows you');
     expect(rows[0]?.querySelector('button')).not.toBeNull();
     expect(rows[1]?.textContent).toContain('You');

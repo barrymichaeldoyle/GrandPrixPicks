@@ -37,6 +37,11 @@ interface FollowButtonProps {
    * the 88px the full button holds cost a 320px phone the name entirely.
    */
   labelOnlyOnPhone?: boolean;
+  /**
+   * A dark icon button with its label read to screen readers only. For a long
+   * list, where a yellow button on every row would drown the list itself.
+   */
+  quiet?: boolean;
 }
 
 export function FollowButton({
@@ -46,6 +51,7 @@ export function FollowButton({
   compact = false,
   iconOnlyOnPhone = false,
   labelOnlyOnPhone = false,
+  quiet = false,
 }: FollowButtonProps) {
   const { isAuthenticated } = useConvexAuth();
   const queriedIsFollowing = useQuery(
@@ -103,11 +109,43 @@ export function FollowButton({
     }
   }
 
+  if (quiet) {
+    const Icon = following ? (offeringUnfollow ? User : UserCheck) : UserPlus;
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') {
+            setIsHovered(true);
+          }
+        }}
+        onPointerLeave={() => {
+          setIsHovered(false);
+          setHeldSinceAction(false);
+        }}
+        onBlur={() => setHeldSinceAction(false)}
+        className={`night-btn night-btn-sm w-10 shrink-0 px-0 pointer-coarse:w-11 ${
+          following && offeringUnfollow ? 'night-btn-danger' : 'night-btn-dark'
+        }`}
+      >
+        <Icon
+          className={`h-4 w-4 ${following && !offeringUnfollow ? 'text-accent' : ''}`}
+          strokeWidth={3}
+          aria-hidden
+        />
+        <span className="sr-only">
+          {following ? (offeringUnfollow ? 'Unfollow' : 'Following') : 'Follow'}
+        </span>
+      </button>
+    );
+  }
+
   const buttonClass = `${
     compact
-      ? 'inline-flex min-w-[5.5rem] items-center justify-start gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors'
-      : 'inline-flex min-w-[7rem] items-center justify-start gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors'
-  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:p-1.5' : ''}${
+      ? 'night-btn night-btn-sm min-h-8 min-w-[6rem] justify-start gap-1 px-2 text-xs'
+      : 'night-btn night-btn-sm min-w-[7.75rem] justify-start gap-1.5 px-3'
+  }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:px-2.5' : ''}${
     labelOnlyOnPhone ? ' max-sm:min-w-0' : ''
   }`;
   const labelClass = iconOnlyOnPhone ? 'flex-1 max-sm:sr-only' : 'flex-1';
@@ -137,9 +175,7 @@ export function FollowButton({
         }}
         onBlur={() => setHeldSinceAction(false)}
         className={`${buttonClass} ${
-          offeringUnfollow
-            ? 'border border-error/30 bg-error/10 text-error'
-            : 'border border-border bg-surface-muted text-text-muted'
+          offeringUnfollow ? 'night-btn-danger' : 'night-btn-dark'
         }`}
       >
         <span className={iconWrapClass}>
@@ -168,11 +204,7 @@ export function FollowButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className={`${buttonClass} border border-accent/30 bg-accent-muted/35 text-accent-hover hover:bg-accent-muted/50`}
-    >
+    <button type="button" onClick={handleClick} className={buttonClass}>
       <span
         className={`flex shrink-0 items-center justify-center ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}${labelOnlyOnPhone ? ' max-sm:hidden' : ''}`}
       >

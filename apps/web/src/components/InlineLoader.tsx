@@ -30,7 +30,8 @@ export function InlineLoader({
       aria-label={label}
     >
       <Loader2
-        className={`${size === 'sm' ? 'h-4 w-4' : 'h-6 w-6'} animate-spin text-accent motion-reduce:animate-none`}
+        className={`${size === 'sm' ? 'h-5 w-5' : 'h-9 w-9'} animate-spin text-accent motion-reduce:animate-none`}
+        strokeWidth={3.5}
         aria-hidden
       />
     </div>

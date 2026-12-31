@@ -74,15 +74,15 @@ export function UsernamePrompt({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="mt-5 border-t border-border pt-4"
+      className="mt-5"
       data-testid="username-prompt"
       noValidate
     >
-      <label htmlFor={inputId} className="block text-sm text-text">
+      <label htmlFor={inputId} className="block font-bold text-text">
         Choose a username for the leaderboards
       </label>
       <div className="mt-2 flex flex-wrap gap-2">
-        <div className="flex min-w-0 flex-1 basis-48 items-center rounded-sm border border-border bg-page focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+        <div className="night-input flex min-w-0 flex-1 basis-48 items-center">
           <AtSign
             className="ml-2.5 h-4 w-4 shrink-0 text-text-muted"
             aria-hidden
@@ -102,7 +102,7 @@ export function UsernamePrompt({
             maxLength={30}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="min-h-9 w-full min-w-0 bg-transparent px-2 text-base text-text placeholder:text-text-muted/60 focus:outline-none sm:text-sm pointer-coarse:min-h-11"
+            className="min-h-11 w-full min-w-0 bg-transparent px-2 text-base text-text placeholder:text-text-muted focus:outline-none"
             placeholder="username"
           />
         </div>

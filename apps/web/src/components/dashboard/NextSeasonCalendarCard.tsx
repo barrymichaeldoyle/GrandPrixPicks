@@ -1,6 +1,6 @@
+import { SprintBadge } from '@/components/SprintBadge';
 import { api } from '@convex-generated/api';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
-import { CalendarDays } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
 
@@ -39,14 +39,13 @@ export function NextSeasonCalendarCard() {
   return (
     <section
       aria-labelledby="next-season-calendar"
-      className="overflow-hidden rounded-lg border border-border bg-surface"
+      className="night-panel overflow-hidden"
     >
       <div className="p-4">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-accent" aria-hidden />
           <h2
             id="next-season-calendar"
-            className="text-xs font-medium text-text-muted"
+            className="text-lg font-black text-text"
           >
             {current.season} calendar
           </h2>
@@ -67,11 +66,7 @@ export function NextSeasonCalendarCard() {
                   <span className="min-w-0 flex-1 truncate font-medium text-text">
                     {race.name.replace(/ Grand Prix$/, ' GP')}
                   </span>
-                  {race.hasSprint ? (
-                    <span className="shrink-0 text-xs text-sprint-text">
-                      Sprint
-                    </span>
-                  ) : null}
+                  {race.hasSprint ? <SprintBadge /> : null}
                   <span
                     className="gpp-mono w-14 shrink-0 text-right text-xs text-text-muted"
                     suppressHydrationWarning

@@ -285,7 +285,7 @@ function CompactSummaryCard({
       // earns its weight by being rare.
       className={`group relative overflow-hidden rounded-lg border bg-surface transition-[border-color,background-color] duration-150 ease-out ${linkToRace ? 'hover:bg-surface-elevated' : ''} ${
         isNextRace
-          ? 'gpp-stripe border-border hover:border-border-strong'
+          ? 'border-accent'
           : 'border-border hover:border-border-strong'
       }`}
     >

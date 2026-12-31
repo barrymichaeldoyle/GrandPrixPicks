@@ -9,8 +9,7 @@ import { captureAnalyticsEvent } from '@/lib/analytics';
 
 const FAILED = 'You weren’t added to the list. Try again.';
 
-const fieldClass =
-  'w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none';
+const fieldClass = 'night-input w-full px-3 py-2 text-base';
 
 /**
  * The waiting list on `/f1-news-api` (`docs/news-api.md`). No account: the
@@ -61,18 +60,21 @@ export function NewsApiWaitlist() {
 
   if (joinedEmail !== null) {
     return (
-      <p className="mt-3 text-text" aria-live="polite">
+      <p className="mt-4 text-lg font-bold text-text" aria-live="polite">
         {joinedEmail} is on the list.
       </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 max-w-xl space-y-3">
+    <form
+      onSubmit={handleSubmit}
+      className="night-panel mt-6 space-y-5 p-4 sm:p-6"
+    >
       <div>
         <label
           htmlFor="news-api-email"
-          className="mb-1 block text-sm font-medium text-text"
+          className="mb-1.5 block font-bold text-text"
         >
           Email
         </label>
@@ -87,10 +89,10 @@ export function NewsApiWaitlist() {
         />
       </div>
       <fieldset>
-        <legend className="mb-1 block text-sm font-medium text-text">
+        <legend className="mb-1.5 block font-bold text-text">
           What it’s for (optional)
         </legend>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-text">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-text">
           {(
             [
               ['personal', 'A personal project'],
@@ -105,7 +107,7 @@ export function NewsApiWaitlist() {
                 type="radio"
                 name="use"
                 value={value}
-                className="accent-accent"
+                className="size-5 accent-accent"
               />
               {label}
             </label>
@@ -115,7 +117,7 @@ export function NewsApiWaitlist() {
       <div>
         <label
           htmlFor="news-api-use-case"
-          className="mb-1 block text-sm font-medium text-text"
+          className="mb-1.5 block font-bold text-text"
         >
           What you’d build with it (optional)
         </label>

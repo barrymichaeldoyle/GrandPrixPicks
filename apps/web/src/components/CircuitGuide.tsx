@@ -1,5 +1,6 @@
-import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
-
+import { TrackPanel } from '@/components/race-weekend/TrackPanel';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import type { CircuitLap } from '@/lib/circuitContent';
 import type { CircuitGuide as CircuitGuideContent } from '@/lib/circuitGuides';
 
 /** Prose fields in reading order. `character` is shown above as the intro. */
@@ -18,83 +19,55 @@ type CircuitGuideProps = {
    * so the bundle does not carry every circuit's guide to show one.
    */
   guide: CircuitGuideContent | null;
-  raceSlug: string;
-  raceName: string;
+  circuitName: string;
+  lap?: CircuitLap | null;
+  corners?: readonly (readonly [string, string])[];
 };
 
 /**
- * Circuit briefing rendered on every race page, server-side and independent of
- * auth. It is the page's substantive content before a weekend has run: without
- * it a future race is a schedule table and a "not yet open" line.
- *
- * This runs the guide in full. It used to share that ground with
- * `/circuits/:slug`, which reproduced about 70% of it on a page of its own;
- * that page is gone and this is the only place the briefing is published now,
- * so there is nothing left to trim it against.
+ * Circuit briefing for a race without a reviewed circuit piece, on the reading
+ * surface, server-side and independent of auth. This is the only place the
+ * guide is published, so it runs in full.
  */
-export function CircuitGuide({ guide, raceSlug, raceName }: CircuitGuideProps) {
+export function CircuitGuide({
+  guide,
+  circuitName,
+  lap = null,
+  corners = [],
+}: CircuitGuideProps) {
   if (!guide) {
     return null;
   }
-  const circuit = getCircuitForRace(raceSlug);
 
   return (
-    <section
-      aria-labelledby="circuit-guide-heading"
-      className="mt-10 border-t border-border pt-8"
-    >
-      {/*
-        Muted, not accent. The eyebrow takes the accent only when the section
-        is a step in the picks flow; reference material is not, and on
-        a scored race page this was one of the loudest chartreuse elements
-        below the fold while the page's actual call to action had none.
-      */}
-      <p className="gpp-label">Circuit guide</p>
-      {/*
-        Headline role, matching "Session results" above it. At `2xl`/600 this
-        heading outweighed both of them and, before the race name was given
-        its display role, it was the largest text on the page.
-      */}
-      <h2
-        id="circuit-guide-heading"
-        className="mt-2 text-2xl leading-tight font-normal tracking-tight text-text sm:text-3xl"
-      >
-        {circuit ? circuit.name : raceName}
-      </h2>
-      {circuit && (
-        <p className="mt-1 text-sm text-text-muted">
-          {/* City-states (Singapore, Monaco) would read "Singapore, Singapore". */}
-          {circuit.locality === circuit.country
-            ? circuit.country
-            : `${circuit.locality}, ${circuit.country}`}
-        </p>
-      )}
-
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
-        {guide.character}
-      </p>
-
-      <dl className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-3">
-        {guide.traits.map((trait) => (
-          <div key={trait.label} className="bg-surface px-4 py-3">
-            <dt className="gpp-label">{trait.label}</dt>
-            <dd className="gpp-mono mt-1 text-sm text-text">{trait.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
-        {SECTIONS.map((section) => (
-          <div key={section.key}>
-            <h3 className="text-xl leading-tight font-medium tracking-tight text-text">
-              {section.heading}
-            </h3>
-            <p className="gpp-reading-copy mt-2 text-text-muted">
-              {guide[section.key]}
-            </p>
-          </div>
-        ))}
-      </div>
+    <section aria-labelledby="circuit-guide-heading">
+      <TrackPanel lap={lap} circuitName={circuitName} corners={corners}>
+        <h2
+          id="circuit-guide-heading"
+          className={`${READING_HEADING} md:text-5xl`}
+        >
+          {circuitName}
+        </h2>
+        <p className="gpp-reading-copy mt-4 max-w-[36em]">{guide.character}</p>
+        <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+          {guide.traits.map((trait) => (
+            <div key={trait.label}>
+              <dt className="text-sm text-rd-soft">{trait.label}</dt>
+              <dd className="text-lg font-black text-rd-head">{trait.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={lap ? '' : 'md:grid md:grid-cols-3 md:gap-10'}>
+          {SECTIONS.map((section) => (
+            <div key={section.key} className="mt-8 max-w-[36em]">
+              <h3 className="text-2xl leading-tight font-black tracking-tight">
+                {section.heading}
+              </h3>
+              <p className="gpp-reading-copy mt-2">{guide[section.key]}</p>
+            </div>
+          ))}
+        </div>
+      </TrackPanel>
     </section>
   );
 }

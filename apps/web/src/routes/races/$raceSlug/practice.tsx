@@ -16,10 +16,9 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
  * were the second most duplicated template on the site. They were failing at
  * search and at players simultaneously.
  *
- * The data survives where it is actually read: `PracticeResultsCard` on the
- * race page, the modal behind it, and `WeekendPracticeSection` on the
- * write-ups, all of which show the full classification inline. What went is
- * the copy of it that had its own URL.
+ * The data survives where it is actually read: the race page's own session
+ * rows (`RaceWriteupWeekendSchedule`), with the full classification inline.
+ * What went is the copy of it that had its own URL.
  *
  * A 301 rather than a 404, which is the `circuits/$circuitSlug` pattern. The
  * target is the race page rather than the calendar because unlike the circuit

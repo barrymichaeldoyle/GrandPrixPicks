@@ -11,10 +11,7 @@ interface SharePicksButtonProps {
   text: string;
   url: string;
   analyticsProps?: Record<string, string | number | boolean | undefined>;
-  /**
-   * `inline` sits in a label row beside "Edit"; `outline` is the pill that
-   * matches `ShareOnXButton` on the race page.
-   */
+  /** `inline` sits beside another small action; `outline` is a button. */
   appearance?: 'inline' | 'outline';
   className?: string;
 }
@@ -76,19 +73,17 @@ export function SharePicksButton({
 
   if (appearance === 'outline') {
     return (
-      <button
-        type="button"
+      <Button
+        variant="light"
+        size="sm"
+        leftIcon={copied ? Check : Share2}
         onClick={() => void share()}
         aria-live="polite"
-        className={`inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text transition-colors hover:border-accent hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none ${className}`}
+        className={className}
+        data-testid="share-picks"
       >
-        {copied ? (
-          <Check className="h-3.5 w-3.5" aria-hidden />
-        ) : (
-          <Share2 className="h-3.5 w-3.5" aria-hidden />
-        )}
-        <span>{copied ? 'Link copied' : 'Share'}</span>
-      </button>
+        {copied ? 'Link copied' : 'Share'}
+      </Button>
     );
   }
 

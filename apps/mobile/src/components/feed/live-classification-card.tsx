@@ -5,14 +5,11 @@ import {
   splitLiveOrder,
 } from '@grandprixpicks/shared/liveSessionBoard';
 import { PRACTICE_SESSION_LABELS } from '@grandprixpicks/shared/practice';
-import type { TextStyle } from 'react-native';
-
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { useTypography } from '../../theme/typography';
 import { Text, View } from '../../tw';
 import { CompactPracticeRow } from '../races/CompactPracticeRow';
-import { Card } from '../ui/Card';
+import { feedPanel } from './FeedPanel';
 import { DriverBadge } from '../ui/DriverBadge';
 
 /**
@@ -77,27 +74,21 @@ function KnockoutRow({
   label: string;
   entries: LiveEntry[];
 }) {
-  const { numeralFontFamily } = useTypography();
-  const mono: TextStyle = {
-    fontVariant: ['tabular-nums'],
-    ...(numeralFontFamily ? { fontFamily: numeralFontFamily } : null),
-  };
   return (
-    <View className="gap-1.5 border-t border-border pt-2.5">
-      <Text className="text-muted text-xs font-medium">{label}</Text>
+    <View className="gap-1.5 border-t-[3px] border-ink px-3 py-2.5">
+      <Text className="text-muted text-[14px] font-bold">{label}</Text>
       <View className="flex-row flex-wrap gap-x-3 gap-y-1.5">
         {entries.map((entry) => (
           <View
             key={entry.driverNumber}
             className="flex-row items-center gap-1.5"
           >
-            <Text className="text-muted text-xs font-semibold" style={mono}>
-              P{entry.position}
+            <Text className="text-muted text-[14px] font-black">
+              {entry.position}
             </Text>
             <DriverBadge
               code={entry.code}
               displayName={entry.displayName}
-              fill="sunken"
               number={entry.driverNumber}
               size="sm"
               team={entry.team}
@@ -112,8 +103,8 @@ function KnockoutRow({
 /**
  * The session currently on track.
  *
- * Deliberately the practice card: same shell, same `CompactPracticeRow` with
- * its team bar and driver chip, same figures. A classification is a
+ * Deliberately the practice card: same panel, same `CompactPracticeRow` with
+ * its code plate, same figures. A classification is a
  * classification whether it is final or still moving, and the old card said
  * otherwise — a plain list of names and unformatted seconds with no team
  * colour on it, sitting a few hundred pixels from a practice card built the
@@ -150,44 +141,36 @@ export function LiveClassificationCard() {
       : null;
 
   return (
-    <View className="mt-3">
-      <Card>
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-medium text-accent">
-            {label}
-            {segment ? (
-              <Text className="text-muted">{` ${segment}`}</Text>
-            ) : null}
-          </Text>
-          <View className="flex-row items-center gap-1.5">
-            <View className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <Text className="text-xs font-medium text-accent">Live</Text>
-          </View>
-        </View>
-        <View>
-          {entries.map((entry, index) => (
-            <View key={entry.driverNumber}>
-              {/* Web separates these rows with `divide-y`; a hairline between
-                  siblings is the same rule written out. */}
-              {index > 0 ? <View className="h-px bg-border" /> : null}
-              <CompactPracticeRow
-                entry={entry}
-                figure={racing ? gapFor.get(entry.driverNumber) : undefined}
-              />
-            </View>
-          ))}
-        </View>
-        {knockouts.map((group) => (
-          <KnockoutRow
-            key={group.segment}
-            label={`Out in ${qualifyingSegmentLabel(live.sessionType, group.segment)}`}
-            entries={group.entries}
+    <View className={feedPanel}>
+      <View className="min-h-[48px] flex-row items-center gap-2 px-3 py-2">
+        <Text
+          accessibilityRole="header"
+          className="text-foreground flex-1 text-[21px] leading-[25px] font-black"
+        >
+          {segment ? `${label} ${segment}` : label}
+        </Text>
+        <View className="h-2.5 w-2.5 rounded-full bg-accent" />
+        <Text className="text-[15px] font-black text-accent">Live</Text>
+      </View>
+      <View className="px-3 pb-2">
+        {entries.map((entry) => (
+          <CompactPracticeRow
+            entry={entry}
+            figure={racing ? gapFor.get(entry.driverNumber) : undefined}
+            key={entry.driverNumber}
           />
         ))}
-        <Text className="text-muted text-xs">
-          Live timing can change, including after the flag.
-        </Text>
-      </Card>
+      </View>
+      {knockouts.map((group) => (
+        <KnockoutRow
+          entries={group.entries}
+          key={group.segment}
+          label={`Out in ${qualifyingSegmentLabel(live.sessionType, group.segment)}`}
+        />
+      ))}
+      <Text className="text-muted border-t-[3px] border-ink px-3 py-2.5 text-[14px]">
+        This can still change, even after the flag.
+      </Text>
     </View>
   );
 }

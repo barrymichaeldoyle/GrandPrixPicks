@@ -1,16 +1,9 @@
 import type { Id } from '@convex-generated/dataModel';
-import { Link } from '@tanstack/react-router';
-import { Flag } from 'lucide-react';
-
-import { getCountryCodeForRace } from '@/lib/raceCountries';
-import { Avatar } from '../Avatar';
-import { RaceFlag } from '../RaceFlag';
+import { SESSION_LABELS } from './helpers';
+import { PlayerMark } from './PlayerMark';
+import { RaceBlockHeader } from './RaceBlockHeader';
 import type { FeedEvent } from './types';
 import { UserLink } from './UserLink';
-import { SESSION_LABELS, formatRelativeTime } from './helpers';
-
-/** Same bleed as `SessionGroup`, so the two blocks stack as one weekend. */
-const SHELL = 'bg-surface max-md:-mx-4 max-md:-mt-px';
 
 function pointsChange(event: FeedEvent): number {
   return (event.points ?? 0) - (event.previousPoints ?? event.points ?? 0);
@@ -38,9 +31,6 @@ export function AmendmentGroup({
   }
   const label =
     SESSION_LABELS[first.sessionType ?? ''] ?? first.sessionType ?? 'Session';
-  const countryCode = first.raceSlug
-    ? getCountryCodeForRace({ slug: first.raceSlug })
-    : null;
   const note = events.find((event) => event.amendmentNote)?.amendmentNote;
 
   // You first, then the biggest gains down to the biggest losses.
@@ -53,95 +43,47 @@ export function AmendmentGroup({
     return pointsChange(b) - pointsChange(a);
   });
 
-  const header = (
-    <div className="flex items-stretch border-b border-border bg-surface-elevated">
-      {countryCode ? (
-        <div className="h-10 shrink-0 self-stretch overflow-hidden border-r border-border">
-          <RaceFlag countryCode={countryCode} size="full" />
-        </div>
-      ) : (
-        <div className="flex w-10 shrink-0 items-center justify-center">
-          <Flag className="h-4 w-4 text-accent" />
-        </div>
-      )}
-      <div className="flex flex-1 items-center justify-between gap-2 px-2 py-1">
-        <div>
-          <p className="font-title text-sm leading-tight font-semibold text-text">
-            {first.raceName}
-          </p>
-          <p className="text-xs font-medium text-warning">
-            {label} result amended
-          </p>
-        </div>
-        <span
-          className="shrink-0 text-xs text-text-muted"
-          suppressHydrationWarning
-        >
-          {formatRelativeTime(first.createdAt)}
-        </span>
-      </div>
-    </div>
-  );
-
   return (
-    <section className={SHELL}>
-      <div className="overflow-hidden border border-border max-md:rounded-none max-md:border-x-0 md:rounded-t-sm">
-        {first.raceSlug ? (
-          <Link to="/races/$raceSlug" params={{ raceSlug: first.raceSlug }}>
-            {header}
-          </Link>
-        ) : (
-          header
-        )}
-        {note ? (
-          <p className="bg-surface-elevated px-2.5 py-2.5 text-sm text-text">
-            {note}
-          </p>
-        ) : null}
-      </div>
+    <section className="night-panel overflow-hidden">
+      <RaceBlockHeader
+        raceName={first.raceName}
+        raceSlug={first.raceSlug}
+        label={`${label} result amended`}
+        createdAt={first.createdAt}
+      />
+      {note ? <p className="px-3 pb-3 sm:px-4">{note}</p> : null}
       <ul>
-        {rows.map((event, i) => {
+        {rows.map((event) => {
           const change = pointsChange(event);
           const isViewer = !!viewerId && event.userId === viewerId;
           return (
             <li
               key={event._id}
-              className={`flex items-center gap-2 border border-t-0 border-border px-2.5 py-2 max-md:border-x-0 ${
-                i === rows.length - 1 ? 'rounded-b-sm max-md:rounded-none' : ''
-              } ${isViewer ? 'bg-accent/8 ring-1 ring-accent/40 ring-inset' : 'bg-surface'}`}
+              className={`flex items-center gap-2 border-t border-ink px-3 py-2 sm:px-4 ${isViewer ? 'night-you' : ''}`}
             >
-              <Link
-                to="/p/$username"
-                params={{ username: event.username ?? '' }}
-                search={{ from: undefined, fromLabel: undefined }}
-                className="shrink-0"
-                // The name beside it is the same link; this one is for pointers.
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <Avatar
-                  avatarUrl={event.avatarUrl}
-                  username={event.username}
-                  size="sm"
-                />
-              </Link>
-              <span className="-my-1 min-w-0 flex-1 truncate py-1 text-sm">
+              <PlayerMark event={event} />
+              <span className="-my-1 min-w-0 flex-1 truncate py-1">
                 <UserLink
                   username={event.username}
                   displayName={event.displayName}
                 />
               </span>
               <span
-                className={`gpp-mono shrink-0 text-sm font-semibold ${
-                  change > 0
-                    ? 'text-success'
-                    : change < 0
-                      ? 'text-error'
-                      : 'text-text-muted'
+                className={`shrink-0 text-xl font-black tabular-nums ${
+                  isViewer
+                    ? ''
+                    : change > 0
+                      ? 'text-success'
+                      : change < 0
+                        ? 'text-error'
+                        : 'text-text-muted'
                 }`}
               >
                 {change > 0 ? '+' : change < 0 ? '−' : ''}
-                {Math.abs(change)} {Math.abs(change) === 1 ? 'pt' : 'pts'}
+                {Math.abs(change)}{' '}
+                <span className="text-sm">
+                  {Math.abs(change) === 1 ? 'pt' : 'pts'}
+                </span>
               </span>
             </li>
           );

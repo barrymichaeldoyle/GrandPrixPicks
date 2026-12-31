@@ -33,6 +33,9 @@ export type FeedEvent = {
   username?: string;
   displayName?: string;
   avatarUrl?: string;
+  /** The author's paint, for their helmet. */
+  helmetColor?: string | null;
+  carColor?: string | null;
   raceId?: ConvexId<'races'>;
   sessionType?: string;
   practiceSessionType?: 'fp1' | 'fp2' | 'fp3';

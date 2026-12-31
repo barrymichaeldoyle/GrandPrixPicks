@@ -2,9 +2,9 @@
  * Design tokens: the single source of truth for the Grand Prix Picks palette,
  * type scale and spacing. Dark theme only.
  *
- * These are plumbing, not a creative direction. The old "Timing Sheet
- * Minimal" spec (DESIGN.md) was retired on 2026-12-06 so new work is not
- * bound to it; change or add tokens here as the design moves on.
+ * The look is "Night grid" (docs/night-grid.md): a floodlit night, bright
+ * yellow, thick ink outlines, helmets and cars, very few words. No blue in the
+ * interface; blue only appears as team colours and player car colours.
  *
  * The web app is the reference implementation: these values are what
  * apps/web renders, and this file is the only place they are authored.
@@ -16,40 +16,42 @@
  */
 export const colors = {
   /*
-   * Base — a warm near-black, never pure black.
+   * Base: a floodlit night. Warm, never blue and never pure black.
    *
-   * The ramp climbs in even steps (+9, then +8 per channel) so "one surface
-   * step lighter" means the same amount of change wherever you are on it:
-   *
-   *   page      #101113   the canvas
-   *   surface   #191a1d   cards, panels
-   *   elevated  #212226   selected, or hovering a card
-   *   hover     #292a2e   hovering something already elevated
-   *
-   * `surfaceHover` is a real fourth step rather than an alias of `elevated`.
-   * When all three of elevated/muted/hover shared one value, anything already
-   * sitting on the raised surface had nowhere to hover to — the 22 driver
-   * chips on the picks screen changed only their border, and the fill stayed
-   * put. `surfaceMuted` stays level with `elevated` on purpose: it means "a
-   * quiet fill at the raised level", not another step.
+   *   page      #1b1911   the night sky behind everything
+   *   surface   #252216   quiet panels
+   *   elevated  #35311f   raised panels, dark buttons
+   *   hover     #403c2a   hovering something raised, the road surface
+   *   ink       #0d0c08   every outline: 3 to 4px round anything you can press
    */
-  page: '#101113',
-  surface: '#191a1d',
-  surfaceElevated: '#212226',
-  surfaceMuted: '#212226',
-  surfaceHover: '#292a2e',
-  surfaceSunken: '#0c0d0f',
+  page: '#1b1911',
+  surface: '#252216',
+  surfaceElevated: '#35311f',
+  surfaceMuted: '#2e2a1b',
+  surfaceHover: '#403c2a',
+  surfaceSunken: '#12100a',
 
-  // Borders — the only elevation mechanism the system has.
-  border: '#2c2d31',
-  borderStrong: '#3a3b41',
+  // Panels, rows and outlines.
+  panel: '#35311f',
+  panelDeep: '#252216',
+  glow: '#5a5433',
+  ink: '#0d0c08',
+  row: '#2e2a1b',
+  rowHover: '#403c2a',
+  edge: '#6d6749',
+  textSoft: '#d8cfae',
+
+  // Outlines are ink. `borderStrong` is the one that must be seen on its own,
+  // such as an empty input (3:1 on the page).
+  border: '#0d0c08',
+  borderStrong: '#8a8260',
 
   // Text. Muted copy clears 7:1 on both page and surface backgrounds so
   // long-form public content remains comfortable rather than merely passing.
-  text: '#f2f2f0',
-  textMuted: '#a7a8ad',
-  textDisabled: '#5c5d63',
-  textOnAccent: '#101113',
+  text: '#fff6dc',
+  textMuted: '#bdb596',
+  textDisabled: '#857d61',
+  textOnAccent: '#0d0c08',
 
   // Accent (chartreuse) — CTAs, active states, the current user, the stripe.
   // Never body text, never a large fill except a primary button.
@@ -58,14 +60,14 @@ export const colors = {
   accentPress: '#b8e035',
   // Kept under the old names so existing `bg-accent-muted` utilities land on
   // the quiet tint rather than breaking.
-  accentMuted: '#2a3316',
+  accentMuted: '#39421a',
 
   // Primary action. In this system the CTA *is* the accent — there is no
   // separate red button colour, and nothing is raised, so there is no
   // pressed bottom edge either.
   buttonAccent: '#d4ff3f',
   buttonAccentHover: '#e2ff6e',
-  buttonAccentShadow: '#b8e035',
+  buttonAccentShadow: '#8fb01c',
 
   // Prediction result semantics, F1 sector-colour inspired.
   //
@@ -87,16 +89,16 @@ export const colors = {
   // not clear 4.5:1: it managed 4.68 on `page` but fell to 4.46 on
   // `surface` and 4.25 on `surfaceElevated`, so the scoring legend on
   // /how-to-play failed AA as small text. This clears all three at 5.0+.
-  resultExact: '#dc38ff', // exact position, driver finished <= P5, 5 pts
-  resultNear: '#00ed46', // off by exactly one, incl. P5 -> P6, 3 pts (also H2H correct, 1 pt)
+  resultExact: '#e36bff', // exact position, driver finished <= P5, 5 pts
+  resultNear: '#2df069', // off by exactly one, incl. P5 -> P6, 3 pts (also H2H correct, 1 pt)
   resultTop5: '#ffe600', // in the actual top five but off by 2+, 1 pt
-  resultMiss: '#ff3b47', // no points — clears 4.5:1 on page, surface and elevated
+  resultMiss: '#ff5a5f', // no points — clears 4.5:1 on page, surface and elevated
 
   // Position delta, for batch leaderboard updates. Movement is *labelled*
   // (▲2 / ▼1 / –), never animated.
   deltaUp: '#4ade80',
   deltaDown: '#f87171',
-  deltaFlat: '#5c5d63',
+  deltaFlat: '#857d61',
 
   // Brand — retained names, retuned to the new palette. `racingRed` is now
   // only the delta-down coral; nothing uses it as atmosphere any more. It is
@@ -153,11 +155,39 @@ export const colors = {
 
   // Semantic. Errors are amber and instructive, not red and alarming.
   error: '#facc15',
-  errorMuted: '#3a3416',
+  errorMuted: '#4a4016',
   success: '#4ade80',
-  successMuted: '#16321f',
+  successMuted: '#1f3d22',
   warning: '#facc15',
-  warningMuted: '#3a3416',
+  warningMuted: '#4a4016',
+} as const;
+
+/**
+ * The reading theme, for long text only (race guides, guides, rules, policies).
+ * The game is always dark. These pages follow the device, so nobody reading at
+ * night gets a bright page.
+ */
+export const readingColors = {
+  dark: {
+    bg: '#25221a',
+    text: '#ebe2c9',
+    head: '#fff6dc',
+    soft: '#b3ab8e',
+    line: '#d4ff3f',
+    rule: '#454030',
+    kerb: '#cfc6a9',
+    kerbRed: '#d63f3f',
+  },
+  light: {
+    bg: '#fff6dc',
+    text: '#0d0c08',
+    head: '#0d0c08',
+    soft: '#5d563f',
+    line: '#8fb01c',
+    rule: '#ddd2ae',
+    kerb: '#fff6dc',
+    kerbRed: '#ff4a4a',
+  },
 } as const;
 
 /**
@@ -198,22 +228,22 @@ export const teams = {
 export const fallbackTeamColor = '#3f4147';
 
 /**
- * Corner radii in px. Sharp and precise: 2px on anything you interact with,
- * 4px on anything that contains something, pill only for the small team dot
- * and for avatars, which stay circular.
- *
- * Names match the Tailwind radius scale so `rounded-lg` on web and `radii.lg`
- * on mobile mean the same thing. The scale is deliberately flat — `md`
- * through `2xl` collapse onto the two real values, so the ~300 existing
- * `rounded-*` utilities land on-system without a rename pass.
+ * Corner radii in px. Everything is round and chunky: chips 10, buttons and
+ * rows 16, big panels 22.
  */
 export const radii = {
-  sm: 2, // inputs, buttons, chips
-  md: 2,
-  lg: 4, // cards, panels, tables
-  xl: 4,
-  '2xl': 4,
+  sm: 10, // chips, code plates, inputs
+  md: 12,
+  lg: 16, // buttons, rows
+  xl: 18,
+  '2xl': 22, // panels, lists
   pill: 999,
+} as const;
+
+/** Ink outline widths in px. */
+export const outline = {
+  thin: 3, // chips, plates, dots
+  base: 4, // buttons, rows, panels
 } as const;
 
 /**
@@ -287,21 +317,21 @@ export const dataScale = {
   xl: 40, // countdown digits
 } as const;
 
-/** Light-on-dark reads bolder, so every role sits one step down. */
+/** Headings are heavy, reading text is regular. */
 export const weights = {
-  light: 300, // display, h1
-  regular: 400, // body, h2
-  medium: 500, // h3, labels, secondary buttons
-  semibold: 600, // primary buttons only
+  regular: 400, // body
+  medium: 500, // sources, dates
+  strong: 700, // labels and controls
+  heavy: 900, // titles, codes, numbers
 } as const;
 
 /** Letter spacing. Display goes negative; micro labels go wide. */
 export const tracking = {
-  display: '-0.02em',
-  tight: '-0.01em',
+  display: '-0.03em',
+  tight: '-0.02em',
   normal: '0',
   label: '0.01em', // sentence-case micro labels (were tracked capitals until 2026-11-17)
-  data: '0.02em',
+  data: '-0.02em',
 } as const;
 
 export const lineHeights = {
@@ -311,27 +341,26 @@ export const lineHeights = {
 } as const;
 
 /**
- * Font stacks. Archivo for everything a person reads, IBM Plex Mono for
- * everything a person compares. Both are self-hosted from
- * apps/web/public/fonts — see the @font-face rules in styles.css.
+ * One typeface, Rubik, for everything. Self-hosted from apps/web/public/fonts
+ * on web and `@expo-google-fonts/rubik` on mobile. `data` is the same face:
+ * figures are set tabular, never in a second font.
  */
 export const fonts = {
-  ui: "'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  data: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace",
+  ui: "'Rubik', ui-rounded, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  data: "'Rubik', ui-rounded, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 } as const;
 
 /**
- * Motion. Applied only to hover, selection and drag. Rows fade in once on
- * load with a small stagger; the countdown ticks. Nothing else moves —
- * in particular, leaderboard positions never animate, because movement is
- * labelled with a delta instead.
+ * Motion. Things you press squash, things you pick hop, results jump or shake.
+ * `easeSpring` overshoots. All of it stops under reduced motion.
  */
 export const motion = {
-  easeOut: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
+  easeOut: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  easeSpring: 'cubic-bezier(0.34, 1.6, 0.5, 1)',
   durFast: '150ms',
-  dur: '180ms',
-  durSlow: '200ms',
-  staggerStep: '28ms',
+  dur: '200ms',
+  durSlow: '350ms',
+  staggerStep: '40ms',
 } as const;
 
 /**
@@ -430,6 +459,8 @@ export type Teams = typeof teams;
 export type Radii = typeof radii;
 export type TypeScale = typeof typeScale;
 export type DataScale = typeof dataScale;
+export type ReadingColors = typeof readingColors;
+export type Outline = typeof outline;
 export type Elevation = typeof elevation;
 export type Density = typeof density;
 export type Layout = typeof layout;

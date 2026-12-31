@@ -39,9 +39,8 @@ export const Playground: Story = {
 
 export const Showcase: Story = {
   render: () => {
-    const section = 'rounded-xl border border-border bg-surface p-4 sm:p-5';
-    const title =
-      'mb-3 text-sm font-semibold uppercase tracking-label text-text';
+    const section = 'night-panel p-4 sm:p-5';
+    const title = 'mb-3 text-sm font-bold text-text';
     const row = 'flex flex-wrap items-center gap-3';
 
     return (
@@ -51,6 +50,7 @@ export const Showcase: Story = {
           <div className={row}>
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
+            <Button variant="light">Light</Button>
             <Button variant="danger">Danger</Button>
             <Button variant="text" size="inline">
               Text action
@@ -69,6 +69,7 @@ export const Showcase: Story = {
             </Button>
             <Button size="sm">Small</Button>
             <Button size="md">Medium</Button>
+            <Button size="lg">Large</Button>
             <Button variant="tab" size="tab">
               Tab
             </Button>

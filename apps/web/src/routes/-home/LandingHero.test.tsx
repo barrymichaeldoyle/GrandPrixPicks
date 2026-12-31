@@ -126,6 +126,9 @@ describe('LandingHero', () => {
               },
             ],
           }}
+          drivers={[
+            { code: 'COL', displayName: 'Franco Colapinto', team: 'Alpine' },
+          ]}
           cta={<a href="#landing-picks">Make your picks</a>}
           {...props}
         />,
@@ -172,18 +175,18 @@ describe('LandingHero', () => {
     expect(fp3?.textContent).toContain('Has run');
   });
 
-  it('links each headline to its card on the race page, in its team colour', () => {
+  it('links each headline to its card on the race page, with a picture of its subject', () => {
     render();
     const story = container.querySelector(
       'a[href="/races/bahrain-2026#news-colapinto-sepang-grid-penalty"]',
     );
     expect(story?.textContent).toContain('Colapinto drops 15 places');
-    expect(story?.className).toContain('gpp-hero-band-team');
-    expect(
-      container.querySelector(
-        'a[href="/races/bahrain-2026#news-pirelli-sepang-compounds"]',
-      )?.className,
-    ).not.toContain('gpp-hero-band-team');
+    // The picture is who the headline names, not every driver it is tagged to.
+    expect(story?.querySelector('[aria-hidden]')?.textContent).toContain('COL');
+    const tyres = container.querySelector(
+      'a[href="/races/bahrain-2026#news-pirelli-sepang-compounds"]',
+    );
+    expect(tyres?.querySelector('[aria-hidden]')?.textContent).toBe('');
     expect(
       container.querySelector('a[href="/races/bahrain-2026#weekend-news"]')
         ?.textContent,

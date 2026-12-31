@@ -321,7 +321,7 @@ function DashboardSkeleton() {
     // Frame copied from `AppPageLayout` rather than imported: importing the
     // layout would pull the dashboard's frame onto the landing bundle for no
     // other gain.
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div
         className="mx-auto w-full max-w-(--page-max) px-4 py-5 sm:py-7"
         aria-label="Loading dashboard"
@@ -375,12 +375,16 @@ function PublicLandingPage() {
 
   return (
     <>
-      <div className="bg-page">
+      <div className="landing-page">
         {/* The hero follows the calendar's next open session, so it
             re-labels itself each race week with no manual edit: the race,
             which session locks next, its schedule, forecast and news. */}
         {featuredRace === null ? (
-          <OffSeasonHero podium={seasonPodium ?? null} now={now} />
+          <OffSeasonHero
+            weekendBoard={weekendBoard}
+            podium={seasonPodium ?? null}
+            now={now}
+          />
         ) : (
           <LandingHero
             race={featuredRace}
@@ -393,6 +397,7 @@ function PublicLandingPage() {
             now={now}
             weather={featuredRace === nextRace ? nextRaceWeather : null}
             news={featuredRace === nextRace ? nextRaceNews : null}
+            drivers={drivers}
             cta={
               nextRace && nextSession ? (
                 <ScrollToPicksCta targetId={LANDING_PICKS_ANCHOR} />
@@ -416,12 +421,15 @@ function PublicLandingPage() {
           />
         ) : null}
 
+        {featuredRace ? (
+          <CompetitionSection
+            board={weekendBoard}
+            picksAnchorId={
+              nextRace && nextSession ? LANDING_PICKS_ANCHOR : null
+            }
+          />
+        ) : null}
         <ScoringSection />
-
-        <CompetitionSection
-          board={weekendBoard}
-          picksAnchorId={nextRace && nextSession ? LANDING_PICKS_ANCHOR : null}
-        />
       </div>
 
       {DevNowPanel ? (

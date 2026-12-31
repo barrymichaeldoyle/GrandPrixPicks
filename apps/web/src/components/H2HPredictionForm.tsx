@@ -480,10 +480,10 @@ export function H2HPredictionForm({
     children: isUnchangedFromSaved
       ? 'Saved'
       : !isAuthenticated
-        ? 'Save H2H picks'
+        ? 'Save picks'
         : existingPicks && Object.keys(existingPicks).length > 0
-          ? 'Save H2H Changes'
-          : 'Save H2H Predictions',
+          ? 'Save changes'
+          : 'Save picks',
   };
 
   // Both are in the DOM at once, hidden by breakpoint rather than unmounted,
@@ -493,7 +493,7 @@ export function H2HPredictionForm({
   const desktopSubmitButton = (
     <Button
       {...submitButtonProps}
-      size="md"
+      size="lg"
       className="w-100 max-w-full"
       data-testid="h2h-submit-button-desktop"
     />
@@ -502,7 +502,7 @@ export function H2HPredictionForm({
   const mobileSubmitButton = (
     <Button
       {...submitButtonProps}
-      size="sm"
+      size="lg"
       className="w-full"
       data-testid="h2h-submit-button"
     />
@@ -572,9 +572,9 @@ export function H2HPredictionForm({
 
       {showCustomSaveWall ? renderSaveWall?.({ lockIn: requestSubmit }) : null}
 
-      {/* First-entry auto-save is the save. Mounting a sticky "Save H2H
-          Predictions" button the moment the last duel is tapped sat it on
-          top of the picker chrome while the write was already in flight.
+      {/* First-entry auto-save is the save. Mounting a sticky save button the
+          moment the last duel is tapped sat it on top of the picker chrome
+          while the write was already in flight.
           Keep the bar for signed-out players (they still have to ask), for
           edits, and as the fallback if that silent write fails. */}
       {!showCustomSaveWall &&
@@ -586,14 +586,10 @@ export function H2HPredictionForm({
         submitStatus !== 'error' &&
         autoSavePending
       ) ? (
-        <div className="sticky bottom-0 z-10 -mx-3 border-t border-border bg-page px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] sm:static sm:z-auto sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:pb-0">
+        <div className="sticky bottom-0 z-10 -mx-3 border-t border-ink bg-page px-3 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] sm:static sm:z-auto sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:pb-0">
           <div className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-3">
             <span className="min-h-5 text-center text-sm text-text-muted sm:w-auto">
-              {allSelected
-                ? 'All matchups selected'
-                : `${totalMatchups - selectedCount} matchup${
-                    totalMatchups - selectedCount !== 1 ? 's' : ''
-                  } remaining`}
+              {allSelected ? '' : `${totalMatchups - selectedCount} left`}
             </span>
 
             <>
@@ -609,7 +605,7 @@ export function H2HPredictionForm({
                 aria-live="polite"
                 data-testid="h2h-submit-success"
               >
-                H2H picks saved.
+                Picks saved
               </span>
             )}
 

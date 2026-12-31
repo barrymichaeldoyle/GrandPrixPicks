@@ -47,7 +47,7 @@ export function PracticeClassificationDialog({
   }
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-stretch justify-center bg-surface md:items-center md:bg-black/60 md:p-3"
+      className="fixed inset-0 z-[70] flex items-stretch justify-center bg-panel-deep md:items-center md:bg-black/60 md:p-3"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -59,22 +59,17 @@ export function PracticeClassificationDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={raceName ? `${raceLabelId} ${titleId}` : titleId}
-        className="flex h-dvh w-full flex-col overflow-hidden bg-surface md:h-auto md:max-h-[88dvh] md:max-w-3xl md:rounded-lg md:border md:border-border"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-panel-deep md:h-auto md:max-h-[88dvh] md:max-w-3xl md:rounded-2xl md:border-4 md:border-ink"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-3 md:pt-3">
+        <div className="flex items-start justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-3 md:pt-3">
           <div className="min-w-0">
             {raceName ? (
               <p id={raceLabelId} className="flex items-center gap-1.5">
                 {countryCode ? <Flag code={countryCode} size="xs" /> : null}
-                <span className="gpp-mono text-xs text-text-muted">
-                  {raceName}
-                </span>
+                <span className="font-bold text-text-muted">{raceName}</span>
               </p>
             ) : null}
-            <h2
-              id={titleId}
-              className={`font-title text-lg font-medium text-text ${raceName ? 'mt-0.5' : ''}`}
-            >
+            <h2 id={titleId} className={'text-2xl leading-tight font-black'}>
               {heading}
             </h2>
           </div>

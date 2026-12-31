@@ -1,8 +1,8 @@
+import { placeName } from '../../lib/raceNames';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import type { FunctionReturnType } from 'convex/server';
 import * as WebBrowser from 'expo-web-browser';
-import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ANONYMOUS_NAME } from '@grandprixpicks/shared/displayName';
 import { seasonRecapPath } from '@grandprixpicks/shared/seasonRecap';
@@ -22,19 +22,37 @@ import type {
 } from '../../navigation/types';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { NoUpcomingRaceCard } from '../../screens/picks/PicksStates';
-import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { Avatar } from '../ui/Avatar';
+import { PlayerCar } from '../night/Car';
+import {
+  nightPanel,
+  nightPanelRow,
+  nightPanelRowDivider,
+  nightTrack,
+} from '../night/classes';
+import { NightButton } from '../night/NightButton';
+import { NightTitle } from '../ui/Night';
+import { StandingRow } from '../StandingRow';
+import { boardFloor, finalStandings } from '../../lib/standings';
 import { FlagImage } from '../ui/FlagImage';
-import { Ionicons } from '../ui/Ionicons';
 import { NextSeasonCalendar } from './NextSeasonCalendar';
-import { Numeral } from '../ui/Numeral';
-import { SlantedStripe } from '../ui/SlantedStripe';
+import { SeasonPicksCard } from './SeasonPicksCard';
 import { StartLights, startLightsDue } from './StartLights';
 
 type OffSeasonRecap = NonNullable<
   FunctionReturnType<typeof api.seasonRecap.getMyOffSeasonRecap>
 >;
+
+/** Where the player finished that weekend, or its points when unranked. */
+function bestWeekendFigure(weekend: {
+  points: number;
+  rank: number | null;
+  players: number;
+}): string {
+  return weekend.rank !== null
+    ? `P${weekend.rank} of ${weekend.players}`
+    : `${weekend.points} pts`;
+}
 
 /**
  * Home with no race to pick: the finished season when the backend says the
@@ -47,17 +65,6 @@ type OffSeasonRecap = NonNullable<
  * guest), so a guest gets `NoUpcomingRaceCard`. Nothing renders while a signed-in answer loads, so
  * the no-race card does not flash before the season card replaces it.
  */
-/** Where the player finished that weekend, or its points when unranked. */
-function bestWeekendFigure(weekend: {
-  points: number;
-  rank: number | null;
-  players: number;
-}): string {
-  return weekend.rank !== null
-    ? `P${weekend.rank} of ${weekend.players}`
-    : `${weekend.points} pts`;
-}
-
 export function NoRaceHome() {
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
@@ -73,26 +80,34 @@ export function NoRaceHome() {
   if (gantry) {
     return (
       <>
-        <StartLights />
+        <StartLights
+          seasonPicks={
+            isSignedIn ? (
+              <SeasonPicksCard inHero slot="lead" weekendRace={null} />
+            ) : null
+          }
+          signedIn={isSignedIn}
+        />
         {offSeason ? (
-          <>
-            <OffSeasonCard offSeason={offSeason} />
-            <NextSeasonCalendar />
-          </>
-        ) : (
-          // A guest has no season of their own, but the calendar is public.
-          <NextSeasonCalendar />
-        )}
+          <OffSeasonCard offSeason={offSeason} />
+        ) : !isSignedIn && convexEnabled ? (
+          <GuestPodium />
+        ) : null}
+        <NextSeasonCalendar />
       </>
     );
   }
   return offSeason ? (
     <>
+      <SeasonPicksCard slot="lead" weekendRace={null} />
       <OffSeasonCard offSeason={offSeason} />
       <NextSeasonCalendar />
     </>
   ) : (
-    <NoUpcomingRaceCard />
+    <>
+      <SeasonPicksCard slot="lead" weekendRace={null} />
+      <NoUpcomingRaceCard />
+    </>
   );
 }
 
@@ -113,153 +128,186 @@ function OffSeasonCard({ offSeason }: { offSeason: OffSeasonRecap }) {
   const bestWeekend = viewer?.bestWeekend ?? null;
 
   return (
-    <View className="overflow-hidden border-b border-border bg-surface">
-      <SlantedStripe />
-      <View className="px-4 py-4">
-        <Text
-          accessibilityRole="header"
-          className="text-foreground text-xl font-semibold"
-        >
-          {offSeasonTitle(season, viewer !== null)}
-        </Text>
-      </View>
-
-      <View>
+    <View className="gap-2">
+      <NightTitle compact>{offSeasonTitle(season, viewer !== null)}</NightTitle>
+      <View className={nightPanel}>
         {/* The champion stands in for a season of the viewer's own: a player
             who scored gets their own figures instead. */}
-        {viewer === null && champions.length > 0 ? (
-          <Row label={championsLabel(champions.length)}>
-            <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-              {champions.map((champion) => {
-                const name = champion.username ?? ANONYMOUS_NAME;
-                const content = (
-                  <>
-                    <Avatar
-                      imageUrl={champion.avatarUrl}
-                      name={name}
-                      size="sm"
-                    />
-                    <Text
-                      className="text-foreground shrink text-sm font-semibold"
-                      numberOfLines={1}
-                    >
-                      {name}
-                    </Text>
-                  </>
-                );
-                const championUsername = champion.username;
-                // No profile to open without a username.
-                return championUsername ? (
-                  <Pressable
-                    accessibilityLabel={`${name}, view profile`}
-                    accessibilityRole="link"
-                    className="min-h-11 flex-row items-center gap-2"
-                    key={champion.userId}
-                    onPress={() =>
+        {viewer === null
+          ? champions.map((champion) => {
+              const name = champion.username ?? ANONYMOUS_NAME;
+              const championUsername = champion.username;
+              return (
+                <Pressable
+                  accessibilityLabel={`${championsLabel(1)}: ${name}${championUsername ? ', view profile' : ''}`}
+                  accessibilityRole={championUsername ? 'link' : undefined}
+                  className="items-center gap-1 p-4 active:bg-row-hover"
+                  // No profile to open without a username.
+                  disabled={!championUsername}
+                  key={champion.userId}
+                  onPress={() => {
+                    if (championUsername) {
                       navigation.navigate('PublicProfile', {
                         username: championUsername,
-                      })
+                      });
                     }
-                  >
-                    {content}
-                  </Pressable>
-                ) : (
-                  <View
-                    className="min-h-11 flex-row items-center gap-2"
-                    key={champion.userId}
-                  >
-                    {content}
-                  </View>
-                );
-              })}
-            </View>
-          </Row>
-        ) : null}
-        {viewer ? (
-          <>
-            {viewer.rank === null ? null : (
-              <Row label="Rank">
-                <Text className="text-foreground text-sm">
-                  {seasonRankLabel(viewer.rank, viewer.players)}
-                </Text>
-              </Row>
-            )}
-            <Row label="Points">
-              <Numeral tone="accent" variant="small">
-                {viewer.points}
-              </Numeral>
-            </Row>
-            {bestWeekend ? (
-              <Row label="Best weekend">
-                <Pressable
-                  accessibilityLabel={`${bestWeekend.raceName}, ${bestWeekendFigure(bestWeekend)}`}
-                  accessibilityRole="link"
-                  className="min-h-11 flex-row items-center gap-2"
-                  onPress={() =>
-                    navigation.navigate('RaceDetail', {
-                      raceSlug: bestWeekend.raceSlug,
-                    })
-                  }
+                  }}
                 >
-                  <FlagImage raceSlug={bestWeekend.raceSlug} />
+                  <PlayerCar mood="happy" player={champion} size={170} />
                   <Text
-                    className="text-foreground min-w-0 flex-1 text-sm"
+                    className="text-foreground text-[22px] leading-[27px] font-black"
                     numberOfLines={1}
                   >
-                    {bestWeekend.raceName}
+                    {name}
                   </Text>
-                  <Text className="text-foreground text-sm">
-                    {bestWeekendFigure(bestWeekend)}
+                  <Text className="text-muted text-[15px] font-bold">
+                    {championsLabel(1)}
                   </Text>
                 </Pressable>
-              </Row>
+              );
+            })
+          : null}
+        {viewer ? (
+          <>
+            <View className="flex-row">
+              {viewer.rank === null ? null : (
+                <Figure
+                  label={`of ${viewer.players}`}
+                  spoken={seasonRankLabel(viewer.rank, viewer.players)}
+                  value={`P${viewer.rank}`}
+                />
+              )}
+              <Figure
+                label={viewer.points === 1 ? 'point' : 'points'}
+                value={String(viewer.points)}
+              />
+            </View>
+            {bestWeekend ? (
+              <Pressable
+                accessibilityLabel={`Best weekend: ${bestWeekend.raceName}, ${bestWeekendFigure(bestWeekend)}`}
+                accessibilityRole="link"
+                className={`${nightPanelRow} ${nightPanelRowDivider} active:bg-row-hover`}
+                onPress={() =>
+                  navigation.navigate('RaceDetail', {
+                    raceSlug: bestWeekend.raceSlug,
+                  })
+                }
+              >
+                <FlagImage raceSlug={bestWeekend.raceSlug} />
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="text-foreground text-[17px] leading-[21px] font-black"
+                    numberOfLines={1}
+                  >
+                    {placeName(bestWeekend.raceName)}
+                  </Text>
+                  <Text className="text-muted text-[14px] leading-[18px]">
+                    Best weekend
+                  </Text>
+                </View>
+                <Text className="text-foreground text-[17px] font-black">
+                  {bestWeekendFigure(bestWeekend)}
+                </Text>
+              </Pressable>
             ) : null}
           </>
         ) : null}
       </View>
 
       {viewer && username ? (
-        <Pressable
-          accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+        <NightButton
+          label="Your season recap"
           onPress={() => {
             void WebBrowser.openBrowserAsync(
               siteUrl(seasonRecapPath(username, season)),
             );
           }}
-        >
-          <Text className="text-xs font-semibold text-accent">
-            View your season recap
-          </Text>
-          <Ionicons color={colors.accent} name="arrow-forward" size={12} />
-        </Pressable>
+          tone="dark"
+        />
       ) : (
-        <Pressable
-          accessibilityRole="link"
-          className="min-h-11 flex-row items-center gap-1 border-t border-border px-4 py-3 active:bg-surface-elevated"
+        <NightButton
+          label="Full standings"
           onPress={() =>
             rootNav.navigate('LeaderboardTab', {
               screen: 'LeaderboardMain',
               params: { time: 'season' },
             })
           }
-        >
-          <Text className="text-xs font-semibold text-accent">
-            Full standings
-          </Text>
-          <Ionicons color={colors.accent} name="arrow-forward" size={12} />
-        </Pressable>
+          tone="dark"
+        />
       )}
     </View>
   );
 }
 
-/** One label and value, as web's card lays out its `<dl>`. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** A big figure with one word under it. */
+function Figure({
+  value,
+  label,
+  spoken = `${value} ${label}`,
+}: {
+  value: string;
+  label: string;
+  spoken?: string;
+}) {
   return (
-    <View className="min-h-11 flex-row items-center gap-3 border-t border-border px-4 py-1.5">
-      <Text className="text-muted w-28 text-xs">{label}</Text>
-      <View className="min-w-0 flex-1">{children}</View>
+    <View
+      accessibilityLabel={spoken}
+      accessible
+      className="flex-1 items-center py-4"
+    >
+      <Text
+        adjustsFontSizeToFit
+        className="text-foreground text-[44px] leading-[50px] font-black"
+        maxFontSizeMultiplier={1.1}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
+      <Text className="text-muted text-[16px] font-bold">{label}</Text>
+    </View>
+  );
+}
+
+// Share the six-player subscription already held by FeedScreen.
+function GuestPodium() {
+  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
+  const tabs = useNavigation<NavigationProp<RootTabParamList>>();
+  const board = useQuery(api.leaderboards.getCombinedSeasonLeaderboard, {
+    limit: 6,
+  });
+  const calendar = useQuery(api.races.listCurrentSeason, {});
+  if (!board?.entries.length || !finalStandings(board.season, calendar)) {
+    return null;
+  }
+  return (
+    <View className="gap-2">
+      <NightTitle compact>{board.season} final standings</NightTitle>
+      <View className={nightTrack}>
+        {board.entries.slice(0, 3).map((entry, index) => (
+          <StandingRow
+            entry={entry}
+            final
+            from={boardFloor(board.entries)}
+            key={entry.userId}
+            last={index === 2}
+            leaderPoints={board.entries[0]?.points}
+            onPress={(username) =>
+              navigation.navigate('PublicProfile', { username })
+            }
+          />
+        ))}
+      </View>
+      <NightButton
+        label="Full standings"
+        onPress={() =>
+          tabs.navigate('LeaderboardTab', {
+            screen: 'LeaderboardMain',
+            params: { time: 'season' },
+          })
+        }
+        tone="dark"
+      />
     </View>
   );
 }

@@ -20,16 +20,15 @@ import {
 } from '@grandprixpicks/shared/sessions';
 import {
   toBoardEntry,
+  toPlayerColors,
   toPublicEntry,
   toUserIdentity,
+  type UserIdentity,
 } from './lib/userIdentity';
 import { sessionTypeValidator } from './lib/validators';
 
-type CombinedRow = {
+type CombinedRow = UserIdentity & {
   userId: Id<'users'>;
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
   top5Points: number;
   h2hPoints: number;
   raceCount: number;
@@ -65,6 +64,7 @@ function buildCombinedViewerEntry(
     username: viewer.username ?? ANONYMOUS_NAME,
     displayName: viewer.displayName,
     avatarUrl: viewer.avatarUrl,
+    ...toPlayerColors(viewer),
     points: row.top5Points + row.h2hPoints,
     top5Points: row.top5Points,
     h2hPoints: row.h2hPoints,
@@ -201,6 +201,7 @@ export const getSeasonLeaderboard = query({
               username: viewer.username ?? ANONYMOUS_NAME,
               displayName: viewer.displayName,
               avatarUrl: viewer.avatarUrl,
+              ...toPlayerColors(viewer),
               points: ranked.viewerRow.totalPoints,
               raceCount: ranked.viewerRow.raceCount,
               isViewer: true,
@@ -263,6 +264,7 @@ export const getFriendsLeaderboard = query({
             username: viewer.username ?? ANONYMOUS_NAME,
             displayName: viewer.displayName,
             avatarUrl: viewer.avatarUrl,
+            ...toPlayerColors(viewer),
             points: ranked.viewerRow.totalPoints,
             raceCount: ranked.viewerRow.raceCount,
             isViewer: true,
@@ -318,6 +320,7 @@ export const getFriendsH2HLeaderboard = query({
             username: viewer.username ?? ANONYMOUS_NAME,
             displayName: viewer.displayName,
             avatarUrl: viewer.avatarUrl,
+            ...toPlayerColors(viewer),
             points: ranked.viewerRow.totalPoints,
             raceCount: ranked.viewerRow.raceCount,
             correctPicks: ranked.viewerRow.correctPicks,
@@ -334,6 +337,7 @@ export const getFriendsH2HLeaderboard = query({
         username: row.username ?? ANONYMOUS_NAME,
         displayName: row.displayName,
         avatarUrl: row.avatarUrl,
+        ...toPlayerColors(row),
         points: row.totalPoints,
         raceCount: row.raceCount,
         correctPicks: row.correctPicks,
@@ -398,6 +402,7 @@ export const getLeagueLeaderboard = query({
             username: viewer.username ?? ANONYMOUS_NAME,
             displayName: viewer.displayName,
             avatarUrl: viewer.avatarUrl,
+            ...toPlayerColors(viewer),
             points: ranked.viewerRow.totalPoints,
             raceCount: ranked.viewerRow.raceCount,
             isViewer: true,
@@ -443,6 +448,7 @@ export async function loadCombinedSeasonLeaderboard(
           username: row.username ?? ANONYMOUS_NAME,
           displayName: row.displayName,
           avatarUrl: row.avatarUrl,
+          ...toPlayerColors(row),
           points: row.top5Points + row.h2hPoints,
           top5Points: row.top5Points,
           h2hPoints: row.h2hPoints,
@@ -514,6 +520,7 @@ export const getFriendsCombinedLeaderboard = query({
       username: row.username ?? ANONYMOUS_NAME,
       displayName: row.displayName,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
       points: row.top5Points + row.h2hPoints,
       top5Points: row.top5Points,
       h2hPoints: row.h2hPoints,
@@ -571,11 +578,8 @@ export const getCombinedRaceLeaderboard = query({
       friendIds = await getFollowedUserIds(ctx, viewer._id);
     }
 
-    type RaceEntry = {
+    type RaceEntry = UserIdentity & {
       userId: Id<'users'>;
-      username?: string;
-      displayName?: string;
-      avatarUrl?: string;
       top5Points: number;
       h2hPoints: number;
     };
@@ -642,9 +646,7 @@ export const getCombinedRaceLeaderboard = query({
         if (user) {
           const entry = userMap.get(user._id);
           if (entry) {
-            entry.username = user.username;
-            entry.displayName = user.displayName;
-            entry.avatarUrl = user.avatarUrl;
+            Object.assign(entry, toUserIdentity(user));
           }
         }
       }
@@ -675,6 +677,7 @@ export const getCombinedRaceLeaderboard = query({
           username: row.username ?? ANONYMOUS_NAME,
           displayName: row.displayName,
           avatarUrl: row.avatarUrl,
+          ...toPlayerColors(row),
           points: row.top5Points + row.h2hPoints,
           top5Points: row.top5Points,
           h2hPoints: row.h2hPoints,
@@ -763,6 +766,7 @@ export const getH2HRaceLeaderboard = query({
         userId: row.userId,
         username: user?.username ?? ANONYMOUS_NAME,
         avatarUrl: user?.avatarUrl,
+        ...toPlayerColors(user),
         points: row.points,
         correctPicks: row.correctPicks,
         totalPicks: row.totalPicks,
@@ -845,6 +849,7 @@ export const getLeagueCombinedSeasonLeaderboard = query({
       username: row.username ?? ANONYMOUS_NAME,
       displayName: row.displayName,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
       points: row.top5Points + row.h2hPoints,
       top5Points: row.top5Points,
       h2hPoints: row.h2hPoints,
@@ -898,6 +903,7 @@ export const getLeagueH2HSeasonLeaderboard = query({
             username: viewer.username ?? ANONYMOUS_NAME,
             displayName: viewer.displayName,
             avatarUrl: viewer.avatarUrl,
+            ...toPlayerColors(viewer),
             points: ranked.viewerRow.totalPoints,
             raceCount: ranked.viewerRow.raceCount,
             correctPicks: ranked.viewerRow.correctPicks,
@@ -912,6 +918,7 @@ export const getLeagueH2HSeasonLeaderboard = query({
       username: row.username ?? ANONYMOUS_NAME,
       displayName: row.displayName,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
       points: row.totalPoints,
       raceCount: row.raceCount,
       correctPicks: row.correctPicks,
@@ -952,11 +959,8 @@ export const getLeagueRaceLeaderboard = query({
 
     const userMap = new Map<
       string,
-      {
+      UserIdentity & {
         userId: Id<'users'>;
-        username?: string;
-        displayName?: string;
-        avatarUrl?: string;
         points: number;
       }
     >();
@@ -973,6 +977,8 @@ export const getLeagueRaceLeaderboard = query({
         existing.username ??= score.username;
         existing.displayName ??= score.displayName;
         existing.avatarUrl ??= score.avatarUrl;
+        existing.helmetColor ??= score.helmetColor;
+        existing.carColor ??= score.carColor;
       } else {
         userMap.set(score.userId, {
           userId: score.userId,
@@ -1012,11 +1018,8 @@ export const getLeagueCombinedRaceLeaderboard = query({
       throw new Error('Race not found');
     }
 
-    type RaceEntry = {
+    type RaceEntry = UserIdentity & {
       userId: Id<'users'>;
-      username?: string;
-      displayName?: string;
-      avatarUrl?: string;
       top5Points: number;
       h2hPoints: number;
     };
@@ -1072,9 +1075,7 @@ export const getLeagueCombinedRaceLeaderboard = query({
         if (user) {
           const entry = userMap.get(user._id);
           if (entry) {
-            entry.username = user.username;
-            entry.displayName = user.displayName;
-            entry.avatarUrl = user.avatarUrl;
+            Object.assign(entry, toUserIdentity(user));
           }
         }
       }
@@ -1099,6 +1100,7 @@ export const getLeagueCombinedRaceLeaderboard = query({
       username: row.username ?? ANONYMOUS_NAME,
       displayName: row.displayName,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
       points: row.top5Points + row.h2hPoints,
       top5Points: row.top5Points,
       h2hPoints: row.h2hPoints,
@@ -1181,6 +1183,7 @@ export const getLeagueH2HRaceLeaderboard = query({
         username: user?.username ?? ANONYMOUS_NAME,
         displayName: user?.displayName,
         avatarUrl: user?.avatarUrl,
+        ...toPlayerColors(user),
         points: row.points,
         correctPicks: row.correctPicks,
         totalPicks: row.totalPicks,
@@ -1204,11 +1207,8 @@ export async function getRaceLeaderboardForViewer(
 
   const userMap = new Map<
     string,
-    {
+    UserIdentity & {
       userId: Id<'users'>;
-      username?: string;
-      displayName?: string;
-      avatarUrl?: string;
       points: number;
       breakdown?: unknown;
     }
@@ -1226,6 +1226,8 @@ export async function getRaceLeaderboardForViewer(
       existing.username ??= score.username;
       existing.displayName ??= score.displayName;
       existing.avatarUrl ??= score.avatarUrl;
+      existing.helmetColor ??= score.helmetColor;
+      existing.carColor ??= score.carColor;
       existing.breakdown ??= score.breakdown;
       continue;
     }

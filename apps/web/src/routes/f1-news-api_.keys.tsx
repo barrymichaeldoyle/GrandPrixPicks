@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { PageHeader } from '@/components/PageHeader';
+import { PAGE_LINK } from '@/components/PageLinks';
 import { PageLoader } from '@/components/PageLoader';
 import { SignInPrompt } from '@/components/SignInPrompt';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
@@ -59,12 +60,10 @@ const FREE_TERMS = [
 const CREATE_FAILED = 'The key wasn’t created. Try again.';
 const REVOKE_FAILED = 'The key wasn’t revoked. Try again.';
 
-const fieldClass =
-  'w-full rounded-sm border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none';
+const fieldClass = 'night-input w-full px-3 py-2 text-base';
 const codeClass =
-  'gpp-mono overflow-x-auto rounded-md border border-border bg-surface p-4 text-xs leading-relaxed text-text';
-const quietLinkClass =
-  'text-text underline decoration-border-strong underline-offset-4 hover:decoration-text';
+  'gpp-mono overflow-x-auto rounded-lg border-3 border-ink bg-surface-sunken p-4 text-sm leading-relaxed text-text';
+const headingClass = 'text-2xl font-black tracking-tight text-text';
 
 function NewsApiKeysPage() {
   const { isSignedIn, isLoaded } = useViewerSession();
@@ -131,23 +130,23 @@ function NewsApiKeysContent() {
   }
 
   return (
-    <div className="min-h-full bg-page">
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+    <div className="min-h-full">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
         <PageHeader title="News API keys" />
 
         <section aria-labelledby="free-plan" className="mt-6">
-          <h2 id="free-plan" className="text-base font-semibold text-text">
+          <h2 id="free-plan" className={headingClass}>
             Free plan
           </h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-text-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed text-text">
             {FREE_TERMS.map((term) => (
               <li key={term}>{term}</li>
             ))}
           </ul>
-          <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <p className="mt-4 flex flex-wrap gap-2">
             <a
               href={OPENAPI_PATH}
-              className={quietLinkClass}
+              className={PAGE_LINK}
               onClick={() =>
                 captureAnalyticsEvent('news_api_link_clicked', {
                   target: 'openapi',
@@ -157,7 +156,7 @@ function NewsApiKeysContent() {
             >
               OpenAPI document
             </a>
-            <Link to="/f1-news-api" className={quietLinkClass}>
+            <Link to="/f1-news-api" className={PAGE_LINK}>
               About the F1 news API
             </Link>
           </p>
@@ -167,12 +166,15 @@ function NewsApiKeysContent() {
           <NewKeyPanel created={created} onDone={() => setCreated(null)} />
         ) : null}
 
-        <section aria-labelledby="create-key" className="mt-8">
-          <h2 id="create-key" className="text-base font-semibold text-text">
+        <section
+          aria-labelledby="create-key"
+          className="night-panel mt-6 p-4 sm:p-6"
+        >
+          <h2 id="create-key" className={headingClass}>
             Create a key
           </h2>
           {atLimit ? (
-            <p className="mt-2 text-sm text-text-muted">
+            <p className="mt-2 text-text-soft">
               You have {MAX_ACTIVE_KEYS} active keys. Revoke one to create
               another.
             </p>
@@ -184,7 +186,7 @@ function NewsApiKeysContent() {
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="news-api-key-label"
-                  className="mb-1 block text-sm font-medium text-text"
+                  className="mb-1.5 block font-bold text-text"
                 >
                   Name
                 </label>
@@ -199,7 +201,7 @@ function NewsApiKeysContent() {
                   className={fieldClass}
                 />
               </div>
-              <Button type="submit" size="sm" loading={isSubmitting}>
+              <Button type="submit" size="md" loading={isSubmitting}>
                 Create key
               </Button>
             </form>
@@ -211,16 +213,19 @@ function NewsApiKeysContent() {
           ) : null}
         </section>
 
-        <section aria-labelledby="your-keys" className="mt-8">
-          <h2 id="your-keys" className="text-base font-semibold text-text">
+        <section
+          aria-labelledby="your-keys"
+          className="night-panel mt-6 p-4 sm:p-6"
+        >
+          <h2 id="your-keys" className={headingClass}>
             Your keys
           </h2>
           {keys === undefined ? (
-            <p className="mt-2 text-sm text-text-muted">Loading keys…</p>
+            <p className="mt-2 text-text-soft">Loading keys…</p>
           ) : keys.length === 0 ? (
-            <p className="mt-2 text-sm text-text-muted">No keys yet.</p>
+            <p className="mt-2 text-text-soft">No keys yet.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-border border-y border-border">
+            <ul className="mt-3 space-y-2">
               {keys.map((key) => (
                 <KeyRow key={key.id} apiKey={key} />
               ))}
@@ -266,12 +271,12 @@ function NewKeyPanel({
   return (
     <section
       aria-labelledby="new-key"
-      className="mt-8 rounded-md border border-border-strong p-4"
+      className="night-panel mt-6 bg-panel p-4 sm:p-6"
     >
-      <h2 id="new-key" className="text-base font-semibold text-text">
+      <h2 id="new-key" className={headingClass}>
         {created.label}
       </h2>
-      <p className="mt-1 text-sm text-text-muted" aria-live="polite">
+      <p className="mt-1 text-text" aria-live="polite">
         Copy this key now. It won’t be shown again.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -340,15 +345,15 @@ function KeyRow({ apiKey }: { apiKey: KeyRowData }) {
   }
 
   return (
-    <li className="py-3">
+    <li className="night-row px-4 py-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p
-            className={`text-sm font-medium break-words ${revoked ? 'text-text-muted' : 'text-text'}`}
+            className={`text-lg font-bold break-words ${revoked ? 'text-text-muted' : 'text-text'}`}
           >
             {apiKey.label}
           </p>
-          <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
+          <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
             <div>
               <dt className="sr-only">Key</dt>
               <dd className="gpp-mono">{apiKey.prefix}…</dd>

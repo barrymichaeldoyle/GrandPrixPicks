@@ -19,7 +19,7 @@ export function SegmentedTabs<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row rounded-full border border-border bg-surface p-1"
+      className="flex-row rounded-xl border-4 border-ink bg-panel-deep p-[3px]"
     >
       {options.map((option) => {
         const isActive = option.value === value;
@@ -29,17 +29,17 @@ export function SegmentedTabs<T extends string>({
             accessibilityState={{ selected: isActive }}
             key={option.value}
             onPress={() => onChange(option.value)}
-            className={`flex-1 items-center rounded-full py-2 ${
+            className={`min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-md px-1 py-1.5 ${
               // Both states carry an `active:` class: adding or removing the
               // pressable state after the first render remounts the tab.
               isActive
-                ? 'bg-button-accent active:bg-button-accent'
-                : 'active:bg-surface-elevated'
+                ? 'bg-foreground active:bg-foreground'
+                : 'active:bg-panel'
             }`}
           >
             <Text
-              className={`text-[13px] font-bold ${
-                isActive ? 'text-text-on-accent' : 'text-muted'
+              className={`text-center text-[16px] leading-[19px] font-black ${
+                isActive ? 'text-ink' : 'text-muted'
               }`}
             >
               {option.label}

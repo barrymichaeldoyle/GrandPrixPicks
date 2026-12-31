@@ -1,11 +1,12 @@
+import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 import { api } from '@convex-generated/api';
 import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
-import { UserPlus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { reasonText } from '@grandprixpicks/shared/follows';
 
 import { Avatar } from '@/components/Avatar';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { FollowButton } from '@/components/FollowButton';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { captureAnalyticsEvent } from '@/lib/analytics';
@@ -58,7 +59,8 @@ type CardRow = {
   _id: Suggestion['_id'];
   username: string;
   displayName: string;
-  avatarUrl?: string;
+  helmetColor?: PaintId;
+  carColor?: PaintId;
   reason: string;
   /** League suggestions carry these; the season-board fallback has none. */
   mutuals: Suggestion | null;
@@ -80,7 +82,8 @@ export function SuggestedFollowsCard() {
             _id: user._id,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
             reason: reasonText(user),
             mutuals: user,
           }))
@@ -88,8 +91,9 @@ export function SuggestedFollowsCard() {
             _id: user._id,
             username: user.username,
             displayName: user.displayName,
-            avatarUrl: user.avatarUrl,
-            reason: `P${user.rank} · ${user.points.toLocaleString()} pts`,
+            helmetColor: user.helmetColor,
+            carColor: user.carColor,
+            reason: `P${user.rank} · ${user.points} pts`,
             mutuals: null,
           }));
 
@@ -126,15 +130,9 @@ export function SuggestedFollowsCard() {
   }
 
   return (
-    <div
-      ref={seenRef}
-      className="rounded-lg border border-border bg-surface p-4"
-    >
+    <div ref={seenRef} className="night-panel overflow-hidden p-4">
       <div className="mb-3 flex items-center gap-2">
-        <UserPlus className="h-4 w-4 text-accent" aria-hidden />
-        <h2 className="text-xs font-medium text-text-muted">
-          Players to follow
-        </h2>
+        <h2 className="text-lg font-black text-text">Players to follow</h2>
       </div>
 
       {/* Rows are separated by rule rather than gap: three name/reason pairs
@@ -156,10 +154,9 @@ export function SuggestedFollowsCard() {
               tabIndex={-1}
               aria-hidden="true"
             >
-              <Avatar
-                avatarUrl={user.avatarUrl}
-                username={user.username}
-                size="sm"
+              <PlayerHelmet
+                player={{ ...user, userId: user._id }}
+                className="w-9"
               />
             </Link>
 

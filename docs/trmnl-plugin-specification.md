@@ -332,7 +332,7 @@ half horizontal and quarter slots. Other slots stack the headlines below.
 - Palettes without those inks (grey, black/white/red/yellow) use white markers.
 - The ground is black in both themes, so the Theme setting does nothing on a
   Frame.
-- The type is Archivo, the site's own, loaded from Google Fonts on a Frame only.
+- The type is Archivo, loaded from Google Fonts on a Frame only.
   It is sized from its row's height with container units. The race date or session time breaks
   onto two lines where the slot is tall enough, and the longer line picks its
   size (`gf-n*`).

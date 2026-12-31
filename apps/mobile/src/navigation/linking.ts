@@ -35,6 +35,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
             screens: {
               MoreMain: '',
               Settings: 'settings',
+              YourCar: 'your-car',
               Races: { path: 'races', exact: true },
             },
           },

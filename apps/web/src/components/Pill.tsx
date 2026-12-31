@@ -14,10 +14,10 @@ import type { ReactNode } from 'react';
 export type PillTone = 'accent' | 'neutral' | 'success' | 'warning';
 
 const TONE_CLASSES: Record<PillTone, string> = {
-  accent: 'border-accent-hairline bg-accent-quiet text-accent',
-  neutral: 'border-border bg-surface-elevated text-text-muted',
-  success: 'border-success/35 bg-success-muted text-success',
-  warning: 'border-warning/35 bg-warning-muted text-warning',
+  accent: 'bg-button-accent text-ink',
+  neutral: 'bg-panel text-text',
+  success: 'bg-success-muted text-success',
+  warning: 'bg-warning-muted text-warning',
 };
 
 /**
@@ -45,10 +45,8 @@ export function Pill({
   children: ReactNode;
 }) {
   return (
-    // 2px radius, not a pill: `rounded-full` is reserved for the 5px team dot
-    // and for avatars, which stay circular.
     <span
-      className={`inline-flex items-center rounded-sm border font-medium ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
+      className={`night-chip border-2 ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

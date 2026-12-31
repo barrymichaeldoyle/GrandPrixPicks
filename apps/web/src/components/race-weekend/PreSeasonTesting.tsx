@@ -18,23 +18,23 @@ type Testing = NonNullable<
 export function PreSeasonTesting({ testing }: { testing: Testing }) {
   return (
     <RaceWriteupSection id="pre-season-testing" heading="Pre-season testing">
-      <p className="gpp-reading-copy mt-4 text-text-muted">
+      <p className="gpp-reading-copy mt-4">
         {preSeasonTestingSentences(testing).join(' ')}
       </p>
       <details className="mt-4 max-w-md">
-        <summary className="min-h-11 cursor-pointer content-center rounded-sm text-sm font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <summary className="min-h-11 cursor-pointer content-center text-lg font-bold">
           Every driver&rsquo;s best lap
         </summary>
-        <table className="mt-2 w-full border border-border bg-surface text-sm">
+        <table className="mt-2 w-full">
           <thead>
-            <tr className="border-b border-border text-left text-xs text-text-muted">
-              <th scope="col" className="px-3 py-2 font-medium">
+            <tr className="text-left text-sm text-text-muted">
+              <th scope="col" className="py-2 font-bold">
                 Driver
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="py-2 pl-3 text-right font-bold">
                 Best lap
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="py-2 pl-3 text-right font-bold">
                 Laps
               </th>
             </tr>
@@ -43,10 +43,10 @@ export function PreSeasonTesting({ testing }: { testing: Testing }) {
             {testing.drivers.map((driver) => (
               <tr
                 key={driver.driverNumber}
-                className="border-b border-border/60 last:border-0"
+                className="border-t-3 border-rd-rule"
               >
-                <th scope="row" className="px-3 py-1.5 text-left font-normal">
-                  <div className="flex min-w-0 items-center gap-2">
+                <th scope="row" className="py-1.5 text-left font-normal">
+                  <div className="flex min-w-0 items-center gap-3">
                     <DriverBadge
                       code={driver.code}
                       displayName={driver.displayName}
@@ -60,10 +60,10 @@ export function PreSeasonTesting({ testing }: { testing: Testing }) {
                     </span>
                   </div>
                 </th>
-                <td className="gpp-mono px-3 py-1.5 text-right text-xs text-text">
+                <td className="py-1.5 pl-3 text-right font-bold tabular-nums">
                   {formatPracticeLap(driver.bestLapSeconds ?? undefined)}
                 </td>
-                <td className="gpp-mono px-3 py-1.5 text-right text-xs text-text">
+                <td className="py-1.5 pl-3 text-right font-bold tabular-nums">
                   {driver.laps}
                 </td>
               </tr>

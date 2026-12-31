@@ -139,7 +139,7 @@ export function LeagueMembers({
   >(new Map());
 
   const filterControls = (
-    <div className="mb-4 flex flex-col gap-2 rounded-xl border border-border bg-surface-muted/50 p-1.5">
+    <div className="mb-4 flex flex-col gap-2">
       <TabSwitch
         value={timeScope}
         onChange={(v) =>
@@ -184,12 +184,7 @@ export function LeagueMembers({
   if (members === undefined || activeLeaderboard === undefined) {
     return (
       <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold text-text">Members</h2>
         {filterControls}
-        <div className="animate-pulse">
-          <div className="mb-3 h-5 w-72 rounded bg-surface-muted" />
-          <div className="mb-3 h-4 w-56 rounded bg-surface-muted" />
-        </div>
         <LeagueMembersListSkeleton />
       </div>
     );
@@ -218,7 +213,6 @@ export function LeagueMembers({
     timeScope === 'season'
       ? (activeLeaderboard as {
           entries: AnyEntry[];
-          viewerEntry: { rank: number; points: number } | null;
         })
       : null;
 
@@ -228,13 +222,6 @@ export function LeagueMembers({
       : (seasonLeaderboard?.entries ?? []);
 
   const isWeekendLocked = weekendLeaderboard?.status === 'locked';
-
-  const viewerEntry = (() => {
-    if (weekendLeaderboard?.status === 'visible') {
-      return weekendLeaderboard.entries.find((e) => e.isViewer) ?? null;
-    }
-    return seasonLeaderboard?.viewerEntry ?? null;
-  })();
 
   const followedSet = new Set(followedIds ?? []);
   const standingsByUserId = new Map(
@@ -313,60 +300,23 @@ export function LeagueMembers({
     }
   }
 
-  const viewerRankLabel = (() => {
-    if (!viewerEntry) {
-      return null;
-    }
-    const modeLabel =
-      gameMode === 'combined'
-        ? 'Combined'
-        : gameMode === 'top5'
-          ? 'Top 5'
-          : 'H2H';
-    const scopeLabel =
-      timeScope === 'weekend' ? 'this race weekend' : 'this league';
-    return {
-      rank: viewerEntry.rank,
-      points: viewerEntry.points,
-      modeLabel,
-      scopeLabel,
-    };
-  })();
-
   return (
     <div className="mb-6">
-      <h2 className="mb-3 text-lg font-semibold text-text">
-        Members ({members.length})
-      </h2>
-
       {filterControls}
 
-      {viewerRankLabel && (
-        <p className="mb-3 text-sm text-text-muted">
-          You&apos;re currently{' '}
-          <span className="font-semibold text-accent">
-            #{viewerRankLabel.rank}
-          </span>{' '}
-          ({viewerRankLabel.modeLabel}) in {viewerRankLabel.scopeLabel} with{' '}
-          <span className="font-semibold text-accent">
-            {viewerRankLabel.points} pts
-          </span>
-          .
-        </p>
-      )}
       {isWeekendLocked && (
-        <p className="mb-3 text-sm text-text-muted">
+        <p className="mb-3 font-bold text-text-soft">
           Submit your picks to see the race weekend standings.
         </p>
       )}
       {!isWeekendLocked && activeEntries.length === 0 && (
-        <p className="mb-3 text-sm text-text-muted">
+        <p className="mb-3 font-bold text-text-soft">
           No scores yet. Rankings will appear here once race results are
           published.
         </p>
       )}
       {showPredictionStatus && (
-        <p className="mb-3 text-xs text-text-muted">
+        <p className="mb-3 text-sm text-text-muted">
           Predictions stay hidden until this race locks.
         </p>
       )}
@@ -374,6 +324,7 @@ export function LeagueMembers({
         members={memberItems}
         showPredictionStatus={showPredictionStatus}
         gameMode={gameMode}
+        season={timeScope === 'season'}
         renderProfileLink={({ username, className, children }) => (
           <Link
             to="/p/$username"

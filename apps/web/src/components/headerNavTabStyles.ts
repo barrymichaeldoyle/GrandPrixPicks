@@ -1,6 +1,6 @@
 /**
  * Shared chrome for signed-in header tabs (Home, Notifications, Me): icon over
- * label, full bar height, accent underline when selected.
+ * label on a plate, cream when selected.
  *
  * Tabs size to their own label with a floor rather than sharing one fixed
  * width, so "Home" and "Me" stay compact while "Notifications" is never
@@ -8,16 +8,16 @@
  *
  * Inactive/active are mutually exclusive — pick one, never concatenate them.
  * TanStack Router's `activeProps.className` *appends* to `className`, which
- * would leave `border-transparent` and `border-accent` both on the element and
+ * would leave both sets of colours on the element and
  * hand the result to CSS source order. Resolve active state yourself
  * (`useRouterState`) and swap the whole string.
  */
 const HEADER_NAV_TAB_BASE =
-  'flex h-full min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 border-b-2 px-2 transition-colors sm:min-w-20 sm:px-3';
+  'flex my-1 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-transparent border-[3px] px-2 transition-colors sm:min-w-20 sm:px-3';
 
-export const HEADER_NAV_TAB_CLASS = `${HEADER_NAV_TAB_BASE} border-transparent text-text-muted duration-150 ease-out hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset`;
+export const HEADER_NAV_TAB_CLASS = `${HEADER_NAV_TAB_BASE} text-text-muted duration-150 ease-out hover:text-text`;
 
-export const HEADER_NAV_TAB_ACTIVE_CLASS = `${HEADER_NAV_TAB_BASE} border-accent text-accent`;
+export const HEADER_NAV_TAB_ACTIVE_CLASS = `${HEADER_NAV_TAB_BASE} !border-ink bg-text text-ink`;
 
 /**
  * Fixed-height icon row. The account tab's avatar is larger than the Lucide
@@ -37,4 +37,4 @@ export const HEADER_NAV_TAB_ICON_CLASS =
  * that ignores a raised browser font setting.
  */
 export const HEADER_NAV_TAB_LABEL_CLASS =
-  'text-center text-xs font-medium whitespace-nowrap';
+  'text-center text-xs font-bold whitespace-nowrap';

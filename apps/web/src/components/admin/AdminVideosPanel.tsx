@@ -33,22 +33,22 @@ function UploadReview({
     }
   }
   return (
-    <div className="space-y-3 rounded border border-slate-700 p-4">
+    <div className="space-y-3 rounded border border-border p-4">
       <a
         href={`https://www.youtube.com/watch?v=${upload.videoId}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-medium text-white underline"
+        className="font-medium text-text underline"
       >
         {upload.title}
       </a>
-      <p className="text-sm text-slate-400">{upload.reason}</p>
+      <p className="text-sm text-text-muted">{upload.reason}</p>
       <div className="flex flex-wrap gap-2">
         <select
           aria-label="Video race"
           value={raceSlug}
           onChange={(e) => setRaceSlug(e.target.value)}
-          className="rounded bg-slate-800 p-2 text-white"
+          className="rounded bg-surface p-2 text-text"
         >
           <option value="">Select race</option>
           {races.map((race) => (
@@ -61,7 +61,7 @@ function UploadReview({
           aria-label="Video session"
           value={kind}
           onChange={(e) => setKind(e.target.value as typeof kind)}
-          className="rounded bg-slate-800 p-2 text-white"
+          className="rounded bg-surface p-2 text-text"
         >
           {(
             [
@@ -95,7 +95,7 @@ function UploadReview({
           type="button"
           disabled={busy || !raceSlug || !upload.verified}
           onClick={() => submit('publish')}
-          className="rounded bg-slate-100 px-3 py-2 text-slate-900 disabled:opacity-50"
+          className="rounded bg-text px-3 py-2 text-text-on-accent disabled:opacity-50"
         >
           Publish video
         </button>
@@ -104,7 +104,7 @@ function UploadReview({
             type="button"
             disabled={busy}
             onClick={() => submit('retry')}
-            className="rounded border border-slate-600 px-3 py-2 text-white"
+            className="rounded border border-border-strong px-3 py-2 text-text"
           >
             Retry verification
           </button>
@@ -113,7 +113,7 @@ function UploadReview({
           type="button"
           disabled={busy}
           onClick={() => submit('reject')}
-          className="rounded border border-slate-600 px-3 py-2 text-white"
+          className="rounded border border-border-strong px-3 py-2 text-text"
         >
           Reject video
         </button>
@@ -133,27 +133,27 @@ export function AdminVideosPanel() {
   const races = useQuery(api.races.listCurrentSeason)?.races ?? [];
   return (
     <section className="mt-8 space-y-4">
-      <h2 className="text-xl font-semibold text-white">Videos to review</h2>
+      <h2 className="text-xl font-semibold text-text">Videos to review</h2>
       {subscription ? (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-muted">
           {subscription.lastError ??
             (subscription.expiresAt
               ? `YouTube subscription expires ${new Date(subscription.expiresAt).toLocaleString()}.`
               : 'YouTube subscription confirmation pending.')}
         </p>
       ) : subscription === null ? (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-muted">
           YouTube subscription is not configured.
         </p>
       ) : null}
       {uploads === undefined ? (
-        <p className="text-slate-400">Loading videos…</p>
+        <p className="text-text-muted">Loading videos…</p>
       ) : uploads.length ? (
         uploads.map((upload) => (
           <UploadReview key={upload._id} upload={upload} races={races} />
         ))
       ) : (
-        <p className="text-slate-400">No videos to review.</p>
+        <p className="text-text-muted">No videos to review.</p>
       )}
     </section>
   );

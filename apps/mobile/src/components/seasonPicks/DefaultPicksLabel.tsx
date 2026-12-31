@@ -11,8 +11,8 @@ import { Text, View } from '../../tw';
  */
 export function DefaultPicksLabel() {
   return (
-    <View className="shrink-0 rounded-sm border border-border px-1.5">
-      <Text className="text-muted text-xs leading-5 font-medium">
+    <View className="shrink-0 rounded-full border-[3px] border-ink bg-panel-deep px-2.5 py-0.5">
+      <Text className="text-foreground text-[14px] leading-[18px] font-bold">
         Default picks
       </Text>
     </View>

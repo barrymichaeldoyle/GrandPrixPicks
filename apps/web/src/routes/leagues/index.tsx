@@ -1,7 +1,16 @@
 import { api } from '@convex-generated/api';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
-import { Crown, Globe, LogIn, Plus, Search, Shield, Users } from 'lucide-react';
+import {
+  Check,
+  Crown,
+  Globe,
+  LogIn,
+  Plus,
+  Search,
+  Shield,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
@@ -15,7 +24,6 @@ import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { CURRENT_SEASON, pageMeta } from '@/lib/site';
 import { PageHeader } from '@/components/PageHeader';
-import { Pill } from '@/components/Pill';
 import { NoticeCard } from '@/components/NoticeCard';
 
 export const Route = createFileRoute('/leagues/')({
@@ -74,13 +82,10 @@ function LeaguesExplainer() {
 
   return (
     <section aria-labelledby="leagues-explainer" className="mb-8">
-      <h2
-        id="leagues-explainer"
-        className="font-title text-xl font-semibold text-text"
-      >
+      <h2 id="leagues-explainer" className="gpp-display-h2">
         How F1 prediction leagues work
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-text-muted">
+      <p className="mt-3 max-w-3xl text-text-soft">
         A league is a separate scoreboard for the picks you already make each
         race weekend. Your Top 5 and Head-to-Head picks are scored once and
         count in every league you belong to.
@@ -88,13 +93,11 @@ function LeaguesExplainer() {
       <dl className="mt-6 grid max-w-3xl gap-5 sm:grid-cols-2">
         {points.map((point) => (
           <div key={point.title}>
-            <dt className="flex items-center gap-2 font-semibold text-text">
-              <point.icon className="h-4 w-4 text-text-muted" aria-hidden />
+            <dt className="flex items-center gap-2 text-lg font-black">
+              <point.icon className="size-5" strokeWidth={2.75} aria-hidden />
               {point.title}
             </dt>
-            <dd className="mt-1 text-sm leading-6 text-text-muted">
-              {point.body}
-            </dd>
+            <dd className="mt-1 text-text-soft">{point.body}</dd>
           </div>
         ))}
       </dl>
@@ -231,7 +234,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
 
         {shouldShowDiscoverTab ? (
           <div
-            className="reveal-up reveal-delay-1 mb-6 flex max-w-md gap-1 rounded-sm bg-surface-muted/55 p-1"
+            className="reveal-up reveal-delay-1 night-tog mb-6 flex max-w-md gap-1"
             role="group"
             aria-label="League view"
           >
@@ -242,7 +245,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
               active={activeTab === 'my'}
               aria-pressed={activeTab === 'my'}
               onClick={() => setActiveTab('my')}
-              className="h-8 max-h-8 min-h-8 flex-1"
+              className="flex-1"
             >
               My leagues
             </Button>
@@ -253,7 +256,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
               active={activeTab === 'discover'}
               aria-pressed={activeTab === 'discover'}
               onClick={() => setActiveTab('discover')}
-              className="h-8 max-h-8 min-h-8 flex-1"
+              className="flex-1"
             >
               Discover
             </Button>
@@ -270,7 +273,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                 description="Create one, or open a friend’s league link to join."
               />
             ) : (
-              <div className="divide-y divide-border/50">
+              <div className="space-y-2">
                 {myLeagues
                   .filter(
                     (league): league is NonNullable<typeof league> =>
@@ -288,36 +291,15 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                       key={league._id}
                       to="/leagues/$slug"
                       params={{ slug: league.slug }}
-                      className="flex items-center justify-between px-1 py-4 transition-colors hover:bg-surface-muted/35 sm:px-3"
+                      className="night-row flex min-h-18 items-center gap-4 px-4 py-3"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate font-semibold text-text">
-                            {league.name}
-                          </h3>
-                          {league.viewerRole === 'admin' && (
-                            <span className="inline-flex items-center gap-1 rounded-sm bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
-                              <Crown className="h-3 w-3" aria-hidden />
-                              Admin
-                            </span>
-                          )}
-                          {league.visibility === 'public' && (
-                            <span className="inline-flex items-center gap-1 rounded-sm bg-surface-muted px-2 py-0.5 text-xs font-medium text-text-muted">
-                              <Globe className="h-3 w-3" />
-                              Public
-                            </span>
-                          )}
-                        </div>
-                        {league.description && (
-                          <p className="mt-0.5 truncate text-sm text-text-muted">
-                            {league.description}
-                          </p>
-                        )}
-                      </div>
-                      <div className="ml-4 flex items-center gap-1.5 text-sm text-text-muted">
-                        <Users className="h-4 w-4" />
-                        {league.memberCount}
-                      </div>
+                      <LeagueName
+                        name={league.name}
+                        description={league.description}
+                        isAdmin={league.viewerRole === 'admin'}
+                        isPublic={league.visibility === 'public'}
+                      />
+                      <MemberCount count={league.memberCount} />
                     </Link>
                   ))}
               </div>
@@ -330,28 +312,20 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
         {hasPublicLeagues && (!isSignedIn || activeTab === 'discover') ? (
           <section className={isSignedIn ? '' : 'mt-2'}>
             <div className="mb-4">
-              <h2 className="text-xl font-semibold text-text">
-                Discover public leagues
-              </h2>
-              <p className="text-sm text-text-muted">
+              <h2 className="gpp-display-h2">Discover public leagues</h2>
+              <p className="mt-2 text-text-soft">
                 Your existing picks count in every league you join.
               </p>
             </div>
 
-            {!isSignedIn ? (
-              <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-text-muted">
-                Sign in when you’re ready to join a league.
-              </div>
-            ) : publicJoinLimitReached && leagueUsage ? (
-              <div className="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-4">
-                <div>
-                  <p className="font-semibold text-text">
-                    You&apos;ve used all five public league spots
-                  </p>
-                  <p className="mt-1 text-sm text-text-muted">
-                    Leave one to join another.
-                  </p>
-                </div>
+            {isSignedIn && publicJoinLimitReached && leagueUsage ? (
+              <div className="night-panel mb-4 px-4 py-3">
+                <p className="font-black">
+                  You&apos;ve used all five public league spots
+                </p>
+                <p className="mt-1 text-text-soft">
+                  Leave one to join another.
+                </p>
               </div>
             ) : null}
 
@@ -366,75 +340,37 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                 onChange={(e) => setDiscoverQuery(e.target.value)}
                 aria-label="Search public leagues"
                 placeholder="Search public leagues..."
-                className="w-full rounded-lg border border-border bg-surface py-2 pr-3 pl-9 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+                className="night-input w-full py-2 pr-3 pl-9 text-base"
               />
             </div>
 
             {publicLeagues === undefined ? (
-              <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-muted">
+              <div className="night-panel px-4 py-6 text-center text-text-soft">
                 Loading public leagues...
               </div>
             ) : filteredPublicLeagues.length === 0 ? (
-              <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-muted">
+              <div className="night-panel px-4 py-6 text-center text-text-soft">
                 {discoverQuery.trim()
                   ? 'No public leagues match your search.'
                   : 'No public leagues yet.'}
               </div>
             ) : (
-              <div className="divide-y divide-border/50">
+              <div className="space-y-2">
                 {filteredPublicLeagues.map((league) => (
-                  <div
+                  <Link
                     key={league._id}
-                    className="flex items-center justify-between px-1 py-4 sm:px-3"
+                    to="/leagues/$slug"
+                    params={{ slug: league.slug }}
+                    className="night-row flex min-h-18 items-center gap-4 px-4 py-3"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-semibold text-text">
-                          {league.name}
-                        </h3>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-text-muted">
-                          <Globe className="h-3 w-3" />
-                          Public
-                        </span>
-                        {league.viewerRole === 'admin' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
-                            <Crown className="h-3 w-3" aria-hidden />
-                            Admin
-                          </span>
-                        ) : league.viewerRole === 'member' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
-                            Member
-                          </span>
-                        ) : null}
-                        {league.viewerRole ? (
-                          <Pill>In your leagues</Pill>
-                        ) : null}
-                      </div>
-                      {league.description ? (
-                        <p className="mt-0.5 truncate text-sm text-text-muted">
-                          {league.description}
-                        </p>
-                      ) : (
-                        <p className="mt-0.5 text-sm text-text-muted">
-                          No description yet.
-                        </p>
-                      )}
-                    </div>
-                    <div className="ml-4 flex items-center gap-2 text-sm text-text-muted">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="h-4 w-4" />
-                        {league.memberCount}
-                      </span>
-                      <Button asChild variant="secondary" size="sm">
-                        <Link
-                          to="/leagues/$slug"
-                          params={{ slug: league.slug }}
-                        >
-                          View
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
+                    <LeagueName
+                      name={league.name}
+                      description={league.description}
+                      isAdmin={league.viewerRole === 'admin'}
+                      joined={league.viewerRole === 'member'}
+                    />
+                    <MemberCount count={league.memberCount} />
+                  </Link>
                 ))}
               </div>
             )}
@@ -442,21 +378,17 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
         ) : null}
 
         {!isSignedIn && (
-          <div
-            className={
-              hasPublicLeagues ? 'mt-8 border-t border-border pt-6' : undefined
-            }
-          >
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className={hasPublicLeagues ? 'mt-12' : undefined}>
+            <div className="night-panel mb-10 flex flex-wrap items-center justify-between gap-4 p-5">
               <div>
-                <h2 className="text-lg font-semibold text-text">
+                <h2 className="text-2xl leading-tight font-black">
                   Sign in to manage your leagues
                 </h2>
-                <p className="mt-1 text-sm text-text-muted">
+                <p className="mt-1 text-text-soft">
                   Create a league or join one from an invite link.
                 </p>
               </div>
-              <SignInActionButton leftIcon={LogIn} size="sm">
+              <SignInActionButton leftIcon={LogIn} size="md">
                 Sign in
               </SignInActionButton>
             </div>
@@ -476,17 +408,14 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
  * on the page is either a sign-in wall or a list that is empty until public
  * leagues exist.
  */
-const PROSE_LINK =
-  'font-medium text-text underline decoration-border-strong underline-offset-4 hover:decoration-text';
-
 function LeaguesLongform() {
   return (
     <ProseFold
       id="leagues-longform"
       title="Why play in a league rather than the global standings"
-      className="mt-10 sm:mt-12 sm:border-t sm:border-border sm:pt-8"
+      className="mt-10 sm:mt-14"
     >
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         The global leaderboard ranks everybody who plays, which makes it a fair
         measure and a poor rivalry. Most people care far more about beating four
         colleagues than about their place on a global table, and a league is
@@ -495,7 +424,7 @@ function LeaguesLongform() {
         scored once per session, then counted towards every league you belong to
         at the same time.
       </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         Which kind you want depends on who you are trying to beat. An
         invite-only league is the better format for people you already know,
         because a scoreboard of six friends stays legible and every position on
@@ -503,10 +432,10 @@ function LeaguesLongform() {
         nobody to invite, since a private league with two members in it is not a
         contest. Nothing stops you being in both.
       </p>
-      <h2 className="font-title mt-10 text-2xl font-semibold text-text">
+      <h2 className="gpp-display-h2 mt-10">
         How a league behaves across a season
       </h2>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         Leagues run for the whole season rather than resetting each weekend, and
         that changes how they feel to play. A bad Sunday costs you places
         instead of the title, so the game rewards turning up for twenty-odd
@@ -514,22 +443,75 @@ function LeaguesLongform() {
         standings tend to settle: the gap at the top usually reflects
         consistency rather than a single result.
       </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         You can join at any point in the year. A league ranks its members on
         their season totals, so the points you scored before joining come with
         you. Each league also carries its own activity feed, so you can see how
         the people in it did on a given weekend without reading past everyone
         else's results.
       </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         Playing the game in full is free. If you have not made a set of picks
         yet,{' '}
-        <Link to="/how-to-play" className={PROSE_LINK}>
+        <Link to="/how-to-play" className="night-link">
           how to play
         </Link>{' '}
         covers scoring and session deadlines first.
       </p>
     </ProseFold>
+  );
+}
+
+function LeagueName({
+  name,
+  description,
+  isAdmin,
+  isPublic = false,
+  joined = false,
+}: {
+  name: string;
+  description?: string;
+  isAdmin: boolean;
+  isPublic?: boolean;
+  joined?: boolean;
+}) {
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-center gap-2">
+        <h3 className="truncate text-lg leading-tight font-black">{name}</h3>
+        {isAdmin ? (
+          <>
+            <Crown className="size-4 shrink-0" strokeWidth={3} aria-hidden />
+            <span className="sr-only">Admin</span>
+          </>
+        ) : null}
+        {isPublic ? (
+          <>
+            <Globe className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
+            <span className="sr-only">Public</span>
+          </>
+        ) : null}
+        {joined ? (
+          <>
+            <Check className="size-4 shrink-0" strokeWidth={4} aria-hidden />
+            <span className="sr-only">Joined</span>
+          </>
+        ) : null}
+      </div>
+      {description ? (
+        <p className="mt-0.5 truncate text-sm text-text-soft">{description}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function MemberCount({ count }: { count: number }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-xl font-black tabular-nums">
+      <Users className="size-5" strokeWidth={2.75} aria-hidden />
+      {count}
+      <span className="sr-only">{count === 1 ? ' member' : ' members'}</span>
+    </span>
   );
 }
 
@@ -544,15 +526,11 @@ function LeaguesPageSkeleton() {
           aria-label="Loading leagues"
         >
           <span className="sr-only">Loading leagues</span>
-          <div className="rounded-xl border border-border bg-surface p-6">
-            <div className="mx-auto h-10 w-10 rounded-full bg-surface-muted" />
-            <div className="mx-auto mt-5 h-6 w-64 max-w-full rounded bg-surface-muted" />
-            <div className="mx-auto mt-3 h-4 w-96 max-w-full rounded bg-surface-muted/70" />
-            <div className="mx-auto mt-5 h-9 w-24 rounded-lg bg-surface-muted" />
+          <div className="space-y-2">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="night-row h-18" />
+            ))}
           </div>
-          <div className="mt-8 h-7 w-64 rounded bg-surface-muted" />
-          <div className="mt-3 h-12 rounded-xl border border-border bg-surface" />
-          <div className="mt-3 h-20 rounded-xl border border-border bg-surface" />
         </div>
       </div>
     </AppPageLayout>

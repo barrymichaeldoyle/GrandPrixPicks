@@ -27,6 +27,7 @@ import type { SessionHeader } from '../../components/feed/SessionGroupCard';
 import { SessionGroupCard } from '../../components/feed/SessionGroupCard';
 import { PicksConnectedScreen } from '../picks/PicksConnectedScreen';
 import { GuestWeekendNews } from '../../components/home/GuestWeekendNews';
+import { startLightsDue } from '../../components/home/StartLights';
 import { SignedOutHomePanel } from '../../components/home/SignedOutHomePanel';
 import { RaceRecapCard } from '../../components/home/RaceRecapCard';
 import { SuggestedFollowsSection } from '../../components/home/SuggestedFollowsSection';
@@ -381,7 +382,7 @@ export function FeedScreen() {
     previousGroupsRef.current = next;
     return {
       groups: next,
-      // Which cards open a weekend, so the chequer can go above them. Same
+      // Which cards open a weekend, so the kerb can go above them. Same
       // rule as web, from the same function.
       startsWeekend: weekendStarts(next),
       allSessions: sessions,
@@ -409,10 +410,10 @@ export function FeedScreen() {
   );
 
   const discoveryPending =
-    isSignedIn &&
-    page0 != null &&
-    page0.events.length === 0 &&
-    topPlayers === undefined;
+    topPlayers === undefined &&
+    (isSignedIn
+      ? page0 != null && page0.events.length === 0
+      : weekend === null && startLightsDue(now));
   const weatherPending = shouldLoadWeather && weather === undefined;
   const holdPaint = useHomePaintGate(
     homePaintIsPending({
@@ -435,7 +436,7 @@ export function FeedScreen() {
 
   if (!convexEnabled) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <TabChrome brand />
         <View className="px-4 pt-3">
           <EmptyState
@@ -450,7 +451,7 @@ export function FeedScreen() {
 
   if (holdPaint) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <TabChrome brand />
         <LoadingScreen />
       </View>
@@ -458,8 +459,11 @@ export function FeedScreen() {
   }
 
   const guestNewsRace = isSignedIn || !weekend ? null : weekend.race;
+  // On phones the start lights already carry the sign-in button.
+  const inlineSignIn =
+    weekend === null && layoutClass !== 'expanded' && startLightsDue(now);
   const showSignedOutPanel =
-    groups.length === 0 && !isSignedIn && !guestHasDraft;
+    groups.length === 0 && !isSignedIn && !guestHasDraft && !inlineSignIn;
   const refreshControl = (
     <RefreshControl
       colors={[colors.accent]}
@@ -663,19 +667,12 @@ const FeedRow = memo(function FeedRow({
         viewerId={viewerId}
       />
     );
-  // Joined, as on web's phone layout: no gap between blocks, and each block
-  // after the first sits 1px up so its top hairline lands on the one above
-  // instead of doubling it. Only a weekend break opens the sheet, with the
-  // chequer 12px from each side.
+  // Every block is a `feedPanel` with its own space around it. Only a weekend
+  // break puts anything between two of them.
   return (
-    <View>
-      {split ? <WeekendSplit className="mt-3 mb-3" /> : null}
-      <View
-        className={first && !split ? 'mt-3' : undefined}
-        style={!first && !split ? { marginTop: -1 } : undefined}
-      >
-        {card}
-      </View>
+    <View className={first ? 'mt-1.5' : undefined}>
+      {split ? <WeekendSplit /> : null}
+      {card}
     </View>
   );
 });

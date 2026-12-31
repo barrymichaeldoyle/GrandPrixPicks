@@ -1,11 +1,12 @@
 import type { Id } from '@convex-generated/dataModel';
-import { Check, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { displayTeamName } from '@/lib/display';
 
-import { DriverBadge, FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
+import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from './DriverBadge';
 import type { H2HDriver, H2HMatchup } from './H2HMatchupGrid';
+import { CodePlate } from './night/CodePlate';
+import { PointsBall } from './night/PointsBall';
 
 interface H2HResultsTableProps {
   matchups: H2HMatchup[];
@@ -19,21 +20,9 @@ interface H2HResultsTableProps {
 }
 
 /**
- * The settled duels for one session, as a timing sheet.
- *
- * The picker (`H2HMatchupGrid`) is a grid of cards because picking is eleven
- * separate decisions and each one wants its own target. Reading a finished
- * result is the opposite job: one scan down a column. As cards it left a hole
- * in the bottom-right of a 3-across grid, ran to ~2,100px on a phone, and
- * marked the winner with a badge absolutely positioned in the corner of a
- * half-cell — which put the word "Winner" visually between the two drivers it
- * had to distinguish.
- *
- * Here the winner is named by *column*, which is how a classification has
- * always answered that question, so the badge disappears along with the
- * ambiguity. Green is not spent on the winner: beating a team-mate is a fact,
- * not the reader's score. Colour appears only in the viewer's own column,
- * where the scoring bands mean what `lib/scoring.ts` says they mean.
+ * The settled duels for one session: who won in the first column, who they
+ * beat in the second, and the viewer's point in the third. The winner is named
+ * by column, so nothing has to be badged.
  */
 export function H2HResultsTable({
   matchups,
@@ -46,23 +35,9 @@ export function H2HResultsTable({
   function driverCell(driver: H2HDriver, isPicked: boolean, muted: boolean) {
     return (
       <div
-        className={`flex min-w-0 items-center gap-2 rounded-sm border px-1.5 py-1 ${
-          isPicked
-            ? // The system's one selection treatment: a surface step plus a
-              // hairline. Costs no accent, and says which driver you backed
-              // without repeating it in the points column.
-              'border-border-strong bg-surface-elevated'
-            : 'border-transparent'
-        }`}
+        className={`flex min-w-0 items-center gap-2 ${muted ? 'opacity-55' : ''}`}
       >
-        <DriverBadge
-          code={driver.code}
-          team={driver.team}
-          displayName={driver.displayName}
-          number={driver.number}
-          nationality={driver.nationality}
-          size="sm"
-        />
+        <CodePlate code={driver.code} team={driver.team} />
         {/*
           Surname on a phone, where a full name truncates mid-word inside a
           ~140px column, and the full name from `sm` up, where the column has
@@ -71,22 +46,23 @@ export function H2HResultsTable({
         */}
         <span
           aria-hidden="true"
-          className={`min-w-0 truncate text-sm ${
-            muted ? 'text-text-muted' : 'text-text'
-          }`}
+          className="min-w-0 truncate text-sm font-semibold text-text"
         >
           <span className="sm:hidden">
             {driver.displayName.split(' ').pop()}
           </span>
           <span className="hidden sm:inline">{driver.displayName}</span>
         </span>
-        <span className="sr-only">{driver.displayName}</span>
+        <span className="sr-only">
+          {driver.displayName}
+          {isPicked ? ', your pick' : ''}
+        </span>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-surface">
+    <div className="night-panel overflow-hidden">
       <table className="w-full table-fixed">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -177,17 +153,12 @@ export function H2HResultsTable({
                       <span className="text-text-muted" aria-label="No pick">
                         &mdash;
                       </span>
-                    ) : wasCorrect ? (
-                      <span className="inline-flex items-center justify-end gap-1.5 text-result-near">
-                        <Check size={14} strokeWidth={3} aria-hidden="true" />
-                        <span className="gpp-mono text-sm">+{points}</span>
-                        <span className="sr-only">Correct</span>
-                      </span>
                     ) : (
-                      <span className="inline-flex items-center justify-end gap-1.5 text-result-miss">
-                        <X size={14} strokeWidth={3} aria-hidden="true" />
-                        <span className="gpp-mono text-sm">+0</span>
-                        <span className="sr-only">Wrong</span>
+                      <span className="inline-flex justify-end">
+                        <PointsBall points={wasCorrect ? points : 0} />
+                        <span className="sr-only">
+                          {wasCorrect ? 'Correct' : 'Wrong'}
+                        </span>
                       </span>
                     )}
                   </td>

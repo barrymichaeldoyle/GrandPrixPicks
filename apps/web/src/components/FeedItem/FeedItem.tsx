@@ -9,14 +9,12 @@ import { ScorePublishedItem } from './ScorePublishedItem';
 export function FeedItem({
   event,
   grouped,
-  position,
   newsLink,
   onNoteSelect,
   newsFoldable,
 }: {
   event: FeedEvent;
   grouped?: boolean;
-  position?: 'first' | 'middle' | 'last';
   /** Forwarded to `RaceNewsItem` for a `race_news` event; see `NewsGroup`. */
   newsLink?: FeedNewsLink;
   onNoteSelect?: (newsKey: string) => void;
@@ -29,20 +27,6 @@ export function FeedItem({
     return null;
   }
 
-  const radiusClass =
-    position === 'first'
-      ? 'rounded-t-none'
-      : position === 'middle'
-        ? 'rounded-none'
-        : position === 'last'
-          ? 'rounded-b-sm rounded-t-none max-md:rounded-none'
-          : 'rounded-sm max-md:rounded-none';
-
-  const borderClass =
-    position === 'first' || position === 'middle' || position === 'last'
-      ? 'border-t-0 max-md:border-x-0'
-      : 'max-md:-mx-4 max-md:-mt-px max-md:border-x-0';
-
   return (
     <div
       // The target of a grid row's note elsewhere on the page. Only a
@@ -54,24 +38,20 @@ export function FeedItem({
           : undefined
       }
       className={
-        // A grouped news card sits inside NewsGroup's own bordered block,
-        // so it must not draw a second border inside it.
-        grouped && event.type === 'race_news'
-          ? ''
-          : grouped && event.type === 'lineup_change'
-            ? 'p-2.5'
-            : event.type === 'race_news'
-              ? // No padding either way: the news card draws a team bar down
-                // its own left edge, and padding out here would inset the bar
-                // from the card's edge and stop it running the full height.
-                `border border-border/80 bg-surface ${radiusClass} ${borderClass}`
-              : `border border-border/80 bg-surface p-2.5 ${radiusClass} ${borderClass}`
+        // A group draws the panel; its items are rows inside it.
+        grouped
+          ? event.type === 'race_news'
+            ? ''
+            : 'border-t border-ink p-3 first:border-t-0 sm:p-4'
+          : event.type === 'race_news'
+            ? 'night-panel overflow-hidden'
+            : 'night-panel p-3 sm:p-4'
       }
     >
       {event.type === 'practice_published' ? (
         <PracticePublishedItem event={event} />
       ) : event.type === 'lineup_change' ? (
-        <LineupChangeItem event={event} grouped={grouped} />
+        <LineupChangeItem event={event} />
       ) : event.type === 'race_news' ? (
         <RaceNewsItem
           event={event}

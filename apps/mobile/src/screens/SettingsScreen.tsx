@@ -1,6 +1,9 @@
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import { DefaultPicksSettings } from '../components/settings/DefaultPicksSettings';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
+import type { NavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useMutation } from 'convex/react';
 import { useQuery } from '../integrations/convex/query';
 import Constants from 'expo-constants';
@@ -11,13 +14,23 @@ import {
   unitSystemLabel,
   type UnitSystem,
 } from '@grandprixpicks/shared/units';
-import { useEffect, useState } from 'react';
+import { Children, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
+import {
+  nightInput,
+  nightPanel,
+  nightPanelRowDivider,
+} from '../components/night/classes';
+import { PlayerHelmet } from '../components/night/Helmet';
+import { NightButton } from '../components/night/NightButton';
+import { NightSwitch } from '../components/night/NightSwitch';
 import { SignedOutState } from '../components/SignedOutState';
 import { TimezonePickerModal } from '../components/settings/TimezonePickerModal';
 import { UsernameField } from '../components/settings/UsernameField';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { NightTitle } from '../components/ui/Night';
+import type { MoreStackParamList } from '../navigation/types';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
 import { useDeviceUnitSystem } from '../hooks/useUnitSystem';
 import { useSignOutWithCleanup } from '../hooks/useSignOutWithCleanup';
@@ -34,15 +47,7 @@ import { usePushPermission } from '../lib/usePushPermission';
 import { useMobileConfig } from '../providers/mobile-config';
 import { useToast } from '../providers/ToastProvider';
 import { colors } from '../theme/tokens';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from '../tw';
+import { Pressable, ScrollView, Text, TextInput, View } from '../tw';
 import { userFacingMessage } from '../lib/userFacingError';
 import {
   isObjectionableName,
@@ -185,6 +190,7 @@ const NOTIFICATION_DEFAULTS: Record<NotificationKey, boolean> & {
 
 export function SettingsScreen() {
   const { clerkEnabled, convexEnabled } = useMobileConfig();
+  const navigation = useNavigation<NavigationProp<MoreStackParamList>>();
   const signOut = useSignOutWithCleanup();
   const deleteAccount = useDeleteAccount();
   const { showToast } = useToast();
@@ -333,11 +339,14 @@ export function SettingsScreen() {
     void Haptics.selectionAsync();
     updateRegional({ timezone: tz })
       .then(() => {
-        showToast('Timezone updated', 'success');
+        showToast('Time zone updated', 'success');
       })
       .catch((err) => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        showToast(userFacingMessage(err, 'Could not update timezone'), 'error');
+        showToast(
+          userFacingMessage(err, 'Could not update time zone'),
+          'error',
+        );
       });
   }
 
@@ -439,22 +448,16 @@ export function SettingsScreen() {
   if (me === null) {
     return (
       <SignedOutState
-        behind={[
-          'Your display name and username, used wherever you appear',
-          'Which results and reminders reach you, by email and by push',
-          'Your timezone, so lock times read in your own clock',
-        ]}
-        description="Settings are tied to your account: how you appear to other players, and what the app is allowed to send you."
-        eyebrow="Settings"
-        title="Make the app yours"
+        title="Account settings"
+        description="Sign in to edit your profile, time zone and notification preferences."
       />
     );
   }
 
   return (
     <ScrollView
-      className="flex-1 bg-page"
-      contentContainerClassName="gap-[26px] px-4 pb-8 pt-3"
+      className="flex-1"
+      contentContainerClassName="gap-7 px-4 pb-10 pt-3"
       contentContainerStyle={READABLE_COLUMN}
       // Save and Cancel sit beside the display name field. Without this the
       // first tap on either only put the keyboard away.
@@ -462,10 +465,25 @@ export function SettingsScreen() {
     >
       {/* Profile */}
       <SettingsSection title="Profile">
+        {me ? (
+          <Pressable
+            accessibilityRole="button"
+            className="min-h-[44px] flex-row items-center gap-3 active:opacity-70"
+            onPress={() => navigation.navigate('YourCar')}
+          >
+            <PlayerHelmet player={{ ...me, userId: me._id }} size={44} />
+            <Text className={`flex-1 ${rowLabel}`}>Your car</Text>
+            <Ionicons
+              color={colors.textMuted}
+              name="chevron-forward"
+              size={18}
+            />
+          </Pressable>
+        ) : null}
         <View className="gap-1.5">
-          <Text className="text-muted text-xs font-medium">Display name</Text>
+          <Text className={rowSmall}>Display name</Text>
           {isEditingName ? (
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-center gap-2">
               <TextInput
                 autoFocus
                 editable={!isSavingName}
@@ -476,58 +494,47 @@ export function SettingsScreen() {
                 }}
                 placeholder="Your name"
                 placeholderTextColor={colors.textMuted}
-                className="text-foreground flex-1 rounded-md border border-border bg-surface-elevated px-3 py-2 text-[15px]"
+                className={`min-w-[140px] flex-1 ${nightInput}`}
                 value={displayName}
               />
-              <Pressable
-                accessibilityRole="button"
+              <NightButton
                 disabled={isSavingName}
+                label="Cancel"
                 onPress={() => {
                   setIsEditingName(false);
                   setDisplayName(me?.displayName ?? '');
                   setNameError(null);
                 }}
-                className="items-center rounded-md border border-border px-3 py-2"
-              >
-                <Text className="text-foreground text-[13px] font-bold">
-                  Cancel
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={isSavingName}
+                size="sm"
+                tone="dark"
+              />
+              <NightButton
+                busy={isSavingName}
+                label="Save"
                 onPress={() => void handleSaveName()}
-                className="items-center rounded-md bg-button-accent px-3 py-2"
-              >
-                {isSavingName ? (
-                  <ActivityIndicator color={colors.text} size="small" />
-                ) : (
-                  <Text className="text-[13px] font-bold text-text-on-accent">
-                    Save
-                  </Text>
-                )}
-              </Pressable>
+                size="sm"
+              />
             </View>
           ) : (
             <View className="flex-row items-center gap-2">
-              <Text className="text-foreground flex-1 text-[15px] font-semibold">
+              <Text className={`flex-1 ${rowValue}`}>
                 {me?.displayName ?? '—'}
               </Text>
-              <Pressable
-                accessibilityRole="button"
+              <NightButton
+                accessibilityLabel="Edit display name"
+                label="Edit"
                 onPress={() => setIsEditingName(true)}
-                className="items-center rounded-md border border-border px-3 py-2"
-              >
-                <Text className="text-foreground text-[13px] font-bold">
-                  Edit
-                </Text>
-              </Pressable>
+                size="sm"
+                tone="cream"
+              />
             </View>
           )}
           {nameError ? (
-            <Text className="text-xs text-error">{nameError}</Text>
+            <Text className="text-[15px] leading-[19px] font-bold text-error">
+              {nameError}
+            </Text>
           ) : null}
-          <Text className="text-muted text-xs">
+          <Text className={rowSmall}>
             Shown on your profile and in your leagues. Leaderboards use your
             username.
           </Text>
@@ -543,79 +550,56 @@ export function SettingsScreen() {
       <SettingsSection title="Regional">
         <Pressable
           accessibilityRole="button"
-          className="flex-row items-center gap-2"
+          className="min-h-[44px] flex-row items-center gap-2 active:opacity-70"
           onPress={() => setTzPickerOpen(true)}
         >
           <View className="flex-1 gap-1">
-            <Text className="text-muted text-xs font-medium">Timezone</Text>
-            <Text className="text-foreground flex-1 text-[15px] font-semibold">
+            <Text className={rowSmall}>Time zone</Text>
+            <Text className={rowValue}>
               {(me?.timezone ?? deviceTz).replace(/_/g, ' ')}
             </Text>
             {!me?.timezone ? (
-              <Text className="text-muted text-xs">Using device default</Text>
+              <Text className={rowSmall}>Using device default</Text>
             ) : null}
           </View>
-          <Ionicons color={colors.textMuted} name="chevron-forward" size={16} />
+          <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
         </Pressable>
 
         <View className="gap-1.5">
-          <Text className="text-muted text-xs font-medium">Time format</Text>
-          <View className="flex-row rounded-md border border-border bg-surface-elevated p-[3px]">
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => handleTimeFormatSelect('en-US')}
-              className={`flex-1 items-center rounded-md py-2 ${currentTimeFormat === 'en-US' ? 'bg-accent-muted' : ''}`}
-            >
-              <Text
-                className={`text-[13px] font-bold ${currentTimeFormat === 'en-US' ? 'text-accent' : 'text-muted'}`}
-              >
-                12-hour
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => handleTimeFormatSelect('en-GB')}
-              className={`flex-1 items-center rounded-md py-2 ${currentTimeFormat === 'en-GB' ? 'bg-accent-muted' : ''}`}
-            >
-              <Text
-                className={`text-[13px] font-bold ${currentTimeFormat === 'en-GB' ? 'text-accent' : 'text-muted'}`}
-              >
-                24-hour
-              </Text>
-            </Pressable>
-          </View>
+          <Text className={rowSmall}>Time format</Text>
+          <SegmentedTabs
+            options={
+              [
+                { value: 'en-US', label: '12-hour' },
+                { value: 'en-GB', label: '24-hour' },
+              ] as const
+            }
+            value={currentTimeFormat}
+            onChange={handleTimeFormatSelect}
+          />
         </View>
-
         <View className="gap-1.5">
-          <Text className="text-muted text-xs font-medium">Units</Text>
-          <View className="flex-row rounded-md border border-border bg-surface-elevated p-[3px]">
-            {UNIT_SYSTEMS.map((system) => (
-              <Pressable
-                key={system}
-                accessibilityRole="button"
-                accessibilityState={{ selected: currentUnits === system }}
-                onPress={() => handleUnitsSelect(system)}
-                className={`flex-1 items-center rounded-md py-2 ${currentUnits === system ? 'bg-accent-muted' : ''}`}
-              >
-                <Text
-                  className={`text-[13px] font-bold ${currentUnits === system ? 'text-accent' : 'text-muted'}`}
-                >
-                  {unitSystemLabel(system)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <Text className={rowSmall}>Units</Text>
+          <SegmentedTabs
+            options={UNIT_SYSTEMS.map((value) => ({
+              value,
+              label: unitSystemLabel(value),
+            }))}
+            value={currentUnits}
+            onChange={(value) => handleUnitsSelect(value)}
+          />
           {me?.units ? (
             <Pressable
               accessibilityRole="button"
+              className="min-h-[44px] justify-center"
               onPress={() => handleUnitsSelect(null)}
             >
-              <Text className="text-xs font-semibold text-accent">
+              <Text className="text-[15px] font-black text-accent">
                 Use device default
               </Text>
             </Pressable>
           ) : (
-            <Text className="text-muted text-xs">Using device default</Text>
+            <Text className={rowSmall}>Using device default</Text>
           )}
         </View>
       </SettingsSection>
@@ -663,11 +647,7 @@ export function SettingsScreen() {
 
       {NOTIFICATION_GROUPS.map((group) => (
         <SettingsSection key={group.title} title={group.title}>
-          {group.note ? (
-            <Text className="text-muted text-xs leading-[15px]">
-              {group.note}
-            </Text>
-          ) : null}
+          {group.note ? <Text className={rowSmall}>{group.note}</Text> : null}
           {group.rows.map((row) => {
             const disabled = row.channel === 'Push' && !pushGranted;
             if (row.kind === 'toggle') {
@@ -688,12 +668,8 @@ export function SettingsScreen() {
                 className={disabled ? 'opacity-50' : undefined}
                 key={row.key}
               >
-                <Text className="text-foreground text-sm font-semibold">
-                  {row.label}
-                </Text>
-                <Text className="text-muted text-xs leading-[15px]">
-                  {row.channel}
-                </Text>
+                <Text className={rowLabel}>{row.label}</Text>
+                <Text className={rowSmall}>{row.channel}</Text>
                 {CHOICES[row.key].map(([value, label]) => (
                   <Pressable
                     accessibilityRole="radio"
@@ -701,7 +677,7 @@ export function SettingsScreen() {
                       checked: selected === value,
                       disabled,
                     }}
-                    className="flex-row items-center justify-between py-3"
+                    className="min-h-[44px] flex-row items-center justify-between gap-3"
                     disabled={disabled}
                     key={value}
                     onPress={() => {
@@ -718,15 +694,19 @@ export function SettingsScreen() {
                       );
                     }}
                   >
-                    <Text className="text-[14px] text-text">{label}</Text>
+                    <Text className="text-foreground flex-1 text-[16px] font-bold">
+                      {label}
+                    </Text>
                     <Ionicons
                       name={
                         selected === value
                           ? 'radio-button-on'
                           : 'radio-button-off'
                       }
-                      size={20}
-                      color={colors.accent}
+                      size={26}
+                      color={
+                        selected === value ? colors.accent : colors.textMuted
+                      }
                     />
                   </Pressable>
                 ))}
@@ -752,27 +732,25 @@ export function SettingsScreen() {
       <SettingsSection title="Account">
         <Pressable
           accessibilityRole="button"
-          className="flex-row items-center gap-2.5"
-          hitSlop={{ top: 12, bottom: 12 }}
+          className="min-h-[44px] flex-row items-center gap-2.5 active:opacity-70"
           onPress={handleSignOut}
         >
-          <Ionicons color={colors.error} name="log-out-outline" size={18} />
-          <Text className="text-[15px] font-bold text-error">Sign out</Text>
+          <Ionicons color={colors.text} name="log-out" size={22} />
+          <Text className={rowLabel}>Sign out</Text>
         </Pressable>
         <View className="gap-1.5">
           <Pressable
             accessibilityRole="button"
-            className="flex-row items-center gap-2.5"
+            className="min-h-[44px] flex-row items-center gap-2.5 active:opacity-70"
             disabled={isDeletingAccount}
-            hitSlop={{ top: 12, bottom: 12 }}
             onPress={handleDeleteAccount}
           >
-            <Ionicons color={colors.error} name="trash-outline" size={18} />
-            <Text className="text-[15px] font-bold text-error">
+            <Ionicons color={colors.error} name="trash" size={22} />
+            <Text className="text-[17px] font-black text-error">
               {isDeletingAccount ? 'Deleting account…' : 'Delete account'}
             </Text>
           </Pressable>
-          <Text className="text-muted text-xs leading-[15px]">
+          <Text className={rowSmall}>
             Permanently removes your account and all picks, scores, and
             followers. This cannot be undone.
           </Text>
@@ -799,11 +777,16 @@ function VersionFooter() {
     channel ? `· ${channel}` : null,
   ].filter(Boolean);
   return (
-    <Text className="text-muted pt-2 text-center text-xs">
+    <Text className="text-muted text-center text-[14px]">
       Grand Prix Picks {parts.join(' ')}
     </Text>
   );
 }
+
+/** What a row is, what it is set to, and the small print under either. */
+const rowLabel = 'text-foreground text-[17px] leading-[21px] font-bold';
+const rowValue = 'text-foreground text-[18px] leading-[23px] font-black';
+const rowSmall = 'text-muted text-[14px] leading-[18px] font-bold';
 
 function SettingsSection({
   title,
@@ -812,24 +795,21 @@ function SettingsSection({
   title: string;
   children: React.ReactNode;
 }) {
-  // Insert hairline dividers between children
-  const items = Array.isArray(children) ? children : [children];
-  const withDividers: React.ReactNode[] = [];
-  items.forEach((child, i) => {
-    if (child == null || child === false) {
-      return;
-    }
-    if (withDividers.length > 0) {
-      withDividers.push(
-        <View className="my-3 h-px bg-border" key={`d-${i}`} />,
-      );
-    }
-    withDividers.push(child);
-  });
+  // `toArray` flattens a mapped list of rows. Without it the list counted as
+  // one child and its rows sat against each other with no line between.
   return (
-    <View className="gap-2.5">
-      <Text className="text-muted pb-0.5 text-xs font-medium">{title}</Text>
-      <View>{withDividers}</View>
+    <View className="gap-2">
+      <NightTitle compact>{title}</NightTitle>
+      <View className={nightPanel}>
+        {Children.toArray(children).map((child, index) => (
+          <View
+            className={`px-3.5 py-3 ${index > 0 ? nightPanelRowDivider : ''}`}
+            key={index}
+          >
+            {child}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -849,18 +829,17 @@ function NotificationToggleRow({
 }) {
   return (
     <View
-      className={`flex-row items-center justify-between gap-3 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-[44px] flex-row items-center justify-between gap-3 ${disabled ? 'opacity-50' : ''}`}
     >
       <View className="flex-1 gap-0.5">
-        <Text className="text-foreground text-sm font-semibold">{label}</Text>
-        <Text className="text-muted text-xs leading-[15px]">{help}</Text>
+        <Text className={rowLabel}>{label}</Text>
+        <Text className={rowSmall}>{help}</Text>
       </View>
-      <Switch
+      <NightSwitch
+        accessibilityHint={help}
+        accessibilityLabel={label}
         disabled={disabled}
-        ios_backgroundColor={colors.surfaceMuted}
         onValueChange={onValueChange}
-        thumbColor={value && !disabled ? colors.accentHover : colors.text}
-        trackColor={{ false: colors.surfaceMuted, true: colors.buttonAccent }}
         value={value}
       />
     </View>
@@ -880,37 +859,21 @@ function PushPermissionRow({
 }) {
   if (status === 'loading' || status === 'granted') {
     return (
-      <View className="flex-row items-center gap-3">
-        <View className="flex-1 gap-0.5">
-          <Text className="text-foreground text-sm font-semibold">
-            System permission
-          </Text>
-          <Text className="text-muted text-xs leading-[15px]">
-            {status === 'loading' ? 'Checking…' : 'Granted'}
-          </Text>
-        </View>
-        {status === 'granted' ? (
-          <View className="flex-row items-center gap-1 rounded-full border border-success/35 bg-success-muted px-2 py-[3px]">
-            <Ionicons
-              color={colors.success}
-              name="checkmark-circle"
-              size={14}
-            />
-            <Text className="text-xs font-extrabold text-success">On</Text>
-          </View>
-        ) : null}
+      <View className="min-h-[44px] flex-row items-center gap-3">
+        <Text className={`flex-1 ${rowLabel}`}>System permission</Text>
+        <Text className={rowValue}>
+          {status === 'loading' ? 'Checking…' : 'On'}
+        </Text>
       </View>
     );
   }
 
   const isDenied = status === 'denied';
   return (
-    <View className="flex-row items-center gap-3">
-      <View className="flex-1 gap-0.5">
-        <Text className="text-foreground text-sm font-semibold">
-          System permission
-        </Text>
-        <Text className="text-muted text-xs leading-[15px]">
+    <View className="flex-row flex-wrap items-center gap-3">
+      <View className="min-w-[160px] flex-1 gap-0.5">
+        <Text className={rowLabel}>System permission</Text>
+        <Text className={rowSmall}>
           {isDenied
             ? `Push notifications are disabled in ${
                 Platform.OS === 'ios' ? 'iOS' : 'Android'
@@ -918,15 +881,11 @@ function PushPermissionRow({
             : 'Allow Grand Prix Picks to send push notifications.'}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        className="rounded-md bg-button-accent px-3 py-2"
+      <NightButton
+        label={isDenied || !canAskAgain ? 'Open settings' : 'Allow'}
         onPress={isDenied || !canAskAgain ? onOpenSettings : onRequest}
-      >
-        <Text className="text-[13px] font-bold text-text-on-accent">
-          {isDenied || !canAskAgain ? 'Open settings' : 'Allow'}
-        </Text>
-      </Pressable>
+        size="sm"
+      />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { api } from '@convex-generated/api';
 import type { FunctionReturnType } from 'convex/server';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 
 import { InlineLoader } from '@/components/InlineLoader';
@@ -32,7 +32,7 @@ export function SeasonStandingCard({
     }
 
     return (
-      <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="night-panel overflow-hidden p-4">
         <SeasonStandingHeading />
         <InlineLoader
           label="Loading your season standing"
@@ -53,22 +53,20 @@ export function SeasonStandingCard({
   // leaderboard stopped separating the two, and a rank in H2H alone is not a
   // number anyone came here for. The full breakdown lives on the leaderboard.
   return (
-    <div className="rounded-lg border border-border bg-surface p-4">
+    <div className="night-panel overflow-hidden p-4">
       <SeasonStandingHeading />
       {entry ? (
         <>
           <div className="mt-4 flex items-end justify-between gap-3">
             <div>
-              <p className="font-title text-3xl font-semibold text-accent">
+              <p className="text-4xl font-black tracking-tight text-accent">
                 P{entry.rank}
               </p>
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="text-sm text-text-muted">
                 of {leaderboard.totalCount} players
               </p>
             </div>
-            <p className="gpp-mono text-sm font-medium text-text">
-              {entry.points} pts
-            </p>
+            <p className="text-lg font-black text-text">{entry.points} pts</p>
           </div>
         </>
       ) : (
@@ -84,8 +82,7 @@ export function SeasonStandingCard({
 function SeasonStandingHeading() {
   return (
     <div className="flex items-center gap-2">
-      <Trophy className="h-4 w-4 text-accent" aria-hidden />
-      <h2 className="text-xs font-medium text-text-muted">Season standing</h2>
+      <h2 className="text-lg font-black text-text">Season standing</h2>
     </div>
   );
 }
@@ -97,7 +94,7 @@ function SeasonStandingLink() {
       // 17px of text is a fine mouse target and a poor thumb one. On coarse
       // pointers the row grows to the 44px touch target and the top margin
       // gives most of it back, so the card keeps its spacing.
-      className="gpp-touch-target mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover pointer-coarse:mt-2 pointer-coarse:min-h-11"
+      className="gpp-touch-target mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent hover:text-accent-hover pointer-coarse:mt-2 pointer-coarse:min-h-11"
     >
       View leaderboard
       <ArrowRight className="h-3 w-3" aria-hidden />

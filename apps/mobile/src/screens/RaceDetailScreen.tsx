@@ -1,43 +1,46 @@
-import { PRACTICE_SESSION_LABELS } from '@grandprixpicks/shared/practice';
 import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 import { SESSION_LABELS } from '@grandprixpicks/shared/sessions';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
-import { Ionicons } from '../components/ui/Ionicons';
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import { sessionTime } from '../lib/sessionTime';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 
 import { useQuery } from '../integrations/convex/query';
 
-import { CompactPracticeRow } from '../components/races/CompactPracticeRow';
+import { Kerb } from '../components/night/Kerb';
+import { PillSwitch } from '../components/night/PillSwitch';
+import { AllPicks } from '../components/races/AllPicks';
 import {
   PracticeResultsSheet,
   type ResultTab,
 } from '../components/races/practice-results-sheet';
 import { hasWeekendPage } from '@grandprixpicks/shared/raceContent';
-import { GuestWeekendNews } from '../components/home/GuestWeekendNews';
+import { RaceNews } from '../components/races/RaceNews';
+import { SessionRow } from '../components/races/SessionRows';
+import { WeekendScore, WeekendTable } from '../components/races/WeekendTable';
+import { YourPicks } from '../components/races/YourPicks';
 import { RaceDetailHero } from '../components/races/RaceDetailHero';
 import { ChampionshipContext } from '../components/races/ChampionshipContext';
 import { CircuitLapMap } from '../components/races/CircuitLapMap';
 import { PreSeasonTesting } from '../components/races/PreSeasonTesting';
 import { TrackStory } from '../components/races/TrackStory';
-import { SessionResultsCard } from '../components/races/SessionResultsCard';
-import { CountdownText } from '../components/ui/CountdownText';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { LockBadge } from '../components/ui/LockBadge';
 import { PageHeader } from '../components/ui/PageHeader';
 import { api } from '../integrations/convex/api';
 import { useUserDateFormat } from '../lib/dates';
 import { RAIL_WIDTH, READABLE_COLUMN, READABLE_MAX_WIDTH } from '../lib/layout';
-import { getLockStatusViewModel } from '../lib/lockTime';
+import { formatCountdown, getLockStatusViewModel } from '../lib/lockTime';
 import { useLayoutClass } from '../lib/useLayoutClass';
 import { useCountdownNow } from '../lib/useNow';
 import { mapConvexRaceToWeekend } from '../lib/races';
 import { useRaceWeekends } from '../lib/useRaceWeekends';
 import type { RootTabParamList } from '../navigation/types';
 import { useMobileConfig } from '../providers/mobile-config';
-import { colors } from '../theme/tokens';
-import { Pressable, ScrollView, Text, View } from '../tw';
+
+import { ScrollView, Text, View } from '../tw';
 
 // Registered in the Home and More stacks. Only the slug matters,
 // so it is typed independently of any one stack.
@@ -45,7 +48,12 @@ type Props = {
   route: { params: { raceSlug: string } };
 };
 
-const PRACTICE_PREVIEW_ROWS = 5;
+/** Short enough to stand beside three plates. */
+const PRACTICE_LABELS: Record<string, string> = {
+  fp1: 'Practice 1',
+  fp2: 'Practice 2',
+  fp3: 'Practice 3',
+};
 
 const SESSION_ORDER: SessionType[] = [
   'sprint_quali',
@@ -56,8 +64,10 @@ const SESSION_ORDER: SessionType[] = [
 export function RaceDetailScreen({ route }: Props) {
   const { convexEnabled } = useMobileConfig();
   const { races, isLoading: racesLoading } = useRaceWeekends();
-  const { formatRaceDate } = useUserDateFormat();
+  const { settings } = useUserDateFormat();
+  const [clock, setClock] = useState<'local' | 'track'>('local');
   const rootNav = useNavigation<NavigationProp<RootTabParamList>>();
+  const [pickedSession, setPickedSession] = useState<SessionType | null>(null);
   const [resultsSheet, setResultsSheet] = useState<ResultTab | null>(null);
   const twoColumns = useLayoutClass() === 'expanded';
 
@@ -108,13 +118,26 @@ export function RaceDetailScreen({ route }: Props) {
     convexEnabled && raceDoc ? { raceId: raceDoc._id } : 'skip',
   );
 
+  // The grid of this race's own round, for the colours of the viewer's picks.
+  const drivers = useQuery(
+    api.drivers.listDrivers,
+    convexEnabled && raceDoc && hasPublishedSession
+      ? {
+          includeNotRacing: true,
+          round: raceDoc.round,
+          season: raceDoc.season,
+        }
+      : 'skip',
+  );
+  const me = useQuery(api.users.me, convexEnabled ? {} : 'skip');
+
   if (racesLoading || (!race && convexEnabled && raceDoc === undefined)) {
     return <LoadingScreen />;
   }
 
   if (!race) {
     return (
-      <View className="flex-1 bg-page px-4 pt-3">
+      <View className="flex-1 px-4 pt-3">
         <PageHeader title="Race not found" />
       </View>
     );
@@ -129,252 +152,235 @@ export function RaceDetailScreen({ route }: Props) {
     race.sessions.some((s) => new Date(s.startsAt).getTime() - now > 0);
 
   const publishedSessions: SessionType[] = SESSION_ORDER.filter(
-    (type) =>
-      Array.isArray(actualTop5BySession?.[type]) &&
-      (actualTop5BySession?.[type]?.length ?? 0) > 0,
+    (type) => (actualTop5BySession?.[type]?.length ?? 0) > 0,
   );
+  const roster = new Map(
+    (drivers ?? []).map((driver) => [
+      driver.code,
+      { team: driver.team, nationality: driver.nationality },
+    ]),
+  );
+  const podium = (actualTop5BySession?.race ?? [])
+    .slice(0, 3)
+    .map((driver, index) => ({
+      code: driver.code,
+      mood: index === 0 ? ('happy' as const) : ('ok' as const),
+      nationality: driver.nationality,
+      team: driver.team,
+    }));
+  const finished = podium.length > 0;
+  const weekendPage = raceDoc != null && hasWeekendPage(raceDoc);
 
-  // The race itself (hero, results, practice) and its timetable. In two
-  // columns the timetable and the way to the picks sit beside the results, so
-  // a finished weekend's classification is not pushed below a schedule that
-  // has already run.
-  const raceColumn = (
+  // The viewer's own finished sessions, opening on the latest one.
+  const playedSessions = publishedSessions.filter(
+    (type) => (myScoresBySession?.[type]?.enrichedBreakdown.length ?? 0) > 0,
+  );
+  const picksSession =
+    pickedSession && playedSessions.includes(pickedSession)
+      ? pickedSession
+      : playedSessions.at(-1);
+  const myScore = picksSession ? myScoresBySession?.[picksSession] : null;
+
+  const trackZone = getCircuitForRace(race.slug)?.timeZone;
+  const locality = getCircuitForRace(race.slug)?.locality;
+  const canSwitch =
+    trackZone !== undefined &&
+    publishedSessions.length < race.sessions.length &&
+    trackZone !==
+      (settings.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const nextToLock = isPredictable
+    ? race.sessions.find((s) => new Date(s.startsAt).getTime() > now)?.type
+    : undefined;
+
+  const sessionRows = race.sessions.map((session) => {
+    const msRemaining = new Date(session.startsAt).getTime() - now;
+    const formatted = sessionTime(
+      session.startsAt,
+      settings,
+      canSwitch && clock === 'track' ? trackZone : undefined,
+    );
+    const top3 = actualTop5BySession?.[session.type]?.slice(0, 3);
+    const isNext = session.type === nextToLock;
+    return (
+      <SessionRow
+        day={formatted.day}
+        key={session.type}
+        label={SESSION_LABELS[session.type]}
+        next={isNext}
+        note={
+          msRemaining <= 0 ? (
+            <LockBadge lockStatus={getLockStatusViewModel(msRemaining, now)} />
+          ) : isNext ? (
+            <Text className="text-[15px] font-bold text-ink">
+              Locks in {formatCountdown(msRemaining)}
+            </Text>
+          ) : null
+        }
+        onPress={() => setResultsSheet(session.type)}
+        time={msRemaining <= 0 ? undefined : formatted.time}
+        top3={top3}
+      />
+    );
+  });
+  const practiceRows = (practiceResults ?? []).map((result) => (
+    <SessionRow
+      key={result.sessionType}
+      label={PRACTICE_LABELS[result.sessionType] ?? result.sessionType}
+      onPress={() => setResultsSheet(result.sessionType)}
+      top3={result.entries.slice(0, 3)}
+    />
+  ));
+
+  const hero = (
     <>
-      <RaceDetailHero race={race} round={race.round} />
-
-      {/* The circuit map, as web draws it beside the race name. */}
-      {raceDoc && hasWeekendPage(raceDoc) ? (
-        <CircuitLapMap raceSlug={race.slug} />
-      ) : null}
-
-      {publishedSessions.length > 0 ? (
-        <View className="gap-2">
-          <Text className="text-muted pb-0.5 text-xs font-medium">Results</Text>
-          <View className="gap-1">
-            {publishedSessions.map((sessionType, i) => {
-              const actual = actualTop5BySession?.[sessionType] ?? [];
-              const myScore = myScoresBySession?.[sessionType] ?? null;
-              return (
-                <View key={`results-${sessionType}`}>
-                  {i > 0 ? <View className="my-3 h-px bg-border" /> : null}
-                  <SessionResultsCard
-                    actual={actual}
-                    isDefault={
-                      defaultApplied?.top5.includes(sessionType) ?? false
-                    }
-                    pickBreakdown={myScore?.enrichedBreakdown}
-                    session={sessionType}
-                    totalPoints={myScore?.points}
-                  />
-                  <Pressable
-                    accessibilityRole="button"
-                    className="pt-3 pb-1 active:opacity-70"
-                    hitSlop={8}
-                    onPress={() => setResultsSheet(sessionType)}
-                  >
-                    <Text className="text-xs font-semibold text-accent">
-                      View full results
-                    </Text>
-                  </Pressable>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      ) : null}
-
-      {(practiceResults?.length ?? 0) > 0 ? (
-        <View className="gap-2">
-          <Text className="text-muted pb-0.5 text-xs font-medium">
-            Practice
-          </Text>
-          <View className="overflow-hidden rounded-lg border border-border">
-            {practiceResults?.map((result) => (
-              <View key={result.sessionType}>
-                <Text className="bg-surface px-3 py-2 text-xs font-extrabold text-accent">
-                  {result.sessionType in PRACTICE_SESSION_LABELS
-                    ? PRACTICE_SESSION_LABELS[
-                        result.sessionType as keyof typeof PRACTICE_SESSION_LABELS
-                      ]
-                    : result.sessionType}
-                </Text>
-                <View className="px-3">
-                  {result.entries
-                    .slice(0, PRACTICE_PREVIEW_ROWS)
-                    .map((entry, index) => (
-                      <View key={entry.driverNumber}>
-                        {index > 0 ? <View className="h-px bg-border" /> : null}
-                        <CompactPracticeRow entry={entry} fill="elevated" />
-                      </View>
-                    ))}
-                </View>
-                {result.entries.length > PRACTICE_PREVIEW_ROWS ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    className="border-t border-border px-3 py-2.5 active:opacity-70"
-                    onPress={() => setResultsSheet(result.sessionType)}
-                  >
-                    <Text className="text-xs font-semibold text-accent">
-                      View full results
-                    </Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      {/* One sheet for the Results cards and the Practice block: it is not
-          inside either, so a weekend with no practice data still has it. */}
-      {raceDoc ? (
-        <PracticeResultsSheet
-          initialSession={resultsSheet ?? undefined}
-          onClose={() => setResultsSheet(null)}
-          raceId={raceDoc._id}
-          raceName={race.name}
-          raceSlug={race.slug}
-          visible={resultsSheet !== null}
+      <RaceDetailHero podium={podium} race={race} />
+      {weekendPage && !finished ? <CircuitLapMap raceSlug={race.slug} /> : null}
+    </>
+  );
+  // Before the race the weekend reads in the order it runs. Once it is over
+  // the race is what people came for, so it goes first.
+  const sessions = (
+    <View className="gap-2">
+      {canSwitch ? (
+        <PillSwitch
+          accessibilityLabel="Session times"
+          onChange={setClock}
+          options={[
+            { value: 'local', label: 'Your time' },
+            {
+              value: 'track',
+              label: locality ? `${locality} time` : 'Track time',
+            },
+          ]}
+          value={clock}
         />
       ) : null}
-    </>
-  );
-  // The reading sections go after the timetable and the way to the picks on
-  // a phone, as on web: a circuit essay above them pushed the picks button
-  // several screens down.
-  const readingSections = (
-    <>
-      {/* The race weekend page's sections, as on web (2027 on,
-          `docs/race-weekend-page.md`): the weekend's news, the track, the
-          season opener's pre-season testing, then the championship. */}
-      {raceDoc && hasWeekendPage(raceDoc) ? (
-        <>
-          <GuestWeekendNews raceName={race.name} raceSlug={race.slug} />
-          <TrackStory raceSlug={race.slug} />
-          <PreSeasonTesting
-            raceSlug={race.slug}
-            raceFinished={
-              raceDoc.status === 'finished' || raceDoc.status === 'cancelled'
-            }
-          />
-          <ChampionshipContext
-            now={now}
-            raceFinished={
-              raceDoc.status === 'finished' || raceDoc.status === 'cancelled'
-            }
-            raceStartAt={raceDoc.raceStartAt}
-            season={raceDoc.season}
-          />
-        </>
-      ) : null}
-    </>
-  );
-  // "Sakhir time", as web labels its track-time schedule, not the raw
-  // "Asia/Bahrain" zone name.
-  const trackLocality = getCircuitForRace(race.slug)?.locality;
-  const trackTimeLabel = trackLocality ? `${trackLocality} time` : 'track time';
-  const scheduleColumn = (
-    <>
-      <View className="gap-2">
-        <Text className="text-muted pb-0.5 text-xs font-medium">Sessions</Text>
-        <View>
-          {race.sessions.map((session, i) => {
-            const msRemaining = new Date(session.startsAt).getTime() - now;
-            const lockStatus = getLockStatusViewModel(msRemaining, now);
-            const formatted = formatRaceDate(session.startsAt, race.slug);
-            const isPublished = publishedSessions.includes(
-              session.type as SessionType,
-            );
-
-            return (
-              <View key={session.type}>
-                {i > 0 ? <View className="h-px bg-border" /> : null}
-                <View className="flex-row items-start justify-between gap-3 py-3">
-                  <View className="flex-1 gap-[3px]">
-                    <Text className="text-foreground text-sm font-bold">
-                      {SESSION_LABELS[session.type]}
-                    </Text>
-                    <Text className="text-muted text-xs">
-                      {formatted.local}
-                    </Text>
-                    <Text className="text-muted text-xs">
-                      {formatted.track} {trackTimeLabel}
-                    </Text>
-                  </View>
-                  <View className="items-end gap-1">
-                    {isPublished ? (
-                      <Text className="text-xs font-extrabold text-accent">
-                        Finished
-                      </Text>
-                    ) : !isPredictable && !lockStatus.isLocked ? null : (
-                      <>
-                        <LockBadge lockStatus={lockStatus} />
-                        {!lockStatus.isLocked ? (
-                          <CountdownText
-                            lockStatus={lockStatus}
-                            msRemaining={msRemaining}
-                          />
-                        ) : null}
-                      </>
-                    )}
-                  </View>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-      </View>
-
+      {finished
+        ? [...[...sessionRows].reverse(), ...practiceRows]
+        : [...practiceRows, ...sessionRows]}
       {hasOpenSession ? (
-        <Pressable
-          accessibilityRole="button"
-          className="flex-row items-center justify-center gap-2 rounded-lg bg-button-accent py-3.5 active:bg-button-accent-hover"
-          onPress={() => rootNav.navigate('HomeTab', { screen: 'HomeMain' })}
-        >
-          <Ionicons
-            color={colors.textOnAccent}
-            name="trophy-outline"
-            size={16}
+        <View className="pt-2">
+          <PrimaryButton
+            label="Make your picks"
+            onPress={() => rootNav.navigate('HomeTab', { screen: 'HomeMain' })}
           />
-          <Text className="text-[15px] font-bold text-text-on-accent">
-            Make your picks
-          </Text>
-        </Pressable>
+        </View>
       ) : null}
+    </View>
+  );
+  const you =
+    raceDoc && picksSession && myScore ? (
+      <View className="gap-4">
+        <WeekendScore raceId={raceDoc._id} />
+        <YourPicks
+          isDefault={defaultApplied?.top5.includes(picksSession) ?? false}
+          onSession={setPickedSession}
+          picks={myScore.enrichedBreakdown}
+          points={myScore.points}
+          raceId={raceDoc._id}
+          roster={roster}
+          session={picksSession}
+          sessions={playedSessions}
+        />
+      </View>
+    ) : null;
+  const everyone =
+    raceDoc && publishedSessions.length > 0 ? (
+      <WeekendTable raceId={raceDoc._id} />
+    ) : null;
+  const allPicks = raceDoc ? (
+    <AllPicks
+      raceId={raceDoc._id}
+      raceSlug={race.slug}
+      viewer={
+        me
+          ? {
+              userId: me._id,
+              helmetColor: me.helmetColor,
+              carColor: me.carColor,
+            }
+          : null
+      }
+    />
+  ) : null;
+  // The reading sections come last, past the kerb, as on web
+  // (`docs/race-weekend-page.md`): the weekend's news, the track, the season
+  // opener's testing, then the championship.
+  const over =
+    raceDoc?.status === 'finished' || raceDoc?.status === 'cancelled';
+  const reading = raceDoc && weekendPage && (
+    <>
+      <RaceNews raceName={race.name} raceSlug={race.slug} />
+      <TrackStory raceSlug={race.slug} withMap={finished} />
+      <PreSeasonTesting raceFinished={over} raceSlug={race.slug} />
+      <ChampionshipContext
+        now={now}
+        raceFinished={over}
+        raceStartAt={raceDoc.raceStartAt}
+        season={raceDoc.season}
+      />
     </>
   );
+  // One sheet for every row above: it is not inside any of them, so a weekend
+  // with no practice data still has it.
+  const sheet = raceDoc ? (
+    <PracticeResultsSheet
+      initialSession={resultsSheet ?? undefined}
+      onClose={() => setResultsSheet(null)}
+      raceId={raceDoc._id}
+      raceName={race.name}
+      raceSlug={race.slug}
+      visible={resultsSheet !== null}
+    />
+  ) : null;
 
   if (twoColumns) {
     return (
       <ScrollView
-        className="flex-1 bg-page"
+        className="flex-1"
         contentContainerClassName="flex-row justify-center gap-8 px-4 pb-8 pt-3"
         showsVerticalScrollIndicator={false}
       >
         <View
-          className="gap-[22px]"
+          className="gap-8"
           style={{ flex: 1, maxWidth: READABLE_MAX_WIDTH }}
         >
-          {raceColumn}
-          {readingSections}
+          {hero}
+          {you}
+          {allPicks}
+          {reading}
         </View>
-        <View className="gap-[22px]" style={{ width: RAIL_WIDTH }}>
-          {scheduleColumn}
+        <View className="gap-8" style={{ width: RAIL_WIDTH }}>
+          {sessions}
+          {everyone}
         </View>
+        {sheet}
       </ScrollView>
     );
   }
 
   return (
     <ScrollView
-      className="flex-1 bg-page"
-      contentContainerClassName="gap-[22px] px-4 pb-8 pt-3"
-      contentContainerStyle={READABLE_COLUMN}
+      className="flex-1"
+      contentContainerClassName="grow"
       showsVerticalScrollIndicator={false}
     >
-      {raceColumn}
-      {scheduleColumn}
-      {readingSections}
+      <View className="gap-8 px-4 pt-3 pb-8" style={READABLE_COLUMN}>
+        {hero}
+        {sessions}
+        {you}
+        {everyone}
+        {allPicks}
+      </View>
+      {reading ? (
+        <View className="grow bg-surface">
+          <Kerb />
+          <View className="gap-9 px-4 pt-6 pb-10" style={READABLE_COLUMN}>
+            {reading}
+          </View>
+        </View>
+      ) : null}
+      {sheet}
     </ScrollView>
   );
 }

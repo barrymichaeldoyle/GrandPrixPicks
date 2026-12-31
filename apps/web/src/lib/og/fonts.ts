@@ -36,48 +36,16 @@ async function resolveFontUrlForFamily(
   return urlMatch[1];
 }
 
-/**
- * Archivo for text, IBM Plex Mono for figures — the same pairing the site
- * uses, so a card posted to X reads as the same product as the page it links
- * to. Inter and Orbitron are gone along with the rest of the old identity.
- *
- * Weights stop at 600: Archivo's UI range in this system is 300–600, and
- * nothing on a card should be heavier than a primary button.
- */
+/** Rubik, the site's one typeface: text, names, and heavy titles. */
+const WEIGHTS = [500, 900] as const;
+
 export async function loadFonts(): Promise<SatoriFont[]> {
-  if (fontsCache) {
-    return fontsCache;
-  }
-
-  const [lightUrl, regularUrl, semiboldUrl, monoUrl, monoSemiboldUrl] =
-    await Promise.all([
-      resolveFontUrlForFamily('Archivo', 300),
-      resolveFontUrlForFamily('Archivo', 400),
-      resolveFontUrlForFamily('Archivo', 600),
-      resolveFontUrlForFamily('IBM Plex Mono', 400),
-      resolveFontUrlForFamily('IBM Plex Mono', 600),
-    ]);
-
-  const [light, regular, semibold, mono, monoSemibold] = await Promise.all([
-    fetch(lightUrl).then((r) => r.arrayBuffer()),
-    fetch(regularUrl).then((r) => r.arrayBuffer()),
-    fetch(semiboldUrl).then((r) => r.arrayBuffer()),
-    fetch(monoUrl).then((r) => r.arrayBuffer()),
-    fetch(monoSemiboldUrl).then((r) => r.arrayBuffer()),
-  ]);
-
-  fontsCache = [
-    { name: 'Archivo', data: light, weight: 300, style: 'normal' },
-    { name: 'Archivo', data: regular, weight: 400, style: 'normal' },
-    { name: 'Archivo', data: semibold, weight: 600, style: 'normal' },
-    { name: 'IBM Plex Mono', data: mono, weight: 400, style: 'normal' },
-    {
-      name: 'IBM Plex Mono',
-      data: monoSemibold,
-      weight: 600,
-      style: 'normal',
-    },
-  ];
-
+  fontsCache ??= await Promise.all(
+    WEIGHTS.map(async (weight): Promise<SatoriFont> => {
+      const url = await resolveFontUrlForFamily('Rubik', weight);
+      const data = await fetch(url).then((r) => r.arrayBuffer());
+      return { name: 'Rubik', data, weight, style: 'normal' };
+    }),
+  );
   return fontsCache;
 }

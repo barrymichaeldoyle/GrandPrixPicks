@@ -38,7 +38,7 @@ export function PublishActions({
       <button
         onClick={onPublish}
         disabled={disabled}
-        className="flex items-center gap-2 rounded-lg bg-yellow-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-yellow-600 disabled:cursor-not-allowed disabled:bg-slate-600"
+        className="flex items-center gap-2 rounded-lg bg-yellow-500 px-6 py-3 font-semibold text-black transition-colors hover:bg-yellow-600 disabled:cursor-not-allowed disabled:bg-surface-hover"
       >
         {isPublishing ? (
           <>
@@ -75,12 +75,12 @@ export function PublishActions({
       )}
       {children}
       {!allFilled && (
-        <span className="text-sm text-slate-400">
+        <span className="text-sm text-text-muted">
           Fill all {driverCount} positions to publish
         </span>
       )}
       {allFilled && amendmentNoteMissing && (
-        <span className="text-sm text-slate-400">
+        <span className="text-sm text-text-muted">
           Add an amendment note to publish
         </span>
       )}

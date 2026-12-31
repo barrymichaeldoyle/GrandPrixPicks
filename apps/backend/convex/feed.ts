@@ -25,11 +25,15 @@ import {
 } from './lib/feedSort';
 import { loadConstructorPoints } from './f1Standings';
 import { sortByConstructorStanding } from './lib/teammateBattles';
-import { toUserIdentity } from './lib/userIdentity';
+import {
+  toFeedIdentity,
+  toPlayerColors,
+  type PlayerColors,
+} from './lib/userIdentity';
 import { getCurrentSeason } from './lib/season';
 import schema from './schema';
 import { isOwnPick } from './lib/ownPicks';
-import { sessionTypeValidator } from './lib/validators';
+import { paintIdValidator, sessionTypeValidator } from './lib/validators';
 
 const FEED_BACKFILL_RACES_PER_BATCH = 1;
 
@@ -241,14 +245,14 @@ async function backfillScorePublishedFeedEventsForRace(
       if (existing) {
         await ctx.db.patch(existing._id, {
           points: score.points,
-          ...toUserIdentity(user),
+          ...toFeedIdentity(user),
         });
         updated++;
       } else {
         await insertPlayerFeedEvent(ctx, {
           type: 'score_published',
           userId: score.userId,
-          ...toUserIdentity(user),
+          ...toFeedIdentity(user),
           raceId: race._id,
           sessionType: result.sessionType,
           points: score.points,
@@ -309,7 +313,7 @@ async function writeSessionLockFeedEvents(
     await insertPlayerFeedEvent(ctx, {
       type: 'session_locked',
       userId: prediction.userId,
-      ...toUserIdentity(user),
+      ...toFeedIdentity(user),
       raceId: race._id,
       sessionType,
       raceName: race.name,
@@ -391,7 +395,7 @@ export const writeFeedEventsForSession = internalMutation({
         await ctx.db.patch(existing._id, {
           type: pointsMoved ? 'results_amended' : 'score_published',
           points: score.points,
-          ...toUserIdentity(user),
+          ...toFeedIdentity(user),
           ...(pointsMoved
             ? {
                 previousPoints: existing.points,
@@ -408,7 +412,7 @@ export const writeFeedEventsForSession = internalMutation({
         await insertPlayerFeedEvent(ctx, {
           type: 'score_published',
           userId: score.userId,
-          ...toUserIdentity(user),
+          ...toFeedIdentity(user),
           raceId: args.raceId,
           sessionType: args.sessionType,
           points: score.points,
@@ -606,7 +610,7 @@ export const writeStreakEventsForRaceSession = internalMutation({
       await insertPlayerFeedEvent(ctx, {
         type: 'streak_milestone',
         userId: score.userId,
-        ...toUserIdentity(user),
+        ...toFeedIdentity(user),
         streakCount: streak,
         season: args.season,
         createdAt: now,
@@ -1085,6 +1089,20 @@ async function enrichLineupEvent(
   };
 }
 
+/**
+ * The author's helmet and car colours, read live rather than frozen onto the
+ * event, so changing them repaints old cards. One read per distinct author on
+ * the page (`getOnce`).
+ */
+async function enrichAuthor(
+  ctx: DbCtx,
+  event: RawEvent,
+): Promise<PlayerColors> {
+  return event.userId === undefined
+    ? {}
+    : toPlayerColors(await getOnce(ctx, event.userId));
+}
+
 /** Load picks breakdown + H2H summary for a scored, amended, or locked session event. */
 async function enrichScoreEvent(
   ctx: DbCtx,
@@ -1277,14 +1295,17 @@ export const getUserFeed = query({
     const [enrichedEvents, sessions] = await Promise.all([
       Promise.all(
         events.map(async (event) => {
-          const [scoreEnrichment, lineupEnrichment] = await Promise.all([
-            enrichScoreEvent(ctx, event),
-            enrichLineupEvent(ctx, event),
-          ]);
+          const [scoreEnrichment, lineupEnrichment, authorColors] =
+            await Promise.all([
+              enrichScoreEvent(ctx, event),
+              enrichLineupEvent(ctx, event),
+              enrichAuthor(ctx, event),
+            ]);
           return {
             ...event,
             ...scoreEnrichment,
             ...lineupEnrichment,
+            ...authorColors,
           };
         }),
       ),
@@ -1310,14 +1331,17 @@ export async function getPersonalizedFeedPageData(
   const [enrichedEvents, sessions] = await Promise.all([
     Promise.all(
       page.map(async (event) => {
-        const [scoreEnrichment, lineupEnrichment] = await Promise.all([
-          enrichScoreEvent(ctx, event),
-          enrichLineupEvent(ctx, event),
-        ]);
+        const [scoreEnrichment, lineupEnrichment, authorColors] =
+          await Promise.all([
+            enrichScoreEvent(ctx, event),
+            enrichLineupEvent(ctx, event),
+            enrichAuthor(ctx, event),
+          ]);
         return {
           ...event,
           ...scoreEnrichment,
           ...lineupEnrichment,
+          ...authorColors,
         };
       }),
     ),
@@ -1383,14 +1407,17 @@ export const getLeagueFeed = query({
     const [enrichedEvents, sessions] = await Promise.all([
       Promise.all(
         page.map(async (event) => {
-          const [scoreEnrichment, lineupEnrichment] = await Promise.all([
-            enrichScoreEvent(ctx, event),
-            enrichLineupEvent(ctx, event),
-          ]);
+          const [scoreEnrichment, lineupEnrichment, authorColors] =
+            await Promise.all([
+              enrichScoreEvent(ctx, event),
+              enrichLineupEvent(ctx, event),
+              enrichAuthor(ctx, event),
+            ]);
           return {
             ...event,
             ...scoreEnrichment,
             ...lineupEnrichment,
+            ...authorColors,
           };
         }),
       ),
@@ -1413,6 +1440,8 @@ const feedEventDetailValidator = v.union(
   v.null(),
   v.object({
     event: schema.doc('feedEvents').extend({
+      helmetColor: v.optional(paintIdValidator),
+      carColor: v.optional(paintIdValidator),
       seatMoves: v.optional(
         v.array(
           schema.tables.feedEvents.validator.fields.seatMoves.element.extend({
@@ -1477,11 +1506,13 @@ async function loadFeedEvent(ctx: QueryCtx, feedEventId: Id<'feedEvents'>) {
     return null;
   }
 
-  const [scoreEnrichment, lineupEnrichment, sessions] = await Promise.all([
-    enrichScoreEvent(ctx, event),
-    enrichLineupEvent(ctx, event),
-    buildSessionHeaders(ctx, [event]),
-  ]);
+  const [scoreEnrichment, lineupEnrichment, authorColors, sessions] =
+    await Promise.all([
+      enrichScoreEvent(ctx, event),
+      enrichLineupEvent(ctx, event),
+      enrichAuthor(ctx, event),
+      buildSessionHeaders(ctx, [event]),
+    ]);
 
   const sessionKey =
     event.raceId && event.sessionType
@@ -1493,6 +1524,7 @@ async function loadFeedEvent(ctx: QueryCtx, feedEventId: Id<'feedEvents'>) {
       ...event,
       ...scoreEnrichment,
       ...lineupEnrichment,
+      ...authorColors,
     },
     session: sessionKey ? (sessions[sessionKey] ?? null) : null,
   };

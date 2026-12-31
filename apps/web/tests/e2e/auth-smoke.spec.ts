@@ -106,9 +106,8 @@ test.describe('[auth] smoke', () => {
     await expect(recap).toBeVisible();
     await expect(recap).toContainText('pts');
 
-    // By test id, not copy: the heading is now the neutral "Session results"
-    // for every viewer (H2HResultsSection.test.tsx asserts the old wording is
-    // gone), and this assertion is about the block being there at all.
+    // By test id, not copy: this assertion is about the block being there at
+    // all.
     await expect(page.getByTestId('session-points-breakdown')).toBeVisible();
   });
 
@@ -135,7 +134,9 @@ test.describe('[auth] smoke', () => {
       page.getByRole('heading', { name: fixture.ownedLeague.name }),
     ).toBeVisible();
     await expect(page.getByText('2 members')).toBeVisible();
-    await expect(page.getByText('Share League')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Copy invite link' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
   });
 });

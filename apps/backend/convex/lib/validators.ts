@@ -1,3 +1,4 @@
+import { PAINT_IDS } from '@grandprixpicks/shared/playerPaint';
 import { v } from 'convex/values';
 
 /** A weekend session: `@grandprixpicks/shared/sessions` `SessionType`. */
@@ -13,4 +14,9 @@ export const unitSystemValidator = v.union(
   v.literal('metric'),
   v.literal('uk'),
   v.literal('us'),
+);
+
+/** A helmet or car colour: `@grandprixpicks/shared/playerPaint` `PaintId`. */
+export const paintIdValidator = v.union(
+  ...PAINT_IDS.map((id) => v.literal(id)),
 );

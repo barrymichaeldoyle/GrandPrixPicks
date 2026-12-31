@@ -35,7 +35,9 @@ import {
   lineHeights,
   motif,
   motion,
+  outline,
   radii,
+  readingColors,
   spacingBase,
   teams,
   tracking,
@@ -127,7 +129,26 @@ for (const name of colorVars) {
 for (const [name] of ALPHA_TINTS) {
   lines.push(`  --color-${name}: var(--${name});`);
 }
+for (const key of Object.keys(readingColors.dark)) {
+  lines.push(`  --color-rd-${toKebab(key)}: var(--rd-${toKebab(key)});`);
+}
 lines.push('}', '');
+
+// The reading theme follows the device: dark unless light is asked for.
+function readingVars(theme: Record<string, string>, indent: string) {
+  return Object.entries(theme).map(
+    ([key, value]) => `${indent}--rd-${toKebab(key)}: ${value};`,
+  );
+}
+lines.push(':root {', ...readingVars(readingColors.dark, '  '), '}', '');
+lines.push(
+  '@media (prefers-color-scheme: light) {',
+  '  :root {',
+  ...readingVars(readingColors.light, '    '),
+  '  }',
+  '}',
+  '',
+);
 
 lines.push('@theme {');
 for (const [key, value] of Object.entries(radii)) {
@@ -183,6 +204,7 @@ for (const [key, value] of Object.entries(lineHeights)) {
 
 lines.push('');
 lines.push(`  --ease-out: ${motion.easeOut};`);
+lines.push(`  --ease-spring: ${motion.easeSpring};`);
 
 lines.push('}', '');
 
@@ -218,6 +240,11 @@ for (const [key, value] of Object.entries(density)) {
 lines.push('');
 for (const [key, value] of Object.entries(layout)) {
   lines.push(`  --${toKebab(key)}: ${value}px;`);
+}
+
+lines.push('');
+for (const [key, value] of Object.entries(outline)) {
+  lines.push(`  --outline-${key}: ${value}px;`);
 }
 
 lines.push('');
@@ -307,6 +334,10 @@ for (const [key, value] of Object.entries(colors)) {
 mobileLines.push('');
 mobileLines.push(`    --color-foreground: ${colors.text};`);
 mobileLines.push(`    --color-muted: ${colors.textMuted};`);
+
+for (const [key, value] of Object.entries(readingColors.dark)) {
+  mobileLines.push(`    --color-rd-${toKebab(key)}: ${value};`);
+}
 
 mobileLines.push('');
 for (const [key, value] of Object.entries(radii)) {

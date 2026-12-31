@@ -55,7 +55,7 @@ export function ConfirmDialog({
   // open menu.
   return createPortal(
     <div
-      className="fixed inset-0 z-[140] flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70"
       onClick={(e) => {
         if (e.target === e.currentTarget && !loading) {
           onClose();
@@ -68,17 +68,17 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
-        className="mx-4 w-full max-w-md rounded-lg border border-border bg-surface p-6"
+        className="night-panel mx-4 w-full max-w-md p-5 sm:p-6"
       >
         <h2
           id="confirm-dialog-title"
-          className="mb-2 flex items-center gap-2 text-lg font-semibold text-text"
+          className="mb-2 flex items-center gap-2 text-2xl font-black text-text"
         >
           {title}
         </h2>
         <p
           id="confirm-dialog-description"
-          className="mb-6 text-sm text-text-muted"
+          className="mb-6 text-base text-text-muted"
         >
           {description}
         </p>
@@ -87,23 +87,21 @@ export function ConfirmDialog({
             {error}
           </p>
         )}
-        <div className="flex justify-center gap-3">
+        <div className="flex gap-3">
           <Button
             ref={cancelRef}
             variant="secondary"
-            size="sm"
             onClick={onClose}
             disabled={loading}
-            className="min-w-[7rem]"
+            className="min-w-0 flex-1"
           >
             Cancel
           </Button>
           <Button
             ref={confirmRef}
-            size="sm"
             onClick={onConfirm}
             loading={loading}
-            className="min-w-[7rem]"
+            className="min-w-0 flex-1"
           >
             {confirmLabel}
           </Button>

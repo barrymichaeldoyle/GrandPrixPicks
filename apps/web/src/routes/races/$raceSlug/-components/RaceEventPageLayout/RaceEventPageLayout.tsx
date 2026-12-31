@@ -1,26 +1,29 @@
 import type { Doc } from '@convex-generated/dataModel';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { Fragment } from 'react';
 
-import type { SessionType } from '@/lib/sessions';
-import { SESSION_LABELS } from '@/lib/sessions';
 import { InlineLoader } from '@/components/InlineLoader';
+import { Kerb } from '@/components/night/Kerb';
+import type { PodiumDriver } from '@/components/RaceDetailHeader';
 import { RaceDetailHeader } from '@/components/RaceDetailHeader';
-import { SessionEventSummary } from '@/components/SessionEventSummary';
-import { StepBadge } from '@/components/StepBadge';
-import { WeekendScheduleList } from '@/components/WeekendScheduleList';
 import type { TabSwitchOption } from '@/components/TabSwitch';
 import { TabSwitch } from '@/components/TabSwitch';
+import type { SessionType } from '@/lib/sessions';
+import { SESSION_LABELS } from '@/lib/sessions';
 
 import type { SessionSchedule, ViewerState, WeekendStatus } from '../types';
-import { shouldLeadWithCircuitGuide } from './circuitGuidePlacement';
 
 /** Ties the session tablist to the region it swaps. */
 const SESSION_PANEL_ID = 'race-session-panel';
 
+/** Accent text is chartreuse, which a cream page cannot carry. */
+const READING_VARS = {
+  '--accent': 'var(--rd-head)',
+  '--accent-hover': 'var(--rd-head)',
+} as CSSProperties;
+
 type RaceEventPageLayoutProps = {
   race: Doc<'races'>;
-  isNextRace: boolean;
-  isPredictable: boolean;
   viewer: ViewerState;
   isPredictionsLoading: boolean;
   weekendStatus: WeekendStatus;
@@ -29,65 +32,48 @@ type RaceEventPageLayoutProps = {
   onSelectedSessionChange: (session: SessionType) => void;
   sessionTabOptions: TabSwitchOption<SessionType>[];
   showSessionTabs: boolean;
-  /** Selected session has saved Top 5 picks (step 1 of the picks flow). */
-  top5Done?: boolean;
-  /** Selected session has saved H2H picks (step 2 of the picks flow). */
-  h2hDone?: boolean;
-  randomizeControl?: ReactNode;
   backLink?: ReactNode;
   leaderboardLink?: ReactNode;
-  /** Weekend recap "moment", shown under the header once fully scored. */
-  recapContent?: ReactNode;
-  liveScoringContent?: ReactNode;
-  /**
-   * A short factual account of the weekend, built from the published
-   * classifications. The page's only prose of its own: everything else on it
-   * comes from the shared circuit guide.
-   */
-  raceReportContent?: ReactNode;
-  /** Hand-off to the next weekend, once this one is done. */
-  nextRaceCtaContent?: ReactNode;
-  /**
-   * How everyone picked each session that has locked. Sits below the viewer's
-   * own entry, because it is the answer to the question that entry raises, and
-   * above the circuit briefing, which is the same on every weekend here.
-   */
-  consensusContent?: ReactNode;
-  practiceResultsContent?: ReactNode;
-  initialTop5Content: ReactNode;
-  top5HeaderAside?: ReactNode;
-  top5MainContent: ReactNode;
-  h2hContent: ReactNode;
-  h2hResultsContent: ReactNode;
-  /**
-   * Circuit briefing. Rendered last so it never displaces the picks flow,
-   * except on a weekend that has neither opened nor been scored, where the
-   * picks flow is only a "Not yet open" notice and the briefing is the whole
-   * reason the page is worth loading. See `leadWithCircuitGuide` below.
-   */
-  circuitGuideContent?: ReactNode;
-  /** Weekend page only: the standings, in the weeks before the race. */
-  championshipContent?: ReactNode;
-  /** Season opener's weekend page only: pre-season testing. */
-  preSeasonTestingContent?: ReactNode;
-  /** Weekend page only: the header's line on where the weekend is. */
-  headerStatusLine?: string | null;
-  /**
-   * Weekend page only: the circuit map. Beside the race name on a wide
-   * screen; under the header, held small, on a phone, so the picks stay
-   * near the top.
-   */
-  headerMapContent?: ReactNode;
-  /** Weekend page only: the sessions with their weather, under the header. */
-  weekendScheduleContent?: ReactNode;
-  /** Weekend page only: the weekend's news, after the picks. */
-  newsContent?: ReactNode;
+  statusLine?: string | null;
+  /** The race's first three, once it has a result. */
+  podium?: readonly PodiumDriver[];
+  /** The circuit, in the header until there is a podium. */
+  picture?: ReactNode;
+  /** The header's yellow button. Shown while the viewer has picks to make. */
+  entry?: ReactNode;
+  /** Every session, practice included, with its result or its time. */
+  sessions?: ReactNode;
+  liveScoring?: ReactNode;
+  /** The viewer's points and place. */
+  points?: ReactNode;
+  /** The selected session before its result: the picks, and their Edit. */
+  picks?: ReactNode;
+  /** The selected session once it is scored. */
+  results: ReactNode;
+  /** Everyone's weekend, beside the viewer's own. */
+  board?: ReactNode;
+  /** How everyone picked each session that has locked. */
+  allPicks?: ReactNode;
+  startingGrid?: ReactNode;
+  /** The weekend in a paragraph, from the published classifications. */
+  report?: ReactNode;
+  news?: ReactNode;
+  /** The circuit piece and its map, or the older circuit guide. */
+  track?: ReactNode;
+  /** Pre-season testing and the standings, in the weeks before a race. */
+  context?: ReactNode;
+  /** The last thing on the page: pick now, or on to the next round. */
+  closing?: ReactNode;
 };
 
+/**
+ * One order for a race page on every day of its life; a section with nothing
+ * to say is left out. The night (result, picks, grid) runs down to the first
+ * kerb, and from there it is reading: the news, then the track.
+ * See `docs/race-weekend-page.md`.
+ */
 export function RaceEventPageLayout({
   race,
-  isNextRace,
-  isPredictable,
   viewer,
   isPredictionsLoading,
   weekendStatus,
@@ -96,292 +82,164 @@ export function RaceEventPageLayout({
   onSelectedSessionChange,
   sessionTabOptions,
   showSessionTabs,
-  top5Done = false,
-  h2hDone = false,
-  randomizeControl,
   backLink,
   leaderboardLink,
-  recapContent,
-  liveScoringContent,
-  raceReportContent,
-  nextRaceCtaContent,
-  consensusContent,
-  practiceResultsContent,
-  initialTop5Content,
-  top5HeaderAside,
-  top5MainContent,
-  h2hContent,
-  h2hResultsContent,
-  circuitGuideContent,
-  weekendScheduleContent,
-  newsContent,
-  headerStatusLine,
-  headerMapContent,
-  championshipContent,
-  preSeasonTestingContent,
+  statusLine,
+  podium,
+  picture,
+  entry,
+  sessions,
+  liveScoring,
+  points,
+  picks,
+  results,
+  board,
+  allPicks,
+  startingGrid,
+  report,
+  news,
+  track,
+  context,
+  closing,
 }: RaceEventPageLayoutProps) {
-  const { isAuthLoaded, isSignedIn } = viewer;
-  const {
-    hasPredictions,
-    hasH2HPredictions,
-    hasPublishedResults,
-    allEventsScored,
-    pointsSoFar,
-    scoredEventCount,
-  } = weekendStatus;
-  const {
-    weekendSessions,
-    trackTimeZone,
-    getStartAt: getSessionStartAt,
-    getLockAt: getSessionLockAt,
-    isPublished: isSessionPublished,
-  } = schedule;
-  const showResultsPendingBadge =
-    race.status === 'locked' && hasPublishedResults && !allEventsScored;
-  const selectedSessionHasResults = isSessionPublished(selectedSession);
-  const showResultsView = hasPublishedResults && selectedSessionHasResults;
-  // Also show for a race that's in-play but whose status hasn't been updated
-  // yet by the admin (e.g. race started but DB still says 'upcoming').
-  const raceIsActiveOrPlayable =
-    race.status !== 'cancelled' &&
-    (isPredictable ||
-      race.status === 'locked' ||
-      (race.status !== 'finished' && hasPredictions));
-  const showReadonlyPredictions = raceIsActiveOrPlayable && hasPredictions;
-  const leadWithCircuitGuide = shouldLeadWithCircuitGuide({
-    raceStatus: race.status,
-    isPredictable,
-    hasPublishedResults,
-    hasPredictions,
-  });
-  // Show H2H once the user has at least Top 5 picks for the weekend so they
-  // can submit their first H2H entry even if they skipped earlier sessions.
-  const showReadonlyH2H =
-    raceIsActiveOrPlayable && (hasH2HPredictions || hasPredictions);
-  /*
-   * Both halves of the selected session are saved, so this block stopped being
-   * a guided flow and became a receipt. A receipt does not need step badges, a
-   * progress counter and two `xl` headings restating what the ticked session
-   * tab already says: it needs to show the entry and get out of the way.
-   * `entryComplete` is what switches the block between those two jobs.
-   */
-  const entryComplete = showReadonlyPredictions && top5Done && h2hDone;
-  const referenceAfterResults = hasPublishedResults;
+  const { hasPredictions, hasPublishedResults, scoredEventCount } =
+    weekendStatus;
+  const hasAnyPicks = weekendStatus.hasAnyPicks ?? hasPredictions;
+  const isLoading = !viewer.isAuthLoaded || isPredictionsLoading;
+  const showPicks = !isLoading && Boolean(hasPublishedResults || picks);
 
-  const showEntryFirst =
-    isAuthLoaded &&
-    !isPredictionsLoading &&
-    isPredictable &&
-    !showResultsView &&
-    (!isSignedIn || !hasPredictions);
+  const bands = [
+    report || news ? (
+      <div
+        key="news"
+        className="mx-auto max-w-(--page-max) space-y-8 px-4 py-9 md:py-14"
+      >
+        {report}
+        {news}
+      </div>
+    ) : null,
+    track || context ? (
+      <Fragment key="track">
+        {track}
+        {context ? (
+          <div className="mx-auto max-w-(--page-max) space-y-10 px-4 pb-10 empty:hidden md:pb-14">
+            {context}
+          </div>
+        ) : null}
+      </Fragment>
+    ) : null,
+  ].filter((band) => band !== null);
 
   return (
-    <div className="min-h-full bg-page">
-      <div className="mx-auto max-w-(--page-max) px-4 py-4 sm:py-6">
+    <div className="min-h-full">
+      <div className="mx-auto max-w-(--page-max) px-4 pt-3 pb-12 md:pb-16">
         {(backLink || leaderboardLink) && (
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between">
             {backLink ?? <span />}
             {leaderboardLink ?? <span />}
           </div>
         )}
 
-        <div className="race-weekend-hero grid items-center gap-4 px-4 py-5 sm:gap-8 sm:px-8 sm:py-7 sm:has-[figure]:grid-cols-[minmax(0,1fr)_36%]">
-          <div className="min-w-0">
-            <RaceDetailHeader
-              race={race}
-              isNextRace={isNextRace}
-              statusLine={headerStatusLine}
-              resultsSummary={
-                // Two different things share this slot, so they are gated
-                // separately:
-                //
-                // - Scoring *progress* is a public fact. It renders for everyone
-                //   once results exist, and must not disappear when the weekend
-                //   finishes scoring, or the header block would vanish mid-flow.
-                // - The points total is the viewer's own. It is always zero when
-                //   signed out (which made a public page read "Weekend total
-                //   +0 pts"), and once the recap is up the recap owns it — showing
-                //   it here too would duplicate the recap's hero number.
-                hasPublishedResults
-                  ? {
-                      showViewerPoints: isSignedIn && !recapContent,
-                      label: allEventsScored
-                        ? 'Weekend total'
-                        : 'Points so far',
-                      points: pointsSoFar,
-                      showResultsPendingBadge,
-                      scoredEventCount,
-                      totalEvents: weekendSessions.length,
-                      allEventsScored,
-                    }
-                  : undefined
-              }
-            />
-          </div>
-          {headerMapContent ? (
-            <div className="mx-auto w-full max-w-56 sm:max-w-96">
-              {headerMapContent}
-            </div>
-          ) : null}
-        </div>
+        <RaceDetailHeader
+          race={race}
+          trackTimeZone={schedule.trackTimeZone}
+          statusLine={statusLine}
+          scored={
+            hasPublishedResults
+              ? {
+                  count: scoredEventCount,
+                  total: schedule.weekendSessions.length,
+                }
+              : undefined
+          }
+          podium={podium}
+          picture={picture}
+          entry={entry}
+        />
 
-        {!showEntryFirst && weekendScheduleContent}
+        <div className="mt-6 md:mt-8">{sessions}</div>
 
-        {!referenceAfterResults && raceReportContent}
+        {liveScoring}
 
-        {recapContent}
-
-        {liveScoringContent}
-
-        {leadWithCircuitGuide && circuitGuideContent}
-
-        {!isAuthLoaded || isPredictionsLoading ? (
+        {isLoading ? (
           // The testid is the race page's "still loading" signal for the e2e
-          // helpers. They used to guess at whichever section a given race
-          // state renders, which meant a finished race or an empty card sat
-          // out the full timeout waiting for markup that was never coming.
+          // helpers, which otherwise guess at whichever section a given race
+          // state renders.
           <div className="py-8" data-testid="race-page-loading">
             <InlineLoader />
           </div>
-        ) : showEntryFirst ? (
-          <>
-            {isSignedIn ? initialTop5Content : top5MainContent}
-            {isSignedIn && randomizeControl && (
-              <div className="mt-2 flex justify-end">{randomizeControl}</div>
-            )}
-            {weekendScheduleContent ?? <WeekendScheduleList race={race} />}
-          </>
-        ) : (
-          <div className="mt-5">
-            {showSessionTabs && (
-              // Hugs its content from `sm` up. Full-bleed with `flex-1` tabs,
-              // each session label sat alone in a ~307px cell on desktop and
-              // the strip read as four unrelated words. Equal widths still
-              // make sense on a phone, where four tabs fill the screen.
-              <div className="rounded-sm border border-border bg-surface-elevated p-1 sm:inline-flex">
-                <TabSwitch
-                  value={selectedSession}
-                  onChange={onSelectedSessionChange}
-                  options={sessionTabOptions}
-                  className="flex gap-1"
-                  buttonClassName="flex-1 sm:flex-none sm:px-4"
-                  ariaLabel="Predictions by session"
-                  panelId={SESSION_PANEL_ID}
-                />
-              </div>
-            )}
-            {/*
-              Supplying `panelId` opts TabSwitch into the complete ARIA tabs
-              pattern it already implements — role=tablist/tab, aria-selected,
-              roving tabindex, arrow/Home/End keys. Without it the switcher
-              degraded to aria-pressed toggle buttons and the region it
-              controls was associated with nothing.
-            */}
-            <div
-              id={SESSION_PANEL_ID}
-              role={showSessionTabs ? 'tabpanel' : undefined}
-              aria-label={
-                showSessionTabs
-                  ? `${SESSION_LABELS[selectedSession]} predictions and results`
-                  : undefined
-              }
-              tabIndex={showSessionTabs ? -1 : undefined}
-            >
-              {!showResultsView && (
-                <>
-                  {!showReadonlyPredictions && !weekendScheduleContent && (
-                    <div className="mt-5">
-                      <WeekendScheduleList race={race} />
-                    </div>
-                  )}
-                  {showReadonlyPredictions && (
-                    <div className="mt-3">
-                      <SessionEventSummary
-                        startsAt={getSessionStartAt(selectedSession)}
-                        lockAt={getSessionLockAt(selectedSession)}
-                        hasResults={isSessionPublished(selectedSession)}
-                        trackTimeZone={trackTimeZone}
-                      />
-                    </div>
-                  )}
-                  {showReadonlyPredictions && (
-                    <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-text-muted">
-                        Your {SESSION_LABELS[selectedSession]} Picks
-                      </p>
-                      {!entryComplete && (
-                        <span className="text-xs font-medium text-text-muted">
-                          {(top5Done ? 1 : 0) + (h2hDone ? 1 : 0)} of 2 done
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <div
-                    className={`mt-4 ${entryComplete ? 'space-y-5' : 'space-y-8'}`}
+        ) : null}
+
+        {showPicks ? (
+          <div
+            className={`mt-14 grid items-start gap-x-12 gap-y-12 ${
+              hasPublishedResults ? 'lg:grid-cols-2' : ''
+            }`}
+          >
+            <div className="min-w-0">
+              {points}
+              <section
+                aria-labelledby="session-picks"
+                className={points ? 'mt-8' : ''}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2
+                    id="session-picks"
+                    className="night-title text-[2rem] whitespace-nowrap md:text-[2.75rem]"
                   >
-                    <section
-                      data-testid="race-top5-section"
-                      className="space-y-2"
-                    >
-                      {showReadonlyPredictions && (
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            {!entryComplete && (
-                              <StepBadge step={1} done={top5Done} />
-                            )}
-                            <h2
-                              className={
-                                entryComplete
-                                  ? 'text-sm font-semibold text-text'
-                                  : 'text-xl font-semibold text-text'
-                              }
-                            >
-                              {entryComplete ? 'Top 5' : 'Top 5 Predictions'}
-                            </h2>
-                            {top5HeaderAside}
-                          </div>
-                        </div>
-                      )}
-                      <div className="min-w-0">{top5MainContent}</div>
-                    </section>
-                    {showReadonlyH2H && (
-                      <section
-                        className="space-y-2"
-                        data-testid="race-h2h-section"
-                      >
-                        {h2hContent}
-                      </section>
-                    )}
-                  </div>
-                </>
-              )}
-              {showResultsView && (
-                <div className="mt-5">{h2hResultsContent}</div>
-              )}
+                    {hasAnyPicks || picks ? 'Your picks' : 'Head-to-Head'}
+                  </h2>
+                  {showSessionTabs ? (
+                    <TabSwitch
+                      value={selectedSession}
+                      onChange={onSelectedSessionChange}
+                      options={sessionTabOptions}
+                      ariaLabel="Picks by session"
+                      panelId={SESSION_PANEL_ID}
+                    />
+                  ) : null}
+                </div>
+                <div
+                  id={SESSION_PANEL_ID}
+                  role={showSessionTabs ? 'tabpanel' : undefined}
+                  aria-label={
+                    showSessionTabs
+                      ? `${SESSION_LABELS[selectedSession]} picks and results`
+                      : undefined
+                  }
+                  tabIndex={showSessionTabs ? -1 : undefined}
+                  className="mt-4"
+                >
+                  {schedule.isPublished(selectedSession)
+                    ? results
+                    : (picks ?? (
+                        <p className="text-lg font-bold">No result yet</p>
+                      ))}
+                </div>
+              </section>
             </div>
+            {hasPublishedResults ? board : null}
           </div>
-        )}
+        ) : null}
 
-        {newsContent}
-
-        {referenceAfterResults && raceReportContent}
-
-        {nextRaceCtaContent}
-
-        {consensusContent}
-
-        {!leadWithCircuitGuide && circuitGuideContent}
-
-        {preSeasonTestingContent}
-
-        {championshipContent}
-
-        {/* Timing sheets last. They used to sit above the picks, which put a
-            twenty-row FP1 classification between the visitor and the thing the
-            page is for. Reference material for the picks, not the headline: it
-            belongs after them, and closed. */}
-        {practiceResultsContent}
+        <div className="mt-14 empty:hidden">{allPicks}</div>
       </div>
+
+      <div className="pb-12 empty:hidden md:pb-16">{startingGrid}</div>
+
+      {bands.length > 0 ? <Kerb /> : null}
+      {bands.map((band, index) => (
+        // Two fixed slots; the order is the identity.
+        // oxlint-disable-next-line react/no-array-index-key
+        <Fragment key={index}>
+          <div className="night-read" style={READING_VARS}>
+            {band}
+          </div>
+          <Kerb />
+        </Fragment>
+      ))}
+
+      {closing}
     </div>
   );
 }

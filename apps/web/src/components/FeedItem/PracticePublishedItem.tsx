@@ -1,5 +1,6 @@
 import { api } from '@convex-generated/api';
 import { useState } from 'react';
+import { Button } from '@/components/Button/Button';
 import { RaceVideoLink } from '@/components/RaceVideoLink';
 import { useQuery } from '@/integrations/convex/query';
 import { PracticeClassificationDialog } from '@/components/PracticeClassificationDialog';
@@ -20,7 +21,7 @@ export function PracticePublishedItem({ event }: { event: FeedEvent }) {
     <section
       aria-label={`${event.raceName} ${event.practiceSessionType ? PRACTICE_SESSION_LABELS[event.practiceSessionType] : 'Practice'} results`}
     >
-      <h3 className="px-1 pb-3 text-sm font-semibold text-text">
+      <h3 className="pb-3 text-lg leading-tight font-black">
         {event.raceName} ·{' '}
         {event.practiceSessionType
           ? PRACTICE_SESSION_LABELS[event.practiceSessionType]
@@ -34,21 +35,22 @@ export function PracticePublishedItem({ event }: { event: FeedEvent }) {
             kind={result.sessionType}
             raceSlug={event.raceSlug}
           />
-          <ol className="divide-y divide-border">
+          <ol>
             {result.entries.slice(0, 6).map((entry) => (
               <li key={entry.driverNumber}>
-                <CompactPracticeRow entry={entry} size="md" fill="sunken" />
+                <CompactPracticeRow entry={entry} size="md" />
               </li>
             ))}
           </ol>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             aria-haspopup="dialog"
             onClick={() => setOpen(true)}
-            className="gpp-touch-target mt-2 min-h-11 w-full border-t border-border text-sm text-text-muted hover:text-text"
+            className="mt-3"
           >
             View full results
-          </button>
+          </Button>
           <PracticeClassificationDialog
             open={open}
             onClose={() => setOpen(false)}
@@ -59,7 +61,7 @@ export function PracticePublishedItem({ event }: { event: FeedEvent }) {
           />
         </>
       ) : (
-        <p className="text-sm text-text-muted">
+        <p className="text-text-muted">
           {results === undefined
             ? 'Loading practice results…'
             : 'Practice results are unavailable.'}

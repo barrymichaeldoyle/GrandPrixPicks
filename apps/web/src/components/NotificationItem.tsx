@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 import { abbreviateGrandPrix } from '@/lib/display';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
+import { PlayerHelmet } from './night/PlayerHelmet';
 import { RaceFlag } from './RaceFlag';
 import { formatRelativeTime } from '@grandprixpicks/shared/dates';
 
@@ -30,13 +31,16 @@ export type Notification = {
   body?: string;
   linkPath?: string;
   // new_follower
+  actorUserId?: Id<'users'>;
   actorUsername?: string;
   actorDisplayName?: string;
+  actorHelmetColor?: string;
+  actorCarColor?: string;
 };
 
 /**
  * The row's identity slot: the country flag, wearing a small badge for the
- * kind of notification it is.
+ * kind of notification it is. A new follower leads with their own helmet.
  *
  * These rows used to carry a type roundel on the left *and* a flag inside a
  * bordered chip below the title, which is two icons to say one thing. The flag
@@ -50,41 +54,30 @@ function NotificationIcon({
   icon: Icon,
 }: {
   countryCode: string | null;
-  tone: 'success' | 'warning' | 'accent';
+  tone: 'plain' | 'warning';
   icon: typeof Trophy;
 }) {
-  const toneClass =
-    tone === 'success'
-      ? 'bg-success/15 text-success'
-      : tone === 'warning'
-        ? 'bg-warning/15 text-warning'
-        : 'bg-accent/15 text-accent';
+  const mark = tone === 'warning' ? 'bg-warning text-ink' : 'bg-text text-ink';
 
   if (!countryCode) {
     return (
-      <div
-        className={`flex h-8 w-8 items-center justify-center rounded-full ${toneClass}`}
+      <span
+        className={`flex size-10 items-center justify-center rounded-full border-2 border-ink ${mark}`}
       >
-        <Icon className="h-4 w-4" />
-      </div>
+        <Icon className="size-5" strokeWidth={2.75} aria-hidden />
+      </span>
     );
   }
 
   return (
-    <div className="relative">
-      <div className="h-6 w-8 overflow-hidden rounded-[3px] ring-1 ring-border">
-        <RaceFlag
-          countryCode={countryCode}
-          size="full"
-          className="rounded-none shadow-none ring-0"
-        />
-      </div>
+    <span className="relative inline-flex">
+      <RaceFlag countryCode={countryCode} size="lg" />
       <span
-        className={`absolute -right-1.5 -bottom-1.5 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-surface ${toneClass}`}
+        className={`absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border-2 border-ink ${mark}`}
       >
-        <Icon className="h-2.5 w-2.5" />
+        <Icon className="size-3.5" strokeWidth={3} aria-hidden />
       </span>
-    </div>
+    </span>
   );
 }
 
@@ -115,10 +108,12 @@ function NotificationMeta({
   ].filter((part): part is string => Boolean(part));
 
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
+    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-text-muted">
       {parts.map((part, index) => (
         <span key={part} className="flex items-center gap-x-1.5">
-          <span className={index === 0 ? 'font-medium text-text' : undefined}>
+          <span
+            className={index === 0 ? 'font-bold text-text-soft' : undefined}
+          >
             {part}
           </span>
           <span aria-hidden>·</span>
@@ -145,11 +140,13 @@ function NotificationRowBody({
   unreadLabel: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 px-4 py-3">
-      <div className="flex w-8 shrink-0 items-start pt-0.5">{leading}</div>
+    <div className="flex min-h-18 items-center gap-4 px-3 py-3 sm:px-4">
+      <div className="flex w-12 shrink-0 items-center justify-center">
+        {leading}
+      </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2 pr-5">
-          <p className="min-w-0 flex-1 text-sm leading-snug text-text">
+          <p className="min-w-0 flex-1 text-base leading-snug font-bold">
             {unreadLabel}
             {title}
           </p>
@@ -202,7 +199,7 @@ export function NotificationItem({
     ? SESSION_LABELS[notification.sessionType]
     : '';
 
-  const itemClass = `block w-full text-left transition-colors hover:bg-surface-muted/50 ${isUnread ? 'bg-accent/[0.04]' : ''}`;
+  const itemClass = `block w-full text-left transition-colors hover:bg-row-hover ${isUnread ? 'bg-panel' : ''}`;
 
   const countryCode = notification.raceSlug
     ? getCountryCodeForRace({ slug: notification.raceSlug })
@@ -228,16 +225,17 @@ export function NotificationItem({
       onClick={markRead}
       // top-2/right-2 puts the 24px hit area's centre exactly where the old
       // static dot sat, so nothing moves when a row is read.
-      className="group/read absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+      className="group/read absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full transition-colors hover:bg-panel-deep"
     >
       <span className="sr-only">Mark as read</span>
       <span
         aria-hidden
-        className="h-2 w-2 rounded-full bg-accent group-hover/read:hidden"
+        className="size-3 rounded-full bg-accent group-hover/read:hidden"
       />
       <Check
         aria-hidden
-        className="hidden h-3.5 w-3.5 text-accent group-hover/read:block"
+        strokeWidth={4}
+        className="hidden size-4 text-accent group-hover/read:block"
       />
     </button>
   ) : null;
@@ -284,7 +282,7 @@ export function NotificationItem({
             leading={
               <NotificationIcon
                 countryCode={countryCode}
-                tone={amended ? 'warning' : 'success'}
+                tone={amended ? 'warning' : 'plain'}
                 icon={amended ? Gavel : Trophy}
               />
             }
@@ -310,19 +308,19 @@ export function NotificationItem({
         unreadLabel={unreadLabel}
         leading={
           // Never race-scoped, so there is no flag to lead with.
-          <NotificationIcon countryCode={null} tone="accent" icon={Megaphone} />
+          <NotificationIcon countryCode={null} tone="plain" icon={Megaphone} />
         }
-        title={<span className="font-medium">{notification.title}</span>}
+        title={notification.title}
         meta={
           <>
             {notification.body && (
-              <p className="mt-1 text-xs leading-snug text-text-muted">
+              <p className="mt-0.5 text-sm leading-snug text-text-soft">
                 {notification.body}
               </p>
             )}
             <NotificationMeta createdAt={notification.createdAt} />
             {linkPath && (
-              <p className="mt-1.5 text-xs font-medium text-accent">
+              <p className="mt-1 text-sm font-bold underline decoration-accent decoration-3 underline-offset-4">
                 View announcement
               </p>
             )}
@@ -341,9 +339,7 @@ export function NotificationItem({
             {content}
           </Link>
         ) : (
-          <div className={isUnread ? 'bg-accent/[0.04]' : undefined}>
-            {content}
-          </div>
+          <div className={isUnread ? 'bg-panel' : undefined}>{content}</div>
         )}
       </NotificationRow>
     );
@@ -355,19 +351,19 @@ export function NotificationItem({
       <NotificationRowBody
         unreadLabel={unreadLabel}
         leading={
-          <NotificationIcon countryCode={null} tone="success" icon={Trophy} />
+          <NotificationIcon countryCode={null} tone="plain" icon={Trophy} />
         }
-        title={<span className="font-medium">{notification.title}</span>}
+        title={notification.title}
         meta={
           <>
             {notification.body && (
-              <p className="mt-1 text-xs leading-snug text-text-muted">
+              <p className="mt-0.5 text-sm leading-snug text-text-soft">
                 {notification.body}
               </p>
             )}
             <NotificationMeta createdAt={notification.createdAt} />
             {linkPath && (
-              <p className="mt-1.5 text-xs font-medium text-accent">
+              <p className="mt-1 text-sm font-bold underline decoration-accent decoration-3 underline-offset-4">
                 See my season recap
               </p>
             )}
@@ -382,9 +378,7 @@ export function NotificationItem({
             {content}
           </Link>
         ) : (
-          <div className={isUnread ? 'bg-accent/[0.04]' : undefined}>
-            {content}
-          </div>
+          <div className={isUnread ? 'bg-panel' : undefined}>{content}</div>
         )}
       </NotificationRow>
     );
@@ -397,7 +391,18 @@ export function NotificationItem({
       <NotificationRowBody
         unreadLabel={unreadLabel}
         leading={
-          <NotificationIcon countryCode={null} tone="accent" icon={UserPlus} />
+          notification.actorUserId ? (
+            <PlayerHelmet
+              player={{
+                userId: notification.actorUserId,
+                helmetColor: notification.actorHelmetColor,
+                carColor: notification.actorCarColor,
+              }}
+              className="w-12"
+            />
+          ) : (
+            <NotificationIcon countryCode={null} tone="plain" icon={UserPlus} />
+          )
         }
         title={
           <>
@@ -421,9 +426,7 @@ export function NotificationItem({
             {content}
           </Link>
         ) : (
-          <div className={isUnread ? 'bg-accent/[0.04]' : undefined}>
-            {content}
-          </div>
+          <div className={isUnread ? 'bg-panel' : undefined}>{content}</div>
         )}
       </NotificationRow>
     );
@@ -454,7 +457,7 @@ export function NotificationItem({
           leading={
             <NotificationIcon
               countryCode={countryCode}
-              tone="warning"
+              tone="plain"
               icon={Lock}
             />
           }

@@ -15,7 +15,7 @@ import {
   Text,
 } from 'react-email';
 
-import { MONO, SANS } from './fonts';
+import { SANS } from './fonts';
 
 export type ResultsEmailShellProps = {
   previewText: string;
@@ -65,7 +65,7 @@ export function ResultsEmailShell({
     <Html>
       <Head>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap');
 
           .cta-button:hover {
             background-color: ${email.accentHover} !important;
@@ -199,7 +199,7 @@ const body = {
 
 const container = {
   backgroundColor: email.surface,
-  borderRadius: '4px',
+  borderRadius: '16px',
   border: `1px solid ${email.border}`,
   margin: '40px auto',
   padding: '32px',
@@ -214,7 +214,7 @@ const logoRow = {
 const logoIcon = {
   display: 'inline-block',
   verticalAlign: 'middle',
-  borderRadius: '4px',
+  borderRadius: '6px',
 };
 
 const brandText = {
@@ -253,7 +253,7 @@ const introText = {
 
 const raceCard = {
   backgroundColor: email.surfaceMuted,
-  borderRadius: '4px',
+  borderRadius: '12px',
   padding: '16px',
   margin: '0 0 20px',
   textAlign: 'left' as const,
@@ -271,7 +271,7 @@ const raceHeaderLeft = {
 const countryFlag = {
   display: 'inline-block',
   verticalAlign: 'middle',
-  borderRadius: '2px',
+  borderRadius: '4px',
   marginRight: '10px',
 };
 
@@ -279,7 +279,7 @@ const roundLabel = {
   color: email.textMuted,
   fontSize: '13px',
   fontWeight: '600' as const,
-  fontFamily: MONO,
+  fontFamily: SANS,
   letterSpacing: '0.08em',
   verticalAlign: 'middle',
 };
@@ -299,11 +299,11 @@ const raceNameStyle = {
  */
 const button = {
   backgroundColor: email.accent,
-  borderRadius: '2px',
+  borderRadius: '12px',
   color: email.textOnAccent,
   display: 'block',
   fontSize: '16px',
-  fontWeight: '600' as const,
+  fontWeight: '700' as const,
   padding: '12px 24px',
   textDecoration: 'none',
   width: '100%',
@@ -315,11 +315,11 @@ const button = {
 const secondaryButton = {
   backgroundColor: email.surface,
   border: `1px solid ${email.borderStrong}`,
-  borderRadius: '2px',
+  borderRadius: '12px',
   color: email.text,
   display: 'block',
   fontSize: '16px',
-  fontWeight: '600' as const,
+  fontWeight: '700' as const,
   padding: '12px 24px',
   textDecoration: 'none',
   width: '100%',

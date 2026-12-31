@@ -1,6 +1,6 @@
 import { api } from '@convex-generated/api';
 import { useMutation } from 'convex/react';
-import { Check, Loader2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { SubmitEvent } from 'react';
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -113,13 +113,13 @@ export function FeedbackModal({
         aria-modal="true"
         aria-labelledby="feedback-modal-heading"
         tabIndex={-1}
-        className="w-full max-w-md rounded-sm border border-border bg-surface outline-none"
+        className="night-panel w-full max-w-md outline-none"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between px-4 pt-3 sm:px-5 sm:pt-4">
           <h2
             id="feedback-modal-heading"
-            className="text-sm font-semibold text-text"
+            className="text-2xl font-black tracking-tight text-text"
           >
             {sent ? 'Thanks' : 'Send feedback'}
           </h2>
@@ -127,24 +127,23 @@ export function FeedbackModal({
             type="button"
             aria-label="Close feedback"
             onClick={onClose}
-            className="rounded-sm p-1 text-text-muted hover:bg-surface-muted hover:text-text"
+            className="-mr-2 inline-flex size-11 items-center justify-center rounded-md text-text-muted hover:text-text"
           >
-            <X className="h-4 w-4" />
+            <X className="size-6" strokeWidth={3} aria-hidden />
           </button>
         </div>
 
         {sent ? (
           <div className="px-4 py-6 text-center">
             <Check
-              className="mx-auto mb-3 h-8 w-8 text-accent"
-              strokeWidth={1.5}
+              className="mx-auto mb-3 size-12 text-success"
+              strokeWidth={4}
               aria-hidden
             />
-            <p className="text-sm text-text">Got it.</p>
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="text-text">
               Every message gets read, and the good ones get built.
             </p>
-            <div className="mt-4 flex justify-center gap-2">
+            <div className="mt-5 flex justify-center gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -161,9 +160,12 @@ export function FeedbackModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3 px-4 py-4">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-3 px-4 pt-2 pb-4 sm:px-5 sm:pb-5"
+          >
             <div
-              className="flex flex-wrap gap-2 text-xs"
+              className="night-tog flex"
               role="group"
               aria-label="Feedback type"
             >
@@ -173,11 +175,8 @@ export function FeedbackModal({
                   type="button"
                   aria-pressed={category === option.id}
                   onClick={() => setCategory(option.id)}
-                  className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                    category === option.id
-                      ? 'bg-accent text-text-on-accent'
-                      : 'bg-surface-muted text-text-muted hover:bg-surface-elevated hover:text-text'
-                  }`}
+                  data-active={category === option.id}
+                  className="night-tog-option flex-1 px-2!"
                 >
                   {option.label}
                 </button>
@@ -196,25 +195,24 @@ export function FeedbackModal({
               rows={4}
               required
               placeholder={PLACEHOLDERS[category]}
-              className="w-full resize-y rounded-sm border border-border bg-surface-elevated px-3 py-2 text-sm text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none pointer-coarse:text-base"
+              className="night-input w-full resize-y px-3 py-2 text-base"
             />
 
             {error ? (
-              <p role="alert" className="text-xs text-error">
+              <p role="alert" className="text-sm text-error">
                 {error}
               </p>
             ) : null}
 
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-text-muted">
-                Sent with your account, so we can reply if we need to.
+              <p className="text-sm text-text-muted">
+                Sent with your account, so we can reply.
               </p>
               <Button
                 type="submit"
-                size="sm"
+                size="md"
                 loading={isSubmitting}
                 disabled={!message.trim()}
-                leftIcon={isSubmitting ? Loader2 : undefined}
               >
                 {isSubmitting ? 'Sending' : 'Send'}
               </Button>

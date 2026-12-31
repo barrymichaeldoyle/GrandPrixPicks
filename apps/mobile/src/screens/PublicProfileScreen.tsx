@@ -1,15 +1,18 @@
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 
-import { useQuery } from '../integrations/convex/query';
-
-import { Avatar } from '../components/ui/Avatar';
+import { NightButton } from '../components/night/NightButton';
+import { PlayerSafetyActions } from '../components/PlayerSafetyActions';
+import type { PlayedWeekend } from '../components/profile/WeekendRow';
+import { WeekendRow } from '../components/profile/WeekendRow';
+import { EmptyState } from '../components/ui/EmptyState';
 import { FollowButton } from '../components/ui/FollowButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { Numeral } from '../components/ui/Numeral';
-import { PlayerSafetyActions } from '../components/PlayerSafetyActions';
+import { NightTitle } from '../components/ui/Night';
+import { CarStand } from '../components/yourCar/CarStand';
 import type { ConvexId } from '../integrations/convex/api';
 import { api } from '../integrations/convex/api';
+import { useQuery } from '../integrations/convex/query';
 import { READABLE_COLUMN } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { useSignInSheet } from '../lib/useSignInSheet';
@@ -19,8 +22,7 @@ import type {
   RootTabParamList,
 } from '../navigation/types';
 import { colors } from '../theme/tokens';
-import { Ionicons } from '../components/ui/Ionicons';
-import { Pressable, ScrollView, Text, View } from '../tw';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
 
 // Lightweight player view reachable from the Home, Leaderboard and More stacks.
 // Only needs the username param, so it is typed independently of any stack.
@@ -29,14 +31,21 @@ type Props = {
 };
 
 export function PublicProfileScreen({ route }: Props) {
-  return <PublicProfileView username={route.params.username} />;
+  return <PublicProfileView titled username={route.params.username} />;
 }
 
 /**
  * The profile itself, without the screen around it: pushed onto a stack on a
  * phone, and the detail column beside the leaderboard in two columns.
  */
-export function PublicProfileView({ username }: { username: string }) {
+export function PublicProfileView({
+  username,
+  titled = false,
+}: {
+  username: string;
+  /** The screen's header already shows the username. */
+  titled?: boolean;
+}) {
   const profile = useQuery(api.users.getProfileByUsername, { username });
   const me = useQuery(api.users.me);
   const navigation = useNavigation<NavigationProp<ProfileRoutes>>();
@@ -45,22 +54,30 @@ export function PublicProfileView({ username }: { username: string }) {
   const openSignIn = useSignInSheet();
   const followCounts = useQuery(
     api.follows.getFollowCounts,
-    profile ? { userId: profile._id as ConvexId<'users'> } : 'skip',
+    profile && !profile.blockedByViewer
+      ? { userId: profile._id as ConvexId<'users'> }
+      : 'skip',
   );
   const stats = useQuery(
     api.users.getUserStats,
-    profile ? { userId: profile._id as ConvexId<'users'> } : 'skip',
+    profile && !profile.blockedByViewer
+      ? { userId: profile._id as ConvexId<'users'> }
+      : 'skip',
   );
+
+  const history = useQuery(
+    api.predictions.getUserPredictionHistory,
+    profile && !profile.blockedByViewer
+      ? { userId: profile._id as ConvexId<'users'> }
+      : 'skip',
+  );
+  const weekends = history?.filter((weekend) => weekend.hasScores) ?? [];
 
   if (profile === undefined) {
     return <LoadingScreen />;
   }
   if (profile === null) {
-    return (
-      <View className="flex-1 bg-page px-4">
-        <Text className="p-4 text-sm text-error">User not found.</Text>
-      </View>
-    );
+    return <EmptyState icon="person-outline" title="Player not found" />;
   }
 
   const isOwner = me ? profile._id === me._id : false;
@@ -80,111 +97,155 @@ export function PublicProfileView({ username }: { username: string }) {
     }
   }
 
+  const safety = isOwner ? null : (
+    <PlayerSafetyActions
+      userId={profile._id as ConvexId<'users'>}
+      username={profile.username ?? undefined}
+      blocked={blocked}
+    />
+  );
+
   return (
-    <ScrollView
-      className="flex-1 bg-page"
-      contentContainerClassName="gap-[22px] px-4 pb-10 pt-4"
-      contentContainerStyle={READABLE_COLUMN}
-    >
-      <View className="flex-row items-center gap-4">
-        <Avatar
-          imageUrl={profile.avatarUrl ?? undefined}
-          name={displayName}
-          size="lg"
-        />
-        <View className="flex-1 gap-1">
-          <View className="flex-row items-center gap-1">
-            <Text
-              className="text-foreground shrink text-[22px] font-extrabold"
-              numberOfLines={1}
-            >
-              {displayName}
-            </Text>
+    <FlatList
+      className="flex-1"
+      contentContainerStyle={[
+        READABLE_COLUMN,
+        { paddingBottom: 40, paddingHorizontal: 16, paddingTop: 12 },
+      ]}
+      data={weekends}
+      ItemSeparatorComponent={RowGap}
+      keyExtractor={(weekend) => weekend.raceId}
+      ListFooterComponent={
+        blocked ? undefined : <View className="pt-8">{safety}</View>
+      }
+      ListHeaderComponent={
+        <View className="gap-5">
+          <View className="flex-row items-start gap-3">
+            <View className="min-w-0 flex-1">
+              <NightTitle numberOfLines={2} size={36}>
+                {displayName}
+              </NightTitle>
+              {profile.username && !titled ? (
+                <Text className="text-muted text-[16px] font-bold">
+                  @{profile.username}
+                </Text>
+              ) : null}
+            </View>
             {/* As web's gear beside your own name: where the name and
                 username shown here are changed. Settings lives in More. */}
             {isOwner ? (
-              <Pressable
+              <NightButton
                 accessibilityLabel="Settings"
-                accessibilityRole="button"
-                className="p-1.5"
-                hitSlop={6}
+                icon="settings-sharp"
                 onPress={() =>
                   tabs.navigate('MoreTab', {
                     initial: false,
                     screen: 'Settings',
                   })
                 }
-              >
-                <Ionicons
-                  color={colors.textMuted}
-                  name="settings-outline"
-                  size={18}
-                />
-              </Pressable>
+                size="sm"
+                tone="dark"
+              />
+            ) : blocked ? null : (
+              <FollowButton
+                followeeId={profile._id as ConvexId<'users'>}
+                source="public_profile"
+              />
+            )}
+          </View>
+
+          <View className="items-center gap-3">
+            <View style={{ maxWidth: 380, width: '92%' }}>
+              <CarStand
+                player={{
+                  userId: profile._id,
+                  helmetColor: profile.helmetColor,
+                  carColor: profile.carColor,
+                }}
+              />
+            </View>
+            {isOwner ? (
+              <NightButton
+                label="Change your car"
+                onPress={() => navigation.navigate('YourCar')}
+                size="sm"
+                tone="cream"
+              />
             ) : null}
           </View>
-          {profile.username ? (
-            <Text className="text-muted text-sm">@{profile.username}</Text>
-          ) : null}
-        </View>
-      </View>
 
-      {/* A blocked player's profile stops at the header. */}
-      {blocked ? null : (
-        <View className="flex-row items-center justify-around">
-          <FollowCount
-            count={followCounts?.followerCount}
-            label="Followers"
-            onPress={() => openList('followers')}
-          />
-          <View className="h-7 w-px bg-border" />
-          <FollowCount
-            count={followCounts?.followingCount}
-            label="Following"
-            onPress={() => openList('following')}
-          />
-        </View>
-      )}
+          {/* A blocked player's profile stops at the car. */}
+          {blocked ? (
+            safety
+          ) : (
+            <>
+              {stats && stats.weekendCount > 0 ? (
+                <View className="flex-row flex-wrap gap-y-4">
+                  {/* A place only shows once the player has one. */}
+                  {stats.seasonRank !== null ? (
+                    <BigNumber
+                      label={`Top 5, of ${stats.totalPlayers}`}
+                      value={`P${stats.seasonRank}`}
+                    />
+                  ) : null}
+                  {stats.h2hSeasonRank !== null ? (
+                    <BigNumber
+                      label={`Duels, of ${stats.h2hTotalPlayers}`}
+                      value={`P${stats.h2hSeasonRank}`}
+                    />
+                  ) : null}
+                  <BigNumber
+                    label="Top 5 points"
+                    value={stats.totalPoints.toLocaleString()}
+                  />
+                  <BigNumber
+                    label="Weekends"
+                    value={String(stats.weekendCount)}
+                  />
+                </View>
+              ) : null}
 
-      {!isOwner && !blocked ? (
-        <View className="items-center">
-          <FollowButton
-            followeeId={profile._id as ConvexId<'users'>}
-            source="public_profile"
-          />
-        </View>
-      ) : null}
+              <View className="flex-row gap-2">
+                <FollowCount
+                  count={followCounts?.followerCount}
+                  label="Followers"
+                  onPress={() => openList('followers')}
+                />
+                <FollowCount
+                  count={followCounts?.followingCount}
+                  label="Following"
+                  onPress={() => openList('following')}
+                />
+              </View>
 
-      {!isOwner ? (
-        <PlayerSafetyActions
-          userId={profile._id as ConvexId<'users'>}
-          username={profile.username ?? undefined}
-          blocked={blocked}
-        />
-      ) : null}
-
-      {stats && !blocked ? (
-        <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">Season stats</Text>
-          <View className="flex-row items-center">
-            <StatCell label="Top 5 pts" value={stats.totalPoints} />
-            <View className="h-7 w-px bg-border" />
-            <StatCell
-              label="Top 5 rank"
-              value={stats.seasonRank ? `#${stats.seasonRank}` : '—'}
-            />
-            <View className="h-7 w-px bg-border" />
-            <StatCell label="Weekends" value={stats.weekendCount} />
-            <View className="h-7 w-px bg-border" />
-            <StatCell
-              label="H2H rank"
-              value={stats.h2hSeasonRank ? `#${stats.h2hSeasonRank}` : '—'}
-            />
-          </View>
+              {weekends.length > 0 ? (
+                <View className="pt-1 pb-2.5">
+                  <NightTitle compact>Weekends</NightTitle>
+                </View>
+              ) : history === undefined ? (
+                <ActivityIndicator color={colors.textMuted} />
+              ) : (
+                <Text className="text-muted text-center text-[16px] font-bold">
+                  No scores yet.
+                </Text>
+              )}
+            </>
+          )}
         </View>
-      ) : null}
-    </ScrollView>
+      }
+      renderItem={renderWeekend}
+      showsVerticalScrollIndicator={false}
+    />
   );
+}
+
+/** Module scope, so a new render does not redraw every row. */
+function renderWeekend({ item }: { item: PlayedWeekend }) {
+  return <WeekendRow weekend={item} />;
+}
+
+function RowGap() {
+  return <View className="h-2" />;
 }
 
 function FollowCount({
@@ -204,20 +265,33 @@ function FollowCount({
           : `${count ?? 0} ${label.toLowerCase()}`
       }
       accessibilityRole="button"
-      className="flex-1 items-center py-1"
+      className="min-h-[48px] flex-1 flex-row flex-wrap content-center items-center justify-center gap-x-1.5 rounded-lg border-4 border-ink bg-panel px-2 py-1 active:bg-row-hover"
       onPress={onPress}
     >
-      <Numeral variant="large">{count ?? '—'}</Numeral>
-      <Text className="text-muted mt-0.5 text-xs font-medium">{label}</Text>
+      <Text className="text-foreground text-[19px] font-black">
+        {count ?? ''}
+      </Text>
+      <Text className="text-foreground text-[15px] font-bold">
+        {label === 'Followers' && count === 1 ? 'Follower' : label}
+      </Text>
     </Pressable>
   );
 }
 
-function StatCell({ label, value }: { label: string; value: string | number }) {
+function BigNumber({ value, label }: { value: string; label: string }) {
   return (
-    <View className="flex-1 items-center gap-0.5 py-1">
-      <Numeral variant="large">{value}</Numeral>
-      <Text className="text-muted text-center text-xs font-medium">
+    <View
+      accessibilityLabel={`${label}: ${value}`}
+      accessible
+      className="w-1/2"
+    >
+      <Text
+        className="text-foreground text-[42px] leading-[46px] font-black"
+        maxFontSizeMultiplier={1.2}
+      >
+        {value}
+      </Text>
+      <Text className="text-muted text-[15px] leading-[19px] font-bold">
         {label}
       </Text>
     </View>

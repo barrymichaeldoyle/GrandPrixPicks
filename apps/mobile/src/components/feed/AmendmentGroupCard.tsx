@@ -5,12 +5,13 @@ import { useNavigation } from '@react-navigation/native';
 
 import type { ConvexId } from '../../integrations/convex/api';
 import type { HomeStackParamList } from '../../navigation/types';
-import { useTypography } from '../../theme/typography';
+import { shortRaceName } from '../../lib/raceNames';
 import { Pressable, Text, View } from '../../tw';
-import { Avatar } from '../ui/Avatar';
+import { PlayerHelmet } from '../night/Helmet';
+import { FlagImage } from '../ui/FlagImage';
 import type { FeedEvent } from './FeedEventCard';
 import { formatRelativeTime } from './helpers';
-import { FlagStrip } from './SessionGroupCard';
+import { feedPanel } from './FeedPanel';
 
 function pointsChange(event: FeedEvent): number {
   return (event.points ?? 0) - (event.previousPoints ?? event.points ?? 0);
@@ -30,7 +31,6 @@ export function AmendmentGroupCard({
   viewerId?: ConvexId<'users'>;
 }) {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
-  const { titleFontFamily } = useTypography();
   const first = events[0];
   if (!first) {
     return null;
@@ -53,50 +53,43 @@ export function AmendmentGroupCard({
 
   const raceSlug = first.raceSlug;
   const titleRow = (
-    <View className="flex-row items-stretch border-b border-border bg-surface-elevated">
-      {raceSlug ? <FlagStrip raceSlug={raceSlug} /> : null}
-      <View className="flex-1 flex-row items-center justify-between gap-2 px-2 py-1">
-        <View className="min-w-0 flex-1">
-          <Text
-            className="text-foreground text-sm leading-tight font-semibold"
-            numberOfLines={1}
-            style={
-              titleFontFamily ? { fontFamily: titleFontFamily } : undefined
-            }
-          >
-            {first.raceName}
-          </Text>
-          <Text className="text-xs font-medium text-warning">
-            {label} result amended
-          </Text>
-        </View>
-        <Text className="text-muted shrink-0 text-xs">
-          {formatRelativeTime(first.createdAt)}
+    <View className="min-h-[56px] flex-row items-center gap-2.5 px-3 py-2.5">
+      {raceSlug ? <FlagImage raceSlug={raceSlug} /> : null}
+      <View className="min-w-0 flex-1">
+        <Text
+          className="text-foreground text-[21px] leading-[25px] font-black"
+          numberOfLines={1}
+        >
+          {shortRaceName(first.raceName ?? 'Race')}
+        </Text>
+        <Text className="text-[15px] leading-[19px] font-bold text-warning">
+          {label} result changed
         </Text>
       </View>
+      <Text className="text-muted text-[14px]">
+        {formatRelativeTime(first.createdAt)}
+      </Text>
     </View>
   );
 
   return (
-    <View>
-      <View className="overflow-hidden border-y border-border bg-surface">
-        {raceSlug ? (
-          <Pressable
-            accessibilityLabel={`${first.raceName}, ${label} result amended`}
-            accessibilityRole="button"
-            onPress={() => navigation.navigate('RaceDetail', { raceSlug })}
-          >
-            {titleRow}
-          </Pressable>
-        ) : (
-          titleRow
-        )}
-        {note ? (
-          <Text className="text-foreground bg-surface-elevated px-2.5 py-2.5 text-sm">
-            {note}
-          </Text>
-        ) : null}
-      </View>
+    <View className={feedPanel}>
+      {raceSlug ? (
+        <Pressable
+          accessibilityLabel={`${first.raceName}, ${label} result changed`}
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('RaceDetail', { raceSlug })}
+        >
+          {titleRow}
+        </Pressable>
+      ) : (
+        titleRow
+      )}
+      {note ? (
+        <Text className="text-foreground px-3 pb-3 text-[16px] leading-[22px]">
+          {note}
+        </Text>
+      ) : null}
       {rows.map((event) => {
         const change = pointsChange(event);
         const isViewer = !!viewerId && event.userId === viewerId;
@@ -105,8 +98,9 @@ export function AmendmentGroupCard({
         return (
           <Pressable
             accessibilityRole="button"
-            className={`flex-row items-center gap-2 border-b border-border px-2.5 py-2 ${
-              isViewer ? 'bg-accent/10' : 'bg-surface'
+            accessibilityLabel={`${name}, ${change === 0 ? 'no change' : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)} ${Math.abs(change) === 1 ? 'point' : 'points'}`}`}
+            className={`min-h-[52px] flex-row items-center gap-2.5 border-t-[3px] border-ink px-3 py-2 ${
+              isViewer ? 'bg-accent' : 'bg-row-hover'
             }`}
             disabled={!username}
             key={event._id}
@@ -116,24 +110,33 @@ export function AmendmentGroupCard({
                 : undefined
             }
           >
-            <Avatar imageUrl={event.avatarUrl} name={name} size="sm" />
+            <PlayerHelmet
+              player={{
+                userId: String(event.userId ?? name),
+                helmetColor: event.helmetColor,
+                carColor: event.carColor,
+              }}
+              size={34}
+            />
             <Text
-              className="text-foreground min-w-0 flex-1 text-sm font-semibold"
+              className={`min-w-0 flex-1 text-[17px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}
               numberOfLines={1}
             >
               {name}
             </Text>
             <Text
-              className={`shrink-0 text-sm font-semibold ${
-                change > 0
-                  ? 'text-success'
-                  : change < 0
-                    ? 'text-error'
-                    : 'text-muted'
+              className={`shrink-0 text-[21px] font-black ${
+                isViewer
+                  ? 'text-ink'
+                  : change > 0
+                    ? 'text-success'
+                    : change < 0
+                      ? 'text-error'
+                      : 'text-muted'
               }`}
             >
               {change > 0 ? '+' : change < 0 ? '−' : ''}
-              {Math.abs(change)} {Math.abs(change) === 1 ? 'pt' : 'pts'}
+              {Math.abs(change)}
             </Text>
           </Pressable>
         );

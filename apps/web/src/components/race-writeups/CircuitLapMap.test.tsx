@@ -6,30 +6,31 @@ import { getCircuitLap } from '@grandprixpicks/shared/circuitLaps';
 import { CircuitLapMap } from './CircuitLapMap';
 
 describe('CircuitLapMap', () => {
-  it('draws the lap, its three sectors and every corner', () => {
-    const lap = getCircuitLap('sakhir')!;
+  const lap = getCircuitLap('sakhir')!;
+
+  it('draws the lap with its first corner, and names the turns in words', () => {
     const html = renderToStaticMarkup(
       <CircuitLapMap lap={lap} circuitName="Sakhir" corners={[]} />,
     );
     expect(html).toContain(`d="${lap.d}"`);
-    for (const [i, sector] of lap.sectors!.entries()) {
-      expect(html).toContain(`d="${sector}"`);
-      expect(html).toContain(`var(--track-sector${i + 1})`);
-    }
-    expect(html).toContain('>01</text>');
-    expect(html).toContain('>15</text>');
+    expect(html.match(/<text/g)).toHaveLength(1);
+    expect(html).toContain('>1</text>');
     expect(html).toContain('Turns are numbered 1 to 15');
+    // The outline is OpenStreetMap data: the credit is a licence condition.
+    expect(html).toContain('OpenStreetMap contributors');
   });
 
-  // Every circuit has sectors today; one without stands in for a new circuit
-  // that has none yet.
-  it('draws a circuit without sector data as one neutral line', () => {
-    const lap = { ...getCircuitLap('portimao')!, sectors: null };
+  it('marks only the corners being read about', () => {
     const html = renderToStaticMarkup(
-      <CircuitLapMap lap={lap} circuitName="Portimão" corners={[]} />,
+      <CircuitLapMap
+        lap={lap}
+        circuitName="Sakhir"
+        corners={[]}
+        highlight={['4', '10']}
+      />,
     );
-    expect(html).toContain('var(--text-muted)');
-    expect(html).not.toContain('var(--track-sector1)');
-    expect(html).not.toContain('three sectors');
+    expect(html.match(/<text/g)).toHaveLength(2);
+    expect(html).toContain('>4</text>');
+    expect(html).toContain('>10</text>');
   });
 });

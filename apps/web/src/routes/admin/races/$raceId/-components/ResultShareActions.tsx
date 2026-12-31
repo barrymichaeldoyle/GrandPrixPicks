@@ -167,7 +167,7 @@ export function ResultShareActions({
             session_type: selectedSession,
           }}
           label={`Share ${SESSION_LABELS[selectedSession]} results`}
-          className="border-slate-600 px-4 py-3 text-sm text-white hover:border-yellow-400 hover:text-yellow-400 focus-visible:ring-yellow-400/60 focus-visible:ring-offset-slate-800"
+          className="border-border-strong px-4 py-3 text-sm text-text hover:border-yellow-400 hover:text-yellow-400 focus-visible:ring-yellow-400/60 focus-visible:ring-offset-slate-800"
         />
       )}
       {h2hResultReplyText && h2hResultReplyUrl && (
@@ -175,7 +175,7 @@ export function ResultShareActions({
           type="button"
           onClick={() => void handleCopyH2HReply()}
           aria-label={`Copy ${SESSION_LABELS[selectedSession]} H2H results reply`}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:border-yellow-400 hover:text-yellow-400 focus-visible:ring-2 focus-visible:ring-yellow-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800 focus-visible:outline-none"
+          className="inline-flex items-center gap-2 rounded-lg border border-border-strong px-4 py-3 text-sm font-semibold text-text transition-colors hover:border-yellow-400 hover:text-yellow-400 focus-visible:ring-2 focus-visible:ring-yellow-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800 focus-visible:outline-none"
         >
           {h2hCopyStatus === 'copied' ? (
             <Check size={18} aria-hidden="true" />

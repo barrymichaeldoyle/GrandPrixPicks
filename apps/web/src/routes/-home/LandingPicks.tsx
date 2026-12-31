@@ -467,7 +467,7 @@ export function LandingPicks({
       // Top padding stays deliberately short of the section rhythm used lower
       // down the page: this section has to start above the fold on a laptop, so
       // the first pick slots are visible rather than merely reachable.
-      className="scroll-mt-28 border-t border-border pt-8 pb-10 sm:pb-12"
+      className="scroll-mt-28 pt-10 pb-10 sm:pb-12"
     >
       {/* The Top 5 step needs the full width for its two-column driver grid;
           the team-mate step is a single narrow column. Sizing the container to
@@ -490,9 +490,6 @@ export function LandingPicks({
       <div
         className={`mx-auto w-full px-4 transition-[max-width] duration-300 ease-in-out motion-reduce:transition-none ${activeStep === 'top5' ? 'max-w-(--page-max)' : 'max-w-3xl'}`}
       >
-        {/* No rule under the step heading: the section already opens on a
-            hairline, and a second one here reads as a divider between the
-            heading and the picker it introduces, not as a heading underline. */}
         <div ref={stepHeaderRef} className="scroll-mt-28">
           <span className="sr-only">
             {abbreviateGrandPrix(raceName)} · {sessionLabel}
@@ -527,16 +524,15 @@ export function LandingPicks({
             </div>
             <div ref={setDraftNoticeTarget} />
           </div>
-          {/* Once every pick is in, the stepper and its instruction are spent:
-              nothing is left to step through, and "Pick each team-mate winner"
-              contradicts the finished card below it. The card's own heading
-              takes over, so the visible chrome drops to the card and the ask.
-              The heading stays in the accessibility tree to keep the panel's
-              `aria-labelledby` target and the section's name. */}
+          {/* Visible on the Top 5 only: each duel asks its own question, and a
+              finished card has its own heading. It stays in the accessibility
+              tree as the panel's `aria-labelledby` target. */}
           <h2
             id="landing-picks-step-heading"
             className={
-              cardComplete ? 'sr-only' : 'gpp-display-h2 mt-1 text-text'
+              activeStep === 'top5'
+                ? 'gpp-display-h2 mt-1 text-center'
+                : 'sr-only'
             }
           >
             {activeStep === 'top5'
@@ -550,7 +546,7 @@ export function LandingPicks({
             <Button
               variant="primary"
               size="md"
-              className="mt-4 mb-3"
+              className="mx-auto mt-4 mb-3 flex max-sm:w-full"
               onClick={saveTopFiveFromDuels}
               {...warmHandlers}
               data-testid="h2h-step-save-top5"
@@ -559,7 +555,7 @@ export function LandingPicks({
             </Button>
           ) : null}
           {entryListNote ? (
-            <p className="gpp-reading-copy mt-3 max-w-3xl text-sm text-text-muted">
+            <p className="mx-auto mt-3 max-w-3xl text-center text-sm text-pretty text-text-muted">
               {entryListNote}
             </p>
           ) : null}
@@ -665,7 +661,7 @@ export function LandingPicks({
             key={`overlay-${pickerGeneration}`}
             raceId={raceId}
             initialDrivers={initialDrivers}
-            hidePicksHeading
+            inOverlay
             initialDraftPicks={rememberedState?.topFivePicks}
             suppressDraftRestoredNotice={Boolean(rememberedState)}
             onComplete={handleTopFiveComplete}
@@ -723,7 +719,7 @@ function PredictionCardIntro({
           submit your Top 5 and team-mate picks", which is the button's job.
           Saying the ask twice, once as prose and once as the action, made the
           moment feel like two requests instead of one. */}
-      <p className="text-xl font-medium text-text">
+      <p className="gpp-display-h2 text-center">
         {includesTopFive
           ? 'Your prediction is ready.'
           : 'All team-mate picks made.'}
@@ -732,7 +728,7 @@ function PredictionCardIntro({
       {includesTopFive ? (
         <>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="gpp-label text-text-muted">Your Top 5</p>
+            <p className="font-bold text-text">Your Top 5</p>
             {onEditTopFive ? (
               <Button
                 variant="text"
@@ -744,7 +740,11 @@ function PredictionCardIntro({
               </Button>
             ) : null}
           </div>
-          <TopFivePicksBar picks={topFivePicks} drivers={drivers} />
+          <TopFivePicksBar
+            picks={topFivePicks}
+            drivers={drivers}
+            className="mt-2 max-w-none!"
+          />
         </>
       ) : null}
     </div>
@@ -795,7 +795,7 @@ function PredictionCardSaveWall({
       // No rule above this. The button submits the card directly above it, so a
       // divider between them reads as a boundary between two things when it is
       // one thing and its action. Spacing alone carries the grouping.
-      className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
+      className="mt-7 flex flex-col items-center gap-3"
       data-testid="h2h-save-wall"
     >
       {/* The conversion button on the page. Booting Clerk starts on the hover
@@ -804,7 +804,7 @@ function PredictionCardSaveWall({
       <Button
         ref={buttonRef}
         variant="primary"
-        size="md"
+        size="lg"
         className="w-full sm:w-auto"
         loading={signInPending}
         onClick={onLockIn}
@@ -812,7 +812,7 @@ function PredictionCardSaveWall({
       >
         Save your picks
       </Button>
-      <p className="text-sm text-text-muted">{GUEST_SAVE_NOTE}</p>
+      <p className="text-center text-sm text-text-muted">{GUEST_SAVE_NOTE}</p>
     </div>
   );
 }

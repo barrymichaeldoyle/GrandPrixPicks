@@ -1,54 +1,69 @@
-import { Loader2, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { PAGE_SIZE, playerCountFormatter } from './constants';
-import { useFollowColumn } from './followColumn';
 import { LeaderboardRow } from './rows';
 import type { LeaderboardEntry } from './types';
+import { Button } from '@/components/Button/Button';
+import { Track } from '@/components/night/Track';
+import { trackFloor } from '@/components/night/trackProgress';
 import { NoticeCard } from '@/components/NoticeCard';
 
+/** From this place down, the viewer's own lane is pinned above the board. */
+const PINNED_FROM = 8;
+
 /**
- * Ranked table shared by every leaderboard view. The season board appends its
- * load-more footer.
+ * Every leaderboard view as a track: a lane per player, their car placed by
+ * points. Past the first page the lanes are short and have no car. The season
+ * board appends its load-more footer.
  */
 export function LeaderboardBoard({
   entries,
+  viewerEntry,
+  season = false,
   footer,
 }: {
   entries: LeaderboardEntry[];
+  /** The viewer's own entry, for when they are not on a loaded page. */
+  viewerEntry?: LeaderboardEntry | null;
+  /** A season of points: start the track near last place, not at zero. */
+  season?: boolean;
   footer?: ReactNode;
 }) {
-  const followColumn = useFollowColumn() !== null;
+  const leaderPoints = entries[0]?.points ?? 0;
+  const floor = season
+    ? trackFloor(entries.slice(0, PAGE_SIZE).map((entry) => entry.points))
+    : 0;
+  // Anywhere past the first screen, the viewer's lane is also up here.
+  const viewerIndex = entries.findIndex((entry) => entry.isViewer);
+  const pinned =
+    viewerIndex >= PINNED_FROM
+      ? entries[viewerIndex]
+      : viewerIndex === -1
+        ? viewerEntry
+        : null;
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden">
-        <table className="broadcast-table w-full table-fixed">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="w-14 py-2.5 pr-2 pl-4 text-left text-xs font-medium text-text-muted">
-                Rank
-              </th>
-              <th className="py-2.5 pr-2 text-left text-xs font-medium text-text-muted">
-                Player
-              </th>
-              <th className="w-20 py-2.5 pr-4 pl-2 text-right text-xs font-medium text-text-muted">
-                Points
-              </th>
-              {followColumn ? (
-                <th className="w-11 py-2.5 pr-3 sm:w-28 sm:pr-4">
-                  <span className="sr-only">Follow</span>
-                </th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {entries.map((entry) => (
-              <LeaderboardRow key={entry.userId} entry={entry} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-
+      {pinned ? (
+        <Track>
+          <LeaderboardRow
+            entry={{ ...pinned, isViewer: true }}
+            leaderPoints={leaderPoints}
+            floor={floor}
+          />
+        </Track>
+      ) : null}
+      <Track>
+        {entries.map((entry, index) => (
+          <LeaderboardRow
+            key={entry.userId}
+            entry={entry}
+            leaderPoints={leaderPoints}
+            floor={floor}
+            dense={index >= PAGE_SIZE}
+          />
+        ))}
+      </Track>
       {footer}
     </div>
   );
@@ -60,8 +75,10 @@ export function SeasonLeaderboardLayout({
   totalCount,
   isLoadingMore,
   onLoadMore,
+  viewerEntry,
 }: {
   entries: LeaderboardEntry[];
+  viewerEntry?: LeaderboardEntry | null;
   hasMore: boolean;
   totalCount: number;
   isLoadingMore: boolean;
@@ -73,7 +90,7 @@ export function SeasonLeaderboardLayout({
         data-testid="leaderboard-empty"
         icon={Trophy}
         title="No scores yet"
-        description="The leaderboard will populate once race results are published."
+        description="Scores appear after the first session results."
       />
     );
   }
@@ -85,29 +102,22 @@ export function SeasonLeaderboardLayout({
   return (
     <LeaderboardBoard
       entries={entries}
+      viewerEntry={viewerEntry}
+      season
       footer={
         showFooter && (
-          <div className="flex min-h-[3rem] flex-col items-center justify-center py-4">
+          <div className="flex min-h-[3rem] flex-col items-center justify-center py-2">
             {hasMore && (
-              <button
-                type="button"
-                disabled={isLoadingMore}
+              <Button
+                variant="secondary"
+                loading={isLoadingMore}
                 onClick={onLoadMore}
-                className="inline-flex min-w-[7.5rem] items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-surface-muted disabled:hover:text-text-muted"
               >
-                {isLoadingMore ? (
-                  <>
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                    <span>Loading...</span>
-                  </>
-                ) : (
-                  'Load more'
-                )}
-              </button>
+                Load more
+              </Button>
             )}
             {!hasMore && entries.length > PAGE_SIZE && (
               <p className="text-sm text-text-muted">
-                You've reached the end ·{' '}
                 {playerCountFormatter.format(totalCount)} players
               </p>
             )}

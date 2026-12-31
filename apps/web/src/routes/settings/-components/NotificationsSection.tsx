@@ -1,5 +1,3 @@
-import { Bell } from 'lucide-react';
-
 import { Button } from '@/components/Button/Button';
 import { SettingsSection } from '@/components/SettingsSection';
 
@@ -145,11 +143,7 @@ export function NotificationsSection({
   const pushOn =
     isPushSupported && pushPermission !== 'denied' && isPushSubscribed;
   return (
-    <SettingsSection
-      id="notifications"
-      title="Notifications"
-      icon={<Bell className="h-5 w-5 text-accent" />}
-    >
+    <SettingsSection id="notifications" title="Notifications">
       <div className="space-y-6">
         {errorMessage ? (
           <p role="alert" className="text-sm text-error">
@@ -158,12 +152,12 @@ export function NotificationsSection({
         ) : null}
         {isPushSupported ? (
           pushPermission === 'denied' ? (
-            <p className="text-xs text-text-muted">
+            <p className="text-sm text-text-muted">
               Push is blocked. Allow notifications in your browser or device
               settings.
             </p>
           ) : !isPushSubscribed ? (
-            <div className="flex items-center justify-between gap-4 bg-page px-3 py-3">
+            <div className="flex items-center justify-between gap-4 py-1">
               <p className="text-sm text-text-muted">
                 Push isn’t on for this device.
               </p>
@@ -191,7 +185,7 @@ export function NotificationsSection({
               {group.note ? (
                 <p className="text-xs text-text-muted">{group.note}</p>
               ) : null}
-              <div className="divide-y divide-border bg-page px-3">
+              <div className="divide-y divide-border">
                 {rows.map((row) =>
                   row.kind === 'toggle' ? (
                     <NotificationRow
@@ -225,7 +219,7 @@ export function NotificationsSection({
         })}
 
         {pushOn ? (
-          <div className="flex items-center justify-between gap-4 bg-page px-3 py-3">
+          <div className="flex items-center justify-between gap-4 py-1">
             <p className="text-xs text-text-muted">
               Turns off push on this device only.
             </p>
@@ -252,8 +246,8 @@ function NotificationGroup({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold text-text-muted">{title}</p>
+    <div className="space-y-1">
+      <h3 className="text-base font-black text-text">{title}</h3>
       {children}
     </div>
   );
@@ -284,7 +278,7 @@ function SelectRow({
       </label>
       <select
         id={id}
-        className="rounded border border-border bg-page p-2 text-sm text-text pointer-coarse:text-base"
+        className="night-input max-w-full px-3 py-2 text-sm pointer-coarse:text-base"
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}

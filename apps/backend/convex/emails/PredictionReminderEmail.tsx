@@ -15,7 +15,7 @@ import {
   Text,
 } from 'react-email';
 
-import { MONO, SANS } from './fonts';
+import { SANS } from './fonts';
 
 export type SessionScheduleItem = {
   label: string;
@@ -233,7 +233,7 @@ const body = {
 
 const container = {
   backgroundColor: email.surface,
-  borderRadius: '4px',
+  borderRadius: '16px',
   border: `1px solid ${email.border}`,
   margin: '40px auto',
   padding: '32px',
@@ -248,7 +248,7 @@ const logoRow = {
 const logoIcon = {
   display: 'inline-block',
   verticalAlign: 'middle',
-  borderRadius: '4px',
+  borderRadius: '6px',
 };
 
 const brandText = {
@@ -305,7 +305,7 @@ const leadLink = {
 /* Race card */
 const raceCard = {
   backgroundColor: email.surfaceMuted,
-  borderRadius: '2px',
+  borderRadius: '12px',
   padding: '16px',
   margin: '0 0 24px',
   textAlign: 'left' as const,
@@ -323,14 +323,14 @@ const raceHeaderLeft = {
 const countryFlag = {
   display: 'inline-block',
   verticalAlign: 'middle',
-  borderRadius: '2px',
+  borderRadius: '4px',
   marginRight: '10px',
 };
 
 const roundLabel = {
   color: email.textMuted,
   fontSize: '13px',
-  fontFamily: MONO,
+  fontFamily: SANS,
   fontWeight: '500' as const,
   verticalAlign: 'middle',
 };
@@ -383,25 +383,25 @@ const sprintBadge = {
 const scheduleDate = {
   color: email.textMuted,
   fontSize: '13px',
-  fontFamily: MONO,
+  fontFamily: SANS,
   lineHeight: '1.2',
 };
 
 const scheduleTime = {
   color: email.textMuted,
   fontSize: '13px',
-  fontFamily: MONO,
+  fontFamily: SANS,
   lineHeight: '1.2',
   whiteSpace: 'nowrap' as const,
 };
 
 const button = {
   backgroundColor: email.accent,
-  borderRadius: '2px',
+  borderRadius: '12px',
   color: email.textOnAccent,
   display: 'inline-block',
   fontSize: '16px',
-  fontWeight: '600' as const,
+  fontWeight: '700' as const,
   padding: '12px 24px',
   textDecoration: 'none',
 };

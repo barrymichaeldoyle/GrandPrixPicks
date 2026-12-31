@@ -72,10 +72,10 @@ export function OfflineBanner() {
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
-      className="flex-row items-center justify-center gap-2 border-b border-border bg-surface px-4 py-2"
+      className="flex-row items-center justify-center gap-2 border-b-4 border-ink bg-panel px-4 py-2"
     >
-      <Ionicons color={colors.textMuted} name="cloud-offline" size={14} />
-      <Text className="text-muted text-xs font-semibold">
+      <Ionicons color={colors.text} name="cloud-offline" size={14} />
+      <Text className="text-foreground shrink text-[14px] font-bold">
         {OFFLINE_MESSAGE}
       </Text>
     </View>

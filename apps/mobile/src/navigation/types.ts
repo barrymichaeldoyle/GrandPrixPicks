@@ -9,6 +9,8 @@ export type FollowListKind = 'followers' | 'following';
 export type ProfileRoutes = {
   PublicProfile: { username: string };
   FollowList: { username: string; kind: FollowListKind };
+  /** The player's own helmet and car, from their profile or Settings. */
+  YourCar: undefined;
 };
 
 export type HomeStackParamList = {

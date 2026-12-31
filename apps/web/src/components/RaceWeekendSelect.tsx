@@ -124,8 +124,8 @@ function RaceWeekendTakeover({
         tabIndex={-1}
         className="flex h-dvh w-full flex-col bg-page outline-none"
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-3">
-          <h2 id={titleId} className="font-title text-lg font-medium text-text">
+        <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-3">
+          <h2 id={titleId} className="text-2xl font-black">
             Race weekend
           </h2>
           <button
@@ -339,7 +339,7 @@ export function RaceWeekendSelect({
 
   const picker = (
     <>
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3">
+      <div className="night-input m-2 flex shrink-0 items-center gap-2 px-3">
         <Search aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
         <label htmlFor={searchId} className="sr-only">
           Search races
@@ -372,7 +372,7 @@ export function RaceWeekendSelect({
               close();
             }
           }}
-          className="h-11 min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-text-muted focus:outline-none pointer-coarse:text-base"
+          className="h-10 min-w-0 flex-1 bg-transparent font-bold text-text placeholder:text-text-muted focus:outline-none"
         />
       </div>
 
@@ -384,11 +384,14 @@ export function RaceWeekendSelect({
         className={
           takeover
             ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 pb-[env(safe-area-inset-bottom,0px)]'
-            : 'max-h-72 overflow-y-auto overscroll-contain rounded-b-lg py-1'
+            : 'max-h-72 overflow-y-auto overscroll-contain px-2 pb-2'
         }
       >
         {visible.length === 0 ? (
-          <li role="presentation" className="px-3 py-3 text-sm text-text-muted">
+          <li
+            role="presentation"
+            className="px-3 py-3 font-bold text-text-muted"
+          >
             No matches.
           </li>
         ) : (
@@ -408,15 +411,9 @@ export function RaceWeekendSelect({
                   commit(race);
                 }}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`flex min-h-11 cursor-pointer items-center gap-2.5 text-sm ${
+                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg font-bold ${
                   takeover ? 'px-4' : 'px-3'
-                } ${
-                  isSelected
-                    ? 'bg-surface font-medium text-text ring-1 ring-accent ring-inset'
-                    : isActive
-                      ? 'bg-surface text-text'
-                      : 'text-text'
-                }`}
+                } ${isSelected ? 'night-you' : isActive ? 'bg-row-hover' : ''}`}
               >
                 <RaceWeekendFlag countryCode={code} />
                 <span className="min-w-0 truncate">
@@ -449,7 +446,7 @@ export function RaceWeekendSelect({
         aria-label={`Select race weekend, ${selectedLabel}`}
         onClick={() => (open ? close() : openList())}
         onKeyDown={handleTriggerKeyDown}
-        className="flex h-11 w-full items-center gap-2 rounded-lg border border-border bg-surface px-3 text-left text-sm font-medium text-text transition-[color,background-color,border-color] duration-150 hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none"
+        className="night-row flex min-h-12! w-full items-center gap-2.5 px-3 text-left font-bold"
       >
         <RaceWeekendFlag countryCode={selectedCode} />
         <span className="min-w-0 flex-1 truncate">
@@ -457,7 +454,7 @@ export function RaceWeekendSelect({
         </span>
         <ChevronDown
           aria-hidden
-          className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-150 ${
+          className={`size-5 shrink-0 transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -472,7 +469,7 @@ export function RaceWeekendSelect({
           {picker}
         </RaceWeekendTakeover>
       ) : open ? (
-        <div className="absolute z-30 mt-1 w-full min-w-[18rem] rounded-lg border border-border bg-surface-elevated">
+        <div className="night-panel absolute z-30 mt-2 w-full min-w-[18rem]">
           {picker}
         </div>
       ) : null}

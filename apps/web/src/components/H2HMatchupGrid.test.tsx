@@ -64,48 +64,22 @@ afterEach(() => {
 });
 
 describe('H2HMatchupGrid', () => {
-  it('marks a picked driver with a surface step and a hairline', () => {
+  it('marks the picked driver and fades the other', () => {
     const grid = renderGrid();
-    const cells = [...grid.querySelectorAll('div.rounded-sm.border')];
-    const selectedCard = cells.find((cell) =>
-      cell.textContent?.includes('Picked'),
-    );
+    const picked = grid.querySelector('[data-picked]');
 
-    expect(selectedCard).not.toBeNull();
-    expect(selectedCard?.className).toContain('bg-surface-elevated');
-    expect(selectedCard?.className).toContain('border-border-strong');
+    expect(picked?.textContent).toContain('NOR');
+    expect(picked?.textContent).toContain('Picked');
+    expect(picked?.className).not.toContain('opacity-40');
+    expect(picked?.nextElementSibling?.className).toContain('opacity-40');
   });
 
-  /*
-   * The selected state is deliberately accent-free. A whole card is eleven of
-   * these at once, and the accent belongs to the CTA, the save button and the
-   * current user's row. Both the stripe and the filled slab were tried here
-   * and both turned the grid into a pattern.
-   */
-  it('spends no accent on the picked container', () => {
-    const grid = renderGrid();
-    const cells = [...grid.querySelectorAll('div.rounded-sm.border')];
-    const selectedCard = cells.find((cell) =>
-      cell.textContent?.includes('Picked'),
-    );
-
-    expect(selectedCard?.className).not.toContain('gpp-stripe');
-    expect(selectedCard?.className).not.toContain('accent');
-    expect(selectedCard?.className).not.toContain('ring-');
-    expect(grid.querySelector('.gpp-stripe')).toBeNull();
-  });
-
-  /* The stripe needed a wider left inset to clear it, so picking a driver
-     shifted their name sideways. Both states now share their padding. */
+  /* Picking a driver must not shift their name sideways. */
   it('keeps padding identical between picked and unpicked', () => {
     const grid = renderGrid();
-    const cells = [...grid.querySelectorAll('div.rounded-sm.border')];
-    const picked = cells.find((cell) => cell.textContent?.includes('Picked'));
-    const unpicked = cells.find(
-      (cell) => !cell.textContent?.includes('Picked'),
-    );
+    const picked = grid.querySelector('[data-picked]');
 
-    function padding(el?: Element) {
+    function padding(el?: Element | null) {
       return (el?.className ?? '')
         .split(' ')
         .filter((token) => /^p[xytblr]?-/.test(token))
@@ -113,6 +87,6 @@ describe('H2HMatchupGrid', () => {
         .join(' ');
     }
 
-    expect(padding(picked)).toBe(padding(unpicked));
+    expect(padding(picked)).toBe(padding(picked?.nextElementSibling));
   });
 });

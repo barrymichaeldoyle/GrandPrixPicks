@@ -1,56 +1,61 @@
 // Per-weight subpaths, not the package root. Importing named exports from the
-// root drags every weight and italic into the bundle — Metro does not
-// tree-shake these packages, and the root index `require`s all 18 Archivo and
-// 14 IBM Plex Mono files. That took the export from 19 bundled font files to
-// 51. Five subpath imports ship exactly five.
-import { Archivo_300Light } from '@expo-google-fonts/archivo/300Light';
-import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
-import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
-import { IBMPlexMono_400Regular } from '@expo-google-fonts/ibm-plex-mono/400Regular';
-import { IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono/600SemiBold';
+// root drags every weight and italic into the bundle: Metro does not
+// tree-shake these packages, and the root index `require`s all 14 files. Load
+// just the faces in use.
+import { Rubik_400Regular } from '@expo-google-fonts/rubik/400Regular';
+import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
+import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
+import { Rubik_900Black } from '@expo-google-fonts/rubik/900Black';
 import { useFonts } from 'expo-font';
 import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
 
+import { RUBIK } from './rubik';
+
 /**
- * Archivo for text, IBM Plex Mono for every figure, matching
- * `packages/shared/src/tokens.ts` and the web app.
+ * One typeface, Rubik, for everything (`docs/night-grid.md`, rule 8).
  *
- * This was three weights of Orbitron. Orbitron was deleted from the design
- * system in the reskin, but mobile kept loading it, so titles and numerals here
- * were still set in a typeface the product no longer uses. Weights stop at 600
- * for the same reason they do on web: nothing should be heavier than a primary
- * button, so the old `Orbitron_900Black` display weight has no counterpart.
+ * `Text` and `TextInput` in `src/tw` already turn a weight class into the
+ * right face, so a screen writes `font-black` and never needs these. They are
+ * for what cannot go through the wrapper: SVG text and navigation titles.
  */
 type TypographyContextValue = {
-  /** Wordmark / hero titles. */
+  /** False until the faces are registered, and for good if they fail. */
+  fontsLoaded: boolean;
+  /** Titles. */
   titleFontFamily?: string;
-  /** Figures at body size: positions, scores, times. */
+  headlineFontFamily?: string;
+  /**
+   * Figures in dense rows. Bold rather than black: those columns were sized
+   * for a monospace face, and black digits are wider than it was.
+   */
   numeralFontFamily?: string;
   /** Figures at hero size: countdowns, big scores. */
   displayFontFamily?: string;
 };
 
-const TypographyContext = createContext<TypographyContextValue>({});
+const NOT_LOADED: TypographyContextValue = { fontsLoaded: false };
+
+const LOADED: TypographyContextValue = {
+  fontsLoaded: true,
+  headlineFontFamily: RUBIK.black,
+  titleFontFamily: RUBIK.black,
+  numeralFontFamily: RUBIK.bold,
+  displayFontFamily: RUBIK.black,
+};
+
+const TypographyContext = createContext<TypographyContextValue>(NOT_LOADED);
 
 export function TypographyProvider({ children }: { children: ReactNode }) {
   const [fontsLoaded] = useFonts({
-    Archivo_300Light,
-    Archivo_400Regular,
-    Archivo_600SemiBold,
-    IBMPlexMono_400Regular,
-    IBMPlexMono_600SemiBold,
+    Rubik_400Regular,
+    Rubik_500Medium,
+    Rubik_700Bold,
+    Rubik_900Black,
   });
-  const value: TypographyContextValue = {
-    titleFontFamily: fontsLoaded ? 'Archivo_600SemiBold' : undefined,
-    numeralFontFamily: fontsLoaded ? 'IBMPlexMono_400Regular' : undefined,
-    // The hero countdown is the one figure that carries weight as well as size;
-    // semibold is the top of the loaded range.
-    displayFontFamily: fontsLoaded ? 'IBMPlexMono_600SemiBold' : undefined,
-  };
 
   return (
-    <TypographyContext.Provider value={value}>
+    <TypographyContext.Provider value={fontsLoaded ? LOADED : NOT_LOADED}>
       {children}
     </TypographyContext.Provider>
   );

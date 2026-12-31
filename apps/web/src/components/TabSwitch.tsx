@@ -82,7 +82,7 @@ export function TabSwitch<T extends string>({
 
   return (
     <div
-      className={className ?? 'flex gap-1'}
+      className={`night-tog ${className ?? 'flex gap-1'}`}
       role={tabMode ? 'tablist' : 'group'}
       aria-label={ariaLabel}
     >

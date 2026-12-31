@@ -25,20 +25,15 @@ describe('race write-up track map', () => {
     root = null;
   });
 
-  function render(controlCorner?: 'top-right' | 'bottom-right') {
+  function render() {
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
     act(() =>
       root!.render(
         <RaceWriteupTrackMap
-          controlCorner={controlCorner}
-          src="/media/monza-track-map-1600.webp"
-          srcSet="/media/monza-track-map-800.webp 800w"
-          sizes="100vw"
-          width={1600}
-          height={893}
-          alt="Monza lap map"
+          drawing={<svg data-testid="lap" />}
+          enlargedDrawing={<svg data-testid="numbered-lap" />}
           corners={CORNERS}
           circuitName="Monza"
         />,
@@ -60,18 +55,11 @@ describe('race write-up track map', () => {
     return button;
   }
 
-  it('renders the map at intrinsic size so the figure reserves its space', () => {
+  it('names every corner alongside its turn numbers when enlarged', () => {
     render();
-    const img = container!.querySelector('img')!;
-    expect(img.getAttribute('width')).toBe('1600');
-    expect(img.getAttribute('height')).toBe('893');
-  });
-
-  it('names every corner alongside its turn numbers', () => {
-    render();
-    const caption = container!.querySelector('figcaption')!.textContent;
-    expect(caption).toContain('1–2 Rettifilo');
-    expect(caption).toContain('11 Parabolica');
+    act(() => enlargeButton().click());
+    expect(dialog()!.textContent).toContain('1–2 Rettifilo');
+    expect(dialog()!.textContent).toContain('11 Parabolica');
   });
 
   it('opens the enlarged map in place rather than navigating away', () => {
@@ -116,21 +104,6 @@ describe('race write-up track map', () => {
   });
 
   /*
-   * The control has to land on empty ground, and which corner is empty differs
-   * per map: Monza's lap leaves the top right free, Madrid's the bottom right.
-   */
-  it('puts the enlarge control on the corner the map leaves free', () => {
-    render();
-    expect(enlargeButton().className).toContain('top-2');
-
-    act(() => root!.unmount());
-    container!.remove();
-
-    render('bottom-right');
-    expect(enlargeButton().className).toContain('bottom-2');
-  });
-
-  /*
    * The whole reason the enlarged view exists: at a phone's width the turn
    * badges are unreadable, so the map holds a minimum width there and the
    * container scrolls instead of shrinking it. A `w-full` with no minimum
@@ -140,27 +113,7 @@ describe('race write-up track map', () => {
     render();
     act(() => enlargeButton().click());
 
-    const img = dialog()!.querySelector('img')!;
-    expect(img.parentElement!.className).toContain('min-w-[52rem]');
-    expect(img.className).toContain('max-w-none');
-  });
-
-  it('enlarges a drawn map the same way', () => {
-    container = document.createElement('div');
-    document.body.append(container);
-    root = createRoot(container);
-    act(() =>
-      root!.render(
-        <RaceWriteupTrackMap
-          drawing={<svg data-testid="lap" />}
-          corners={CORNERS}
-          circuitName="Sepang"
-        />,
-      ),
-    );
-    act(() => enlargeButton().click());
-
-    const lap = dialog()!.querySelector('[data-testid="lap"]')!;
+    const lap = dialog()!.querySelector('[data-testid="numbered-lap"]')!;
     expect(lap.parentElement!.className).toContain('min-w-[52rem]');
   });
 });

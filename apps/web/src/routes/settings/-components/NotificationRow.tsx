@@ -14,7 +14,7 @@ function ToggleSwitch({
     return (
       <div
         aria-hidden
-        className="h-6 w-11 shrink-0 animate-pulse rounded-full bg-surface-muted"
+        className="h-8 w-14 shrink-0 animate-pulse rounded-full bg-surface-muted"
       />
     );
   }
@@ -26,13 +26,15 @@ function ToggleSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={onChange}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none ${
-        checked ? 'bg-accent' : 'bg-surface-muted'
+      className={`gpp-touch-target relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-ink transition-colors ${
+        checked ? 'bg-accent' : 'bg-surface-sunken'
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-text-on-accent transition-transform ${
-          checked ? 'translate-x-5' : 'translate-x-0'
+        className={`pointer-events-none inline-block h-5 w-5 rounded-full transition-transform ${
+          checked
+            ? 'translate-x-[1.65rem] bg-ink'
+            : 'translate-x-[3px] bg-text-muted'
         }`}
       />
     </button>

@@ -5,10 +5,9 @@ import { Link } from '@tanstack/react-router';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { useStickyValue } from '@/hooks/useStickyValue';
 import { useQuery } from '@/integrations/convex/query';
-import { Gauge, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button/Button';
 import { FeedItem } from '@/components/FeedItem/FeedItem';
 import { NewsGroup } from '@/components/FeedItem/NewsGroup';
@@ -25,6 +24,7 @@ import { AmendmentGroup } from '@/components/FeedItem/AmendmentGroup';
 import { SessionGroup } from '@/components/FeedItem/SessionGroup';
 import { FeedEmptyState } from '@/components/FeedItem/states';
 import { InlineLoader } from '@/components/InlineLoader';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { FollowButton } from '@/components/FollowButton';
 
 type FeedPage = NonNullable<
@@ -40,23 +40,11 @@ type FeedPage = NonNullable<
 const MAX_EXTRA_PAGES = 4;
 
 /**
- * The stream's own rows bleed to the glass on a phone and sit flush under the
- * block above them. Its empty and loading states are inset cards instead, and
- * flush against a full-bleed neighbour they read as a frame dropped into the
- * gutter rather than as the next thing on the page. From `md` the centre
- * column's own gap already does this.
- */
-function InsetBlock({ children }: { children: ReactNode }) {
-  return <div className="max-md:mt-4">{children}</div>;
-}
-
-/**
  * The empty state that has something to do in it: a heading, and a list of
  * people to follow.
  *
- * The list is flush to the card's edges and divided by hairlines, rather than
- * a stack of bordered pills inside a padded box — that was a card of cards,
- * and the rows had three borders between a name and the edge of the screen.
+ * The rows are flush to the panel's edges: boxes inside a padded box were a
+ * card of cards.
  */
 function FollowSuggestions({
   title,
@@ -87,32 +75,25 @@ function FollowSuggestions({
     captureAnalyticsEvent('follow_offer_viewed', offer);
   });
   return (
-    <InsetBlock>
-      <section
-        ref={seenRef}
-        className="overflow-hidden rounded-sm border border-border bg-surface"
+    <section ref={seenRef} className="night-panel overflow-hidden">
+      <div className="px-4 py-4">
+        <h2 className="text-xl leading-tight font-black">{title}</h2>
+        <p className="mt-1 text-text-soft">{message}</p>
+      </div>
+      {listLabel ? (
+        <p className="border-t border-ink px-4 pt-3 text-sm font-bold text-text-soft">
+          {listLabel}
+        </p>
+      ) : null}
+      <ul
+        className={`divide-y divide-ink ${listLabel ? 'mt-1' : 'border-t border-ink'}`}
       >
-        <div className="px-4 py-4 sm:px-5">
-          <h2 className="text-base font-semibold text-text">{title}</h2>
-          <p className="mt-1 text-sm text-text-muted">{message}</p>
-        </div>
-        {listLabel ? (
-          <p className="border-t border-border px-4 pt-3 text-xs font-medium text-text-muted sm:px-5">
-            {listLabel}
-          </p>
-        ) : null}
-        <ul
-          className={`divide-y divide-border ${listLabel ? 'mt-1' : 'border-t border-border'}`}
-        >
-          {children}
-        </ul>
-        {footer ? (
-          <div className="border-t border-border px-4 py-3 sm:px-5">
-            {footer}
-          </div>
-        ) : null}
-      </section>
-    </InsetBlock>
+        {children}
+      </ul>
+      {footer ? (
+        <div className="border-t border-ink px-4 py-3">{footer}</div>
+      ) : null}
+    </section>
   );
 }
 
@@ -120,7 +101,8 @@ type SuggestionRowProps = {
   userId: Id<'users'>;
   username: string;
   name: string;
-  avatarUrl?: string | null;
+  helmetColor?: string;
+  carColor?: string;
   meta: string;
   /** Analytics: which surface the follow came from. */
   source?: string;
@@ -157,8 +139,9 @@ function toFollowRows(
         userId: p._id,
         username: p.username,
         name: p.displayName,
-        avatarUrl: p.avatarUrl,
-        meta: `P${p.rank} · ${p.points.toLocaleString()} pts`,
+        helmetColor: p.helmetColor,
+        carColor: p.carColor,
+        meta: `P${p.rank} · ${p.points} pts`,
       })),
     };
   }
@@ -172,8 +155,9 @@ function toFollowRows(
         userId: p.userId,
         username: p.username,
         name: p.username,
-        avatarUrl: p.avatarUrl,
-        meta: `P${p.rank} · ${p.points.toLocaleString()} pts`,
+        helmetColor: p.helmetColor,
+        carColor: p.carColor,
+        meta: `P${p.rank} · ${p.points} pts`,
       })),
   };
 }
@@ -183,7 +167,8 @@ function SuggestionRow({
   userId,
   username,
   name,
-  avatarUrl,
+  helmetColor,
+  carColor,
   meta,
   source = 'feed_empty_state',
 }: SuggestionRowProps) {
@@ -193,19 +178,22 @@ function SuggestionRow({
     search: { from: undefined, fromLabel: undefined },
   } as const;
   return (
-    <li className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+    <li className="flex items-center gap-3 px-4 py-2.5">
       {/* The name beside it is the same link; this one is for pointers. */}
       <Link {...profile} className="shrink-0" tabIndex={-1} aria-hidden="true">
-        <Avatar avatarUrl={avatarUrl} username={username} size="sm" />
+        <PlayerHelmet
+          player={{ userId, helmetColor, carColor }}
+          className="w-11"
+        />
       </Link>
       <div className="min-w-0 flex-1">
         <Link
           {...profile}
-          className="block truncate text-sm font-semibold text-text hover:text-accent"
+          className="block truncate text-lg font-black hover:text-accent"
         >
           {name}
         </Link>
-        <p className="truncate text-xs text-text-muted">{meta}</p>
+        <p className="truncate text-sm font-bold text-text-soft">{meta}</p>
       </div>
       <FollowButton followeeId={userId} source={source} />
     </li>
@@ -434,7 +422,9 @@ export function FeedContent({
         {/* The stream itself, apart from the blocks slotted around it: what
             `feed_viewed` watches. A plain wrapper, so the body is still one
             child of the column. */}
-        <div ref={feedSeenRef}>{body}</div>
+        <div ref={feedSeenRef} className="max-md:mt-4">
+          {body}
+        </div>
       </>
     );
   }
@@ -443,11 +433,7 @@ export function FeedContent({
     // One spinner, not four row skeletons. The rows that land here vary in
     // height and content, so the skeletons never stood in for anything in
     // particular: they just made the section flicker on every reload.
-    return withInterleaved(
-      <InsetBlock>
-        <InlineLoader label="Loading activity" />
-      </InsetBlock>,
-    );
+    return withInterleaved(<InlineLoader label="Loading activity" />);
   }
 
   // Keep the merged feed in feed order (weekend, then time) even while
@@ -467,13 +453,10 @@ export function FeedContent({
       suggestedLeagueMembers === undefined
     ) {
       return withInterleaved(
-        <InsetBlock>
-          <FeedEmptyState
-            icon={Gauge}
-            title="Setting up your feed"
-            message="Finding players and leagues to show here."
-          />
-        </InsetBlock>,
+        <FeedEmptyState
+          title="Setting up your feed"
+          message="Finding players and leagues to show here."
+        />,
       );
     }
 
@@ -501,7 +484,8 @@ export function FeedContent({
               userId={user._id}
               username={user.username}
               name={user.displayName}
-              avatarUrl={user.avatarUrl}
+              helmetColor={user.helmetColor}
+              carColor={user.carColor}
               meta={
                 user.sharedLeagueNames.length > 0
                   ? `In ${user.sharedLeagueNames.join(' and ')}`
@@ -528,11 +512,9 @@ export function FeedContent({
 
       if (toFollow === null || toFollow.rows.length === 0) {
         return withInterleaved(
-          <InsetBlock>
-            <FeedEmptyState icon={Gauge} title={title} message={message}>
-              <div className="flex justify-center">{leaderboardLink}</div>
-            </FeedEmptyState>
-          </InsetBlock>,
+          <FeedEmptyState title={title} message={message}>
+            <div className="flex justify-center">{leaderboardLink}</div>
+          </FeedEmptyState>,
         );
       }
 
@@ -556,13 +538,10 @@ export function FeedContent({
     }
 
     return withInterleaved(
-      <InsetBlock>
-        <FeedEmptyState
-          icon={Gauge}
-          title="No recent activity yet"
-          message="The players and leagues in your feed have not posted any new scores yet."
-        />
-      </InsetBlock>,
+      <FeedEmptyState
+        title="No recent activity yet"
+        message="The players and leagues in your feed have not posted any new scores yet."
+      />,
     );
   }
 
@@ -673,7 +652,7 @@ export function FeedContent({
     ) : null;
 
   return withInterleaved(
-    <div className="space-y-0 md:space-y-4">
+    <div className="space-y-4">
       {groups.map((group, index) => {
         const split = startsWeekend[index] ? <WeekendSplit /> : null;
         const afterFirst = index === 0 ? followsNobodyBlock : null;
@@ -729,7 +708,7 @@ export function FeedContent({
         <InlineLoader label="Loading more activity" className="py-6" />
       )}
       {hasMore && !isLoadingMore && (
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center pt-1">
           <Button variant="secondary" size="md" onClick={handleLoadMore}>
             Load more
           </Button>

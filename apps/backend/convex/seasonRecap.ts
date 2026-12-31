@@ -10,7 +10,11 @@ import { calendarRaces, loadNextUpcomingRace } from './lib/calendarRaces';
 import { streamRankedLeaderboardRows } from './lib/leaderboard';
 import { loadStintsForSeason, teamForRound } from './lib/lineups';
 import { getLastRacedSeason, getReportingSeason } from './lib/season';
-import { toUserIdentity } from './lib/userIdentity';
+import {
+  toPlayerColors,
+  toUserIdentity,
+  type UserIdentity,
+} from './lib/userIdentity';
 import { combinedRankWithinRace } from './lib/weekendRank';
 
 /** More rounds than any season has had; the calendar read is bounded by it. */
@@ -90,11 +94,7 @@ export type SeasonRecap = {
   seasonComplete: boolean;
   roundsInSeason: number;
   roundsFinished: number;
-  player: {
-    username?: string;
-    displayName?: string;
-    avatarUrl?: string;
-  };
+  player: UserIdentity;
   /**
    * The headline: the player's row on the season board, Top 5 plus H2H
    * points, as `/leaderboard`, the landing page's final standings and the
@@ -534,11 +534,7 @@ export type OffSeasonRecap = {
    * P1 on the season board (Top 5 plus H2H points, as `/leaderboard` and the
    * landing page's final standings rank it). More than one only on a tie.
    */
-  champions: Array<{
-    userId: Id<'users'>;
-    username?: string;
-    avatarUrl?: string;
-  }>;
+  champions: Array<Omit<UserIdentity, 'displayName'> & { userId: Id<'users'> }>;
   /**
    * The viewer's figures, as their recap page and its share card print them:
    * their place on the same season board the champion tops. Null when they
@@ -607,6 +603,7 @@ export async function loadOffSeasonRecap(
       userId: row.userId,
       username: row.username,
       avatarUrl: row.avatarUrl,
+      ...toPlayerColors(row),
     }));
 
   const { bestWeekend } = recap;

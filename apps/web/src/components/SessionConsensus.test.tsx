@@ -1,12 +1,8 @@
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { SessionConsensusData } from './SessionConsensus';
 import { SessionConsensusSections } from './SessionConsensus';
-
-// The name beside the badge is the driver's display name, which the fixtures
-// set to the code, so the badge itself adds nothing a row assertion needs.
-vi.mock('@/components/DriverBadge', () => ({ DriverBadge: () => null }));
 
 function driver(
   code: string,
@@ -37,50 +33,68 @@ const consensus: SessionConsensusData = {
     driver('ANT', 'Mercedes', [9, 3, 0, 0, 0]),
     driver('LEC', 'Ferrari', [1, 6, 4, 1, 0]),
     driver('VER', 'Red Bull Racing', [1, 0, 1, 1, 1]),
-    driver('NOR', 'McLaren', [0, 1, 2, 4, 2]),
   ].map((row, index) => ({ ...row, consensusPosition: index + 1 })),
 };
 
+const POLE = [
+  {
+    driverId: 'had',
+    code: 'HAD',
+    displayName: 'HAD',
+    team: 'Red Bull Racing',
+  },
+];
+
 function render() {
-  const html = renderToString(
+  const container = document.createElement('div');
+  container.innerHTML = renderToString(
     <SessionConsensusSections
       sessions={[
-        {
-          session: 'quali',
-          consensus,
-          classification: [
-            { driverId: 'nor', code: 'NOR', displayName: 'NOR', team: null },
-          ],
-        },
+        { session: 'quali', consensus, classification: POLE },
+        { session: 'race', consensus },
       ]}
     />,
   );
-  const container = document.createElement('div');
-  container.innerHTML = html;
-  const [p1, top5] = container.querySelectorAll<HTMLElement>(
+  const [quali, race] = container.querySelectorAll<HTMLElement>(
     '[role="tabpanel"] > div',
   );
-  return { p1, top5 };
+  return { quali, race };
 }
 
-function rows(panel: HTMLElement) {
-  return [...panel.querySelectorAll('tbody tr')].map((row) =>
-    row.textContent?.replaceAll(/\s+/g, ' ').trim(),
+/** The accessible list: every number the stacks draw, in words. */
+function facts(panel: HTMLElement) {
+  return [...panel.querySelectorAll('ul.sr-only li')].map(
+    (row) => row.textContent,
   );
+}
+
+function stacks(panel: HTMLElement) {
+  return [...panel.querySelectorAll('ol li')].map((row) => row.textContent);
 }
 
 describe('SessionConsensusSections', () => {
-  it('counts P1 picks, most first, and keeps a pole-sitter nobody picked', () => {
-    const { p1 } = render();
+  it('counts picks, most first, and keeps a pole-sitter nobody picked', () => {
+    const { quali } = render();
 
-    expect(rows(p1)).toEqual(['ANT9', 'LEC1', 'VER1', 'NORPole0']);
+    expect(facts(quali)).toEqual([
+      'ANT: picked by 12 of 12, 9 for P1.',
+      'LEC: picked by 12 of 12, 1 for P1.',
+      'VER: picked by 4 of 12, 1 for P1.',
+      'HAD: picked by 0 of 12, 0 for P1. Finished P1.',
+    ]);
+    // The winner leads the drawing once there is a finishing order.
+    expect(stacks(quali)[0]).toBe('0HADP1');
   });
 
-  it('server-renders both views, showing P1 picks first', () => {
-    const { p1, top5 } = render();
+  it('orders the stacks by picks before there is a result', () => {
+    expect(stacks(render().race)).toEqual(['12ANT', '12LEC', '4VER']);
+  });
 
-    expect(p1.hidden).toBe(false);
-    expect(top5.hidden).toBe(true);
-    expect(rows(top5)[0]).toBe('P1ANT100%');
+  it('server-renders every session, showing the latest', () => {
+    const { quali, race } = render();
+
+    expect(quali.hidden).toBe(true);
+    expect(race.hidden).toBe(false);
+    expect(facts(quali)).toHaveLength(4);
   });
 });

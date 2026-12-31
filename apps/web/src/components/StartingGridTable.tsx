@@ -35,7 +35,7 @@ export type GridNewsLink = (
  * place that decides what counts as one, and both row renderers below call it
  * rather than each matching the string their own way.
  */
-function isPitLaneStart(note?: string): boolean {
+export function isPitLaneStart(note?: string): boolean {
   return /pit lane/i.test(note ?? '');
 }
 
@@ -183,7 +183,7 @@ export function StartingGridTable({
  * behaviour must stay identical between them, or a correction reads
  * differently depending on which surface a reader is on.
  */
-function GridRowNote({
+export function GridRowNote({
   entry,
   newsLink,
   onNoteSelect,
@@ -221,7 +221,7 @@ function GridRowNote({
           : undefined
       }
       aria-label={`Why ${entry.displayName} starts P${entry.position}: ${link.headline}`}
-      className={`gpp-touch-target underline decoration-border-strong underline-offset-4 hover:text-accent ${className}`}
+      className={`gpp-touch-target night-link ${className}`}
     >
       {entry.note}
     </a>

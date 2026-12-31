@@ -1,18 +1,18 @@
-import type { CSSProperties } from 'react';
-
 import { displayTeamName } from '@/lib/display';
 import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 
 import { Flag } from './Flag';
+import { DriverHelmet } from './night/DriverHelmet';
+import { plateStyle } from './night/plateStyle';
+import { PointsBall } from './night/PointsBall';
 import { Tooltip } from './Tooltip';
 
 export { FALLBACK_TEAM_COLOR, TEAM_COLORS };
 
-// Left padding leaves room for the 3px team bar.
 const BADGE_SIZES = {
-  sm: 'h-6 min-w-9 pr-1.5 pl-2 text-xs',
-  md: 'h-8 min-w-11 pr-2.5 pl-3 text-xs',
-  lg: 'h-10 min-w-14 pr-3 pl-3.5 text-sm',
+  sm: 'h-6 min-w-11 px-1 text-xs',
+  md: 'h-8 min-w-13 px-1.5 text-sm',
+  lg: 'h-10 min-w-16 px-2 text-lg',
 } as const;
 
 interface DriverBadgeProps {
@@ -30,13 +30,6 @@ interface DriverBadgeProps {
   size?: 'sm' | 'md' | 'lg';
   /** Show driver number before code */
   showNumber?: boolean;
-  /**
-   * Chip fill. Elevated + hairline is the default (a pick). Sunken is a
-   * published result: the same language as the feed's result cells, and
-   * enough contrast on a `surface` card that elevated-on-surface does not
-   * give.
-   */
-  fill?: 'elevated' | 'sunken';
   /**
    * Mount the tooltip immediately so its flag image is preloaded. Defaults to
    * on whenever a nationality is given, which is right for the handful of
@@ -60,7 +53,7 @@ interface DriverBadgeProps {
 }
 
 /**
- * A team-colored badge showing a driver's 3-letter code.
+ * A driver's code on their team's colour.
  * Used in results tables to visually match picks with actual results.
  */
 
@@ -72,91 +65,47 @@ export function DriverBadge({
   nationality,
   size = 'md',
   showNumber = false,
-  fill = 'elevated',
   prerenderTooltip,
   tooltipFocusable,
   tooltip = true,
 }: DriverBadgeProps) {
-  const color = (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR;
   const hasTooltip =
     tooltip && (displayName || number != null || team || nationality);
 
   const tooltipContent = hasTooltip ? (
-    <div
-      className="gpp-team-bar relative w-max max-w-[min(100vw-2rem,28rem)] rounded-lg border border-border bg-surface"
-      style={{ '--team-colour': color } as CSSProperties}
-    >
-      {/* Driver profile card. The team colour is the 3px bar on the left edge
-          of this container — the number block it used to fill is now plain
-          surface, with the number in mono like every other figure. */}
-      <div className="flex items-stretch">
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 border-r border-border py-3 pl-1">
-          {number != null && (
-            <span className="gpp-mono text-lg leading-none font-medium text-text">
-              {number}
-            </span>
-          )}
-          <span className="gpp-mono text-xs leading-none tracking-label text-text-muted uppercase">
-            {code}
+    <div className="night-panel flex w-max max-w-[min(100vw-2rem,28rem)] items-center gap-3 px-3 py-2.5">
+      <DriverHelmet
+        code={code}
+        team={team}
+        number={number}
+        blink={false}
+        className="w-14 shrink-0"
+      />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          {nationality && <Flag code={nationality} size="sm" />}
+          <span className="text-base font-black whitespace-nowrap text-text">
+            {displayName ?? code}
           </span>
         </div>
-
-        {/* Driver info */}
-        <div className="flex flex-col justify-center gap-1 px-3 py-2">
-          <div className="flex items-center gap-2">
-            {nationality && <Flag code={nationality} size="sm" />}
-            {displayName && (
-              <span className="font-medium whitespace-nowrap text-text">
-                {displayName}
-              </span>
-            )}
-          </div>
-          {team && (
-            // 5px dot, the team colour's only other permitted form.
-            <span className="flex items-center gap-1.5 text-xs text-text-muted">
-              <span className="gpp-team-dot" aria-hidden />
-              {displayTeamName(team)}
-            </span>
-          )}
-        </div>
+        {team && (
+          <span className="text-sm text-text-muted">
+            {displayTeamName(team)}
+          </span>
+        )}
       </div>
-      <span
-        className="absolute top-full left-1/2 -mt-0.25 -translate-x-1/2 border-4 border-transparent border-t-surface"
-        aria-hidden
-      />
     </div>
   ) : null;
 
-  /*
-   * Team colour is confined to a 3px left bar. It used to be the badge's
-   * background with a black scrim over it, which is what made a grid of 22
-   * drivers read as loud: eleven saturated fills competing at full area.
-   * Confined to 3px, the same eleven colours stay legible and the page stays
-   * calm — and the code itself can sit in `--text` at a proper contrast
-   * ratio instead of white-on-whatever-the-team-is.
-   */
-  const classes = [
-    'gpp-team-bar inline-grid place-items-center rounded-sm font-medium tracking-data text-text uppercase',
-    fill === 'sunken'
-      ? 'bg-surface-sunken'
-      : 'border border-border bg-surface-elevated',
-    BADGE_SIZES[size],
-    hasTooltip ? 'cursor-help' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   const badge = (
     <span
-      className={classes}
-      style={{ '--team-colour': color } as CSSProperties}
+      className={`night-plate inline-flex items-center justify-center gap-1 uppercase ${BADGE_SIZES[size]} ${hasTooltip ? 'cursor-help' : ''}`}
+      style={plateStyle(team)}
     >
-      <span className="gpp-mono inline-flex items-center justify-center gap-1 leading-none">
-        {showNumber && number != null && (
-          <span className="leading-none font-normal text-text">{number}</span>
-        )}
-        <span className="leading-none">{code}</span>
-      </span>
+      {showNumber && number != null && (
+        <span className="font-bold tabular-nums">{number}</span>
+      )}
+      <span>{code}</span>
     </span>
   );
 
@@ -181,57 +130,30 @@ export function DriverBadge({
  */
 export function DriverBadgeSkeleton({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const classes = [
-    'inline-flex animate-pulse items-center justify-center rounded-md bg-surface-muted',
-    size === 'sm' ? 'h-6 min-w-9' : 'h-8 min-w-11',
+    'inline-flex animate-pulse items-center justify-center rounded-sm bg-surface-hover',
+    size === 'sm' ? 'h-6 min-w-11' : 'h-8 min-w-13',
   ].join(' ');
 
   return <span className={classes} aria-hidden />;
 }
 
-/** Wraps a DriverBadge with a scoring indicator ring and opacity. */
+/** A DriverBadge with the points the pick scored in a ball on its corner. */
 export function ScoredDriverBadge({
   pickPoints,
   hideDot = false,
   ...driverProps
 }: DriverBadgeProps & { pickPoints?: number; hideDot?: boolean }) {
-  /*
-   * The four result semantics, straight from the scoring bands in
-   * lib/scoring.ts. Fixed meanings across the whole app: violet is an exact
-   * position, green is off by exactly one, amber is in the actual top five but
-   * off by two or more, grey is no points.
-   *
-   * A miss is grey, never red — the only red in this system is a downward
-   * position delta. The previous red ring made every wrong pick read as an
-   * error state rather than as a result.
-   */
-  let ringClass = '';
-  let opacityClass = '';
-
-  if (pickPoints !== undefined) {
-    if (pickPoints === 5) {
-      ringClass = 'ring-1 ring-result-exact';
-    } else if (pickPoints === 3) {
-      ringClass = 'ring-1 ring-result-near';
-    } else if (pickPoints === 1) {
-      ringClass = 'ring-1 ring-result-top5';
-    } else {
-      ringClass = 'ring-1 ring-result-miss';
-      opacityClass = 'opacity-60';
-    }
-  }
-
+  const missed = pickPoints === 0;
   return (
-    <span
-      className={['relative inline-flex rounded-sm', ringClass, opacityClass]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <DriverBadge {...driverProps} />
-      {!hideDot && pickPoints !== undefined && pickPoints >= 3 && (
-        <span
-          className={`absolute -top-1 -right-1 h-2 w-2 rounded-full border border-page ${
-            pickPoints === 5 ? 'bg-result-exact' : 'bg-result-near'
-          }`}
+    <span className="relative inline-flex">
+      <span className={`inline-flex ${missed ? 'opacity-50' : ''}`}>
+        <DriverBadge {...driverProps} />
+      </span>
+      {!hideDot && pickPoints !== undefined && (
+        <PointsBall
+          points={pickPoints}
+          size="xs"
+          className="pointer-events-none absolute -top-2 -right-2"
         />
       )}
     </span>

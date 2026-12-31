@@ -1,8 +1,19 @@
 import type { ReactNode } from 'react';
-import { createElement } from 'react';
 
+import { readableTeamFill } from '../teamColors';
+import {
+  col,
+  e,
+  heavy,
+  helmet,
+  muted,
+  night,
+  plate,
+  row,
+  title,
+  wordmark,
+} from './kit';
 import { colors } from './styles';
-import { brandMark } from './templates';
 
 /**
  * Branded cards for posting *as* Grand Prix Picks, as opposed to the OG cards
@@ -14,16 +25,12 @@ import { brandMark } from './templates';
  * scrolled past, it has no headline attached, and Instagram crops anything
  * taller than 4:5.
  *
- * The composition follows the Dutch GP community-picks card, which is the
- * house pattern for a campaign carried by facts rather than artwork: a mono
- * top strip with the section name in accent, a kicker, a heavy headline, the
- * content block filling the middle, and a hairline over a call to action whose
- * domain is the accent. The Monza roundup slides differ because they compose
+ * The composition: wordmark and section name along the top, the driver, a
+ * heavy yellow headline, the content block filling the middle, and a call to
+ * action above the kerb. The Monza roundup slides differ because they compose
  * over hand-made collage art; without art, that layout leaves the bottom
  * two-thirds of a portrait frame empty.
  */
-
-const e = createElement;
 
 export type SocialCardSize = 'instagram' | 'x';
 
@@ -45,7 +52,8 @@ const SIZES = {
     width: 1080,
     height: 1350,
     pad: 64,
-    headline: 80,
+    helmet: 150,
+    headline: 92,
     standfirst: 30,
     factLabel: 19,
     factValue: 46,
@@ -53,21 +61,22 @@ const SIZES = {
     factsGap: 34,
     // Constrains where the headline breaks rather than how wide it may be.
     // Left to the full frame, the X card orphaned "2030" on its own line.
-    headlineWidth: 900,
+    headlineWidth: 950,
     standfirstWidth: 880,
     footerAlign: 'flex-start' as const,
   },
   x: {
     width: 1600,
     height: 900,
-    pad: 88,
-    headline: 88,
+    pad: 72,
+    helmet: 104,
+    headline: 92,
     standfirst: 33,
     factLabel: 19,
     factValue: 40,
     factsColumn: false,
     factsGap: 72,
-    headlineWidth: 1120,
+    headlineWidth: 1260,
     standfirstWidth: 1100,
     footerAlign: 'flex-end' as const,
   },
@@ -84,17 +93,17 @@ export function getSocialCardDimensions(size: SocialCardSize): {
 }
 
 export interface SocialNewsCard {
-  /** Section name for the top strip, e.g. "Contract news". Set in accent. */
+  /** Section name for the top strip, e.g. "Contract news". */
   eyebrow: string;
   /** The story in one line. Written short: this is set very large. */
   headline: string;
   /** One or two sentences under the headline. */
   standfirst: string;
-  /** Optional driver code + team colour, shown as the system's 3px chip. */
+  /** Optional driver code + team colour, shown as a helmet and code plate. */
   driver?: { code: string; color: string };
   /** Optional kicker beside the chip, e.g. the team name. */
   kicker?: string;
-  /** Up to four label/value pairs. Values are set in mono. */
+  /** Up to four label/value pairs. */
   facts: { label: string; value: string }[];
   /**
    * An optional span-of-years bar. When present it replaces the stacked facts
@@ -118,95 +127,26 @@ export interface SocialNewsCard {
 }
 
 function topStrip(eyebrow: string): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      },
-    },
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          fontSize: 21,
-          fontWeight: 600,
-          fontFamily: 'IBM Plex Mono',
-          color: colors.textMuted,
-        },
-      },
-      e('div', {}, 'Grand Prix Picks /'),
-      e(
-        'div',
-        {
-          style: {
-            color: colors.accent,
-            marginLeft: 10,
-          },
-        },
-        eyebrow,
-      ),
-    ),
-    brandMark(34),
+  return row(
+    { alignItems: 'center', justifyContent: 'space-between' },
+    wordmark(30),
+    heavy(eyebrow, 28),
   );
 }
 
 function driverKicker(
   driver: { code: string; color: string } | undefined,
   kicker: string | undefined,
+  helmetWidth: number,
 ): ReactNode {
   if (!driver && !kicker) {
     return null;
   }
-  return e(
-    'div',
-    { style: { display: 'flex', alignItems: 'center', gap: 16 } },
-    driver
-      ? e(
-          'div',
-          {
-            style: {
-              display: 'flex',
-              height: 44,
-              borderRadius: 2,
-              backgroundColor: colors.surface,
-              border: `1px solid ${colors.border}`,
-            },
-          },
-          e('div', { style: { width: 3, backgroundColor: driver.color } }),
-          e(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                padding: '0 18px',
-                fontSize: 23,
-                fontWeight: 600,
-                letterSpacing: 1.5,
-              },
-            },
-            driver.code,
-          ),
-        )
-      : null,
-    kicker
-      ? e(
-          'div',
-          {
-            style: {
-              display: 'flex',
-              fontSize: 25,
-              fontFamily: 'IBM Plex Mono',
-              color: colors.textMuted,
-            },
-          },
-          kicker,
-        )
-      : null,
+  return row(
+    { alignItems: 'center', gap: 20 },
+    driver ? helmet(driver, helmetWidth) : null,
+    driver ? plate(driver, 40) : null,
+    kicker ? heavy(kicker, 34) : null,
   );
 }
 
@@ -216,43 +156,23 @@ function factBlock(
   compact = false,
   dense = false,
 ): ReactNode {
+  const size = compact
+    ? s.factValue * 0.62
+    : dense
+      ? s.factValue * 0.78
+      : s.factValue;
   return e(
     'div',
     {
       key: fact.label,
       style: {
         display: 'flex',
-        flexDirection: 'column' as const,
+        flexDirection: 'column',
         ...(dense ? { flexBasis: 0, flexGrow: 1, minWidth: 0 } : {}),
       },
     },
-    e(
-      'div',
-      {
-        style: {
-          fontSize: s.factLabel,
-          fontWeight: 600,
-          fontFamily: 'IBM Plex Mono',
-          color: colors.textMuted,
-        },
-      },
-      fact.label,
-    ),
-    e(
-      'div',
-      {
-        style: {
-          fontSize: compact
-            ? s.factValue * 0.62
-            : dense
-              ? s.factValue * 0.78
-              : s.factValue,
-          fontWeight: 600,
-          marginTop: 8,
-        },
-      },
-      fact.value,
-    ),
+    muted(fact.label, s.factLabel + 3),
+    heavy(fact.value, size, { marginTop: 4 }),
   );
 }
 
@@ -274,7 +194,8 @@ function timelineBar(
   s: Size,
 ): ReactNode {
   const span = timeline.to - timeline.from;
-  const railHeight = s.factsColumn ? 18 : 15;
+  const railHeight = s.factsColumn ? 34 : 30;
+  const { fill } = readableTeamFill(timeline.color);
 
   /** A year's position along the axis, as a percentage of its full width. */
   function pct(year: number): number {
@@ -298,7 +219,10 @@ function timelineBar(
           display: 'flex',
           position: 'relative' as const,
           width: '100%',
-          height: railHeight,
+          height: railHeight + 8,
+          border: `4px solid ${colors.ink}`,
+          borderRadius: 12,
+          overflow: 'hidden' as const,
           backgroundColor: colors.surfaceElevated,
         },
       },
@@ -309,7 +233,7 @@ function timelineBar(
           top: 0,
           width: `${pct(timeline.solidTo)}%`,
           height: railHeight,
-          backgroundColor: timeline.color,
+          backgroundColor: fill,
         },
       }),
       e('div', {
@@ -319,12 +243,12 @@ function timelineBar(
           top: 0,
           width: `${100 - pct(timeline.solidTo)}%`,
           height: railHeight,
-          backgroundColor: timeline.color,
+          backgroundColor: fill,
           opacity: 0.32,
         },
       }),
     ),
-    // Marks: a 3px tick at the real year, its figure in mono, its label under.
+    // Marks: a tick at the real year, its figure, its label under.
     e(
       'div',
       {
@@ -332,7 +256,7 @@ function timelineBar(
           display: 'flex',
           position: 'relative' as const,
           width: '100%',
-          height: s.factsColumn ? 122 : 104,
+          height: s.factsColumn ? 128 : 112,
         },
       },
       ...timeline.marks.map((mark) =>
@@ -364,9 +288,8 @@ function timelineBar(
             {
               style: {
                 fontSize: s.factsColumn ? 38 : 33,
-                fontWeight: 600,
-                fontFamily: 'IBM Plex Mono',
-                marginTop: 12,
+                fontWeight: 900,
+                marginTop: 8,
               },
             },
             String(mark.year),
@@ -375,9 +298,7 @@ function timelineBar(
             'div',
             {
               style: {
-                fontSize: s.factLabel - 2,
-                fontWeight: 600,
-                fontFamily: 'IBM Plex Mono',
+                fontSize: s.factLabel + 1,
                 color: colors.textMuted,
                 marginTop: 6,
               },
@@ -397,79 +318,32 @@ export function socialNewsCard(
   const s = SIZES[size];
   const denseFacts = !s.factsColumn && data.facts.length === 4;
 
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        width: s.width,
-        height: s.height,
-        backgroundColor: colors.bg,
-        fontFamily: 'Archivo',
-        color: colors.text,
-        padding: s.pad,
-      },
-    },
+  return night(
+    s,
+    `${s.pad}px ${s.pad}px ${s.pad * 0.6}px`,
     topStrip(data.eyebrow),
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          flex: 1,
-          justifyContent: 'center',
-        },
-      },
-      driverKicker(data.driver, data.kicker),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            fontSize: s.headline,
-            fontWeight: 600,
-            letterSpacing: -2,
-            lineHeight: 1.04,
-            marginTop: 28,
-            maxWidth: s.headlineWidth,
-          },
-        },
-        data.headline,
-      ),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            fontSize: s.standfirst,
-            lineHeight: 1.42,
-            color: colors.textMuted,
-            marginTop: 26,
-            maxWidth: s.standfirstWidth,
-          },
-        },
-        data.standfirst,
-      ),
+    col(
+      { flex: 1, justifyContent: 'center', paddingTop: 12 },
+      driverKicker(data.driver, data.kicker, s.helmet),
+      title(data.headline, s.headline, {
+        marginTop: 28,
+        maxWidth: s.headlineWidth,
+      }),
+      muted(data.standfirst, s.standfirst, {
+        color: colors.text,
+        lineHeight: 1.42,
+        marginTop: 26,
+        maxWidth: s.standfirstWidth,
+      }),
       data.timeline ? timelineBar(data.timeline, s) : null,
       // The facts row is dropped from the wide card whenever a timeline is
-      // shown. 900px does not hold a top strip, kicker, two-line headline,
-      // two-line standfirst, an axis AND a facts row: the block overflowed and
-      // shunted the kicker into the strip above it. The portrait frame has the
-      // room, and on X the same facts are in the post copy anyway.
-      e(
-        'div',
+      // shown: 900px does not hold both, and on X the same facts are in the
+      // post copy anyway.
+      row(
         {
-          style: {
-            display: 'flex',
-            flexDirection:
-              data.timeline || !s.factsColumn
-                ? ('row' as const)
-                : ('column' as const),
-            gap: data.timeline ? 56 : denseFacts ? 44 : s.factsGap,
-            marginTop: data.timeline ? 44 : s.factsColumn ? 56 : 48,
-          },
+          flexDirection: data.timeline || !s.factsColumn ? 'row' : 'column',
+          gap: data.timeline ? 56 : denseFacts ? 44 : s.factsGap,
+          marginTop: data.timeline ? 44 : s.factsColumn ? 56 : 48,
         },
         ...(data.timeline && !s.factsColumn
           ? []
@@ -478,25 +352,10 @@ export function socialNewsCard(
               .map((fact) => factBlock(fact, s, !!data.timeline, denseFacts))),
       ),
     ),
-    // The system's one hairline, then the call to action. The domain is the
-    // accent here rather than the eyebrow's, so each card spends chartreuse
-    // twice: once naming the section, once on the thing to go and do.
-    e('div', {
-      style: { height: 1, backgroundColor: colors.border, marginBottom: 26 },
-    }),
-    e(
-      'div',
-      { style: { display: 'flex', justifyContent: s.footerAlign } },
-      e(
-        'div',
-        { style: { display: 'flex', fontSize: 27, fontWeight: 600 } },
-        e('div', {}, 'Make your picks at'),
-        e(
-          'div',
-          { style: { color: colors.accent, marginLeft: 10 } },
-          'GrandPrixPicks.com',
-        ),
-      ),
+    row(
+      { justifyContent: s.footerAlign, gap: 10 },
+      heavy('Make your picks at', 30),
+      heavy('GrandPrixPicks.com', 30, { color: colors.accent }),
     ),
   );
 }

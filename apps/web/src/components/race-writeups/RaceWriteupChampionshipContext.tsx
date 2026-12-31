@@ -98,7 +98,7 @@ export function RaceWriteupChampionshipContext({
   const decided = pointsLeft !== null && gap > pointsLeft;
 
   return (
-    <section className="py-8 sm:py-16" aria-labelledby="championship-context">
+    <section aria-labelledby="championship-context">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           <h2
@@ -107,7 +107,7 @@ export function RaceWriteupChampionshipContext({
           >
             Championship standings
           </h2>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p className="gpp-reading-copy mt-4">
             {decided ? (
               <>
                 {leader.displayName} has won the {championship.season}{' '}
@@ -140,8 +140,8 @@ export function RaceWriteupChampionshipContext({
             ) : null}
           </p>
           {pendingRaces.length > 3 ? (
-            <details className="mt-3 text-sm text-text-muted">
-              <summary className="min-h-11 cursor-pointer content-center rounded-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <details className="mt-3">
+              <summary className="min-h-11 cursor-pointer content-center font-bold">
                 Unscored rounds
               </summary>
               <ul className="mt-2 space-y-2">
@@ -155,16 +155,16 @@ export function RaceWriteupChampionshipContext({
           ) : null}
           <Link
             to="/f1-standings"
-            className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+            className="night-link mt-4 inline-flex min-h-11 items-center gap-1.5"
           >
             View full {championship.season} standings{' '}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-        <div className="border border-border bg-surface">
-          <div className="flex justify-between border-b border-border px-4 py-3">
-            <h3 className="font-title font-medium text-text">Drivers</h3>
-            <span className="gpp-mono text-xs text-text-muted">
+        <div>
+          <div className="flex items-baseline justify-between gap-3 pb-2">
+            <h3 className="text-xl font-black">Drivers</h3>
+            <span className="text-sm font-bold text-text-muted">
               After {championship.roundsScored}{' '}
               {championship.roundsScored === 1 ? 'round' : 'rounds'}
             </span>
@@ -173,9 +173,9 @@ export function RaceWriteupChampionshipContext({
             {drivers.map((driver) => (
               <li
                 key={driver.driverId}
-                className="grid grid-cols-[1.25rem_auto_1fr_auto] items-center gap-2 border-b border-border/60 px-4 py-2.5 last:border-b-0"
+                className="grid grid-cols-[1.25rem_auto_1fr_auto] items-center gap-3 border-t-3 border-rd-rule py-2"
               >
-                <span className="gpp-mono text-sm text-text-muted">
+                <span className="font-black tabular-nums">
                   {driver.position}
                 </span>
                 <DriverBadge
@@ -189,16 +189,16 @@ export function RaceWriteupChampionshipContext({
                 />
                 {/* Wraps rather than truncates: with text spacing raised
                     (WCAG 1.4.12) at 320px, an ellipsis cut most names. */}
-                <span className="min-w-0 text-sm wrap-break-word text-text">
+                <span className="min-w-0 wrap-break-word">
                   {driver.displayName}
                 </span>
-                <span className="gpp-mono text-sm text-text">
+                <span className="font-black whitespace-nowrap tabular-nums">
                   {driver.points} pts
                 </span>
               </li>
             ))}
           </ol>
-          <p className="border-t border-border px-4 py-3 text-xs leading-5 text-text-muted">
+          <p className="border-t-3 border-rd-rule pt-3 text-sm text-text-muted">
             Scored through round {championship.roundsScored}
             {championship.lastUpdated
               ? `, updated ${reviewedStamp(championship.lastUpdated)}`

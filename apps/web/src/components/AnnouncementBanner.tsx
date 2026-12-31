@@ -69,13 +69,9 @@ export function AnnouncementBanner() {
       role="status"
       aria-live="polite"
       data-testid="announcement-banner"
-      className="flex items-center justify-center gap-2.5 border-b border-accent/25 bg-accent-muted/40 px-4 py-2.5 text-sm text-text"
+      className="flex items-center justify-center gap-2.5 border-b-4 border-ink bg-text px-4 py-2 text-sm font-medium text-ink"
     >
-      <Megaphone
-        size={16}
-        aria-hidden="true"
-        className="shrink-0 text-accent"
-      />
+      <Megaphone size={20} aria-hidden="true" className="shrink-0" />
       <p className="min-w-0 whitespace-pre-line">
         {announcement.message}
         {cta?.to ? (
@@ -83,7 +79,7 @@ export function AnnouncementBanner() {
             {' '}
             <Link
               to={cta.to}
-              className="font-medium text-accent underline underline-offset-2"
+              className="font-bold underline decoration-2 underline-offset-2"
             >
               {cta.label}
             </Link>
@@ -94,9 +90,9 @@ export function AnnouncementBanner() {
         type="button"
         onClick={handleDismiss}
         aria-label="Dismiss announcement"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-ink/10 pointer-coarse:h-11 pointer-coarse:w-11"
       >
-        <X size={16} aria-hidden="true" />
+        <X size={20} strokeWidth={3} aria-hidden="true" />
       </button>
     </div>
   );

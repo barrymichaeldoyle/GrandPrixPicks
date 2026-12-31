@@ -123,7 +123,7 @@ const body = {
 
 const container = {
   backgroundColor: email.surface,
-  borderRadius: '4px',
+  borderRadius: '16px',
   border: `1px solid ${email.border}`,
   margin: '40px auto',
   padding: '32px',
@@ -138,7 +138,7 @@ const logoRow = {
 const logoIcon = {
   display: 'inline-block',
   verticalAlign: 'middle',
-  borderRadius: '4px',
+  borderRadius: '6px',
 };
 
 const brandText = {
@@ -177,11 +177,11 @@ const text = {
 
 const button = {
   backgroundColor: email.accent,
-  borderRadius: '2px',
+  borderRadius: '12px',
   color: email.textOnAccent,
   display: 'inline-block',
   fontSize: '16px',
-  fontWeight: '600' as const,
+  fontWeight: '700' as const,
   padding: '12px 24px',
   textDecoration: 'none',
   marginTop: '12px',

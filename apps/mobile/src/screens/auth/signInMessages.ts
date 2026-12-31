@@ -101,10 +101,30 @@ export function emailCodeSecondFactor(
       }>
     | null
     | undefined,
-): { emailAddressId: string; safeIdentifier?: string } | null {
+): EmailCodeFactor | null {
   if (status !== 'needs_client_trust' && status !== 'needs_second_factor') {
     return null;
   }
+  return emailCodeFirstFactor(factors);
+}
+
+type EmailCodeFactor = { emailAddressId: string; safeIdentifier?: string };
+
+/**
+ * The emailed code as the way in, instead of a password. Accounts made on the
+ * web with an email and a code have no password, so this is the only email
+ * sign-in they can use.
+ */
+export function emailCodeFirstFactor(
+  factors:
+    | ReadonlyArray<{
+        strategy: string;
+        emailAddressId?: string;
+        safeIdentifier?: string;
+      }>
+    | null
+    | undefined,
+): EmailCodeFactor | null {
   const factor = factors?.find(
     (f) => f.strategy === 'email_code' && !!f.emailAddressId,
   );
@@ -114,6 +134,12 @@ export function emailCodeSecondFactor(
         safeIdentifier: factor.safeIdentifier,
       }
     : null;
+}
+
+/** Clerk refusing a password because the account was made without one. */
+export function accountHasNoPassword(err: unknown): boolean {
+  const e = err as { errors?: Array<{ code?: string }> };
+  return e?.errors?.[0]?.code === 'strategy_for_user_invalid';
 }
 
 /**

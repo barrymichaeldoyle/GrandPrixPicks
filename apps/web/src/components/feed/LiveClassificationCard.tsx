@@ -7,7 +7,7 @@ import {
 } from '@grandprixpicks/shared/liveSessionBoard';
 import { PRACTICE_SESSION_LABELS } from '@grandprixpicks/shared/practice';
 
-import { DriverBadge } from '@/components/DriverBadge';
+import { CodePlate } from '@/components/night/CodePlate';
 import {
   CompactColumns,
   CompactPracticeRow,
@@ -85,23 +85,17 @@ function KnockoutRow({
   entries: LiveEntry[];
 }) {
   return (
-    <div className="border-t border-border px-4 py-2.5">
-      <h3 className="text-xs font-medium text-text-muted">{label}</h3>
+    <div className="border-t border-ink px-4 py-3">
+      <h3 className="font-black">{label}</h3>
       <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1.5">
         {entries.map((entry) => (
           <li key={entry.driverNumber} className="flex items-center gap-1.5">
-            <span className="gpp-mono text-xs font-semibold text-text-muted">
-              P{entry.position}
+            <span className="text-sm font-bold text-text-soft tabular-nums">
+              {entry.position}
             </span>
-            <DriverBadge
-              code={entry.code}
-              displayName={entry.displayName}
-              team={entry.team ?? undefined}
-              number={entry.driverNumber}
-              size="sm"
-              fill="sunken"
-              prerenderTooltip={false}
-            />
+            <span title={entry.displayName} className="inline-flex">
+              <CodePlate code={entry.code} team={entry.team} size="sm" />
+            </span>
           </li>
         ))}
       </ul>
@@ -120,8 +114,7 @@ function KnockoutRow({
  * above a practice block built the other way.
  *
  * What is different is the one thing that actually differs: this order is not
- * final. That is the accent dot beside the session name, and the line under
- * the rows.
+ * final. That is the red dot beside "Live", and the line under the rows.
  */
 export function LiveClassificationCard() {
   const live = useQuery(api.liveClassification.current, {});
@@ -150,25 +143,25 @@ export function LiveClassificationCard() {
     <section
       aria-labelledby="dashboard-live-heading"
       data-testid="dashboard-live"
-      className="overflow-hidden border-y border-border/80 bg-surface max-md:-mx-4 max-md:pt-2 md:rounded-sm md:border"
+      className="night-panel overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-ink px-4 py-3">
         <h2
           id="dashboard-live-heading"
-          className="text-xs font-medium text-accent"
+          className="text-xl leading-tight font-black"
         >
           {label}
           {segment ? (
-            <span className="ml-1.5 text-text-muted">{segment}</span>
+            <span className="ml-2 text-text-soft">{segment}</span>
           ) : null}
         </h2>
-        <p className="flex items-center gap-1.5 text-xs font-medium text-accent">
+        <p className="flex items-center gap-2 font-black">
           {/* The one mark that says this order is still moving. `motion-safe`
               because a pulsing dot beside live figures is exactly what someone
               who asked for reduced motion did not want. */}
           <span
             aria-hidden
-            className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-pulse"
+            className="size-2.5 rounded-full bg-racing-red motion-safe:animate-pulse"
           />
           Live
         </p>
@@ -180,7 +173,6 @@ export function LiveClassificationCard() {
           <CompactPracticeRow
             entry={entry}
             size="md"
-            fill="sunken"
             gutter="card"
             figure={racing ? gapFor.get(entry.driverNumber) : undefined}
           />
@@ -193,7 +185,7 @@ export function LiveClassificationCard() {
           entries={group.entries}
         />
       ))}
-      <p className="px-4 py-2 text-xs text-text-muted">
+      <p className="border-t border-ink px-4 py-3 text-sm text-text-muted">
         Live timing can change, including after the flag.
       </p>
     </section>

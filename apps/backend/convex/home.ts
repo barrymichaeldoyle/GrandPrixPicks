@@ -26,7 +26,7 @@ import {
 import { loadActiveSnapshot } from './liveScoring';
 import { loadPracticeResultsForRace } from './practiceResults';
 import { loadCurrentWeekend } from './races';
-import { toUserIdentity } from './lib/userIdentity';
+import { toPlayerColors, toUserIdentity } from './lib/userIdentity';
 import { loadMe } from './users';
 import { loadRosterWithConstructorPoints } from './drivers';
 import { loadNewsHeadlines } from './raceNews';
@@ -325,6 +325,7 @@ export const getHomePageData = query({
           userId: row.userId,
           username: identity.username ?? ANONYMOUS_NAME,
           avatarUrl: identity.avatarUrl,
+          ...toPlayerColors(identity),
           points: row.points,
         };
       }),
@@ -361,6 +362,7 @@ export const getHomePageData = query({
                 userId: row.userId,
                 username: row.username ?? ANONYMOUS_NAME,
                 avatarUrl: row.avatarUrl,
+                ...toPlayerColors(row),
                 points: row.top5Points + row.h2hPoints,
               })),
           }

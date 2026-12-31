@@ -1,3 +1,4 @@
+import type { PodiumDriver } from '../../components/night/Podium';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import type { ConvexDoc, ConvexId } from '../../integrations/convex/api';
 
@@ -37,4 +38,29 @@ export function getSessionLockAt(
     sprint: race.sprintLockAt,
     race: race.predictionLockAt,
   }[session];
+}
+
+/** A Top 5 as the podium draws it, in order. */
+export function podiumDrivers(
+  picks: ReadonlyArray<string> | null | undefined,
+  drivers: ReadonlyArray<{
+    _id: string;
+    code: string;
+    team?: string | null;
+    nationality?: string | null;
+  }>,
+): PodiumDriver[] {
+  const byId = new Map(drivers.map((driver) => [driver._id, driver]));
+  return (picks ?? []).flatMap((id) => {
+    const driver = byId.get(id);
+    return driver
+      ? [
+          {
+            code: driver.code,
+            team: driver.team,
+            nationality: driver.nationality,
+          },
+        ]
+      : [];
+  });
 }

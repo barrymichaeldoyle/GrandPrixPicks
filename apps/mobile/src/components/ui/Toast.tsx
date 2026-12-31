@@ -37,37 +37,13 @@ type ToastProps = {
   aboveTabBar?: boolean;
 };
 
-const VARIANT_STYLES: Record<
+const VARIANT_ICONS: Record<
   ToastVariant,
-  {
-    bg: string;
-    border: string;
-    fg: string;
-    icon: React.ComponentProps<typeof Ionicons>['name'];
-    className: string;
-  }
+  { fg: string; icon: React.ComponentProps<typeof Ionicons>['name'] }
 > = {
-  success: {
-    bg: colors.successMuted,
-    border: 'rgba(52, 211, 153, 0.6)',
-    fg: colors.success,
-    icon: 'checkmark-circle',
-    className: 'border-success/60 bg-success-muted',
-  },
-  error: {
-    bg: 'rgba(248, 113, 113, 0.18)',
-    border: 'rgba(248, 113, 113, 0.6)',
-    fg: colors.error,
-    icon: 'alert-circle',
-    className: 'border-error/60 bg-error/20',
-  },
-  info: {
-    bg: colors.accentMuted,
-    border: colors.accent,
-    fg: colors.accent,
-    icon: 'information-circle',
-    className: 'border-accent bg-accent-muted',
-  },
+  success: { fg: colors.success, icon: 'checkmark-circle' },
+  error: { fg: colors.error, icon: 'alert-circle' },
+  info: { fg: colors.accent, icon: 'information-circle' },
 };
 
 /**
@@ -118,7 +94,7 @@ export function Toast({
   if (!state) {
     return null;
   }
-  const variant = VARIANT_STYLES[state.variant];
+  const variant = VARIANT_ICONS[state.variant];
 
   return (
     <View
@@ -133,14 +109,13 @@ export function Toast({
       }}
     >
       <AnimatedView
-        className={`flex-row items-center gap-2.5 rounded-lg border px-3.5 py-2.5 ${variant.className}`}
+        className={`flex-row items-center gap-2.5 rounded-lg border-4 border-ink bg-panel px-3.5 py-3`}
         style={containerStyle}
       >
-        <Ionicons color={variant.fg} name={variant.icon} size={18} />
+        <Ionicons color={variant.fg} name={variant.icon} size={22} />
         <Text
-          className="flex-1 text-[13px] font-bold"
+          className="text-foreground flex-1 text-[16px] leading-[21px] font-bold"
           numberOfLines={2}
-          style={{ color: variant.fg }}
         >
           {state.message}
         </Text>

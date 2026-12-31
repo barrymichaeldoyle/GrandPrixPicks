@@ -1,12 +1,10 @@
 import type { StyleProp, TextStyle } from 'react-native';
 
-import { useTypography } from '../../theme/typography';
 import { Text } from '../../tw';
 
 /**
- * Numeral — broadcast-style typography for any numeric value in the app.
- * Uses IBM Plex Mono for emphasis variants, tabular figures everywhere so
- * columns align. Treat strings as "presentational numerals" too (e.g. "P1", "#3", "5 pts").
+ * Numeral — any numeric value in the app, in the heavy face with tabular figures so
+ * columns align (`src/tw` sets both). Treat strings as "presentational numerals" too (e.g. "P1", "#3", "5 pts").
  */
 
 type NumeralVariant =
@@ -30,19 +28,11 @@ export function Numeral({
   tone = 'default',
   style,
 }: NumeralProps) {
-  const { numeralFontFamily, displayFontFamily } = useTypography();
-  const fontFamily =
-    variant === 'display'
-      ? displayFontFamily
-      : variant === 'large'
-        ? numeralFontFamily
-        : undefined;
-
   return (
     <Text
-      className={`${variantClasses[variant]} ${toneClasses[tone]}`}
+      className={`font-black ${variantClasses[variant]} ${toneClasses[tone]}`}
       maxFontSizeMultiplier={variantMaxScale[variant]}
-      style={[fontFamily ? { fontFamily } : null, style]}
+      style={style}
     >
       {children}
     </Text>
@@ -52,17 +42,17 @@ export function Numeral({
 const toneClasses: Record<NumeralTone, string> = {
   default: 'text-foreground',
   muted: 'text-muted',
-  accent: 'text-accent-hover',
+  accent: 'text-accent',
   gain: 'text-success',
   loss: 'text-error',
   warning: 'text-warning',
 };
 
 const variantClasses: Record<NumeralVariant, string> = {
-  display: 'text-[56px] leading-[64px]',
-  large: 'text-[22px] leading-[26px]',
-  body: 'text-base font-semibold',
-  small: 'text-sm font-bold',
+  display: 'text-[56px] leading-[62px] tracking-tight',
+  large: 'text-[24px] leading-[28px]',
+  body: 'text-[17px]',
+  small: 'text-[14px]',
 };
 
 /**

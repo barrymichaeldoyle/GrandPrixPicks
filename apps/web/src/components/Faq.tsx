@@ -21,12 +21,12 @@ export function FaqItem({
   const questionId = useId();
 
   return (
-    <div className="overflow-hidden border-b border-border/60 last:border-b-0">
+    <div className="overflow-hidden border-b border-border last:border-b-0">
       <h3>
         <button
           id={questionId}
           type="button"
-          className="flex w-full items-center gap-2 rounded-lg px-1 py-4 text-left text-base font-semibold text-text transition-colors hover:bg-surface/45 hover:text-accent sm:gap-3 sm:px-3 sm:py-5 sm:text-lg"
+          className="flex w-full items-center gap-3 py-4 text-left text-lg leading-snug font-bold text-text sm:py-5 sm:text-xl"
           aria-expanded={isOpen}
           aria-controls={contentId}
           onClick={() => setIsOpen((open) => !open)}
@@ -36,7 +36,8 @@ export function FaqItem({
           )}
           <span className="min-w-0 flex-1">{question}</span>
           <ChevronDown
-            className={`h-5 w-5 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            strokeWidth={3}
+            className={`h-6 w-6 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
         </button>
@@ -54,13 +55,7 @@ export function FaqItem({
         }`}
       >
         <div className="overflow-hidden">
-          <div
-            className={
-              Icon ? 'px-1 pb-5 sm:px-3 sm:pl-11' : 'px-1 pb-5 sm:px-3'
-            }
-          >
-            {children}
-          </div>
+          <div className={`pb-6 ${Icon ? 'sm:pl-8' : ''}`}>{children}</div>
         </div>
       </div>
     </div>

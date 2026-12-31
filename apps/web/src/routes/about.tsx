@@ -2,7 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
 
-import { PageHeader } from '@/components/PageHeader';
+import { READING_PROSE } from '@/components/reading/readingClasses';
+import { ReadingHeader } from '@/components/reading/ReadingHeader';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import {
   breadcrumbSchema,
   organizationSchema,
@@ -49,18 +51,14 @@ export const Route = createFileRoute('/about')({
 
 function AboutPage() {
   return (
-    <div className="min-h-screen bg-page">
-      <div className="mx-auto max-w-3xl px-4 py-6">
-        <PageHeader
-          title="About Grand Prix Picks"
-          subtitle="An independent Formula 1 prediction game, built and run by one person."
-        />
-
-        <section className="mt-2 border-t border-border pt-8">
-          <h2 className="font-title text-2xl font-semibold text-text">
-            What this is
-          </h2>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+    <div className="min-h-screen">
+      <ReadingHeader title="About Grand Prix Picks">
+        An independent Formula 1 prediction game, built and run by one person.
+      </ReadingHeader>
+      <ReadingSurface className={`max-w-3xl ${READING_PROSE}`}>
+        <section>
+          <h2>What this is</h2>
+          <p>
             Grand Prix Picks is a free prediction game for Formula 1 race
             weekends. You rank the five drivers you expect to finish at the
             front of each session, choose who will finish ahead in each team,
@@ -68,24 +66,21 @@ function AboutPage() {
             across the season on a global leaderboard and in any private leagues
             you join.
           </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p>
             There is no gambling here and no real-money betting of any kind. You
             cannot stake money on an outcome, and there is nothing to cash out.
             The game is free to play in full.
           </p>
         </section>
 
-        <section className="mt-10 border-t border-border pt-8">
-          <h2 className="font-title text-2xl font-semibold text-text">
-            Who makes it
-          </h2>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+        <section>
+          <h2>Who makes it</h2>
+          <p>
             Grand Prix Picks is built and maintained by{' '}
             <a
               href={siteConfig.author.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-accent hover:underline"
             >
               {siteConfig.author.name}
             </a>
@@ -93,7 +88,7 @@ function AboutPage() {
             settle arguments with friends about who would finish where, and grew
             into a full season-long game with leagues and head-to-head picks.
           </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p>
             It is operated by Barry Michael Doyle Software Solutions (Pty) Ltd.
             Grand Prix Picks is an independent fan site, not endorsed by Formula
             1, the FIA or any Formula 1 team. Team and driver names are used for
@@ -103,54 +98,37 @@ function AboutPage() {
           </p>
         </section>
 
-        <section className="mt-10 border-t border-border pt-8">
-          <h2 className="font-title text-2xl font-semibold text-text">
-            Where the results come from
-          </h2>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+        <section>
+          <h2>Where the results come from</h2>
+          <p>
             Every session is scored against the official FIA classification
             rather than the order cars crossed the line. That distinction
             matters: post-race penalties change the classification, and when
             they do, affected sessions are rescored so that the game reflects
             the result that actually counts for the championship.
           </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p>
             Published results are automatically reconciled against timing data
             after each session to catch late amendments. The full policy,
             including how grid penalties are handled differently from post-race
             penalties, is written up on the{' '}
-            <Link
-              to="/results-policy"
-              className="font-medium text-accent hover:underline"
-            >
-              results and penalties page
-            </Link>
-            .
+            <Link to="/results-policy">results and penalties page</Link>.
           </p>
         </section>
 
-        <section className="mt-10 border-t border-border pt-8">
-          <h2 className="font-title text-2xl font-semibold text-text">
-            Getting in touch
-          </h2>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
-            The quickest route is the{' '}
-            <Link
-              to="/support"
-              className="font-medium text-accent hover:underline"
-            >
-              support form
-            </Link>
-            , which goes straight to me. If something has been scored wrongly,
+        <section>
+          <h2>Getting in touch</h2>
+          <p>
+            The quickest route is the <Link to="/support">support form</Link>,
+            which goes straight to me. If something has been scored wrongly,
             include the race and session and I will look at it.
           </p>
-          <p className="gpp-reading-copy mt-4 text-text-muted">
+          <p>
             You can also find the game on{' '}
             <a
               href={siteConfig.social.x.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-accent hover:underline"
             >
               {siteConfig.social.x.handle} on X
             </a>
@@ -159,7 +137,6 @@ function AboutPage() {
               href={siteConfig.social.instagram.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-accent hover:underline"
             >
               {siteConfig.social.instagram.handle} on Instagram
             </a>
@@ -168,16 +145,14 @@ function AboutPage() {
               href={siteConfig.social.reddit.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-accent hover:underline"
             >
               {siteConfig.social.reddit.name}
             </a>
             .
           </p>
         </section>
-
-        <PicksCallToAction className="mt-12" placement="about" />
-      </div>
+      </ReadingSurface>
+      <PicksCallToAction className="px-4 py-12" placement="about" />
     </div>
   );
 }

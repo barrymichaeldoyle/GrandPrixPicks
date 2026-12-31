@@ -763,7 +763,7 @@ export async function loadPracticeResultsForRace(
     ? await loadStintsForSeason(ctx, race.season)
     : new Map<string, Stint[]>();
   const numberToDriver = race
-    ? driverNumbersForRound(drivers, stints, race.round)
+    ? driverNumbersForRound(drivers, stints, race.round, race.season)
     : new Map<number, Id<'drivers'>>();
   const canonicalNumbers = new Set(numberToDriver.keys());
   // The roster's team name, not OpenF1's. A stored row carries OpenF1's
@@ -873,6 +873,7 @@ export const getPracticeSessionSummariesForRace = query({
         drivers,
         await loadStintsForSeason(ctx, race.season),
         race.round,
+        race.season,
       ).keys(),
     );
 

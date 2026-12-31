@@ -1,12 +1,9 @@
 import { RankDelta } from '@/components/RankDelta';
-import { StandingsTableFrame } from '@/components/standings/StandingsTableFrame';
-import { displayTeamName } from '@/lib/display';
+import {
+  StandingsTableFrame,
+  TeamCell,
+} from '@/components/standings/StandingsTableFrame';
 import { gapLabel, type ConstructorRow } from '@/lib/standings';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
-
-function teamColor(team: string): string {
-  return TEAM_COLORS[team] || FALLBACK_TEAM_COLOR;
-}
 
 /** The constructors' championship table, columns matched to the drivers'. */
 export function ConstructorStandingsTable({
@@ -20,7 +17,7 @@ export function ConstructorStandingsTable({
 }) {
   return (
     <StandingsTableFrame label={`${season} constructors' championship table`}>
-      <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
+      <table className="night-table w-full min-w-[18rem] table-fixed text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Constructors' Championship standings after
           round {roundsScored}, with each team's position change since the
@@ -28,11 +25,14 @@ export function ConstructorStandingsTable({
           leader.
         </caption>
         <thead>
-          <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
-            <th scope="col" className="w-9 px-2 py-2.5 sm:w-14 sm:px-3">
+          <tr className="text-left text-xs font-bold text-text-muted">
+            <th scope="col" className="w-11 px-2 py-2.5 sm:w-14 sm:px-3">
               Pos
             </th>
-            <th scope="col" className="w-10 px-2 py-2.5 sm:w-16">
+            <th
+              scope="col"
+              className="hidden w-10 px-2 py-2.5 sm:w-16 @min-[24rem]:table-cell"
+            >
               <span aria-hidden>+/−</span>
               <span className="sr-only">
                 Position change since the previous round
@@ -72,29 +72,18 @@ export function ConstructorStandingsTable({
           {constructors.map((team) => {
             const gap = team.gapToLeader;
             return (
-              <tr key={team.team} className="border-t border-border/70">
-                <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
+              <tr key={team.team}>
+                <td className="gpp-mono px-2 py-2.5 text-base font-black text-text-soft sm:px-3 sm:text-lg">
                   {team.position}
                 </td>
-                <td className="px-2 py-2.5">
+                <td className="hidden px-2 py-2.5 @min-[24rem]:table-cell">
                   <RankDelta delta={team.positionChange} />
                 </td>
                 <th
                   scope="row"
                   className="px-2 py-2.5 text-left font-normal sm:px-3"
                 >
-                  <span className="flex items-center gap-2.5">
-                    {/* Same 3px of team colour the driver badges carry, so the
-                        two tables read as one system. */}
-                    <span
-                      aria-hidden
-                      className="h-6 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: teamColor(team.team) }}
-                    />
-                    <span className="font-medium text-text">
-                      {displayTeamName(team.team)}
-                    </span>
-                  </span>
+                  <TeamCell team={team.team} />
                 </th>
                 <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted sm:table-cell">
                   {team.wins}
@@ -102,7 +91,7 @@ export function ConstructorStandingsTable({
                 <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted sm:table-cell">
                   {team.podiums}
                 </td>
-                <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
+                <td className="gpp-mono px-2 py-2.5 text-right text-base font-black text-text sm:px-3 sm:text-lg">
                   {team.points}
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right text-text-muted sm:px-3">

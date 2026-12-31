@@ -41,7 +41,7 @@ export function NotificationBell({
         count > 0 ? (
           <span
             aria-hidden
-            className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-0.5 text-xs leading-none font-semibold text-text-on-accent"
+            className="absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-ink bg-error px-1 text-xs leading-none font-black text-ink"
           >
             {badgeText}
           </span>

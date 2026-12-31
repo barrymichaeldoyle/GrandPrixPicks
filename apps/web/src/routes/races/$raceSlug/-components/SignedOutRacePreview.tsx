@@ -2,7 +2,7 @@ import type { Doc } from '@convex-generated/dataModel';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 
-import { DriverBadge } from '@/components/DriverBadge';
+import { CodePlate } from '@/components/night/CodePlate';
 import { pickPool, type RosterDriver } from '@/lib/roster';
 import { PICKS_ANCHOR, useRegisterPicksAnchor } from '@/lib/picksAnchor';
 import {
@@ -15,42 +15,31 @@ import { WeekendPickEntry } from './WeekendPickEntry';
 type DriverRecord = RosterDriver;
 
 /**
- * The signed-out view of an upcoming race. Search engines and first-time
- * visitors never boot Clerk's client SDK, so this gives that audience real,
- * crawlable content (the driver grid) plus a single, obvious way to start
- * playing. It renders entirely from loader data so it appears in the
- * server-rendered HTML.
+ * The signed-out way into an open race. It renders from loader data, so it is
+ * in the server-rendered HTML.
  *
- * The primary CTA opens the Top 5 picker directly (try-before-signup): visitors
- * build their picks first and only sign in to save them. A secondary link keeps
- * returning users one tap from signing in.
+ * The button opens the Top 5 picker directly (try-before-signup): visitors
+ * build their picks first and only sign in to save them. The link under it
+ * keeps returning players one tap from signing in.
  *
- * That secondary link goes through `requestSignIn`, not Clerk's `SignInButton`:
+ * That link goes through `requestSignIn`, not Clerk's `SignInButton`:
  * `/races/*` is a Clerk-free route, so there is no provider on the page for a
  * Clerk component to find and mounting one threw the whole route into the error
- * boundary for exactly the audience this preview exists to serve.
+ * boundary for exactly the audience this exists to serve.
  */
 export function SignedOutRacePreview({
   race,
-  drivers,
   onStartPicks,
 }: {
   race: Doc<'races'>;
-  drivers: DriverRecord[];
   onStartPicks: () => void;
 }) {
-  // The roster arrives with `includeNotRacing`, so a driver who has lost the
-  // seat for this round is in it, carrying `drivers.team` (their *current*
-  // team) as a fallback. That is right for resolving a saved pick and wrong
-  // here: this strip is who is in a car, and unfiltered it put Verstappen,
-  // Hadjar and Lawson in the same Red Bull for Madrid.
-  const teams = groupByTeam(pickPool(drivers));
   const { requestSignIn } = useClerkRuntimeControl();
   const warmHandlers = useClerkWarmHandlers();
   useRegisterPicksAnchor();
 
   return (
-    <div id={PICKS_ANCHOR} tabIndex={-1} className="space-y-2">
+    <div id={PICKS_ANCHOR} tabIndex={-1}>
       <WeekendPickEntry
         race={race}
         onStartPicks={onStartPicks}
@@ -59,63 +48,64 @@ export function SignedOutRacePreview({
             type="button"
             {...warmHandlers}
             onClick={() => requestSignIn()}
-            className="min-h-11 text-sm font-medium text-[#1738aa] underline-offset-2 hover:underline"
+            className="min-h-11 text-base font-bold text-text-soft underline-offset-4 hover:underline"
           >
             Already playing? Sign in
           </button>
         }
       />
-
-      {drivers.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-text-muted hover:text-text [&::-webkit-details-marker]:hidden">
-            {race.season} driver grid
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className="group-open:rotate-180"
-            />
-          </summary>
-          {/* Flat rows on the page background: a card per team holding
-              bordered driver chips was two nested borders and ran a
-              thousand pixels tall on a phone. */}
-          <ul className="grid grid-cols-1 border-t border-border sm:grid-cols-2 sm:gap-x-8">
-            {teams.map(({ team, drivers: teamDrivers }) => (
-              <li
-                key={team}
-                className="flex items-center justify-between gap-3 border-b border-border py-2"
-              >
-                <span className="min-w-0 truncate text-sm text-text-muted">
-                  {team}
-                </span>
-                <span className="flex shrink-0 gap-2">
-                  {teamDrivers.map((driver) => (
-                    <DriverBadge
-                      key={driver._id}
-                      code={driver.code}
-                      team={driver.team}
-                      displayName={driver.displayName}
-                      number={driver.number}
-                      nationality={driver.nationality}
-                      size="md"
-                    />
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-text-muted">
-            <Link
-              to="/f1-standings"
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
-              See the {race.season} F1 championship standings
-            </Link>
-            .
-          </p>
-        </details>
-      )}
     </div>
+  );
+}
+
+/** Who is racing, by team, for a visitor who has not picked yet. */
+export function SeasonDriverGrid({
+  season,
+  drivers,
+}: {
+  season: number;
+  drivers: DriverRecord[];
+}) {
+  if (drivers.length === 0) {
+    return null;
+  }
+  // The roster arrives with `includeNotRacing`, so a driver who has lost the
+  // seat for this round is in it, carrying `drivers.team` (their *current*
+  // team) as a fallback. That is right for resolving a saved pick and wrong
+  // here: this list is who is in a car, and unfiltered it put Verstappen,
+  // Hadjar and Lawson in the same Red Bull for Madrid.
+  const teams = groupByTeam(pickPool(drivers));
+  return (
+    <details className="group night-row mt-2">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-2.5 text-[1.0625rem] font-black md:min-h-14 md:px-4 md:text-xl [&::-webkit-details-marker]:hidden">
+        {season} driver grid
+        <ChevronDown
+          className="size-5 transition-transform duration-200 group-open:rotate-180"
+          strokeWidth={4}
+          aria-hidden
+        />
+      </summary>
+      <ul className="grid gap-x-12 gap-y-2 px-2.5 pt-1 pb-3 sm:grid-cols-2 md:px-4">
+        {teams.map(({ team, drivers: teamDrivers }) => (
+          <li key={team} className="flex items-center justify-between gap-3">
+            <span className="min-w-0 truncate font-bold">{team}</span>
+            <span className="flex shrink-0 gap-1.5">
+              {teamDrivers.map((driver) => (
+                <span key={driver._id}>
+                  <CodePlate code={driver.code} team={driver.team} />
+                  <span className="sr-only">{driver.displayName}</span>
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="px-2.5 pb-4 md:px-4">
+        <Link to="/f1-standings" className="gpp-touch-target night-link">
+          {season} F1 championship standings
+        </Link>
+      </p>
+    </details>
   );
 }
 

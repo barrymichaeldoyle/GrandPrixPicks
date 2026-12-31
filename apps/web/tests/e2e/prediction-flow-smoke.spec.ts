@@ -16,7 +16,6 @@ test.describe('[flow] smoke', () => {
       namespace: 'scenario__race_upcoming_signed_in_no_picks__pwauth',
     });
 
-    await expect(page.getByText('Pick your top 5 drivers.')).toBeVisible();
     await page.getByTestId('top5-start-button').click();
 
     await expect(page.getByTestId('picks-focus-overlay')).toBeVisible();
@@ -49,7 +48,9 @@ test.describe('[flow] smoke', () => {
 
     await expect(page.getByTestId('picks-focus-overlay')).toHaveCount(0);
     await expect(page.getByTestId('race-top5-section')).toBeVisible();
-    await expect(page.getByText('Top 5 Predictions')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Top 5', exact: true }),
+    ).toBeVisible();
     await expect(page.getByTestId('your-picks')).toHaveCount(0);
     await expect(page.getByTestId('h2h-start-button')).toBeVisible();
   });
@@ -107,7 +108,7 @@ test.describe('[flow] smoke', () => {
 
     await editablePick.click();
     const submitButton = overlay
-      .getByRole('button', { name: 'Save H2H Changes' })
+      .getByRole('button', { name: 'Save changes' })
       .first();
     await expect(submitButton).toBeEnabled();
     await submitButton.click();

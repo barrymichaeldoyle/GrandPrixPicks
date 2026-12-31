@@ -45,15 +45,15 @@ export function DashboardFamilyPicks({
     <section
       aria-labelledby="dashboard-family-heading"
       data-testid="dashboard-family-picks"
-      className="overflow-hidden border-y border-border/80 bg-surface max-md:-mx-4 md:rounded-sm md:border"
+      className="pb-8 md:pb-4"
     >
       <h2
         id="dashboard-family-heading"
-        className="px-4 pt-3 pb-1 text-xs font-medium text-accent"
+        className="mb-3 text-2xl font-black text-text"
       >
         Family picks
       </h2>
-      <ul className="divide-y divide-border">
+      <ul className="space-y-2">
         {players.map((player) => (
           <FamilyPlayerPicksRow
             key={player._id}
@@ -102,14 +102,16 @@ function FamilyPlayerPicksRow({
       ? null
       : savedTop5
         ? savedH2H
-          ? 'Top 5 and team-mate picks saved'
+          ? 'All in'
           : 'Top 5 saved'
         : 'No picks yet';
 
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
+    <li className="night-row flex items-center justify-between gap-3 px-4 py-2">
       <div className="min-w-0">
-        <p className="truncate font-medium text-text">{player.nickname}</p>
+        <p className="truncate text-lg font-black text-text">
+          {player.nickname}
+        </p>
         {status ? <p className="text-sm text-text-muted">{status}</p> : null}
       </div>
       {isOpen && predictions !== undefined ? (
@@ -177,7 +179,7 @@ function FamilyPicker({
         {step === 'h2h' ? (
           <button
             type="button"
-            className="mb-4 -ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+            className="night-link mb-3 inline-flex min-h-9 items-center gap-0.5 text-sm"
             onClick={() => setStep('top5')}
           >
             <ChevronLeft className="size-3.5" aria-hidden />

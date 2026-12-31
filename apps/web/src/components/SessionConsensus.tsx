@@ -1,11 +1,13 @@
+import type { CSSProperties } from 'react';
 import { useId, useState } from 'react';
 
-import { DriverBadge } from '@/components/DriverBadge';
-import { RACE_WRITEUP_SECTION_HEADING } from '@/components/race-writeups/RaceWriteupSection';
+import { CodePlate } from '@/components/night/CodePlate';
+import { Helmet } from '@/components/night/Helmet';
+import type { NightPlayer } from '@/components/night/player';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { TabSwitch } from '@/components/TabSwitch';
 import type { SessionType } from '@/lib/sessions';
-import { SESSION_LABELS } from '@/lib/sessions';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
+import { SESSION_LABELS, SESSION_LABELS_SHORT } from '@/lib/sessions';
 
 export type SessionConsensusData = {
   entrants: number;
@@ -28,426 +30,226 @@ export type SessionConsensusData = {
 type ConsensusSession = {
   session: SessionType;
   consensus: SessionConsensusData;
-  /**
-   * Published finishing order, when there is one. Carries the driver's own
-   * details because the winner is not always in the table below: a driver
-   * nobody picked has no consensus row to borrow a name from.
-   */
+  /** Published finishing order, when there is one. */
   classification?: {
     driverId: string;
     code: string;
     displayName: string;
     team: string | null;
-    number?: number | null;
-    nationality?: string | null;
   }[];
 };
 
-/** Rows shown per session. Beyond the top five the pick rate tails into noise. */
-const ROWS = 8;
+/** The viewer's own picks, so their helmet can stand on the drivers they chose. */
+export type ConsensusViewer = {
+  player: NightPlayer;
+  picksBySession: Partial<Record<SessionType, readonly string[]>>;
+};
 
-/** One rendered line. `position` is null for a driver nobody picked. */
-type ConsensusRow = {
-  driverId: string;
+/** Stacks drawn. Past the most picked eight a stack is one or two helmets. */
+const STACKS = 8;
+/** One helmet per player up to here; after it a helmet is a share of them. */
+const MAX_HELMETS = 20;
+/** Taller than this and the helmets sit closer together instead. */
+const TALL_STACK = 11;
+
+type PickedDriver = {
   code: string;
   displayName: string;
   team: string | null;
-  number: number | null;
-  nationality: string | null;
+  picks: number;
+  /** How many put them first. */
+  firsts: number;
   position: number | null;
-  pickRate: number;
-  tookP1: boolean;
-};
-
-function teamColor(team: string | null) {
-  return (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR;
-}
-
-/**
- * The rows to draw, with the driver who actually took P1 always among them.
- *
- * The table is ordered by what players did, so the winner can sit outside the
- * eight rows worth showing, or be missing entirely because not one entry
- * picked them. Both cases are the most interesting thing on the page rather
- * than an edge case to drop: at Monza the pole-sitter appeared in no entry at
- * all. When that happens the driver is appended with an empty bar, which is
- * the honest shape of nobody having picked them.
- */
-function buildRows({
-  consensus,
-  classification,
-}: Pick<ConsensusSession, 'consensus' | 'classification'>): ConsensusRow[] {
-  const winner = classification?.[0];
-  const rows: ConsensusRow[] = consensus.drivers
-    .slice(0, ROWS)
-    .map((driver) => ({
-      driverId: driver.driverId,
-      code: driver.code,
-      displayName: driver.displayName,
-      team: driver.team,
-      number: driver.number,
-      nationality: driver.nationality,
-      position: driver.consensusPosition,
-      pickRate: driver.pickRate,
-      tookP1: driver.driverId === winner?.driverId,
-    }));
-  if (!winner || rows.some((row) => row.tookP1)) {
-    return rows;
-  }
-  const picked = consensus.drivers.find(
-    (driver) => driver.driverId === winner.driverId,
-  );
-  rows.push({
-    driverId: winner.driverId,
-    code: picked?.code ?? winner.code,
-    displayName: picked?.displayName ?? winner.displayName,
-    team: picked?.team ?? winner.team,
-    number: picked?.number ?? winner.number ?? null,
-    nationality: picked?.nationality ?? winner.nationality ?? null,
-    position: picked?.consensusPosition ?? null,
-    pickRate: picked?.pickRate ?? 0,
-    tookP1: true,
-  });
-  return rows;
-}
-
-/** One line of the P1 view. `count` is how many entries put the driver in P1. */
-type P1Row = {
-  driverId: string;
-  code: string;
-  displayName: string;
-  team: string | null;
-  number: number | null;
-  nationality: string | null;
-  count: number;
-  tookP1: boolean;
 };
 
 /**
- * Who players put in P1, most-picked first, as the brand's community-picks
- * cards draw it. The driver who took P1 is marked wherever they land, and is
- * appended with a count of zero when nobody picked them: at Monza the
- * pole-sitter was in no entry at all.
+ * Everyone who was picked, plus the winner even when nobody saw them coming:
+ * at Monza the pole-sitter was in no entry at all.
  */
-function buildP1Rows({
+function pickedDrivers({
   consensus,
   classification,
-}: Pick<ConsensusSession, 'consensus' | 'classification'>): P1Row[] {
+}: Pick<ConsensusSession, 'consensus' | 'classification'>): PickedDriver[] {
+  const positions = new Map(
+    classification?.map((driver, index) => [driver.driverId, index + 1]),
+  );
+  const drivers = consensus.drivers.map((driver) => ({
+    code: driver.code,
+    displayName: driver.displayName,
+    team: driver.team,
+    picks: driver.picks,
+    firsts: driver.slots[0] ?? 0,
+    position: positions.get(driver.driverId) ?? null,
+  }));
   const winner = classification?.[0];
-  const rows: P1Row[] = consensus.drivers
-    .filter((driver) => (driver.slots[0] ?? 0) > 0)
-    .map((driver) => ({
-      driverId: driver.driverId,
-      code: driver.code,
-      displayName: driver.displayName,
-      team: driver.team,
-      number: driver.number,
-      nationality: driver.nationality,
-      count: driver.slots[0] ?? 0,
-      tookP1: driver.driverId === winner?.driverId,
-    }))
-    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
-  if (!winner || rows.some((row) => row.tookP1)) {
-    return rows;
+  if (winner && !drivers.some((driver) => driver.position === 1)) {
+    drivers.push({ ...winner, picks: 0, firsts: 0, position: 1 });
   }
-  const picked = consensus.drivers.find(
-    (driver) => driver.driverId === winner.driverId,
-  );
-  rows.push({
-    driverId: winner.driverId,
-    code: picked?.code ?? winner.code,
-    displayName: picked?.displayName ?? winner.displayName,
-    team: picked?.team ?? winner.team,
-    number: picked?.number ?? winner.number ?? null,
-    nationality: picked?.nationality ?? winner.nationality ?? null,
-    count: 0,
-    tookP1: true,
-  });
-  return rows;
+  return drivers.sort((a, b) => b.picks - a.picks || b.firsts - a.firsts);
 }
 
-type ConsensusView = 'p1' | 'top5';
-
-const VIEW_OPTIONS: { value: ConsensusView; label: string }[] = [
-  { value: 'p1', label: 'P1 picks' },
-  { value: 'top5', label: 'Top 5 picks' },
-];
-
-const headClass = 'px-3 py-1.5 text-xs font-semibold text-text-muted';
-
-function DriverCell({
-  driver,
-  outcomeLabel,
-}: {
-  driver: Pick<
-    P1Row,
-    'code' | 'displayName' | 'team' | 'number' | 'nationality' | 'tookP1'
-  >;
-  outcomeLabel: string;
-}) {
-  return (
-    <td className="min-w-0 px-3 py-1.5">
-      <div className="flex min-w-0 items-center gap-2">
-        <DriverBadge
-          code={driver.code}
-          displayName={driver.displayName}
-          team={driver.team ?? undefined}
-          number={driver.number}
-          nationality={driver.nationality}
-          size="sm"
-          prerenderTooltip={false}
-        />
-        <span className="min-w-0 truncate text-sm text-text">
-          {driver.displayName}
-        </span>
-        {driver.tookP1 && (
-          <span className="shrink-0 rounded-sm bg-accent px-1.5 py-0.5 text-xs font-semibold text-text-on-accent">
-            {outcomeLabel}
-          </span>
-        )}
-      </div>
-    </td>
-  );
-}
-
-/**
- * The bar is the comparison; the number is the fact. The fill is the team's
- * colour so the accent is left to mean one thing here: who actually took the
- * session. An empty track is a driver nobody picked. The number is held to a
- * fixed width that fits the widest ("66.7%") so every bar starts at the same
- * x, whatever its label.
- */
-function PickBar({
-  fill,
-  team,
-  label,
-}: {
-  /** 0 to 100. */
-  fill: number;
-  team: string | null;
-  label: string;
-}) {
-  return (
-    <div className="flex items-center justify-end gap-2">
-      <span aria-hidden className="h-1 w-12 shrink-0 bg-border">
-        <span
-          className="block h-1"
-          style={{ width: `${fill}%`, backgroundColor: teamColor(team) }}
-        />
-      </span>
-      <span className="gpp-mono w-10 shrink-0 text-right text-xs font-semibold text-text">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function ConsensusTable({
+function PickStacks({
   session,
   consensus,
   classification,
-  view,
-}: ConsensusSession & { view: ConsensusView }) {
-  // A qualifying session is taken from pole, and calling it "won" reads as the
-  // race result on a page that carries both.
-  const outcomeLabel =
-    session === 'quali' || session === 'sprint_quali' ? 'Pole' : 'Won';
-  return (
-    <section className="mt-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-sm font-semibold text-text">
-          {SESSION_LABELS[session]}
-        </h3>
-        <p className="text-xs text-text-muted">
-          {/* `sampled` means the query hit its read cap, so the count is a
-              floor and the percentages describe that sample. Saying so beats
-              presenting a partial count as a total. */}
-          {consensus.sampled ? 'First ' : ''}
-          {consensus.entrants} players
-        </p>
-      </div>
-      <div className="mt-2 overflow-x-auto">
-        {view === 'p1' ? (
-          <P1Table
-            session={session}
-            consensus={consensus}
-            classification={classification}
-            outcomeLabel={outcomeLabel}
-          />
-        ) : (
-          <TopFiveTable
-            session={session}
-            consensus={consensus}
-            classification={classification}
-            outcomeLabel={outcomeLabel}
-          />
-        )}
-      </div>
-    </section>
-  );
-}
+  viewer,
+}: ConsensusSession & { viewer?: ConsensusViewer }) {
+  const drivers = pickedDrivers({ consensus, classification });
+  const winner = drivers.find((driver) => driver.position === 1);
+  const shown = drivers.slice(0, STACKS);
+  if (winner && !shown.includes(winner)) {
+    shown[shown.length - 1] = winner;
+  }
+  // Finishing order once there is one; until then the order they were picked.
+  shown.sort((a, b) => (a.position ?? 99) - (b.position ?? 99));
 
-function P1Table({
-  session,
-  consensus,
-  classification,
-  outcomeLabel,
-}: ConsensusSession & { outcomeLabel: string }) {
-  const rows = buildP1Rows({ consensus, classification });
-  const most = Math.max(1, ...rows.map((row) => row.count));
-  return (
-    <table className="w-full min-w-[20rem] border-collapse">
-      <caption className="sr-only">
-        {SESSION_LABELS[session]}: how many players picked each driver for P1
-      </caption>
-      <thead>
-        <tr className="border-b border-border">
-          <th scope="col" className={`${headClass} text-left`}>
-            Driver
-          </th>
-          <th scope="col" className={`${headClass} w-32 text-right`}>
-            P1 picks
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((driver) => (
-          <tr key={driver.driverId}>
-            <DriverCell driver={driver} outcomeLabel={outcomeLabel} />
-            <td className="w-32 px-3 py-1.5">
-              <PickBar
-                fill={(driver.count / most) * 100}
-                team={driver.team}
-                label={String(driver.count)}
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+  const mine = new Set(viewer?.picksBySession[session]);
+  const share = Math.min(1, MAX_HELMETS / Math.max(1, consensus.entrants));
+  function helmets(driver: PickedDriver) {
+    const count = Math.round(driver.picks * share);
+    return Math.max(count, driver.picks > 0 ? 1 : 0);
+  }
+  const tallest = Math.max(1, ...shown.map(helmets));
 
-function TopFiveTable({
-  session,
-  consensus,
-  classification,
-  outcomeLabel,
-}: ConsensusSession & { outcomeLabel: string }) {
-  const rows = buildRows({ consensus, classification });
   return (
-    <table className="w-full min-w-[20rem] border-collapse">
-      <caption className="sr-only">
-        {SESSION_LABELS[session]} pick rates, in the order players collectively
-        placed the drivers
-      </caption>
-      <thead>
-        <tr className="border-b border-border">
-          <th scope="col" className={`${headClass} w-14 text-left`}>
-            Pos
-          </th>
-          <th scope="col" className={`${headClass} text-left`}>
-            Driver
-          </th>
-          <th scope="col" className={`${headClass} w-32 text-right`}>
-            Picked by
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((driver) => (
-          <tr key={driver.driverId}>
-            <th
-              scope="row"
-              className="gpp-mono w-14 px-3 py-1.5 text-left text-xs font-semibold text-text-muted"
+    <>
+      <p className="text-sm text-text-muted">
+        {/* `sampled`: the query hit its read cap, so the count is a floor. */}
+        {consensus.sampled ? 'First ' : ''}
+        {consensus.entrants} players
+      </p>
+      <ol
+        aria-hidden
+        className="mx-auto mt-4 flex max-w-[62.5rem] items-end justify-center gap-1 [--hw:min(2.4375rem,10vw)] [--step-base:1.3125rem] md:gap-3.5 md:[--hw:3.875rem] md:[--step-base:2.0625rem]"
+        style={
+          {
+            '--step': `calc(var(--step-base) * ${Math.min(1, TALL_STACK / tallest)})`,
+          } as CSSProperties
+        }
+      >
+        {shown.map((driver) => {
+          const count = helmets(driver);
+          const isMine = viewer !== undefined && mine.has(driver.code);
+          return (
+            <li
+              key={driver.code}
+              className="flex min-w-0 flex-1 flex-col items-center"
             >
-              {driver.position === null ? '—' : `P${driver.position}`}
-            </th>
-            <DriverCell driver={driver} outcomeLabel={outcomeLabel} />
-            <td className="w-32 px-3 py-1.5">
-              <PickBar
-                fill={driver.pickRate}
+              <span className="mb-1 text-xl leading-none font-black tabular-nums md:text-[2rem]">
+                {driver.picks}
+              </span>
+              <span className="flex flex-col items-center pt-[calc(var(--hw)*0.92-var(--step))]">
+                {Array.from({ length: count }, (_, index) => (
+                  <span
+                    // Identical helmets in a fixed stack.
+                    // oxlint-disable-next-line react/no-array-index-key
+                    key={index}
+                    className="relative mt-[calc(var(--step)-var(--hw)*0.92)] block h-[calc(var(--hw)*0.92)] w-(--hw)"
+                  >
+                    {isMine && index === count - 1 ? (
+                      <PlayerHelmet player={viewer.player} mood="happy" />
+                    ) : (
+                      <Helmet
+                        fill={index % 2 === count % 2 ? '#a59b78' : '#8a815f'}
+                        blink={false}
+                      />
+                    )}
+                  </span>
+                ))}
+              </span>
+              <CodePlate
+                code={driver.code}
                 team={driver.team}
-                label={`${driver.pickRate}%`}
+                className="relative -mt-1.5 w-full min-w-0! px-0! text-base! tracking-tight max-[23.75rem]:text-sm! md:pt-2.5 md:pb-3 md:text-2xl!"
               />
-            </td>
-          </tr>
+              {driver.position === null ? null : (
+                <span className="mt-2 text-base leading-none font-black md:text-xl">
+                  P{driver.position}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {/* The same facts in words, for everyone picked. */}
+      <ul className="sr-only">
+        {drivers.map((driver) => (
+          <li key={driver.code}>
+            {driver.displayName}: picked by {driver.picks} of{' '}
+            {consensus.entrants}, {driver.firsts} for P1.
+            {driver.position === null ? '' : ` Finished P${driver.position}.`}
+            {mine.has(driver.code) ? ' You picked them.' : ''}
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </>
   );
 }
 
 /**
- * What everyone picked, for each session that has locked.
+ * What everyone picked, once a session has locked: a helmet for each player on
+ * every driver they chose. Only this site has it, so every session is in the
+ * server HTML whichever one is showing.
  *
- * The one thing on this site that is not published anywhere else. Every other
- * page explains Formula 1 in competition with publications that have covered
- * it for decades; this reports a fact only we hold, it is different every
- * weekend, and it is the half of the game a player cannot see from their own
- * entry. It renders from loader data for the same reason the classification
- * does: a crawler never boots the Convex subscriptions.
- *
- * The backend returns nothing before a session locks, so this cannot become an
- * answer sheet. See `consensus.ts` for that rule.
- *
- * One switch sets the view for every session, rather than one per table: a
- * sprint weekend has four. Both views are server-rendered and the inactive one
- * is only hidden, so a crawler reads the full Top 5 data whichever is showing.
+ * The backend returns nothing before the lock, or with too few players to hide
+ * among (`consensus.ts`), so this cannot become an answer sheet.
  */
 export function SessionConsensusSections({
   sessions,
+  viewer,
 }: {
   sessions: ConsensusSession[];
+  viewer?: ConsensusViewer;
 }) {
-  const [view, setView] = useState<ConsensusView>('p1');
-  const baseId = useId().replaceAll(':', '');
-  const tabsId = `consensus-view-${baseId}`;
-  if (sessions.length === 0) {
+  const latest = sessions.at(-1)?.session;
+  const [chosen, setChosen] = useState<SessionType | null>(null);
+  const baseId = `all-picks-${useId().replaceAll(':', '')}`;
+  if (!latest) {
     return null;
   }
+  const selected = chosen ?? latest;
+  const single = sessions.length === 1;
 
   return (
-    <div className="max-w-3xl py-8 sm:py-16">
-      <h2 className={RACE_WRITEUP_SECTION_HEADING}>
-        How players picked this weekend
-      </h2>
-      <p className="mt-4 text-sm text-text-muted">
-        Every player&rsquo;s picks, as they were when each session locked.
-      </p>
-      <TabSwitch
-        value={view}
-        onChange={setView}
-        options={VIEW_OPTIONS}
-        className="mt-4 flex gap-1"
-        ariaLabel="Picks view"
-        id={tabsId}
-        panelId={`${tabsId}-panel`}
-      />
+    <section aria-labelledby={`${baseId}-heading`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id={`${baseId}-heading`}
+          className="night-title text-[2rem] whitespace-nowrap md:text-5xl"
+        >
+          All picks
+        </h2>
+        {single ? (
+          <span className="text-lg font-black">{SESSION_LABELS[latest]}</span>
+        ) : (
+          <TabSwitch
+            value={selected}
+            onChange={setChosen}
+            options={sessions.map(({ session }) => ({
+              value: session,
+              label:
+                sessions.length > 2
+                  ? SESSION_LABELS_SHORT[session]
+                  : SESSION_LABELS[session],
+            }))}
+            ariaLabel="All picks by session"
+            id={baseId}
+            panelId={`${baseId}-panel`}
+          />
+        )}
+      </div>
       <div
-        id={`${tabsId}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${tabsId}-${view}`}
+        id={`${baseId}-panel`}
+        role={single ? undefined : 'tabpanel'}
+        aria-labelledby={single ? undefined : `${baseId}-${selected}`}
       >
-        {VIEW_OPTIONS.map((option) => (
-          <div key={option.value} hidden={view !== option.value}>
-            {option.value === 'top5' && (
-              <p className="mt-4 text-sm text-text-muted">
-                Drivers are ranked by where players put them, so a P1 pick
-                counts for more than a P5 pick. The percentage is the share of
-                players who had the driver anywhere in their Top 5.
-              </p>
-            )}
-            {sessions.map((entry) => (
-              <ConsensusTable
-                key={entry.session}
-                {...entry}
-                view={option.value}
-              />
-            ))}
+        {sessions.map((entry) => (
+          <div key={entry.session} hidden={entry.session !== selected}>
+            <h3 className="sr-only">{SESSION_LABELS[entry.session]}</h3>
+            <PickStacks {...entry} viewer={viewer} />
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

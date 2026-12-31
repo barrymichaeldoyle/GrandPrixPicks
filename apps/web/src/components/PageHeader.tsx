@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 type PageHeaderProps = {
   title: ReactNode;
-  broadcast?: boolean;
   /**
    * Show the title as a placeholder because the data behind it has not arrived.
    *
@@ -17,6 +16,7 @@ type PageHeaderProps = {
    */
   titleLoading?: boolean;
   subtitle?: ReactNode;
+  highlight?: ReactNode;
   /** Buttons or links rendered beneath the supporting copy. */
   actions?: ReactNode;
   /**
@@ -28,54 +28,22 @@ type PageHeaderProps = {
   className?: string;
 };
 
-/**
- * The header for every top-level page: flat on the page background, with a
- * display title and optional supporting copy.
- *
- * This replaced the old bordered `PageHero` panel. Keep it flat — the
- * site's page-level idiom is sections separated by hairline rules on the page
- * background, not a card stacked on top of more cards. If a page needs a
- * visual anchor, give it a first section, not a border around the title.
- *
- * There is deliberately no eyebrow slot. Every page that had one used it for a
- * tracked-uppercase category word ("LEGAL", "FORMULA 1", "GUIDES") that the
- * title beneath it already said, so the line cost a reader nothing but noise.
- * If a page has a fact worth putting above the title, it belongs in the title.
- *
- * This is for pages you *read*. A utility destination reached from the nav
- * (notifications) wants its own small header instead: a display title over a
- * sentence describing the page is worth its space on `/leaderboard`, and is
- * half a phone screen of nothing on a page the reader opened on purpose.
- */
+/** Shared title block for index and reading pages. */
 export function PageHeader({
   title,
-  broadcast = false,
   titleLoading = false,
   subtitle,
+  highlight,
   actions,
   actionsPlacement = 'below',
   className,
 }: PageHeaderProps) {
-  const titleClass = broadcast
-    ? 'broadcast-title text-white'
-    : 'font-title text-3xl font-semibold text-text sm:text-4xl';
-  // Line box of the title size above, so the real title lands in exactly the
-  // space the placeholder held.
   const placeholderClass =
-    'block h-9 w-72 max-w-full animate-pulse rounded bg-surface-muted sm:h-10';
-  const subtitleClass = broadcast
-    ? 'mt-2 text-sm text-white'
-    : 'gpp-reading-copy mt-4 max-w-2xl text-text-muted';
-
-  const heading = (
-    <div
-      className={
-        broadcast
-          ? 'broadcast-field min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6'
-          : undefined
-      }
-    >
-      <h1 className={titleClass}>
+    'block h-9 w-72 max-w-full animate-pulse rounded-lg bg-surface-hover sm:h-14';
+  const subtitleClass = 'mt-3 max-w-2xl text-base leading-relaxed text-text';
+  const copy = (
+    <>
+      <h1 className="night-title">
         {titleLoading ? (
           <>
             <span className="sr-only">{title}</span>
@@ -86,13 +54,27 @@ export function PageHeader({
         )}
       </h1>
       {/* A string is the common case and gets a paragraph. Anything richer
-          (the leaderboard runs a second line with a link in it) is rendered
+          is rendered
           as-is, because nesting block content inside that <p> is invalid. */}
       {typeof subtitle === 'string' ? (
         <p className={subtitleClass}>{subtitle}</p>
       ) : subtitle ? (
         <div className={subtitleClass}>{subtitle}</div>
       ) : null}
+    </>
+  );
+  const heading = (
+    <div className="night-field min-w-0 flex-1 pt-2 pb-1">
+      {highlight ? (
+        <div className="@container">
+          <div className="grid items-center gap-5 @lg:grid-cols-[3fr_2fr]">
+            <div>{copy}</div>
+            {highlight}
+          </div>
+        </div>
+      ) : (
+        copy
+      )}
     </div>
   );
 

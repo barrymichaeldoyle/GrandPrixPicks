@@ -1,3 +1,13 @@
+import { ChevronDown } from 'lucide-react';
+import { useId, useState } from 'react';
+
+import { CodePlate } from '@/components/night/CodePlate';
+import { RaceVideoLink } from '@/components/RaceVideoLink';
+import {
+  SessionClassification,
+  type ClassifiedDriver,
+  type ResultAmendment,
+} from '@/components/race-weekend/SessionClassification';
 import type { SessionType } from '@/lib/sessions';
 import { WeatherTimeToggle } from '@/components/weather/WeatherTimeToggle';
 
@@ -17,15 +27,19 @@ import {
 } from '@/lib/weatherPresentation';
 
 /**
- * What a session produced, for the weekend page's schedule rows: the top
- * three of a published (or practice) classification, or the running order of
- * a session in progress. Matched to its row by start time.
+ * What a session produced: its classification, or the running order of a
+ * session in progress. Matched to its row by start time.
  */
 export type ScheduleOutcome = {
   startsAt: number;
   live: boolean;
-  top: readonly { code: string; displayName: string }[];
+  /** Everyone, in order. The row shows the first three. */
+  order: readonly ClassifiedDriver[];
+  amendment?: ResultAmendment;
+  highlights?: { videoId: string | undefined; kind: VideoKind };
 };
+
+type VideoKind = Parameters<typeof RaceVideoLink>[0]['kind'];
 
 type ScheduleRace = {
   fp1StartAt?: number;
@@ -38,65 +52,12 @@ type ScheduleRace = {
   raceStartAt: number;
 };
 
-/** Date and clock occupy separate columns, but form one spoken value. */
-function SessionTime({
-  timestamp,
-  timeZone,
-}: {
-  timestamp?: number;
-  timeZone: string;
-}) {
-  if (timestamp === undefined) {
-    return (
-      <dd className="race-time">
-        <abbr title="To be confirmed">TBC</abbr>
-      </dd>
-    );
-  }
-  const date = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone,
-  }).format(timestamp);
-  const clock = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone,
-  }).format(timestamp);
-  return (
-    <dd className="gpp-mono contents">
-      <span className="race-day">{date}</span>
-      <span className="sr-only">, </span>
-      <time className="race-time" dateTime={new Date(timestamp).toISOString()}>
-        {clock}
-      </time>
-    </dd>
-  );
-}
-
 /**
- * When each session runs, and what it is forecast to be like.
+ * Every session of the weekend, practice included, as one row each. A row that
+ * has run shows its first three and opens to the full classification; the next
+ * session whose picks lock is the yellow one; the rest show their start time.
  *
- * **One table, because it answers one question.** These were two blocks: this
- * card in the hero, and a weather section under it that opened with a
- * paragraph about forecasts in general, summarised three days in cells, and
- * then printed an hour grid — three days of six periods, most of them hours
- * when nothing runs — which was the largest thing on the page whatever the
- * model said. Between them they named every session twice and its start time
- * twice, and the half a reader actually wanted, *what it will be like when my
- * picks are decided*, was the half neither said outright.
- *
- * So the forecast rides on the schedule row it belongs to. What survives from
- * the old section is what a per-session row cannot carry: an alert about the
- * hours either side of the next session, a way into the hour-by-hour detail
- * (a modal, so the grid gets a viewport rather than a card column), and the
- * provider's attribution, which its licence requires.
- *
- * `weather` is optional and independent of the schedule: a page with no
- * forecast loaded, or a race that has already run, renders exactly the table
- * this component rendered before.
+ * `weather` and `outcomes` are optional: without them this is the timetable.
  */
 export function RaceWriteupWeekendSchedule({
   race,
@@ -105,12 +66,17 @@ export function RaceWriteupWeekendSchedule({
   weather,
   now,
   outcomes,
+  newestFirst = false,
+  onOpenResults,
   getLockAt,
 }: {
   race: ScheduleRace;
   getLockAt?: (session: SessionType) => number;
-  /** Weekend page only: a line under each session that has run or is running. */
+  /** Weekend page only: the sessions that have run or are running. */
   outcomes?: readonly ScheduleOutcome[];
+  /** A finished weekend leads with the Grand Prix. */
+  newestFirst?: boolean;
+  onOpenResults?: () => void;
   timeZone: string;
   timeZoneLabel: string;
   weather?: RaceWeather | null;
@@ -158,11 +124,8 @@ export function RaceWriteupWeekendSchedule({
       : null;
   const alert =
     forecast && nextSession ? forecastAlert(forecast, nextSession) : null;
-  // The row that leads is the next session whose picks lock, the same row
-  // the landing hero tags "Next lock". It used to be the next session to run
-  // (a practice, often), which put the page's one highlight on a session that
-  // takes no picks. The forecast alert above still reads the next session to
-  // run: that is a question about weather, not about picks.
+  // The yellow row is the next session whose picks lock, not the next to run,
+  // which is often a practice.
   function acceptsPicks(
     session: SessionType | undefined,
     start: number | undefined,
@@ -177,25 +140,17 @@ export function RaceWriteupWeekendSchedule({
     acceptsPicks(session, start),
   )?.[2];
 
+  const rows = newestFirst
+    ? // Practice times were not always kept; "to be confirmed" is no use after.
+      sessions.filter(([, start]) => start !== undefined).reverse()
+    : sessions;
+
   return (
-    // Named for assistive technology rather than by a visible heading. A
-    // heading here would have read "Schedule and weather" over five rows
-    // that say `Practice 1 · Fri 13:30 · 28°C`, which is the redundant
-    // heading `docs/product-voice.md` rules out: the table states its own
-    // subject. `WeekendScheduleList` on the dashboard is named the same way.
     <section
       aria-label={forecast ? 'Schedule and weather' : 'Weekend schedule'}
-      className="@container"
     >
-      {/* The column head, in the timing-sheet sense: what unit the figures
-          below are in, and the control that changes it. The zone label and the
-          toggle are pinned to opposite edges rather than sharing one group at
-          the right. Grouped, the label's width was the toggle's left edge, so
-          switching to a zone with a shorter name ("Madrid time" to "SAST")
-          slid the whole control sideways under the cursor that had just
-          clicked it. */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="gpp-mono text-xs font-semibold tracking-wide text-text-muted uppercase">
+      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-bold text-text-muted">
           {activeZoneLabel}
         </span>
         {showToggle ? (
@@ -205,74 +160,32 @@ export function RaceWriteupWeekendSchedule({
           />
         ) : null}
       </div>
-      <dl className="grid gap-y-1">
-        {sessions.map(([label, timestamp, sessionType]) => {
+      <ol className="grid gap-2">
+        {rows.map(([label, timestamp, sessionType]) => {
           const session = weatherSessions.find(
             (candidate) => candidate.startsAt === timestamp,
           );
-          const summary =
-            forecast && session
-              ? summarizeSessionWindow(forecast, session)
-              : null;
-          const isNext = !!sessionType && sessionType === nextLockSession;
-          const takesPicks = acceptsPicks(sessionType, timestamp);
           return (
-            <div
+            <SessionRow
               key={label}
-              className={`race-timing-row ${forecast ? 'with-weather' : ''} ${isNext ? 'next-lock' : ''}`}
-            >
-              <dt className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold @md:text-base">
-                {label}
-                {isNext ? (
-                  <span className="gpp-mono text-[0.6875rem] tracking-wide whitespace-nowrap uppercase">
-                    Next lock
-                  </span>
-                ) : takesPicks ? (
-                  <span className="gpp-mono text-[0.6875rem] text-text-muted">
-                    Picks
-                  </span>
-                ) : null}
-              </dt>
-              {forecast &&
-                (summary ? (
-                  <dd className="race-forecast flex items-center gap-1.5 text-sm">
-                    <WeatherIcon
-                      conditionCode={summary.conditionCode}
-                      className="h-4 w-4 shrink-0"
-                    />
-                    {/* The word is for the eye; the full line is what a
-                        screen reader hears, since it cannot open the hours
-                        on a glance. */}
-                    <span className="sr-only">
-                      {sessionWeatherLine(summary, { wind: true, units })}
-                    </span>
-                    <span aria-hidden>{weatherWord(summary)}</span>
-                  </dd>
-                ) : (
-                  // A session with no forecast keeps a dash in the column.
-                  <dd className="race-forecast">
-                    <span className="sr-only">
-                      {timestamp !== undefined &&
-                      now !== undefined &&
-                      timestamp < now
-                        ? 'Has run'
-                        : 'Not yet forecast'}
-                    </span>
-                    <span className="text-sm" aria-hidden>
-                      &mdash;
-                    </span>
-                  </dd>
-                ))}
-              <SessionTime timestamp={timestamp} timeZone={activeTimeZone} />
-              <SessionOutcomeLine
-                outcome={outcomes?.find(
-                  (candidate) => candidate.startsAt === timestamp,
-                )}
-              />
-            </div>
+              label={label}
+              timestamp={timestamp}
+              timeZone={activeTimeZone}
+              isNext={!!sessionType && sessionType === nextLockSession}
+              summary={
+                forecast && session
+                  ? summarizeSessionWindow(forecast, session)
+                  : null
+              }
+              units={units}
+              outcome={outcomes?.find(
+                (candidate) => candidate.startsAt === timestamp,
+              )}
+              onOpen={onOpenResults}
+            />
           );
         })}
-      </dl>
+      </ol>
       {forecast && now !== undefined && (
         <WeekendWeatherDetail
           weather={weather!}
@@ -290,38 +203,173 @@ export function RaceWriteupWeekendSchedule({
   );
 }
 
-/**
- * The session's top three under its row: driver codes for the eye, full
- * names for a screen reader. A session still running says so, because its
- * order is the live timing feed's and not the official classification.
- */
-function SessionOutcomeLine({
+function SessionRow({
+  label,
+  timestamp,
+  timeZone,
+  isNext,
+  summary,
+  units,
   outcome,
+  onOpen,
 }: {
+  label: string;
+  timestamp: number | undefined;
+  timeZone: string;
+  isNext: boolean;
+  summary: ReturnType<typeof summarizeSessionWindow>;
+  units: ReturnType<typeof useUnitSystem>;
   outcome: ScheduleOutcome | undefined;
+  onOpen?: () => void;
 }) {
-  if (!outcome || outcome.top.length === 0) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const order = outcome?.order ?? [];
+  const hasRun = order.length > 0;
+  const expandable = hasRun && !outcome?.live;
+
+  const row = (
+    <>
+      <span className="min-w-0 flex-1 md:flex md:items-baseline md:gap-4">
+        <span className="block text-[1.0625rem] leading-tight font-black max-[23.75rem]:text-base md:text-xl">
+          {label}
+          {isNext ? <span className="sr-only">, next lock</span> : null}
+        </span>{' '}
+        <span className="mt-0.5 flex items-center gap-1.5 text-sm leading-tight font-bold text-text-muted md:order-first md:mt-0 md:w-52 md:text-base">
+          <SessionDay timestamp={timestamp} timeZone={timeZone} />
+          {summary ? (
+            <>
+              <WeatherIcon
+                conditionCode={summary.conditionCode}
+                className="size-4 shrink-0"
+              />
+              <span className="sr-only">
+                {sessionWeatherLine(summary, { wind: true, units })}
+              </span>
+              {hasRun ? null : <span aria-hidden>{weatherWord(summary)}</span>}
+            </>
+          ) : null}
+        </span>
+      </span>
+      {outcome?.live ? (
+        <span className="night-chip bg-page px-2 py-1 text-sm">Live</span>
+      ) : null}
+      {hasRun ? (
+        <>
+          <span className="sr-only">
+            {outcome?.live ? 'Running order' : 'Top three'}:{' '}
+            {order
+              .slice(0, 3)
+              .map((driver) => driver.displayName)
+              .join(', ')}
+          </span>
+          <span aria-hidden className="flex gap-1 md:gap-2">
+            {order.slice(0, 3).map((driver) => (
+              <CodePlate
+                key={driver.code}
+                code={driver.code}
+                team={driver.team}
+                className="max-[23.75rem]:min-w-[3.125rem] max-[23.75rem]:text-base md:min-w-[4.75rem] md:text-xl"
+              />
+            ))}
+          </span>
+        </>
+      ) : (
+        <SessionClock timestamp={timestamp} timeZone={timeZone} />
+      )}
+      {expandable ? (
+        <ChevronDown
+          className={`size-5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          strokeWidth={4}
+          aria-hidden
+        />
+      ) : null}
+    </>
+  );
+  const rowClass =
+    'flex min-h-12 w-full items-center gap-1.5 px-2.5 py-2 text-left md:min-h-14 md:gap-3 md:px-4';
+
+  return (
+    <li className={`night-row overflow-hidden ${isNext ? 'night-you' : ''}`}>
+      {expandable ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => {
+            setOpen(!open);
+            if (!open) {
+              onOpen?.();
+            }
+          }}
+          className={`${rowClass} hover:bg-row-hover focus-visible:-outline-offset-4`}
+        >
+          {row}
+        </button>
+      ) : (
+        <div className={rowClass}>{row}</div>
+      )}
+      {/* Closed, not absent: the whole classification stays in the HTML for a
+          reader who arrives from search. */}
+      {expandable ? (
+        <div id={panelId} hidden={!open} className="px-2.5 pt-1 pb-4 md:px-4">
+          <SessionClassification order={order} amendment={outcome?.amendment} />
+          {outcome?.highlights ? (
+            <RaceVideoLink
+              videoId={outcome.highlights.videoId}
+              kind={outcome.highlights.kind}
+              className="mt-3"
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function SessionDay({
+  timestamp,
+  timeZone,
+}: {
+  timestamp?: number;
+  timeZone: string;
+}) {
+  if (timestamp === undefined) {
+    return <span>To be confirmed</span>;
+  }
+  return (
+    <span className="whitespace-nowrap">
+      {new Intl.DateTimeFormat('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        timeZone,
+      }).format(timestamp)}
+    </span>
+  );
+}
+
+function SessionClock({
+  timestamp,
+  timeZone,
+}: {
+  timestamp?: number;
+  timeZone: string;
+}) {
+  if (timestamp === undefined) {
     return null;
   }
-  const names = outcome.top.map((driver) => driver.displayName).join(', ');
   return (
-    <dd className="col-span-full mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
-      {outcome.live ? (
-        <span className="gpp-mono rounded-xs bg-warning-muted px-1.5 text-[0.6875rem] text-warning">
-          Live
-        </span>
-      ) : null}
-      <span className="sr-only">
-        {outcome.live ? `Running order: ${names}` : `Top three: ${names}`}
-      </span>
-      <span aria-hidden className="gpp-mono flex gap-3">
-        {outcome.top.map((driver, index) => (
-          <span key={driver.code}>
-            <span className="text-text-disabled">{index + 1}</span>{' '}
-            <span className="text-text">{driver.code}</span>
-          </span>
-        ))}
-      </span>
-    </dd>
+    <time
+      className="text-xl font-black tabular-nums md:text-2xl"
+      dateTime={new Date(timestamp).toISOString()}
+    >
+      {new Intl.DateTimeFormat('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone,
+      }).format(timestamp)}
+    </time>
   );
 }

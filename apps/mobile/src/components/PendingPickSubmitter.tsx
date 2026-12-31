@@ -4,11 +4,17 @@ import { useConvex, useConvexAuth, useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useEffect, useRef } from 'react';
 
+import { captureAnalyticsEvent } from '../lib/analytics';
 import {
   clearConnectedDraft,
   listPendingDrafts,
   patchConnectedDraft,
 } from '../lib/picksDrafts';
+import {
+  clearSeasonPicksDraft,
+  listPendingSeasonPicksDrafts,
+  saveSeasonPicksDraft,
+} from '../lib/seasonPicksDraft';
 import { useToast } from '../providers/ToastProvider';
 
 /**
@@ -61,6 +67,7 @@ export function PendingPickSubmitter() {
   const { isAuthenticated } = useConvexAuth();
   const submitTopFive = useMutation(api.predictions.submitPrediction);
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
+  const saveSeasonPicks = useMutation(api.seasonPicks.saveMySeasonPicks);
   const { showToast, celebratePicks } = useToast();
   // Drafts are keyed by race slug; the mutations take an id, so each one is
   // resolved here rather than storing an id that could outlive its race.
@@ -79,6 +86,55 @@ export function PendingPickSubmitter() {
       return;
     }
     drainedRef.current = true;
+
+    /**
+     * Season picks a guest pressed Save on. A refusal keeps the draft but stops
+     * sending it, so the editor can offer it back; a dropped connection leaves
+     * it pending for the next launch.
+     */
+    async function drainSeasonPicks() {
+      for (const draft of await listPendingSeasonPicksDrafts()) {
+        const { season, topFive, teammatePicks } = draft;
+        const outcome = await attempt(() =>
+          saveSeasonPicks({
+            season,
+            topFive: topFive as ConvexId<'drivers'>[],
+            teammatePicks: teammatePicks.map(({ team, driverId }) => ({
+              team,
+              driverId: driverId as ConvexId<'drivers'>,
+            })),
+          }),
+        );
+        if (outcome === 'saved') {
+          await clearSeasonPicksDraft(season);
+          captureAnalyticsEvent('season_picks_saved', {
+            season,
+            surface: 'home',
+            after_sign_in: true,
+          });
+          celebratePicks();
+          showToast('🏁 Your season picks are in', 'success');
+        } else if (outcome === 'locked') {
+          await clearSeasonPicksDraft(season);
+          showToast(
+            'Season picks have locked, so yours weren’t saved.',
+            'error',
+          );
+        } else {
+          if (outcome === 'refused') {
+            await saveSeasonPicksDraft(season, {
+              topFive,
+              teammatePicks,
+              awaitingAccount: false,
+            });
+          }
+          showToast(
+            'Your season picks weren’t saved. Open them to try again.',
+            'error',
+          );
+        }
+      }
+    }
 
     async function drain() {
       const drafts = await listPendingDrafts();
@@ -208,11 +264,13 @@ export function PendingPickSubmitter() {
       }
     }
 
+    void drainSeasonPicks();
     void drain();
   }, [
     celebratePicks,
     convex,
     isAuthenticated,
+    saveSeasonPicks,
     showToast,
     submitH2H,
     submitTopFive,

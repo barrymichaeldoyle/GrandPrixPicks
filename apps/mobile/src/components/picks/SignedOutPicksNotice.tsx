@@ -1,7 +1,6 @@
-import { Ionicons } from '../ui/Ionicons';
-
-import { colors } from '../../theme/tokens';
-import { Pressable, Text, View } from '../../tw';
+import { Text, View } from '../../tw';
+import { nightPanel } from '../night/classes';
+import { NightButton } from '../night/NightButton';
 
 /**
  * Says plainly what a signed-out card is and is not.
@@ -21,28 +20,22 @@ export function SignedOutPicksNotice({
   onSignIn: () => void;
 }) {
   return (
-    <View className="gap-2 rounded-lg border border-accent/40 bg-accent-muted px-3.5 py-3">
-      <View className="flex-row items-center gap-2">
-        <Ionicons color={colors.accent} name="information-circle" size={16} />
-        <Text className="text-foreground text-[13px] font-bold">
+    <View className={`gap-3 p-3 ${nightPanel}`}>
+      <View className="gap-1">
+        <Text className="text-foreground text-[18px] leading-[22px] font-black">
           Your picks are saved on this phone
         </Text>
-      </View>
-      <Text className="text-muted text-xs leading-[17px]">
-        {lockLabel
-          ? `They only count once you sign in, and they have to be in before this session locks on ${lockLabel}.`
-          : 'They only count once you sign in, and they have to be in before the session locks.'}
-      </Text>
-      <Pressable
-        accessibilityLabel="Sign in so your picks count"
-        accessibilityRole="button"
-        className="mt-0.5 self-start rounded-sm bg-accent px-3 py-2 active:bg-accent-press"
-        onPress={onSignIn}
-      >
-        <Text className="text-xs font-bold text-text-on-accent">
-          Sign in so they count
+        <Text className="text-foreground text-[15px] leading-[20px]">
+          {lockLabel
+            ? `They only count once you sign in, before this session locks on ${lockLabel}.`
+            : 'They only count once you sign in, before the session locks.'}
         </Text>
-      </Pressable>
+      </View>
+      <NightButton
+        accessibilityLabel="Sign in so your picks count"
+        label="Sign in so they count"
+        onPress={onSignIn}
+      />
     </View>
   );
 }

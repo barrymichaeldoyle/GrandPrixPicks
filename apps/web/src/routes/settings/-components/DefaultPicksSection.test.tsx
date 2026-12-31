@@ -114,7 +114,7 @@ describe('Default picks in settings', () => {
       'They start as your season picks, or your first weekend’s picks.',
     );
     expect(el.textContent).toContain(
-      'Change them whenever you like: it doesn’t change your season picks.',
+      'Changing them doesn’t change your season picks.',
     );
     expect(
       el.querySelector('[data-testid="top-five-picks-bar"]'),

@@ -11,7 +11,7 @@ type Session = 'quali' | 'sprint_quali' | 'sprint' | 'race';
 export function AdminNewsTab() {
   const rows = useQuery(api.newsPipeline.reviewQueue);
   if (!rows) {
-    return <p className="text-slate-300">Loading news review…</p>;
+    return <p className="text-text">Loading news review…</p>;
   }
   return (
     <div className="space-y-4">
@@ -32,7 +32,7 @@ export function AdminNewsTab() {
           />
         ))
       ) : (
-        <p className="text-slate-300">No news to review.</p>
+        <p className="text-text">No news to review.</p>
       )}
     </div>
   );
@@ -44,7 +44,7 @@ function HandoffQueue() {
     return null;
   }
   return (
-    <section className="rounded-lg border border-slate-700 bg-slate-900 p-4 text-slate-100">
+    <section className="rounded-lg border border-border bg-surface-sunken p-4 text-text">
       <h2 className="text-lg font-semibold">Write-up handoffs</h2>
       {rows.map(({ proposal, candidate, source }) => (
         <div className="mt-3 text-sm" key={proposal._id}>
@@ -99,7 +99,7 @@ function SourceSettings() {
     }
   }
   return (
-    <section className="rounded-lg border border-slate-700 bg-slate-900 p-4 text-slate-100">
+    <section className="rounded-lg border border-border bg-surface-sunken p-4 text-text">
       <h2 className="text-lg font-semibold">Approved sources</h2>
       <div className="mt-2 space-y-2">
         {sources?.map((source) => (
@@ -111,7 +111,7 @@ function SourceSettings() {
               {source.name} · {source.feedUrl}
             </span>
             <button
-              className="rounded bg-slate-700 px-3 py-1"
+              className="rounded bg-surface-elevated px-3 py-1"
               disabled={busy}
               onClick={() =>
                 void save(
@@ -136,7 +136,7 @@ function SourceSettings() {
       >
         <input
           aria-label="Source name"
-          className="rounded bg-slate-800 p-2"
+          className="rounded bg-surface p-2"
           placeholder="Source name"
           required
           maxLength={100}
@@ -145,7 +145,7 @@ function SourceSettings() {
         />
         <input
           aria-label="RSS feed URL"
-          className="min-w-64 flex-1 rounded bg-slate-800 p-2"
+          className="min-w-64 flex-1 rounded bg-surface p-2"
           placeholder="https://publisher.example/feed"
           required
           type="url"
@@ -153,7 +153,7 @@ function SourceSettings() {
           onChange={(event) => setFeedUrl(event.target.value)}
         />
         <button
-          className="rounded bg-blue-600 px-4 py-2"
+          className="night-btn night-btn-md"
           disabled={busy}
           type="submit"
         >
@@ -226,8 +226,8 @@ function ProposalCard({
     }
   }
   return (
-    <article className="rounded-lg border border-slate-700 bg-slate-900 p-4 text-slate-100">
-      <div className="mb-3 text-sm text-slate-300">
+    <article className="rounded-lg border border-border bg-surface-sunken p-4 text-text">
+      <div className="mb-3 text-sm text-text">
         <a
           href={candidate.canonicalUrl}
           target="_blank"
@@ -273,7 +273,7 @@ function ProposalCard({
       <label className="block text-sm">
         Headline
         <input
-          className="mt-1 w-full rounded bg-slate-800 p-2"
+          className="mt-1 w-full rounded bg-surface p-2"
           value={headline}
           maxLength={180}
           onChange={(event) => setHeadline(event.target.value)}
@@ -282,7 +282,7 @@ function ProposalCard({
       <label className="mt-3 block text-sm">
         Body
         <textarea
-          className="mt-1 w-full rounded bg-slate-800 p-2"
+          className="mt-1 w-full rounded bg-surface p-2"
           rows={4}
           value={body}
           maxLength={1000}
@@ -293,7 +293,7 @@ function ProposalCard({
         <label className="text-sm">
           Category
           <select
-            className="ml-2 rounded bg-slate-800 p-2"
+            className="ml-2 rounded bg-surface p-2"
             value={category}
             onChange={(event) => {
               const next = event.target.value as Category;
@@ -310,7 +310,7 @@ function ProposalCard({
         <label className="text-sm">
           Weekend slug
           <input
-            className="ml-2 rounded bg-slate-800 p-2"
+            className="ml-2 rounded bg-surface p-2"
             value={raceSlug}
             onChange={(event) => setRaceSlug(event.target.value)}
             placeholder="e.g. italy-2026"
@@ -321,7 +321,7 @@ function ProposalCard({
         <label className="mt-3 block text-sm">
           Team
           <select
-            className="ml-2 rounded bg-slate-800 p-2"
+            className="ml-2 rounded bg-surface p-2"
             value={team}
             onChange={(event) => setTeam(event.target.value)}
           >
@@ -381,7 +381,7 @@ function ProposalCard({
         <label className="mt-3 block text-sm">
           Hand-written write-up note
           <input
-            className="mt-1 w-full rounded bg-slate-800 p-2"
+            className="mt-1 w-full rounded bg-surface p-2"
             maxLength={500}
             value={handoffNote}
             onChange={(event) => setHandoffNote(event.target.value)}
@@ -398,7 +398,7 @@ function ProposalCard({
           <div className="flex gap-2">
             <select
               aria-label="Merge into proposal"
-              className="rounded bg-slate-800 p-2 text-sm"
+              className="rounded bg-surface p-2 text-sm"
               value={mergeIntoId}
               onChange={(event) =>
                 setMergeIntoId(event.target.value as Id<'newsProposals'>)
@@ -412,7 +412,7 @@ function ProposalCard({
               ))}
             </select>
             <button
-              className="rounded bg-slate-700 px-3 py-2"
+              className="rounded bg-surface-elevated px-3 py-2"
               disabled={busy || !mergeIntoId}
               onClick={() => void decide('merge')}
             >
@@ -428,7 +428,7 @@ function ProposalCard({
           Reject
         </button>
         <button
-          className="rounded bg-blue-600 px-4 py-2"
+          className="night-btn night-btn-md"
           disabled={busy}
           onClick={() => void decide('publish')}
         >
@@ -436,7 +436,7 @@ function ProposalCard({
         </button>
         {raceSlug && (
           <button
-            className="rounded bg-slate-700 px-4 py-2"
+            className="rounded bg-surface-elevated px-4 py-2"
             disabled={busy || !handoffNote.trim()}
             onClick={() => void decide('handoff')}
           >

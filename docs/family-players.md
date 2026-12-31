@@ -48,6 +48,8 @@ and session that scoring relies on).
 - `familyPlayer: true` is copied onto `scores`, `h2hScores`,
   `seasonStandings` and `h2hSeasonStandings` when they are written, so a
   board can drop the row without reading `users`.
+- `helmetColor` and `carColor` are the only other choices they carry. The
+  account holder sets them with `users.setMyCarColors` and a `playerId`.
 - Up to 6 per account (`MAX_FAMILY_PLAYERS`), nicknames up to 20 characters,
   distinct per account, through the same name filter as display names.
 
@@ -63,6 +65,7 @@ queries). These take an optional `playerId`; nothing else does:
 - `predictions.submitPrediction`, `predictions.randomizePredictions`,
   `predictions.myWeekendPredictions`
 - `h2h.submitH2HPredictions`, `h2h.myH2HPredictionsForRace`
+- `users.setMyCarColors`
 
 Season picks are not available to family players.
 
@@ -118,7 +121,7 @@ Web:
 
 - Settings, Family section (`routes/settings/-components/FamilySection.tsx`):
   add, rename, remove.
-- Dashboard, "Family picks" card under the weekend card
+- Dashboard, "Family picks" rows under the weekend picks
   (`routes/-dashboard/DashboardFamilyPicks.tsx`): one row per family player,
   opening the same Top 5 and team-mate pickers with `playerId`. A family
   player's picks always cascade to every open session. Local drafts are kept

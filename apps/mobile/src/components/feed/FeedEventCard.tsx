@@ -7,11 +7,12 @@ import { useState } from 'react';
 import type { ConvexId } from '../../integrations/convex/api';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { colors } from '../../theme/tokens';
+import { shortRaceName } from '../../lib/raceNames';
 import { Pressable, Text, View } from '../../tw';
+import { PlayerHelmet } from '../night/Helmet';
+import { NightButton } from '../night/NightButton';
 import { FlagImage } from '../ui/FlagImage';
-import { Avatar } from '../ui/Avatar';
-import { Card } from '../ui/Card';
+import { feedPanel } from './FeedPanel';
 import { formatRelativeTime } from './helpers';
 import { NewsGroupCard } from './NewsGroupCard';
 import { PracticePublishedCard } from './practice-published-card';
@@ -22,134 +23,124 @@ import type { FeedEvent } from './types';
 
 export type { FeedEvent } from './types';
 
-/**
- * The result palette every other score surface uses (violet exact, green one
- * away, yellow in the Top 5; web `PickSlot`, mobile `pickScoreBand`). This
- * card had its own success/warning/orange set, with an off-token hex, so the
- * same 5 read in two colours on one feed.
- */
-function pickColor(points: number): string {
-  if (points === 5) {
-    return colors.resultExact;
-  }
-  if (points === 3) {
-    return colors.resultNear;
-  }
-  if (points === 1) {
-    return colors.resultTop5;
-  }
-  return colors.textMuted;
-}
+const panel = `gap-3 p-3 ${feedPanel}`;
 
-function EventHeader({ event }: { event: FeedEvent }) {
+function EventHeader({
+  event,
+  note,
+  points,
+}: {
+  event: FeedEvent;
+  /** What happened, in a few words. Without one it says when. */
+  note?: string;
+  points?: number;
+}) {
   const name = event.displayName ?? event.username ?? 'Unknown';
   return (
     <View className="flex-row items-center gap-2.5">
-      <Avatar imageUrl={event.avatarUrl} name={name} size="md" />
-      <View className="flex-1 gap-0.5">
-        <Text className="text-foreground text-sm font-bold">{name}</Text>
-        <Text className="text-muted text-xs">
-          {formatRelativeTime(event.createdAt)}
+      <PlayerHelmet
+        player={{
+          userId: String(event.userId ?? name),
+          helmetColor: event.helmetColor,
+          carColor: event.carColor,
+        }}
+        size={42}
+      />
+      <View className="min-w-0 flex-1">
+        <Text className="text-foreground text-[19px] leading-[23px] font-black">
+          {name}
+        </Text>
+        <Text className="text-muted text-[15px] leading-[19px]">
+          {[note, formatRelativeTime(event.createdAt)]
+            .filter(Boolean)
+            .join(', ')}
         </Text>
       </View>
+      {points === undefined ? null : (
+        <Text
+          accessibilityLabel={`${points} ${points === 1 ? 'point' : 'points'}`}
+          className="text-foreground text-[32px] leading-[36px] font-black"
+          maxFontSizeMultiplier={1.2}
+        >
+          {points}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** "Abu Dhabi GP, Race" under the flag of the host. */
+function EventRace({ event }: { event: FeedEvent }) {
+  const session = event.sessionType
+    ? SESSION_LABELS[event.sessionType as keyof typeof SESSION_LABELS]
+    : null;
+  const race = event.raceName ? shortRaceName(event.raceName) : null;
+  return race || session ? (
+    <View className="flex-row items-center gap-2">
+      {event.raceSlug ? <FlagImage raceSlug={event.raceSlug} /> : null}
+      <Text className="text-foreground flex-1 text-[16px] font-bold">
+        {[race, session].filter(Boolean).join(', ')}
+      </Text>
+    </View>
+  ) : null;
+}
+
+function EventPicks({
+  picks,
+  scored,
+}: {
+  picks: FeedEvent['picks'];
+  scored: boolean;
+}) {
+  const inOrder = [...(picks ?? [])].sort(
+    (a, b) => a.predictedPosition - b.predictedPosition,
+  );
+  return (
+    <View className="flex-row gap-1.5">
+      {Array.from({ length: 5 }, (_, index) => {
+        const pick = inOrder[index];
+        return pick ? (
+          <PickSlot
+            code={pick.code}
+            displayName={pick.displayName}
+            key={pick.predictedPosition}
+            points={scored ? pick.points : undefined}
+            predictedPosition={pick.predictedPosition}
+            team={pick.team}
+          />
+        ) : (
+          <EmptySlot key={`empty-${index}`} />
+        );
+      })}
     </View>
   );
 }
 
 function ScorePublishedCard({ event }: { event: FeedEvent }) {
-  const sessionLabel = event.sessionType
-    ? SESSION_LABELS[event.sessionType as keyof typeof SESSION_LABELS]
-    : null;
-  const pts = event.points ?? 0;
-  const scoreColor =
-    pts >= 20 ? colors.success : pts >= 10 ? colors.warning : colors.error;
-
+  const amended = event.type === 'results_amended';
   return (
-    <Card>
-      <EventHeader event={event} />
-
-      {event.type === 'results_amended' ? (
+    <View className={panel}>
+      <EventHeader event={event} points={event.points ?? 0} />
+      <EventRace event={event} />
+      {amended ? (
         <View className="gap-0.5">
-          <Text className="text-xs font-medium text-warning">
-            Results amended
+          <Text className="text-[15px] font-black text-warning">
+            Result changed
             {event.previousPoints !== undefined && event.points !== undefined
-              ? ` · Top 5 ${event.previousPoints} → ${event.points} pts`
+              ? `: ${event.previousPoints} to ${event.points} points`
               : ''}
           </Text>
           {event.amendmentNote ? (
-            <Text className="text-muted text-xs">{event.amendmentNote}</Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View className="flex-row items-center gap-2">
-        {event.raceSlug ? <FlagImage raceSlug={event.raceSlug} /> : null}
-        <View className="flex-1 gap-0.5">
-          {event.raceName ? (
-            <Text
-              className="text-foreground text-[13px] font-semibold"
-              numberOfLines={1}
-            >
-              {event.raceName}
+            <Text className="text-foreground text-[15px] leading-[21px]">
+              {event.amendmentNote}
             </Text>
           ) : null}
-          {sessionLabel ? (
-            <Text className="text-muted text-xs">{sessionLabel}</Text>
-          ) : null}
-        </View>
-        <View
-          className="rounded-md border px-2.5 py-1"
-          style={{ borderColor: scoreColor }}
-        >
-          <Text
-            className="text-base font-extrabold"
-            style={{ color: scoreColor }}
-          >
-            {pts}
-            <Text className="text-muted text-xs">/25</Text>
-          </Text>
-        </View>
-      </View>
-
-      {event.picks && event.picks.length > 0 ? (
-        <View className="py-0.5">
-          {event.picks.map((pick) => (
-            <View
-              className="flex-row items-center gap-2 py-[3px]"
-              key={pick.predictedPosition}
-            >
-              <Text className="text-muted w-6 text-xs font-semibold">
-                P{pick.predictedPosition}
-              </Text>
-              <Text className="text-foreground flex-1 text-[13px] font-semibold">
-                {pick.code}
-              </Text>
-              <View
-                className="rounded-full px-2 py-0.5"
-                style={{
-                  backgroundColor:
-                    pick.points > 0
-                      ? pickColor(pick.points) + '33'
-                      : colors.surfaceMuted,
-                }}
-              >
-                <Text
-                  className="text-xs font-bold"
-                  style={{
-                    color:
-                      pick.points > 0
-                        ? pickColor(pick.points)
-                        : colors.textMuted,
-                  }}
-                >
-                  {pick.points}pt{pick.points !== 1 ? 's' : ''}
-                </Text>
-              </View>
-            </View>
-          ))}
         </View>
       ) : null}
-    </Card>
+      {event.picks && event.picks.length > 0 ? (
+        <EventPicks picks={event.picks} scored />
+      ) : null}
+    </View>
   );
 }
 
@@ -161,46 +152,21 @@ function SessionLockedCard({ event }: { event: FeedEvent }) {
     api.f1Standings.getConstructorOrder,
     canOpenH2h ? {} : 'skip',
   );
-  const picks = [...(event.picks ?? [])].sort(
-    (a, b) => a.predictedPosition - b.predictedPosition,
-  );
 
   return (
-    <Card>
+    <View className={panel}>
       <EventHeader event={event} />
-      <View className="flex-row gap-1">
-        {Array.from({ length: 5 }, (_, index) => {
-          const pick = picks[index];
-          return pick ? (
-            <PickSlot
-              code={pick.code}
-              displayName={pick.displayName}
-              key={pick.predictedPosition}
-              predictedPosition={pick.predictedPosition}
-              team={pick.team}
-            />
-          ) : (
-            <EmptySlot key={`empty-${index}`} />
-          );
-        })}
-      </View>
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-xs font-medium text-accent">
-          Awaiting results
-        </Text>
-        {canOpenH2h ? (
-          <Pressable
-            accessibilityLabel="View H2H picks"
-            accessibilityRole="button"
-            // A 26pt chip; the slop takes the target to 44 without growing it.
-            hitSlop={9}
-            className="rounded-sm border border-accent/30 bg-accent/10 px-2 py-1 active:border-accent/60"
-            onPress={() => setH2hOpen(true)}
-          >
-            <Text className="text-xs font-semibold text-accent">H2H picks</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      <EventRace event={event} />
+      <EventPicks picks={event.picks} scored={false} />
+      {canOpenH2h ? (
+        <NightButton
+          icon={null}
+          label="Duels"
+          onPress={() => setH2hOpen(true)}
+          size="sm"
+          tone="dark"
+        />
+      ) : null}
       {h2hOpen && event.userId && event.raceId && sessionType ? (
         <H2HPicksDialog
           displayName={event.displayName ?? event.username ?? 'User'}
@@ -211,22 +177,7 @@ function SessionLockedCard({ event }: { event: FeedEvent }) {
           userId={event.userId as ConvexId<'users'>}
         />
       ) : null}
-    </Card>
-  );
-}
-
-function SimpleEventCard({
-  event,
-  description,
-}: {
-  event: FeedEvent;
-  description: string;
-}) {
-  return (
-    <Card>
-      <EventHeader event={event} />
-      <Text className="text-muted text-sm leading-5">{description}</Text>
-    </Card>
+    </View>
   );
 }
 
@@ -251,8 +202,14 @@ export function FeedEventCard({
       return <LineupChangeCard event={event} />;
     }
     if (event.type === 'streak_milestone') {
-      const description = `🔥 ${event.streakCount}-race prediction streak`;
-      return <SimpleEventCard event={event} description={description} />;
+      return (
+        <View className={panel}>
+          <EventHeader
+            event={event}
+            note={`${event.streakCount} races in a row`}
+          />
+        </View>
+      );
     }
     if (event.type === 'race_news') {
       return <NewsGroupCard events={[event]} />;

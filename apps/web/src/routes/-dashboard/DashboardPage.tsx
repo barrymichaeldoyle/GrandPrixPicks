@@ -4,7 +4,6 @@ import { useQuery } from '@/integrations/convex/query';
 
 import { AppPageLayout, RailItem } from '@/components/AppPageLayout';
 import { FeedbackCard } from '@/components/dashboard/FeedbackCard';
-import { LatestResultCard } from '@/components/dashboard/LatestResultCard';
 import { MyLeaguesCard } from '@/components/dashboard/MyLeaguesCard';
 import { NextSeasonCalendarCard } from '@/components/dashboard/NextSeasonCalendarCard';
 import { ProfileCard } from '@/components/dashboard/ProfileCard';
@@ -31,6 +30,7 @@ import { useConvexAuth } from 'convex/react';
 import { useState } from 'react';
 
 import { DashboardFamilyPicks } from './DashboardFamilyPicks';
+import { DashboardLatestResult } from './DashboardLatestResult';
 import { DashboardPracticeCard } from './DashboardPracticeCard';
 import { DashboardSeasonCard } from './DashboardSeasonCard';
 import { DashboardSeasonPicksCard } from './DashboardSeasonPicksCard';
@@ -339,15 +339,13 @@ export function DashboardPage({
       <DashboardSeasonPicksCard
         seasonPicks={mySeasonPicks}
         grid={seasonPicksGrid}
-        leading={seasonPicksLeads && !pickerFollowsFeed}
         serverNow={currentWeekend?.serverNow}
       />
     ) : null;
-  const leadCardLeading = !pickerFollowsFeed && !seasonPicksLeads;
 
   const picksCard =
     currentWeekend === null && offSeason ? (
-      <DashboardSeasonCard offSeason={offSeason} leading={leadCardLeading} />
+      <DashboardSeasonCard offSeason={offSeason} />
     ) : currentWeekend === null && offSeason === undefined ? (
       <WeekendCardSkeleton />
     ) : (
@@ -356,7 +354,6 @@ export function DashboardPage({
         // per race, and without a key they carried over from the last one.
         // Namespaced: the grid card beside it is keyed by the bare race id.
         key={`picks-${currentWeekend?.race._id}`}
-        leading={leadCardLeading}
         weekend={currentWeekend}
         weather={weather}
         initialDrivers={initialDrivers}
@@ -371,6 +368,16 @@ export function DashboardPage({
         }
       />
     );
+
+  // The viewer's last scored weekend, then how everyone else did. Under the
+  // picks, or leading the page while a race that just ran does.
+  const latestResult = latestScoredWeekend ? (
+    <DashboardLatestResult
+      key={`result-${latestScoredWeekend.raceId}`}
+      weekend={latestScoredWeekend}
+      leaderboard={latestRaceLeaderboard}
+    />
+  ) : null;
 
   // Picks for the viewer's family players: nothing when they have none.
   const familyCard = currentWeekend ? (
@@ -446,7 +453,7 @@ export function DashboardPage({
           </RailItem>
         </>
       }
-      rightLabel="Leagues and latest result"
+      rightLabel="Leagues"
       right={
         <>
           {/* The winter only: the same condition that puts the season card
@@ -466,23 +473,6 @@ export function DashboardPage({
               <SuggestedFollowsCard />
             </RailItem>
           )}
-          {/* Carries the weekend total and position for the race that just
-              ran. It used to be suppressed while the recap card led the
-              centre column with the same two numbers; the recap card is gone,
-              so this is where they live again. */}
-          <RailItem order={3}>
-            <LatestResultCard
-              weekend={latestScoredWeekend}
-              leaderboard={latestRaceLeaderboard}
-              loading={!latestResultReady}
-              hideWhenEmpty
-            />
-          </RailItem>
-          {/* Under the latest result, which is the moment a player has just
-              seen how they did and has an opinion about the game. On a phone
-              it lands after the navigation instead: the run of rail cards is
-              already long there, and an ask is the last thing to reach, not
-              something to scroll past on the way to the small print. */}
           <RailItem order={6}>
             <FeedbackCard />
           </RailItem>
@@ -516,6 +506,7 @@ export function DashboardPage({
 
         {centerReady ? (
           <>
+            {latestResult}
             {/* A running session is newer than the completed practice results,
                 so its live order leads them until the final sheet publishes. */}
             <LiveClassificationCard />

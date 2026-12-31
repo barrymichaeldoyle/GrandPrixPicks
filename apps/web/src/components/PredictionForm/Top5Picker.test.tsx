@@ -37,6 +37,37 @@ describe('Top5Picker accessibility', () => {
     container.remove();
   });
 
+  it('moves focus to the picks at five, and back to the tray at four', () => {
+    const drivers = seasonGridFixture().drivers;
+    function render(count: number) {
+      act(() =>
+        root.render(
+          <Top5Picker
+            id="season-top5"
+            drivers={drivers}
+            picks={drivers.slice(0, count).map((d) => d._id)}
+            onChange={() => {}}
+          />,
+        ),
+      );
+    }
+    render(4);
+    const review = container.querySelector('[data-testid="your-picks"]');
+    container
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="driver-selection"] button:enabled',
+      )!
+      .focus();
+    render(5);
+    expect(document.activeElement).toBe(review);
+    render(4);
+    expect(document.activeElement).toBe(
+      container.querySelector(
+        '[data-testid="driver-selection"] button:enabled',
+      ),
+    );
+  });
+
   it('gives dnd-kit the pickers’ own instructions, not its defaults', () => {
     const drivers = seasonGridFixture().drivers;
     act(() => {
@@ -50,7 +81,7 @@ describe('Top5Picker accessibility', () => {
       );
     });
     expect(document.body.textContent).toContain(
-      'To move a pick, press space or enter',
+      'To move a pick, press the left or right arrow key',
     );
     expect(document.body.textContent).not.toContain(
       'To pick up a draggable item',

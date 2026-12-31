@@ -1,15 +1,14 @@
 import * as WebBrowser from 'expo-web-browser';
-import type { TextStyle } from 'react-native';
 
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { siteUrl } from '../../lib/siteUrl';
 import { useMobileConfig } from '../../providers/mobile-config';
 import { colors } from '../../theme/tokens';
-import { useTypography } from '../../theme/typography';
 import { Pressable, Text, View } from '../../tw';
 import { DriverBadge } from '../ui/DriverBadge';
 import { Ionicons } from '../ui/Ionicons';
+import { ReadingTitle } from './ReadingTitle';
 
 /** Shown only in the three weeks before a race, as on web. */
 const CHAMPIONSHIP_WINDOW_MS = 21 * 24 * 60 * 60 * 1000;
@@ -43,7 +42,6 @@ export function ChampionshipContext({
   now: number;
 }) {
   const { convexEnabled } = useMobileConfig();
-  const { numeralFontFamily } = useTypography();
   const inWindow = !raceFinished && raceStartAt - now <= CHAMPIONSHIP_WINDOW_MS;
   const championship = useQuery(
     api.f1Standings.getF1Championship,
@@ -67,73 +65,57 @@ export function ChampionshipContext({
   const rounds = `${championship.roundsScored} ${
     championship.roundsScored === 1 ? 'round' : 'rounds'
   }`;
-  const mono: TextStyle = {
-    fontVariant: ['tabular-nums'],
-    ...(numeralFontFamily ? { fontFamily: numeralFontFamily } : null),
-  };
-
   return (
     <View className="gap-3">
-      <Text
-        accessibilityRole="header"
-        className="text-foreground text-lg font-bold"
-      >
-        Championship standings
-      </Text>
-      <Text className="text-muted text-sm leading-5">
+      <ReadingTitle>Championship</ReadingTitle>
+      <Text className="text-foreground text-[17px] leading-[26px]">
         {`After ${rounds}, ${leader.displayName} leads the drivers’ table by ${gap} ${
           gap === 1 ? 'point' : 'points'
         } from ${formatList(chasers)}${
           chasers.length > 1 ? `, level on ${second.points}` : ''
         }.`}
       </Text>
-      <View className="rounded-lg border border-border bg-surface px-3">
-        {drivers.map((driver, index) => (
-          <View key={driver.driverId}>
-            {index > 0 ? <View className="h-px bg-border" /> : null}
-            <View className="flex-row items-center gap-2 py-2">
-              <Text
-                className="text-muted w-5 text-xs font-semibold"
-                style={mono}
-              >
-                {driver.position}
-              </Text>
-              <DriverBadge
-                code={driver.code}
-                displayName={driver.displayName}
-                fill="elevated"
-                number={driver.number}
-                size="sm"
-                team={driver.team}
-              />
-              <Text
-                className="text-foreground min-w-0 flex-1 text-sm"
-                numberOfLines={1}
-              >
-                {driver.displayName}
-              </Text>
-              <Text
-                className="text-foreground text-xs font-semibold"
-                style={mono}
-              >
-                {driver.points} pts
-              </Text>
-            </View>
+      <View className="gap-2">
+        {drivers.map((driver) => (
+          <View className="flex-row items-center gap-2.5" key={driver.driverId}>
+            <Text
+              className="text-foreground w-7 text-right text-[17px] font-black"
+              maxFontSizeMultiplier={1.2}
+            >
+              {driver.position}
+            </Text>
+            <DriverBadge
+              code={driver.code}
+              displayName={driver.displayName}
+              number={driver.number}
+              team={driver.team}
+            />
+            <Text
+              className="text-foreground min-w-0 flex-1 text-[16px]"
+              numberOfLines={1}
+            >
+              {driver.displayName}
+            </Text>
+            <Text
+              accessibilityLabel={`${driver.points} points`}
+              className="text-foreground text-[19px] font-black"
+            >
+              {driver.points}
+            </Text>
           </View>
         ))}
       </View>
       <Pressable
         accessibilityRole="link"
-        className="flex-row items-center gap-1.5 self-start py-1"
-        hitSlop={8}
+        className="min-h-[44px] flex-row items-center gap-1.5 self-start"
         onPress={() => {
           void WebBrowser.openBrowserAsync(siteUrl('/f1-standings'));
         }}
       >
-        <Text className="text-foreground text-sm font-semibold underline">
-          {`View full ${championship.season} standings`}
+        <Text className="text-[16px] font-black text-accent">
+          {`${championship.season} standings`}
         </Text>
-        <Ionicons color={colors.textMuted} name="arrow-forward" size={14} />
+        <Ionicons color={colors.accent} name="arrow-forward" size={17} />
       </Pressable>
     </View>
   );

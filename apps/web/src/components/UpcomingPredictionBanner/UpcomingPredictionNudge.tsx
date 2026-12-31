@@ -1,4 +1,4 @@
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { Flag as CountryFlag } from '@/components/Flag';
@@ -40,11 +40,7 @@ export function UpcomingPredictionNudge({
 
   return (
     <div className={isExiting ? 'banner-drop-out' : 'banner-drop-in'}>
-      <div className="banner-drop-inner relative border-b border-border bg-surface/60">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border"
-        />
+      <div className="banner-drop-inner night-you relative border-b border-ink">
         <button
           type="button"
           onClick={onMakePicks}
@@ -52,24 +48,17 @@ export function UpcomingPredictionNudge({
           onFocus={onIntent}
           onTouchStart={onIntent}
           aria-haspopup="dialog"
-          className="group relative mx-auto flex w-full max-w-(--page-max) items-center gap-2 px-4 py-2 pr-10 text-left"
+          className="group relative mx-auto flex min-h-12 w-full max-w-(--page-max) items-center gap-2.5 px-4 py-1.5 pr-14 text-left"
         >
-          <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-          </span>
           {countryCode && (
-            <span className="flex shrink-0 overflow-hidden rounded-sm ring-1 ring-black/10">
-              <CountryFlag code={countryCode} size="md" />
-            </span>
+            <CountryFlag code={countryCode} size="md" className="shrink-0" />
           )}
-          <span className="font-title min-w-0 flex-1 truncate text-sm leading-none font-semibold text-text group-hover:text-accent">
+          <span className="min-w-0 flex-1 truncate text-lg leading-tight font-black text-text">
             {raceName}
           </span>
-          <span className="shrink-0 text-xs leading-none font-semibold text-accent">
+          <span className="shrink-0 text-base leading-none font-black text-text underline decoration-2 underline-offset-4">
             {ctaLabel}
           </span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-accent" />
         </button>
         {onDismiss && (
           <button
@@ -77,9 +66,9 @@ export function UpcomingPredictionNudge({
             aria-label="Dismiss prediction banner"
             onClick={handleDismiss}
             disabled={isExiting}
-            className="absolute top-1/2 right-2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
+            className="absolute top-1/2 right-1 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-text"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="size-5" strokeWidth={3} aria-hidden="true" />
           </button>
         )}
       </div>

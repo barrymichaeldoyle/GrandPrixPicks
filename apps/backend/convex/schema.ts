@@ -13,7 +13,7 @@ import {
 import { raceNewsWriteUpImageValidator } from './lib/raceNewsWriteUpImage';
 import { weatherDayValidator, weatherHourValidator } from './lib/weather';
 import { raceVideoKind } from './lib/raceVideos';
-import { unitSystemValidator } from './lib/validators';
+import { paintIdValidator, unitSystemValidator } from './lib/validators';
 import {
   defaultPicksSourceValidator,
   pickSourceValidator,
@@ -121,6 +121,10 @@ export default defineSchema({
     displayName: v.optional(v.string()),
     username: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
+    // Helmet and car colours, by paint id. Unset until the player chooses: the
+    // client then derives a pair from the user id (`playerPaint`).
+    helmetColor: v.optional(paintIdValidator),
+    carColor: v.optional(paintIdValidator),
     usernameChangedAt: v.optional(v.number()),
     // Notification preferences (all optional — undefined treated as default)
     // Email: opt-out, default true
@@ -606,6 +610,8 @@ export default defineSchema({
     username: v.optional(v.string()),
     displayName: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
+    helmetColor: v.optional(paintIdValidator),
+    carColor: v.optional(paintIdValidator),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -737,6 +743,8 @@ export default defineSchema({
     username: v.optional(v.string()),
     displayName: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
+    helmetColor: v.optional(paintIdValidator),
+    carColor: v.optional(paintIdValidator),
     updatedAt: v.number(),
   })
     .index('by_season_points', ['season', 'totalPoints'])
@@ -755,6 +763,8 @@ export default defineSchema({
     username: v.optional(v.string()),
     displayName: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
+    helmetColor: v.optional(paintIdValidator),
+    carColor: v.optional(paintIdValidator),
     updatedAt: v.number(),
   })
     .index('by_season_points', ['season', 'totalPoints'])

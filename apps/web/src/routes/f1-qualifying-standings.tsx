@@ -3,16 +3,25 @@ import { useQuery } from '@tanstack/react-query';
 import type { FunctionReturnType } from 'convex/server';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { DriverBadge } from '@/components/DriverBadge';
 import { NoticeCard } from '@/components/NoticeCard';
-import { PageHeader } from '@/components/PageHeader';
+import { PAGE_LINK, PageLinks } from '@/components/PageLinks';
+import {
+  READING_HEADING,
+  READING_LINK,
+} from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
+import { StandingsHeader } from '@/components/standings/StandingsHeader';
+import {
+  DriverCell,
+  StandingsTableFrame,
+  TeamCell,
+} from '@/components/standings/StandingsTableFrame';
 import { RankDelta } from '@/components/RankDelta';
 import { setChampionshipCacheHeaders } from '@/lib/championshipCacheHeaders';
 import { formatDateLong, type UserDateSettings } from '@/lib/date';
 import { displayTeamName } from '@/lib/display';
 import { routeQuery } from '@/lib/routeQuery';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
-import { FALLBACK_TEAM_COLOR, TEAM_COLORS } from '@/lib/teamColors';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 
 export const Route = createFileRoute('/f1-qualifying-standings')({
@@ -125,14 +134,12 @@ const LAST_UPDATED_FORMAT: UserDateSettings = {
   timezone: 'UTC',
 };
 
-const linkClass = 'font-medium text-accent underline-offset-2 hover:underline';
-const sectionHeadingClass = 'mb-3 text-lg font-semibold text-text';
-const headCellClass = 'px-2 py-2.5 text-xs font-medium text-text-muted';
-const cellClass = 'px-2 py-2.5';
-
-function teamColor(team: string | null): string {
-  return (team && TEAM_COLORS[team]) || FALLBACK_TEAM_COLOR;
-}
+const sectionHeadingClass = 'gpp-display-h2 mb-5';
+const headCellClass = 'px-2 py-2.5 text-xs font-bold text-text-muted sm:px-3';
+const cellClass = 'px-2 py-2.5 sm:px-3';
+const positionClass = 'gpp-mono text-base font-black text-text-soft sm:text-lg';
+const pointsClass =
+  'gpp-mono text-right text-base font-black text-text sm:text-lg';
 
 /** The driver either table flatters most, the better qualifier on a tie. */
 function widestGap(
@@ -224,122 +231,107 @@ function F1QualifyingStandingsPage() {
   const hasResults = drivers.length > 0 && roundsScored > 0;
 
   return (
-    <div className="min-h-full bg-page">
-      <div className="mx-auto max-w-3xl px-4 py-6">
-        <PageHeader
+    <div className="min-h-full">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <StandingsHeader
           title={`${season} F1 Qualifying Championship`}
-          subtitle={
+          summary={
             hasResults
               ? `The ${season} season scored on qualifying alone. ${summary(drivers, roundsScored, seasonComplete)}`
               : `The ${season} season scored on qualifying alone.`
           }
-          actions={
-            hasResults && lastUpdated ? (
-              <p className="text-xs text-text-muted">
-                Updated{' '}
-                <time dateTime={new Date(lastUpdated).toISOString()}>
-                  {formatDateLong(lastUpdated, LAST_UPDATED_FORMAT)}
-                </time>
-              </p>
-            ) : null
-          }
-        />
+          drivers={hasResults ? drivers : []}
+        >
+          {hasResults && lastUpdated ? (
+            <p className="mt-4 text-sm text-text-soft">
+              Updated{' '}
+              <time dateTime={new Date(lastUpdated).toISOString()}>
+                {formatDateLong(lastUpdated, LAST_UPDATED_FORMAT)}
+              </time>
+            </p>
+          ) : null}
+        </StandingsHeader>
 
         {hasResults ? (
-          <div className="mt-8 space-y-10">
+          <div className="mt-10 space-y-14 sm:mt-14">
             <section aria-labelledby="qualifying-drivers">
               <h2 id="qualifying-drivers" className={sectionHeadingClass}>
                 Drivers
               </h2>
-              <table className="w-full border-collapse text-sm">
-                <caption className="sr-only">
-                  {season} Formula 1 drivers scored on qualifying results only,
-                  with poles, points and each driver's position in the real
-                  World Championship.
-                </caption>
-                <thead className="border-b border-border text-left">
-                  <tr>
-                    <th scope="col" className={`${headCellClass} w-10 pl-0`}>
-                      Pos
-                    </th>
-                    <th scope="col" className={headCellClass}>
-                      Driver
-                    </th>
-                    <th
-                      scope="col"
-                      className={`${headCellClass} hidden text-right sm:table-cell`}
-                    >
-                      Poles
-                    </th>
-                    <th scope="col" className={`${headCellClass} text-right`}>
-                      Points
-                    </th>
-                    <th
-                      scope="col"
-                      className={`${headCellClass} pr-0 text-right`}
-                    >
-                      Real
-                      <span className="hidden sm:inline"> championship</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {drivers.map((driver) => (
-                    <tr
-                      key={driver.driverId}
-                      className="border-t border-border/60 first:border-t-0"
-                    >
-                      <td
-                        className={`${cellClass} gpp-mono pl-0 text-text-muted`}
-                      >
-                        {driver.qualifyingPosition}
-                      </td>
+              <StandingsTableFrame
+                label={`${season} qualifying table, drivers`}
+              >
+                <table className="night-table standings-compact w-full text-sm">
+                  <caption className="sr-only">
+                    {season} Formula 1 drivers scored on qualifying results
+                    only, with poles, points and each driver's position in the
+                    real World Championship.
+                  </caption>
+                  <thead className="text-left">
+                    <tr>
+                      <th scope="col" className={`${headCellClass} w-10`}>
+                        Pos
+                      </th>
+                      <th scope="col" className={headCellClass}>
+                        Driver
+                      </th>
                       <th
-                        scope="row"
-                        className={`${cellClass} text-left font-normal`}
+                        scope="col"
+                        className={`${headCellClass} hidden text-right sm:table-cell`}
                       >
-                        <span className="flex items-center gap-2.5">
-                          <DriverBadge
+                        Poles
+                      </th>
+                      <th scope="col" className={`${headCellClass} text-right`}>
+                        Points
+                      </th>
+                      <th scope="col" className={`${headCellClass} text-right`}>
+                        Real
+                        <span className="hidden sm:inline"> championship</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {drivers.map((driver) => (
+                      <tr key={driver.driverId}>
+                        <td className={`${cellClass} ${positionClass}`}>
+                          {driver.qualifyingPosition}
+                        </td>
+                        <th
+                          scope="row"
+                          className={`${cellClass} text-left font-normal`}
+                        >
+                          <DriverCell
                             code={driver.code}
                             team={driver.team}
-                            displayName={driver.displayName}
-                            number={driver.number}
                             nationality={driver.nationality}
-                            size="sm"
-                            prerenderTooltip={false}
-                          />
-                          <span className="min-w-0">
-                            <span className="block font-medium text-text">
-                              {driver.displayName}
-                            </span>
+                            name={driver.displayName}
+                          >
                             {driver.team ? (
-                              <span className="block text-xs text-text-muted">
+                              <span className="block text-xs text-text-muted sm:text-sm">
                                 {displayTeamName(driver.team)}
                               </span>
                             ) : null}
-                          </span>
-                        </span>
-                      </th>
-                      <td
-                        className={`${cellClass} gpp-mono hidden text-right text-text-muted sm:table-cell`}
-                      >
-                        {driver.wins}
-                      </td>
-                      <td
-                        className={`${cellClass} gpp-mono text-right font-semibold text-text`}
-                      >
-                        {driver.qualifyingPoints}
-                      </td>
-                      <td className={`${cellClass} pr-0 text-right`}>
-                        <RealPosition
-                          position={driver.championshipPosition}
-                          delta={driver.delta}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          </DriverCell>
+                        </th>
+                        <td
+                          className={`${cellClass} gpp-mono hidden text-right text-text-muted sm:table-cell`}
+                        >
+                          {driver.wins}
+                        </td>
+                        <td className={`${cellClass} ${pointsClass}`}>
+                          {driver.qualifyingPoints}
+                        </td>
+                        <td className={`${cellClass} text-right`}>
+                          <RealPosition
+                            position={driver.championshipPosition}
+                            delta={driver.delta}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </StandingsTableFrame>
             </section>
 
             {constructors.length > 0 && (
@@ -350,91 +342,69 @@ function F1QualifyingStandingsPage() {
                 >
                   Constructors
                 </h2>
-                <table className="w-full border-collapse text-sm">
-                  <caption className="sr-only">
-                    {season} Formula 1 constructors scored on qualifying results
-                    only, with each team's position in the real World
-                    Constructors' Championship.
-                  </caption>
-                  <thead className="border-b border-border text-left">
-                    <tr>
-                      <th scope="col" className={`${headCellClass} w-10 pl-0`}>
-                        Pos
-                      </th>
-                      <th scope="col" className={headCellClass}>
-                        Team
-                      </th>
-                      <th scope="col" className={`${headCellClass} text-right`}>
-                        Points
-                      </th>
-                      <th
-                        scope="col"
-                        className={`${headCellClass} pr-0 text-right`}
-                      >
-                        Real
-                        <span className="hidden sm:inline"> championship</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {constructors.map((team) => (
-                      <tr
-                        key={team.team}
-                        className="border-t border-border/60 first:border-t-0"
-                      >
-                        <td
-                          className={`${cellClass} gpp-mono pl-0 text-text-muted`}
-                        >
-                          {team.qualifyingPosition}
-                        </td>
-                        <th
-                          scope="row"
-                          className="px-2 py-2.5 text-left font-medium text-text"
-                        >
-                          <span
-                            aria-hidden
-                            className="mr-2.5 inline-block h-5 w-1 rounded-full align-middle"
-                            style={{ backgroundColor: teamColor(team.team) }}
-                          />
-                          {displayTeamName(team.team)}
+                <StandingsTableFrame
+                  label={`${season} qualifying table, constructors`}
+                >
+                  <table className="night-table standings-compact w-full text-sm">
+                    <caption className="sr-only">
+                      {season} Formula 1 constructors scored on qualifying
+                      results only, with each team's position in the real World
+                      Constructors' Championship.
+                    </caption>
+                    <thead className="text-left">
+                      <tr>
+                        <th scope="col" className={`${headCellClass} w-10`}>
+                          Pos
                         </th>
-                        <td
-                          className={`${cellClass} gpp-mono text-right font-semibold text-text`}
+                        <th scope="col" className={headCellClass}>
+                          Team
+                        </th>
+                        <th
+                          scope="col"
+                          className={`${headCellClass} text-right`}
                         >
-                          {team.qualifyingPoints}
-                        </td>
-                        <td className={`${cellClass} pr-0 text-right`}>
-                          <RealPosition
-                            position={team.championshipPosition}
-                            delta={team.delta}
-                          />
-                        </td>
+                          Points
+                        </th>
+                        <th
+                          scope="col"
+                          className={`${headCellClass} text-right`}
+                        >
+                          Real
+                          <span className="hidden sm:inline">
+                            {' '}
+                            championship
+                          </span>
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {constructors.map((team) => (
+                        <tr key={team.team}>
+                          <td className={`${cellClass} ${positionClass}`}>
+                            {team.qualifyingPosition}
+                          </td>
+                          <th
+                            scope="row"
+                            className={`${cellClass} text-left font-normal`}
+                          >
+                            <TeamCell team={team.team} />
+                          </th>
+                          <td className={`${cellClass} ${pointsClass}`}>
+                            {team.qualifyingPoints}
+                          </td>
+                          <td className={`${cellClass} text-right`}>
+                            <RealPosition
+                              position={team.championshipPosition}
+                              delta={team.delta}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </StandingsTableFrame>
               </section>
             )}
-
-            <section aria-labelledby="how-scoring-works">
-              <h2 id="how-scoring-works" className={sectionHeadingClass}>
-                How scoring works
-              </h2>
-              <div className="gpp-reading-copy space-y-3 text-sm text-text-muted">
-                <p>
-                  Qualifying is scored like a Grand Prix, from 25 points for
-                  pole down to 1 for tenth. Sprint qualifying is scored like a
-                  sprint, from 8 points down to 1.
-                </p>
-                <p>
-                  Points stay with the team a driver qualified for at that
-                  round. Grid penalties don’t change qualifying results.{' '}
-                  <Link to="/results-policy" className={linkClass}>
-                    Results and penalties policy
-                  </Link>
-                </p>
-              </div>
-            </section>
           </div>
         ) : (
           <NoticeCard
@@ -442,26 +412,43 @@ function F1QualifyingStandingsPage() {
             description={`No ${season} qualifying results yet.`}
           />
         )}
+      </div>
 
-        <PicksCallToAction
-          className="mt-12"
-          placement="f1_qualifying_standings"
-        />
+      <ReadingSurface>
+        <section aria-labelledby="how-scoring-works">
+          <h2 id="how-scoring-works" className={READING_HEADING}>
+            How scoring works
+          </h2>
+          <div className="gpp-reading-copy mt-4 space-y-3">
+            <p>
+              Qualifying is scored like a Grand Prix, from 25 points for pole
+              down to 1 for tenth. Sprint qualifying is scored like a sprint,
+              from 8 points down to 1.
+            </p>
+            <p>
+              Points stay with the team a driver qualified for at that round.
+              Grid penalties don’t change qualifying results.{' '}
+              <Link to="/results-policy" className={READING_LINK}>
+                Results and penalties policy
+              </Link>
+            </p>
+          </div>
+        </section>
+      </ReadingSurface>
 
-        <nav
-          aria-label="More F1 data"
-          className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm"
-        >
-          <Link to="/f1-standings" className={linkClass}>
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <PicksCallToAction placement="f1_qualifying_standings" />
+        <PageLinks label="More F1 data" className="mt-12">
+          <Link to="/f1-standings" className={PAGE_LINK}>
             {season} F1 championship standings
           </Link>
-          <Link to="/f1-team-mate-battles" className={linkClass}>
+          <Link to="/f1-team-mate-battles" className={PAGE_LINK}>
             Team-mate qualifying battles
           </Link>
-          <Link to="/races" className={linkClass}>
+          <Link to="/races" className={PAGE_LINK}>
             {season} race calendar
           </Link>
-        </nav>
+        </PageLinks>
       </div>
     </div>
   );

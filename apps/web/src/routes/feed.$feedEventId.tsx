@@ -1,7 +1,7 @@
 import { api } from '@convex-generated/api';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@/integrations/convex/query';
-import { ArrowLeft, ArrowRight, Gauge } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/Button/Button';
 import { FeedItem } from '@/components/FeedItem/FeedItem';
@@ -33,7 +33,7 @@ export const Route = createFileRoute('/feed/$feedEventId')({
 
 function FeedEventSkeleton() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <FeedItemSkeleton />
     </div>
   );
@@ -73,7 +73,7 @@ function FeedEventPage() {
   const isNews = feedEvent?.event.type === 'race_news';
 
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-2xl px-4 py-8">
         {isSignedIn && !isNews ? (
           <div className="mb-5">
@@ -88,17 +88,14 @@ function FeedEventPage() {
         ) : feedEvent === undefined ? (
           <FeedEventSkeleton />
         ) : !feedEvent ? (
-          <div className="rounded-sm border border-border bg-surface px-6 py-10 text-center">
-            <Gauge className="mx-auto mb-3 h-8 w-8 text-accent" />
-            <h1 className="mb-2 text-xl font-semibold text-text">
-              Prediction not found
-            </h1>
-            <p className="text-sm text-text-muted">
+          <div className="night-panel px-5 py-10 text-center">
+            <h1 className="night-title">Prediction not found</h1>
+            <p className="mt-4 text-text-soft">
               This feed item doesn&apos;t exist or is no longer available.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {feedEvent.session ? (
               <SessionGroup
                 session={feedEvent.session}

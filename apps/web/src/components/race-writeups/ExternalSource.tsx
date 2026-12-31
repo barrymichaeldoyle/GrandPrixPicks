@@ -8,10 +8,6 @@ import type { ReactNode } from 'react';
  * link carries an accessibility promise (the new tab is announced) and a hover
  * state, and five copies is five chances for one of them to quietly lose
  * either.
- *
- * `whitespace-nowrap` keeps a source name off two lines. These sit inside
- * reading copy at the end of a sentence, and a two-word publication broken
- * across a line reads as two separate links.
  */
 export function ExternalSource({
   href,
@@ -21,12 +17,7 @@ export function ExternalSource({
   children: ReactNode;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-block font-semibold whitespace-nowrap text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
-    >
+    <a href={href} target="_blank" rel="noreferrer" className="night-link">
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>

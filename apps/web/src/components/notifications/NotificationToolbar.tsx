@@ -10,7 +10,7 @@ import {
 } from '@/lib/notificationFilters';
 
 const pillClass =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none';
+  'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 text-sm font-bold transition-colors pointer-coarse:min-h-11';
 
 /**
  * The unread lens, which is not a filter category: it narrows whichever
@@ -39,12 +39,13 @@ export function NotificationUnreadToggle({
       onClick={() => onUnreadOnlyChange(!unreadOnly)}
       className={`${pillClass} ${
         unreadOnly
-          ? 'border-accent bg-accent text-text-on-accent'
-          : 'border-border bg-surface text-text-muted hover:border-border-strong hover:text-text'
+          ? 'bg-text text-ink'
+          : 'bg-panel text-text hover:bg-row-hover'
       }`}
     >
       <Check
-        className={`h-3.5 w-3.5 ${unreadOnly ? 'opacity-100' : 'opacity-40'}`}
+        className={`size-4 ${unreadOnly ? '' : 'opacity-40'}`}
+        strokeWidth={3}
         aria-hidden
       />
       Unread only
@@ -127,14 +128,14 @@ export function NotificationToolbar({
               aria-current={selected ? 'true' : undefined}
               className={`${pillClass} snap-start ${
                 selected
-                  ? 'border-accent bg-accent text-text-on-accent'
-                  : 'border-border bg-surface text-text hover:border-border-strong hover:bg-surface-muted/60'
+                  ? 'bg-text text-ink'
+                  : 'bg-panel text-text hover:bg-row-hover'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden />
+              <Icon className="size-4" strokeWidth={2.5} aria-hidden />
               {shortLabel}
               {unread > 0 && !selected ? (
-                <span className="gpp-mono text-xs text-accent">
+                <span className="font-black text-error">
                   {formatNotificationCount(unread, countsTruncated)}
                   <span className="sr-only"> unread</span>
                 </span>

@@ -14,7 +14,6 @@ import { toUserFacingMessage } from '@/lib/userFacingError';
 
 import { Button } from '@/components/Button/Button';
 import { SignInActionButton } from '@/integrations/clerk/SignInActionButton';
-import { PageHeader } from '@/components/PageHeader';
 import { pageMeta, siteConfig } from '@/lib/site';
 
 export const Route = createFileRoute('/support')({
@@ -141,21 +140,22 @@ function SupportPage() {
   )}&body=${encodeURIComponent(message)}`;
 
   return (
-    <div className="bg-page">
-      <div className="mx-auto max-w-3xl px-4 py-8">
-        <PageHeader
-          title="Contact support"
-          subtitle="Found a bug, need help, or have feedback? Send a message directly to Barry."
-        />
+    <div>
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:py-14">
+        <h1 className="night-title">Contact support</h1>
+        <p className="mt-4 text-base leading-relaxed text-text sm:text-lg">
+          Found a bug, need help, or have feedback? Send a message directly to
+          Barry.
+        </p>
 
         <form
           onSubmit={handleSubmit}
-          className="reveal-up reveal-delay-1 space-y-4 rounded-xl border border-border bg-surface p-4"
+          className="night-panel mt-8 space-y-5 p-4 sm:p-6"
         >
           <div>
             <label
               htmlFor="support-subject"
-              className="mb-1 block text-sm font-medium text-text"
+              className="mb-1.5 block text-base font-bold text-text"
             >
               Subject
             </label>
@@ -166,20 +166,19 @@ function SupportPage() {
               onChange={(e) => setSubject(e.target.value)}
               maxLength={200}
               required
-              placeholder="Short summary of your issue or question"
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+              className="night-input w-full px-3 py-2.5 text-base"
             />
           </div>
 
           <div>
             <span
               id="support-category-label"
-              className="mb-1 block text-sm font-medium text-text"
+              className="mb-1.5 block text-base font-bold text-text"
             >
               Category (optional)
             </span>
             <div
-              className="flex flex-wrap gap-2 text-xs"
+              className="night-tog"
               role="group"
               aria-labelledby="support-category-label"
             >
@@ -199,11 +198,8 @@ function SupportPage() {
                         : (option.id as typeof category),
                     )
                   }
-                  className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                    category === option.id
-                      ? 'bg-accent text-text-on-accent'
-                      : 'bg-surface-muted text-text-muted hover:bg-surface'
-                  }`}
+                  data-active={category === option.id}
+                  className="night-tog-option"
                 >
                   {option.label}
                 </button>
@@ -214,7 +210,7 @@ function SupportPage() {
           <div>
             <label
               htmlFor="support-message"
-              className="mb-1 block text-sm font-medium text-text"
+              className="mb-1.5 block text-base font-bold text-text"
             >
               Message
             </label>
@@ -226,9 +222,9 @@ function SupportPage() {
               rows={6}
               maxLength={5000}
               placeholder="Describe what you were doing, what you expected to happen, and what actually happened. Include any relevant race, league, or user details."
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+              className="night-input w-full px-3 py-2.5 text-base"
             />
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-1.5 text-sm text-text-muted">
               Please avoid including sensitive personal information in your
               message.
             </p>
@@ -280,7 +276,7 @@ function SupportPage() {
             <div className="flex gap-2">
               <Button
                 type="submit"
-                size="sm"
+                size="md"
                 loading={isSubmitting}
                 disabled={!subject || !message}
               >
@@ -293,13 +289,13 @@ function SupportPage() {
           )}
         </form>
 
-        <p className="reveal-up reveal-delay-2 mt-4 text-sm text-text-muted">
+        <p className="mt-5 text-base text-text">
           Bugs and ideas also go in{' '}
           <a
             href={siteConfig.social.discord.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-text underline decoration-border-strong underline-offset-4"
+            className="night-link"
           >
             Discord
           </a>

@@ -74,7 +74,11 @@ vi.mock('@dnd-kit/core', () => ({
 }));
 
 vi.mock('@dnd-kit/sortable', () => ({
-  arrayMove: <T,>(items: T[]) => items,
+  arrayMove: <T,>(items: T[], from: number, to: number) => {
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    return next;
+  },
   SortableContext: ({ children }: { children?: ReactNode }) => children,
   sortableKeyboardCoordinates: () => {},
   useSortable: () => ({
@@ -85,11 +89,11 @@ vi.mock('@dnd-kit/sortable', () => ({
     transition: null,
     isDragging: false,
   }),
-  verticalListSortingStrategy: {},
+  horizontalListSortingStrategy: {},
 }));
 
 vi.mock('@dnd-kit/utilities', () => ({
-  CSS: { Transform: { toString: () => '' } },
+  CSS: { Translate: { toString: () => '' } },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -335,20 +339,14 @@ describe('PredictionForm try-before-signup', () => {
     );
   });
 
-  it('keeps completed-pick guidance compact and beside the heading', async () => {
+  it('says how to take a pick off once the set is full', async () => {
     await act(async () => {
       root.render(<PredictionForm raceId={RACE_ID} />);
     });
 
-    const heading = Array.from(container.querySelectorAll('h3')).find(
-      (element) => element.textContent === 'Your picks',
-    );
-
-    expect(heading?.parentElement?.textContent).toContain(
-      'Reorder: hold and drag, or use',
-    );
-    expect(container.textContent).not.toContain(
-      'Tap drivers to fill your Top 5.',
+    expect(container.textContent).toContain('Tap a pick to remove it');
+    expect(container.querySelector('[data-testid="picks-remaining"]')).toBe(
+      null,
     );
   });
 
@@ -364,37 +362,10 @@ describe('PredictionForm try-before-signup', () => {
       );
     });
 
-    expect(container.textContent).not.toContain('Your picks');
-    const picks = container.querySelector('[data-testid="your-picks"]');
-    expect(picks?.firstElementChild?.textContent).toContain(
-      'Remove a pick to change',
-    );
-    expect(picks?.firstElementChild?.textContent).toContain(
-      'Reorder: hold and drag, or use',
-    );
+    expect(container.querySelector('[data-testid="your-picks"] h3')).toBe(null);
     expect(
-      picks?.firstElementChild?.querySelector(
-        '[data-testid="picks-save-status"]',
-      )?.textContent,
+      container.querySelector('[data-testid="picks-save-status"]')?.textContent,
     ).toBe('Saved');
-  });
-
-  it('keeps empty-pick guidance beside the heading', async () => {
-    clearPredictionDraft(draftKey);
-    await act(async () => {
-      root.render(<PredictionForm raceId={RACE_ID} />);
-    });
-
-    const heading = Array.from(container.querySelectorAll('h3')).find(
-      (element) => element.textContent === 'Your picks',
-    );
-
-    expect(heading?.parentElement?.textContent).toContain(
-      'Tap drivers to fill your Top 5.',
-    );
-    expect(
-      heading?.parentElement?.nextElementSibling?.textContent,
-    ).not.toContain('Tap drivers to fill your Top 5.');
   });
 
   it('lets a guided flow replace the save area with its next action', async () => {
@@ -413,9 +384,6 @@ describe('PredictionForm try-before-signup', () => {
 
     expect(container.textContent).toContain('Continue journey');
     expect(submitButton(container)).toBeNull();
-    expect(container.textContent).not.toContain(
-      'You can edit your picks any time before this session starts.',
-    );
   });
 
   it('flushes an unsaved edit on demand so an exit button cannot outrun the debounce', async () => {
@@ -522,7 +490,7 @@ describe('PredictionForm try-before-signup', () => {
 
     expect(draftNoticeTarget.textContent).toContain('We kept your last picks');
     expect(draftNoticeTarget.textContent).toContain('Start over');
-    expect(container.textContent).not.toContain("hadn't saved yet");
+    expect(container.textContent).not.toContain('We kept your last picks');
 
     act(() => {
       draftNoticeTarget.querySelector<HTMLButtonElement>('button')?.click();
@@ -530,65 +498,44 @@ describe('PredictionForm try-before-signup', () => {
     expect(draftNoticeTarget.textContent).toBe('');
   });
 
-  it('reviews a partial mobile draft without opening sign-in or losing pick order', async () => {
+  it('fills blocks in tap order, and moves or removes them from the keyboard', async () => {
     clearPredictionDraft(draftKey);
-    const scrollIntoView = vi.fn();
-    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
-    HTMLElement.prototype.scrollIntoView = scrollIntoView;
-    try {
-      await act(async () => {
-        root.render(
-          <PredictionForm
-            raceId={RACE_ID}
-            mobileActionFirst
-            initialDraftPicks={[]}
-          />,
-        );
-      });
-      const summary = container.querySelector(
-        '[data-testid="mobile-pick-summary"]',
-      )!;
-      const review = summary.querySelector<HTMLButtonElement>('button')!;
-      expect(review.disabled).toBe(true);
-      act(() => {
-        container
-          .querySelector<HTMLButtonElement>('[data-testid="driver-D2"]')
-          ?.click();
-      });
+    await act(async () => {
+      root.render(<PredictionForm raceId={RACE_ID} initialDraftPicks={[]} />);
+    });
+    function slot(position: number) {
+      return container.querySelector<HTMLButtonElement>(
+        `[data-testid="remove-pick-${position}"]`,
+      );
+    }
+    for (const code of ['D2', 'D0']) {
       act(() =>
         container
-          .querySelector<HTMLButtonElement>('[data-testid="driver-D0"]')
+          .querySelector<HTMLButtonElement>(`[data-testid="driver-${code}"]`)
           ?.click(),
       );
-      expect(summary.textContent).toContain('2/5');
-      expect(
-        Array.from(summary.querySelectorAll('li'))
-          .slice(0, 2)
-          .map((row) => row.textContent),
-      ).toEqual([
-        expect.stringContaining('Driver 2'),
-        expect.stringContaining('Driver 0'),
-      ]);
-      act(() => review.click());
-      expect(scrollIntoView).toHaveBeenCalledOnce();
-      expect(document.activeElement).toBe(
-        container.querySelector('[data-testid="your-picks"]'),
-      );
-      act(() =>
-        summary.querySelectorAll<HTMLButtonElement>('li button')[1].click(),
-      );
-      expect(document.activeElement).toBe(
-        container.querySelector('[data-testid="remove-pick-2"]'),
-      );
-      expect(scrollIntoView).toHaveBeenCalledTimes(2);
-      expect(requestSignInSpy).not.toHaveBeenCalled();
-      expect(submitSpy).not.toHaveBeenCalled();
-    } finally {
-      HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
     }
+    expect(slot(1)?.textContent).toContain('Driver 2');
+    expect(slot(2)?.textContent).toContain('Driver 0');
+
+    act(() => {
+      slot(2)?.focus();
+      slot(2)?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
+      );
+    });
+    expect(slot(1)?.textContent).toContain('Driver 0');
+    // The moved pick keeps the focus, so it can be moved again.
+    expect(document.activeElement).toBe(slot(1));
+
+    act(() => slot(1)?.click());
+    expect(slot(1)?.textContent).toContain('Driver 2');
+    expect(slot(2)).toBeNull();
+    expect(requestSignInSpy).not.toHaveBeenCalled();
+    expect(submitSpy).not.toHaveBeenCalled();
   });
 
-  it('scrolls to the completed mobile list every time a removed pick is refilled', async () => {
+  it('scrolls to the full podium on a phone every time a removed pick is refilled', async () => {
     const onComplete = vi.fn();
     const scrollIntoView = vi.fn();
     const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;

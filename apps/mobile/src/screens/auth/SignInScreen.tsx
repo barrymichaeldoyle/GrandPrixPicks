@@ -23,6 +23,11 @@ import { useSignInWithApple } from '@clerk/expo/apple';
 import { useSignIn, useSignUp } from '@clerk/expo/legacy';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
+import {
+  AppleAuthenticationButton,
+  AppleAuthenticationButtonStyle,
+  AppleAuthenticationButtonType,
+} from 'expo-apple-authentication';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
@@ -30,10 +35,12 @@ import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NightButton } from '../../components/night/NightButton';
 import { BrandMark } from '../../components/ui/BrandMark';
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import type { RootStackParamList } from '../../navigation/types';
-import { useTypography } from '../../theme/typography';
+import { NightField, NightTitle } from '../../components/ui/Night';
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -44,16 +51,17 @@ import {
 import { siteUrl } from '../../lib/siteUrl';
 import {
   NOT_READY_MESSAGE,
+  accountHasNoPassword,
   authFailureReason,
   clerkMessage,
   closedAuthBrowser,
+  emailCodeFirstFactor,
   emailCodeSecondFactor,
   isAlreadySignedInError,
   needsUsernameOnly,
   unfinishedAuthMessage,
 } from './signInMessages';
 import {
-  AppleLogo,
   AuthField,
   FormError,
   GoogleLogo,
@@ -65,6 +73,12 @@ import { CodeStep, NewPasswordStep, UsernameStep } from './SignInSteps';
 WebBrowser.maybeCompleteAuthSession();
 
 type Mode = 'signIn' | 'signUp';
+
+const MODES = [
+  { value: 'signIn', label: 'Sign in' },
+  { value: 'signUp', label: 'Sign up' },
+] as const;
+
 type Screen =
   | 'auth'
   | 'verify'
@@ -76,7 +90,6 @@ type Screen =
 type PendingSignUp = NonNullable<ReturnType<typeof useSignUp>['signUp']>;
 
 export function SignInScreen() {
-  const { titleFontFamily } = useTypography();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { startSSOFlow } = useSSO();
@@ -104,6 +117,8 @@ export function SignInScreen() {
   );
   // Where Clerk sent the sign-in code (masked), for "We sent a code to ...".
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  // Whether that code is the sign-in itself, or the check after a password.
+  const [codeIsSignIn, setCodeIsSignIn] = useState(false);
 
   /**
    * Whether Clerk's sign-in/sign-up resources are usable yet.
@@ -419,6 +434,7 @@ export function SignInScreen() {
           reason: result.status,
         });
         setCode('');
+        setCodeIsSignIn(false);
         setCodeSentTo(factor.safeIdentifier ?? null);
         setScreen('signInCode');
         return;
@@ -436,6 +452,9 @@ export function SignInScreen() {
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
         setError('Cleared a stale session. Please try signing in again.');
+      } else if (accountHasNoPassword(err)) {
+        // Made on the web with an emailed code: send one rather than refuse.
+        await handleEmailCode();
       } else {
         setError(clerkMessage(err, 'Sign-in failed'));
       }
@@ -444,7 +463,57 @@ export function SignInScreen() {
     }
   }
 
+  /** Sign in with an emailed code and no password. Also resends that code. */
+  async function handleEmailCode() {
+    if (!signInLoaded || !signIn) {
+      setError(NOT_READY_MESSAGE);
+      return;
+    }
+    if (!email.trim()) {
+      setError('Enter your email first.');
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    captureAnalyticsEvent('auth_started', { method: 'email_code_sign_in' });
+    try {
+      const attempt = await signIn.create({ identifier: email.trim() });
+      const factor = emailCodeFirstFactor(attempt.supportedFirstFactors);
+      if (!factor) {
+        captureAnalyticsEvent('auth_failed', {
+          method: 'email_code_sign_in',
+          reason: 'no_email_code',
+        });
+        setError('This account can’t sign in with a code. Use your password.');
+        return;
+      }
+      await attempt.prepareFirstFactor({
+        strategy: 'email_code',
+        emailAddressId: factor.emailAddressId,
+      });
+      captureAnalyticsEvent('auth_code_sent', { method: 'email_code_sign_in' });
+      setCode('');
+      setCodeIsSignIn(true);
+      setCodeSentTo(factor.safeIdentifier ?? email.trim());
+      setScreen('signInCode');
+    } catch (err) {
+      captureAnalyticsEvent('auth_failed', {
+        method: 'email_code_sign_in',
+        reason: authFailureReason(err),
+      });
+      if (isAlreadySignedInError(err)) {
+        await clearStuckSession();
+        setError('Cleared a stale session. Please try signing in again.');
+      } else {
+        setError(clerkMessage(err, 'Could not send a code'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function handleSignInCode() {
+    const method = codeIsSignIn ? 'email_code_sign_in' : 'email_sign_in';
     if (!signInLoaded || !signIn) {
       setError(NOT_READY_MESSAGE);
       return;
@@ -452,23 +521,23 @@ export function SignInScreen() {
     setError(null);
     setLoading(true);
     try {
-      const result = await signIn.attemptSecondFactor({
-        strategy: 'email_code',
-        code,
-      });
+      const attempt = { strategy: 'email_code', code } as const;
+      const result = codeIsSignIn
+        ? await signIn.attemptFirstFactor(attempt)
+        : await signIn.attemptSecondFactor(attempt);
       if (result.status === 'complete') {
         await clerk.setActive({ session: result.createdSessionId });
-        captureAnalyticsEvent('auth_completed', { method: 'email_sign_in' });
+        captureAnalyticsEvent('auth_completed', { method });
       } else {
         captureAnalyticsEvent('auth_failed', {
-          method: 'email_sign_in',
+          method,
           reason: `code_${result.status ?? 'no_status'}`,
         });
         setError(unfinishedAuthMessage(result.status));
       }
     } catch (err) {
       captureAnalyticsEvent('auth_failed', {
-        method: 'email_sign_in',
+        method,
         reason: `code_${authFailureReason(err)}`,
       });
       setError(clerkMessage(err, 'Invalid code'));
@@ -674,6 +743,8 @@ export function SignInScreen() {
     (!isSignUp || username.trim().length >= 4) &&
     !loading;
 
+  const canUseSocial = authReady && !loading;
+
   return (
     <View
       className="flex-1 bg-page"
@@ -688,24 +759,15 @@ export function SignInScreen() {
           keyboardShouldPersistTaps="handled"
           ref={scrollRef}
         >
-          {/* Hero.
-            Natural height, never `flex-1`. As a flex child it was the only
-            thing absorbing slack, so every difference between the two modes
-            landed on it: sign-up adds a username field (+62) and drops the
-            "Forgot password?" row (-29), and the hero silently gave up 33px,
-            moving the brand mark, the title and everything under them on each
-            toggle. Anchored here, and with the form below anchored at both
-            ends, only the fields on either side of the username row move. */}
-          {/* A way out that can be seen. The sheet is dismissable by swipe,
-            but a guest who reached it from a Follow button or a Save did not
-            ask to sign in, and a full-height sheet with no control reads as a
-            wall. Same control as the pick editors. */}
-          <View className="flex-row justify-end px-4 pt-2">
-            <Pressable
+          <View className="flex-row items-center gap-3 px-4 py-4">
+            <NightField />
+            <BrandMark size={36} />
+            <View className="min-w-0 flex-1">
+              <NightTitle compact>Grand Prix Picks</NightTitle>
+            </View>
+            <NightButton
               accessibilityLabel="Close"
-              accessibilityRole="button"
-              className="min-h-11 justify-center px-3"
-              hitSlop={8}
+              icon="close"
               onPress={() => {
                 if (navigation.canGoBack()) {
                   navigation.goBack();
@@ -713,29 +775,11 @@ export function SignInScreen() {
                 }
                 navigation.navigate('Tabs');
               }}
-            >
-              <Text className="text-accent">Close</Text>
-            </Pressable>
+              size="sm"
+              tone="dark"
+            />
           </View>
-          <View className="items-center justify-center gap-3 px-6 pt-4 pb-10">
-            <View className="mb-1">
-              <BrandMark />
-            </View>
-            <Text
-              className="text-foreground text-4xl font-bold"
-              style={titleFontFamily ? { fontFamily: titleFontFamily } : null}
-            >
-              Grand Prix Picks
-            </Text>
-            <Text className="text-muted text-center text-base leading-[22px]">
-              Pick your Top 5. Choose who finishes ahead in each team.
-            </Text>
-          </View>
-
-          {/* Actions. `flex-1` so the leftover height collects *inside* this
-            block rather than above it, which keeps the tab row, both SSO
-            buttons and the divider still across a mode switch. */}
-          <View className="flex-1 gap-3 border-t border-border px-6 pt-7 pb-12">
+          <View className="gap-3 border-t-4 border-ink px-5 pt-6 pb-12">
             {screen === 'verify' ||
             screen === 'signInCode' ||
             screen === 'resetCode' ? (
@@ -760,7 +804,10 @@ export function SignInScreen() {
                   screen === 'resetCode'
                     ? () => void handleForgotPassword()
                     : screen === 'signInCode'
-                      ? () => void handleResendSignInCode()
+                      ? () =>
+                          void (codeIsSignIn
+                            ? handleEmailCode()
+                            : handleResendSignInCode())
                       : undefined
                 }
                 onSubmit={() =>
@@ -809,97 +856,65 @@ export function SignInScreen() {
             ) : (
               /* ── Sign in / Sign up ── */
               <>
-                {/* Mode toggle */}
-                <View
-                  accessibilityRole="tablist"
-                  className="mb-1 flex-row border-b border-border"
-                >
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === 'signIn' }}
-                    className={`flex-1 items-center border-b-2 py-2.5 ${
-                      mode === 'signIn' ? 'border-accent' : 'border-transparent'
-                    }`}
-                    onPress={() => {
-                      switchMode('signIn');
-                    }}
-                  >
-                    <Text
-                      className={`text-[13px] font-bold ${
-                        mode === 'signIn' ? 'text-foreground' : 'text-muted'
-                      }`}
-                    >
-                      Sign in
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: mode === 'signUp' }}
-                    className={`flex-1 items-center border-b-2 py-2.5 ${
-                      mode === 'signUp' ? 'border-accent' : 'border-transparent'
-                    }`}
-                    onPress={() => {
-                      switchMode('signUp');
-                    }}
-                  >
-                    <Text
-                      className={`text-[13px] font-bold ${
-                        mode === 'signUp' ? 'text-foreground' : 'text-muted'
-                      }`}
-                    >
-                      Sign up
-                    </Text>
-                  </Pressable>
+                <View className="mb-1">
+                  <SegmentedTabs
+                    onChange={switchMode}
+                    options={MODES}
+                    value={mode}
+                  />
                 </View>
 
                 {!authReady ? (
-                  <Text className="text-muted pb-1 text-center text-[13px]">
+                  <Text className="text-muted pb-1 text-center text-[15px]">
                     {NOT_READY_MESSAGE}
                   </Text>
                 ) : null}
 
                 {/* OAuth */}
                 {Platform.OS === 'ios' ? (
-                  <Pressable
-                    accessibilityLabel={
-                      isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'
-                    }
-                    accessibilityRole="button"
-                    className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-black ${
-                      authReady ? 'active:opacity-80' : 'opacity-50'
-                    }`}
-                    disabled={!authReady || loading}
-                    onPress={() => void handleApple()}
+                  // Apple's own button, so its mark and wording are always the
+                  // approved ones. It cannot be disabled, so its box is.
+                  <View
+                    className={canUseSocial ? '' : 'opacity-50'}
+                    pointerEvents={canUseSocial ? 'auto' : 'none'}
                   >
-                    <AppleLogo />
-                    <Text className="text-[17px] font-semibold text-white">
-                      {isSignUp ? 'Sign up with Apple' : 'Sign in with Apple'}
-                    </Text>
-                  </Pressable>
+                    <AppleAuthenticationButton
+                      buttonStyle={AppleAuthenticationButtonStyle.WHITE}
+                      buttonType={
+                        isSignUp
+                          ? AppleAuthenticationButtonType.SIGN_UP
+                          : AppleAuthenticationButtonType.SIGN_IN
+                      }
+                      cornerRadius={16}
+                      // The native button keeps the wording it was made with.
+                      key={mode}
+                      onPress={() => void handleApple()}
+                      style={{ height: 52, width: '100%' }}
+                    />
+                  </View>
                 ) : null}
                 <Pressable
                   accessibilityLabel={
                     isSignUp ? 'Sign up with Google' : 'Sign in with Google'
                   }
                   accessibilityRole="button"
-                  className={`h-[50px] flex-row items-center justify-center gap-3 rounded-lg bg-white ${
-                    authReady ? 'active:opacity-80' : 'opacity-50'
+                  className={`min-h-[52px] flex-row items-center justify-center gap-3 rounded-[16px] bg-white ${
+                    authReady
+                      ? 'active:opacity-80'
+                      : 'opacity-50 active:opacity-50'
                   }`}
                   disabled={!authReady || loading}
                   onPress={() => void handleSSO('oauth_google')}
                 >
                   <GoogleLogo />
-                  <Text className="text-[17px] font-semibold text-[#3c4043]">
+                  <Text className="text-[19px] font-semibold text-[#1f1f1f]">
                     {isSignUp ? 'Sign up with Google' : 'Sign in with Google'}
                   </Text>
                 </Pressable>
 
-                {/* Divider */}
-                <View className="my-1 flex-row items-center gap-2.5">
-                  <View className="h-px flex-1 bg-border" />
-                  <Text className="text-muted text-xs">or</Text>
-                  <View className="h-px flex-1 bg-border" />
-                </View>
+                <Text className="text-muted text-center text-[16px] font-bold">
+                  or
+                </Text>
 
                 {/* Email / password */}
                 {isSignUp ? (
@@ -960,12 +975,18 @@ export function SignInScreen() {
                   value={password}
                 />
                 {!isSignUp ? (
-                  <TextLink
-                    align="right"
-                    disabled={loading}
-                    label="Forgot password?"
-                    onPress={() => void handleForgotPassword()}
-                  />
+                  <View className="flex-row flex-wrap justify-between gap-x-4">
+                    <TextLink
+                      disabled={loading || !authReady}
+                      label="Email me a code"
+                      onPress={() => void handleEmailCode()}
+                    />
+                    <TextLink
+                      disabled={loading}
+                      label="Forgot password?"
+                      onPress={() => void handleForgotPassword()}
+                    />
+                  </View>
                 ) : null}
                 <PrimaryButton
                   enabled={canSubmit}
@@ -987,13 +1008,12 @@ export function SignInScreen() {
 
                 {isSignUp ? <View nativeID="clerk-captcha" /> : null}
 
-                {/* Terms & Privacy, held at the bottom edge. */}
-                <Text className="text-muted mt-auto -mb-2 pt-3 text-center text-xs">
+                <Text className="text-muted -mb-2 pt-3 text-center text-[14px]">
                   By continuing you agree to our
                 </Text>
-                <Text className="text-muted text-center text-xs">
+                <Text className="text-muted text-center text-[14px]">
                   <Text
-                    className="text-xs text-accent-hover underline"
+                    className="text-[14px] font-bold text-accent underline"
                     onPress={() =>
                       void WebBrowser.openBrowserAsync(siteUrl('/terms'))
                     }
@@ -1002,7 +1022,7 @@ export function SignInScreen() {
                   </Text>
                   {' and '}
                   <Text
-                    className="text-xs text-accent-hover underline"
+                    className="text-[14px] font-bold text-accent underline"
                     onPress={() =>
                       void WebBrowser.openBrowserAsync(siteUrl('/privacy'))
                     }

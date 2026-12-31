@@ -2,10 +2,7 @@ import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { closestCenter, DndContext } from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/sortable';
 import { isSyntheticRaceSlug } from '@grandprixpicks/shared/syntheticRaces';
 import {
   forFamilyPlayerDraft,
@@ -18,7 +15,6 @@ import type { ReactNode } from 'react';
 import {
   useEffect,
   useEffectEvent,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -47,23 +43,16 @@ import {
   type SessionType,
 } from '@/lib/sessions';
 import { useNow } from '@/lib/testing/now';
-import { pickPool, resolvePicks } from '@/lib/roster';
+import { pickPool } from '@/lib/roster';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { DraftRestoredNotice } from '../DraftRestoredNotice';
 import { InlineLoader } from '../InlineLoader';
-import { PicksSaveStatus } from '../PicksSaveStatus';
-import { emptySlotId } from './dndIds';
 import { DriverPoolSection } from './DriverPool';
-import { MobilePickSummary } from './MobilePickSummary';
-import {
-  EmptySlotDroppable,
-  PickPositionGutter,
-  SortablePickRow,
-} from './PickRows';
-import { PicksListHeader } from './PicksListHeader';
+import { PickSlots } from './PickSlots';
+import { PickStatusRow } from './PickStatusRow';
 import { SubmitRow } from './SubmitRow';
 import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
-import { useDriverSlotTooltip } from './useDriverSlotTooltip';
+import { usePickHop } from './usePickHop';
 import { useTop5Draft } from './useTop5Draft';
 
 interface PredictionFormProps {
@@ -124,7 +113,7 @@ interface PredictionFormProps {
   draftNoticeTarget?: HTMLElement | null;
   /** Adds conversion-funnel properties/events without changing app forms. */
   analyticsSource?: 'landing' | 'writeup' | 'predictions_hub';
-  /** On narrow screens, put the actionable driver pool before the review list. */
+  /** On narrow screens, bring the finished podium into view after the fifth pick. */
   mobileActionFirst?: boolean;
   /** Parent chrome already names the Top 5, so omit the repeated list heading. */
   hidePicksHeading?: boolean;
@@ -214,7 +203,6 @@ export function PredictionForm({
   const firstPickCapturedRef = useRef(false);
   const topFiveCapturedRef = useRef(false);
   const yourPicksRef = useRef<HTMLDivElement>(null);
-  const reviewId = useId();
 
   const {
     picks,
@@ -284,8 +272,8 @@ export function PredictionForm({
     }
 
     // Completion analytics is one-shot, but this affordance is not. If the
-    // player removes a pick and fills P5 again, the pool is above the list and
-    // the completed order is off-screen again.
+    // player removes a pick and fills P5 again, a phone scrolled down to the
+    // tray may have the podium off-screen again.
     if (
       mobileActionFirst &&
       typeof window !== 'undefined' &&
@@ -324,7 +312,7 @@ export function PredictionForm({
       return;
     }
     if (next.length < picks.length) {
-      // Dropped back on the pool: the same as the row's Remove button.
+      // Dropped back on the tray: the same as tapping the block.
       removeDriver(activeId);
       return;
     }
@@ -336,7 +324,7 @@ export function PredictionForm({
     submission.markEdited();
   }
 
-  const driverSlotTooltip = useDriverSlotTooltip(mobileActionFirst);
+  const { boardRef, launch } = usePickHop(picks);
 
   // An event, not a dependency: a parent passing an inline callback re-ran this
   // on every render in dev, where the React Compiler does not stabilise it.
@@ -448,11 +436,6 @@ export function PredictionForm({
     });
 
   const availableDrivers = drivers ?? [];
-  // Every saved pick resolves, including a driver who has since lost their
-  // seat. Dropping one would render four slots for five saved picks and, worse,
-  // leave the form believing it was already complete.
-  const pickedDrivers = resolvePicks(picks, availableDrivers);
-
   // listDrivers already returns championship order, computed from this
   // season's results. Re-sorting here on last season's static list would
   // quietly undo that, so the pool takes the order it is given. The fallback
@@ -464,8 +447,8 @@ export function PredictionForm({
 
   /**
    * What a screen reader hears when a pick lands, leaves or moves. The counter
-   * beside the pool only ever said "4 left", which is not who went where, and
-   * the up and down arrows said nothing at all.
+   * only ever said "4 left", which is not who went where, and a move said
+   * nothing at all.
    */
   const [announcement, setAnnouncement] = useState('');
   function announce(message: string) {
@@ -479,7 +462,7 @@ export function PredictionForm({
     return driver?.displayName ?? 'Driver';
   }
 
-  function addDriver(driverId: Id<'drivers'>) {
+  function addDriver(driverId: Id<'drivers'>, helmet: Element | null) {
     if (picks.length >= 5) {
       return;
     }
@@ -487,6 +470,7 @@ export function PredictionForm({
       return;
     }
     markInteraction();
+    launch(helmet, picks.length);
     const nextCount = picks.length + 1;
     setPicks([...picks, driverId]);
     trackPickProgress(nextCount);
@@ -545,14 +529,14 @@ export function PredictionForm({
   }
 
   /**
-   * Where keyboard focus goes after a Remove button takes its own row away.
+   * Where keyboard focus goes after a tapped block empties itself.
    * Left alone it fell to `<body>`, which in the overlay means outside the
    * dialog: a keyboard player removing two picks had to tab back in from the
-   * top. It lands on the Remove button now in the same position, else the one
-   * above, else the first driver they can pick.
+   * top. It lands on the pick now in the same position, else the one
+   * before it, else the first driver they can pick.
    */
   const focusAfterRemoveRef = useRef<number | null>(null);
-  function removeDriverFromRow(driverId: Id<'drivers'>) {
+  function removeDriverFromSlot(driverId: Id<'drivers'>) {
     focusAfterRemoveRef.current = picks.indexOf(driverId);
     removeDriver(driverId);
   }
@@ -576,34 +560,11 @@ export function PredictionForm({
     target?.focus();
   }, [picks]);
 
-  function moveUp(index: number) {
-    if (index === 0) {
-      return;
-    }
+  function movePick(from: number, to: number) {
     markInteraction();
-    const newPicks = [...picks];
-    [newPicks[index - 1], newPicks[index]] = [
-      newPicks[index],
-      newPicks[index - 1],
-    ];
-    setPicks(newPicks);
+    setPicks(arrayMove(picks, from, to));
     submission.markEdited();
-    announce(`${driverName(picks[index]!)} moved to P${index}.`);
-  }
-
-  function moveDown(index: number) {
-    if (index >= picks.length - 1) {
-      return;
-    }
-    markInteraction();
-    const newPicks = [...picks];
-    [newPicks[index], newPicks[index + 1]] = [
-      newPicks[index + 1],
-      newPicks[index],
-    ];
-    setPicks(newPicks);
-    submission.markEdited();
-    announce(`${driverName(picks[index]!)} moved to P${index + 2}.`);
+    announce(`${driverName(picks[from]!)} moved to P${to + 1}.`);
   }
 
   /** Resolves `true` once the picks have landed, `false` otherwise. */
@@ -811,87 +772,6 @@ export function PredictionForm({
     onStartOver?.();
   }
 
-  // Empty slots needed
-  const emptySlots = 5 - pickedDrivers.length;
-
-  // One node, rendered either beside the driver-pool label or portalled into
-  // the parent's step heading. No parentheses: wherever it lands it is a line
-  // of its own, and bracketed text there reads as a fragment.
-  // This status leads the compact instruction row when parent chrome already
-  // names the Top 5, and supports the local heading on standalone forms.
-  const pickStatusClassName = 'text-sm font-normal text-text-muted';
-  // `withTestIds` is off for the copy beside "Select drivers": only one of the
-  // two is ever displayed, but both are in the DOM, and tests find one.
-  //
-  // One node whose text changes, rather than two that swap, so the live region
-  // survives the change and a screen reader hears each pick land ("2 left").
-  // Only the displayed copy is in the accessibility tree, so only it speaks.
-  function renderPickStatus(withTestIds: boolean) {
-    return (
-      <span
-        className={pickStatusClassName}
-        aria-live="polite"
-        data-testid={
-          withTestIds && picks.length < 5 ? 'picks-remaining' : undefined
-        }
-      >
-        {picks.length >= 5
-          ? 'Remove a pick to change'
-          : `${5 - picks.length} left`}
-      </span>
-    );
-  }
-  const pickStatus = renderPickStatus(true);
-
-  /**
-   * The auto-save receipt, in the layout from the first pick rather than
-   * mounted by the fifth. Mounting it then pushed the row (and wrapped it on a
-   * phone) the moment the set completed; now it only turns visible.
-   */
-  function renderInlineSaveStatus(withTestIds: boolean) {
-    return inlineSaveStatus ? (
-      <div
-        className={`shrink-0 ${picks.length === 5 ? '' : 'invisible'}`}
-        aria-hidden={picks.length !== 5}
-      >
-        <PicksSaveStatus
-          state={picks.length === 5 ? saveState : 'saved'}
-          testId={withTestIds ? undefined : null}
-        />
-      </div>
-    ) : null;
-  }
-
-  const mobileSummary = mobileActionFirst ? (
-    <MobilePickSummary
-      drivers={pickedDrivers}
-      reviewId={reviewId}
-      onReview={(position) => {
-        const target = position
-          ? yourPicksRef.current?.querySelector<HTMLElement>(
-              `[data-testid="picked-driver-${position}"]`,
-            )
-          : yourPicksRef.current;
-        target?.scrollIntoView({
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
-            .matches
-            ? 'auto'
-            : 'smooth',
-          block: 'start',
-        });
-        if (position) {
-          target
-            ?.querySelector<HTMLElement>(
-              '[aria-roledescription="sortable"], [data-testid^="remove-pick-"]',
-            )
-            ?.focus({ preventScroll: true });
-        } else {
-          yourPicksRef.current?.focus({ preventScroll: true });
-        }
-      }}
-    />
-  ) : null;
-
   return (
     <DndContext
       id={`top-five-${raceId}`}
@@ -903,16 +783,13 @@ export function PredictionForm({
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}
       </span>
-      <div className="@container space-y-4 sm:space-y-6">
+      <div>
         {!sessionType && (
           <p
-            className="text-sm text-text-muted"
+            className="mb-2 text-center text-sm text-text-muted"
             data-testid="prediction-save-scope"
           >
-            {isAuthenticated && picks.length === 5 && saveState === 'saved'
-              ? 'Saved for'
-              : 'Applies to'}{' '}
-            {scopeLabel}. You can edit each session until it starts.
+            {`${isAuthenticated && picks.length === 5 && saveState === 'saved' ? 'Saved for' : 'For'} ${scopeLabel}`}
           </p>
         )}
         {restoredDraftAt ? (
@@ -921,155 +798,74 @@ export function PredictionForm({
             onDiscard={handleDiscardDraft}
           />
         ) : null}
-        {/* Side-by-side only when *this* form is wide enough. Viewport `lg`
-            alone is wrong inside the dashboard's narrow center column. */}
-        <div className="flex flex-col gap-4 sm:gap-6 @min-[875px]:flex-row @min-[875px]:items-start @min-[875px]:gap-8">
-          {/* Your picks - sortable list via @dnd-kit */}
-          {/* Stacked under the pool with nothing picked, this column is five
-              "Select a driver" rows and a disabled button: a screen of empty
-              state between the drivers and whatever follows the form. It
-              appears with the first pick, where the driver that was tapped
-              now has a row to land in. */}
-          <div
-            ref={yourPicksRef}
-            id={reviewId}
-            tabIndex={-1}
-            role="region"
-            aria-label="Review your Top 5"
-            data-testid="your-picks"
-            className={`${mobileActionFirst ? 'order-2 scroll-mt-[calc(var(--picks-sticky-top,var(--nav-height))+0.75rem)] @min-[875px]:order-1' : ''} ${
-              mobileActionFirst && picks.length === 0
-                ? '@max-[875px]:hidden'
-                : ''
-            } @min-[875px]:w-[min(100%,380px)] @min-[875px]:min-w-0 @min-[875px]:shrink-0 ${hidePicksHeading ? '@min-[875px]:pt-10' : ''}`}
-          >
-            <PicksListHeader
-              hidePicksHeading={hidePicksHeading}
-              pickCount={picks.length}
-              pickStatus={pickStatus}
-              inlineSaveStatus={renderInlineSaveStatus(true)}
-              showTapHint={!mobileActionFirst}
-            />
-            <div
-              className="flex overflow-hidden rounded-xl border border-border bg-surface"
-              data-testid="picks-list"
-            >
-              <PickPositionGutter
-                pickCount={picks.length}
-                collapseEmpty={mobileActionFirst}
-              />
-
-              <SortableContext
-                items={picks}
-                strategy={verticalListSortingStrategy}
-              >
-                <div
-                  role="group"
-                  aria-label="Your Top 5"
-                  className="flex min-w-0 flex-1 flex-col"
-                >
-                  {picks.map((driverId, index) => {
-                    const driver = drivers.find((d) => d._id === driverId);
-                    if (!driver) {
-                      return null;
-                    }
-                    return (
-                      <SortablePickRow
-                        key={driverId}
-                        driverId={driverId}
-                        driver={driver}
-                        index={index}
-                        picksLength={picks.length}
-                        moveUp={moveUp}
-                        moveDown={moveDown}
-                        removeDriver={removeDriverFromRow}
-                      />
-                    );
-                  })}
-                  {Array.from({ length: emptySlots }).map((_, i) => {
-                    const slotIndex = picks.length + i;
-                    return (
-                      <div
-                        className={
-                          mobileActionFirst
-                            ? 'hidden @min-[875px]:contents'
-                            : 'contents'
-                        }
-                        key={emptySlotId(slotIndex)}
-                      >
-                        <EmptySlotDroppable
-                          slotIndex={slotIndex}
-                          driverSlotTooltip={driverSlotTooltip}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </SortableContext>
-            </div>
-
-            {/* Guided funnels can own this area completely so progressing to
-                the next step never competes with an early save action. */}
-            {renderActionArea ? (
-              renderActionArea({
-                complete: picks.length === 5,
-                picksLeft: 5 - picks.length,
-                saveState,
-                saveNow,
-                submit: () => requestSubmit(),
-              })
-            ) : showSaveWall && renderSaveWall ? (
-              renderSaveWall({ lockIn: () => requestSubmit() })
-            ) : (
-              <SubmitRow
-                showSaving={isSubmitting && !suppressManualSave}
-                saved={isUnchangedFromSaved}
-                picksLeft={Math.max(0, 5 - picks.length)}
-                disabled={
-                  picks.length !== 5 ||
-                  isSubmitting ||
-                  isUnchangedFromSaved ||
-                  isSubmissionBlocked ||
-                  suppressManualSave
-                }
-                isAuthenticated={isAuthenticated}
-                isEdit={Boolean(existingPicks && existingPicks.length > 0)}
-                showSuccess={submitStatus === 'success' && !suppressManualSave}
-                errorMessage={submitStatus === 'error' ? errorMessage : null}
-                onSubmit={() => requestSubmit()}
-              />
-            )}
-            {submissionBlockedMessage ? (
-              <p className="mt-2 text-center text-sm text-warning">
-                {submissionBlockedMessage}
-              </p>
-            ) : null}
-            {/* Only for one session. A weekend form's scope line already
-                says "You can edit each session until it starts", and "this
-                session" was wrong on a card covering two. */}
-            {showSaveWall || renderActionArea || !sessionType ? null : (
-              <p className="mt-2 text-center text-xs text-text-muted">
-                You can edit your picks any time before this session starts.
-              </p>
-            )}
-          </div>
-
-          <DriverPoolSection
-            drivers={driversSortedByTeam}
+        <div
+          ref={yourPicksRef}
+          tabIndex={-1}
+          role="region"
+          aria-label="Review your Top 5"
+          data-testid="your-picks"
+          className="scroll-mt-[calc(var(--picks-sticky-top,var(--nav-height))+0.75rem)] outline-none"
+        >
+          {hidePicksHeading ? null : (
+            <h3 className="gpp-display-h2 mb-4 text-center">Top 5</h3>
+          )}
+          <PickSlots
             picks={picks}
-            mobileActionFirst={mobileActionFirst}
-            summary={mobileSummary}
-            pickStatus={
-              hidePicksHeading ? (
-                <>
-                  {renderPickStatus(false)}
-                  {renderInlineSaveStatus(false)}
-                </>
-              ) : null
-            }
-            onAddDriver={addDriver}
+            drivers={drivers}
+            boardRef={boardRef}
+            onRemove={removeDriverFromSlot}
+            onMove={movePick}
           />
         </div>
+
+        <DriverPoolSection
+          drivers={driversSortedByTeam}
+          picks={picks}
+          status={
+            <PickStatusRow
+              pickCount={picks.length}
+              saveState={inlineSaveStatus ? saveState : null}
+            />
+          }
+          onAddDriver={addDriver}
+        />
+
+        {/* Guided funnels can own this area completely so progressing to
+            the next step never competes with an early save action. */}
+        {renderActionArea ? (
+          renderActionArea({
+            complete: picks.length === 5,
+            picksLeft: 5 - picks.length,
+            saveState,
+            saveNow,
+            submit: () => requestSubmit(),
+          })
+        ) : showSaveWall && renderSaveWall ? (
+          renderSaveWall({ lockIn: () => requestSubmit() })
+        ) : (
+          <SubmitRow
+            showSaving={isSubmitting && !suppressManualSave}
+            saved={isUnchangedFromSaved}
+            picksLeft={Math.max(0, 5 - picks.length)}
+            disabled={
+              picks.length !== 5 ||
+              isSubmitting ||
+              isUnchangedFromSaved ||
+              isSubmissionBlocked ||
+              suppressManualSave
+            }
+            isAuthenticated={isAuthenticated}
+            isEdit={Boolean(existingPicks && existingPicks.length > 0)}
+            showSuccess={submitStatus === 'success' && !suppressManualSave}
+            errorMessage={submitStatus === 'error' ? errorMessage : null}
+            onSubmit={() => requestSubmit()}
+          />
+        )}
+        {submissionBlockedMessage ? (
+          <p className="mt-2 text-center text-sm text-warning">
+            {submissionBlockedMessage}
+          </p>
+        ) : null}
       </div>
       {enableNavigationBlocker && blocker.status === 'blocked' && (
         <ConfirmDialog

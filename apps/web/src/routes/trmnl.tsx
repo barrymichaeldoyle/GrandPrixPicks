@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/Button/Button';
-import { PageHeader } from '@/components/PageHeader';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { TabSwitch } from '@/components/TabSwitch';
 import { setRaceDataCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { pageMeta, siteConfig } from '@/lib/site';
@@ -170,14 +171,19 @@ function TrmnlPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-page">
-      <div className="mx-auto max-w-5xl px-4 py-6">
-        <PageHeader
-          title="Formula 1 Race Weekend for TRMNL"
-          subtitle="A free plugin for the TRMNL e-ink display that follows the current Formula 1 race weekend: session times in your time zone, the forecast, results, the starting grid and the news. It doesn’t need a Grand Prix Picks account."
-          actions={
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild rightIcon={ExternalLink}>
+    <div className="min-h-screen">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <header className="grid items-center gap-8 lg:grid-cols-2">
+          <div>
+            <h1 className="night-title">Formula 1 Race Weekend for TRMNL</h1>
+            <p className="gpp-reading-copy-lg mt-4 text-text">
+              A free plugin for the TRMNL e-ink display that follows the current
+              Formula 1 race weekend: session times in your time zone, the
+              forecast, results, the starting grid and the news. It doesn’t need
+              a Grand Prix Picks account.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
                 <a href={TRMNL_RECIPE_URL} target="_blank" rel="noopener">
                   Install on TRMNL
                 </a>
@@ -188,35 +194,30 @@ function TrmnlPage() {
                 </a>
               </Button>
             </div>
-          }
-        />
+          </div>
+          <figure>
+            <img
+              src="/images/trmnl/trmnl-og-photo.webp"
+              width={1280}
+              height={960}
+              alt="A TRMNL OG e-ink display on a shelf showing the Bahrain Grand Prix at Sepang: Free Practice 1 on Friday at 6:30 AM with the forecast, every session's time and weather, and nine news headlines."
+              className="w-full rounded-2xl border-4 border-ink"
+              fetchPriority="high"
+            />
+            <figcaption className="mt-2 text-sm text-text-soft">
+              A TRMNL OG on the Friday of the 2026 Bahrain Grand Prix at Sepang,
+              before first practice.
+            </figcaption>
+          </figure>
+        </header>
+      </div>
 
-        <figure className="mt-8">
-          <img
-            src="/images/trmnl/trmnl-og-photo.webp"
-            width={1280}
-            height={960}
-            alt="A TRMNL OG e-ink display on a shelf showing the Bahrain Grand Prix at Sepang: Free Practice 1 on Friday at 6:30 AM with the forecast, every session's time and weather, and nine news headlines."
-            className="w-full max-w-3xl rounded-md border border-border"
-            fetchPriority="high"
-          />
-          <figcaption className="mt-2 text-sm text-text-muted">
-            A TRMNL OG on the Friday of the 2026 Bahrain Grand Prix at Sepang,
-            before first practice.
-          </figcaption>
-        </figure>
-
-        <section
-          aria-labelledby="trmnl-what-it-shows"
-          className="gpp-reading-copy mt-10 max-w-2xl border-t border-border pt-6"
-        >
-          <h2
-            id="trmnl-what-it-shows"
-            className="text-xl font-semibold text-text"
-          >
+      <ReadingSurface className="max-w-3xl space-y-12">
+        <section aria-labelledby="trmnl-what-it-shows">
+          <h2 id="trmnl-what-it-shows" className={READING_HEADING}>
             What it shows
           </h2>
-          <div className="mt-3 flex flex-col gap-3 text-text-muted">
+          <div className="gpp-reading-copy mt-3 space-y-3">
             <p>
               The screen leads with the next session and its start time in your
               time zone, with the forecast for the circuit. The latest Formula 1
@@ -248,14 +249,11 @@ function TrmnlPage() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="trmnl-setup"
-          className="gpp-reading-copy mt-8 max-w-2xl border-t border-border pt-6"
-        >
-          <h2 id="trmnl-setup" className="text-xl font-semibold text-text">
+        <section aria-labelledby="trmnl-setup">
+          <h2 id="trmnl-setup" className={READING_HEADING}>
             Setup
           </h2>
-          <div className="mt-3 flex flex-col gap-3 text-text-muted">
+          <div className="gpp-reading-copy mt-3 space-y-3">
             <p>
               Install the recipe from TRMNL’s plugin directory and add it to a
               playlist. Choose Install rather than Fork: an installed recipe
@@ -269,15 +267,14 @@ function TrmnlPage() {
             </p>
           </div>
         </section>
+      </ReadingSurface>
 
-        <section
-          aria-labelledby="trmnl-screens"
-          className="mt-8 border-t border-border pt-6"
-        >
-          <h2 id="trmnl-screens" className="text-xl font-semibold text-text">
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <section aria-labelledby="trmnl-screens" className="scroll-mt-20">
+          <h2 id="trmnl-screens" className="gpp-display-h2">
             Every screen
           </h2>
-          <p className="mt-2 max-w-2xl text-sm text-text-muted">
+          <p className="gpp-reading-copy mt-3 max-w-2xl text-text">
             Drawn from the plugin’s own templates with real weekend data. Later
             moments replay the last weekend that reached them.
           </p>
@@ -293,7 +290,6 @@ function TrmnlPage() {
                   })
                 }
                 options={DEVICE_OPTIONS}
-                className="flex gap-1 rounded-lg bg-surface-muted/70 p-1"
                 ariaLabel="Device"
               />
               <TabSwitch
@@ -305,7 +301,6 @@ function TrmnlPage() {
                   })
                 }
                 options={ORIENTATION_OPTIONS}
-                className="flex gap-1 rounded-lg bg-surface-muted/70 p-1"
                 ariaLabel="Orientation"
               />
             </div>
@@ -318,7 +313,7 @@ function TrmnlPage() {
                 })
               }
               options={scenarioOptions}
-              className="flex flex-wrap gap-1 rounded-lg bg-surface-muted/55 p-1"
+              className="flex flex-wrap gap-1"
               ariaLabel="Moment of the weekend"
             />
             {/* Open whenever the URL already picks one, so a shared link shows
@@ -326,7 +321,7 @@ function TrmnlPage() {
             <details
               open={search.palette !== undefined || search.news !== undefined}
             >
-              <summary className="cursor-pointer text-sm text-text-muted hover:text-text">
+              <summary className="cursor-pointer font-bold text-text-soft hover:text-text">
                 Palette and sample news
               </summary>
               <div className="mt-3 flex flex-col gap-3">
@@ -339,7 +334,6 @@ function TrmnlPage() {
                     })
                   }
                   options={paletteOptions}
-                  className="flex flex-wrap gap-1 rounded-lg bg-surface-muted/70 p-1"
                   ariaLabel="Palette"
                 />
                 <TabSwitch
@@ -357,7 +351,6 @@ function TrmnlPage() {
                     })
                   }
                   options={NEWS_OPTIONS}
-                  className="flex flex-wrap gap-1 rounded-lg bg-surface-muted/40 p-1"
                   ariaLabel="News"
                 />
               </div>
@@ -366,7 +359,7 @@ function TrmnlPage() {
         </section>
 
         {/* Two lines reserved, so a longer caption never moves the screen. */}
-        <p className="mt-6 min-h-10 text-sm text-text-muted">
+        <p className="mt-6 min-h-10 text-sm text-text-soft">
           {deviceProfile.label}, {deviceProfile.width}×{deviceProfile.height}.{' '}
           {moment.caption}
           {newsChoice === 'published' ? '' : ' Headlines are samples.'} Times in
@@ -381,7 +374,7 @@ function TrmnlPage() {
                 layout={layout.id}
                 config={config}
               />
-              <figcaption className="text-sm text-text-muted">
+              <figcaption className="text-sm text-text-soft">
                 {layout.label}
               </figcaption>
             </figure>
@@ -417,12 +410,12 @@ function PayloadDetails({
     () => false,
   );
   return (
-    <details className="mt-8 border-t border-border pt-4">
-      <summary className="cursor-pointer text-sm font-semibold text-text">
+    <details className="mt-8">
+      <summary className="cursor-pointer font-bold text-text">
         Data the plugin receives
       </summary>
       {mounted && (
-        <pre className="mt-3 overflow-x-auto rounded-md bg-surface-muted/55 p-3 text-xs text-text-muted">
+        <pre className="mt-3 overflow-x-auto rounded-xl border-4 border-ink bg-surface-sunken p-3 text-xs text-text-soft">
           {JSON.stringify(payload, null, 2)}
         </pre>
       )}
@@ -690,7 +683,7 @@ function TrmnlScreen({
   return (
     <div
       ref={boxRef}
-      className={`relative w-full overflow-hidden rounded-md border border-border bg-white ${
+      className={`relative w-full overflow-hidden rounded-xl border-4 border-ink bg-white ${
         // A portrait X at 800px wide would be over 1000px tall.
         height > width ? 'max-w-[480px]' : 'max-w-[800px]'
       }`}

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 
+import { TeamCar } from '@/components/night/TeamCar';
 import { OffSeasonReminder } from '@/components/OffSeasonReminder';
 
 import { GuestSeasonPicks } from './GuestSeasonPicks';
@@ -12,19 +13,12 @@ import {
 } from '@grandprixpicks/shared/startLights';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { CALENDAR_2027 } from '@/lib/calendar2027';
-import { podiumClasses } from '@/lib/podium';
+import {
+  CompetitionSection,
+  type SeasonPodium,
+  type WeekendBoard,
+} from './CompetitionSection';
 import { upcomingSeason } from '@/lib/nextSeason';
-
-/** As `home.getHomePageData` returns it between seasons. */
-export type SeasonPodium = {
-  season: number;
-  players: readonly {
-    rank: number;
-    userId: string;
-    username: string;
-    points: number;
-  }[];
-};
 
 /**
  * The first round of the 2027 calendar still to race, with whole days to its
@@ -50,10 +44,35 @@ function formatRaceDay(raceDate: string): string {
     .replace(',', '');
 }
 
-const POINTS = new Intl.NumberFormat('en-GB');
+const GRID_TEAMS = [
+  'McLaren',
+  'Mercedes',
+  'Ferrari',
+  'Aston Martin',
+  'Cadillac',
+  'Red Bull Racing',
+];
+
+/** Cars lined up under the lights: two columns, each a little behind. */
+function StartingGrid() {
+  return (
+    <div
+      aria-hidden="true"
+      className="night-panel mx-auto -mt-3 grid max-w-[31rem] grid-cols-3 gap-x-1 gap-y-2 bg-row-hover px-5 pt-8 pb-4"
+    >
+      {GRID_TEAMS.map((team, index) => (
+        <TeamCar
+          key={team}
+          team={team}
+          className={index < 3 ? '-translate-x-[6%]' : 'translate-x-[6%]'}
+        />
+      ))}
+    </div>
+  );
+}
 
 /**
- * The landing hero between seasons: a start gantry.
+ * The landing hero between seasons: a start gantry over a grid of cars.
  *
  * Five lights, one per milestone on the way to round 1 (`startLights`), lit as
  * each passes, so the page changes through the winter instead of showing the
@@ -64,9 +83,11 @@ const POINTS = new Intl.NumberFormat('en-GB');
  */
 export function OffSeasonHero({
   podium,
+  weekendBoard = null,
   now,
 }: {
   podium: SeasonPodium | null;
+  weekendBoard?: WeekendBoard | null;
   now: number;
 }) {
   const opener = nextOpener(now);
@@ -75,53 +96,59 @@ export function OffSeasonHero({
   const lights = startLights(now, nextSeason, opener?.round ?? null);
   const seasonPicks = seasonPicksPhase(now, nextSeason);
   const nextLight = lights.find((light) => !light.lit);
-  const players = podium?.players ?? [];
+
   let litIndex = 0;
 
   return (
-    <section aria-labelledby="landing-hero-title" data-landing-hero-cta="true">
-      <div className="broadcast-field">
-        <div className="mx-auto grid max-w-(--page-max) items-center gap-7 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10 lg:py-16">
+    <>
+      <section
+        aria-labelledby="landing-hero-title"
+        data-landing-hero-cta="true"
+      >
+        <div className="landing-frame grid grid-cols-1 items-center gap-10 py-9 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
           <div>
-            <p className="gpp-mono text-xs font-semibold tracking-wider text-white uppercase">
-              {nextSeason} · F1 predictions
-            </p>
             <h1
               id="landing-hero-title"
-              className="mt-4 text-[clamp(2.25rem,5.7vw,5rem)] leading-[0.96] font-black tracking-display text-balance text-white uppercase italic"
+              className="gpp-display text-[clamp(3rem,14vw,5.5rem)] wrap-anywhere lg:text-[clamp(4rem,7vw,5.75rem)]"
             >
-              {seasonPicks ? (
+              {seasonPicks?.phase === 'open' ? (
+                <>Who takes the title?</>
+              ) : seasonPicks ? (
                 <>
                   Season picks{' '}
-                  <span className="block text-accent">
-                    {seasonPicks.phase === 'open'
-                      ? 'are open'
-                      : seasonPicks.opens
-                        ? `open on ${seasonPicks.opens}`
-                        : 'open soon'}
-                  </span>
+                  {seasonPicks.opens
+                    ? `open on ${seasonPicks.opens}`
+                    : 'open soon'}
                 </>
               ) : opener ? (
                 <>
-                  Lights out in{' '}
-                  <span className="text-accent">
-                    {opener.days} {opener.days === 1 ? 'day' : 'days'}
-                  </span>
+                  Lights out in {opener.days}{' '}
+                  {opener.days === 1 ? 'day' : 'days'}
                 </>
               ) : (
                 <>Predict the F1 Top 5 in {nextSeason}</>
               )}
             </h1>
-            <p className="mt-4 max-w-lg text-base text-pretty text-white sm:text-lg">
+            <p className="mt-5 max-w-lg text-lg font-bold text-balance text-text sm:text-xl">
               {seasonPicks ? (
                 <>
-                  Predict the {nextSeason} championship Top 5 and every
-                  team-mate battle before testing starts on {seasonPicks.locks}.
+                  Pick the {nextSeason} F1 championship Top 5 by{' '}
+                  {seasonPicks.locks}.
                 </>
               ) : opener ? (
                 <>Predict the F1 Top 5 in {nextSeason}.</>
               ) : null}
             </p>
+            <div className="mt-6">
+              {seasonPicks?.phase === 'open' ? (
+                <GuestSeasonPicks season={nextSeason} />
+              ) : (
+                <OffSeasonReminder
+                  season={nextSeason}
+                  className="w-full max-w-lg"
+                />
+              )}
+            </div>
           </div>
           <div className="min-w-0">
             <ol
@@ -142,7 +169,7 @@ export function OffSeasonHero({
                       <span className="gpp-start-light-bulb" />
                       <span className="gpp-start-light-bulb" />
                     </span>
-                    <span className="gpp-mono mt-2.5 block text-[0.6875rem] leading-tight text-white sm:text-xs">
+                    <span className="sr-only">
                       <span
                         className={
                           light === nextLight
@@ -163,28 +190,9 @@ export function OffSeasonHero({
                 );
               })}
             </ol>
+            <StartingGrid />
 
             {opener && (
-              <p className="mt-5 text-center text-sm font-medium text-white">
-                Round {opener.round.round} · {opener.round.name} Grand Prix ·{' '}
-                {formatRaceDay(opener.round.raceDate)}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="bg-[#09142a]">
-        <div className="mx-auto grid max-w-(--page-max) items-center gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-10">
-          <div>
-            {seasonPicks?.phase === 'open' ? (
-              <GuestSeasonPicks season={nextSeason} />
-            ) : (
-              <OffSeasonReminder
-                season={nextSeason}
-                className="w-full max-w-lg"
-              />
-            )}
-            <div className="mt-2 flex flex-wrap items-center gap-x-5 text-sm [&_a]:inline-flex [&_a]:min-h-11">
               <Link
                 to="/f1-2027-calendar"
                 onClick={() =>
@@ -192,53 +200,23 @@ export function OffSeasonHero({
                     placement: 'off_season_calendar',
                   })
                 }
-                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
+                className="mx-auto mt-3 flex min-h-11 w-fit items-center text-center text-sm font-bold text-text hover:text-accent"
               >
-                {nextSeason} calendar
+                Round {opener.round.round} · {opener.round.name} Grand Prix ·{' '}
+                {formatRaceDay(opener.round.raceDate)}
+                <span aria-hidden className="ml-2">
+                  →
+                </span>
               </Link>
-              <Link
-                to="/how-to-play"
-                className="text-text underline decoration-border-strong underline-offset-4 hover:decoration-text"
-              >
-                How to play
-              </Link>
-            </div>
+            )}
           </div>
-          {podium && players.length > 0 && (
-            <div className="min-w-0">
-              <Link
-                to="/leaderboard"
-                search={{ time: 'season' }}
-                className="mb-2 inline-flex min-h-8 items-center gap-2 font-bold text-white uppercase italic hover:text-accent"
-              >
-                {podium.season} final standings <span aria-hidden>→</span>
-              </Link>
-              <ol className="grid gap-1">
-                {players.map((player) => (
-                  <li key={player.userId}>
-                    <Link
-                      to="/p/$username"
-                      params={{ username: player.username }}
-                      search={{ from: undefined, fromLabel: undefined }}
-                      className="flex min-h-11 items-center gap-3 bg-[#14243f] pr-4 text-sm font-semibold hover:bg-[#20385c]"
-                    >
-                      <span
-                        className={`gpp-mono grid min-h-11 w-12 shrink-0 place-items-center ${podiumClasses(player.rank) ?? 'text-text'}`}
-                      >
-                        P{player.rank}
-                      </span>
-                      <span className="truncate">{player.username}</span>
-                      <span className="gpp-mono ml-auto shrink-0">
-                        {POINTS.format(player.points)} pts
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
         </div>
-      </div>
-    </section>
+      </section>
+      <CompetitionSection
+        board={weekendBoard}
+        podium={podium}
+        picksAnchorId={null}
+      />
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   seasonPicksAnnounced,
   seasonPicksBoardVisible,
+  seasonPicksEdited,
   seasonPicksLocked,
   seasonPicksRowLabel,
 } from './seasonPicks';
@@ -89,5 +90,28 @@ describe('seasonPicksRowLabel', () => {
         topFiveCodes: [],
       }),
     ).toBe('max');
+  });
+});
+
+describe('seasonPicksEdited', () => {
+  const saved = { topFive: ['a', 'b'], selections: { McLaren: 'a' } };
+
+  it('is false for the picks as they were opened', () => {
+    expect(
+      seasonPicksEdited(saved, {
+        topFive: ['a', 'b'],
+        selections: { McLaren: 'a', Ferrari: undefined },
+      }),
+    ).toBe(false);
+  });
+
+  it('counts a reorder, a changed team and a cleared team', () => {
+    expect(seasonPicksEdited(saved, { ...saved, topFive: ['b', 'a'] })).toBe(
+      true,
+    );
+    expect(
+      seasonPicksEdited(saved, { ...saved, selections: { McLaren: 'b' } }),
+    ).toBe(true);
+    expect(seasonPicksEdited(saved, { ...saved, selections: {} })).toBe(true);
   });
 });

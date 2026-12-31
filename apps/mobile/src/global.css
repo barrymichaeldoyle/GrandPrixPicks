@@ -8,32 +8,40 @@
 
 @layer theme {
   @theme {
-    --color-page: #101113;
-    --color-surface: #191a1d;
-    --color-surface-elevated: #212226;
-    --color-surface-muted: #212226;
-    --color-surface-hover: #292a2e;
-    --color-surface-sunken: #0c0d0f;
-    --color-border: #2c2d31;
-    --color-border-strong: #3a3b41;
-    --color-text: #f2f2f0;
-    --color-text-muted: #a7a8ad;
-    --color-text-disabled: #5c5d63;
-    --color-text-on-accent: #101113;
+    --color-page: #1b1911;
+    --color-surface: #252216;
+    --color-surface-elevated: #35311f;
+    --color-surface-muted: #2e2a1b;
+    --color-surface-hover: #403c2a;
+    --color-surface-sunken: #12100a;
+    --color-panel: #35311f;
+    --color-panel-deep: #252216;
+    --color-glow: #5a5433;
+    --color-ink: #0d0c08;
+    --color-row: #2e2a1b;
+    --color-row-hover: #403c2a;
+    --color-edge: #6d6749;
+    --color-text-soft: #d8cfae;
+    --color-border: #0d0c08;
+    --color-border-strong: #8a8260;
+    --color-text: #fff6dc;
+    --color-text-muted: #bdb596;
+    --color-text-disabled: #857d61;
+    --color-text-on-accent: #0d0c08;
     --color-accent: #d4ff3f;
     --color-accent-hover: #e2ff6e;
     --color-accent-press: #b8e035;
-    --color-accent-muted: #2a3316;
+    --color-accent-muted: #39421a;
     --color-button-accent: #d4ff3f;
     --color-button-accent-hover: #e2ff6e;
-    --color-button-accent-shadow: #b8e035;
-    --color-result-exact: #dc38ff;
-    --color-result-near: #00ed46;
+    --color-button-accent-shadow: #8fb01c;
+    --color-result-exact: #e36bff;
+    --color-result-near: #2df069;
     --color-result-top5: #ffe600;
-    --color-result-miss: #ff3b47;
+    --color-result-miss: #ff5a5f;
     --color-delta-up: #4ade80;
     --color-delta-down: #f87171;
-    --color-delta-flat: #5c5d63;
+    --color-delta-flat: #857d61;
     --color-racing-red: #f87171;
     --color-racing-red-muted: #3a1f22;
     --color-racing-amber: #facc15;
@@ -53,20 +61,28 @@
     --color-track-sector2: #f1d225;
     --color-track-sector3: #2f6fb4;
     --color-error: #facc15;
-    --color-error-muted: #3a3416;
+    --color-error-muted: #4a4016;
     --color-success: #4ade80;
-    --color-success-muted: #16321f;
+    --color-success-muted: #1f3d22;
     --color-warning: #facc15;
-    --color-warning-muted: #3a3416;
+    --color-warning-muted: #4a4016;
 
-    --color-foreground: #f2f2f0;
-    --color-muted: #a7a8ad;
+    --color-foreground: #fff6dc;
+    --color-muted: #bdb596;
+    --color-rd-bg: #25221a;
+    --color-rd-text: #ebe2c9;
+    --color-rd-head: #fff6dc;
+    --color-rd-soft: #b3ab8e;
+    --color-rd-line: #d4ff3f;
+    --color-rd-rule: #454030;
+    --color-rd-kerb: #cfc6a9;
+    --color-rd-kerb-red: #d63f3f;
 
-    --radius-sm: 2px;
-    --radius-md: 2px;
-    --radius-lg: 4px;
-    --radius-xl: 4px;
-    --radius-2xl: 4px;
+    --radius-sm: 10px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 18px;
+    --radius-2xl: 22px;
     --radius-pill: 999px;
   }
 }

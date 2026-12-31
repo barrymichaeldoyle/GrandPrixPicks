@@ -16,14 +16,15 @@ import type { NitroErrorHandler } from 'nitro/types';
  * they change roughly never, and a wrong shade beats a blank screen.
  */
 
-// dark.page / surface / border / text / textMuted / accent
 const COLOURS = {
-  page: '#101113',
-  surface: '#191a1d',
-  border: '#2c2d31',
-  text: '#f2f2f0',
-  textMuted: '#a7a8ad',
+  page: '#1b1911',
+  panel: '#35311f',
+  ink: '#0d0c08',
+  text: '#fff6dc',
+  textMuted: '#bdb596',
   accent: '#d4ff3f',
+  accentLip: '#8fb01c',
+  panelLip: '#252216',
 } as const;
 
 function errorPage(statusCode: number, requestId: string | undefined) {
@@ -39,23 +40,25 @@ function errorPage(statusCode: number, requestId: string | undefined) {
 <meta name="robots" content="noindex">
 <title>${heading} | Grand Prix Picks</title>
 <style>
+  @font-face{font-family:Rubik;src:url(/fonts/rubik-latin-var.woff2) format('woff2');font-weight:300 900;font-display:swap}
   *{box-sizing:border-box}
   body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
     padding:24px;background:${COLOURS.page};color:${COLOURS.text};
-    font-family:Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-family:Rubik,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased}
   main{width:100%;max-width:34rem}
-  .eyebrow{margin:0;font-size:.75rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:${COLOURS.accent}}
-  h1{margin:.75rem 0 0;font-size:2.25rem;font-weight:300;line-height:1.1}
+  .eyebrow{margin:0;font-size:1rem;font-weight:700;color:${COLOURS.text}}
+  h1{margin:.5rem 0 0;font-size:3rem;font-weight:900;line-height:1;letter-spacing:-.03em;
+    color:${COLOURS.accent};text-shadow:0 5px 0 ${COLOURS.ink}}
   p{margin:1rem 0 0;color:${COLOURS.textMuted};line-height:1.6}
   .actions{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem}
-  a{display:inline-flex;align-items:center;padding:.625rem 1.25rem;border-radius:2px;
-    font-size:.875rem;font-weight:600;text-decoration:none}
-  .primary{background:${COLOURS.accent};color:${COLOURS.page}}
-  .secondary{border:1px solid ${COLOURS.border};background:${COLOURS.surface};color:${COLOURS.text}}
+  a{display:inline-flex;align-items:center;min-height:50px;padding:0 1.25rem 6px;border:4px solid ${COLOURS.ink};
+    border-radius:16px;font-size:1.125rem;font-weight:900;text-decoration:none}
+  a:focus-visible{outline:4px solid ${COLOURS.text};outline-offset:2px}
+  .primary{background:${COLOURS.accent};color:${COLOURS.ink};box-shadow:inset 0 -6px 0 ${COLOURS.accentLip}}
+  .secondary{background:${COLOURS.panel};color:${COLOURS.text};box-shadow:inset 0 -6px 0 ${COLOURS.panelLip}}
   .ref{margin-top:2rem;font-size:.75rem;color:${COLOURS.textMuted};font-family:ui-monospace,monospace}
-  @media (min-width:640px){h1{font-size:3rem}}
+  @media (min-width:640px){h1{font-size:4rem}}
 </style>
 </head>
 <body>

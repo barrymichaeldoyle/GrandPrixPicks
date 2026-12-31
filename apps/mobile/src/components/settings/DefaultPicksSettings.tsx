@@ -6,13 +6,12 @@ import { useState } from 'react';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { useSeasonPicksStatus } from '../../lib/useSeasonPicksStatus';
-import { PickEditorModal } from '../../screens/picks/PicksStates';
-import { Pressable, Text, View } from '../../tw';
-import {
-  SeasonPicksEditor,
-  type SeasonGrid,
-} from '../seasonPicks/SeasonPicksEditor';
+import { Text, View } from '../../tw';
+import { NightButton } from '../night/NightButton';
+import type { SeasonGrid } from '../seasonPicks/SeasonPicksEditor';
+import { SeasonPicksEditorModal } from '../seasonPicks/SeasonPicksEditorModal';
 import { SeasonPicksSummary } from '../seasonPicks/SeasonPicksSummary';
+import { NightTitle } from '../ui/Night';
 import { PrimaryButton } from '../ui/PrimaryButton';
 
 type MyDefaultPicks = NonNullable<
@@ -54,36 +53,28 @@ function DefaultPicksSection({
 }) {
   const update = useMutation(api.defaultPicks.updateMyDefaultPicks);
   const [editing, setEditing] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const picks = defaults.defaultPicks;
 
   return (
     <View className="gap-2.5">
       <View className="flex-row items-center justify-between">
-        <Text className="text-muted pb-0.5 text-xs font-medium">
-          Default picks
-        </Text>
+        <NightTitle compact>Default picks</NightTitle>
         {picks ? (
-          <Pressable
+          <NightButton
             accessibilityLabel="Change default picks"
-            accessibilityRole="button"
-            className="min-h-11 justify-center px-1"
+            label="Change"
             onPress={() => setEditing(true)}
-          >
-            <Text className="text-[13px] font-bold text-accent">Change</Text>
-          </Pressable>
+            size="sm"
+            tone="cream"
+          />
         ) : null}
       </View>
 
-      <View className="gap-1">
-        <Text className="text-muted text-sm">
-          Used for any session you don’t pick yourself.
-        </Text>
-        <Text className="text-muted text-sm">
-          They start as your season picks, or your first weekend’s picks. Change
-          them whenever you like: it doesn’t change your season picks.
-        </Text>
-      </View>
+      <Text className="text-foreground text-[16px] leading-[22px]">
+        Used for any session you don’t pick yourself. They start as your season
+        picks, or your first weekend’s picks. Changing them doesn’t change your
+        season picks.
+      </Text>
 
       {picks ? (
         <SeasonPicksSummary
@@ -94,7 +85,9 @@ function DefaultPicksSection({
         />
       ) : (
         <View className="gap-3">
-          <Text className="text-foreground text-sm">No default picks yet.</Text>
+          <Text className="text-foreground text-[17px] font-bold">
+            No default picks yet.
+          </Text>
           <PrimaryButton
             label="Set default picks"
             onPress={() => setEditing(true)}
@@ -103,27 +96,21 @@ function DefaultPicksSection({
       )}
 
       {editing ? (
-        <PickEditorModal
+        <SeasonPicksEditorModal
           onClose={() => setEditing(false)}
-          scrollEnabled={!dragging}
           subtitle={String(defaults.season)}
           title="Default picks"
-        >
-          <SeasonPicksEditor
-            errorMessage="Your default picks weren’t saved. Try again."
-            grid={grid}
-            initialSelections={selectionsByTeam(picks?.duels ?? [])}
-            initialTopFive={picks?.topFive ?? []}
-            onCancel={() => setEditing(false)}
-            onDraggingChange={setDragging}
-            onSave={async (topFive, duels) => {
-              await update({ season: defaults.season, topFive, duels });
-              setEditing(false);
-            }}
-            saveLabel="Save default picks"
-            top5Title="Top 5"
-          />
-        </PickEditorModal>
+          errorMessage="Your default picks weren’t saved. Try again."
+          grid={grid}
+          initialSelections={selectionsByTeam(picks?.duels ?? [])}
+          initialTopFive={picks?.topFive ?? []}
+          onSave={async (topFive, duels) => {
+            await update({ season: defaults.season, topFive, duels });
+            setEditing(false);
+          }}
+          saveLabel="Save default picks"
+          top5Title="Top 5"
+        />
       ) : null}
     </View>
   );

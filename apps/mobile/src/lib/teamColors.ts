@@ -7,7 +7,7 @@
 import { readableTeamFill } from '@grandprixpicks/shared/teamFill';
 import { fallbackTeamColor, teams } from '@grandprixpicks/shared/tokens';
 
-export function getTeamColor(team?: string | null): string {
+function getTeamColor(team?: string | null): string {
   return (team && teams[team as keyof typeof teams]) || fallbackTeamColor;
 }
 

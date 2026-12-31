@@ -1,19 +1,23 @@
+import { TabStatusBar } from '../components/ui/TabChrome';
 import { Ionicons } from '../components/ui/Ionicons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
+import type { Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { analyticsEvents } from '@grandprixpicks/shared/analytics';
 import { useRef } from 'react';
 import { Linking, Platform } from 'react-native';
 
-import { HeaderBackground } from '../components/ui/HeaderBackground';
+import { NightScreen } from '../components/night/NightBackdrop';
+import type { NightBackdropVariant } from '../components/night/NightBackdrop';
+import {
+  HeaderBackground,
+  TabBarBackground,
+} from '../components/ui/HeaderBackground';
 import { useQuery } from '../integrations/convex/query';
 import { api } from '../integrations/convex/api';
 import { useMobileConfig } from '../providers/mobile-config';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FeedEventDetailScreen } from '../screens/FeedEventDetailScreen';
 import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 import { MoreScreen } from '../screens/MoreScreen';
@@ -23,13 +27,16 @@ import { PublicProfileScreen } from '../screens/PublicProfileScreen';
 import { RaceDetailScreen } from '../screens/RaceDetailScreen';
 import { RacesScreen } from '../screens/RacesScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { YourCarScreen } from '../screens/YourCarScreen';
 import { FeedScreen } from '../screens/feed/FeedScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { flushPendingPushRoute } from '../lib/pushRouting';
 import { captureAnalyticsEvent } from '../lib/analytics';
 import { tabBarHeight, tabBarPaddingBottom } from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
+import { RUBIK } from '../theme/rubik';
 import { colors } from '../theme/tokens';
+import { useTypography } from '../theme/typography';
 import { PendingPickSubmitter } from '../components/PendingPickSubmitter';
 import { ProfileSync } from '../components/ProfileSync';
 import { linking } from './linking';
@@ -57,9 +64,68 @@ const SCREEN_OPTIONS = {
   headerShadowVisible: false,
   headerStyle: { backgroundColor: 'transparent' },
   headerTintColor: colors.text,
+  headerTitleStyle: {
+    color: colors.accent,
+    fontFamily: RUBIK.black,
+    fontSize: 20,
+  },
 };
 
+/**
+ * The night behind every pushed screen. Tab roots have their own, under the
+ * status bar (`TabPage`), so a screen with no header is left alone.
+ */
+function nightLayout({
+  children,
+  options,
+}: {
+  children: React.ReactElement;
+  options: { headerShown?: boolean };
+}) {
+  return options.headerShown === false ? (
+    children
+  ) : (
+    <NightScreen lamps={false} variant="quiet">
+      {children}
+    </NightScreen>
+  );
+}
+
+const NAVIGATION_COLORS = {
+  background: colors.page,
+  border: colors.ink,
+  card: colors.page,
+  notification: colors.accent,
+  primary: colors.accent,
+  text: colors.text,
+};
+
+/** Titles and tab labels are drawn by the navigator, outside `src/tw`. */
+function useNavigationTheme(): Theme {
+  const { fontsLoaded } = useTypography();
+  function face(
+    fontFamily: string,
+    fontWeight: '400' | '500' | '700' | '900',
+  ): { fontFamily: string; fontWeight: typeof fontWeight } {
+    return fontsLoaded
+      ? { fontFamily, fontWeight: '400' }
+      : { fontFamily: 'System', fontWeight };
+  }
+  return {
+    colors: NAVIGATION_COLORS,
+    dark: true,
+    fonts: {
+      regular: face(RUBIK.regular, '400'),
+      medium: face(RUBIK.bold, '700'),
+      bold: face(RUBIK.bold, '700'),
+      heavy: face(RUBIK.black, '900'),
+    },
+  };
+}
+
 const RACE_DETAIL_OPTIONS = { title: 'Race' };
+/** Draws its own header, under the lamps. */
+const YOUR_CAR_OPTIONS = { headerShown: false, title: 'Your car' };
 
 function followListOptions({
   route,
@@ -83,7 +149,10 @@ const TAB_ICONS: Record<
 
 function HomeStackNavigator() {
   return (
-    <HomeStack.Navigator screenOptions={SCREEN_OPTIONS}>
+    <HomeStack.Navigator
+      screenLayout={nightLayout}
+      screenOptions={SCREEN_OPTIONS}
+    >
       <HomeStack.Screen
         component={HomeTabScreen}
         name="HomeMain"
@@ -109,13 +178,21 @@ function HomeStackNavigator() {
         name="RaceDetail"
         options={RACE_DETAIL_OPTIONS}
       />
+      <HomeStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
+      />
     </HomeStack.Navigator>
   );
 }
 
 function LeaderboardStackNavigator() {
   return (
-    <LeaderboardStack.Navigator screenOptions={SCREEN_OPTIONS}>
+    <LeaderboardStack.Navigator
+      screenLayout={nightLayout}
+      screenOptions={SCREEN_OPTIONS}
+    >
       <LeaderboardStack.Screen
         component={LeaderboardTabScreen}
         name="LeaderboardMain"
@@ -131,13 +208,21 @@ function LeaderboardStackNavigator() {
         name="FollowList"
         options={followListOptions}
       />
+      <LeaderboardStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
+      />
     </LeaderboardStack.Navigator>
   );
 }
 
 function MoreStackNavigator() {
   return (
-    <MoreStack.Navigator screenOptions={SCREEN_OPTIONS}>
+    <MoreStack.Navigator
+      screenLayout={nightLayout}
+      screenOptions={SCREEN_OPTIONS}
+    >
       <MoreStack.Screen
         component={MoreTabScreen}
         name="MoreMain"
@@ -168,6 +253,11 @@ function MoreStackNavigator() {
         name="FollowList"
         options={followListOptions}
       />
+      <MoreStack.Screen
+        component={YourCarScreen}
+        name="YourCar"
+        options={YOUR_CAR_OPTIONS}
+      />
     </MoreStack.Navigator>
   );
 }
@@ -196,17 +286,17 @@ function TabsNavigator() {
           paddingTop: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 12,
           marginBottom: 0,
         },
-        tabBarBackground: () => <HeaderBackground />,
+        tabBarBackground: () => <TabBarBackground />,
         tabBarStyle: {
           backgroundColor: 'transparent',
           borderTopWidth: 0,
           elevation: 0,
           height: tabBarHeight(insets.bottom, Platform.OS),
           paddingBottom: tabBarPaddingBottom(insets.bottom, Platform.OS),
-          paddingTop: 6,
+          paddingTop: 10,
         },
       })}
     >
@@ -228,7 +318,7 @@ function TabsNavigator() {
           tabBarBadge: unread?.count ? unread.count : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.accent,
-            color: colors.page,
+            color: colors.ink,
           },
         }}
       />
@@ -262,6 +352,7 @@ const linkingWithPatience = {
 
 export function AppNavigator() {
   const isSignedIn = useIsSignedIn();
+  const theme = useNavigationTheme();
   const previousRouteKeyRef = useRef<string | null>(null);
 
   function captureCurrentScreen() {
@@ -283,6 +374,7 @@ export function AppNavigator() {
       }}
       onStateChange={captureCurrentScreen}
       ref={navigationRef}
+      theme={theme}
     >
       {/*
         No auth gate above the tabs. The calendar, the countdown and the
@@ -307,19 +399,23 @@ export function AppNavigator() {
   );
 }
 
-function TabPage({ children }: { children: React.ReactNode }) {
+function TabPage({
+  children,
+  variant = 'quiet',
+}: {
+  children: React.ReactNode;
+  variant?: NightBackdropVariant;
+}) {
   return (
-    <SafeAreaView
-      edges={['top']}
-      style={{ flex: 1, backgroundColor: colors.page }}
-    >
+    <NightScreen variant={variant}>
+      <TabStatusBar />
       {children}
-    </SafeAreaView>
+    </NightScreen>
   );
 }
 function HomeTabScreen() {
   return (
-    <TabPage>
+    <TabPage variant="full">
       <FeedScreen />
     </TabPage>
   );

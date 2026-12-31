@@ -4,6 +4,8 @@ export type LeaderboardEntry = {
   username: string;
   displayName?: string;
   avatarUrl?: string;
+  helmetColor?: string;
+  carColor?: string;
   points: number;
   raceCount?: number;
   isViewer?: boolean;

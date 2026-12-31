@@ -19,17 +19,6 @@ const SIZES = {
   },
 } as const;
 
-/*
- * The initials fallback used to hash the username onto one of ten saturated
- * hues (#E67300, #DC0028, #2B5AA8...). None of them were tokens, and ten
- * loud circles down a leaderboard or members list is the same problem the
- * team-colour rule exists to prevent — colour that carries no meaning
- * competing with colour that does.
- *
- * Identity now comes from the initial itself on a neutral chip. The uploaded
- * avatar, when there is one, still carries all the personality it did before.
- */
-
 export function Avatar({
   avatarUrl,
   username,
@@ -57,17 +46,15 @@ export function Avatar({
         height={px}
         loading="lazy"
         decoding="async"
-        className={`${sizeClass} shrink-0 rounded-full object-cover`}
+        className={`${sizeClass} shrink-0 rounded-full border-2 border-ink object-cover`}
       />
     );
   }
 
   return (
-    // Avatars keep their circle: `rounded-full` is reserved for these and the
-    // 5px team dot.
     <span
       aria-hidden="true"
-      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-surface-elevated font-medium text-text-muted`}
+      className={`${sizeClass} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-ink bg-panel font-black text-text`}
     >
       {initial}
     </span>

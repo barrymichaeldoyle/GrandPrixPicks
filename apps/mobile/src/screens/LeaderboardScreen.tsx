@@ -1,5 +1,6 @@
+import { StandingRow } from '../components/StandingRow';
+import { boardFloor, finalStandings } from '../lib/standings';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Ionicons } from '../components/ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { useConvex } from 'convex/react';
@@ -12,18 +13,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { ScrollView as NativeScrollView, RefreshControl } from 'react-native';
 
-import { Avatar } from '../components/ui/Avatar';
+import { nightTrack } from '../components/night/classes';
+import { PillSwitch } from '../components/night/PillSwitch';
+
 import { EmptyState } from '../components/ui/EmptyState';
 import { FlagImage } from '../components/ui/FlagImage';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { Numeral } from '../components/ui/Numeral';
 import {
   CHROME_END_PADDING,
   CollapsingChrome,
   TabChrome,
 } from '../components/ui/TabChrome';
-import { SegmentedTabs } from '../components/ui/SegmentedTabs';
-import { SlantedStripe } from '../components/ui/SlantedStripe';
 import { TwoPane } from '../components/ui/TwoPane';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import type { ConvexId } from '../integrations/convex/api';
@@ -39,8 +39,6 @@ import { useMobileConfig } from '../providers/mobile-config';
 import { colors } from '../theme/tokens';
 import { PublicProfileView } from './PublicProfileScreen';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from '../tw';
-import { leaderboardRowLabel } from '../lib/leaderboardRowLabel';
-import { formatWeekendCount, ordinal } from '@grandprixpicks/shared/counts';
 import {
   isRaceSelectableForLeaderboard,
   SESSION_LABELS_SHORT,
@@ -61,7 +59,8 @@ type Entry = {
   userId: ConvexId<'users'>;
   username: string;
   displayName?: string;
-  avatarUrl?: string;
+  helmetColor?: string | null;
+  carColor?: string | null;
   points: number;
   raceCount?: number;
   isViewer?: boolean;
@@ -95,33 +94,33 @@ type RaceLite = {
 };
 
 const PAGE_SIZE = 50;
+const TRACK_RADIUS = 20;
 
-const TIME_OPTIONS: ReadonlyArray<{ value: TimeScope; label: string }> = [
-  { value: 'weekend', label: 'Race Weekend' },
+type TimeOption = {
+  value: TimeScope;
+  label: string;
+  accessibilityLabel?: string;
+};
+const TIME_OPTIONS: readonly TimeOption[] = [
   { value: 'season', label: 'Season' },
+  { value: 'weekend', label: 'Weekend', accessibilityLabel: 'Race weekend' },
 ];
 /**
  * The season picks board joins the switch only once the backend says season
  * picks are announced and they have locked (`seasonPicksBoardVisible`).
  */
-const TIME_OPTIONS_WITH_SEASON_PICKS: ReadonlyArray<{
-  value: TimeScope;
-  label: string;
-}> = [...TIME_OPTIONS, { value: 'season_picks', label: 'Season picks' }];
+const TIME_OPTIONS_WITH_SEASON_PICKS: readonly TimeOption[] = [
+  ...TIME_OPTIONS,
+  {
+    value: 'season_picks',
+    label: 'Picks',
+    accessibilityLabel: 'Season picks',
+  },
+];
 const SCOPE_OPTIONS = [
   { value: 'global', label: 'Global' },
   { value: 'following', label: 'Following' },
 ] as const;
-
-function entrySubline(entry: Entry): string | null {
-  // One total against a count of weekends, as web's leaderboard shows it. It
-  // used to split the total back into "x Top 5 · y H2H", which is the one
-  // thing a combined board is for not doing.
-  if (entry.raceCount) {
-    return formatWeekendCount(entry.raceCount);
-  }
-  return null;
-}
 
 export function LeaderboardScreen() {
   const { convexEnabled } = useMobileConfig();
@@ -154,7 +153,9 @@ export function LeaderboardScreen() {
     // Synchronize a mounted tab with an external notification navigation event.
     // oxlint-disable-next-line react/set-state-in-effect
     setChosenRaceId(route.params.raceId ?? null);
-    setTimeChoice(route.params.time ?? 'weekend');
+    setTimeChoice(
+      route.params.time ?? (route.params.raceId ? 'weekend' : null),
+    );
   }, [route.params]);
 
   const defaultRace = useQuery(
@@ -191,9 +192,15 @@ export function LeaderboardScreen() {
   // Probes the default race's combined board. Bare visits default to the
   // weekend tab only when that board has something to show — mid-weekend
   // before results, season standings beat an empty board (matches web).
+  const completed = finalStandings(defaultRace?.season, currentSeason);
+  const probeWeekend =
+    timeChoice === null &&
+    defaultRace != null &&
+    currentSeason !== undefined &&
+    !completed;
   const defaultWeekendProbe = useQuery(
     api.leaderboards.getCombinedRaceLeaderboard,
-    convexEnabled && defaultRace ? { raceId: defaultRace._id } : 'skip',
+    convexEnabled && probeWeekend ? { raceId: defaultRace._id } : 'skip',
   ) as WeekendResult | undefined;
 
   const weekendHasScores =
@@ -207,7 +214,7 @@ export function LeaderboardScreen() {
   const chosenTime: TimeScope | null =
     timeChoice === 'season_picks' && !showSeasonPicks ? 'season' : timeChoice;
   const timeScope: TimeScope =
-    chosenTime ?? (weekendHasScores ? 'weekend' : 'season');
+    chosenTime ?? (probeWeekend && weekendHasScores ? 'weekend' : 'season');
   const me = useQuery(api.users.me, timeScope === 'season_picks' ? {} : 'skip');
 
   function isActive(t: TimeScope, s: Scope) {
@@ -337,7 +344,7 @@ export function LeaderboardScreen() {
 
   if (!convexEnabled) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <TabChrome title="Leaderboard" />
         <EmptyState
           body="Configure Convex to see standings."
@@ -352,11 +359,12 @@ export function LeaderboardScreen() {
   // Season to Weekend once the probe lands (web resolves this in its loader).
   if (
     timeChoice === null &&
-    (defaultRace === undefined ||
-      (defaultRace !== null && defaultWeekendProbe === undefined))
+    (currentSeason === undefined ||
+      defaultRace === undefined ||
+      (probeWeekend && defaultWeekendProbe === undefined))
   ) {
     return (
-      <View className="flex-1 bg-page">
+      <View className="flex-1">
         <TabChrome title="Leaderboard" />
         <LoadingScreen />
       </View>
@@ -385,13 +393,12 @@ export function LeaderboardScreen() {
         : []
       : seasonEntries;
 
-  const podium = entries.slice(0, 3);
-  const rest = entries.slice(3);
-
   const viewerEntry =
     timeScope === 'season' ? (activeSeason?.viewerEntry ?? null) : null;
+  // Kept once the page that has them arrives, or the list would jump up a row
+  // under the reader's thumb.
   const viewerOutsideTop = Boolean(
-    viewerEntry && !entries.some((e) => e.isViewer),
+    viewerEntry && !activeSeason?.entries.some((e) => e.isViewer),
   );
 
   // The detail column is never empty while the board has rows: until a row is
@@ -409,10 +416,18 @@ export function LeaderboardScreen() {
   // The season the board ranked: between seasons the calendar's season is
   // already next year while the standings are still this year's.
   const boardSeason = activeSeason?.season ?? currentSeason?.season;
+  const final =
+    timeScope === 'season' && finalStandings(boardSeason, currentSeason);
+  const rowContext = {
+    leaderPoints: entries[0]?.rank === 1 ? entries[0].points : undefined,
+    from: timeScope === 'season' ? boardFloor(activeSeason?.entries ?? []) : 0,
+    final: final && scope === 'global',
+    onPress: handleRowPress,
+  };
   const subtitle =
     timeScope === 'weekend' && selectedRace
       ? selectedRace.name
-      : `${boardSeason ? `${boardSeason} ` : ''}Season${
+      : `${boardSeason ? `${boardSeason} ` : ''}${final ? 'final standings' : 'season standings'}${
           totalCount > 0
             ? ` · ${totalCount.toLocaleString()} ${totalCount === 1 ? 'player' : 'players'}`
             : ''
@@ -424,17 +439,31 @@ export function LeaderboardScreen() {
       : activeSeason === undefined;
 
   const filters = (
-    <View className="mb-4 gap-2.5">
-      <SegmentedTabs
-        onChange={(v) => {
-          changeFilter('time', v);
-          setTimeChoice(v);
-        }}
-        options={
-          showSeasonPicks ? TIME_OPTIONS_WITH_SEASON_PICKS : TIME_OPTIONS
-        }
-        value={timeScope}
-      />
+    <View className="mb-3 gap-2.5">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <PillSwitch
+          accessibilityLabel="Which board"
+          onChange={(v) => {
+            changeFilter('time', v);
+            setTimeChoice(v);
+          }}
+          options={
+            showSeasonPicks ? TIME_OPTIONS_WITH_SEASON_PICKS : TIME_OPTIONS
+          }
+          value={timeScope}
+        />
+        {isSignedIn && timeScope !== 'season_picks' ? (
+          <PillSwitch
+            accessibilityLabel="Which players"
+            onChange={(v) => {
+              changeFilter('scope', v);
+              setScope(v);
+            }}
+            options={SCOPE_OPTIONS}
+            value={scope}
+          />
+        ) : null}
+      </View>
       {timeScope === 'weekend' && selectableRaces.length > 1 ? (
         <NativeScrollView
           contentContainerStyle={{ gap: 8 }}
@@ -459,9 +488,9 @@ export function LeaderboardScreen() {
                 accessibilityLabel={`Round ${race.round}, ${race.name}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
-                // 30pt chips in a strip: vertical slop only, so neighbours
+                // 38pt chips in a strip: vertical slop only, so neighbours
                 // do not overlap.
-                hitSlop={{ top: 7, bottom: 7 }}
+                hitSlop={{ top: 4, bottom: 4 }}
                 onLayout={({ nativeEvent }) => {
                   roundPositions.current[race._id] = nativeEvent.layout.x;
                   if (isSelected) {
@@ -471,10 +500,10 @@ export function LeaderboardScreen() {
                     });
                   }
                 }}
-                className={`flex-row items-center gap-1.5 rounded-full border px-2.5 py-1.5 ${
+                className={`min-h-[38px] flex-row items-center gap-1.5 rounded-full border-[3px] border-ink px-2.5 py-1 ${
                   isSelected
-                    ? 'border-button-accent bg-button-accent'
-                    : 'border-border'
+                    ? 'bg-foreground active:bg-foreground'
+                    : 'bg-panel active:bg-row-hover'
                 }`}
                 key={race._id}
                 onPress={() => {
@@ -484,8 +513,8 @@ export function LeaderboardScreen() {
               >
                 <FlagImage raceSlug={race.slug} />
                 <Text
-                  className={`text-xs font-bold ${
-                    isSelected ? 'text-text-on-accent' : 'text-muted'
+                  className={`text-[15px] font-black ${
+                    isSelected ? 'text-ink' : 'text-muted'
                   }`}
                 >
                   R{race.round}
@@ -494,36 +523,6 @@ export function LeaderboardScreen() {
             );
           })}
         </NativeScrollView>
-      ) : null}
-      {/* Only once the weekend has more than one scored session: with one,
-          that session's board and the whole weekend's are the same list. */}
-      {timeScope === 'weekend' &&
-      selectedRaceId != null &&
-      (sessionBreakdown?.sessions.length ?? 0) > 1 ? (
-        <SegmentedTabs
-          onChange={(v) => {
-            changeFilter('session', v);
-            setChosenSession({ raceId: selectedRaceId, scope: v });
-          }}
-          options={[
-            { value: 'all' as SessionScope, label: 'All' },
-            ...(sessionBreakdown?.sessions ?? []).map((session) => ({
-              value: session.sessionType as SessionScope,
-              label: SESSION_LABELS_SHORT[session.sessionType],
-            })),
-          ]}
-          value={sessionScope}
-        />
-      ) : null}
-      {isSignedIn && timeScope !== 'season_picks' ? (
-        <SegmentedTabs
-          onChange={(v) => {
-            changeFilter('scope', v);
-            setScope(v);
-          }}
-          options={SCOPE_OPTIONS}
-          value={scope}
-        />
       ) : null}
     </View>
   );
@@ -547,12 +546,11 @@ export function LeaderboardScreen() {
           { paddingBottom: 32 + CHROME_END_PADDING },
           twoColumns ? undefined : READABLE_COLUMN,
         ]}
-        data={rest}
+        data={entries}
         extraData={selectedUsername}
-        ItemSeparatorComponent={RowSeparator}
         keyExtractor={(item) => String(item.userId)}
         ListEmptyComponent={
-          podium.length === 0 && !isBoardLoading ? (
+          !isBoardLoading ? (
             <BoardEmptyState
               defaultRace={defaultRace ?? null}
               scope={scope}
@@ -575,40 +573,43 @@ export function LeaderboardScreen() {
         }
         ListHeaderComponent={
           <View>
-            <View className="flex-row items-center gap-2 py-3">
-              {/* The season line has no flag; an empty slot indented it. */}
-              {timeScope === 'weekend' && selectedRace ? (
-                <View className="h-5 w-[30px] shrink-0">
+            <View className="pt-2">{filters}</View>
+            <View className="mb-2.5 flex-row flex-wrap items-center gap-2">
+              <View className="min-h-[24px] min-w-[150px] flex-1 flex-row items-center gap-2">
+                {/* The season line has no flag; an empty slot indented it. */}
+                {timeScope === 'weekend' && selectedRace ? (
                   <FlagImage raceSlug={selectedRace.slug} />
-                </View>
-              ) : null}
-              <Text className="text-muted flex-1 text-[13px] leading-[18px]">
-                {subtitle}
-              </Text>
-            </View>
-            {filters}
-            {podium.length > 0 ? (
-              <View className="mb-1">
-                {podium.map((entry) => (
-                  <PodiumRow
-                    entry={entry}
-                    key={String(entry.userId)}
-                    onPress={() => handleRowPress(entry.username)}
-                    selected={entry.username === selectedUsername}
-                  />
-                ))}
-                {viewerOutsideTop && viewerEntry ? (
-                  <View className="mt-2.5 rounded-lg border border-accent px-2">
-                    <Text className="mt-2 text-xs font-medium text-accent">
-                      Your rank
-                    </Text>
-                    <BoardRow
-                      entry={viewerEntry}
-                      onPress={() => handleRowPress(viewerEntry.username)}
-                      selected={viewerEntry.username === selectedUsername}
-                    />
-                  </View>
                 ) : null}
+                <Text className="text-foreground flex-1 text-[16px] leading-[20px] font-bold">
+                  {subtitle}
+                </Text>
+              </View>
+              {/* Only once the weekend has more than one scored session: with one,
+          that session's board and the whole weekend's are the same list. */}
+              {timeScope === 'weekend' &&
+              selectedRaceId != null &&
+              (sessionBreakdown?.sessions.length ?? 0) > 1 ? (
+                <PillSwitch
+                  accessibilityLabel="Which session"
+                  onChange={(v) => {
+                    changeFilter('session', v);
+                    setChosenSession({ raceId: selectedRaceId, scope: v });
+                  }}
+                  options={[
+                    { value: 'all' as SessionScope, label: 'All' },
+                    ...(sessionBreakdown?.sessions ?? []).map((session) => ({
+                      value: session.sessionType as SessionScope,
+                      label: SESSION_LABELS_SHORT[session.sessionType],
+                    })),
+                  ]}
+                  value={sessionScope}
+                />
+              ) : null}
+            </View>
+            {isBoardLoading ? <LoadingScreen /> : null}
+            {viewerOutsideTop && viewerEntry ? (
+              <View className={`mb-2.5 ${nightTrack}`}>
+                <StandingRow {...rowContext} entry={viewerEntry} last />
               </View>
             ) : null}
           </View>
@@ -626,13 +627,35 @@ export function LeaderboardScreen() {
             tintColor={colors.accent}
           />
         }
-        renderItem={({ item }) => (
-          <BoardRow
-            entry={item}
-            onPress={() => handleRowPress(item.username)}
-            selected={item.username === selectedUsername}
-          />
-        )}
+        // The list is the track: each lane carries its piece of the outline.
+        renderItem={({ item, index }) => {
+          const last = index === entries.length - 1;
+          return (
+            <View
+              className="overflow-hidden border-ink"
+              style={{
+                borderBottomLeftRadius: last ? TRACK_RADIUS : 0,
+                borderBottomRightRadius: last ? TRACK_RADIUS : 0,
+                borderBottomWidth: last ? 4 : 0,
+                borderLeftWidth: 4,
+                borderRightWidth: 4,
+                borderTopLeftRadius: index === 0 ? TRACK_RADIUS : 0,
+                borderTopRightRadius: index === 0 ? TRACK_RADIUS : 0,
+                borderTopWidth: index === 0 ? 4 : 0,
+              }}
+            >
+              <StandingRow
+                {...rowContext}
+                entry={item}
+                last={last}
+                selected={twoColumns && item.username === selectedUsername}
+              />
+            </View>
+          );
+        }}
+        // Lanes are drawings: a screen and a bit first, the rest as they come.
+        initialNumToRender={12}
+        windowSize={9}
         showsVerticalScrollIndicator={false}
       />
     );
@@ -678,7 +701,7 @@ function BoardEmptyState({
     if (!defaultRace) {
       return (
         <EmptyState
-          body="Weekend leaderboards will appear once the season begins."
+          body="Check back after the first qualifying session."
           icon="calendar-outline"
           title="No races yet"
         />
@@ -687,7 +710,7 @@ function BoardEmptyState({
     if (weekend?.status === 'locked') {
       return (
         <EmptyState
-          body="Weekend standings unlock once you've submitted picks for this race. Make your picks on Home."
+          body="Submit your picks on Home."
           icon="lock-closed-outline"
           title="Make picks to see this board"
         />
@@ -698,7 +721,7 @@ function BoardEmptyState({
         <EmptyState
           body={
             selectedRace?.status === 'finished'
-              ? 'None of the people you follow submitted predictions for this weekend. Browse the global leaderboard to find players to follow.'
+              ? 'Nobody you follow made picks this weekend.'
               : 'Follow other players from their profile to see them here.'
           }
           icon="people-outline"
@@ -710,8 +733,8 @@ function BoardEmptyState({
       <EmptyState
         body={
           selectedRace?.status === 'finished'
-            ? 'No predictions were submitted for this weekend.'
-            : 'Scores will appear once race results are published.'
+            ? 'Nobody made picks this weekend.'
+            : 'Check back after the session results.'
         }
         icon="trophy-outline"
         title="No scores yet"
@@ -722,7 +745,7 @@ function BoardEmptyState({
   if (scope === 'following') {
     return (
       <EmptyState
-        body="Follow other players from their profile to see a leaderboard of just the people you follow."
+        body="Follow players from their profiles to see their scores here."
         icon="people-outline"
         title="No one here yet"
       />
@@ -730,191 +753,11 @@ function BoardEmptyState({
   }
   return (
     <EmptyState
-      body="Standings will appear after the first race results."
+      body="Check back after the first session results."
       icon="trophy-outline"
       title="No scores yet"
     />
   );
-}
-
-function PodiumRow({
-  entry,
-  onPress,
-  selected = false,
-}: {
-  entry: Entry;
-  onPress?: () => void;
-  /** The player open in the detail column, in two columns. */
-  selected?: boolean;
-}) {
-  // Flat data colours, the way team colours are. The metallic #FFD700 /
-  // #C0C0C0 / #CD7F32 that used to be here are the "gold, silver, bronze"
-  // reflex the flat redesign dropped; these podium tokens are the muted
-  // versions.
-  const placeColor =
-    entry.rank === 1
-      ? colors.podiumGold
-      : entry.rank === 2
-        ? colors.podiumSilver
-        : colors.podiumBronze;
-  const iconName = entry.rank === 1 ? 'trophy' : 'medal';
-  // A podium slot holding a rank below third (a filtered board) shows "#n".
-  const place =
-    entry.rank >= 1 && entry.rank <= 3 ? ordinal(entry.rank) : `#${entry.rank}`;
-  const subline = entrySubline(entry);
-
-  return (
-    <Pressable
-      accessibilityLabel={leaderboardRowLabel({
-        rank: entry.rank,
-        name: entry.displayName ?? entry.username,
-        points: entry.points,
-        isViewer: entry.isViewer,
-        subline,
-      })}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      className={`mb-2 flex-row items-center gap-2.5 overflow-hidden border border-border py-3 pr-3 pl-4 ${rowFill(
-        entry.isViewer,
-        selected,
-      )}`}
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      {/* Podium colour in the house stripe, not a skewed 3px rule. A skew
-          leans both edges and in proportion to height; web's motif keeps the
-          outer edge flush and cants the inner edge by a fixed 5px. */}
-      <SlantedStripe color={placeColor} />
-      <View className="w-[74px] flex-row items-center gap-2">
-        <View
-          className="h-9 w-9 items-center justify-center rounded-full"
-          style={{ backgroundColor: `${placeColor}26` }}
-        >
-          <Ionicons color={placeColor} name={iconName} size={17} />
-        </View>
-        <Text
-          className="text-[13px] font-extrabold"
-          style={{ color: placeColor }}
-        >
-          {place}
-        </Text>
-      </View>
-      <Avatar
-        imageUrl={entry.avatarUrl}
-        name={entry.displayName ?? entry.username}
-        size="md"
-      />
-      <View className="flex-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={1}
-          >
-            {entry.displayName ?? entry.username}
-          </Text>
-          {entry.isViewer ? (
-            <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-              You
-            </Text>
-          ) : null}
-        </View>
-        {subline ? (
-          <Text className="text-muted mt-px text-xs">{subline}</Text>
-        ) : null}
-      </View>
-      <View className="min-w-11 items-end">
-        <Numeral variant="large">{entry.points}</Numeral>
-        <Text className="text-muted text-xs font-medium">pts</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function BoardRow({
-  entry,
-  onPress,
-  selected = false,
-}: {
-  entry: Entry;
-  onPress?: () => void;
-  /** The player open in the detail column, in two columns. */
-  selected?: boolean;
-}) {
-  const subline = entrySubline(entry);
-  return (
-    <Pressable
-      accessibilityLabel={leaderboardRowLabel({
-        rank: entry.rank,
-        name: entry.displayName ?? entry.username,
-        points: entry.points,
-        isViewer: entry.isViewer,
-        subline,
-      })}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      className={`flex-row items-center gap-2.5 px-1 py-2.5 ${rowFill(
-        entry.isViewer,
-        selected,
-      )}`}
-      disabled={!onPress}
-      onPress={onPress}
-    >
-      <Numeral
-        style={{ textAlign: 'center', width: 28 }}
-        tone={entry.isViewer ? 'accent' : 'muted'}
-        variant="small"
-      >
-        {entry.rank}
-      </Numeral>
-      <Avatar
-        imageUrl={entry.avatarUrl}
-        name={entry.displayName ?? entry.username}
-        size="sm"
-      />
-      <View className="flex-1">
-        <View className="flex-row items-center gap-1.5">
-          <Text
-            className="text-foreground shrink text-sm font-semibold"
-            numberOfLines={1}
-          >
-            {entry.displayName ?? entry.username}
-          </Text>
-          {entry.isViewer ? (
-            <Text className="overflow-hidden rounded-full bg-accent px-1.5 py-px text-xs font-extrabold text-text-on-accent">
-              You
-            </Text>
-          ) : null}
-        </View>
-        {subline ? (
-          <Text className="text-muted mt-px text-xs">{subline}</Text>
-        ) : null}
-      </View>
-      <View className="min-w-11 items-end">
-        <Numeral variant="small">{entry.points}</Numeral>
-        <Text className="text-muted text-xs font-medium">pts</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-/**
- * The open row takes the raised surface, over the viewer's tint: the "You"
- * pill still says whose row it is, and one fill per row reads as one state.
- */
-function rowFill(isViewer: boolean | undefined, selected: boolean): string {
-  if (selected) {
-    return 'bg-surface-elevated';
-  }
-  return isViewer ? 'bg-accent/10' : '';
-}
-
-/**
- * Module scope, not an inline arrow: a component defined in render is a new
- * type every render, so every separator in the list remounted each time the
- * screen re-rendered (a page arriving, a filter changing).
- */
-function RowSeparator() {
-  return <View className="ml-[52px] h-px bg-border" />;
 }
 
 function uniqueByUser(entries: Entry[]): Entry[] {

@@ -6,13 +6,14 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { DraggableTop5 } from '../../components/predict/DraggableTop5';
-import { PrimaryButton } from '../../components/ui/PrimaryButton';
+import { NightButton } from '../../components/night/NightButton';
 import { captureAnalyticsEvent } from '../../lib/analytics';
 import { useUserDateFormat } from '../../lib/dates';
 import { loadConnectedDraft, patchConnectedDraft } from '../../lib/picksDrafts';
 import { useIsSignedIn } from '../../lib/useIsSignedIn';
 import { useToast } from '../../providers/ToastProvider';
-import { Pressable, Text, View } from '../../tw';
+import { Text, View } from '../../tw';
+import { DRAFT_NOTE_HEIGHT, DraftNote } from './DraftNote';
 import {
   MAX_TOP5,
   CASCADE_DRAFT_SESSION,
@@ -152,7 +153,7 @@ export function Top5Editor({
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast(
         cascadeMode
-          ? '🏁 Locked in for the weekend'
+          ? 'Top 5 saved for the weekend'
           : `Saved ${SESSION_LABELS[selectedSession]} picks`,
         'success',
       );
@@ -192,54 +193,53 @@ export function Top5Editor({
     ? 'Save weekend picks'
     : `Save ${SESSION_LABELS_SHORT[selectedSession]} picks`;
 
+  const notes = [
+    lostUnsavedChanges
+      ? 'The session locked before your changes were saved. These are your saved picks.'
+      : null,
+    lockSoon ? 'Locks soon. Save before the session starts.' : null,
+  ].filter((note): note is string => note !== null);
+  const notesHeight =
+    (restoredDraftAt ? DRAFT_NOTE_HEIGHT : 0) + notes.length * 44;
+
   return (
-    <View className="mt-1 gap-3.5">
+    <View className="grow">
       {restoredDraftAt ? (
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className="text-muted flex-1 text-xs">
-            Draft from {formatDateTime(restoredDraftAt)}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={6}
-            onPress={() => {
-              void handleDiscardDraft();
-            }}
-          >
-            <Text className="text-xs font-bold text-accent">Discard</Text>
-          </Pressable>
-        </View>
+        <DraftNote
+          label={`Draft from ${formatDateTime(restoredDraftAt)}`}
+          onDiscard={() => {
+            void handleDiscardDraft();
+          }}
+        />
       ) : null}
-
-      {lostUnsavedChanges ? (
-        <Text className="text-xs text-warning">
-          The session locked before your changes were saved. These are your
-          saved picks.
+      {notes.map((note) => (
+        <Text
+          className="py-1 text-center text-[14px] leading-[18px] font-bold text-warning"
+          key={note}
+        >
+          {note}
         </Text>
-      ) : null}
-
-      {lockSoon ? (
-        <Text className="text-xs text-warning">
-          Heads up: locks soon. Save before the session starts.
-        </Text>
-      ) : null}
+      ))}
 
       <DraggableTop5
         action={
-          <PrimaryButton
-            disabled={!canSave || isSubmitting}
+          <NightButton
+            accessibilityLabel={
+              picks.length === MAX_TOP5
+                ? undefined
+                : `${picks.length} of ${MAX_TOP5} picked`
+            }
+            busy={isSubmitting}
+            disabled={!canSave}
             label={
-              isSubmitting
-                ? 'Saving…'
-                : sessionIsLocked
-                  ? 'Session locked'
-                  : picks.length !== MAX_TOP5
-                    ? `Pick ${MAX_TOP5 - picks.length} more`
-                    : ctaLabel
+              picks.length === MAX_TOP5
+                ? ctaLabel
+                : `${picks.length}/${MAX_TOP5}`
             }
             onPress={() => {
               void handleSave();
             }}
+            size="lg"
           />
         }
         disabled={sessionIsLocked}
@@ -247,11 +247,8 @@ export function Top5Editor({
         onChange={updatePicks}
         onDraggingChange={onDraggingChange}
         picks={shownPicks}
+        reservedHeight={notesHeight}
       />
     </View>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────
-// H2H section
-// ─────────────────────────────────────────────────────────────────────────

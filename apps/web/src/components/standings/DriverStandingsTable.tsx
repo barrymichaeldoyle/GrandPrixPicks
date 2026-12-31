@@ -1,6 +1,8 @@
-import { DriverBadge } from '@/components/DriverBadge';
 import { RankDelta } from '@/components/RankDelta';
-import { StandingsTableFrame } from '@/components/standings/StandingsTableFrame';
+import {
+  DriverCell,
+  StandingsTableFrame,
+} from '@/components/standings/StandingsTableFrame';
 import { displayTeamName } from '@/lib/display';
 import { gapLabel, type DriverRow } from '@/lib/standings';
 
@@ -28,20 +30,23 @@ export function DriverStandingsTable({
 }) {
   return (
     <StandingsTableFrame label={`${season} drivers' championship table`}>
-      <table className="w-full min-w-[20rem] table-fixed border-collapse text-sm">
+      <table className="night-table w-full min-w-[18rem] table-fixed text-sm">
         <caption className="sr-only">
           {season} Formula 1 World Drivers' Championship standings after round{' '}
           {roundsScored}, with each driver's position change since the previous
           round, team, race wins, podium finishes, points and gap to the leader.
         </caption>
         <thead>
-          <tr className="bg-surface-muted/50 text-left text-xs font-semibold text-text-muted">
-            <th scope="col" className="w-9 px-2 py-2.5 sm:w-14 sm:px-3">
+          <tr className="text-left text-xs font-bold text-text-muted">
+            <th scope="col" className="w-11 px-2 py-2.5 sm:w-14 sm:px-3">
               Pos
             </th>
             {/* Named in full for a screen reader; the column itself is three
                 characters wide and the glyphs in it say the same thing. */}
-            <th scope="col" className="w-10 px-2 py-2.5 sm:w-16">
+            <th
+              scope="col"
+              className="hidden w-10 px-2 py-2.5 sm:w-16 @min-[24rem]:table-cell"
+            >
               <span aria-hidden>+/−</span>
               <span className="sr-only">
                 Position change since the previous round
@@ -88,46 +93,39 @@ export function DriverStandingsTable({
             const footnoteId = footnoteIds.get(driver.driverId as string);
             const gap = driver.gapToLeader;
             return (
-              <tr key={driver.driverId} className="border-t border-border/70">
-                <td className="gpp-mono px-2 py-2.5 font-semibold text-text-muted sm:px-3">
+              <tr key={driver.driverId}>
+                <td className="gpp-mono px-2 py-2.5 text-base font-black text-text-soft sm:px-3 sm:text-lg">
                   {driver.position}
                 </td>
-                <td className="px-2 py-2.5">
+                <td className="hidden px-2 py-2.5 @min-[24rem]:table-cell">
                   <RankDelta delta={driver.positionChange} />
                 </td>
                 <th
                   scope="row"
                   className="px-2 py-2.5 text-left font-normal sm:px-3"
                 >
-                  <span className="flex items-center gap-2">
-                    {/* The badge carries the team colour, which is the row's
-                        only use of colour and never its only signal: the team
-                        has a column of its own. */}
-                    <DriverBadge
-                      code={driver.code}
-                      team={driver.team}
-                      displayName={driver.displayName}
-                      number={driver.number}
-                      nationality={driver.nationality}
-                      size="sm"
-                      prerenderTooltip={false}
-                    />
-                    <span className="min-w-0 font-medium text-text">
-                      {driver.displayName}
-                      {footnoteId ? (
-                        <a
-                          href={`#${footnoteId}`}
-                          className="ml-0.5 align-super text-xs text-accent underline-offset-2 hover:underline"
-                        >
-                          <span aria-hidden>†</span>
-                          <span className="sr-only">
-                            Changed team mid-season: see the note below the
-                            table
-                          </span>
-                        </a>
-                      ) : null}
-                    </span>
-                  </span>
+                  <DriverCell
+                    code={driver.code}
+                    team={driver.team}
+                    nationality={driver.nationality}
+                    name={
+                      <>
+                        {driver.displayName}
+                        {footnoteId ? (
+                          <a
+                            href={`#${footnoteId}`}
+                            className="ml-0.5 align-super text-xs text-accent underline-offset-2 hover:underline"
+                          >
+                            <span aria-hidden>†</span>
+                            <span className="sr-only">
+                              Changed team mid-season: see the note below the
+                              table
+                            </span>
+                          </a>
+                        ) : null}
+                      </>
+                    }
+                  />
                 </th>
                 <td className="hidden px-3 py-2.5 text-text-muted sm:table-cell">
                   {driver.team ? displayTeamName(driver.team) : '—'}
@@ -138,7 +136,7 @@ export function DriverStandingsTable({
                 <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted md:table-cell">
                   {driver.podiums}
                 </td>
-                <td className="gpp-mono px-2 py-2.5 text-right font-semibold text-text sm:px-3">
+                <td className="gpp-mono px-2 py-2.5 text-right text-base font-black text-text sm:px-3 sm:text-lg">
                   {driver.points}
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right text-text-muted sm:px-3">

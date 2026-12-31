@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
-import { ArrowLeft, Check, Swords } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { displayTeamName } from '@/lib/display';
@@ -15,12 +15,8 @@ import { DUEL_CONFIRM_HOLD_MS, H2HDuelQuestion } from './H2HDuelQuestion';
 import { PicksFocusOverlay } from './PicksFocusOverlay';
 
 /**
- * How long the answered duel stays on screen before the next one replaces it.
- *
- * Long enough to see the pick land: the accent line takes about 460ms to run
- * the card's perimeter and the check badge lands with it, and an animation
- * nobody ever watches finish is one there is no point paying for. Short enough
- * that eleven battles still feel like a rhythm rather than a queue.
+ * How long the answered duel stays on screen before the next one: long enough
+ * to see the winner grow, short enough that eleven battles keep a rhythm.
  */
 const ADVANCE_DELAY_MS = 420;
 
@@ -294,10 +290,6 @@ export function H2HDuelPicker({
 
   const duelCard = (
     <div
-      // In the takeover the card *is* the screen, so it stretches and the
-      // question lays itself out for that; inline it stays a card in a page.
-      // The bounce lives on the driver panels inside the question, not here:
-      // wrapping this frame used to take the heading and "VS" with every pick.
       className={modalEdit ? 'flex min-h-0 flex-1 flex-col pb-4 sm:block' : ''}
     >
       <H2HDuelQuestion
@@ -320,7 +312,7 @@ export function H2HDuelPicker({
                 Saved
               </span>
             ) : (
-              'Tap a driver to save this battle.'
+              ''
             )
           ) : undefined
         }
@@ -330,52 +322,61 @@ export function H2HDuelPicker({
 
   return (
     <div className="mx-auto w-full max-w-3xl" data-testid="h2h-duel-picker">
-      <div className={showFinishedCard ? '' : 'mb-4'}>
-        {/* One progress mechanism, not three. This label and the strip under it
-            already say where you are; the "n/11" counter that used to sit
-            opposite restated both, and on a finished card "11/11" restated
-            "All battles called" a third time. */}
-        <div className="flex items-center justify-between gap-3">
-          <p
-            ref={progressRef}
-            tabIndex={-1}
-            className="flex items-center gap-1.5 text-xs font-medium text-text-muted focus:outline-none"
-            aria-live="polite"
-            data-testid="h2h-duel-progress"
+      {showFinishedCard ? null : <div ref={duelCardRef}>{duelCard}</div>}
+
+      <div
+        className={
+          showFinishedCard
+            ? 'flex flex-col gap-2'
+            : 'mt-5 flex items-center justify-between gap-2'
+        }
+      >
+        {showFinishedCard ? null : (
+          <Button
+            variant="text"
+            size="sm"
+            className="px-0! [&_svg]:translate-y-px"
+            leftIcon={ArrowLeft}
+            disabled={previousAskedIndex === undefined && !onExitPrevious}
+            onClick={() => {
+              // Back through the battles the sequence asked, not the ones
+              // the Top 5 answered: those are a tap away on the pips.
+              if (previousAskedIndex === undefined) {
+                onExitPrevious?.();
+                return;
+              }
+              goTo(previousAskedIndex);
+            }}
           >
-            {showFinishedCard ? (
-              <>
-                <Check size={14} className="text-accent" aria-hidden="true" />
-                All team-mate picks made
-              </>
-            ) : askedPosition === -1 ? (
-              'Set from your Top 5'
-            ) : (
-              <>
-                {`Team-mate pick ${askedPosition + 1} of ${askedIndexes.length}`}
-                {/* Focus moves straight to the next driver, past the team
-                    label above the duel, so the announcement carries it. */}
-                <span className="sr-only">
-                  {`: ${displayTeamName(matchup.team)}`}
-                </span>
-              </>
-            )}
-          </p>
-          {/* The "tap a battle to change your mind" hint used to sit under the
-              strip in the same shouty label style as the status above it, so a
-              finished card spent three lines of chrome on eleven cells. It is a
-              hint, not a heading: quiet, and on the row it belongs to. */}
+            <span className="max-sm:sr-only">Previous</span>
+          </Button>
+        )}
+        <p
+          ref={progressRef}
+          tabIndex={-1}
+          className={
+            showFinishedCard
+              ? 'text-center text-xl font-black text-text focus:outline-none'
+              : 'sr-only'
+          }
+          aria-live="polite"
+          data-testid="h2h-duel-progress"
+        >
           {showFinishedCard ? (
-            <p className="text-xs text-text-muted">Select one to change it</p>
-          ) : inferredCount > 0 ? (
-            <p
-              className="text-xs text-text-muted"
-              data-testid="h2h-inferred-count"
-            >
-              {inferredCount} set from your Top 5
-            </p>
-          ) : null}
-        </div>
+            'All team-mate picks made'
+          ) : askedPosition === -1 ? (
+            'Set from your Top 5'
+          ) : (
+            <>
+              {`Team-mate pick ${askedPosition + 1} of ${askedIndexes.length}`}
+              {/* Focus moves straight to the next driver, past the team name
+                  above the duel, so the announcement carries it. */}
+              <span className="sr-only">
+                {`: ${displayTeamName(matchup.team)}`}
+              </span>
+            </>
+          )}
+        </p>
         <H2HPicksBar
           matchups={matchups}
           selections={selections}
@@ -383,57 +384,28 @@ export function H2HDuelPicker({
           inferredMatchupIds={inferredMatchupIds}
           onSelectIndex={goTo}
           testId="h2h-duel-strip"
+          tone={showFinishedCard ? 'fill' : 'pips'}
+          className={showFinishedCard ? '' : 'min-w-0 flex-1'}
         />
-      </div>
-
-      {showFinishedCard ? null : (
-        <>
-          {/* Stable chrome, animated contents. The frame, heading and "VS"
-          stay put; only the two driver panels bounce in. Sliding or scaling
-          the whole card made each pick feel like a carousel page, and took
-          the static question with it. */}
-          <div
-            ref={duelCardRef}
-            className="rounded-xl border border-border bg-surface p-3 sm:p-5"
+        {showFinishedCard ? null : (
+          <span
+            className="w-9 text-right text-base font-black text-text-muted tabular-nums"
+            aria-hidden="true"
           >
-            {duelCard}
-          </div>
-
-          <div className="mt-3 flex min-h-9 items-center justify-between gap-3">
-            <Button
-              variant="text"
-              size="sm"
-              className="[&_svg]:translate-y-px"
-              leftIcon={ArrowLeft}
-              disabled={previousAskedIndex === undefined && !onExitPrevious}
-              onClick={() => {
-                // Back through the battles the sequence asked, not the ones
-                // the Top 5 answered: those are a tap away on the strip.
-                if (previousAskedIndex === undefined) {
-                  onExitPrevious?.();
-                  return;
-                }
-                goTo(previousAskedIndex);
-              }}
-            >
-              Previous
-            </Button>
-            <span className="flex items-center gap-1.5 text-sm text-text-muted">
-              {complete ? (
-                <>
-                  <Check size={14} className="text-accent" aria-hidden="true" />
-                  All team-mate picks made
-                </>
-              ) : (
-                <>
-                  <Swords size={14} aria-hidden="true" />
-                  Pick one to continue
-                </>
-              )}
-            </span>
-          </div>
-        </>
-      )}
+            {askedPosition === -1
+              ? ''
+              : `${askedPosition + 1}/${askedIndexes.length}`}
+          </span>
+        )}
+      </div>
+      {!showFinishedCard && inferredCount > 0 ? (
+        <p
+          className="mt-1 text-center text-sm text-text-muted"
+          data-testid="h2h-inferred-count"
+        >
+          {inferredCount} set from your Top 5
+        </p>
+      ) : null}
 
       {/* One battle, over the top of the finished card, so changing a call
           never moves the card or the submit button under the reader's thumb.
@@ -450,7 +422,7 @@ export function H2HDuelPicker({
           title={
             <span className="flex items-center gap-2">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                className="size-4 shrink-0 rounded-full border-2 border-ink"
                 style={{ backgroundColor: teamColor }}
                 aria-hidden="true"
               />

@@ -5,7 +5,10 @@
       "namespace": "android_app",
       "package_name": "com.barrymichaeldoyle.grandprixpicks",
       "sha256_cert_fingerprints": [
-        "16:0F:FC:A3:47:C9:77:BD:93:5E:F3:5D:2A:98:23:50:07:A5:40:3F:C3:19:F9:39:54:91:35:95:C3:D5:6F:A3"
+        "16:0F:FC:A3:47:C9:77:BD:93:5E:F3:5D:2A:98:23:50:07:A5:40:3F:C3:19:F9:39:54:91:35:95:C3:D5:6F:A3",
+        "03:30:62:A1:08:D4:A4:63:7E:DB:43:09:4A:A7:19:7C:97:22:0A:1F:08:49:16:E1:2D:E9:AA:1E:C4:31:C0:B8",
+        "04:CD:31:BA:7E:FA:02:CA:9D:D9:3A:38:F5:B0:F8:0F:2D:63:67:A2:A7:F8:C8:66:65:5D:43:EB:08:74:49:2E",
+        "F8:01:E0:F8:68:8B:F2:69:30:6F:C2:CD:2E:3B:76:CE:B3:34:14:CB:DE:7B:DE:67:C3:92:65:05:81:35:9B:80"
       ]
     }
   }

@@ -1,5 +1,6 @@
-import { getTeamColor } from '../../lib/teamColors';
-import { Pressable, Text, View } from '../../tw';
+import type { HelmetMood } from '@grandprixpicks/shared/gridArt';
+
+import { Podium } from '../night/Podium';
 
 type Driver = {
   _id: string;
@@ -7,15 +8,28 @@ type Driver = {
   /** What VoiceOver reads: a code like "NOR" is spoken as a word. */
   displayName?: string | null;
   team?: string | null;
+  nationality?: string | null;
 };
 
+/** The face a scored pick wears: full points, some, or none. */
+function moodForPoints(points: number): HelmetMood {
+  return points >= 5 ? 'happy' : points > 0 ? 'ok' : 'out';
+}
+
+/**
+ * A saved Top 5 on its podium. Tapping a block opens the editor. Once the
+ * session is scored each pick has its points over it.
+ */
 export function TopFivePicksBar({
   picks,
   drivers,
+  pointsByDriver,
   onEdit,
 }: {
   picks: ReadonlyArray<string>;
   drivers: ReadonlyArray<Driver>;
+  /** Points per driver id, once the session is scored. */
+  pointsByDriver?: ReadonlyMap<string, number>;
   onEdit?: () => void;
 }) {
   const byId = new Map(drivers.map((driver) => [driver._id, driver]));
@@ -28,51 +42,24 @@ export function TopFivePicksBar({
   }
 
   return (
-    <View className="mt-2 flex-row gap-1">
-      {picked.map((driver, index) => {
-        // A saved card, so every cell is a pick and a team fill would say
-        // nothing the cell does not: dark surface, 3px team bar, light code.
-        // Same as web `TopFivePicksBar`        //.
-        const cell = (
-          <>
-            <View
-              className="absolute top-0 bottom-0 left-0 w-[3px]"
-              style={{ backgroundColor: getTeamColor(driver.team) }}
-            />
-            <Text className="text-muted text-xs leading-none">
-              {`P${index + 1}`}
-            </Text>
-            <Text
-              className="text-foreground min-w-0 flex-1 text-xs leading-none font-semibold"
-              numberOfLines={1}
-            >
-              {driver.code}
-            </Text>
-          </>
-        );
-        const className =
-          'relative h-9 min-w-0 flex-1 flex-row items-center gap-1 overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1 pl-2';
-
-        if (!onEdit) {
-          return (
-            <View className={className} key={driver._id}>
-              {cell}
-            </View>
-          );
-        }
-
-        return (
-          <Pressable
-            accessibilityLabel={`Edit your Top 5. P${index + 1}, ${driver.displayName ?? driver.code}`}
-            accessibilityRole="button"
-            className={className}
-            key={driver._id}
-            onPress={onEdit}
-          >
-            {cell}
-          </Pressable>
-        );
+    <Podium
+      drivers={picked.map((driver) => {
+        const points = pointsByDriver?.get(driver._id);
+        return {
+          code: driver.code,
+          team: driver.team,
+          nationality: driver.nationality,
+          points,
+          mood: points === undefined ? 'ok' : moodForPoints(points),
+        };
       })}
-    </View>
+      onPressSlot={onEdit ? () => onEdit() : undefined}
+      slotAccessibilityLabel={(index) => {
+        const driver = picked[index];
+        return driver
+          ? `Edit your Top 5. P${index + 1}, ${driver.displayName ?? driver.code}`
+          : `P${index + 1}, empty`;
+      }}
+    />
   );
 }

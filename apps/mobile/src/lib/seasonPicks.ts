@@ -99,3 +99,28 @@ export function seasonPicksRowLabel(entry: {
     .filter(Boolean)
     .join('. ');
 }
+
+/**
+ * Whether an editor holds picks that closing it would lose. Order matters in
+ * the Top 5; a team left out is the same as one with no selection.
+ */
+export function seasonPicksEdited(
+  initial: SeasonPicksEdit,
+  current: SeasonPicksEdit,
+): boolean {
+  if (initial.topFive.join() !== current.topFive.join()) {
+    return true;
+  }
+  const teams = new Set([
+    ...Object.keys(initial.selections),
+    ...Object.keys(current.selections),
+  ]);
+  return [...teams].some(
+    (team) => initial.selections[team] !== current.selections[team],
+  );
+}
+
+export type SeasonPicksEdit = {
+  topFive: ReadonlyArray<string>;
+  selections: Readonly<Record<string, string | undefined>>;
+};

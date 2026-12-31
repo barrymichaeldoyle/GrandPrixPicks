@@ -48,7 +48,6 @@ const meta = {
   args: {
     seasonPicks: open,
     grid: seasonGridFixture(),
-    leading: false,
     serverNow: BEFORE_LOCK,
   },
 } satisfies Meta<typeof DashboardSeasonPicksCard>;

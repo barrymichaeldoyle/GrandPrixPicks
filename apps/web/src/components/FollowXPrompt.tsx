@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { siteConfig } from '@/lib/site';
 
+import { Button } from './Button/Button';
 import { XLogoIcon } from './ShareOnXButton';
 
 const STORAGE_KEY = 'gpp:xFollowPromptDone';
@@ -38,30 +39,30 @@ export function FollowXPrompt({ onDismiss }: { onDismiss: () => void }) {
   return (
     <div
       data-testid="follow-x-prompt"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/35 bg-accent-muted/20 px-4 py-3"
+      className="night-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
     >
-      <p className="text-sm text-text">
-        <span className="font-semibold">Picks locked in!</span> Follow{' '}
-        {siteConfig.social.x.handle} on X for race-week reminders and results.
+      <p className="font-bold text-text">
+        Race-week reminders and results on X
       </p>
       <div className="flex items-center gap-2">
-        <a
-          href={siteConfig.social.x.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => complete('followed')}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-text-on-accent transition-colors hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
-        >
-          <XLogoIcon className="h-3.5 w-3.5" />
-          <span>Follow {siteConfig.social.x.handle}</span>
-        </a>
+        <Button asChild variant="light" size="sm">
+          <a
+            href={siteConfig.social.x.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => complete('followed')}
+          >
+            <XLogoIcon className="mr-1.5 size-3.5" />
+            <span>Follow {siteConfig.social.x.handle}</span>
+          </a>
+        </Button>
         <button
           type="button"
           onClick={() => complete('dismissed')}
           aria-label="Dismiss"
-          className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
+          className="-mr-2 inline-flex size-11 items-center justify-center rounded-md text-text-muted hover:text-text"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="size-5" strokeWidth={3} aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import type { CSSProperties } from 'react';
-import { CalendarClock, ChevronRight, Flag as FlagIcon } from 'lucide-react';
 
 import { displayTeamName } from '@/lib/display';
 import {
@@ -14,12 +12,15 @@ import {
 } from '@/lib/reviewedDates';
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
-import {
-  FALLBACK_TEAM_COLOR,
-  TEAM_COLORS,
-  teamFillStyle,
-} from '@/lib/teamColors';
 import { Flag } from '@/components/Flag';
+import { CodePlate } from '@/components/night/CodePlate';
+import { DriverHelmet } from '@/components/night/DriverHelmet';
+import { plateStyle } from '@/components/night/plateStyle';
+import { TeamCar } from '@/components/night/TeamCar';
+import { PAGE_LINK, PageLinks } from '@/components/PageLinks';
+import { QuestionList } from '@/components/reading/QuestionList';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { PicksCallToAction } from '@/components/PicksCallToAction/PicksCallToAction';
 import { RaceWriteupStoreCard } from '@/components/race-writeups/RaceWriteupStoreLink';
 
@@ -166,30 +167,8 @@ const TEAM_LOGOS: Record<string, string> = {
   Williams: '/team-logos/williams.webp',
 };
 
-/**
- * The same logos for the deals list, which sits on the dark page: full colour
- * where it reads on dark, the white version for the five that are black or
- * navy (Mercedes, Audi, Aston Martin, Cadillac, Racing Bulls). Same filenames,
- * under `on-dark/`.
- */
-function logoSrc(team: string, background: 'fill' | 'dark') {
+function TeamLogo({ team, className }: { team: string; className: string }) {
   const src = TEAM_LOGOS[team];
-  if (!src || background === 'fill') {
-    return src;
-  }
-  return src.replace('/team-logos/', '/team-logos/on-dark/');
-}
-
-function TeamLogo({
-  team,
-  background = 'fill',
-  className = 'size-10',
-}: {
-  team: string;
-  background?: 'fill' | 'dark';
-  className?: string;
-}) {
-  const src = logoSrc(team, background);
   if (!src) {
     return null;
   }
@@ -206,10 +185,6 @@ function TeamLogo({
 
 /** The grid and the deals table, in the 2026 constructors' order. */
 const TEAMS = lineUpByFinish2026();
-
-function teamColor(team: string): string {
-  return TEAM_COLORS[team] ?? FALLBACK_TEAM_COLOR;
-}
 
 /** What the Haas paragraph rests on, listed under it rather than inside it. */
 const HAAS_SOURCES = [
@@ -231,15 +206,9 @@ const HAAS_SOURCES = [
   },
 ] as const;
 
-/** Section headings in the display face, like the title and the grid. */
-const SECTION_HEADING = 'gpp-display-h2 text-text';
-
-const SOURCE_LINK_CLASS =
-  'text-link underline decoration-border underline-offset-4 hover:decoration-current';
-
 /**
- * One team in the grid: a block in the team's colour, both drivers' timing
- * codes in black display type, and the name and flag under each.
+ * One team in the grid: a block in the team's colour, with each driver's helmet
+ * and code, and the name and flag under it.
  *
  * The code is the thing a fan reads off a timing screen, so it is the
  * biggest text on the card. `readableTeamFill` darkens the liveries that
@@ -249,24 +218,32 @@ const SOURCE_LINK_CLASS =
 function TeamCard({ entry }: { entry: TeamLineUp }) {
   return (
     <li
-      className="gpp-team-fill flex flex-col rounded-sm p-4 sm:p-5"
-      style={teamFillStyle(entry.team) as CSSProperties}
+      className="rounded-2xl border-4 border-ink bg-(--plate-fill) p-3 text-(--plate-ink) shadow-[inset_0_-8px_0_rgb(0_0_0/0.18)] sm:p-4"
+      style={plateStyle(entry.team)}
     >
-      <div className="flex items-center gap-3">
-        <TeamLogo team={entry.team} />
-        <h3 className="text-xl leading-none font-extrabold tracking-[-0.02em] sm:text-2xl">
+      <div className="flex items-center gap-2.5">
+        <TeamLogo team={entry.team} className="size-8" />
+        <h3 className="text-lg leading-none font-black tracking-tight">
           {displayTeamName(entry.team)}
         </h3>
       </div>
-      <ul className="mt-4 grid grid-cols-2 gap-4">
+      <ul className="mt-3 grid grid-cols-2 gap-3 pb-2">
         {entry.seats.map((seat) => (
           <li key={seat.code} className="min-w-0">
-            <span className="block text-5xl leading-[0.85] font-black tracking-[-0.04em] sm:text-6xl">
-              {seat.code}
+            <span className="flex items-center gap-2">
+              <DriverHelmet
+                code={seat.code}
+                team={entry.team}
+                blink={false}
+                className="max-w-12 shrink-0 lg:max-w-10 xl:max-w-11"
+              />
+              <span className="text-4xl leading-none font-black tracking-[-0.04em] lg:text-[1.75rem] xl:text-[2rem]">
+                {seat.code}
+              </span>
             </span>
-            <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm font-medium">
-              <Flag code={seat.nationality} size="sm" />
-              <span className="truncate">{seat.driver}</span>
+            <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm leading-tight font-bold">
+              <Flag code={seat.nationality} size="md" />
+              <span className="min-w-0 wrap-anywhere">{seat.driver}</span>
             </span>
           </li>
         ))}
@@ -277,29 +254,17 @@ function TeamCard({ entry }: { entry: TeamLineUp }) {
 
 function F1LineUp2027Page() {
   return (
-    <div className="min-h-full bg-page">
-      <div className="mx-auto max-w-(--page-max) px-4 py-6 sm:py-8">
+    <div className="min-h-full">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <header>
-          {/* The reviewed date takes the top corner from `sm` up, where the
-              two-line heading leaves the right side empty; on a phone it
-              stays under the heading. */}
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-            {/* The same heavy display type as the codes in the grid below, in
-                the two-line form `/how-to-play` uses. */}
-            <h1 className="gpp-display gpp-display-writeup text-text">
-              <span className="block">The 2027 F1</span>
-              <span className="gpp-display-light mt-[0.12em] block text-text-muted">
-                driver line-up
-              </span>
-            </h1>
-            <p className="gpp-label shrink-0 text-text-muted sm:mt-2 sm:text-right">
-              Last reviewed {LINE_UP_2027_REVIEWED_LABEL}
-            </p>
-          </div>
-          <p className="gpp-reading-copy mt-5 max-w-4xl text-text-muted">
+          <h1 className="night-title">The 2027 F1 driver line-up</h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-text sm:text-lg">
             All {totalSeats()} seats are confirmed. Rafael Câmara replaced
             Esteban Ocon at Haas, and the other ten teams keep their 2026
             pairings.
+          </p>
+          <p className="mt-3 text-sm text-text-soft">
+            Last reviewed {LINE_UP_2027_REVIEWED_LABEL}
           </p>
         </header>
 
@@ -313,7 +278,7 @@ function F1LineUp2027Page() {
           <h2 id="the-grid" className="sr-only">
             Drivers by team
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TEAMS.map((entry) => (
               <TeamCard key={entry.team} entry={entry} />
             ))}
@@ -326,17 +291,19 @@ function F1LineUp2027Page() {
             never scrolled and none got past 57%. At the foot, between
             seasons, its "picks open" form had no one to show to.
           */}
-          <PicksCallToAction className="mt-4" placement="f1_line_up_2027" />
-          <div className="mt-4 grid">
+          <PicksCallToAction className="mt-12" placement="f1_line_up_2027" />
+          <div className="mt-12 grid">
             <RaceWriteupStoreCard wide placement="line_up" />
           </div>
         </section>
+      </div>
 
-        <section aria-labelledby="haas-change" className="mt-12 sm:mt-16">
-          <h2 id="haas-change" className={SECTION_HEADING}>
+      <ReadingSurface className="max-w-4xl">
+        <section aria-labelledby="haas-change" className="mt-14 first:mt-0">
+          <h2 id="haas-change" className={READING_HEADING}>
             Câmara replaces Ocon at Haas
           </h2>
-          <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
+          <p className="gpp-reading-copy mt-4">
             Haas announced on 14 October 2026 that Rafael Câmara has signed a
             multi-year deal for 2027, alongside Oliver Bearman. Câmara is 21 and
             comes through the Ferrari Driver Academy, the same pathway Bearman
@@ -346,13 +313,13 @@ function F1LineUp2027Page() {
             rounds of 2026 in his place, from São Paulo, and finished third in
             Formula 2 after giving up its last two rounds.
           </p>
-          <p className="gpp-reading-meta mt-3 max-w-3xl text-text-muted">
+          <p className="gpp-reading-meta mt-4 text-rd-soft">
             Sources:{' '}
             {HAAS_SOURCES.map((source, index) => (
               <span key={source.href}>
                 {index > 0 ? ' · ' : null}
                 <a
-                  className={SOURCE_LINK_CLASS}
+                  className="underline underline-offset-4 hover:text-rd-head"
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
@@ -362,58 +329,35 @@ function F1LineUp2027Page() {
               </span>
             ))}
           </p>
-          <p className="gpp-reading-meta mt-4 text-text-muted">
-            <Link
-              to="/guides/$guideSlug"
-              params={{ guideSlug: 'f1-2027-haas-second-seat' }}
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
-              The 2027 Haas seat guide
-            </Link>{' '}
-            covers the other drivers Haas considered.
-          </p>
         </section>
 
-        <section aria-labelledby="contracts" className="mt-12 sm:mt-16">
-          <h2 id="contracts" className={SECTION_HEADING}>
+        <section aria-labelledby="contracts" className="mt-14 first:mt-0">
+          <h2 id="contracts" className={READING_HEADING}>
             Each driver&rsquo;s deal
           </h2>
-          {/*
-            One block per team rather than a 33-row table: two columns of
-            teams on a wide screen halve the length, and on a phone the note
-            runs under the name at full width instead of beside it in a
-            squeezed column.
-          */}
-          <div className="mt-7 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+          {/* One block per team rather than a 33-row table: on a phone the
+              note runs under the name at full width instead of beside it in a
+              squeezed column. */}
+          <div className="mt-7 grid gap-x-10 gap-y-9 lg:grid-cols-2">
             {TEAMS.map((entry) => (
-              <div
-                key={entry.team}
-                className="gpp-team-bar pl-5"
-                style={
-                  {
-                    '--team-colour': teamColor(entry.team),
-                    '--team-bar-width': '6px',
-                  } as CSSProperties
-                }
-              >
-                <h3 className="flex items-center gap-2.5 text-lg leading-none font-extrabold tracking-[-0.02em] text-text">
-                  <TeamLogo
-                    team={entry.team}
-                    background="dark"
-                    className="size-8"
-                  />
+              <div key={entry.team}>
+                <h3 className="flex items-center gap-3 text-xl leading-none font-black tracking-tight">
+                  <TeamCar team={entry.team} className="max-w-16 shrink-0" />
                   {displayTeamName(entry.team)}
                 </h3>
-                <dl className="mt-3 space-y-3">
+                <dl className="mt-3 space-y-3 border-t border-rd-rule pt-3">
                   {entry.seats.map((seat) => (
                     <div key={seat.code}>
-                      <dt className="flex items-center gap-2 font-semibold text-text">
-                        <Flag code={seat.nationality} size="sm" />
+                      <dt className="flex items-center gap-2 font-bold text-rd-head">
+                        <CodePlate
+                          code={seat.code}
+                          team={entry.team}
+                          size="sm"
+                        />
+                        <Flag code={seat.nationality} size="md" />
                         {seat.driver}
                       </dt>
-                      <dd className="gpp-reading-meta mt-0.5 text-text-muted">
-                        {seat.note}
-                      </dd>
+                      <dd className="gpp-reading-copy mt-1">{seat.note}</dd>
                     </div>
                   ))}
                 </dl>
@@ -422,75 +366,22 @@ function F1LineUp2027Page() {
           </div>
         </section>
 
-        <section aria-labelledby="questions" className="mt-12 sm:mt-16">
-          <h2 id="questions" className={SECTION_HEADING}>
-            Questions
-          </h2>
-          <dl className="mt-7 border-t border-border">
-            {FAQS.map((faq) => (
-              <div
-                key={faq.question}
-                className="border-b border-border py-5 sm:grid sm:grid-cols-[minmax(0,1fr)_1.35fr] sm:items-start sm:gap-8 sm:py-6"
-              >
-                <dt className="font-semibold text-text">{faq.question}</dt>
-                <dd className="gpp-reading-copy mt-2 text-text-muted sm:mt-0">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <QuestionList
+          id="questions"
+          heading="Questions"
+          items={FAQS}
+          className="mt-14"
+        />
+      </ReadingSurface>
 
-        <aside
-          aria-labelledby="this-season"
-          className="mt-10 rounded-xl border border-border bg-surface p-5 sm:mt-12 sm:p-6"
-        >
-          <h2
-            id="this-season"
-            className="font-title text-lg font-semibold text-text"
-          >
-            Standings and calendar
-          </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            <li>
-              <Link
-                to="/f1-standings"
-                className="group flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:border-accent/40 hover:bg-surface-muted/30"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
-                  <FlagIcon className="h-4 w-4 text-accent" aria-hidden />
-                  F1 championship standings
-                  <ChevronRight
-                    className="h-4 w-4 text-text-muted group-hover:text-accent"
-                    aria-hidden
-                  />
-                </span>
-                <span className="gpp-reading-meta mt-2 text-text-muted">
-                  Drivers&rsquo; and constructors&rsquo; tables.
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/f1-2027-calendar"
-                className="group flex h-full flex-col rounded-lg border border-border p-4 transition-colors hover:border-accent/40 hover:bg-surface-muted/30"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold text-text group-hover:text-accent">
-                  <CalendarClock className="h-4 w-4 text-accent" aria-hidden />
-                  The 2027 F1 calendar
-                  <ChevronRight
-                    className="h-4 w-4 text-text-muted group-hover:text-accent"
-                    aria-hidden
-                  />
-                </span>
-                <span className="gpp-reading-meta mt-2 text-text-muted">
-                  All 24 rounds and their dates.
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </aside>
-      </div>
+      <PageLinks label="Standings and calendar" className="px-4 py-10">
+        <Link to="/f1-standings" className={PAGE_LINK}>
+          F1 championship standings
+        </Link>
+        <Link to="/f1-2027-calendar" className={PAGE_LINK}>
+          The 2027 F1 calendar
+        </Link>
+      </PageLinks>
     </div>
   );
 }

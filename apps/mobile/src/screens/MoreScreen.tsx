@@ -1,3 +1,10 @@
+import { PrimaryButton } from '../components/ui/PrimaryButton';
+import {
+  nightPanel,
+  nightPanelRow,
+  nightPanelRowDivider,
+} from '../components/night/classes';
+import { PlayerHelmet } from '../components/night/Helmet';
 import { READABLE_COLUMN } from '../lib/layout';
 import { Ionicons } from '../components/ui/Ionicons';
 import type { NavigationProp } from '@react-navigation/native';
@@ -60,138 +67,122 @@ export function MoreScreen() {
     >
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-6 p-4"
+        contentContainerClassName="gap-4 p-4"
         contentContainerStyle={{
           ...READABLE_COLUMN,
           paddingBottom: 32 + CHROME_END_PADDING,
         }}
         {...hide.scrollProps}
       >
-        <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">Season</Text>
-          <View>
-            <LinkRow
-              icon="calendar-outline"
-              label="Races"
-              onPress={() => navigation.navigate('Races')}
-              subtitle="Calendar, session times and results"
-            />
-            <View className="ml-[30px] h-px bg-border" />
-            <LinkRow
-              icon="school-outline"
-              label="How to play"
-              onPress={() => openOnWeb('/how-to-play')}
-              subtitle="Picks, locks and scoring"
-            />
-          </View>
-        </View>
-
         {isSignedIn ? (
-          <View className="gap-2.5">
-            <Text className="text-muted text-xs font-medium">Account</Text>
-            <View>
-              {username ? (
-                <>
-                  <LinkRow
-                    icon="person-outline"
-                    label="Your profile"
-                    onPress={() =>
-                      navigation.navigate('PublicProfile', { username })
-                    }
-                    subtitle={`@${username}`}
-                  />
-                  <View className="ml-[30px] h-px bg-border" />
-                </>
+          <>
+            {username ? null : (
+              <PrimaryButton
+                label="Sign in or create an account"
+                onPress={openSignIn}
+              />
+            )}
+            <View className={nightPanel}>
+              {me && username ? (
+                <LinkRow
+                  first
+                  icon="person"
+                  label={me.displayName || username}
+                  leading={
+                    <PlayerHelmet
+                      player={{ ...me, userId: me._id }}
+                      size={44}
+                    />
+                  }
+                  onPress={() =>
+                    navigation.navigate('PublicProfile', { username })
+                  }
+                  subtitle={`@${username}`}
+                />
               ) : null}
               <LinkRow
-                icon="settings-outline"
+                first={!username}
+                icon="settings-sharp"
                 label="Settings"
                 onPress={() => navigation.navigate('Settings')}
-                subtitle="Profile, notifications, timezone"
               />
             </View>
-          </View>
-        ) : null}
+          </>
+        ) : (
+          <PrimaryButton
+            label="Sign in or create an account"
+            onPress={openSignIn}
+          />
+        )}
 
-        <View className="gap-2.5">
-          <Text className="text-muted text-xs font-medium">
-            Help &amp; legal
-          </Text>
-          <View>
-            <LinkRow
-              icon="help-buoy-outline"
-              label="Support"
-              onPress={() => openOnWeb('/support')}
-              subtitle="Get help or report a problem"
-            />
-            <View className="ml-[30px] h-px bg-border" />
-            <LinkRow
-              icon="logo-discord"
-              label="Discord"
-              onPress={() =>
-                void WebBrowser.openBrowserAsync(
-                  'https://discord.com/invite/c7YHSNE4Te',
-                )
-              }
-              subtitle="Bugs, ideas, and the Android beta"
-            />
-            <View className="ml-[30px] h-px bg-border" />
-            <LinkRow
-              icon="flag-outline"
-              label="Results and penalties"
-              onPress={() => openOnWeb('/results-policy')}
-              subtitle="Which classification scores"
-            />
-            <View className="ml-[30px] h-px bg-border" />
-            <LinkRow
-              icon="shield-checkmark-outline"
-              label="Privacy policy"
-              onPress={() => openOnWeb('/privacy')}
-              subtitle="How your data is handled"
-            />
-            <View className="ml-[30px] h-px bg-border" />
-            <LinkRow
-              icon="document-text-outline"
-              label="Terms of service"
-              onPress={() => openOnWeb('/terms')}
-              subtitle="The agreement for using the app"
-            />
-          </View>
+        <View className={nightPanel}>
+          <LinkRow
+            first
+            icon="calendar"
+            label="Races"
+            onPress={() => navigation.navigate('Races')}
+          />
+          <LinkRow
+            external
+            icon="school"
+            label="How to play"
+            onPress={() => openOnWeb('/how-to-play')}
+          />
         </View>
 
-        {/* Signed out this offered "Sign out", which is both wrong and the
-            only route back to an account from here now that the tabs are not
-            gated. */}
+        <View className={nightPanel}>
+          <LinkRow
+            external
+            first
+            icon="help-buoy"
+            label="Support"
+            onPress={() => openOnWeb('/support')}
+          />
+          <LinkRow
+            external
+            icon="logo-discord"
+            label="Discord"
+            onPress={() =>
+              void WebBrowser.openBrowserAsync(
+                'https://discord.com/invite/c7YHSNE4Te',
+              )
+            }
+            subtitle="Bugs, ideas, and the Android beta"
+          />
+          <LinkRow
+            external
+            icon="flag"
+            label="Results and penalties"
+            onPress={() => openOnWeb('/results-policy')}
+          />
+          <LinkRow
+            external
+            icon="shield-checkmark"
+            label="Privacy policy"
+            onPress={() => openOnWeb('/privacy')}
+          />
+          <LinkRow
+            external
+            icon="document-text"
+            label="Terms of service"
+            onPress={() => openOnWeb('/terms')}
+          />
+        </View>
+
         {isSignedIn ? (
           <Pressable
             accessibilityLabel="Sign out"
             accessibilityRole="button"
-            className="flex-row items-center gap-1.5 self-center py-2 active:opacity-70"
+            className="min-h-[44px] flex-row items-center gap-2 self-center px-3 active:opacity-70"
             disabled={signingOut}
-            hitSlop={8}
             onPress={confirmSignOut}
           >
-            <Ionicons
-              color={colors.textMuted}
-              name="log-out-outline"
-              size={14}
-            />
-            <Text className="text-muted text-xs font-semibold">
+            <Ionicons color={colors.textMuted} name="log-out" size={18} />
+            <Text className="text-muted text-[16px] font-bold">
               {signingOut ? 'Signing out…' : 'Sign out'}
             </Text>
           </Pressable>
-        ) : (
-          <Pressable
-            accessibilityLabel="Sign in or create an account"
-            accessibilityRole="button"
-            className="self-center rounded-sm bg-accent px-4 py-2.5 active:bg-accent-press"
-            onPress={openSignIn}
-          >
-            <Text className="text-[13px] font-bold text-text-on-accent">
-              Sign in or create an account
-            </Text>
-          </Pressable>
-        )}
+        ) : null}
       </ScrollView>
     </CollapsingChrome>
   );
@@ -201,27 +192,44 @@ function LinkRow({
   icon,
   label,
   subtitle,
+  leading,
+  first = false,
+  external = false,
   onPress,
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
-  subtitle: string;
+  subtitle?: string;
+  /** In place of the icon. */
+  leading?: React.ReactNode;
+  first?: boolean;
+  external?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      className="flex-row items-center gap-3 py-3 active:opacity-70"
+      accessibilityRole={external ? 'link' : 'button'}
+      className={`${nightPanelRow} active:bg-row-hover ${first ? '' : nightPanelRowDivider}`}
       onPress={onPress}
     >
-      <Ionicons color={colors.accent} name={icon} size={18} />
-      <View className="flex-1">
-        <Text className="text-foreground text-[15px] font-semibold">
+      <View className="w-[48px] items-center">
+        {leading ?? <Ionicons color={colors.text} name={icon} size={22} />}
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text className="text-foreground text-[18px] leading-[22px] font-black">
           {label}
         </Text>
-        <Text className="text-muted mt-px text-xs">{subtitle}</Text>
+        {subtitle ? (
+          <Text className="text-muted text-[14px] leading-[18px] font-bold">
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
-      <Ionicons color={colors.textMuted} name="chevron-forward" size={16} />
+      <Ionicons
+        color={colors.textMuted}
+        name={external ? 'open-outline' : 'chevron-forward'}
+        size={18}
+      />
     </Pressable>
   );
 }

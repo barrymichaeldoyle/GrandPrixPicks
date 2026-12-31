@@ -71,14 +71,11 @@ export function WeekendWeatherHoursModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="weekend-weather-hours-title"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-surface-elevated"
+        className="night-panel flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <h2
-            id="weekend-weather-hours-title"
-            className="font-title font-medium text-text"
-          >
-            Hour-by-hour forecast
+        <div className="flex items-center justify-between gap-3 px-4 pt-3">
+          <h2 id="weekend-weather-hours-title" className="text-xl font-black">
+            Hour by hour
           </h2>
           <div className="flex items-center gap-3">
             <button
@@ -92,7 +89,7 @@ export function WeekendWeatherHoursModal({
             </button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3">
           <span className="text-sm text-text-muted">{timeZoneLabel}</span>
           {showToggle && (
             <WeatherTimeToggle
@@ -109,7 +106,7 @@ export function WeekendWeatherHoursModal({
             timeZone={timeZone}
           />
         </div>
-        <div className="border-t border-border px-4 py-3">
+        <div className="px-4 pt-1 pb-3">
           <WeatherAttribution weather={weather} now={now} />
         </div>
       </div>

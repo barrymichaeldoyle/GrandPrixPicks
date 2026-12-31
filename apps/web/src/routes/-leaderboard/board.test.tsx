@@ -45,9 +45,6 @@ describe('LeaderboardBoard', () => {
       />,
     );
 
-    expect(html).toContain('Rank');
-    expect(html).toContain('Player');
-    expect(html).toContain('Points');
     expect(html).toContain('317');
     expect(html).toContain('Pole Sitter');
     expect(html).toContain('Late Braker');
@@ -72,5 +69,39 @@ describe('LeaderboardBoard', () => {
     );
 
     expect(html).toContain('pole-sitter');
+  });
+
+  function players(count: number, viewerAt: number) {
+    return Array.from({ length: count }, (_, index) => ({
+      rank: index + 1,
+      userId: `user-${index}`,
+      username: `player-${index}`,
+      points: 1000 - index,
+      isViewer: index === viewerAt,
+    }));
+  }
+
+  it('gives the first page cars, and every later lane but yours a helmet', () => {
+    const html = renderToStaticMarkup(
+      <LeaderboardBoard entries={players(60, 55)} />,
+    );
+    expect(html.match(/data-dense/g)).toHaveLength(9);
+    // Yours twice: in place, and pinned above.
+    expect(html.match(/data-viewer/g)).toHaveLength(2);
+  });
+
+  it('pins your lane only when it is far down or not loaded', () => {
+    const near = renderToStaticMarkup(
+      <LeaderboardBoard entries={players(20, 2)} />,
+    );
+    expect(near.match(/data-viewer/g)).toHaveLength(1);
+    const missing = renderToStaticMarkup(
+      <LeaderboardBoard
+        entries={players(20, -1)}
+        viewerEntry={{ rank: 88, userId: 'me', username: 'me', points: 4 }}
+      />,
+    );
+    expect(missing).toContain('88');
+    expect(missing.match(/data-viewer/g)).toHaveLength(1);
   });
 });

@@ -51,14 +51,14 @@ export function DraggableDriverCard({
       style={style}
       className={`flex items-center gap-2 rounded-lg ${
         isDragging
-          ? 'z-20 cursor-grabbing bg-slate-800 shadow-xl ring-2 ring-yellow-500/50'
+          ? 'z-20 cursor-grabbing bg-surface shadow-xl ring-2 ring-yellow-500/50'
           : ''
       }`}
     >
       <div
         {...attributes}
         {...listeners}
-        className="flex shrink-0 cursor-grab touch-none items-center rounded p-1 text-slate-400 hover:bg-slate-600 hover:text-slate-200 active:cursor-grabbing"
+        className="flex shrink-0 cursor-grab touch-none items-center rounded p-1 text-text-muted hover:bg-surface-hover hover:text-text active:cursor-grabbing"
         aria-label="Drag to reorder"
       >
         <GripVertical size={20} />
@@ -73,7 +73,7 @@ export function DraggableDriverCard({
           inputRef={registerInput}
         />
       </div>
-      <label className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+      <label className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
         <span className="sr-only">Result status</span>
         <select
           value={driverStatuses[driverId] ?? ''}
@@ -83,7 +83,7 @@ export function DraggableDriverCard({
               e.target.value === '' ? null : (e.target.value as DriverStatus),
             )
           }
-          className="rounded border border-slate-600 bg-slate-800 px-1.5 py-1 text-xs text-slate-200 focus:border-yellow-500 focus:outline-none"
+          className="rounded border border-border-strong bg-surface px-1.5 py-1 text-xs text-text focus:border-yellow-500 focus:outline-none"
         >
           <option value="">Classified</option>
           {DRIVER_STATUSES.map((status) => (

@@ -128,7 +128,7 @@ const appLinks = [
 ] as const;
 
 const socialLinkClass =
-  'inline-flex min-h-6 items-center gap-1 rounded-sm text-text-muted transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none pointer-coarse:min-h-11';
+  'inline-flex min-h-6 items-center gap-1 rounded-sm text-text-muted transition-colors hover:text-text pointer-coarse:min-h-11';
 
 function MadeByCredit({
   className,
@@ -154,7 +154,7 @@ function MadeByCredit({
         href="https://www.linkedin.com/in/barry-michael-doyle-11369683/"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-8 w-8 items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-surface-muted hover:text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none pointer-coarse:h-11 pointer-coarse:w-11"
+        className="flex h-8 w-8 items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-surface-muted hover:text-text pointer-coarse:h-11 pointer-coarse:w-11"
         aria-label="Barry Michael Doyle on LinkedIn"
       >
         <LinkedInIcon className="h-3.5 w-3.5" />
@@ -166,11 +166,11 @@ function MadeByCredit({
 export function Footer() {
   const [year] = useState(() => new Date().getFullYear());
   const footerLinkClass =
-    'inline-flex min-h-6 items-center rounded-sm text-text-muted transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none pointer-coarse:min-h-11';
-  const footerLinkActiveClass = `${footerLinkClass} text-text underline decoration-border-strong underline-offset-4`;
+    'inline-flex min-h-6 items-center rounded-sm text-text-muted transition-colors hover:text-text pointer-coarse:min-h-11';
+  const footerLinkActiveClass = `${footerLinkClass} text-text underline decoration-accent decoration-2 underline-offset-4`;
 
   return (
-    <footer className="relative mt-auto border-t border-border bg-surface pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+max(1rem,env(safe-area-inset-bottom,0px)))] sm:pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+1rem)]">
+    <footer className="relative mt-auto border-t-4 border-ink bg-panel-deep pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+max(1rem,env(safe-area-inset-bottom,0px)))] sm:pb-[calc(var(--bottom-overlay-offset,0px)+var(--app-bottom-overlay-offset,0px)+1rem)]">
       {/* Same frame as the header and every page container
           (`max-w-(--page-max) px-4`). This was `max-w-6xl`, 128px narrower,
           so the footer columns sat 64px inboard of the nav and of the page
@@ -180,10 +180,10 @@ export function Footer() {
           <div className="space-y-3 min-[360px]:col-span-2 sm:col-span-3 lg:col-span-1">
             <Link
               to="/"
-              className="group flex items-center gap-1.5 rounded-sm text-base text-text focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none pointer-coarse:min-h-11"
+              className="group flex items-center gap-1.5 rounded-sm text-base text-text pointer-coarse:min-h-11"
             >
               <BrandMark className="h-4 w-6 shrink-0 text-accent" />
-              <span className="font-semibold transition-colors group-hover:text-accent">
+              <span className="text-lg font-black tracking-tight transition-colors group-hover:text-accent">
                 Grand Prix Picks
               </span>
             </Link>
@@ -247,7 +247,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-title text-xs font-semibold text-text">Play</h2>
+            <h2 className="text-base font-black text-text">Play</h2>
             <nav
               aria-label="Footer game navigation"
               className="flex flex-col gap-1 text-sm pointer-coarse:gap-0"
@@ -274,9 +274,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-title text-xs font-semibold text-text">
-              F1 data
-            </h2>
+            <h2 className="text-base font-black text-text">F1 data</h2>
             <nav
               aria-label="Footer Formula 1 navigation"
               className="flex flex-col gap-1 text-sm pointer-coarse:gap-0"
@@ -299,9 +297,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3 min-[360px]:col-span-2 sm:col-span-1">
-            <h2 className="font-title text-xs font-semibold text-text">
-              Support
-            </h2>
+            <h2 className="text-base font-black text-text">Support</h2>
             <nav
               aria-label="Footer support navigation"
               className="flex flex-col gap-1 text-sm pointer-coarse:gap-0"
@@ -324,7 +320,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-7 flex flex-col gap-3 border-t border-border pt-4 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-7 flex flex-col gap-3 border-t-3 border-edge/50 pt-4 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Barry Michael Doyle Software Solutions (Pty) Ltd</p>
           <nav
             aria-label="Footer legal navigation"

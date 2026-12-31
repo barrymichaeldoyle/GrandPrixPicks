@@ -1,10 +1,7 @@
-import { act } from 'react';
-import type { Root } from 'react-dom/client';
-import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import type { Doc } from '@convex-generated/dataModel';
-import type { SessionType } from '@/lib/sessions';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { H2HResultsSection } from './H2HResultsSection';
 
@@ -12,163 +9,52 @@ import { H2HResultsSection } from './H2HResultsSection';
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-// Every client subscription is unresolved (returns undefined), simulating the
-// SSR / pre-hydration window. The component must fall back to the loader-seeded
-// initial props so the finishing order is still rendered.
-vi.mock('convex/react', () => ({
-  useQuery: () => undefined,
+const queries = vi.hoisted(() => ({
+  values: {} as Record<string, unknown>,
+}));
+
+vi.mock('@/integrations/convex/query', () => ({
+  useQuery: (name: string) => queries.values[name],
 }));
 
 vi.mock('@convex-generated/api', () => ({
   api: {
-    users: { me: 'users:me' },
-    drivers: { listDrivers: 'drivers:listDrivers' },
-    results: {
-      getAllResultsForRace: 'results:getAllResultsForRace',
-      getResultForRace: 'results:getResultForRace',
-      getMyScoresForRace: 'results:getMyScoresForRace',
-    },
-    h2h: {
-      getH2HResultsForRace: 'h2h:getH2HResultsForRace',
-      myH2HPredictionsForRace: 'h2h:myH2HPredictionsForRace',
-    },
-    predictions: { myWeekendPredictions: 'predictions:myWeekendPredictions' },
+    users: { me: 'me' },
+    results: { getMyScoresForRace: 'top5' },
+    h2h: { getH2HResultsForRace: 'duels', myH2HPredictionsForRace: 'myDuels' },
   },
 }));
 
-const ZERO_POINTS = { quali: 0, sprint_quali: 0, sprint: 0, race: 0 };
-
 vi.mock('@/hooks/useMyH2HScoresBySession', () => ({
-  toPointsBySession: () => ZERO_POINTS,
+  toPointsBySession: () => ({ race: 13 }),
   useMyH2HScoresBySession: () => ({
     scoresBySession: {},
-    pointsBySession: ZERO_POINTS,
+    pointsBySession: { race: 7 },
   }),
 }));
 
-vi.mock('@/lib/useUserDateFormat', () => ({
-  useUserDateFormat: () => ({ formatDate: () => '', formatTime: () => '' }),
-}));
+const race = {
+  _id: 'race_1',
+  name: 'Australian Grand Prix',
+  slug: 'australia-2026',
+} as Doc<'races'>;
 
-vi.mock('@/components/ShareOnXButton', () => ({
-  ShareOnXButton: () => null,
-}));
-
-vi.mock('@/components/H2HMatchupGrid', () => ({
-  H2HMatchupGrid: () => null,
-}));
-
-function makeRace(): Doc<'races'> {
-  return {
-    _id: 'race_1' as Doc<'races'>['_id'],
-    _creationTime: 0,
-    season: 2026,
-    round: 1,
-    name: 'Australian Grand Prix',
-    slug: 'australia-2026',
-    status: 'finished',
-    hasSprint: false,
-    raceStartAt: 0,
-    predictionLockAt: 0,
-    createdAt: 0,
-    updatedAt: 0,
-  } as Doc<'races'>;
-}
-
-function makeDrivers(): Doc<'drivers'>[] {
-  return [
-    { code: 'VER', displayName: 'Max Verstappen', team: 'Red Bull Racing' },
-    { code: 'NOR', displayName: 'Lando Norris', team: 'McLaren' },
-  ].map(
-    (d, i) =>
-      ({
-        _id: `driver_${i}` as Doc<'drivers'>['_id'],
-        _creationTime: i,
-        number: i + 1,
-        createdAt: 0,
-        updatedAt: 0,
-        ...d,
-      }) as Doc<'drivers'>,
-  );
-}
-
-function makeInitialResultsBySession() {
-  const enrichedClassification = [
-    {
-      position: 1,
-      driverId: 'driver_0' as Doc<'drivers'>['_id'],
-      code: 'VER',
-      displayName: 'Max Verstappen',
-      number: 1,
-      team: 'Red Bull Racing',
-      nationality: 'NL',
-    },
-    {
-      position: 2,
-      driverId: 'driver_1' as Doc<'drivers'>['_id'],
-      code: 'NOR',
-      displayName: 'Lando Norris',
-      number: 4,
-      team: 'McLaren',
-      nationality: 'GB',
-    },
-  ];
-  return {
-    race: { enrichedClassification },
-  } as unknown as Parameters<
-    typeof H2HResultsSection
-  >[0]['initialResultsBySession'];
-}
-
-const FULL_GRID_CODES = [
-  'VER',
-  'NOR',
-  'PIA',
-  'LEC',
-  'HAM',
-  'RUS',
-  'ANT',
-  'SAI',
-  'ALB',
-  'GAS',
-  'COL',
-  'OCO',
-  'BEA',
-  'HUL',
-  'BOR',
-  'LAW',
-  'HAD',
-  'ALO',
-  'STR',
-  'PER',
-  'BOT',
-  'LIN',
-];
-
-/** A full 22-car classification, as a real finished session would produce. */
-function makeFullGridResults() {
-  const enrichedClassification = FULL_GRID_CODES.map((code, index) => ({
-    position: index + 1,
-    driverId: `driver_${index}` as Doc<'drivers'>['_id'],
-    code,
-    displayName: code,
-    number: index + 1,
-    team: `Team ${Math.floor(index / 2)}`,
-    nationality: 'GB',
-    status: null,
-  }));
-  return {
-    race: { enrichedClassification },
-  } as unknown as Parameters<
-    typeof H2HResultsSection
-  >[0]['initialResultsBySession'];
-}
-
-describe('H2HResultsSection SSR fallback', () => {
+describe('H2HResultsSection', () => {
   let container: HTMLDivElement;
   let root: Root;
 
   beforeEach(() => {
+    queries.values = {
+      duels: [
+        {
+          matchupId: 'm1',
+          team: 'McLaren',
+          winnerId: 'nor',
+          driver1: { _id: 'nor', code: 'NOR', displayName: 'Lando Norris' },
+          driver2: { _id: 'pia', code: 'PIA', displayName: 'Oscar Piastri' },
+        },
+      ],
+    };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -179,73 +65,45 @@ describe('H2HResultsSection SSR fallback', () => {
     container.remove();
   });
 
-  it('renders the finishing order from loader-seeded results while subscriptions are unresolved', () => {
-    act(() => {
+  function render(showScores: boolean) {
+    act(() =>
       root.render(
         <H2HResultsSection
-          race={makeRace()}
-          selectedSession={'race' as SessionType}
-          initialDrivers={makeDrivers()}
-          initialAvailableSessions={['race'] as SessionType[]}
-          initialResultsBySession={makeInitialResultsBySession()}
+          race={race}
+          selectedSession="race"
+          showScores={showScores}
+          picks={<p>My podium</p>}
         />,
-      );
-    });
+      ),
+    );
+  }
 
-    const text = container.textContent ?? '';
-    // The actual results table renders (not the "no results yet" placeholder).
-    // Signed-out, so the heading is the neutral one and the viewer's own
-    // score pills are absent.
-    expect(text).toContain('Session results');
-    expect(text).not.toContain('Session Points Breakdown');
-    expect(text).toContain('Actual');
-    expect(text).not.toContain('No results published yet');
-    // Both classified drivers appear.
-    expect(text).toContain('VER');
-    expect(text).toContain('NOR');
+  it('shows a visitor how the duels finished, and no scores', () => {
+    render(false);
+    expect(container.textContent).toContain('NOR');
+    expect(container.textContent).toContain('PIA');
+    expect(container.textContent).not.toContain('My podium');
+    expect(container.querySelector('button')).toBeNull();
   });
 
-  it('renders the whole classification while the full results table is collapsed', () => {
-    act(() => {
-      root.render(
-        <H2HResultsSection
-          race={makeRace()}
-          selectedSession={'race' as SessionType}
-          initialDrivers={makeDrivers()}
-          initialAvailableSessions={['race'] as SessionType[]}
-          initialResultsBySession={makeFullGridResults()}
-        />,
-      );
-    });
-
-    const text = container.textContent ?? '';
-
-    // Collapsed by default, so the expand affordance is present...
-    expect(text).toContain('Show full results');
-    // ...but every driver is still in the DOM. Mounting P7 and back only on
-    // expand would leave crawlers indexing a 22-car result as a 6-car one.
-    for (const code of FULL_GRID_CODES) {
-      expect(text).toContain(code);
-    }
+  it('shows a player both halves, with the duels one tap away', () => {
+    render(true);
+    expect(container.textContent).toContain('My podium');
+    expect(container.textContent).toContain('Top 513');
+    const toggle = container.querySelector('button')!;
+    expect(toggle.textContent).toBe('Head-to-Head7');
+    const duels = container.querySelector<HTMLElement>(
+      `[id="${toggle.getAttribute('aria-controls')}"]`,
+    )!;
+    expect(duels.hidden).toBe(true);
+    act(() => toggle.click());
+    expect(duels.hidden).toBe(false);
+    expect(duels.textContent).toContain('NOR');
   });
 
-  it('marks the collapsed full results table as inert for assistive tech', () => {
-    act(() => {
-      root.render(
-        <H2HResultsSection
-          race={makeRace()}
-          selectedSession={'race' as SessionType}
-          initialDrivers={makeDrivers()}
-          initialAvailableSessions={['race'] as SessionType[]}
-          initialResultsBySession={makeFullGridResults()}
-        />,
-      );
-    });
-
-    // Present in the DOM for crawlers, but hidden from screen readers and
-    // keyboard focus until the reader expands it.
-    const collapsed = container.querySelector('[aria-hidden="true"][inert]');
-    expect(collapsed).not.toBeNull();
-    expect(collapsed?.textContent).toContain('LIN');
+  it('renders before any subscription has answered', () => {
+    queries.values = {};
+    render(false);
+    expect(container.querySelector('table')).toBeNull();
   });
 });

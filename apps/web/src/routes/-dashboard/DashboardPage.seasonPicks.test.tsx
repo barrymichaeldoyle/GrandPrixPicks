@@ -54,23 +54,21 @@ vi.mock('@/components/feed/followSuggestions', () => ({
   useFeedOffersFollows: () => false,
 }));
 vi.mock('./DashboardSeasonCard', () => ({
-  DashboardSeasonCard: ({ leading }: { leading: boolean }) => (
-    <section data-testid="dashboard-season-card" data-leading={leading} />
-  ),
+  DashboardSeasonCard: () => <section data-testid="dashboard-season-card" />,
 }));
 vi.mock('./DashboardWeekendPicks', () => ({
   DashboardWeekendPicks: () => <section data-testid="weekend-picks" />,
 }));
 vi.mock('./DashboardSeasonPicksCard', () => ({
-  DashboardSeasonPicksCard: ({ leading }: { leading: boolean }) => (
-    <section data-testid="dashboard-season-picks-card" data-leading={leading} />
+  DashboardSeasonPicksCard: () => (
+    <section data-testid="dashboard-season-picks-card" />
   ),
 }));
 vi.mock('@/components/dashboard/FeedbackCard', () => ({
   FeedbackCard: () => null,
 }));
-vi.mock('@/components/dashboard/LatestResultCard', () => ({
-  LatestResultCard: () => null,
+vi.mock('./DashboardLatestResult', () => ({
+  DashboardLatestResult: () => null,
 }));
 vi.mock('@/components/dashboard/MyLeaguesCard', () => ({
   MyLeaguesCard: () => null,
@@ -146,14 +144,13 @@ describe('DashboardPage: season picks', () => {
       );
     });
     return [...container.querySelectorAll('section')].map(
-      (section) =>
-        `${section.dataset.testid}${section.dataset.leading === 'true' ? ' (leading)' : ''}`,
+      (section) => section.dataset.testid,
     );
   }
 
   it('makes no season picks query and shows no card while unannounced', () => {
     answers = offSeasonAnswers();
-    expect(render(false)).toEqual(['dashboard-season-card (leading)']);
+    expect(render(false)).toEqual(['dashboard-season-card']);
     expect(queryArgs.get('seasonPicks:getMySeasonPicks')).toBe('skip');
     expect(queryArgs.get('seasonPicks:getSeasonPicksGrid')).toBe('skip');
   });
@@ -161,7 +158,7 @@ describe('DashboardPage: season picks', () => {
   it('leads with the season picks card while they are open', () => {
     answers = offSeasonAnswers();
     expect(render(true)).toEqual([
-      'dashboard-season-picks-card (leading)',
+      'dashboard-season-picks-card',
       'dashboard-season-card',
     ]);
     expect(queryArgs.get('seasonPicks:getMySeasonPicks')).toEqual({});
@@ -177,7 +174,7 @@ describe('DashboardPage: season picks', () => {
       },
     });
     expect(render(true)).toEqual([
-      'dashboard-season-picks-card (leading)',
+      'dashboard-season-picks-card',
       'weekend-picks',
     ]);
   });
@@ -197,7 +194,7 @@ describe('DashboardPage: season picks', () => {
       },
     });
     expect(render(true)).toEqual([
-      'dashboard-season-card (leading)',
+      'dashboard-season-card',
       'dashboard-season-picks-card',
     ]);
   });
@@ -210,7 +207,7 @@ describe('DashboardPage: season picks', () => {
         isLocked: true,
       },
     });
-    expect(render(true)).toEqual(['dashboard-season-card (leading)']);
+    expect(render(true)).toEqual(['dashboard-season-card']);
   });
 
   it('gives the lead back when the lock passes with the page open', () => {
@@ -226,7 +223,7 @@ describe('DashboardPage: season picks', () => {
         },
       });
       expect(render(true)).toEqual([
-        'dashboard-season-picks-card (leading)',
+        'dashboard-season-picks-card',
         'dashboard-season-card',
       ]);
       act(() => {
@@ -234,10 +231,9 @@ describe('DashboardPage: season picks', () => {
       });
       expect(
         [...container.querySelectorAll('section')].map(
-          (section) =>
-            `${section.dataset.testid}${section.dataset.leading === 'true' ? ' (leading)' : ''}`,
+          (section) => section.dataset.testid,
         ),
-      ).toEqual(['dashboard-season-card (leading)']);
+      ).toEqual(['dashboard-season-card']);
     } finally {
       vi.useRealTimers();
     }

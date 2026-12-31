@@ -72,19 +72,19 @@ export function PracticeSocialPanel({
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-slate-700 bg-slate-800/50 p-6">
+    <section className="mt-6 rounded-xl border border-border bg-surface p-6">
       <div className="flex items-center gap-2">
         <Radio className="h-5 w-5 text-yellow-400" />
-        <h2 className="text-xl font-semibold text-white">
+        <h2 className="text-xl font-semibold text-text">
           Practice content preview
         </h2>
       </div>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-2 text-sm text-text-muted">
         Review and edit this factual draft before publishing manually.
       </p>
       <textarea
         aria-label="Editable practice social post"
-        className="mt-4 min-h-48 w-full rounded-lg border border-slate-600 bg-slate-950/60 p-3 text-sm leading-6 text-white focus:border-yellow-400 focus:outline-none"
+        className="mt-4 min-h-48 w-full rounded-lg border border-border-strong bg-surface-sunken p-3 text-sm leading-6 text-text focus:border-yellow-400 focus:outline-none"
         onChange={(event) => setCopy(event.target.value)}
         value={copy}
       />
@@ -110,13 +110,13 @@ export function PracticeSocialPanel({
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
           {operations.map((item) => (
             <div
-              className="rounded-lg border border-slate-700 bg-slate-900/50 p-3"
+              className="rounded-lg border border-border bg-surface-sunken p-3"
               key={item.sessionType}
             >
-              <p className="text-xs font-bold text-white uppercase">
+              <p className="text-xs font-bold text-text uppercase">
                 {item.sessionType}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-text-muted">
                 {item.poll
                   ? `${item.poll.status.replaceAll('_', ' ')} · ${item.poll.attemptCount} attempts`
                   : 'Not attempted'}

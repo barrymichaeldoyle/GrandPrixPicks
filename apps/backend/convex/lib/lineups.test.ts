@@ -220,27 +220,28 @@ describe('driverNumbersForRound', () => {
   ];
 
   test('gives a shared number to whoever held it that round', () => {
-    expect(driverNumbersForRound(roster, haas, 19).get(50)).toBe('hir');
-    expect(driverNumbersForRound(roster, haas, 20).get(50)).toBe('cam');
+    expect(driverNumbersForRound(roster, haas, 19, 2026).get(50)).toBe('hir');
+    expect(driverNumbersForRound(roster, haas, 20, 2026).get(50)).toBe('cam');
   });
 
   test('maps an unshared number even outside its stint', () => {
     // Rechecking round 18 still resolves Ocon, and an FP1 stand-in with no
     // stint keeps resolving by number alone.
-    expect(driverNumbersForRound(roster, haas, 18).get(31)).toBe('oco');
-    expect(driverNumbersForRound(roster, haas, 20).get(31)).toBe('oco');
+    expect(driverNumbersForRound(roster, haas, 18, 2026).get(31)).toBe('oco');
+    expect(driverNumbersForRound(roster, haas, 20, 2026).get(31)).toBe('oco');
     expect(
       driverNumbersForRound(
         [{ _id: driverId('res'), number: 99 }],
         new Map(),
         5,
+        2026,
       ).get(99),
     ).toBe('res');
   });
 
   test('leaves a shared number out when no holder is racing that round', () => {
     // Unmapped is a loud roster gap; guessing would misattribute a result.
-    expect(driverNumbersForRound(roster, haas, 18).has(50)).toBe(false);
+    expect(driverNumbersForRound(roster, haas, 18, 2026).has(50)).toBe(false);
   });
 
   test('skips drivers without a number', () => {
@@ -248,7 +249,39 @@ describe('driverNumbersForRound', () => {
       [{ _id: driverId('cam') }, { _id: driverId('bea'), number: 87 }],
       haas,
       20,
+      2026,
     );
     expect([...map]).toEqual([[87, 'bea']]);
+  });
+
+  test('resolves a past round by the number the driver raced under then', () => {
+    // Norris is #4 on the roster from 2027 but ran 2026 as #1, and Câmara
+    // moved from #51 to #50, which Hirakawa also holds.
+    const grid = [
+      { _id: driverId('nor'), code: 'NOR', number: 4 },
+      { _id: driverId('hir'), code: 'HIR', number: 50 },
+      { _id: driverId('cam'), code: 'CAM', number: 50 },
+    ];
+    const stints2026 = new Map<string, Stint[]>([
+      ['nor', [stint('nor', 'McLaren', 1)]],
+      ['hir', [stint('hir', 'Haas', 19, 19)]],
+      ['cam', [stint('cam', 'Haas', 20)]],
+    ]);
+    const stints2027 = new Map<string, Stint[]>([
+      ['nor', [stint('nor', 'McLaren', 1)]],
+      ['cam', [stint('cam', 'Haas', 1)]],
+    ]);
+
+    const round22 = driverNumbersForRound(grid, stints2026, 22, 2026);
+    expect(round22.get(1)).toBe('nor');
+    expect(round22.get(51)).toBe('cam');
+    expect(round22.get(50)).toBe('hir');
+    expect(round22.has(4)).toBe(false);
+
+    const opener = driverNumbersForRound(grid, stints2027, 1, 2027);
+    expect(opener.get(4)).toBe('nor');
+    expect(opener.get(50)).toBe('cam');
+    expect(opener.has(1)).toBe(false);
+    expect(opener.has(51)).toBe(false);
   });
 });

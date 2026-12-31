@@ -19,7 +19,7 @@ export function RaceNameLink({
     <Link
       to="/races/$raceSlug"
       params={{ raceSlug: race.slug }}
-      className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
+      className="night-link"
     >
       {race.name}
     </Link>

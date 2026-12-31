@@ -4,6 +4,7 @@ import { useMutation } from 'convex/react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { useQuery } from '@/integrations/convex/query';
 import { toUserFacingMessage } from '@/lib/userFacingError';
 
@@ -37,30 +38,28 @@ export function LeagueFamilyPlayers({ leagueId }: { leagueId: Id<'leagues'> }) {
   }
 
   return (
-    <section
-      aria-labelledby="league-family-heading"
-      className="mb-6 rounded-xl border border-border bg-surface p-4"
-    >
-      <h2
-        id="league-family-heading"
-        className="mb-2 text-sm font-semibold text-text-muted"
-      >
+    <section aria-labelledby="league-family-heading" className="mt-10">
+      <h2 id="league-family-heading" className="gpp-display-h2 mb-4">
         Family players
       </h2>
-      <ul className="divide-y divide-border">
+      <ul className="space-y-2">
         {players.map((player) => {
           const inLeague = player.leagueIds.includes(leagueId);
           return (
             <li
               key={player._id}
-              className="flex items-center justify-between gap-3 py-2"
+              className="night-row flex items-center gap-3 px-3 py-2"
             >
-              <span className="min-w-0 truncate text-sm font-medium text-text">
+              <PlayerHelmet
+                player={{ ...player, userId: player._id }}
+                className="w-11 shrink-0"
+              />
+              <span className="min-w-0 flex-1 truncate text-lg font-black">
                 {player.nickname}
               </span>
               <Button
                 size="sm"
-                variant={inLeague ? 'text' : 'secondary'}
+                variant={inLeague ? 'secondary' : 'light'}
                 loading={pending === player._id}
                 disabled={pending !== null && pending !== player._id}
                 onClick={() => void toggle(player._id, inLeague)}

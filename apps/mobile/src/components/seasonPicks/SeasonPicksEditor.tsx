@@ -7,17 +7,22 @@ import { useConvexConnectionState } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
 import type { api, ConvexId } from '../../integrations/convex/api';
-import { Pressable, Text, View } from '../../tw';
+import type { SeasonPicksEdit } from '../../lib/seasonPicks';
+import { Text, View } from '../../tw';
+import { useEditorScrollToTop } from '../../lib/editorScroll';
 import { DraggableTop5 } from '../predict/DraggableTop5';
 import { H2HMatchupGrid } from '../predict/H2HMatchupGrid';
-import { PrimaryButton } from '../ui/PrimaryButton';
+import { NightButton } from '../night/NightButton';
 
 /** `seasonPicks.getSeasonPicksGrid`, the declared grid a season is picked from. */
 export type SeasonGrid = FunctionReturnType<
   typeof api.seasonPicks.getSeasonPicksGrid
 >;
+
+export type SeasonPicksStep = 'top5' | 'teammates';
 
 export type TeamChoice = { team: string; driverId: ConvexId<'drivers'> };
 
@@ -34,29 +39,36 @@ export function SeasonPicksEditor({
   grid,
   initialTopFive,
   initialSelections,
-  top5Title,
   saveLabel,
   errorMessage,
+  step,
+  onStepChange,
   onSave,
-  onCancel,
+  onEdit,
+  savesOnDevice = false,
   onDraggingChange,
 }: {
   grid: SeasonGrid;
   initialTopFive: ReadonlyArray<string>;
   initialSelections: Record<string, string>;
-  top5Title: string;
   saveLabel: string;
+  /** The modal's, because its title and back button follow it. */
+  step: SeasonPicksStep;
+  onStepChange: (step: SeasonPicksStep) => void;
   /** Shown when the save fails. */
   errorMessage: string;
   onSave: (
     topFive: ConvexId<'drivers'>[],
     choices: TeamChoice[],
   ) => Promise<void>;
-  onCancel: () => void;
+  /** Every change to the picks, before anything is saved. */
+  onEdit?: (edit: SeasonPicksEdit) => void;
+  /** The save writes to this device (a guest's draft), so it works offline. */
+  savesOnDevice?: boolean;
   /** The modal's scroll locks while a Top 5 row is dragged. */
   onDraggingChange?: (dragging: boolean) => void;
 }) {
-  const [step, setStep] = useState<'top5' | 'teammates'>('top5');
+  const scrollToTop = useEditorScrollToTop();
   const [topFive, setTopFive] = useState<string[]>([...initialTopFive]);
   const [selections, setSelections] =
     useState<Record<string, string>>(initialSelections);
@@ -66,12 +78,41 @@ export function SeasonPicksEditor({
   const { isWebSocketConnected } = useConvexConnectionState();
 
   const matchups = gridAsMatchups(grid);
+  const teamsPicked = teamChoices(grid, selections).length;
+  const teamsLeft = matchups.length - teamsPicked;
+
+  function changeTopFive(next: string[]) {
+    setTopFive(next);
+    onEdit?.({ topFive: next, selections });
+  }
+
+  function selectTeammate(team: string, driverId: string) {
+    const next = toggleTeamSelection(selections, team, driverId);
+    setSelections(next);
+    onEdit?.({ topFive, selections: next });
+  }
+
+  /** Leaving teams out is allowed, but it should be a choice, not a miss. */
+  function confirmSave() {
+    if (teamsLeft === 0) {
+      void save();
+      return;
+    }
+    Alert.alert(
+      `${teamsLeft} ${teamsLeft === 1 ? 'team has' : 'teams have'} no pick`,
+      undefined,
+      [
+        { text: 'Keep picking', style: 'cancel' },
+        { text: 'Save anyway', onPress: () => void save() },
+      ],
+    );
+  }
 
   async function save() {
     setSaving(true);
     setFailed(false);
     try {
-      if (!isWebSocketConnected) {
+      if (!savesOnDevice && !isWebSocketConnected) {
         throw new Error('offline');
       }
       await onSave(
@@ -87,84 +128,58 @@ export function SeasonPicksEditor({
     }
   }
 
-  const error = failed ? (
-    <Text accessibilityRole="alert" className="text-sm text-error">
-      {errorMessage}
-    </Text>
-  ) : null;
+  if (step === 'top5') {
+    return (
+      <DraggableTop5
+        action={
+          <NightButton
+            accessibilityLabel={
+              topFive.length === 5 ? undefined : `${topFive.length} of 5 picked`
+            }
+            disabled={topFive.length !== 5}
+            label={topFive.length === 5 ? 'Next' : `${topFive.length}/5`}
+            onPress={() => {
+              onStepChange('teammates');
+              scrollToTop();
+            }}
+            size="lg"
+          />
+        }
+        drivers={grid.drivers}
+        onChange={changeTopFive}
+        onDraggingChange={onDraggingChange}
+        picks={topFive}
+      />
+    );
+  }
 
   return (
-    <View className="mt-1 gap-3.5">
-      <View>
-        <Text className="text-xs font-medium text-accent">
-          {step === 'top5' ? 'Step 1 of 2' : 'Step 2 of 2'}
-        </Text>
-        <Text className="text-foreground mt-1 text-lg font-semibold">
-          {step === 'top5' ? top5Title : 'Team-mates'}
-        </Text>
-      </View>
-
-      {step === 'top5' ? (
-        <DraggableTop5
-          action={
-            <PrimaryButton
-              disabled={topFive.length !== 5}
-              label={
-                topFive.length === 5 ? 'Next' : `${5 - topFive.length} left`
-              }
-              onPress={() => setStep('teammates')}
-            />
-          }
-          drivers={grid.drivers}
-          onChange={setTopFive}
-          onDraggingChange={onDraggingChange}
-          picks={topFive}
-        />
-      ) : (
-        <>
-          <Text className="text-muted text-sm">
-            Who finishes ahead of their team-mate in the championship? You can
-            leave a team out.
-          </Text>
-          <H2HMatchupGrid
-            matchups={matchups}
-            mode="interactive"
-            onSelect={(team, driverId) => {
-              void Haptics.selectionAsync();
-              setSelections((previous) =>
-                toggleTeamSelection(previous, team, driverId),
-              );
-            }}
-            selections={selections}
-          />
-          {error}
-          <PrimaryButton
-            disabled={saving}
-            label={saving ? 'Saving…' : saveLabel}
-            onPress={() => {
-              void save();
-            }}
-          />
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-11 items-center justify-center"
-            disabled={saving}
-            onPress={() => setStep('top5')}
-          >
-            <Text className="text-sm font-semibold text-accent">Back</Text>
-          </Pressable>
-        </>
-      )}
-
-      {step === 'top5' ? (
-        <Pressable
-          accessibilityRole="button"
-          className="min-h-11 items-center justify-center"
-          onPress={onCancel}
+    <View className="grow gap-3 pt-3">
+      <H2HMatchupGrid
+        matchups={matchups}
+        mode="interactive"
+        onSelect={(team, driverId) => {
+          void Haptics.selectionAsync();
+          selectTeammate(team, driverId);
+        }}
+        selections={selections}
+      />
+      {failed ? (
+        <Text
+          accessibilityRole="alert"
+          className="text-center text-[16px] font-bold text-error"
         >
-          <Text className="text-muted text-sm font-semibold">Cancel</Text>
-        </Pressable>
+          {errorMessage}
+        </Text>
       ) : null}
+      <View className="mt-auto pt-2">
+        <NightButton
+          busy={saving}
+          label={saveLabel}
+          onPress={confirmSave}
+          size="lg"
+        />
+      </View>
     </View>
   );
 }

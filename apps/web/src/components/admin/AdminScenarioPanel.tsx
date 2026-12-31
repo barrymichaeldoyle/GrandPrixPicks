@@ -144,10 +144,10 @@ export function AdminScenarioPanel() {
   const latestData = lastSummary?.data ?? null;
 
   return (
-    <section className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+    <section className="rounded-xl border border-border bg-surface-sunken p-4">
       <div className="mb-4">
-        <h3 className="text-lg font-semibold text-white">Testing Scenarios</h3>
-        <p className="text-sm text-slate-400">
+        <h3 className="text-lg font-semibold text-text">Testing Scenarios</h3>
+        <p className="text-sm text-text-muted">
           Apply a named race-detail scenario, then jump straight into the app to
           verify the flow.
         </p>
@@ -158,7 +158,7 @@ export function AdminScenarioPanel() {
       ) : (
         <div className="space-y-3">
           <label className="block space-y-1">
-            <span className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+            <span className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Scenario
             </span>
             <select
@@ -166,7 +166,7 @@ export function AdminScenarioPanel() {
               onChange={(event) =>
                 handleScenarioChange(event.target.value as ScenarioName)
               }
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm text-text"
             >
               {scenarios.map((scenario) => (
                 <option key={scenario.name} value={scenario.name}>
@@ -177,24 +177,24 @@ export function AdminScenarioPanel() {
           </label>
 
           {selectedScenarioDefinition ? (
-            <div className="rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm">
-              <p className="font-medium text-white">
+            <div className="rounded-lg border border-border bg-surface-sunken p-3 text-sm">
+              <p className="font-medium text-text">
                 {selectedScenarioDefinition.name}
               </p>
-              <p className="mt-1 text-slate-400">
+              <p className="mt-1 text-text-muted">
                 {selectedScenarioDefinition.description}
               </p>
             </div>
           ) : null}
 
           <label className="block space-y-1">
-            <span className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+            <span className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Namespace
             </span>
             <input
               value={namespace}
               onChange={(event) => setNamespace(event.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm text-text"
             />
           </label>
 
@@ -243,18 +243,20 @@ export function AdminScenarioPanel() {
           ) : null}
 
           {lastSummary ? (
-            <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950/70 p-3 text-sm">
-              <p className="font-medium text-white">
+            <div className="space-y-3 rounded-lg border border-border bg-surface-sunken p-3 text-sm">
+              <p className="font-medium text-text">
                 {lastSummary.scenario ?? 'Scenario applied'}
               </p>
               {lastSummary.description ? (
-                <p className="mt-1 text-slate-400">{lastSummary.description}</p>
+                <p className="mt-1 text-text-muted">
+                  {lastSummary.description}
+                </p>
               ) : null}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <ScenarioSummaryCard title="Expected State">
                   {latestState ? (
-                    <div className="mt-2 space-y-1 text-slate-300">
+                    <div className="mt-2 space-y-1 text-text">
                       <p>Weekend: {latestState.weekendType}</p>
                       <p>Phase: {latestState.racePhase}</p>
                       <p>Top 5/H2H: {latestState.predictionShape}</p>
@@ -264,13 +266,13 @@ export function AdminScenarioPanel() {
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-2 text-slate-400">No state summary.</p>
+                    <p className="mt-2 text-text-muted">No state summary.</p>
                   )}
                 </ScenarioSummaryCard>
 
                 <ScenarioSummaryCard title="Seeded Entities">
                   {latestRace ? (
-                    <div className="mt-2 space-y-1 text-slate-300">
+                    <div className="mt-2 space-y-1 text-text">
                       <p>Race: {latestRace.name}</p>
                       <p>Status: {latestRace.status}</p>
                       <p>
@@ -279,7 +281,7 @@ export function AdminScenarioPanel() {
                       <p>Slug: {latestRace.slug}</p>
                     </div>
                   ) : (
-                    <p className="mt-2 text-slate-400">No race seeded.</p>
+                    <p className="mt-2 text-text-muted">No race seeded.</p>
                   )}
                 </ScenarioSummaryCard>
               </div>
@@ -287,19 +289,19 @@ export function AdminScenarioPanel() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <ScenarioSummaryCard title="Viewer Context">
                   {latestActor ? (
-                    <div className="mt-2 space-y-1 text-slate-300">
+                    <div className="mt-2 space-y-1 text-text">
                       <p>Name: {latestActor.displayName ?? 'Unknown'}</p>
                       <p>Clerk ID: {latestActor.clerkUserId}</p>
                       <p>Email: {latestActor.email ?? 'n/a'}</p>
                     </div>
                   ) : (
-                    <p className="mt-2 text-slate-400">No actor summary.</p>
+                    <p className="mt-2 text-text-muted">No actor summary.</p>
                   )}
                 </ScenarioSummaryCard>
 
                 <ScenarioSummaryCard title="Published Sessions">
                   {latestData ? (
-                    <div className="mt-2 space-y-1 text-slate-300">
+                    <div className="mt-2 space-y-1 text-text">
                       <p>Predictions: {latestData.predictionCount}</p>
                       <p>
                         Result sessions:{' '}
@@ -310,16 +312,16 @@ export function AdminScenarioPanel() {
                       <p>Score rows: {latestData.scoreSessions.length}</p>
                     </div>
                   ) : (
-                    <p className="mt-2 text-slate-400">No data summary.</p>
+                    <p className="mt-2 text-text-muted">No data summary.</p>
                   )}
                 </ScenarioSummaryCard>
               </div>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-text-muted">
                 Namespace: {lastSummary.namespace}
               </p>
               {lastSummary.routes?.webRaceDetail ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-text-muted">
                   Route: {lastSummary.routes.webRaceDetail}
                 </p>
               ) : null}
@@ -339,8 +341,8 @@ function ScenarioSummaryCard({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-slate-800 bg-slate-900/70 p-3">
-      <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+    <div className="rounded-md border border-border bg-surface-sunken p-3">
+      <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
         {title}
       </p>
       {children}

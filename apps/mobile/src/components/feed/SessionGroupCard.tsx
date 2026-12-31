@@ -25,16 +25,17 @@ import type { ConvexId } from '../../integrations/convex/api';
 import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { captureAnalyticsEvent } from '../../lib/analytics';
-import { getCountryCodeForRaceSlug } from '../../lib/raceFlags';
-import { getTeamColor } from '../../lib/teamColors';
+import { shortRaceName } from '../../lib/raceNames';
 import type { HomeStackParamList } from '../../navigation/types';
 import { useDriverCard } from '../../providers/DriverCardProvider';
 import { colors } from '../../theme/tokens';
-import { useTypography } from '../../theme/typography';
-import { AnimatedView, Image, Pressable, Text, View } from '../../tw';
-import { Avatar } from '../ui/Avatar';
+import { AnimatedView, Pressable, Text, View } from '../../tw';
+import { CodePlate } from '../night/CodePlate';
+import { PlayerHelmet } from '../night/Helmet';
+import { FlagImage } from '../ui/FlagImage';
 import { FollowButton } from '../ui/FollowButton';
 import type { FeedEvent } from './FeedEventCard';
+import { feedPanel } from './FeedPanel';
 import { H2HPicksDialog } from './H2HPicksDialog';
 import { eventTotalPoints, formatRelativeTime } from './helpers';
 import { EmptySlot, PickSlot, ResultSlot } from './PickSlot';
@@ -86,26 +87,6 @@ function asSessionType(value: string | undefined): SessionType | null {
   return null;
 }
 
-export function FlagStrip({ raceSlug }: { raceSlug: string }) {
-  const countryCode = getCountryCodeForRaceSlug(raceSlug);
-  if (!countryCode) {
-    return (
-      <View className="w-10 shrink-0 items-center justify-center">
-        <Ionicons color={colors.accent} name="flag-outline" size={16} />
-      </View>
-    );
-  }
-  return (
-    <View className="h-10 w-[53px] shrink-0 self-stretch overflow-hidden border-r border-border">
-      <Image
-        className="h-full w-full"
-        resizeMode="cover"
-        source={{ uri: `https://flagcdn.com/w80/${countryCode}.png` }}
-      />
-    </View>
-  );
-}
-
 /**
  * The one mark that says an order is still moving. Steady for someone who
  * asked for reduced motion: a pulse beside live figures is exactly what they
@@ -131,44 +112,34 @@ function LiveDot() {
   return (
     <AnimatedView
       accessibilityElementsHidden
-      className="h-1.5 w-1.5 rounded-full bg-accent"
+      className="h-2.5 w-2.5 rounded-full bg-accent"
       importantForAccessibility="no"
       style={style}
     />
   );
 }
 
-function BandLabel({ children }: { children: string }) {
-  return <Text className="text-muted/80 text-xs font-medium">{children}</Text>;
-}
-
 function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
-  const { numeralFontFamily } = useTypography();
   return (
-    <View className="gap-1">
-      <View className="flex-row gap-1">
-        {top5.map((_, i) => (
+    /* Keyed by driver, so on a running order a car going from P4 to P2 is
+       seen crossing the cells rather than appearing in one. A published
+       result never reorders, so there the transition is inert. */
+    <View className="flex-row gap-1.5">
+      {top5.map((driver, i) => (
+        <Animated.View
+          key={driver.code}
+          layout={REORDER}
+          style={{ flex: 1, minWidth: 0 }}
+        >
           <Text
-            className="text-muted/80 min-w-0 flex-1 text-center text-xs leading-none"
-            key={i}
-            style={
-              numeralFontFamily ? { fontFamily: numeralFontFamily } : undefined
-            }
+            accessibilityElementsHidden
+            className="text-muted text-center text-[14px] leading-[18px] font-black"
+            importantForAccessibility="no"
+            maxFontSizeMultiplier={1.2}
           >
-            {`P${i + 1}`}
+            {i + 1}
           </Text>
-        ))}
-      </View>
-      {/* Keyed by driver, so on a running order a car going from P4 to P2 is
-          seen crossing the cells rather than appearing in one. A published
-          result never reorders, so there the transition is inert. */}
-      <View className="flex-row gap-1">
-        {top5.map((driver, i) => (
-          <Animated.View
-            key={driver.code}
-            layout={REORDER}
-            style={{ flex: 1, flexDirection: 'row', minWidth: 0 }}
-          >
+          <View className="flex-row">
             <ResultSlot
               code={driver.code}
               displayName={driver.displayName}
@@ -177,47 +148,34 @@ function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
               position={i + 1}
               team={driver.team}
             />
-          </Animated.View>
-        ))}
-      </View>
+          </View>
+        </Animated.View>
+      ))}
     </View>
   );
 }
 
 function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
-  const { numeralFontFamily } = useTypography();
   const { showDriver } = useDriverCard();
   return (
-    <View className="gap-1">
-      <BandLabel>H2H won</BandLabel>
-      <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-1">
+    <View className="gap-1.5">
+      <Text className="text-muted text-[14px] font-bold">Duel winners</Text>
+      <View className="flex-row flex-wrap gap-1.5">
         {h2h.map((duel) => (
-          // The chip names the winner, so that is whose card a tap opens.
+          // The plate names the winner, so that is whose card a tap opens.
           <Pressable
             accessibilityHint="Shows the driver's number, name and team"
             accessibilityLabel={`${duel.winner.displayName} beat ${duel.loser.displayName} (${duel.team})`}
             accessibilityRole="button"
-            className="relative min-h-4 flex-row items-center pr-1 pl-1.5"
-            /* The chip is 16px tall (more under large text) inside a card that navigates when pressed,
-               so without the slop a near miss opens the race page instead. */
-            hitSlop={{ bottom: 8, left: 4, right: 4, top: 8 }}
+            hitSlop={{ bottom: 3, top: 3 }}
             key={`${duel.team}-${duel.winner.code}-${duel.loser.code}`}
             onPress={() => showDriver(duel.winner)}
           >
-            <View
-              className="absolute top-0 bottom-0 left-0 w-[3px]"
-              style={{ backgroundColor: getTeamColor(duel.winner.team) }}
+            <CodePlate
+              code={duel.winner.code}
+              size="sm"
+              team={duel.winner.team}
             />
-            <Text
-              className="text-muted text-sm leading-none tracking-wide uppercase"
-              style={
-                numeralFontFamily
-                  ? { fontFamily: numeralFontFamily }
-                  : undefined
-              }
-            >
-              {duel.winner.code}
-            </Text>
           </Pressable>
         ))}
       </View>
@@ -226,10 +184,10 @@ function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
 }
 
 const VIDEO_LABELS: Record<SessionType, string> = {
-  sprint_quali: 'Watch sprint qualifying highlights',
-  sprint: 'Watch sprint highlights',
-  quali: 'Watch qualifying highlights',
-  race: 'Watch race highlights',
+  sprint_quali: 'Sprint qualifying highlights',
+  sprint: 'Sprint highlights',
+  quali: 'Qualifying highlights',
+  race: 'Race highlights',
 };
 
 /**
@@ -251,27 +209,25 @@ function VideoLink({
   }
   const label = VIDEO_LABELS[sessionType];
   return (
-    <View className="border-b border-border bg-surface">
-      <Pressable
-        accessibilityHint="Opens YouTube"
-        accessibilityLabel={label}
-        accessibilityRole="link"
-        className="flex-row items-center gap-1.5 self-start px-2.5 py-3 active:opacity-70"
-        onPress={() => {
-          captureAnalyticsEvent('race_video_clicked', {
-            video_id: video.videoId,
-            video_kind: sessionType,
-            race_slug: raceSlug,
-          });
-          void Linking.openURL(
-            `https://www.youtube.com/watch?v=${video.videoId}`,
-          );
-        }}
-      >
-        <Text className="text-sm font-medium text-accent">{label}</Text>
-        <Ionicons color={colors.accent} name="open-outline" size={14} />
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityHint="Opens YouTube"
+      accessibilityLabel={label}
+      accessibilityRole="link"
+      className="min-h-[44px] flex-row items-center gap-2 self-start px-3 pb-2 active:opacity-70"
+      onPress={() => {
+        captureAnalyticsEvent('race_video_clicked', {
+          video_id: video.videoId,
+          video_kind: sessionType,
+          race_slug: raceSlug,
+        });
+        void Linking.openURL(
+          `https://www.youtube.com/watch?v=${video.videoId}`,
+        );
+      }}
+    >
+      <Ionicons color={colors.accent} name="play-circle" size={20} />
+      <Text className="text-[16px] font-black text-accent">{label}</Text>
+    </Pressable>
   );
 }
 
@@ -287,7 +243,6 @@ function SessionSeparator({
   live?: boolean;
 }) {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
-  const { titleFontFamily } = useTypography();
   const label =
     SESSION_LABELS_FULL[session.sessionType as SessionType] ??
     session.sessionType;
@@ -298,69 +253,43 @@ function SessionSeparator({
   const sessionLine = live
     ? `${label} as it stands`
     : hasResult
-      ? `${label} result`
-      : label;
+      ? label
+      : pending
+        ? `${label}, waiting for the result`
+        : label;
   // The title row is the link; the results under it are not part of it. As
   // one labelled Pressable the whole header read as "<race>, <session>" and
   // the five result chips and team-mate winners inside it were unreachable
   // to VoiceOver.
   const titleRow = (
-    <View className="flex-row items-stretch border-b border-border bg-surface-elevated">
-      {session.raceSlug ? (
-        <FlagStrip raceSlug={session.raceSlug} />
-      ) : (
-        <View className="w-10 shrink-0 items-center justify-center">
-          <Ionicons color={colors.accent} name="flag-outline" size={16} />
-        </View>
-      )}
-      <View className="flex-1 flex-row items-center justify-between gap-2 px-2 py-1">
-        <View className="min-w-0 flex-1">
-          <Text
-            className="text-foreground text-sm leading-tight font-semibold"
-            numberOfLines={1}
-            style={
-              titleFontFamily ? { fontFamily: titleFontFamily } : undefined
-            }
-          >
-            {session.raceName}
-          </Text>
-          <View className="flex-row items-center gap-1">
-            {live ? (
-              <LiveDot />
-            ) : hasResult ? (
-              <Ionicons color={colors.accent} name="trophy" size={12} />
-            ) : null}
-            <Text className="text-muted text-xs">{sessionLine}</Text>
-          </View>
-        </View>
-        <View className="shrink-0 items-end">
-          {session.createdAt ? (
-            <Text className="text-muted text-xs">
-              {formatRelativeTime(session.createdAt)}
-            </Text>
-          ) : null}
-          {live ? (
-            <Text className="text-xs font-medium text-accent">Live</Text>
-          ) : pending ? (
-            <Text className="text-xs font-medium text-accent">
-              Awaiting results
-            </Text>
-          ) : null}
-        </View>
+    <View className="min-h-[56px] flex-row items-center gap-2.5 px-3 py-2.5">
+      {session.raceSlug ? <FlagImage raceSlug={session.raceSlug} /> : null}
+      <View className="min-w-0 flex-1">
+        <Text
+          className="text-foreground text-[21px] leading-[25px] font-black"
+          numberOfLines={1}
+        >
+          {shortRaceName(session.raceName)}
+        </Text>
+        <Text className="text-muted text-[15px] leading-[19px] font-bold">
+          {sessionLine}
+        </Text>
       </View>
-    </View>
-  );
-  const resultRows = hasResult ? (
-    <View className="gap-2.5 bg-surface-elevated px-2.5 pt-2 pb-2.5">
-      <ResultRow top5={session.top5} />
-      {session.h2h && session.h2h.length > 0 ? (
-        <H2HWinnersRow h2h={session.h2h} />
+      {live ? (
+        <View className="flex-row items-center gap-1.5">
+          <LiveDot />
+          <Text className="text-[15px] font-black text-accent">Live</Text>
+        </View>
+      ) : session.createdAt ? (
+        <Text className="text-muted text-[14px]">
+          {formatRelativeTime(session.createdAt)}
+        </Text>
       ) : null}
     </View>
-  ) : null;
+  );
 
   return (
-    <View className="overflow-hidden border-y border-border bg-surface">
+    <>
       {session.raceSlug ? (
         <Pressable
           accessibilityLabel={`${session.raceName}, ${sessionLine}`}
@@ -374,8 +303,15 @@ function SessionSeparator({
       ) : (
         titleRow
       )}
-      {resultRows}
-    </View>
+      {hasResult ? (
+        <View className="gap-3 px-3 pb-3">
+          <ResultRow top5={session.top5} />
+          {session.h2h && session.h2h.length > 0 ? (
+            <H2HWinnersRow h2h={session.h2h} />
+          ) : null}
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -403,7 +339,6 @@ function SessionLeaderboardRow({
   live?: FeedLivePlayer;
 }) {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
-  const { numeralFontFamily } = useTypography();
   const [h2hOpen, setH2hOpen] = useState(false);
   // Latched for the life of the row, so the button stays to say "Following"
   // after the tap instead of vanishing from under the thumb.
@@ -423,10 +358,10 @@ function SessionLeaderboardRow({
   // Live has no denominator: duels are settled as the cars cross the line,
   // so "3/11" would read as eight lost duels when eight are still being raced.
   const h2hLabel = live
-    ? `H2H +${live.h2hPoints}`
+    ? `Duels ${live.h2hPoints}`
     : event.h2hScore
-      ? `H2H ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
-      : 'H2H picks';
+      ? `Duels ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
+      : 'Duels';
 
   function openProfile() {
     if (event.username) {
@@ -437,8 +372,8 @@ function SessionLeaderboardRow({
   return (
     <>
       <View
-        className={`gap-1.5 border-b border-border px-2.5 py-2 ${
-          isViewer ? 'bg-accent/10' : 'bg-surface'
+        className={`gap-2 border-t-[3px] border-ink px-3 py-2.5 ${
+          isViewer ? 'bg-accent' : 'bg-row-hover'
         }`}
       >
         <View className="flex-row items-center gap-2">
@@ -449,21 +384,51 @@ function SessionLeaderboardRow({
             disabled={!event.username}
             onPress={openProfile}
           >
-            <Avatar imageUrl={event.avatarUrl} name={name} size="sm" />
+            <PlayerHelmet
+              player={{
+                userId: String(event.userId ?? name),
+                helmetColor: event.helmetColor,
+                carColor: event.carColor,
+              }}
+              size={42}
+            />
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            className="min-w-0 flex-1"
-            disabled={!event.username}
-            onPress={openProfile}
-          >
-            <Text
-              className="text-foreground text-sm leading-snug font-semibold"
-              numberOfLines={1}
+          {/* Duels sit under the name, so Follow never squeezes it. */}
+          <View className="min-w-0 flex-1 items-start gap-1">
+            <Pressable
+              accessibilityRole="button"
+              className="min-w-0 self-stretch"
+              disabled={!event.username}
+              onPress={openProfile}
             >
-              {name}
-            </Text>
-          </Pressable>
+              <Text
+                className={`text-[17px] leading-[21px] font-bold ${isViewer ? 'text-ink' : 'text-foreground'}`}
+                numberOfLines={2}
+              >
+                {name}
+              </Text>
+            </Pressable>
+            {canOpenH2h ? (
+              <Pressable
+                accessibilityLabel={
+                  live || !event.h2hScore
+                    ? h2hLabel
+                    : `Duels, ${event.h2hScore.correctPicks} of ${event.h2hScore.totalPicks}`
+                }
+                accessibilityRole="button"
+                className="rounded-full border-[3px] border-ink bg-panel px-2 active:bg-panel-deep"
+                hitSlop={{ bottom: 10, right: 12, top: 2 }}
+                onPress={() => setH2hOpen(true)}
+              >
+                <Text
+                  className="text-foreground text-[14px] font-black"
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {h2hLabel}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
           {offersFollow && event.userId ? (
             <FollowButton
               compact
@@ -472,41 +437,18 @@ function SessionLeaderboardRow({
               source="feed_row"
             />
           ) : null}
-          {canOpenH2h ? (
-            <Pressable
-              accessibilityLabel={h2hLabel}
-              accessibilityRole="button"
-              className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 active:border-accent/60"
-              hitSlop={{ bottom: 8, top: 8 }}
-              onPress={() => setH2hOpen(true)}
-            >
-              <Text
-                className="text-muted text-xs font-semibold"
-                style={
-                  numeralFontFamily
-                    ? { fontFamily: numeralFontFamily }
-                    : undefined
-                }
-              >
-                {h2hLabel}
-              </Text>
-            </Pressable>
-          ) : null}
           {scored ? (
             <Text
-              className="shrink-0 text-sm font-semibold text-accent"
-              style={
-                numeralFontFamily
-                  ? { fontFamily: numeralFontFamily }
-                  : undefined
-              }
+              accessibilityLabel={`${total} ${total === 1 ? 'point' : 'points'}`}
+              className={`shrink-0 text-[24px] leading-[28px] font-black ${isViewer ? 'text-ink' : 'text-foreground'}`}
+              maxFontSizeMultiplier={1.2}
             >
-              {`+${total}`}
+              {total}
             </Text>
           ) : null}
         </View>
 
-        <View className="flex-row gap-1">
+        <View className="flex-row gap-1.5">
           {Array.from({ length: 5 }, (_, i) => {
             const pick = picks[i];
             return pick ? (
@@ -614,7 +556,7 @@ export function SessionGroupCard({
 
     if (live && liveBoard) {
       return (
-        <View>
+        <View className={feedPanel}>
           <SessionSeparator
             live
             session={{
@@ -641,15 +583,15 @@ export function SessionGroupCard({
           ))}
           {/* Every number above this line moves, and a position read as a
               result is the one misreading to rule out. */}
-          <Text className="text-muted border-b border-border px-2.5 py-2 text-xs">
-            Running order is live and can change, including after the flag.
+          <Text className="text-muted border-t-[3px] border-ink px-3 py-2.5 text-[14px]">
+            This can still change, even after the flag.
           </Text>
         </View>
       );
     }
 
     return (
-      <View>
+      <View className={feedPanel}>
         <SessionSeparator
           pending={events.every((event) => event.type === 'session_locked')}
           session={sessionWithTime}
@@ -675,7 +617,7 @@ export function SessionGroupCard({
   const videoType = asSessionType(session.sessionType);
 
   return (
-    <View>
+    <View className={feedPanel}>
       <SessionSeparator session={sessionWithTime} />
       {session.raceSlug && videoType ? (
         <VideoLink raceSlug={session.raceSlug} sessionType={videoType} />

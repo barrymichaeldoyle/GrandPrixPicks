@@ -122,27 +122,27 @@ export function WeekendWeatherHours({
             key={day.localDate}
             aria-label={formatWeatherDay(day.localDate, 'UTC')}
           >
-            <h3 className="font-title mb-3 text-base font-medium text-text">
+            <h3 className="mb-2 text-lg font-black">
               {formatWeatherDay(day.localDate, 'UTC')}
             </h3>
-            <ol className="divide-y divide-border overflow-hidden rounded-sm border border-border">
+            <ol className="grid gap-1.5">
               {day.periods.map((period) => {
                 const highlighted = period.sessions.length > 0;
                 return (
                   <li
                     key={period.startsAt}
-                    className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-3 py-3 sm:grid-cols-[9rem_minmax(0,1fr)_4rem_12rem] ${highlighted ? 'bg-surface-hover' : 'bg-surface'}`}
+                    className={`night-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 py-2 sm:grid-cols-[9rem_minmax(0,1fr)_4rem_12rem] ${highlighted ? 'bg-row-hover' : ''}`}
                   >
                     <div className="min-w-0">
                       <time
                         dateTime={new Date(period.startsAt).toISOString()}
-                        className="gpp-mono text-sm whitespace-nowrap text-text"
+                        className="font-bold whitespace-nowrap tabular-nums"
                       >
                         {formatTime(period.startsAt)}–
                         {formatTime(period.endsAt)}
                       </time>
                       {highlighted && (
-                        <p className="mt-1 text-xs font-medium text-text">
+                        <p className="text-sm font-black">
                           {period.sessions
                             .map((session) => session.label)
                             .join(' · ')}
@@ -156,10 +156,10 @@ export function WeekendWeatherHours({
                       />
                       {conditionLabel(period.conditionCode)}
                     </div>
-                    <p className="gpp-mono col-start-2 row-start-1 text-right text-base text-text sm:col-start-3">
+                    <p className="col-start-2 row-start-1 text-right text-lg font-black tabular-nums sm:col-start-3">
                       {temperatureFigure(period.temperatureC, units)}
                     </p>
-                    <p className="col-start-2 row-start-2 text-right text-xs text-text-muted sm:col-start-4 sm:row-start-1">
+                    <p className="col-start-2 row-start-2 text-right text-sm text-text-muted sm:col-start-4 sm:row-start-1">
                       <span className="block">
                         {period.precipitationProbability != null
                           ? `${Math.round(period.precipitationProbability)}% chance of rain`
@@ -170,7 +170,7 @@ export function WeekendWeatherHours({
                       {period.windSpeedMps != null && (
                         // Two nowrap runs, so a narrow column breaks between
                         // the wind and the gusts rather than inside either.
-                        <span className="gpp-mono mt-0.5 block">
+                        <span className="block tabular-nums">
                           <span className="inline-flex items-center gap-1 whitespace-nowrap">
                             <Wind className="h-3 w-3 shrink-0" aria-hidden />
                             {windFigure(period, units)}
@@ -197,8 +197,8 @@ export function WeekendWeatherHours({
                   the current hour. Say which, and name the session rather
                   than leaving a hole. */}
               {uncovered.length > 0 && (
-                <li className="bg-surface px-3 py-3">
-                  <p className="text-sm font-medium text-text">
+                <li className="night-row px-3 py-3">
+                  <p className="text-sm font-bold">
                     {notYetForecast.length > 0
                       ? 'Not yet forecast'
                       : 'Already run'}

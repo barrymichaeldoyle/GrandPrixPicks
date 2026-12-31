@@ -2,7 +2,6 @@ import { api } from '@convex-generated/api';
 import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
-import { ListChecks } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
@@ -50,7 +49,6 @@ export function DefaultPicksSection({
     <SettingsSection
       id="default-picks"
       title="Default picks"
-      icon={<ListChecks className="h-5 w-5 text-accent" />}
       headerRight={
         picks ? (
           <Button
@@ -65,13 +63,11 @@ export function DefaultPicksSection({
       }
     >
       <div className="space-y-4">
-        <div className="space-y-1 text-sm text-text-muted">
-          <p>Used for any session you don’t pick yourself.</p>
-          <p>
-            They start as your season picks, or your first weekend’s picks.
-            Change them whenever you like: it doesn’t change your season picks.
-          </p>
-        </div>
+        <p className="text-sm text-text-muted">
+          Used for any session you don’t pick yourself. They start as your
+          season picks, or your first weekend’s picks. Changing them doesn’t
+          change your season picks.
+        </p>
 
         {picks ? (
           <PicksSummary

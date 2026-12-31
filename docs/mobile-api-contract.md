@@ -94,6 +94,8 @@ Mobile should treat these as paginated/derived views and not infer table interna
 ## Profile & Settings
 
 - `api.users.updateProfile` (mutation)
+- `api.users.setMyCarColors` (mutation): `helmetColor`, `carColor`, and
+  `playerId` for a family player
   - Args: `{ displayName?: string, username?: string }`
 - `api.users.updateNotificationSettings` (mutation)
   - Args: any of the preference fields `users.me` returns (all optional), plus

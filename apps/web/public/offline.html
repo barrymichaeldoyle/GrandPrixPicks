@@ -6,13 +6,13 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#101113" />
+    <meta name="theme-color" content="#1b1911" />
     <title>Offline | Grand Prix Picks</title>
     <style>
       @font-face {
-        font-family: Archivo;
-        src: url('/fonts/archivo-latin-var.woff2') format('woff2');
-        font-weight: 300 600;
+        font-family: Rubik;
+        src: url('/fonts/rubik-latin-var.woff2') format('woff2');
+        font-weight: 300 900;
         font-display: swap;
       }
       * {
@@ -20,7 +20,7 @@
       }
       html {
         color-scheme: dark;
-        background: #101113;
+        background: #1b1911;
       }
       body {
         min-height: 100dvh;
@@ -29,10 +29,10 @@
         place-items: center;
         padding: max(24px, env(safe-area-inset-top)) 24px
           max(24px, env(safe-area-inset-bottom));
-        background: #101113;
-        color: #f2f2f0;
+        background: #1b1911;
+        color: #fff6dc;
         font:
-          400 16px/1.5 Archivo,
+          400 16px/1.5 Rubik,
           ui-sans-serif,
           system-ui,
           sans-serif;
@@ -51,41 +51,46 @@
          restated here by hand. Centred copy balances; see the base layer in
          styles.css for why that beats leaving it to the browser. */
       h1 {
-        margin: 0 0 8px;
-        font-size: 32px;
-        line-height: 1.2;
-        font-weight: 400;
-        letter-spacing: -0.01em;
+        margin: 0 0 16px;
+        font-size: 40px;
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        color: #d4ff3f;
+        text-shadow: 0 5px 0 #0d0c08;
         text-wrap: balance;
       }
       p {
         margin: 0 auto 24px;
         max-width: 38ch;
-        color: #a7a8ad;
+        color: #fff6dc;
         text-wrap: balance;
       }
       a {
         display: inline-flex;
-        min-height: 44px;
+        min-height: 50px;
         align-items: center;
         justify-content: center;
-        padding: 0 20px;
-        border-radius: 2px;
+        padding: 0 20px 6px;
+        border: 4px solid #0d0c08;
+        border-radius: 16px;
+        box-shadow: inset 0 -6px 0 #8fb01c;
         background: #d4ff3f;
-        color: #101113;
-        font-weight: 600;
+        color: #0d0c08;
+        font-size: 18px;
+        font-weight: 900;
         text-decoration: none;
       }
       a:focus-visible {
-        outline: 2px solid #d4ff3f;
-        outline-offset: 4px;
+        outline: 4px solid #fff6dc;
+        outline-offset: 2px;
       }
     </style>
   </head>
   <body>
     <main>
       <svg viewBox="0 0 32 32" role="img" aria-label="Grand Prix Picks">
-        <rect width="32" height="32" rx="4" fill="#191a1d" />
+        <rect width="32" height="32" rx="6" fill="#0d0c08" />
         <g
           fill="#d4ff3f"
           transform="translate(16 16) skewX(-12) translate(-16 -16)"

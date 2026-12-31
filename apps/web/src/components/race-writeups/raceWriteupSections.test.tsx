@@ -66,7 +66,9 @@ describe('race write-up sections', () => {
         </RaceWriteupSection>,
       );
 
-      expect(el.querySelector('section')?.className).toContain('py-8');
+      expect(el.querySelector('section')?.getAttribute('aria-labelledby')).toBe(
+        'f3-test',
+      );
       expect(el.textContent).toContain('The car that has run here.');
       expect(el.textContent).toContain('19 red flags');
     });

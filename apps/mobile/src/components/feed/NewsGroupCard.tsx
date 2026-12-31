@@ -5,12 +5,12 @@ import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '../ui/Ionicons';
 import { newsRunWeekend } from '@grandprixpicks/shared/feedGroups';
 
-import { getTeamColor } from '../../lib/teamColors';
+import { shortRaceName } from '../../lib/raceNames';
 import { colors } from '../../theme/tokens';
 import { Pressable, Text, View } from '../../tw';
-import { FlagImage } from '../ui/FlagImage';
-import { SlantedStripe } from '../ui/SlantedStripe';
-import { Numeral } from '../ui/Numeral';
+import { CodePlate } from '../night/CodePlate';
+import { NewsArt } from './NewsArt';
+import { feedPanel, FeedPanelTitle } from './FeedPanel';
 import type { FeedEvent } from './types';
 import { formatRelativeTime } from './helpers';
 import { LineupChangeCard } from './lineup-change-card';
@@ -96,7 +96,7 @@ function openScoringPolicy() {
 function ScoringPolicyNote() {
   return (
     <View className="flex-row flex-wrap items-baseline gap-x-1">
-      <Text className="text-muted text-xs">
+      <Text className="text-muted text-[14px]">
         Grid penalties don’t change qualifying results.
       </Text>
       <Pressable
@@ -104,7 +104,7 @@ function ScoringPolicyNote() {
         hitSlop={6}
         onPress={openScoringPolicy}
       >
-        <Text className="text-muted text-xs font-semibold underline">
+        <Text className="text-muted text-[14px] font-bold underline">
           How scoring works
         </Text>
       </Pressable>
@@ -152,31 +152,24 @@ function Opened({
 function gridRow(entry: NonNullable<FeedEvent['newsStartingGrid']>[number]) {
   const pitLane = isPitLaneStart(entry.note);
   return (
-    <View
-      className="flex-row items-center gap-2.5 border-b border-border py-1.5 last:border-b-0"
-      key={entry.code}
-    >
-      <Numeral tone={pitLane ? 'warning' : 'muted'} variant="small">
-        {pitLane ? 'PL' : `P${entry.position}`}
-      </Numeral>
-      <View className="relative h-6 min-w-9 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-surface-elevated pr-1.5 pl-2">
-        <View
-          className="absolute top-0 bottom-0 left-0 w-[3px]"
-          style={{ backgroundColor: getTeamColor(entry.team) }}
-        />
-        <Text className="text-foreground text-xs leading-none font-medium uppercase">
-          {entry.code}
-        </Text>
-      </View>
+    <View className="flex-row items-center gap-2.5 py-[3px]" key={entry.code}>
       <Text
-        className="text-foreground min-w-0 flex-1 text-sm"
+        className={`w-7 text-right text-[17px] font-black ${pitLane ? 'text-warning' : 'text-foreground'}`}
+        maxFontSizeMultiplier={1.2}
+        numberOfLines={1}
+      >
+        {pitLane ? 'PL' : entry.position}
+      </Text>
+      <CodePlate code={entry.code} size="sm" team={entry.team} />
+      <Text
+        className="text-foreground min-w-0 flex-1 text-[15px]"
         numberOfLines={1}
       >
         {entry.displayName}
       </Text>
       {entry.note ? (
         <Text
-          className={`shrink-0 text-xs ${pitLane ? 'font-semibold text-warning' : 'text-muted'}`}
+          className={`shrink-0 text-[13px] ${pitLane ? 'font-bold text-warning' : 'text-muted'}`}
         >
           {entry.note}
         </Text>
@@ -202,10 +195,10 @@ function StartingGrid({
       {collapsible ? (
         <Pressable
           accessibilityRole="button"
-          className="mt-2 self-start"
+          className="mt-1 min-h-[44px] justify-center self-start"
           onPress={() => setExpanded((open) => !open)}
         >
-          <Text className="text-xs font-semibold text-accent">
+          <Text className="text-[15px] font-black text-accent">
             {expanded
               ? 'Show the top of the grid'
               : `Show all ${entries.length} places`}
@@ -219,12 +212,13 @@ function StartingGrid({
 export function RaceNewsCard({
   story,
   grouped = false,
-  reverse = false,
   foldable = false,
+  bare = false,
 }: {
   story: NewsStory;
   grouped?: boolean;
-  reverse?: boolean;
+  /** On the page itself, which has its own margins, not in a panel. */
+  bare?: boolean;
   /**
    * Whether the story folds to its headline until tapped, as web's
    * `RaceNewsItem` does one column wide. A full story is a third of a phone
@@ -233,88 +227,73 @@ export function RaceNewsCard({
    */
   foldable?: boolean;
 }) {
-  const teamColour = story.team ? getTeamColor(story.team) : colors.accent;
   const [open, setOpen] = useState(!foldable);
-  const headline = (
-    <Text className="text-foreground text-sm font-semibold">
-      {story.headline}
-      <Text className="text-muted text-xs font-normal">
-        {`  · ${formatRelativeTime(story.publishedAt)}`}
-      </Text>
-    </Text>
+  const hasGrid = (story.startingGrid?.length ?? 0) > 0;
+  const lead = (
+    <>
+      <NewsArt headline={story.headline} />
+      <View className="min-w-0 flex-1 gap-1">
+        <Text className="text-foreground text-[17px] leading-[21px] font-black">
+          {story.headline}
+        </Text>
+        <Text className="text-muted text-[14px] leading-[18px]">
+          {[story.sourceName, formatRelativeTime(story.publishedAt)]
+            .filter(Boolean)
+            .join(', ')}
+        </Text>
+      </View>
+    </>
   );
+  const penalty = !grouped && newsMentionsGridPenalty(story);
 
   return (
-    <View className="overflow-hidden">
-      <SlantedStripe color={teamColour} reverse={reverse} />
-      {/* No `flex-1`: it is `flexBasis: 0` in a column sized by its content,
-          and Yoga could lay the story out at zero height. It showed as every
-          headline in a run vanishing for a frame when one of them opened. */}
-      <View className="min-w-0 gap-2 py-2.5 pr-3 pl-4">
-        {grouped ? null : (
-          <Text className="text-xs font-medium text-accent">
-            {story.raceName ? 'Weekend news' : 'News'}
-          </Text>
-        )}
-        {foldable ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: open }}
-            className="flex-row items-start justify-between gap-3"
-            hitSlop={{ bottom: 10, top: 10 }}
-            onPress={() => setOpen((current) => !current)}
-          >
-            <View className="min-w-0 flex-1">{headline}</View>
-            <Ionicons
-              color={colors.textMuted}
-              name={open ? 'chevron-up' : 'chevron-down'}
-              size={16}
-              style={{ marginTop: 1 }}
-            />
-          </Pressable>
-        ) : (
-          headline
-        )}
-        {open && story.body ? (
-          <Opened foldable={foldable}>
-            <Text className="text-muted text-sm leading-5">{story.body}</Text>
-          </Opened>
-        ) : null}
-        {story.startingGrid && story.startingGrid.length > 0 ? (
-          <StartingGrid entries={story.startingGrid} />
-        ) : null}
-        {open ? (
-          <Opened
-            className="flex-row items-center justify-between gap-3"
-            foldable={foldable}
-          >
-            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
-              {story.sourceUrl && story.sourceName ? (
-                <Pressable
-                  accessibilityRole="link"
-                  className="flex-row items-center gap-1"
-                  hitSlop={6}
-                  onPress={() => {
-                    void WebBrowser.openBrowserAsync(story.sourceUrl!);
-                  }}
-                >
-                  <Text className="text-muted text-xs underline">
-                    {story.sourceName}
-                  </Text>
-                  <Ionicons
-                    color={colors.textMuted}
-                    name="open-outline"
-                    size={12}
-                  />
-                </Pressable>
-              ) : null}
-              {grouped || !newsMentionsGridPenalty(story) ? null : (
-                <ScoringPolicyNote />
-              )}
-            </View>
-          </Opened>
-        ) : null}
-      </View>
+    /* No `flex-1`: it is `flexBasis: 0` in a column sized by its content,
+       and Yoga could lay the story out at zero height. It showed as every
+       headline in a run vanishing for a frame when one of them opened. */
+    <View className={`gap-2.5 ${bare ? 'py-3.5' : 'px-3 py-3'}`}>
+      {foldable ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          className="flex-row items-start gap-3"
+          onPress={() => setOpen((current) => !current)}
+        >
+          {lead}
+          <Ionicons
+            color={colors.textMuted}
+            name={open ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            style={{ marginTop: 2 }}
+          />
+        </Pressable>
+      ) : (
+        <View className="flex-row items-start gap-3">{lead}</View>
+      )}
+      {open && (story.body || story.sourceUrl) ? (
+        <Opened className="gap-1" foldable={foldable}>
+          {story.body ? (
+            <Text className="text-foreground text-[16px] leading-[23px]">
+              {story.body}
+            </Text>
+          ) : null}
+          {story.sourceUrl && story.sourceName ? (
+            <Pressable
+              accessibilityRole="link"
+              className="min-h-[44px] flex-row items-center gap-1.5 self-start"
+              onPress={() => {
+                void WebBrowser.openBrowserAsync(story.sourceUrl!);
+              }}
+            >
+              <Text className="text-[15px] font-black text-accent">
+                Read on {story.sourceName}
+              </Text>
+              <Ionicons color={colors.accent} name="open-outline" size={15} />
+            </Pressable>
+          ) : null}
+        </Opened>
+      ) : null}
+      {hasGrid ? <StartingGrid entries={story.startingGrid!} /> : null}
+      {open && penalty ? <ScoringPolicyNote /> : null}
     </View>
   );
 }
@@ -325,8 +304,7 @@ export function RaceNewsCard({
  * that actually differs. Grouping is by adjacency, not by race — see
  * `groupFeedEvents`.
  *
- * Edge to edge, same as web's `NewsGroup`: side borders and radius go, inner
- * padding stays.
+ * One panel (`FeedPanel`), as every block of the feed is.
  */
 export function NewsGroupCard({ events }: { events: FeedEvent[] }) {
   if (events.length === 0) {
@@ -339,14 +317,13 @@ export function NewsGroupCard({ events }: { events: FeedEvent[] }) {
         id: String(event._id),
         story:
           event.type === 'lineup_change' ? null : storyFromFeedEvent(event),
-        render: (foldable, reverse) =>
+        render: (foldable) =>
           event.type === 'lineup_change' ? (
             <LineupChangeCard event={event} grouped />
           ) : (
             <RaceNewsCard
               foldable={foldable}
               grouped
-              reverse={reverse}
               story={storyFromFeedEvent(event)}
             />
           ),
@@ -366,15 +343,20 @@ export type NewsRunEntry = {
   id: string;
   /** Null for a lineup change, which has no story shape of its own. */
   story: NewsStory | null;
-  render: (foldable: boolean, reverse: boolean) => React.ReactNode;
+  render: (foldable: boolean) => React.ReactNode;
 };
 
 export function NewsRun({
   entries,
   raceName,
   raceSlug,
+  bare = false,
+  heading,
 }: {
   entries: NewsRunEntry[];
+  /** Open rows on the page instead of a panel, under the page's own heading. */
+  bare?: boolean;
+  heading?: React.ReactNode;
   raceName?: string;
   raceSlug?: string;
 }) {
@@ -392,13 +374,17 @@ export function NewsRun({
   );
   const earlier = entries.filter((entry) => !lead.includes(entry));
 
-  function cards(items: NewsRunEntry[], offset: number) {
-    return items.map((entry, index) => (
-      <View key={entry.id}>
-        {entry.render(
-          entries.length > 1 && !pinned(entry),
-          (index + offset) % 2 === 0,
-        )}
+  function cards(items: NewsRunEntry[]) {
+    return items.map((entry) => (
+      <View
+        className={
+          bare && entry.id === items[0]?.id && items === lead
+            ? ''
+            : `border-t-[3px] ${bare ? 'border-edge' : 'border-ink'}`
+        }
+        key={entry.id}
+      >
+        {entry.render(entries.length > 1 && !pinned(entry))}
       </View>
     ));
   }
@@ -407,44 +393,34 @@ export function NewsRun({
   );
 
   return (
-    <View
-      accessibilityLabel={raceName ? `Weekend news, ${raceName}` : 'News'}
-      className="overflow-hidden border-y border-border bg-surface"
-    >
-      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-3 py-2">
-        <Text className="text-xs font-medium text-accent">
-          {raceName ? 'Weekend news' : 'News'}
-        </Text>
-        {raceName ? (
-          <View className="flex-row items-center gap-1.5">
-            {raceSlug ? <FlagImage raceSlug={raceSlug} /> : null}
-            <Text className="text-muted text-xs">{raceName}</Text>
-          </View>
-        ) : null}
-      </View>
-      {cards(lead, 0)}
+    <View className={bare ? '' : feedPanel}>
+      {heading ?? (
+        <FeedPanelTitle
+          note={raceName ? shortRaceName(raceName) : undefined}
+          raceSlug={raceSlug}
+          title="News"
+        />
+      )}
+      {cards(lead)}
       {earlier.length > 0 ? (
-        <View className="border-t border-border">
+        <>
+          {showEarlier ? <Reveal>{cards(earlier)}</Reveal> : null}
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: showEarlier }}
-            className="flex-row items-center justify-between gap-2 px-3 py-3 active:bg-surface-elevated"
+            className={`min-h-[52px] items-center justify-center border-t-[3px] px-3 active:bg-row-hover ${bare ? 'border-edge' : 'border-ink'}`}
             onPress={() => setShowEarlier((current) => !current)}
           >
-            <Text className="text-muted text-sm font-medium">
-              {`${earlier.length} earlier ${earlier.length === 1 ? 'story' : 'stories'}`}
+            <Text className="text-foreground text-[16px] font-black">
+              {showEarlier ? 'Show fewer' : `${earlier.length} more`}
             </Text>
-            <Ionicons
-              color={colors.textMuted}
-              name={showEarlier ? 'chevron-up' : 'chevron-down'}
-              size={16}
-            />
           </Pressable>
-          {showEarlier ? <Reveal>{cards(earlier, lead.length)}</Reveal> : null}
-        </View>
+        </>
       ) : null}
       {hasGridPenalty ? (
-        <View className="border-t border-border px-3 py-2">
+        <View
+          className={`border-t-[3px] py-3 ${bare ? 'border-edge' : 'border-ink px-3'}`}
+        >
           <ScoringPolicyNote />
         </View>
       ) : null}

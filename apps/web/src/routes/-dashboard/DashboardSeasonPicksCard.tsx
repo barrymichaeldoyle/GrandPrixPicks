@@ -12,7 +12,6 @@ import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import type { SeasonGrid } from '@/components/seasonPicks/grid';
 import { PicksEditor } from '@/components/seasonPicks/PicksEditor';
 import { PicksSummary } from '@/components/seasonPicks/PicksSummary';
-import { weekendCardShell } from '@/components/WeekendCardSkeleton';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import { formatDateLong, formatTime } from '@/lib/date';
 import { useIsBefore } from '@/lib/testing/now';
@@ -36,12 +35,10 @@ export type MySeasonPicks = NonNullable<
 export function DashboardSeasonPicksCard({
   seasonPicks,
   grid,
-  leading,
   serverNow,
 }: {
   seasonPicks: MySeasonPicks;
   grid: SeasonGrid;
-  leading: boolean;
   serverNow?: number;
 }) {
   const save = useMutation(api.seasonPicks.saveMySeasonPicks);
@@ -68,75 +65,67 @@ export function DashboardSeasonPicksCard({
 
   return (
     <section
-      className={weekendCardShell(leading)}
+      className="pb-8 text-center md:pb-4"
       aria-labelledby="dashboard-season-picks-title"
       data-testid="dashboard-season-picks-card"
     >
-      <div className="broadcast-field flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
-        <div className="min-w-0">
-          <h2
-            id="dashboard-season-picks-title"
-            className="text-xl leading-tight font-extrabold tracking-tight text-white uppercase italic sm:text-2xl"
-          >
-            {picks ? `Your ${season} season picks` : `${season} season picks`}
-          </h2>
-          <p
-            className="mt-1 text-sm text-text-muted"
-            data-testid="season-picks-lock"
-            suppressHydrationWarning
-          >
-            {open ? `Locks ${lockLabel}` : `Locked ${lockLabel}`}
-          </p>
-        </div>
-        {open && picks ? (
-          <Button
-            variant="text"
-            size="inline"
-            leftIcon={Pencil}
-            onClick={startEditing}
-            data-testid="season-picks-edit"
-          >
-            Edit
-          </Button>
-        ) : null}
-      </div>
+      <h2
+        id="dashboard-season-picks-title"
+        className="gpp-display-h2 text-text"
+      >
+        {picks ? `Your ${season} season picks` : `${season} season picks`}
+      </h2>
+      <p
+        className="mt-2 text-base font-bold text-text-muted"
+        data-testid="season-picks-lock"
+        suppressHydrationWarning
+      >
+        {open ? `Locks ${lockLabel}` : `Locked ${lockLabel}`}
+      </p>
 
-      <div className="border-t border-border p-4 sm:p-5">
-        {picks ? (
+      {picks ? (
+        <div className="mt-6">
           <PicksSummary
             grid={grid}
             topFive={picks.topFive}
             selections={selectionsByTeam(picks.teammatePicks)}
             top5Title={SEASON_PICKS_TOP5_TITLE}
+            big
           />
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-text-muted">
-              Pick the championship Top 5 and who finishes ahead at each team.
-            </p>
+          {open ? (
             <Button
+              variant="secondary"
               size="sm"
-              variant="primary"
+              className="mt-5"
+              leftIcon={Pencil}
               onClick={startEditing}
-              data-testid="season-picks-start"
+              data-testid="season-picks-edit"
             >
-              Make your season picks
+              Edit
             </Button>
-          </div>
-        )}
-      </div>
+          ) : null}
+        </div>
+      ) : (
+        <Button
+          size="lg"
+          className="mt-6 w-full max-w-md px-3!"
+          variant="primary"
+          onClick={startEditing}
+          data-testid="season-picks-start"
+        >
+          Make your season picks
+        </Button>
+      )}
 
       {!open ? (
-        <div className="border-t border-border px-4 py-3 sm:px-5">
-          <Link
-            to="/leaderboard"
-            search={{ time: 'season_picks' }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover pointer-coarse:min-h-11"
-          >
-            Season picks board
-            <ArrowRight className="h-3 w-3" aria-hidden />
-          </Link>
-        </div>
+        <Link
+          to="/leaderboard"
+          search={{ time: 'season_picks' }}
+          className="night-link mt-4 inline-flex min-h-11 items-center gap-1 text-base"
+        >
+          Season picks board
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       ) : null}
 
       <PicksFocusOverlay
@@ -152,7 +141,7 @@ export function DashboardSeasonPicksCard({
             initialTopFive={picks?.topFive ?? []}
             initialSelections={selectionsByTeam(picks?.teammatePicks ?? [])}
             top5Title={SEASON_PICKS_TOP5_TITLE}
-            saveLabel="Save season picks"
+            saveLabel="Save picks"
             errorMessage="Your season picks weren’t saved. Try again."
             onCancel={() => setEditing(false)}
             onSave={async (topFive, teammatePicks) => {

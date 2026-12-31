@@ -1,50 +1,48 @@
-import { useUserDateFormat } from '../../lib/dates';
-import { getCountryCodeForRaceSlug } from '../../lib/raceFlags';
-import type { RaceWeekend } from '../../types';
-import { useTypography } from '../../theme/typography';
-import { Image, Text, View } from '../../tw';
+import { getCircuitForRace } from '@grandprixpicks/shared/circuits';
 
-type RaceDetailHeroProps = {
-  race: RaceWeekend;
-  /** Optional explicit round number to display in the eyebrow. */
-  round?: number;
-};
+import { placeName, weekendDates } from '../../lib/raceNames';
+import type { RaceWeekend } from '../../types';
+import { Text, View } from '../../tw';
+import type { PodiumDriver } from '../night/Podium';
+import { Podium } from '../night/Podium';
+import { FlagImage } from '../ui/FlagImage';
+import { NightTitle } from '../ui/Night';
+import { SprintBadge } from '../ui/SprintBadge';
 
 /**
- * Cinematic header — blurred country flag bleeds through a dark overlay,
- * type sits on top. Intentionally has no chrome (no border, no shadow,
- * no nested badges) so it reads as a banner, not a card.
+ * The top of a race page: the place, the host's flag with its dates, and the
+ * podium once there is one. The flag stays with the dates: next to a winner it
+ * would read as theirs.
  */
-export function RaceDetailHero({ race, round }: RaceDetailHeroProps) {
-  const { titleFontFamily } = useTypography();
-  const { formatLongDate } = useUserDateFormat();
-  const countryCode = getCountryCodeForRaceSlug(race.slug);
-  const weekendDate = formatLongDate(race.weekendStart);
-
+export function RaceDetailHero({
+  race,
+  podium,
+}: {
+  race: RaceWeekend;
+  /** The first three of the race, in order. */
+  podium?: readonly PodiumDriver[];
+}) {
+  const place = placeName(race.name);
   return (
-    <View className="min-h-[132px] overflow-hidden rounded-xl">
-      {countryCode ? (
-        <Image
-          blurRadius={10}
-          source={{ uri: `https://flagcdn.com/w640/${countryCode}.png` }}
-          className="absolute inset-0 h-full w-full"
-        />
-      ) : null}
-      <View className="absolute inset-0 bg-page/80" />
-      <View className="gap-1 px-[18px] py-[18px]">
-        <Text className="text-xs font-extrabold text-accent-hover">
-          {round != null ? `Round ${round}` : race.country}
-          {race.hasSprint ? '  ·  Sprint' : ''}
-        </Text>
-        <Text
-          numberOfLines={2}
-          className="text-foreground mt-0.5 text-[26px] leading-[30px] font-extrabold"
-          style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
-        >
-          {race.name}
-        </Text>
-        <Text className="text-muted mt-1 text-[13px]">{weekendDate}</Text>
+    <View className="gap-1.5">
+      <View accessibilityLabel={race.name} accessible>
+        <NightTitle size={place.length > 11 ? 42 : 54}>{place}</NightTitle>
       </View>
+      <View className="flex-row flex-wrap items-center gap-2.5">
+        <FlagImage raceSlug={race.slug} />
+        <Text className="text-foreground text-[19px] font-bold">
+          {weekendDates(
+            race.weekendStart,
+            getCircuitForRace(race.slug)?.timeZone,
+          )}
+        </Text>
+        {race.hasSprint ? <SprintBadge /> : null}
+      </View>
+      {podium && podium.length > 0 ? (
+        <View className="pt-5">
+          <Podium drivers={podium} layout="three" />
+        </View>
+      ) : null}
     </View>
   );
 }

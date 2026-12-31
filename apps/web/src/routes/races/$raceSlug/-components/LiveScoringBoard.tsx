@@ -2,7 +2,8 @@ import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
 import { scoreTopFive } from '@grandprixpicks/shared/scoring';
 
-import { DriverBadge } from '@/components/DriverBadge';
+import { CodePlate } from '@/components/night/CodePlate';
+import { PointsBall } from '@/components/night/PointsBall';
 import { useQuery } from '@/integrations/convex/query';
 import { SESSION_LABELS } from '@/lib/sessions';
 
@@ -33,19 +34,6 @@ type LiveScoringBoardProps = {
   isSignedIn: boolean;
   topFivePicks: Id<'drivers'>[] | null | undefined;
 };
-
-function pointsClass(points: number) {
-  if (points === 5) {
-    return 'text-result-exact';
-  }
-  if (points === 3) {
-    return 'text-result-near';
-  }
-  if (points === 1) {
-    return 'text-result-top5';
-  }
-  return 'text-result-miss';
-}
 
 export function LiveScoringBoard({
   race,
@@ -102,99 +90,81 @@ export function LiveScoringBoard({
     ];
   });
 
+  const standing = snapshot.viewerStanding;
   return (
     <section
-      className="mt-6 overflow-hidden rounded-lg border border-border bg-surface"
+      className="mt-10 md:mt-14"
       aria-labelledby="live-scoring-heading"
       data-testid="live-scoring-board"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div>
-          <div className="flex items-center gap-2.5">
-            <span
-              className="h-2 w-2 rounded-full bg-text-muted motion-safe:animate-pulse"
-              aria-hidden="true"
-            />
-            <h2 id="live-scoring-heading" className="text-xl text-text">
-              {SESSION_LABELS[snapshot.sessionType]} live scoring
-            </h2>
-          </div>
-          <p className="mt-1.5 max-w-2xl text-sm text-text-muted">
-            The running order is live and can change, including after the flag.
+          <h2 id="live-scoring-heading" className="gpp-display-h2">
+            {SESSION_LABELS[snapshot.sessionType]} live
+          </h2>
+          <p className="mt-1 font-bold text-text-muted">
+            The order can still change
           </p>
         </div>
-        {snapshot.viewerStanding ? (
-          <div className="flex items-baseline gap-2 font-data tabular-nums">
-            <span className="text-lg text-text">
-              {snapshot.viewerStanding.weekend} pts
+        {standing ? (
+          <p className="flex items-baseline gap-3 font-black tabular-nums">
+            <span className="text-4xl text-accent md:text-5xl">
+              {standing.weekend} pts
             </span>
-            <span className="text-xs text-text-muted">
-              Weekend P{snapshot.viewerStanding.rank} of {snapshot.totalPlayers}
+            <span className="text-xl">
+              P{standing.rank} of {snapshot.totalPlayers}
             </span>
-          </div>
+          </p>
         ) : null}
       </div>
 
       {!isSignedIn ? (
-        <p className="px-4 py-5 text-sm text-text-muted sm:px-5">
-          Sign in to see how your locked picks score.
+        <p className="mt-5 text-lg font-bold">
+          Sign in to see your score live.
         </p>
       ) : !topFive && h2hRows.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-text-muted sm:px-5">
-          No locked picks for this session.
-        </p>
+        <p className="mt-5 text-lg font-bold">No picks for this session.</p>
       ) : (
-        <div className="grid divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-          <div className="min-w-0 px-4 py-4 sm:px-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-medium text-text">Top 5</h3>
-              <span className="font-data text-sm text-text tabular-nums">
-                {topFive?.total ?? 0} pts
-              </span>
+        <div className="mt-5 grid gap-8 lg:grid-cols-2">
+          <div className="min-w-0">
+            <div className="mb-2 flex items-baseline justify-between gap-3 text-xl font-black">
+              <h3>Top 5</h3>
+              <span className="tabular-nums">{topFive?.total ?? 0} pts</span>
             </div>
-            <div className="divide-y divide-border/60">
+            <ol className="space-y-2">
               {(topFive?.breakdown ?? []).map((pick) => {
                 const driver = orderByDriver.get(pick.driverId);
                 return (
-                  <div
+                  <li
                     key={pick.driverId}
-                    className="grid min-h-11 grid-cols-[2rem_minmax(0,1fr)_3.5rem_2.5rem] items-center gap-2"
+                    className="night-row flex items-center gap-3 px-3"
                   >
-                    <span className="font-data text-xs text-text-muted tabular-nums">
-                      P{pick.predictedPosition}
+                    <span className="w-5 text-xl font-black tabular-nums">
+                      <span className="sr-only">Picked P</span>
+                      {pick.predictedPosition}
                     </span>
-                    <DriverBadge
+                    <CodePlate
                       code={driver?.code ?? '???'}
-                      displayName={driver?.displayName ?? 'Unknown'}
                       team={driver?.team}
-                      number={driver?.number}
-                      nationality={driver?.nationality}
-                      size="sm"
                     />
-                    <span className="text-right font-data text-xs text-text-muted tabular-nums">
+                    <span className="flex-1 text-right font-bold text-text-muted tabular-nums">
                       {pick.actualPosition
-                        ? `Live P${pick.actualPosition}`
-                        : '—'}
+                        ? `Now P${pick.actualPosition}`
+                        : 'Not running'}
                     </span>
-                    <span
-                      className={`text-right font-data text-sm tabular-nums ${pointsClass(pick.points)}`}
-                    >
-                      +{pick.points}
-                    </span>
-                  </div>
+                    <PointsBall points={pick.points} />
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
 
-          <div className="min-w-0 px-4 py-4 sm:px-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-medium text-text">Head-to-Head</h3>
-              <span className="font-data text-sm text-text tabular-nums">
-                {snapshot.viewerStanding?.h2h ?? 0} pts
-              </span>
+          <div className="min-w-0">
+            <div className="mb-2 flex items-baseline justify-between gap-3 text-xl font-black">
+              <h3>Head-to-Head</h3>
+              <span className="tabular-nums">{standing?.h2h ?? 0} pts</span>
             </div>
-            <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-2 xl:grid-cols-3">
               {h2hRows.map(
                 ({
                   matchup,
@@ -204,35 +174,39 @@ export function LiveScoringBoard({
                   otherPosition,
                   isAhead,
                 }) => (
-                  <div
+                  <li
                     key={matchup._id}
-                    className="flex min-h-11 min-w-0 items-center justify-between gap-2 border-b border-border/60"
+                    className="night-row flex min-w-0 items-center gap-2 px-2"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-xs text-text-muted">
-                        {matchup.team}
-                      </p>
-                      <p className="truncate text-sm text-text">
-                        {pickedDriver.code} over {otherDriver.code}
-                        {pickedPosition && otherPosition
-                          ? ` · P${pickedPosition}/P${otherPosition}`
-                          : ''}
-                      </p>
-                    </div>
+                    <CodePlate
+                      code={pickedDriver.code}
+                      team={matchup.team}
+                      size="sm"
+                    />
+                    <span className="min-w-0 flex-1 text-sm leading-tight font-bold text-text-muted">
+                      <span className="sr-only">over </span>
+                      {otherDriver.code}
+                      {pickedPosition && otherPosition ? (
+                        <span className="block tabular-nums">
+                          P{pickedPosition}/P{otherPosition}
+                        </span>
+                      ) : null}
+                    </span>
                     <span
-                      className={`font-data text-sm tabular-nums ${
-                        isAhead ? 'text-result-near' : 'text-result-miss'
-                      }`}
+                      role="img"
                       aria-label={
                         isAhead ? 'Currently ahead' : 'Currently behind'
                       }
                     >
-                      {isAhead ? '+1' : '+0'}
+                      <PointsBall
+                        points={isAhead ? 1 : 0}
+                        className="h-7! min-w-7! text-base!"
+                      />
                     </span>
-                  </div>
+                  </li>
                 ),
               )}
-            </div>
+            </ul>
           </div>
         </div>
       )}

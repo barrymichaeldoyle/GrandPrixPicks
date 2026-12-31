@@ -1,8 +1,13 @@
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
 
 import { InAppBackLink } from '@/components/InAppBackLink';
+import { QuestionList } from '@/components/reading/QuestionList';
+import {
+  READING_HEADING,
+  READING_LINK,
+} from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { F1StorePageLink } from '@/components/race-writeups/RaceWriteupStoreLink';
 import { getGuide } from '@/lib/guides';
 import { getGuideMeta, listGuideMeta } from '@/lib/guideMeta';
@@ -115,69 +120,63 @@ function GuidePage() {
   }
 
   return (
-    <div className="min-h-screen bg-page">
-      <div className="mx-auto max-w-3xl px-4 py-6">
+    <div className="min-h-screen">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-5">
         <InAppBackLink
           fallbackHref="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-muted hover:text-text"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-text-soft hover:text-text"
         >
           Back
         </InAppBackLink>
+      </div>
 
-        <article className="mt-6">
-          {/* The accent arrives as the site's stripe rather than as coloured
-              words in the heading: the title is one string of front matter, so
-              accenting "part" of it would mean inventing a split per guide, and
-              in this system the accent is a 3px edge, not a text colour. */}
-          <header className="gpp-stripe pl-5">
-            <h1 className="font-title text-3xl font-semibold text-text sm:text-4xl">
-              {guide.title}
-            </h1>
-            <p className="gpp-reading-copy-lg mt-3 text-text-muted">
-              {guide.summary}
+      <article>
+        <header className="mx-auto w-full max-w-3xl px-4 pt-4 pb-8 sm:pt-8 sm:pb-12">
+          <h1 className="night-title">{guide.title}</h1>
+          <p className="gpp-reading-copy-lg mt-4 text-text">{guide.summary}</p>
+          {/* Both dates when there are two. Showing only the revision date
+              hides how long the guide has stood; showing only the original
+              makes a piece revised this week read as months stale. */}
+          <p className="mt-4 text-sm text-text-soft">
+            By {siteConfig.author.name} · Published{' '}
+            <GuideDate value={guide.publishedAt} />
+            {guide.updatedAt ? (
+              <>
+                {' '}
+                · Updated <GuideDate value={guide.updatedAt} />
+              </>
+            ) : null}
+          </p>
+          {guide.status && (
+            <p className="gpp-reading-copy night-panel mt-6 px-4 py-3 text-text">
+              {guide.status}
             </p>
-            {/* Both dates when there are two. Showing only the revision date
-                hides how long the guide has stood; showing only the original
-                makes a piece revised this week read as months stale. */}
-            <p className="mt-4 text-sm text-text-muted">
-              By {siteConfig.author.name} · Published{' '}
-              <GuideDate value={guide.publishedAt} />
-              {guide.updatedAt ? (
-                <>
-                  {' '}
-                  · Updated <GuideDate value={guide.updatedAt} />
-                </>
-              ) : null}
-            </p>
-            {guide.status && (
-              <p className="gpp-reading-copy mt-6 border border-border bg-surface p-4 text-text">
-                {guide.status}
-              </p>
-            )}
-          </header>
+          )}
+        </header>
 
+        <ReadingSurface>
           {guide.hero && (
-            <figure className="mt-8">
+            <figure className="mb-10">
               <img
                 src={guide.hero.src}
                 alt={guide.hero.alt}
                 width={guide.hero.width}
                 height={guide.hero.height}
                 fetchPriority="high"
-                className="h-auto w-full rounded-sm"
+                className="h-auto w-full rounded-2xl border-4 border-ink"
               />
-              <figcaption className="mt-3 text-sm text-text-muted">
+              <figcaption className="mt-3 text-sm text-rd-soft">
                 {guide.hero.caption} Photo:{' '}
                 <a
                   href={guide.hero.sourceUrl}
-                  className="underline underline-offset-4 hover:text-text"
+                  className="underline underline-offset-4 hover:text-rd-head"
                 >
                   {guide.hero.credit}
                 </a>
                 ,{' '}
                 <a
                   href={guide.hero.licenseUrl}
-                  className="underline underline-offset-4 hover:text-text"
+                  className="underline underline-offset-4 hover:text-rd-head"
                 >
                   {guide.hero.license}
                 </a>
@@ -191,13 +190,13 @@ function GuidePage() {
               key={section.heading}
               className={
                 section.card
-                  ? 'mt-6 rounded-sm border border-border bg-surface p-5 sm:p-6'
+                  ? 'mt-8 border-t border-rd-rule pt-8'
                   : // Spacing, no rule. A line between every section turned a
                     // six-section guide into six horizontal rules, which reads
                     // as a form rather than an article. The only rule left on
                     // the page is the one below the writing, where the
                     // appendices start.
-                    'mt-12'
+                    'mt-12 first:mt-0'
               }
             >
               {/* Portrait beside the name, not above it: these panels sit in
@@ -214,48 +213,46 @@ function GuidePage() {
                     height={section.image.height}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-square w-full rounded-sm object-cover"
+                    className="aspect-square w-full rounded-lg border-3 border-ink object-cover"
                     style={
                       section.image.focus
                         ? { objectPosition: section.image.focus }
                         : undefined
                     }
                   />
-                  <figcaption className="mt-1 text-xs leading-tight text-text-muted">
+                  <figcaption className="mt-1 text-xs leading-tight text-rd-soft">
                     <a
                       href={section.image.sourceUrl}
-                      className="underline underline-offset-2 hover:text-text"
+                      className="underline underline-offset-2 hover:text-rd-head"
                     >
                       {section.image.credit}
                     </a>
                     ,{' '}
                     <a
                       href={section.image.licenseUrl}
-                      className="underline underline-offset-2 hover:text-text"
+                      className="underline underline-offset-2 hover:text-rd-head"
                     >
                       {section.image.license}
                     </a>
                   </figcaption>
                 </figure>
               ) : null}
-              <h2 className="font-title text-2xl font-semibold text-text">
-                {section.heading}
-              </h2>
+              <h2 className={READING_HEADING}>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 48)}
-                  className="gpp-reading-copy mt-4 text-text-muted"
+                  className="gpp-reading-copy mt-4 sm:text-lg sm:leading-8"
                 >
                   {paragraph}
                 </p>
               ))}
               {section.sources && (
-                <ul className="mt-4 space-y-2 text-sm text-text-muted">
+                <ul className="mt-4 space-y-2 text-sm text-rd-soft">
                   {section.sources.map((source) => (
                     <li key={source.url}>
                       <a
                         href={source.url}
-                        className="underline underline-offset-4 hover:text-text"
+                        className="underline underline-offset-4 hover:text-rd-head"
                       >
                         {source.label}
                       </a>
@@ -268,14 +265,14 @@ function GuidePage() {
                   sideways breaks every other section too. */}
               {section.table && (
                 <div className="mt-6 overflow-x-auto">
-                  <table className="w-full min-w-[34rem] border-collapse text-left">
+                  <table className="w-full min-w-[34rem] text-left">
                     <thead>
-                      <tr className="border-y border-border">
+                      <tr className="border-b-3 border-rd-head">
                         {section.table.columns.map((column) => (
                           <th
                             key={column}
                             scope="col"
-                            className="font-title py-3 pr-6 text-xs font-semibold text-text-muted"
+                            className="py-3 pr-6 text-sm font-bold text-rd-soft"
                           >
                             {column}
                           </th>
@@ -286,21 +283,21 @@ function GuidePage() {
                       {section.table.rows.map((row) => (
                         <tr
                           key={row[0]}
-                          className="border-b border-border align-top"
+                          className="border-b border-rd-rule align-top"
                         >
                           {row.map((cell, index) =>
                             index === 0 ? (
                               <th
                                 key={section.table?.columns[index]}
                                 scope="row"
-                                className="py-4 pr-6 text-left font-semibold text-text"
+                                className="py-3 pr-6 text-left font-black text-rd-head"
                               >
                                 {cell}
                               </th>
                             ) : (
                               <td
                                 key={section.table?.columns[index]}
-                                className="gpp-reading-copy py-4 pr-6 text-text-muted"
+                                className="gpp-reading-copy py-3 pr-6"
                               >
                                 {cell}
                               </td>
@@ -313,16 +310,14 @@ function GuidePage() {
                 </div>
               )}
               {section.list && (
-                <dl className="mt-6 border-t border-border">
+                <dl className="mt-6 space-y-5">
                   {section.list.map((item) => (
                     <div
                       key={item.term}
-                      className="grid gap-1 border-b border-border py-4 sm:grid-cols-[11rem_1fr] sm:gap-6"
+                      className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6"
                     >
-                      <dt className="font-semibold text-text">{item.term}</dt>
-                      <dd className="gpp-reading-copy text-text-muted">
-                        {item.detail}
-                      </dd>
+                      <dt className="font-bold text-rd-head">{item.term}</dt>
+                      <dd className="gpp-reading-copy">{item.detail}</dd>
                     </div>
                   ))}
                 </dl>
@@ -333,88 +328,62 @@ function GuidePage() {
             </section>
           ))}
           {guide.faqs && guide.faqs.length > 0 ? (
-            <section className="mt-12">
-              <h2 className="font-title text-2xl font-semibold text-text">
-                Common questions
-              </h2>
-              <dl className="mt-6 border-t border-border">
-                {guide.faqs.map((faq) => (
-                  <div
-                    key={faq.question}
-                    // No rule on the last row: the block below opens with its
-                    // own, and the two stacked read as a mistake.
-                    className="border-b border-border py-5 last:border-b-0"
-                  >
-                    <dt className="font-semibold text-text">{faq.question}</dt>
-                    <dd className="gpp-reading-copy mt-2 text-text-muted">
-                      {faq.answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+            <QuestionList
+              id="guide-questions"
+              heading="Common questions"
+              items={guide.faqs}
+              className="mt-14"
+            />
           ) : null}
-        </article>
-
-        {/* Named landmarks. Two <aside>s on one page are two
-            `complementary` regions, and unnamed they are indistinguishable
-            in a screen reader's landmark list: "complementary" twice, with
-            nothing to choose between them. */}
-        {guide.liveLinks && guide.liveLinks.length > 0 ? (
-          <aside
-            aria-labelledby="guide-live-links"
-            className="mt-12 border-t border-border pt-8"
-          >
-            <h2
-              id="guide-live-links"
-              className="font-title text-lg font-semibold text-text"
+          {/* Named landmark: a screen reader lists it by its heading. */}
+          {guide.liveLinks && guide.liveLinks.length > 0 ? (
+            <aside
+              aria-labelledby="guide-live-links"
+              className="mt-14 border-t border-rd-rule pt-10"
             >
-              On the site
+              <h2 id="guide-live-links" className={READING_HEADING}>
+                On the site
+              </h2>
+              <ul className="mt-5 space-y-4">
+                {guide.liveLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className={READING_LINK}>
+                      {link.label}
+                    </Link>
+                    <p className="gpp-reading-copy mt-1">{link.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          ) : null}
+        </ReadingSurface>
+      </article>
+
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        <PicksCallToAction placement="guide" />
+        {others.length > 0 ? (
+          <aside aria-labelledby="guide-keep-reading" className="mt-14">
+            <h2
+              id="guide-keep-reading"
+              className="text-center text-xl font-black text-text"
+            >
+              Keep reading
             </h2>
-            <ul className="mt-4 space-y-4">
-              {guide.liveLinks.map((link) => (
-                <li key={link.to}>
+            <ul className="mt-4 space-y-2">
+              {others.map((entry) => (
+                <li key={entry.slug}>
                   <Link
-                    to={link.to}
-                    className="group inline-flex items-center gap-1.5 font-semibold text-accent hover:text-accent-hover"
+                    to="/guides/$guideSlug"
+                    params={{ guideSlug: entry.slug }}
+                    className="night-row flex items-center px-4 py-3 font-bold text-text"
                   >
-                    {link.label}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
+                    {entry.title}
                   </Link>
-                  <p className="mt-1 text-sm text-text-muted">{link.detail}</p>
                 </li>
               ))}
             </ul>
           </aside>
         ) : null}
-
-        <aside
-          aria-labelledby="guide-keep-reading"
-          className="mt-12 border-t border-border pt-8"
-        >
-          <h2
-            id="guide-keep-reading"
-            className="font-title text-lg font-semibold text-text"
-          >
-            Keep reading
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {others.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  to="/guides/$guideSlug"
-                  params={{ guideSlug: entry.slug }}
-                  className="group inline-flex items-center gap-1.5 font-semibold text-accent hover:text-accent-hover"
-                >
-                  {entry.title}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <PicksCallToAction className="mt-12" placement="guide" />
       </div>
     </div>
   );

@@ -20,8 +20,8 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 import { toUserFacingMessage } from '@/lib/userFacingError';
 
-import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button/Button';
+import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { PageLoader } from '@/components/PageLoader';
 import { convexHttp as convex } from '@/integrations/convex/client';
@@ -101,7 +101,7 @@ function LeagueSettingsPage() {
 
   if (league === null) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-4xl px-4 py-6">
           <NoticeCard
             level="page"
@@ -124,7 +124,7 @@ function LeagueSettingsPage() {
 
   if (!isMember) {
     return (
-      <div className="min-h-full bg-page">
+      <div className="min-h-full">
         <div className="mx-auto max-w-3xl px-4 py-6">
           <NoticeCard
             icon={Settings}
@@ -157,7 +157,7 @@ function LeagueSettingsContent({
   isAdmin: boolean;
 }) {
   return (
-    <div className="min-h-full bg-page">
+    <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
         <Button
           asChild
@@ -171,10 +171,10 @@ function LeagueSettingsContent({
           </Link>
         </Button>
 
-        <h1 className="mb-1 text-3xl font-semibold text-text">
-          League Settings
-        </h1>
-        <p className="mb-6 text-text-muted">{league.name}</p>
+        <h1 className="night-title">League settings</h1>
+        <p className="mt-3 mb-6 text-lg font-bold wrap-anywhere">
+          {league.name}
+        </p>
 
         <div className="space-y-4">
           {isAdmin && <AdminGeneralSettings league={league} />}
@@ -223,63 +223,61 @@ function AdminGeneralSettings({ league }: { league: League }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <h3 className="mb-3 text-sm font-semibold text-text-muted">General</h3>
+    <div className="night-panel p-4 sm:p-5">
+      <h2 className="mb-4 text-2xl leading-tight font-black">General</h2>
       <div className="space-y-3">
         <div>
-          <p className="mb-1 text-sm font-medium text-text">Visibility</p>
-          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-text">
-            <div className="flex items-center gap-2">
-              {league.visibility === 'public' ? (
-                <>
-                  <Globe className="h-4 w-4 shrink-0 text-accent" />
-                  <span className="font-medium">Public</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="h-4 w-4 shrink-0 text-accent" />
-                  <span className="font-medium">Private</span>
-                </>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-text-muted">
-              Visibility is chosen when the league is created and cannot be
-              changed later.
-            </p>
-          </div>
+          <p className="flex items-center gap-2 font-black">
+            {isPublic ? (
+              <Globe
+                className="size-5 shrink-0"
+                strokeWidth={2.5}
+                aria-hidden
+              />
+            ) : (
+              <Lock className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
+            )}
+            {isPublic ? 'Public' : 'Private'}
+          </p>
+          <p className="mt-1 text-sm text-text-muted">
+            Set when the league is created. It cannot be changed.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
+            variant="secondary"
             onClick={() => setShowEdit(!showEdit)}
             leftIcon={Pencil}
           >
-            Edit League
+            Edit league
           </Button>
           {!isPublic &&
             (league.hasPassword ? (
               <Button
                 size="sm"
                 loading={passwordLoading}
+                variant="secondary"
                 onClick={handleRemovePassword}
                 leftIcon={Lock}
               >
-                Remove Password
+                Remove password
               </Button>
             ) : (
               <Button
                 size="sm"
+                variant="secondary"
                 onClick={() => setShowPasswordForm(!showPasswordForm)}
                 leftIcon={Lock}
               >
-                Set Password
+                Set password
               </Button>
             ))}
         </div>
 
         {showPasswordForm && !league.hasPassword && !isPublic && (
-          <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <input
               type="password"
               value={newPassword}
@@ -287,7 +285,7 @@ function AdminGeneralSettings({ league }: { league: League }) {
               placeholder="Enter password"
               aria-label="New league password"
               maxLength={50}
-              className="flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-text placeholder:text-text-muted focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+              className="night-input min-h-11 min-w-40 flex-1 px-3 py-2"
             />
             <Button
               size="sm"
@@ -297,13 +295,13 @@ function AdminGeneralSettings({ league }: { league: League }) {
             >
               Save
             </Button>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="text"
               onClick={() => setShowPasswordForm(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         )}
 
@@ -365,17 +363,17 @@ function MemberManagement({ league }: { league: League }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <h3 className="mb-3 text-sm font-semibold text-text-muted">
+    <div className="night-panel p-4 sm:p-5">
+      <h2 className="mb-4 text-2xl leading-tight font-black">
         Members{members ? ` (${members.length})` : ''}
-      </h3>
+      </h2>
       {members === undefined || me === undefined ? (
         <Loader2
           className="h-4 w-4 animate-spin text-text-muted"
           aria-label="Loading members"
         />
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="space-y-2">
           {[...members]
             .sort((a, b) =>
               a.role === b.role
@@ -393,31 +391,33 @@ function MemberManagement({ league }: { league: League }) {
               return (
                 <li
                   key={member._id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2"
+                  className="night-row flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2"
                 >
-                  <Avatar
-                    avatarUrl={member.avatarUrl}
-                    username={member.username}
-                    size="xs"
+                  <PlayerHelmet
+                    player={member}
+                    blink={false}
+                    className="w-10 shrink-0"
                   />
                   {member.familyPlayer ? (
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
+                    <span className="min-w-0 flex-1 truncate text-lg font-black">
                       {member.displayName}
-                      <span className="text-text-muted"> · Family player</span>
+                      <span className="block text-sm font-bold text-text-soft">
+                        Family player
+                      </span>
                     </span>
                   ) : (
                     <Link
                       to="/p/$username"
                       params={{ username: member.username }}
                       search={{ from: undefined, fromLabel: undefined }}
-                      className="min-w-0 flex-1 truncate text-sm font-medium text-text hover:underline"
+                      className="min-w-0 flex-1 truncate text-lg font-black hover:underline"
                     >
                       {member.username}
                       {isViewer ? ' (you)' : ''}
                     </Link>
                   )}
                   {member.role === 'admin' ? (
-                    <span className="text-xs text-text-muted">
+                    <span className="text-sm font-bold text-text-soft">
                       {isCreator ? 'Creator' : 'Admin'}
                     </span>
                   ) : null}
@@ -490,7 +490,7 @@ function MemberManagement({ league }: { league: League }) {
         </ul>
       )}
       {error ? (
-        <p className="mt-2 text-sm text-error" aria-live="assertive">
+        <p className="mt-2 font-bold text-error" aria-live="assertive">
           {error}
         </p>
       ) : null}
@@ -534,21 +534,15 @@ function DangerZone({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-error/40 bg-error/5">
-      <div className="border-b border-error/20 bg-error/10 px-4 py-3">
-        <h3 className="text-sm font-semibold text-error">Danger zone</h3>
-        <p className="mt-0.5 text-xs text-text-muted">
-          Irreversible actions. Leave removes you from the league; delete
-          removes the league for everyone.
-        </p>
-      </div>
-      <div className="space-y-4 p-4">
+    <div className="night-panel p-4 sm:p-5">
+      <h2 className="mb-4 text-2xl leading-tight font-black">
+        {isAdmin && league.viewerCanDelete ? 'Leave or delete' : 'Leave'}
+      </h2>
+      <div className="space-y-6">
         {isAdmin && league.adminCount === 1 ? (
-          <div className="rounded-lg border border-warning/40 bg-warning/10 p-3">
-            <p className="text-sm font-medium text-text">
-              You&apos;re the only admin
-            </p>
-            <p className="mt-1 text-xs text-text-muted">
+          <div>
+            <p className="font-black">You&apos;re the only admin</p>
+            <p className="mt-1 text-text-soft">
               To leave without deleting the league, make another member an admin
               in Members above.
             </p>
@@ -558,19 +552,15 @@ function DangerZone({
         )}
 
         {isAdmin && league.viewerCanDelete && (
-          <div className="border-t border-border pt-4">
-            <p className="mb-2 text-sm font-medium text-text">
-              Delete this league
-            </p>
-            <p className="mb-3 text-xs text-text-muted">
-              Permanently delete the league and remove all members. This cannot
-              be undone.
+          <div>
+            <p className="mb-3 text-text-soft">
+              Deleting removes the league for everyone. This cannot be undone.
             </p>
             {showDeleteConfirm ? (
               <div className="space-y-3">
-                <p className="text-sm text-text">
-                  Type the league slug{' '}
-                  <code className="gpp-mono rounded bg-surface-muted px-1.5 py-0.5 text-xs">
+                <p>
+                  Type{' '}
+                  <code className="rounded-sm bg-surface-sunken px-1.5 py-0.5 text-sm font-bold">
                     {league.slug}
                   </code>{' '}
                   to confirm:
@@ -580,7 +570,7 @@ function DangerZone({
                   value={deleteConfirmSlug}
                   onChange={(e) => setDeleteConfirmSlug(e.target.value)}
                   placeholder={league.slug}
-                  className="gpp-mono w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus:border-error focus:ring-1 focus:ring-error focus:outline-none pointer-coarse:text-base"
+                  className="night-input min-h-11 w-full px-3 py-2"
                   disabled={isDeleting}
                   aria-label="Type league slug to confirm deletion"
                 />
@@ -607,14 +597,14 @@ function DangerZone({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="danger"
+                leftIcon={Trash2}
                 onClick={() => setShowDeleteConfirm(true)}
-                className="inline-flex items-center gap-2 rounded-lg border border-error/50 bg-transparent px-4 py-2 text-sm font-medium text-error transition-colors hover:bg-error/10"
               >
-                <Trash2 className="h-4 w-4" />
                 Delete league
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -687,15 +677,9 @@ function EditLeagueForm({
   }
 
   return (
-    <form
-      onSubmit={(e) => void handleSubmit(e)}
-      className="mt-4 space-y-3 border-t border-border pt-4"
-    >
+    <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
       <div>
-        <label
-          htmlFor="edit-league-name"
-          className="mb-1 block text-sm font-medium text-text"
-        >
+        <label htmlFor="edit-league-name" className="mb-1.5 block font-black">
           Name
         </label>
         <input
@@ -705,14 +689,11 @@ function EditLeagueForm({
           onChange={(e) => setName(e.target.value)}
           maxLength={50}
           required
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="night-input min-h-12 w-full px-3 py-2"
         />
       </div>
       <div>
-        <label
-          htmlFor="edit-league-slug"
-          className="mb-1 block text-sm font-medium text-text"
-        >
+        <label htmlFor="edit-league-slug" className="mb-1.5 block font-black">
           Slug
         </label>
         <div className="flex items-center gap-2">
@@ -732,7 +713,7 @@ function EditLeagueForm({
             }
             maxLength={30}
             required
-            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+            className="night-input min-h-12 w-full px-3 py-2"
           />
           {slugChanged && slug.length >= 3 && (
             <span className="shrink-0">
@@ -741,7 +722,7 @@ function EditLeagueForm({
               ) : slugAvailable ? (
                 <Check className="h-4 w-4 text-success" />
               ) : (
-                <span className="text-xs text-error">Taken</span>
+                <span className="text-sm font-bold text-error">Taken</span>
               )}
             </span>
           )}
@@ -750,7 +731,7 @@ function EditLeagueForm({
       <div>
         <label
           htmlFor="edit-league-description"
-          className="mb-1 block text-sm font-medium text-text"
+          className="mb-1.5 block font-black"
         >
           Description
         </label>
@@ -760,21 +741,17 @@ function EditLeagueForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={200}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-text focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          className="night-input min-h-12 w-full px-3 py-2"
         />
       </div>
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="font-bold text-error">{error}</p>}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" loading={isSubmitting}>
-          Save Changes
+        <Button type="submit" size="md" loading={isSubmitting}>
+          Save changes
         </Button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
-        >
+        <Button size="md" variant="text" onClick={onClose}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -806,32 +783,28 @@ function LeaveButton({ leagueId }: { leagueId: Id<'leagues'> }) {
   if (showConfirm) {
     return (
       <div>
-        <p className="mb-2 text-sm text-text">
+        <p className="mb-3">
           Are you sure you want to leave this league? You can rejoin later if
           invited.
         </p>
-        {error && <p className="mb-2 text-sm text-error">{error}</p>}
+        {error && <p className="mb-2 font-bold text-error">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isLeaving}
+          <Button
+            size="sm"
+            variant="danger"
+            loading={isLeaving}
+            leftIcon={LogOut}
             onClick={() => void handleLeave()}
-            className="inline-flex items-center gap-2 rounded-lg border border-error/50 bg-error/10 px-4 py-2 text-sm font-medium text-error transition-colors hover:bg-error/20 disabled:opacity-50"
           >
-            {isLeaving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <LogOut className="h-4 w-4" />
-            )}
             Leave league
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="sm"
+            variant="text"
             onClick={() => setShowConfirm(false)}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -839,19 +812,17 @@ function LeaveButton({ leagueId }: { leagueId: Id<'leagues'> }) {
 
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-text">Leave this league</p>
-      <p className="mb-2 text-xs text-text-muted">
-        Stop being a member. You can rejoin with the link if the league is still
-        open.
+      <p className="mb-3 text-text-soft">
+        You can rejoin with the link if the league is still open.
       </p>
-      <button
-        type="button"
+      <Button
+        size="sm"
+        variant="danger"
+        leftIcon={LogOut}
         onClick={() => setShowConfirm(true)}
-        className="inline-flex items-center gap-2 rounded-lg border border-error/50 bg-transparent px-4 py-2 text-sm font-medium text-error transition-colors hover:bg-error/10"
       >
-        <LogOut className="h-4 w-4" />
         Leave league
-      </button>
+      </Button>
     </div>
   );
 }

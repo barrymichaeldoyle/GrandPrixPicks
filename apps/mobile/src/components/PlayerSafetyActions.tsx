@@ -9,6 +9,8 @@ import { userFacingMessage } from '../lib/userFacingError';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { useToast } from '../providers/ToastProvider';
 import { Pressable, Text, View } from '../tw';
+import { nightRow } from './night/classes';
+import { NightButton } from './night/NightButton';
 
 /**
  * Report and block on another player's profile, matching web's
@@ -97,17 +99,18 @@ export function PlayerSafetyActions({
 
   if (blocked) {
     return (
-      <View className="flex-row items-center justify-between gap-3 border-y border-border py-3">
-        <Text className="text-muted flex-1 text-sm">You blocked {name}.</Text>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
+      <View className={`justify-between ${nightRow}`}>
+        <Text className="text-foreground flex-1 text-[16px] font-bold">
+          You blocked {name}.
+        </Text>
+        <NightButton
+          label="Unblock"
           onPress={() =>
             void run(() => unblock({ userId }), `${name} unblocked`)
           }
-        >
-          <Text className="text-sm font-bold text-accent">Unblock</Text>
-        </Pressable>
+          size="sm"
+          tone="cream"
+        />
       </View>
     );
   }
@@ -117,16 +120,20 @@ export function PlayerSafetyActions({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: reported }}
+        className="min-h-[44px] justify-center px-2"
         disabled={reported}
-        hitSlop={8}
         onPress={confirmReport}
       >
-        <Text className="text-muted text-sm font-semibold">
+        <Text className="text-muted text-[15px] font-bold">
           {reported ? 'Reported' : 'Report'}
         </Text>
       </Pressable>
-      <Pressable accessibilityRole="button" hitSlop={8} onPress={confirmBlock}>
-        <Text className="text-muted text-sm font-semibold">Block</Text>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-[44px] justify-center px-2"
+        onPress={confirmBlock}
+      >
+        <Text className="text-muted text-[15px] font-bold">Block</Text>
       </Pressable>
     </View>
   );

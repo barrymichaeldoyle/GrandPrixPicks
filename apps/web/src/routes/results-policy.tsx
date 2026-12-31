@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
-import { ArrowRight, Flag, TimerReset } from 'lucide-react';
 
 import { Button } from '@/components/Button/Button';
-import { PageHeader } from '@/components/PageHeader';
+import { QuestionList } from '@/components/reading/QuestionList';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingHeader } from '@/components/reading/ReadingHeader';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
 
 const faqs = [
@@ -122,7 +124,6 @@ export const Route = createFileRoute('/results-policy')({
 
 const sessionRules = [
   {
-    icon: TimerReset,
     session: 'Qualifying & Sprint Qualifying',
     rule: 'Use the classification, not the grid',
     detail:
@@ -132,7 +133,6 @@ const sessionRules = [
       'A qualifying disqualification or deleted lap time can change the qualifying classification. We use the revised order.',
   },
   {
-    icon: Flag,
     session: 'Race & Sprint',
     rule: 'Use the final official classification',
     detail:
@@ -140,6 +140,25 @@ const sessionRules = [
     noteLabel: 'What does not change it',
     exception:
       'Fines and licence penalty points do not change the classification, so they do not change your score.',
+  },
+] as const;
+
+const COPY = 'gpp-reading-copy mt-3 space-y-3';
+
+const RETIREMENTS = [
+  {
+    term: 'DNF, DSQ or NC',
+    detail:
+      'The driver is still ordered in the official classification. We use that order for Top 5 and Head-to-Head scoring. NC means not classified, usually too few laps completed to be ranked.',
+  },
+  {
+    term: 'One DNS',
+    detail: 'In a team-mate matchup, the driver who started wins.',
+  },
+  {
+    term: 'Both DNS',
+    detail:
+      'The matchup is void and removed from the available H2H points for that session.',
   },
 ] as const;
 
@@ -163,292 +182,215 @@ const timeline = [
 
 function ResultsPolicyPage() {
   return (
-    <div className="min-h-screen bg-page">
-      <div className="mx-auto max-w-5xl px-4 py-6">
-        <PageHeader
-          title="How results and penalties are scored"
-          subtitle="Your picks are scored against the official classification for each session. If that classification changes, we update the scores."
-          actions={
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="sm" rightIcon={ArrowRight}>
-                <Link to="/races">Make your picks</Link>
-              </Button>
-              <Button asChild size="sm" variant="secondary">
-                <Link to="/how-to-play">How scoring works</Link>
-              </Button>
-            </div>
-          }
-        />
-
-        <p className="-mt-6 mb-8 text-xs text-text-muted">
+    <div className="min-h-screen">
+      <ReadingHeader
+        title="How results and penalties are scored"
+        actions={
+          <>
+            <Button asChild size="md">
+              <Link to="/races">Make your picks</Link>
+            </Button>
+            <Button asChild size="md" variant="secondary">
+              <Link to="/how-to-play">How scoring works</Link>
+            </Button>
+          </>
+        }
+      >
+        <p>
+          Your picks are scored against the official classification for each
+          session. If that classification changes, we update the scores.
+        </p>
+        <p className="mt-3 text-sm text-text-soft">
           Last updated{' '}
           <time dateTime={POLICY_LAST_UPDATED}>
             {POLICY_LAST_UPDATED_LABEL}
           </time>
         </p>
+      </ReadingHeader>
 
-        <section
-          aria-labelledby="principle-heading"
-          className="border-y border-border py-10 sm:py-14"
-        >
-          <h2
-            id="principle-heading"
-            className="font-title text-2xl font-semibold text-text"
-          >
+      <ReadingSurface className="max-w-3xl space-y-14">
+        <section aria-labelledby="principle-heading">
+          <h2 id="principle-heading" className={READING_HEADING}>
             The published classification is the result
           </h2>
-          <div className="mt-4 max-w-3xl border-l-2 border-accent pl-4 text-base leading-7 text-text-muted">
+          <div className={COPY}>
             <p>
               We do not score the starting grid or the order at the chequered
               flag. We score the official classification published for that
               session.
             </p>
-            <p className="mt-3 font-semibold text-text">
+            <p className="font-bold text-rd-head">
               When the official classification changes, our scores change with
               it.
             </p>
           </div>
         </section>
 
-        <section
-          aria-labelledby="sessions-heading"
-          className="border-b border-border py-10 sm:py-14"
-        >
-          <div className="mb-8 max-w-3xl">
-            <h2
-              id="sessions-heading"
-              className="font-title text-2xl font-semibold text-text"
-            >
-              Which result we use
-            </h2>
-            <p className="mt-2 text-base leading-7 text-text-muted">
+        <section aria-labelledby="sessions-heading">
+          <h2 id="sessions-heading" className={READING_HEADING}>
+            Which result we use
+          </h2>
+          <div className={COPY}>
+            <p>
               The key distinction is whether a penalty changes the
               classification for the session being scored.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2">
-            {sessionRules.map((row, index) => (
-              <div
-                key={row.session}
-                className={
-                  index === 0
-                    ? 'border-t border-border py-6 sm:pr-8'
-                    : 'border-t border-border py-6 sm:border-l sm:pl-8'
-                }
-              >
-                <div className="flex items-start gap-3">
-                  <row.icon
-                    className="mt-1 h-5 w-5 shrink-0 text-accent"
-                    aria-hidden
-                  />
-                  <div className="min-w-0">
-                    <h3 className="font-title text-lg font-semibold text-text">
-                      {row.session}
-                    </h3>
-                    <p className="mt-1 text-sm font-semibold text-accent">
-                      {row.rule}
-                    </p>
-                  </div>
+          <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {sessionRules.map((row) => (
+              <div key={row.session}>
+                <h3 className="text-xl leading-tight font-black">
+                  {row.session}
+                </h3>
+                <p className="mt-1 font-bold text-rd-soft">{row.rule}</p>
+                <div className={COPY}>
+                  <p>{row.detail}</p>
+                  <p>
+                    <strong className="text-rd-head">{row.noteLabel}: </strong>
+                    {row.exception}
+                  </p>
                 </div>
-                <p className="gpp-reading-copy mt-5 text-text-muted">
-                  {row.detail}
-                </p>
-                <p className="gpp-reading-copy mt-4 border-l-2 border-warning/60 pl-3 text-text-muted">
-                  <span className="font-semibold text-text">
-                    {row.noteLabel}:{' '}
-                  </span>
-                  {row.exception}
-                </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 border-t border-border-strong pt-8 sm:mt-8 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-8">
-            <h3 className="font-title text-base font-semibold text-text">
-              One penalty, two different results
-            </h3>
-            <div className="mt-3 sm:mt-0">
-              <p className="gpp-reading-copy max-w-3xl text-text-muted">
-                A driver qualifies P2 and picks up a five-place grid penalty for
-                a gearbox change. The next day, they finish P4 but receive a
-                ten-second penalty and are classified P6.
-              </p>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                <li className="gpp-reading-copy border-t border-border pt-3 text-text-muted">
-                  <span className="mb-1 block font-semibold text-accent">
-                    Qualifying · P2
-                  </span>
-                  The grid drop does not change the qualifying classification.
-                </li>
-                <li className="gpp-reading-copy border-t border-border pt-3 text-text-muted">
-                  <span className="mb-1 block font-semibold text-accent">
-                    Race · P6
-                  </span>
-                  The time penalty does change the race classification.
-                </li>
-              </ul>
-            </div>
+          <h3 className="mt-10 text-xl leading-tight font-black">
+            One penalty, two different results
+          </h3>
+          <div className={COPY}>
+            <p>
+              A driver qualifies P2 and picks up a five-place grid penalty for a
+              gearbox change. The next day, they finish P4 but receive a
+              ten-second penalty and are classified P6.
+            </p>
           </div>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+            <li className="gpp-reading-copy">
+              <span className="block text-3xl leading-none font-black text-rd-head">
+                P2
+              </span>
+              <span className="mt-1.5 block font-bold text-rd-head">
+                Qualifying
+              </span>
+              The grid drop does not change the qualifying classification.
+            </li>
+            <li className="gpp-reading-copy">
+              <span className="block text-3xl leading-none font-black text-rd-head">
+                P6
+              </span>
+              <span className="mt-1.5 block font-bold text-rd-head">Race</span>
+              The time penalty does change the race classification.
+            </li>
+          </ul>
         </section>
 
-        <section
-          aria-labelledby="retirements-heading"
-          className="border-b border-border py-10 sm:py-14"
-        >
-          <div className="max-w-3xl">
-            <h2
-              id="retirements-heading"
-              className="font-title text-2xl font-semibold text-text"
-            >
-              DNF, DNS and DSQ
-            </h2>
-            <dl className="mt-5 divide-y divide-border border-y border-border">
-              <div className="py-4 sm:grid sm:grid-cols-[7rem_1fr] sm:gap-5">
-                <dt className="font-semibold text-text">DNF, DSQ or NC</dt>
-                <dd className="gpp-reading-copy mt-1 text-text-muted sm:mt-0">
-                  The driver is still ordered in the official classification. We
-                  use that order for Top 5 and Head-to-Head scoring. NC means
-                  not classified, usually too few laps completed to be ranked.
-                </dd>
+        <section aria-labelledby="retirements-heading">
+          <h2 id="retirements-heading" className={READING_HEADING}>
+            DNF, DNS and DSQ
+          </h2>
+          <dl className="mt-5 space-y-4">
+            {RETIREMENTS.map((row) => (
+              <div
+                key={row.term}
+                className="sm:grid sm:grid-cols-[9rem_1fr] sm:gap-5"
+              >
+                <dt className="font-black text-rd-head">{row.term}</dt>
+                <dd className="gpp-reading-copy">{row.detail}</dd>
               </div>
-              <div className="py-4 sm:grid sm:grid-cols-[7rem_1fr] sm:gap-5">
-                <dt className="font-semibold text-text">One DNS</dt>
-                <dd className="gpp-reading-copy mt-1 text-text-muted sm:mt-0">
-                  In a team-mate matchup, the driver who started wins.
-                </dd>
-              </div>
-              <div className="py-4 sm:grid sm:grid-cols-[7rem_1fr] sm:gap-5">
-                <dt className="font-semibold text-text">Both DNS</dt>
-                <dd className="gpp-reading-copy mt-1 text-text-muted sm:mt-0">
-                  The matchup is void and removed from the available H2H points
-                  for that session.
-                </dd>
-              </div>
-            </dl>
-            <p className="gpp-reading-copy mt-4 text-text-muted">
+            ))}
+          </dl>
+          <div className={COPY}>
+            <p>
               These labels are shown on the result instead of a finishing
               position.
             </p>
           </div>
         </section>
 
-        <section
-          aria-labelledby="timeline-heading"
-          className="border-b border-border py-10 sm:py-14"
-        >
-          <div className="mb-8 max-w-3xl">
-            <h2
-              id="timeline-heading"
-              className="font-title text-2xl font-semibold text-text"
-            >
-              After a session ends
-            </h2>
-            <p className="mt-2 text-base leading-7 text-text-muted">
+        <section aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading" className={READING_HEADING}>
+            After a session ends
+          </h2>
+          <div className={COPY}>
+            <p>
               Early points are provisional. This is what happens if the
               classification changes later.
             </p>
           </div>
-
-          <ol className="grid gap-4 sm:grid-cols-3">
+          <ol className="mt-6 space-y-6">
             {timeline.map((step, index) => (
-              <li key={step.title} className="border-t-2 border-accent/50 pt-4">
-                <h3 className="flex items-baseline gap-3 font-semibold text-text">
-                  <span className="font-title gpp-mono text-xs font-semibold text-accent">
-                    0{index + 1}
-                  </span>
-                  {step.title}
-                </h3>
-                <p className="gpp-reading-copy mt-1.5 text-text-muted">
-                  {step.detail}
-                </p>
+              <li key={step.title} className="flex gap-4">
+                <span
+                  aria-hidden
+                  className="night-ball size-10 bg-button-accent text-lg"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg leading-10 font-bold">{step.title}</h3>
+                  <p className="gpp-reading-copy">{step.detail}</p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section
-          aria-labelledby="fairness-heading"
-          className="border-b border-border py-10 sm:py-14"
-        >
-          <div className="max-w-3xl">
-            <h2
-              id="fairness-heading"
-              className="font-title text-2xl font-semibold text-text"
-            >
-              The same correction applies to everyone
-            </h2>
-            <div className="gpp-reading-copy mt-4 space-y-4 text-text-muted">
-              <p>
-                We rescore the full session for every player. Points may go up,
-                go down or stay the same. Leaderboards and season standings are
-                then recalculated.
-              </p>
-              <p>
-                Your original picks stay locked. An amendment never reopens a
-                session or lets anyone edit a prediction.
+        <section aria-labelledby="fairness-heading">
+          <h2 id="fairness-heading" className={READING_HEADING}>
+            The same correction applies to everyone
+          </h2>
+          <div className={COPY}>
+            <p>
+              We rescore the full session for every player. Points may go up, go
+              down or stay the same. Leaderboards and season standings are then
+              recalculated.
+            </p>
+            <p>
+              Your original picks stay locked. An amendment never reopens a
+              session or lets anyone edit a prediction.
+            </p>
+          </div>
+          <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-bold">Official amendment</h3>
+              <p className="gpp-reading-copy mt-1">
+                The real-world classification changed. We add a note to the
+                session and notify you if your points changed.
               </p>
             </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="border border-border p-4">
-                <h3 className="font-semibold text-text">Official amendment</h3>
-                <p className="gpp-reading-copy mt-1 text-text-muted">
-                  The real-world classification changed. We add a note to the
-                  session and notify you if your points changed.
-                </p>
-              </div>
-              <div className="border border-border p-4">
-                <h3 className="font-semibold text-text">Data correction</h3>
-                <p className="gpp-reading-copy mt-1 text-text-muted">
-                  Our entry did not match the classification already published.
-                  We fix and rescore it without an amendment notification.
-                </p>
-              </div>
+            <div>
+              <h3 className="text-lg font-bold">Data correction</h3>
+              <p className="gpp-reading-copy mt-1">
+                Our entry did not match the classification already published. We
+                fix and rescore it without an amendment notification.
+              </p>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="faq-heading" className="py-10 sm:py-14">
-          <h2
-            id="faq-heading"
-            className="font-title text-2xl font-semibold text-text"
-          >
-            Common questions
-          </h2>
-          <dl className="mt-7 border-t border-border">
-            {faqs.map((faq) => (
-              <div
-                key={faq.question}
-                className="border-b border-border py-5 sm:grid sm:grid-cols-[1fr_1.4fr] sm:gap-8"
-              >
-                <dt className="font-semibold text-text">{faq.question}</dt>
-                <dd className="gpp-reading-copy mt-2 text-text-muted sm:mt-0">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <QuestionList
+          id="faq-heading"
+          heading="Common questions"
+          items={faqs}
+        />
+      </ReadingSurface>
 
-        <section className="rounded-xl border border-accent/25 bg-accent-muted/20 p-6 text-center sm:p-8">
-          <Flag className="mx-auto mb-3 h-7 w-7 text-accent" aria-hidden />
-          <h2 className="font-title text-2xl font-semibold text-text">
-            Spotted a result that looks wrong?
-          </h2>
-          <p className="gpp-reading-copy mx-auto mt-2 max-w-xl text-text-muted">
-            If a session does not match the official classification, tell us and
-            we will check it against the FIA result and amend it if needed.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Button asChild size="sm" rightIcon={ArrowRight}>
-              <Link to="/support">Contact support</Link>
-            </Button>
-            <Button asChild size="sm" variant="secondary">
-              <Link to="/how-to-play">How to play</Link>
-            </Button>
-          </div>
-        </section>
-      </div>
+      <section className="px-4 py-12 text-center">
+        <h2 className="gpp-display-h2">Spotted a result that looks wrong?</h2>
+        <p className="gpp-reading-copy mx-auto mt-3 max-w-xl text-text">
+          If a session does not match the official classification, tell us and
+          we will check it against the FIA result and amend it if needed.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Button asChild size="lg">
+            <Link to="/support">Contact support</Link>
+          </Button>
+          <Button asChild size="md" variant="secondary">
+            <Link to="/how-to-play">How to play</Link>
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }

@@ -13,13 +13,13 @@ export function RaceStatusHeader({
   onRestore: () => void;
 }) {
   return (
-    <div className="mb-6 rounded-xl border border-slate-700 bg-slate-800/50 p-4 sm:p-6">
+    <div className="mb-6 rounded-sm bg-row p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="text-sm font-medium text-slate-500">
+          <span className="text-sm font-medium text-text-muted">
             Round {race.round} - {race.season}
           </span>
-          <h1 className="mt-1 text-2xl font-bold text-white">{race.name}</h1>
+          <h1 className="night-title mt-1">{race.name}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -30,7 +30,7 @@ export function RaceStatusHeader({
                   ? 'bg-amber-500/20 text-amber-400'
                   : race.status === 'cancelled'
                     ? 'bg-red-500/20 text-red-400'
-                    : 'bg-slate-500/20 text-slate-400'
+                    : 'bg-surface-hover text-text-muted'
             }`}
           >
             {race.status === 'cancelled' ? 'Called Off' : race.status}
@@ -41,7 +41,7 @@ export function RaceStatusHeader({
               <button
                 onClick={onRestore}
                 disabled={isCancelling}
-                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCancelling ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -54,7 +54,7 @@ export function RaceStatusHeader({
               <button
                 onClick={onCancel}
                 disabled={isCancelling}
-                className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCancelling ? (
                   <Loader2 size={14} className="animate-spin" />

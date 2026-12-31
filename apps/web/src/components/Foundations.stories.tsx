@@ -256,15 +256,13 @@ export const Typography: Story = {
   render: () => (
     <div className="p-6">
       <p className="mb-8 max-w-2xl text-sm text-text-muted">
-        Archivo carries everything that is words, at weights 300 to 600. IBM
-        Plex Mono carries everything that is a figure: positions, times, scores,
-        gaps. Nothing is heavier than semibold, because nothing should outweigh
-        a primary button.
+        Rubik carries everything: 400 to 500 for reading, 700 for labels, 900
+        for titles, buttons and figures. Figures are tabular.
       </p>
 
       <Section
         label="Title face"
-        note="Archivo, via --font-title (an alias of --font-ui). h1 and h2 pick this up automatically."
+        note="Rubik at 900. h1 and h2 pick this up automatically."
       >
         <div className="space-y-3">
           <h1 className="text-4xl text-text">Grand Prix Picks</h1>
@@ -273,7 +271,7 @@ export const Typography: Story = {
         </div>
       </Section>
 
-      <Section label="Body scale" note="Archivo, via --font-ui">
+      <Section label="Body scale" note="Rubik, via --font-ui">
         {(
           [
             ['text-xs', 'Timestamps and metadata'],

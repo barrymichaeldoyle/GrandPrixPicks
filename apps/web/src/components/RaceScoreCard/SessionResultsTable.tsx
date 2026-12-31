@@ -92,7 +92,7 @@ export function SessionResultsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg rounded-t-none border border-border bg-surface">
+    <div className="night-panel overflow-hidden">
       <table className="w-full">
         <thead>
           <tr className="border-b border-border text-sm">
@@ -122,7 +122,7 @@ export function SessionResultsTable({
             return (
               <tr
                 key={entry.driverId}
-                className="border-b border-border bg-accent-muted/40 last:border-0"
+                className="border-b border-border bg-row last:border-0"
               >
                 <td className="px-2 py-1.5 text-text-muted sm:px-4 sm:py-2">
                   P{entry.position}
@@ -205,12 +205,12 @@ export function SessionResultsTable({
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border bg-surface-muted/20 p-3 sm:p-4">
+            <div className="border-t border-border p-3 sm:p-4">
               <div className="grid gap-x-3 md:grid-cols-2">
                 {remainingColumns.map((column, index) => (
                   <table
                     key={index}
-                    className={`w-full overflow-hidden border border-border/80 bg-surface ${
+                    className={`w-full overflow-hidden border border-border bg-row ${
                       index === 0
                         ? 'rounded-t-lg md:rounded-lg'
                         : 'rounded-b-lg border-t-0 md:rounded-lg md:border-t'

@@ -9,6 +9,7 @@ import {
 } from '@grandprixpicks/shared/startLights';
 import { colors } from '@grandprixpicks/shared/tokens';
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -21,8 +22,12 @@ import { api } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { announcedAtFromStatus } from '../../lib/seasonPicks';
 import { useMobileConfig } from '../../providers/mobile-config';
-import { useTypography } from '../../theme/typography';
+import { useLayoutClass } from '../../lib/useLayoutClass';
+import { useSignInSheet } from '../../lib/useSignInSheet';
 import { Text, View } from '../../tw';
+import { NightButton } from '../night/NightButton';
+import { GuestSeasonPicks } from './GuestSeasonPicks';
+import { HeroCircuit, HeroPill, HeroTitle } from './HomeHero';
 
 /** A beat of darkness, then one pod per second, as a real start runs. */
 const FIRST_LIGHT_MS = 1000;
@@ -40,18 +45,28 @@ export function startLightsDue(now: number): boolean {
 }
 
 /**
- * Home between seasons: web's off-season landing hero
- * (`apps/web/src/routes/-home/OffSeasonHero.tsx`) for the app. Five lights,
- * one per milestone on the way to round 1 (`startLights` in
+ * Home between seasons, set like a race weekend: round 1's name, the days
+ * left, its circuit and one thing to do. Over it hang the start lights, one
+ * per milestone on the way to round 1 (`startLights` in
  * `@grandprixpicks/shared/startLights`), red once passed and switched on one
- * per second when Home opens; then the count to round 1 and where season
- * picks stand. The finished season's card sits under it.
+ * per second when Home opens.
  */
-export function StartLights() {
+export function StartLights({
+  signedIn,
+  seasonPicks,
+}: {
+  signedIn: boolean;
+  /** A signed-in player's season picks: the button, or what they picked. */
+  seasonPicks?: ReactNode;
+}) {
   // Read once per mount: the lights and the day count move at most daily.
   const [now] = useState(() => Date.now());
-  const { titleFontFamily } = useTypography();
+
   const opener = NEXT_SEASON_OPENER;
+  const openSignIn = useSignInSheet();
+  const layout = useLayoutClass();
+  const inlineSignIn = !signedIn && layout !== 'expanded';
+
   // The announcement is the backend's (the bundle's switch only moves with a
   // store release), so guests ask too: the gantry is theirs as well.
   const { convexEnabled } = useMobileConfig();
@@ -60,22 +75,13 @@ export function StartLights() {
   );
   const lights = startLights(now, opener.season, opener, announcedAt);
   const days = daysUntilRaceDay(opener.raceDate, now);
-  const sentence = seasonPicksSentence(
-    seasonPicksPhase(now, opener.season, announcedAt),
-    opener.season,
-  );
-  const raceDay = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(raceDayAt(opener.raceDate))
-    .replace(',', '');
+  const phase = seasonPicksPhase(now, opener.season, announcedAt);
+  const soon =
+    phase?.phase === 'soon' ? seasonPicksSentence(phase, opener.season) : null;
   let litOrder = 0;
 
   return (
-    <View className="border-b border-border bg-page px-4 pt-6 pb-6">
+    <View className="gap-4 pt-4">
       <View
         accessible
         accessibilityLabel={`On the way to ${opener.season}: ${lights
@@ -86,7 +92,7 @@ export function StartLights() {
               }`,
           )
           .join('. ')}`}
-        className="flex-row justify-center gap-2"
+        className="flex-row justify-center gap-1.5"
       >
         {lights.map((light) => (
           <Pod
@@ -97,59 +103,48 @@ export function StartLights() {
         ))}
       </View>
 
-      <Text
-        accessibilityRole="header"
-        className="text-foreground mt-6 text-center text-4xl leading-tight"
-        maxFontSizeMultiplier={1.4}
-        style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
-      >
-        {'Lights out in '}
-        <Text className="text-accent">
-          {days} {days === 1 ? 'day' : 'days'}
-        </Text>
-      </Text>
+      <View className="gap-1">
+        <HeroTitle>{opener.name}</HeroTitle>
+        <HeroPill raceSlug={opener.slug}>
+          {`${days} ${days === 1 ? 'day' : 'days'}`}
+        </HeroPill>
+      </View>
 
-      <Text className="text-muted mt-3 text-center text-sm leading-5">
-        {sentence ? (
-          <>
-            <Text className="text-foreground">{sentence.lead}</Text>
-            {`${sentence.rest} `}
-          </>
-        ) : (
-          `Predict the F1 Top 5 in ${opener.season}. `
-        )}
-        {'Round 1 is the '}
-        <Text className="text-foreground">{opener.name} Grand Prix</Text>
-        {' on '}
-        <Text className="text-foreground">{raceDay}</Text>.
-      </Text>
+      <HeroCircuit maxHeight={260} raceSlug={opener.slug} />
+
+      {seasonPicks}
+      {soon ? (
+        <Text className="text-foreground text-center text-[17px] font-bold">
+          {soon.lead}
+        </Text>
+      ) : null}
+      {!signedIn && phase?.phase === 'open' ? (
+        <GuestSeasonPicks locks={phase.locks} season={opener.season} />
+      ) : null}
+      {inlineSignIn ? (
+        <NightButton
+          label={
+            phase?.phase === 'open' ? 'Sign in' : 'Sign in or create an account'
+          }
+          onPress={openSignIn}
+          size={phase?.phase === 'open' ? 'md' : 'lg'}
+          tone={phase?.phase === 'open' ? 'dark' : 'yellow'}
+        />
+      ) : null}
     </View>
   );
 }
 
 function Pod({ light, order }: { light: StartLight; order: number }) {
-  const { numeralFontFamily } = useTypography();
   return (
-    <View className="w-16 items-center">
-      <View className="gap-1.5 rounded-lg border border-border bg-surface-sunken p-1.5">
-        <Bulb lit={light.lit} order={order} />
-        <Bulb lit={light.lit} order={order} />
-      </View>
-      <Text
-        className={`mt-2 text-center text-[10px] leading-tight ${
-          light.lit ? 'text-foreground' : 'text-muted'
-        }`}
-        maxFontSizeMultiplier={1.3}
-        style={numeralFontFamily ? { fontFamily: numeralFontFamily } : null}
-      >
-        {light.label}
-        {light.date ? `\n${light.date}` : ''}
-      </Text>
+    <View className="gap-1.5 rounded-[14px] border-4 border-ink bg-panel-deep p-1.5">
+      <Bulb lit={light.lit} order={order} />
+      <Bulb lit={light.lit} order={order} />
     </View>
   );
 }
 
-const BULB = 30;
+const BULB = 26;
 
 function Bulb({ lit, order }: { lit: boolean; order: number }) {
   const reduceMotion = useReducedMotion();
@@ -175,7 +170,10 @@ function Bulb({ lit, order }: { lit: boolean; order: number }) {
         width: BULB,
         height: BULB,
         borderRadius: BULB / 2,
-        backgroundColor: colors.surfaceHover,
+        backgroundColor: colors.panel,
+        borderColor: colors.ink,
+        borderWidth: 3,
+        overflow: 'hidden',
       }}
     >
       {lit ? (
@@ -184,26 +182,11 @@ function Bulb({ lit, order }: { lit: boolean; order: number }) {
             {
               position: 'absolute',
               inset: 0,
-              borderRadius: BULB / 2,
               backgroundColor: colors.startLight,
-              boxShadow: `0 0 14px 2px ${colors.startLight}99`,
             },
             glow,
           ]}
-        >
-          {/* The lens catching the light, up and to the left. */}
-          <View
-            style={{
-              position: 'absolute',
-              top: BULB * 0.18,
-              left: BULB * 0.22,
-              width: BULB * 0.3,
-              height: BULB * 0.3,
-              borderRadius: BULB * 0.15,
-              backgroundColor: 'rgba(255,255,255,0.35)',
-            }}
-          />
-        </Animated.View>
+        />
       ) : null}
     </View>
   );

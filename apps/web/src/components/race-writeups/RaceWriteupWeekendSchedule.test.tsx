@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { hydrateRoot } from 'react-dom/client';
@@ -8,6 +9,16 @@ import { resetSessionTimeView } from '@/lib/sessionTimeView';
 
 import { RaceWriteupWeekendSchedule } from './RaceWriteupWeekendSchedule';
 
+// The amendment note reads the viewer's date settings, and links to the policy.
+vi.mock('@/lib/useUserDateFormat', () => ({
+  useUserDateFormat: () => ({ formatDate: () => 'Sun 6 Dec' }),
+}));
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to }: { children: ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}));
+
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -16,7 +27,69 @@ import { RaceWriteupWeekendSchedule } from './RaceWriteupWeekendSchedule';
 const DEVICE_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const FOREIGN_ZONE = DEVICE_ZONE === 'Asia/Tokyo' ? 'UTC' : 'Asia/Tokyo';
 
+/** The yellow row: the next session whose picks lock. */
+function nextRows(html: string) {
+  const el = document.createElement('div');
+  el.innerHTML = html;
+  return [...el.querySelectorAll('li.night-you')].map(
+    (row) => row.querySelector('span > span')?.textContent,
+  );
+}
+
+const FIELD = Array.from({ length: 22 }, (_, index) => ({
+  code: `D${index + 1}`,
+  displayName: `Driver ${index + 1}`,
+  team: 'Ferrari',
+  status: index === 21 ? ('dnf' as const) : null,
+}));
+
 describe('RaceWriteupWeekendSchedule', () => {
+  it('server-renders the whole classification behind a closed row', () => {
+    const el = document.createElement('div');
+    el.innerHTML = renderToStaticMarkup(
+      <RaceWriteupWeekendSchedule
+        race={{ qualiStartAt: 100, raceStartAt: 200 }}
+        timeZone="UTC"
+        timeZoneLabel="Track time"
+        outcomes={[
+          {
+            startsAt: 200,
+            live: false,
+            order: FIELD,
+            amendment: { note: 'Driver 3 was demoted.', amendedAt: 300 },
+          },
+        ]}
+      />,
+    );
+    const button = el.querySelector('li button')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.textContent).toContain(
+      'Top three: Driver 1, Driver 2, Driver 3',
+    );
+    // Closed, not absent: a crawler must not index a 22-car result as three.
+    const panel = el.querySelector<HTMLElement>(
+      `[id="${button.getAttribute('aria-controls')}"]`,
+    )!;
+    expect(panel.hidden).toBe(true);
+    expect(panel.querySelectorAll('ol li')).toHaveLength(22);
+    expect(panel.textContent).toContain('Did not finish: Driver 22');
+    expect(panel.textContent).toContain('Driver 3 was demoted.');
+  });
+
+  it('shows a running session as live, with nothing to open', () => {
+    const html = renderToStaticMarkup(
+      <RaceWriteupWeekendSchedule
+        race={{ raceStartAt: 200 }}
+        timeZone="UTC"
+        timeZoneLabel="Track time"
+        outcomes={[{ startsAt: 200, live: true, order: FIELD }]}
+      />,
+    );
+    expect(html).toContain('>Live<');
+    expect(html).toContain('Running order');
+    expect(html).not.toContain('aria-expanded');
+  });
+
   it('shows the sprint sessions instead of unused practice slots', () => {
     const html = renderToStaticMarkup(
       <RaceWriteupWeekendSchedule
@@ -34,11 +107,11 @@ describe('RaceWriteupWeekendSchedule', () => {
     );
 
     expect(html).toContain('Sprint Qualifying');
-    expect(html).toContain('>Sprint</dt>');
     const el = document.createElement('div');
     el.innerHTML = html;
-    expect(el.textContent).toContain('Fri 9 Oct, 20:30');
-    expect(el.textContent).toContain('Sat 10 Oct, 17:00');
+    const rows = [...el.querySelectorAll('li')].map((row) => row.textContent);
+    expect(rows[1]).toBe('Sprint Qualifying Fri 9 Oct20:30');
+    expect(rows[2]).toBe('Sprint Sat 10 Oct17:00');
     expect(html).not.toContain('Practice 2');
     expect(html).not.toContain('Practice 3');
     expect(html).not.toContain('To be confirmed');
@@ -82,10 +155,7 @@ describe('RaceWriteupWeekendSchedule', () => {
       />,
     );
 
-    expect(html).toMatch(/Qualifying<span[^>]*>Next lock</);
-    expect(html).toMatch(/Grand Prix<span[^>]*>Picks</);
-    expect(html).not.toMatch(/Practice 1<span/);
-    expect(html.match(/Next lock/g)).toHaveLength(1);
+    expect(nextRows(html)).toEqual(['Qualifying, next lock']);
   });
 
   it('moves the highlight at the pick deadline even before the session starts', () => {
@@ -98,8 +168,7 @@ describe('RaceWriteupWeekendSchedule', () => {
         now={100}
       />,
     );
-    expect(html).toMatch(/Grand Prix<span[^>]*>Next lock</);
-    expect(html).not.toMatch(/Qualifying<span/);
+    expect(nextRows(html)).toEqual(['Grand Prix, next lock']);
   });
 
   it('server-renders track time only, so a cached page carries nobody’s zone', () => {
@@ -113,7 +182,7 @@ describe('RaceWriteupWeekendSchedule', () => {
 
     const el = document.createElement('div');
     el.innerHTML = html;
-    expect(el.textContent).toContain('Sun 13 Sept, 15:00');
+    expect(el.textContent).toContain('Sun 13 Sept15:00');
     // The toggle is in the cached markup, because taking up its width only
     // after hydration would shift the whole card. What is not in the markup is
     // any reader's zone: track time is what the server can honestly render.
@@ -164,11 +233,9 @@ describe('RaceWriteupWeekendSchedule', () => {
         (button) => button.textContent === 'My time',
       );
       expect(myTime?.getAttribute('aria-pressed')).toBe('true');
-      expect([...el.querySelectorAll('dd')].at(-1)?.textContent).toBe(
+      expect(el.querySelectorAll('time')).toHaveLength(1);
+      expect(el.querySelector('time')?.textContent).toBe(
         new Intl.DateTimeFormat('en-GB', {
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
           hour: '2-digit',
           minute: '2-digit',
           hour12: false,
@@ -190,7 +257,7 @@ describe('RaceWriteupWeekendSchedule', () => {
     it('switches to track time on request and saves the choice', () => {
       const el = render(FOREIGN_ZONE);
       function raceTime() {
-        return [...el.querySelectorAll('dd')].at(-1)?.textContent;
+        return el.querySelector('time')?.textContent;
       }
       const viewerTime = raceTime();
 

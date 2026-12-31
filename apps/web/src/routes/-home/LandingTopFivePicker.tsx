@@ -22,7 +22,7 @@ export function LandingTopFivePicker({
   continueLabel = 'Add team-mate picks',
   onSaveIntent,
   showSave = false,
-  hidePicksHeading = false,
+  inOverlay = false,
 }: {
   raceId: Id<'races'>;
   initialDrivers: Doc<'drivers'>[];
@@ -51,8 +51,8 @@ export function LandingTopFivePicker({
    * optional action. Off in the edit overlay, which is not a funnel step.
    */
   showSave?: boolean;
-  /** The focus overlay already supplies the Top 5 heading. */
-  hidePicksHeading?: boolean;
+  /** In the edit overlay, where the save status sits beside the picks. */
+  inOverlay?: boolean;
 }) {
   return (
     <PredictionForm
@@ -62,8 +62,8 @@ export function LandingTopFivePicker({
       suppressDraftRestoredNotice={suppressDraftRestoredNotice}
       analyticsSource="landing"
       mobileActionFirst
-      hidePicksHeading={hidePicksHeading}
-      inlineSaveStatus={hidePicksHeading}
+      hidePicksHeading
+      inlineSaveStatus={inOverlay}
       onComplete={onComplete}
       onCompletionStateChange={onCompletionStateChange}
       onPicksChange={onPicksChange}
@@ -78,7 +78,7 @@ export function LandingTopFivePicker({
           onContinue={onContinue}
           label={continueLabel}
           showSave={showSave}
-          showSaveStatus={!hidePicksHeading}
+          showSaveStatus={!inOverlay}
           onSave={() => {
             onSaveIntent?.();
             submit();
@@ -140,15 +140,13 @@ function TopFiveHandoff({
         saveState={saveState}
         showSaveStatus={false}
       >
-        {/* Stacked and full width: this sits in the narrow "Your picks"
-            column, where two buttons side by side broke "team-mate" across
-            lines. Until the Top 5 is complete the save button says what it
-            is waiting for, the same as the race page's. A greyed save
-            button read as a wall in front of an unfinished form. */}
+        {/* Until the Top 5 is complete the save button says what it is waiting
+            for, the same as the race page's. A greyed save button read as a
+            wall in front of an unfinished form. */}
         <div className="flex w-full flex-col gap-3">
           <Button
             variant="primary"
-            size="md"
+            size="lg"
             className="w-full"
             disabled={!complete}
             onClick={onSave}
@@ -177,7 +175,7 @@ function TopFiveHandoff({
           blank band under every unfinished picker; appearing on the
           visitor's own tap is not a layout shift. */}
       {complete ? (
-        <p className="mt-3 text-sm text-text-muted">
+        <p className="mt-3 text-center text-sm text-pretty text-text-muted">
           Free with an email. Scored after each session, up to 25 points.
           Team-mate picks are optional.
         </p>

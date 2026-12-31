@@ -7,7 +7,7 @@ export function ScoringPolicyNote({ className = '' }: { className?: string }) {
       <Link
         to="/results-policy"
         hash="sessions-heading"
-        className="gpp-touch-target font-semibold whitespace-nowrap text-text underline decoration-border-strong underline-offset-4 hover:text-accent"
+        className="gpp-touch-target night-link whitespace-nowrap"
       >
         How scoring works
       </Link>

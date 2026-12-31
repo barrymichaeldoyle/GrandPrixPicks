@@ -15,18 +15,18 @@ import {
   lastQualifyingPart,
 } from '@grandprixpicks/shared/sessionTiming';
 import { useEffect, useState } from 'react';
-import type { TextStyle } from 'react-native';
 
 import { api, type ConvexId } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
 import { captureAnalyticsEvent } from '../../lib/analytics';
+import { shortRaceName } from '../../lib/raceNames';
 import { displayTeamName } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
-import { useTypography } from '../../theme/typography';
 import { Modal, Pressable, ScrollView, Text, View } from '../../tw';
 import { DriverBadge } from '../ui/DriverBadge';
 import { FlagImage } from '../ui/FlagImage';
 import { Ionicons } from '../ui/Ionicons';
+import { NightTitle } from '../ui/Night';
 import { SegmentedTabs } from '../ui/SegmentedTabs';
 import { SheetSafeArea } from '../ui/SheetSafeArea';
 
@@ -79,16 +79,17 @@ type Row = {
   lap?: string;
 };
 
+const TABULAR = { fontVariant: ['tabular-nums' as const] };
+
 function joinDetail(parts: Array<string | null | undefined>): string {
-  return parts.filter(Boolean).join(' · ');
+  return parts.filter(Boolean).join(', ');
 }
 
 /**
  * The weekend's timing sheets: every published practice session, then sprint
  * qualifying, the sprint, qualifying and the race, one tab each.
  *
- * A driver the viewer picked wears the team fill, as a pick does everywhere
- * else. A session's own tab marks the picks made for it; a practice tab marks
+ * A driver the viewer picked has a yellow outline. A session's own tab marks the picks made for it; a practice tab marks
  * the picks for the first session of the weekend, the one practice is the form
  * guide for.
  *
@@ -177,12 +178,6 @@ export function PracticeResultsSheet({
     }
   }, [raceSlug, visible]);
 
-  const { numeralFontFamily } = useTypography();
-  const mono: TextStyle = {
-    fontVariant: ['tabular-nums'],
-    ...(numeralFontFamily ? { fontFamily: numeralFontFamily } : null),
-  };
-
   const picksForTab =
     (active && !isPractice(active)
       ? myPicks?.[active]
@@ -256,12 +251,10 @@ export function PracticeResultsSheet({
   }
 
   const title = active
-    ? `${
-        isPractice(active)
-          ? PRACTICE_SESSION_LABELS[active]
-          : SESSION_LABELS[active]
-      } results`
-    : 'Session results';
+    ? isPractice(active)
+      ? PRACTICE_SESSION_LABELS[active]
+      : SESSION_LABELS[active]
+    : 'Results';
 
   return (
     <Modal
@@ -272,17 +265,17 @@ export function PracticeResultsSheet({
     >
       <SheetSafeArea>
         <View className="flex-1 bg-page">
-          <View className="flex-row items-center justify-between border-b border-border px-4 py-4">
+          <View className="flex-row items-center justify-between px-4 pt-4 pb-3">
             <View className="flex-1 gap-1">
               {raceName ? (
                 <View className="flex-row items-center gap-2">
                   <FlagImage raceSlug={raceSlug} />
-                  <Text className="text-muted text-xs font-medium">
-                    {raceName}
+                  <Text className="text-foreground text-[16px] font-bold">
+                    {shortRaceName(raceName)}
                   </Text>
                 </View>
               ) : null}
-              <Text className="text-foreground text-xl font-bold">{title}</Text>
+              <NightTitle compact>{title}</NightTitle>
             </View>
             <Pressable
               accessibilityLabel="Close session results"
@@ -295,7 +288,7 @@ export function PracticeResultsSheet({
           </View>
           {/* One session has nothing to switch to, and the title names it. */}
           {active && tabs.length > 1 ? (
-            <View className="border-b border-border px-4 py-3">
+            <View className="px-4 pb-3">
               <SegmentedTabs
                 onChange={(tab) => {
                   setSelected(tab);
@@ -324,60 +317,54 @@ export function PracticeResultsSheet({
             contentInsetAdjustmentBehavior="automatic"
           >
             {rows.map((row, index) => (
-              <View key={row.key}>
-                {index > 0 ? <View className="h-px bg-border" /> : null}
-                <View className="flex-row items-center gap-3 py-3">
+              <View
+                className={`flex-row items-center gap-2.5 py-2.5 ${index > 0 ? 'border-t-[3px] border-ink' : ''}`}
+                key={row.key}
+              >
+                <Text
+                  className="text-foreground w-8 text-right text-[19px] font-black"
+                  maxFontSizeMultiplier={1.2}
+                  numberOfLines={1}
+                >
+                  {row.position}
+                </Text>
+                {/* Outlined in yellow when the viewer picked them. */}
+                <DriverBadge
+                  code={row.code}
+                  interactive={false}
+                  number={row.number}
+                  picked={row.pickedSlot !== undefined}
+                  size="md"
+                  team={row.team}
+                />
+                <View className="min-w-0 flex-1">
                   <Text
-                    className="text-muted w-7 text-xs font-semibold"
-                    style={mono}
+                    className="text-foreground text-[16px] font-bold"
+                    numberOfLines={1}
                   >
-                    P{row.position}
+                    {row.displayName}
+                    {row.isReserve ? (
+                      <Text className="text-muted font-normal"> Reserve</Text>
+                    ) : null}
                   </Text>
-                  {/* The same chip as the feed card and the race screen: the code
-                    on a sunken fill with the team's 3px bar, or the team fill
-                    for a driver the viewer picked. */}
-                  <DriverBadge
-                    code={row.code}
-                    fill="sunken"
-                    interactive={false}
-                    number={row.number}
-                    picked={row.pickedSlot !== undefined}
-                    size="md"
-                    team={row.team}
-                  />
-                  <View className="flex-1">
-                    <View className="flex-row items-center gap-1.5">
-                      <Text
-                        className="text-foreground flex-shrink text-sm"
-                        numberOfLines={1}
-                      >
-                        {row.displayName}
-                      </Text>
-                      {row.isReserve ? (
-                        <Text className="text-xs font-semibold text-accent">
-                          Reserve
-                        </Text>
-                      ) : null}
-                    </View>
-                    {row.detail ? (
-                      <Text className="text-muted text-xs" numberOfLines={1}>
-                        {row.detail}
-                      </Text>
-                    ) : null}
-                  </View>
-                  <View className="items-end">
-                    <Text
-                      className="text-foreground text-sm font-semibold"
-                      style={mono}
-                    >
-                      {row.figure}
+                  {row.detail ? (
+                    <Text className="text-muted text-[14px]" numberOfLines={1}>
+                      {row.detail}
                     </Text>
-                    {row.lap ? (
-                      <Text className="text-muted text-xs" style={mono}>
-                        {row.lap}
-                      </Text>
-                    ) : null}
-                  </View>
+                  ) : null}
+                </View>
+                <View className="items-end">
+                  <Text
+                    className="text-foreground text-[16px] font-bold"
+                    style={TABULAR}
+                  >
+                    {row.figure}
+                  </Text>
+                  {row.lap ? (
+                    <Text className="text-muted text-[14px]" style={TABULAR}>
+                      {row.lap}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             ))}

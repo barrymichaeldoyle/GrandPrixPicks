@@ -89,7 +89,7 @@ describe('DashboardPracticeCard', () => {
       'Free Practice 2',
       'Free Practice 1',
     ]);
-    expect(view.querySelector('.gpp-column-split')).not.toBeNull();
+    expect(view.querySelector('[data-column-split]')).not.toBeNull();
   });
 
   it('leads with FP3 when stacked and gives it the wide top row', () => {

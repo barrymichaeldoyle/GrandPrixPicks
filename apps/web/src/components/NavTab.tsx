@@ -51,16 +51,14 @@ function useIsNavTabActive({ to, exact }: Pick<AppNavTab, 'to' | 'exact'>) {
 }
 
 /**
- * The mobile bar mirrors the header tab but flips the active rule to the top
- * edge, since the bar sits against the bottom of the viewport and a bottom
- * border there would be off-screen behind the home indicator.
+ * The mobile bar is the header tab, sharing the width out evenly.
  */
 const BAR_TAB_BASE =
-  'flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-t-2 px-0.5 transition-colors min-[360px]:px-1';
+  'my-1 flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border-[3px] px-0.5 transition-colors';
 
-const BAR_TAB_CLASS = `${BAR_TAB_BASE} border-transparent text-text-muted duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset`;
+const BAR_TAB_CLASS = `${BAR_TAB_BASE} border-transparent text-text-muted duration-150 ease-out`;
 
-const BAR_TAB_ACTIVE_CLASS = `${BAR_TAB_BASE} border-accent text-accent`;
+const BAR_TAB_ACTIVE_CLASS = `${BAR_TAB_BASE} border-ink bg-text text-ink`;
 
 /**
  * Four tabs split the viewport, which leaves ~90px a tab on a 390px phone.
@@ -75,8 +73,7 @@ const BAR_TAB_ACTIVE_CLASS = `${BAR_TAB_BASE} border-accent text-accent`;
  * thing on the page that ignored a raised browser font size — the labels stayed
  * at 10px while everything around them grew.
  */
-const BAR_TAB_LABEL_CLASS =
-  'max-w-full truncate text-center text-xs font-medium';
+const BAR_TAB_LABEL_CLASS = 'max-w-full truncate text-center text-xs font-bold';
 
 export type NavTabVariant = 'header' | 'bar';
 
@@ -88,8 +85,7 @@ function navTabClass(variant: NavTabVariant, isActive: boolean) {
 }
 
 /**
- * One tab, either surface: icon over label, filled icon and accent underline
- * when active. `badge` is rendered against the icon rather than the tab so it
+ * One tab, either surface: icon over label, on a cream plate when active. `badge` is rendered against the icon rather than the tab so it
  * pins to the glyph and not to the label's wider box.
  */
 export function NavTab({
@@ -116,8 +112,8 @@ export function NavTab({
     >
       <span className={`${HEADER_NAV_TAB_ICON_CLASS} relative`}>
         <Icon
-          className={`h-5 w-5 shrink-0 ${isActive ? 'fill-current' : ''}`}
-          strokeWidth={isActive ? 0 : 1.75}
+          className="h-5 w-5 shrink-0"
+          strokeWidth={2.5}
           aria-hidden="true"
         />
         {badge}

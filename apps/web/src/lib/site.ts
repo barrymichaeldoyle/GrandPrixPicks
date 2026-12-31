@@ -11,7 +11,7 @@ export const siteConfig = {
   title: 'Grand Prix Picks',
   description: `Predict the top 5 finishers for each Formula 1 race and compete with friends throughout the ${CURRENT_SEASON} season.`,
   url: 'https://grandprixpicks.com',
-  themeColor: '#101113',
+  themeColor: '#1b1911',
   author: {
     name: 'Barry Michael Doyle',
     url: 'https://barrymichaeldoyle.com',
@@ -58,7 +58,7 @@ const ogBaseUrl =
   siteConfig.url;
 
 /** Temporary shared OG image until per-page variants are finalized. */
-export const defaultOgImage = `${ogBaseUrl}/og-default.png?v=20260731`;
+export const defaultOgImage = `${ogBaseUrl}/og-default.png?v=20261231`;
 
 /**
  * Absolute URL for the site's own OG card, rendered against the next race.

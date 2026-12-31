@@ -34,6 +34,8 @@ export type FeedEvent = {
   username?: string;
   displayName?: string;
   avatarUrl?: string;
+  helmetColor?: string;
+  carColor?: string;
   // score_published
   raceId?: Id<'races'>;
   sessionType?: string;

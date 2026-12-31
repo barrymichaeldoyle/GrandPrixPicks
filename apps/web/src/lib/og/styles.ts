@@ -1,4 +1,4 @@
-import { colors as tokens } from '@grandprixpicks/shared/tokens';
+import { colors as tokens, readingColors } from '@grandprixpicks/shared/tokens';
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
@@ -40,6 +40,11 @@ export const colors = {
   textOnAccent: tokens.textOnAccent,
   text: tokens.text,
   textMuted: tokens.textMuted,
+  ink: tokens.ink,
+  row: tokens.row,
+  glow: tokens.glow,
+  kerbRed: readingColors.dark.kerbRed,
+  kerb: readingColors.dark.kerb,
   border: tokens.border,
   borderStrong: tokens.borderStrong,
   gold: tokens.podiumGold,

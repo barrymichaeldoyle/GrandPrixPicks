@@ -54,23 +54,28 @@ export function PublicNavigation() {
         }
       }}
     >
-      <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-sm text-text-muted hover:bg-surface hover:text-text [&::-webkit-details-marker]:hidden">
-        <Menu size={20} aria-hidden="true" />
+      <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md text-text hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+        <Menu size={24} strokeWidth={3} aria-hidden="true" />
         <span className="sr-only">Browse Grand Prix Picks</span>
       </summary>
       <nav
         aria-label="Browse Grand Prix Picks"
-        className="absolute top-full right-0 z-50 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-surface p-2"
+        className="night-panel absolute top-full right-0 z-50 mt-2 w-56 max-w-[calc(100vw-2rem)] p-2"
       >
         {destinations.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
-            className="flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm text-text-muted hover:bg-surface-hover hover:text-text"
-            activeProps={{ className: 'bg-surface-elevated text-text' }}
+            className="flex min-h-11 items-center gap-3 rounded-md px-3 text-base font-bold text-text hover:bg-surface-hover"
+            activeProps={{ className: '!bg-text !text-ink' }}
             onClick={() => disclosure.current?.removeAttribute('open')}
           >
-            <Icon size={18} aria-hidden="true" className="shrink-0" />
+            <Icon
+              size={20}
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="shrink-0"
+            />
             {label}
           </Link>
         ))}

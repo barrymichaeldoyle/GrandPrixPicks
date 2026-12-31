@@ -92,12 +92,12 @@ export function SocialCardsPanel({
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-slate-700 bg-slate-800/50 p-6">
+    <section className="mt-6 rounded-xl border border-border bg-surface p-6">
       <div className="flex items-center gap-2">
         <ImageIcon className="h-5 w-5 text-yellow-400" />
-        <h2 className="text-xl font-semibold text-white">Social cards</h2>
+        <h2 className="text-xl font-semibold text-text">Social cards</h2>
       </div>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-2 text-sm text-text-muted">
         Branded 16:9 images for posting to X. Pick a card to preview it, then
         download the PNG.
       </p>
@@ -105,7 +105,7 @@ export function SocialCardsPanel({
       <div className="mt-4 flex flex-col gap-3">
         {groups.map((group) => (
           <div className="flex flex-wrap items-center gap-2" key={group}>
-            <span className="w-32 text-xs font-bold text-slate-500 uppercase">
+            <span className="w-32 text-xs font-bold text-text-muted uppercase">
               {group}
             </span>
             {cards
@@ -115,7 +115,7 @@ export function SocialCardsPanel({
                   className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
                     card.id === selected.id
                       ? 'border-yellow-400 bg-yellow-400/10 text-yellow-300'
-                      : 'border-slate-600 text-slate-300 hover:border-slate-400'
+                      : 'border-border-strong text-text hover:border-border-strong'
                   }`}
                   key={card.id}
                   onClick={() => {
@@ -155,7 +155,7 @@ export function SocialCardsPanel({
       ) : (
         <img
           alt={`${selected.label} card`}
-          className="mt-4 w-full rounded-lg border border-slate-700"
+          className="mt-4 w-full rounded-lg border border-border"
           key={selected.url}
           src={selected.url}
         />

@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
-import { Avatar } from '../Avatar';
 import { useState } from 'react';
 
 import { useConstructorOrder } from '@/hooks/useConstructorOrder';
-import { DriverBadge, ScoredDriverBadge } from '../DriverBadge';
+import { Button } from '../Button/Button';
 import type { FeedEvent } from './types';
 import { H2HPicksDialog } from './H2HPicksDialog';
+import { PickSlot } from './PickSlot';
+import { PlayerMark } from './PlayerMark';
 import { UserLink } from './UserLink';
 import {
   SESSION_LABELS,
@@ -31,159 +32,97 @@ export function ScorePublishedItem({
   const isLocked = event.type === 'session_locked';
   const isAmended = event.type === 'results_amended';
 
+  const picks = [...(event.picks ?? [])].sort(
+    (a, b) => a.predictedPosition - b.predictedPosition,
+  );
+  const h2hButton =
+    event.raceId && event.sessionType && event.userId ? (
+      <Button
+        size="inline"
+        variant="secondary"
+        className="shrink-0"
+        onClick={() => setH2hOpen(true)}
+      >
+        {!isLocked && event.h2hScore
+          ? `H2H ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
+          : 'H2H'}
+      </Button>
+    ) : null;
+  const total =
+    !isLocked && event.points !== undefined ? (
+      <p className="shrink-0 text-2xl leading-none font-black text-accent tabular-nums">
+        +{eventTotalPoints(event)}
+        <span className="sr-only"> points</span>
+      </p>
+    ) : null;
+
   return (
     <>
-      <div className={isLocked ? 'space-y-2' : 'space-y-2.5'}>
-        {/* Header: avatar + name */}
-        {hideIdentity ? (
-          <h3 className="text-sm font-semibold text-text">
-            {SESSION_LABELS[event.sessionType ?? ''] ??
-              event.sessionType ??
-              'Session result'}
-          </h3>
-        ) : (
-          <div className="flex items-center gap-2">
-            <Link
-              to="/p/$username"
-              params={{ username: event.username ?? '' }}
-              search={{ from: undefined, fromLabel: undefined }}
-              className="shrink-0"
-              // The name beside it is the same link; this one is for pointers.
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <Avatar
-                avatarUrl={event.avatarUrl}
-                username={event.username}
-                size="sm"
-              />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm leading-snug">
-                <UserLink
-                  username={event.username}
-                  displayName={event.displayName}
-                />
-                {event.username && (
-                  <span className="text-xs text-text-muted">
-                    @{event.username}
-                  </span>
-                )}
-              </p>
-              {!grouped && event.raceName && (
-                <p className="text-xs text-text-muted">
-                  in{' '}
-                  {event.raceSlug ? (
-                    <Link
-                      to="/races/$raceSlug"
-                      params={{ raceSlug: event.raceSlug }}
-                      className="font-medium text-text hover:text-accent"
-                    >
-                      {event.raceName}
-                    </Link>
-                  ) : (
-                    <span className="font-medium text-text">
-                      {event.raceName}
-                    </span>
-                  )}
-                  {' · '}
-                  {SESSION_LABELS[event.sessionType ?? ''] ?? event.sessionType}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2.5">
+          {hideIdentity ? (
+            <h3 className="min-w-0 flex-1 text-base font-black text-text">
+              {SESSION_LABELS[event.sessionType ?? ''] ??
+                event.sessionType ??
+                'Session result'}
+            </h3>
+          ) : (
+            <>
+              <PlayerMark event={event} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base leading-snug">
+                  <UserLink
+                    username={event.username}
+                    displayName={event.displayName}
+                  />
                 </p>
-              )}
-            </div>
-          </div>
-        )}
+                {!grouped && event.raceName && (
+                  <p className="text-sm text-text-muted">
+                    {event.raceSlug ? (
+                      <Link
+                        to="/races/$raceSlug"
+                        params={{ raceSlug: event.raceSlug }}
+                        className="font-bold text-text hover:text-accent"
+                      >
+                        {event.raceName}
+                      </Link>
+                    ) : (
+                      <span className="font-bold text-text">
+                        {event.raceName}
+                      </span>
+                    )}
+                    {' · '}
+                    {SESSION_LABELS[event.sessionType ?? ''] ??
+                      event.sessionType}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+          {h2hButton}
+          {total}
+        </div>
 
-        {/* Picks */}
-        {event.picks && event.picks.length > 0 && (
-          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
-              {event.picks.map((pick) => (
-                <div
-                  key={pick.predictedPosition}
-                  className="flex flex-col items-center gap-0.5"
-                >
-                  {!grouped && (
-                    <span className="text-xs font-medium text-text-muted">
-                      P{pick.predictedPosition}
-                    </span>
-                  )}
-                  {isLocked ? (
-                    <DriverBadge
-                      code={pick.code}
-                      team={pick.team}
-                      displayName={pick.displayName}
-                      number={pick.number}
-                      nationality={pick.nationality}
-                      size="sm"
-                    />
-                  ) : (
-                    <ScoredDriverBadge
-                      code={pick.code}
-                      team={pick.team}
-                      displayName={pick.displayName}
-                      nationality={pick.nationality}
-                      pickPoints={pick.points}
-                      size="sm"
-                    />
-                  )}
-                  {!isLocked && (
-                    <span
-                      className={`gpp-mono relative right-0.5 pt-1 text-xs leading-none font-semibold ${
-                        pick.points === 5
-                          ? 'text-success'
-                          : pick.points === 3
-                            ? 'text-warning'
-                            : pick.points === 1
-                              ? 'text-text-muted'
-                              : 'text-error/60'
-                      }`}
-                    >
-                      +{pick.points}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-            {event.raceId && event.sessionType && event.userId && (
-              <button
-                type="button"
-                onClick={() => setH2hOpen(true)}
-                className="gpp-touch-target mb-0.5 inline-flex items-center gap-1 rounded-sm border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-semibold text-accent transition-colors hover:border-accent/60 hover:bg-accent/20"
-              >
-                {isLocked
-                  ? 'H2H picks'
-                  : event.h2hScore
-                    ? `H2H ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
-                    : 'H2H picks'}
-                <svg
-                  className="h-2.5 w-2.5 opacity-70"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 4l4 4-4 4" />
-                </svg>
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* The total, then what moved it. No commentary on the picks: the
-            badges and per-pick points already say how the session went. */}
-        {!isLocked && event.points !== undefined && (
-          <p className="gpp-mono text-sm font-semibold text-accent">
-            +{eventTotalPoints(event)} pts
-          </p>
+        {picks.length > 0 && (
+          <ol className="grid w-full max-w-sm grid-cols-5 gap-1.5">
+            {picks.map((pick) => (
+              <li key={pick.predictedPosition}>
+                <PickSlot
+                  code={pick.code}
+                  team={pick.team}
+                  displayName={pick.displayName}
+                  points={isLocked ? undefined : pick.points}
+                  predictedPosition={pick.predictedPosition}
+                  helmet
+                />
+              </li>
+            ))}
+          </ol>
         )}
 
         {isAmended && (
-          <p className="text-xs text-text-muted">
-            <span className="font-medium text-warning">
+          <p className="text-sm text-text-muted">
+            <span className="font-bold text-warning">
               Results amended
               {event.previousPoints !== undefined &&
                 event.points !== undefined &&
@@ -193,20 +132,14 @@ export function ScorePublishedItem({
           </p>
         )}
 
-        <div className="-mx-2.5 -mb-2.5 flex items-center justify-between gap-2 px-2.5 py-2">
-          {!grouped && (
-            <div className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
-              {isLocked ? (
-                <span className="text-xs font-medium text-accent">
-                  Awaiting results
-                </span>
-              ) : null}
-              <span suppressHydrationWarning>
-                {formatRelativeTime(event.createdAt)}
-              </span>
-            </div>
-          )}
-        </div>
+        {!grouped && !hideIdentity && (
+          <p className="text-sm text-text-muted">
+            {isLocked ? 'Awaiting results · ' : null}
+            <span suppressHydrationWarning>
+              {formatRelativeTime(event.createdAt)}
+            </span>
+          </p>
+        )}
       </div>
 
       {h2hOpen && event.raceId && event.sessionType && event.userId && (

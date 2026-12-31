@@ -18,25 +18,15 @@ import { PicksFocusOverlay } from '@/components/PicksFocusOverlay';
 import { PicksFormActionRow } from '@/components/PicksSaveStatus';
 import { PredictionForm } from '@/components/PredictionForm/PredictionForm';
 import { SharePicksButton } from '@/components/SharePicksButton';
-import { TopFivePicksBar } from '@/components/TopFivePicksBar';
+import { TopFivePodium } from '@/components/TopFivePodium';
 import { UsernamePrompt } from '@/components/UsernamePrompt';
+import { resolvePicks } from '@/lib/roster';
 import { SESSION_LABELS } from '@/lib/sessions';
 import { topFivePositions } from '@/lib/topFivePositions';
 import { buildPicksMessageText, buildPicksSharePageUrl } from '@/lib/share';
 
 import type { DashboardSessionState } from './dashboardState';
 import { LazyH2HPredictionForm } from '@/components/LazyH2HPredictionForm';
-
-/**
- * The label row above a picks bar keeps its height whether or not the session
- * is editable. The "Edit" button and the team-mate hint only exist on an open
- * session, so without a reserved slot every switch between a locked tab and an
- * open one moved both bars (and everything under them) by a few pixels. The
- * coarse-pointer floor matches the inline button's touch target for the same
- * reason.
- */
-const PICKS_LABEL_ROW =
-  'flex min-h-5 items-center justify-between gap-3 pointer-coarse:min-h-11';
 
 export type SessionPicks = {
   top5: Id<'drivers'>[] | null;
@@ -109,43 +99,17 @@ export function DashboardPicksSummary({
     usedDefaults: Boolean(defaultApplied?.top5 || defaultApplied?.h2h),
   });
 
-  // The share lives on the saved card because that is where a player is when
-  // the picks are fresh and the group chat is one tap away. It stays until the
-  // result is in: a locked Top 5 is still a challenge for the sessions that
-  // have not run.
-  const sharedDrivers = top5.flatMap((driverId) => {
-    const driver = drivers.find((candidate) => candidate._id === driverId);
-    return driver
-      ? [{ code: driver.code, nationality: driver.nationality }]
-      : [];
-  });
+  // The share stays until the result is in: a locked Top 5 is still a
+  // challenge for the sessions that have not run. Picks a lock wrote from
+  // defaults are not shared as the player's own.
   const share =
-    hasCard &&
-    !session.hasResult &&
-    // Picks a lock wrote from defaults are not shared as the player's picks.
-    !defaultApplied?.top5 &&
-    sharedDrivers.length === 5 ? (
-      <SharePicksButton
-        text={buildPicksMessageText({
-          raceName,
-          sessionLabel,
-          picks: sharedDrivers,
-        })}
-        url={buildPicksSharePageUrl({
-          raceSlug,
-          card: {
-            variant: 'picks',
-            session: session.sessionType,
-            picks: sharedDrivers.map((driver) => driver.code),
-          },
-          source: 'share',
-          campaign: 'share_picks',
-        })}
-        analyticsProps={{
-          race_slug: raceSlug,
-          session_type: session.sessionType,
-          surface: 'dashboard',
-        }}
+    hasCard && !session.hasResult && !defaultApplied?.top5 ? (
+      <SharedTopFive
+        raceSlug={raceSlug}
+        raceName={raceName}
+        session={session}
+        picks={top5}
+        drivers={drivers}
       />
     ) : null;
   function renderInsight(matchup: H2HMatchup) {
@@ -160,8 +124,9 @@ export function DashboardPicksSummary({
   const action =
     !hasCard && editable ? (
       <Button
-        size="sm"
+        size="lg"
         variant="primary"
+        className="w-full max-w-md px-3!"
         onClick={() => setTop5OverlayOpen(true)}
       >
         Make {sessionLabel.toLowerCase()} picks
@@ -180,91 +145,64 @@ export function DashboardPicksSummary({
 
   return (
     <div data-testid="dashboard-picks-summary">
-      {/* Nothing at all in the usual case. This row held a heading ("Your
-          qualifying picks") over a status line ("Saved. Change anything here
-          until this session locks."), and on a saved, open session both were
-          describing what the rest of the card already shows: the tab row says
-          which session and when it locks, "Edit" says the Top 5 can change, and
-          the duel chips are tappable. `summaryDetail` now returns null for the
-          states something else speaks for, and the row goes with it rather than
-          collapsing to an empty 0px flex box above a 20px margin. */}
       {detail || action ? (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="mb-5 flex flex-col items-center gap-3 text-center">
           {detail ? (
-            <p className="min-w-0 text-sm text-text-muted">{detail}</p>
+            <p className="text-base font-semibold text-text-muted">{detail}</p>
           ) : null}
-          {/* `ml-auto` rather than relying on `justify-between`: with no status
-              line the button is the only child and would sit on the left. */}
-          {action ? <div className="ml-auto">{action}</div> : null}
+          {action}
         </div>
       ) : null}
 
       {hasCard ? (
         <>
-          <div>
-            <div className={PICKS_LABEL_ROW}>
-              {/* A default is labelled as one and never called "your" Top 5:
-                  the player did not pick it for this session. */}
-              {defaultApplied?.top5 ? (
-                <p className="flex items-center gap-2 text-xs font-medium text-text-muted">
-                  Top 5
-                  <DefaultPicksLabel />
-                </p>
-              ) : (
-                <p className="text-xs font-medium text-text-muted">
-                  Your Top 5
-                </p>
-              )}
-              {share || editable ? (
-                <div className="flex items-center gap-3">
-                  {share}
-                  {editable ? (
-                    <Button
-                      variant="text"
-                      size="inline"
-                      leftIcon={Pencil}
-                      onClick={() => setTop5OverlayOpen(true)}
-                      data-testid="summary-edit-top5"
-                    >
-                      Edit
-                    </Button>
-                  ) : null}
-                </div>
+          <h2 className="sr-only">
+            {/* A default is never called "your" Top 5: the player did not pick
+                it for this session. */}
+            {defaultApplied?.top5 ? 'Top 5' : 'Your Top 5'}
+          </h2>
+          {defaultApplied?.top5 ? (
+            <p className="mb-3 flex justify-center">
+              <DefaultPicksLabel />
+            </p>
+          ) : null}
+          <TopFivePodium
+            picks={top5}
+            drivers={drivers}
+            onEdit={editable ? () => setTop5OverlayOpen(true) : undefined}
+          />
+          {share || editable ? (
+            <div className="mt-4 flex justify-center gap-3">
+              {editable ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={Pencil}
+                  onClick={() => setTop5OverlayOpen(true)}
+                  data-testid="summary-edit-top5"
+                >
+                  Edit
+                </Button>
               ) : null}
+              {share}
             </div>
-            {/* The cells open the same editor "Edit" does. The duel chips
-                below have always been tappable, so a Top 5 that looked
-                identical and did nothing read as the locked half of the
-                card. */}
-            <TopFivePicksBar
-              picks={top5}
-              drivers={drivers}
-              onEdit={editable ? () => setTop5OverlayOpen(true) : undefined}
-            />
-          </div>
+          ) : null}
 
-          <div className="mt-5">
-            <div className={PICKS_LABEL_ROW}>
-              {/* No tick. Top 5 never had one (it is always five drivers or
-                  the card does not render), so a tick here read as the two
-                  halves being graded on different scales. Whether the duels are
-                  finished is already the whole point of the hint opposite. */}
-              <p className="flex items-center gap-2 text-xs font-medium text-text-muted">
+          <div className="mx-auto mt-7 w-full max-w-[47.5rem]">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-lg font-black text-text">
                 Team-mate picks
                 {defaultApplied?.h2h ? <DefaultPicksLabel /> : null}
-              </p>
-              {/* A hint, not a heading: quiet, and on the row it belongs to. */}
-              {editable && h2hTotal > 0 ? (
-                <p className="text-xs text-text-muted">
-                  {h2hComplete
-                    ? 'Tap one to change it'
-                    : `${h2hTotal - h2hCalled} left to pick`}
+              </h3>
+              {editable && h2hTotal > 0 && !h2hComplete ? (
+                <p className="text-sm font-semibold text-text-muted">
+                  {h2hTotal - h2hCalled} left to pick
                 </p>
               ) : null}
             </div>
             {matchups === undefined ? (
               <div
-                className="mt-2 h-7 animate-pulse rounded-sm bg-surface-muted"
+                className="h-11 animate-pulse rounded-md bg-row"
                 aria-hidden
               />
             ) : (
@@ -273,22 +211,20 @@ export function DashboardPicksSummary({
                 selections={h2hSelections}
                 onSelectIndex={editable ? setDuelIndex : undefined}
                 testId="summary-h2h-bar"
-                tone="quiet"
               />
             )}
             {editable && matchups && !h2hComplete ? (
-              <div className="mt-3">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  onClick={() => setH2HOverlayOpen(true)}
-                  data-testid="summary-finish-h2h"
-                >
-                  {h2hCalled === 0
-                    ? 'Make your team-mate picks'
-                    : 'Finish team-mate picks'}
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                variant="primary"
+                className="mx-auto mt-5 flex w-full max-w-md px-3!"
+                onClick={() => setH2HOverlayOpen(true)}
+                data-testid="summary-finish-h2h"
+              >
+                {h2hCalled === 0
+                  ? 'Make your team-mate picks'
+                  : 'Finish team-mate picks'}
+              </Button>
             ) : null}
           </div>
         </>
@@ -394,20 +330,59 @@ export function DashboardPicksSummary({
   );
 }
 
+/** The share for one session's Top 5, once all five drivers are known. */
+export function SharedTopFive({
+  raceSlug,
+  raceName,
+  session,
+  picks,
+  drivers,
+}: {
+  raceSlug: string;
+  raceName: string;
+  session: Pick<DashboardSessionState, 'sessionType'>;
+  picks: Id<'drivers'>[];
+  drivers: Doc<'drivers'>[];
+}) {
+  const shared = resolvePicks(picks, drivers).map((driver) => ({
+    code: driver.code,
+    nationality: driver.nationality,
+  }));
+  if (shared.length !== 5) {
+    return null;
+  }
+  return (
+    <SharePicksButton
+      appearance="outline"
+      text={buildPicksMessageText({
+        raceName,
+        sessionLabel: SESSION_LABELS[session.sessionType],
+        picks: shared,
+      })}
+      url={buildPicksSharePageUrl({
+        raceSlug,
+        card: {
+          variant: 'picks',
+          session: session.sessionType,
+          picks: shared.map((driver) => driver.code),
+        },
+        source: 'share',
+        campaign: 'share_picks',
+      })}
+      analyticsProps={{
+        race_slug: raceSlug,
+        session_type: session.sessionType,
+        surface: 'dashboard',
+      }}
+    />
+  );
+}
+
 /**
  * The panel's status line, or null when the card already says it.
  *
- * Null is the common case, and deliberately so. Every state a player can act on
- * has a control that states it better than a sentence can: an unsaved session
- * has a "Make picks" button, unfinished duels have a count and a "Finish"
- * button, and a saved open session has "Edit", tappable chips and a countdown
- * in the tab row above. Writing "Saved. Change anything here until this session
- * locks." underneath all of that is narration.
- *
- * What survives is the states with nothing else to speak for them: a locked
- * session, where the only remaining question is when points arrive, and a
- * scored one, where the bars below are the picks rather than the results and a
- * reader should not have to work that out.
+ * Null is the common case: an open session's buttons already say what can be
+ * done, and a scored one shows its points. What is left is a locked session.
  *
  * A locked session the lock filled from default picks says so: "Locked in"
  * would claim the player picked it. The label beside each half says which.
@@ -424,15 +399,13 @@ function summaryDetail({
   usedDefaults: boolean;
 }): string | null {
   if (!hasCard) {
-    return editable ? null : 'This session locked before you picked for it.';
+    return editable ? null : 'No picks for this one';
   }
   if (session.hasResult) {
     return null;
   }
   if (!editable) {
-    return usedDefaults
-      ? DEFAULT_PICKS_USED_LINE
-      : 'Locked in. Points land once the results are published.';
+    return usedDefaults ? DEFAULT_PICKS_USED_LINE : 'Locked in';
   }
   return null;
 }

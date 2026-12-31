@@ -1,56 +1,6 @@
 import { InlineLoader } from '@/components/InlineLoader';
 
 /**
- * The weekend card's outer shell, shared by the live card and this skeleton.
- *
- * Shared because the two swap places mid-load and any difference between them
- * shows up as a layout shift. That swap is already the page's single largest
- * remaining CLS contributor, so the shell is defined once rather than copied.
- *
- * On a phone the card goes edge to edge. It is the page's one real job and the
- * only full-bleed surface on it, which is what makes the bleed read as
- * hierarchy rather than as a broken container: everything below it stays
- * inset. Practically it also buys back the horizontal room the 22-driver grid
- * wants, and the ~20px strip above it, which mattered because at 320px the
- * card header alone used to fill the viewport and push every driver row below
- * the fold.
- *
- * Three details make the bleed look deliberate rather than clipped:
- *
- * - The side borders and the corner radius go. Rounded corners flush to a
- *   viewport edge always read as a clipping bug, and square is truer to the
- *   flat direction anyway.
- * - The top border goes too. The sticky header already ends in a
- *   `border-b`, so keeping both would stack two hairlines; the header's
- *   border becomes this card's top edge.
- * - The negative top margin matches the page frame's own padding at each
- *   breakpoint (`py-5`, then `sm:py-7`), so the card meets the header exactly
- *   rather than approximately.
- *
- * Inner padding is untouched: the container bleeds, the content never touches
- * the glass.
- */
-const WEEKEND_CARD_BASE =
-  'gpp-stripe overflow-hidden border-b border-border bg-surface ' +
-  'max-md:-mx-4 md:rounded-lg md:border';
-
-/**
- * `leading` is whether this card is the first thing under the header.
- *
- * It usually is, and then it takes the negative top margin described above.
- * Inside the results-first window it is not: the feed leads with the race that
- * just ran and the picks card follows it, so the offset has to come off or the
- * picks card climbs over the feed. A stacked card also takes its top border
- * back — the leading card borrows the header's, and a card floating in the
- * middle of the page with only a bottom edge reads as unfinished.
- */
-export function weekendCardShell(leading: boolean) {
-  return leading
-    ? `${WEEKEND_CARD_BASE} -mt-5 sm:-mt-7 md:mt-0`
-    : `${WEEKEND_CARD_BASE} max-md:border-t`;
-}
-
-/**
  * The weekend picks card while its data is still in flight.
  *
  * A spinner on the bare page, not a stand-in card. Earlier versions drew the

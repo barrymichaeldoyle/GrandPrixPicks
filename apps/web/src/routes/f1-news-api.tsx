@@ -1,10 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import type { CSSProperties } from 'react';
+import { CloudRain } from 'lucide-react';
 
 import { Button } from '@/components/Button/Button';
+import { CodePlate } from '@/components/night/CodePlate';
+import { DriverHelmet } from '@/components/night/DriverHelmet';
+import { TeamCar } from '@/components/night/TeamCar';
+import { PAGE_LINK } from '@/components/PageLinks';
+import { READING_HEADING } from '@/components/reading/readingClasses';
+import { ReadingSurface } from '@/components/reading/ReadingSurface';
 import { captureAnalyticsEvent } from '@/lib/analytics';
+import { displayTeamName } from '@/lib/display';
 import { pageMeta } from '@/lib/site';
-import { teamFillStyle } from '@/lib/teamColors';
 
 import { NewsApiWaitlist } from './-news-api/NewsApiWaitlist';
 
@@ -16,7 +22,7 @@ import { NewsApiWaitlist } from './-news-api/NewsApiWaitlist';
  *
  * A display-register page: it is read by
  * someone deciding whether to build on the API, so it shows stories the way
- * the site draws them, as team-colour bands, beside the record behind one.
+ * the site draws them, with who each is about, beside the record behind one.
  * Chartreuse is still only one action: getting a free key, on
  * `/f1-news-api/keys`. The waiting list, now for the paid plans, is a plain
  * link to its section.
@@ -60,31 +66,31 @@ function trackLink(target: 'keys' | 'waiting_list' | 'sample' | 'openapi') {
 const STORIES = [
   {
     team: 'Alpine',
-    eyebrow: 'COL · Alpine',
+    code: 'COL',
     changesRace: true,
     headline: 'Colapinto drops 15 places on the Sepang grid',
   },
   {
     team: 'Mercedes',
-    eyebrow: 'ANT RUS · Mercedes',
+    code: null,
     changesRace: false,
     headline: 'Mercedes brings a new floor and sidepods to Sepang',
   },
   {
     team: 'Racing Bulls',
-    eyebrow: 'LIN · Racing Bulls',
+    code: 'LIN',
     changesRace: true,
     headline: 'Lindblad starts from the back of the grid at Sepang',
   },
   {
     team: 'Haas',
-    eyebrow: 'OCO · Haas',
+    code: 'OCO',
     changesRace: false,
     headline: 'Ocon will leave Haas at the end of 2026',
   },
   {
     team: null,
-    eyebrow: null,
+    code: null,
     changesRace: false,
     headline: 'Showers remain possible for the Sepang race',
   },
@@ -229,42 +235,36 @@ const PLANS = [
   },
 ];
 
-const sectionClass = 'border-b border-border px-4 py-12 sm:py-16';
-const frameClass = 'mx-auto w-full max-w-(--page-max)';
-const codeClass =
-  'gpp-mono overflow-x-auto rounded-md border border-border bg-surface p-4 text-xs leading-relaxed text-text-muted';
-const quietLinkClass =
-  'text-text underline decoration-border-strong underline-offset-4 hover:decoration-text';
-const leadClass = 'font-semibold text-text';
+const COLUMN = 'mx-auto w-full max-w-5xl px-4';
+/** Code is read in the night on either theme, so it keeps the night's colours. */
+const CODE =
+  'gpp-mono overflow-x-auto rounded-2xl border-4 border-ink bg-[#12100a] p-4 text-xs leading-relaxed text-[#d8cfae]';
 
 function NewsApiPage() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className="min-h-screen">
       <section
         aria-labelledby="news-api-title"
-        className="overflow-hidden border-b border-border px-4 pt-8 pb-10 sm:pt-12 sm:pb-14"
+        className="pt-8 pb-10 sm:pt-14 sm:pb-14"
       >
         <div
-          className={`${frameClass} grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end`}
+          className={`${COLUMN} grid items-center gap-x-12 gap-y-10 lg:grid-cols-2`}
         >
           <div className="min-w-0">
-            <h1 id="news-api-title" className="text-text">
-              <span className="gpp-display block">F1 news</span>
-              <span className="gpp-display gpp-display-light mt-[0.12em] block text-text-muted">
-                API
-              </span>
+            <h1 id="news-api-title" className="night-title">
+              F1 news API
             </h1>
-            <p className="gpp-reading-copy-lg mt-6 max-w-xl text-text-muted">
+            <p className="gpp-reading-copy-lg mt-4 text-text">
               Formula 1 news as JSON, from Grand Prix Picks, the F1 prediction
               game. Each story is a headline, a short summary and a link to its
               source, tagged with the race weekend, the sessions it changes, and
               the drivers and team it concerns.
             </p>
-            <p className="gpp-reading-copy mt-3 max-w-xl text-text-muted">
+            <p className="mt-3 font-bold text-text">
               The free plan is open. Paid plans aren’t yet.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button asChild>
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <Button asChild size="lg">
                 <Link
                   to={KEYS_PATH}
                   data-page-cta
@@ -273,23 +273,24 @@ function NewsApiPage() {
                   Get a free key
                 </Link>
               </Button>
+              <span className="basis-full" />
               <a
                 href="#waiting-list"
-                className={`text-sm ${quietLinkClass}`}
+                className={PAGE_LINK}
                 onClick={() => trackLink('waiting_list')}
               >
                 Join the waiting list
               </a>
               <a
                 href={SAMPLE_PATH}
-                className={`text-sm ${quietLinkClass}`}
+                className={PAGE_LINK}
                 onClick={() => trackLink('sample')}
               >
                 Sample response
               </a>
               <a
                 href={OPENAPI_PATH}
-                className={`text-sm ${quietLinkClass}`}
+                className={PAGE_LINK}
                 onClick={() => trackLink('openapi')}
               >
                 OpenAPI document
@@ -298,180 +299,195 @@ function NewsApiPage() {
           </div>
 
           <div className="min-w-0">
-            <p className="gpp-mono mb-2.5 text-xs font-medium text-text-muted">
-              Five stories from the 2026 Bahrain Grand Prix, run at Sepang in
-              Malaysia
-            </p>
-            <ol className="grid gap-1">
-              {STORIES.map((story, index) => (
+            <ol className="space-y-2">
+              {STORIES.map((story) => (
                 <li
                   key={story.headline}
-                  className={`gpp-hero-band flex flex-col justify-center px-4 py-3 ${
-                    story.team
-                      ? 'gpp-team-fill'
-                      : 'bg-surface-elevated text-text'
-                  }`}
-                  style={
-                    {
-                      ...(story.team ? teamFillStyle(story.team) : {}),
-                      animationDelay: `${120 + index * 50}ms`,
-                    } as CSSProperties
-                  }
+                  className="night-row grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4"
                 >
-                  {story.eyebrow ? (
-                    <span className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="gpp-mono text-xs font-semibold tracking-wide">
-                        {story.eyebrow}
-                      </span>
-                      {story.changesRace ? (
-                        <span className="gpp-mono rounded-xs bg-page px-1.5 text-[0.6875rem] whitespace-nowrap text-text">
-                          Changes the race
-                        </span>
-                      ) : null}
+                  <span className="flex justify-center">
+                    <StoryPicture story={story} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block leading-snug font-bold text-text">
+                      {story.headline}
                     </span>
-                  ) : null}
-                  <span className="text-[0.9375rem] leading-snug font-semibold text-pretty">
-                    {story.headline}
+                    {story.team ? (
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-soft">
+                        {displayTeamName(story.team)}
+                        {story.changesRace ? (
+                          <span className="night-chip border-2 bg-button-accent px-1.5 py-0.5 text-xs text-ink">
+                            Changes the race
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               ))}
             </ol>
+            <p className="mt-3 text-sm text-text-soft">
+              Five stories from the 2026 Bahrain Grand Prix, run at Sepang in
+              Malaysia
+            </p>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="news-api-story" className={sectionClass}>
-        <div
-          className={`${frameClass} grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]`}
-        >
-          <div className="min-w-0">
-            <h2 id="news-api-story" className="gpp-display-h2 text-text">
-              What a story holds
+      <ReadingSurface className="max-w-5xl space-y-16">
+        <section aria-labelledby="news-api-story">
+          <div
+            className={`grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]`}
+          >
+            <div className="min-w-0">
+              <h2 id="news-api-story" className={READING_HEADING}>
+                What a story holds
+              </h2>
+              <dl className="mt-6 space-y-3">
+                {FIELDS.map(([name, meaning]) => (
+                  <div key={name}>
+                    <dt className="text-lg font-black text-rd-head">{name}</dt>
+                    <dd className="leading-relaxed">{meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="min-w-0 space-y-3">
+              <pre className={CODE}>
+                <code>{EXAMPLE_REQUEST}</code>
+              </pre>
+              <pre className={CODE}>
+                <code>{EXAMPLE_RESPONSE}</code>
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="news-api-sourcing">
+          <div>
+            <h2 id="news-api-sourcing" className={READING_HEADING}>
+              Sources and corrections
             </h2>
-            <dl className="mt-6 border-t border-border">
-              {FIELDS.map(([name, meaning]) => (
-                <div key={name} className="border-b border-border py-3">
-                  <dt className="gpp-mono text-sm text-text">{name}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-text-muted">
-                    {meaning}
-                  </dd>
-                </div>
+            <div className="gpp-reading-copy mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-3">
+              <p>
+                <strong className="text-rd-head">
+                  Every story has one source.
+                </strong>{' '}
+                It is written from that article and links to it. From Monza to
+                Abu Dhabi in 2026, each race weekend had between 14 and 88
+                stories, from Formula 1, the FIA, Motorsport.com, The Race,
+                RaceFans and others.
+              </p>
+              <p>
+                <strong className="text-rd-head">
+                  A correction keeps its id.
+                </strong>{' '}
+                When “at least ten places” becomes “back of the grid”, the story
+                is updated in place.
+              </p>
+              <p>
+                <strong className="text-rd-head">
+                  The change feed lists every change.
+                </strong>{' '}
+                Ask for everything since a date, then send back the cursor each
+                response gives you. Published, corrected and retracted stories
+                all come through it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="news-api-uses">
+          <div>
+            <h2 id="news-api-uses" className={READING_HEADING}>
+              What you can build
+            </h2>
+            <ul className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {USES.map((use) => (
+                <li key={use.title}>
+                  <h3 className="text-xl font-black">{use.title}</h3>
+                  <p className="gpp-reading-copy mt-1">{use.body}</p>
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
-          <div className="min-w-0 space-y-3">
-            <pre className={codeClass}>
-              <code>{EXAMPLE_REQUEST}</code>
-            </pre>
-            <pre className={codeClass}>
-              <code>{EXAMPLE_RESPONSE}</code>
-            </pre>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="news-api-sourcing" className={sectionClass}>
-        <div className={frameClass}>
-          <h2 id="news-api-sourcing" className="gpp-display-h2 text-text">
-            Sources and corrections
-          </h2>
-          <div className="gpp-reading-copy mt-6 grid gap-x-12 gap-y-6 text-text-muted lg:grid-cols-3">
-            <p>
-              <strong className={leadClass}>Every story has one source.</strong>{' '}
-              It is written from that article and links to it. From Monza to Abu
-              Dhabi in 2026, each race weekend had between 14 and 88 stories,
-              from Formula 1, the FIA, Motorsport.com, The Race, RaceFans and
-              others.
-            </p>
-            <p>
-              <strong className={leadClass}>A correction keeps its id.</strong>{' '}
-              When “at least ten places” becomes “back of the grid”, the story
-              is updated in place.
-            </p>
-            <p>
-              <strong className={leadClass}>
-                The change feed lists every change.
-              </strong>{' '}
-              Ask for everything since a date, then send back the cursor each
-              response gives you. Published, corrected and retracted stories all
-              come through it.
-            </p>
+        <section aria-labelledby="news-api-plans">
+          <div>
+            <h2 id="news-api-plans" className={READING_HEADING}>
+              Plans and prices
+            </h2>
+            <ul className="mt-6 grid gap-4 lg:grid-cols-3">
+              {PLANS.map((plan) => (
+                <li
+                  key={plan.name}
+                  className="rounded-2xl border-4 border-rd-rule p-5"
+                >
+                  <h3 className="text-xl font-black">{plan.name}</h3>
+                  <p className="gpp-mono mt-1 text-sm text-text">
+                    {plan.price}
+                  </p>
+                  <p className="mt-1 text-rd-soft">{plan.availability}</p>
+                  <ul className="mt-4 space-y-2 leading-snug">
+                    {plan.rows.map((row) => (
+                      <li key={row}>{row}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+            <div className="gpp-reading-copy mt-6 flex max-w-2xl flex-col gap-3">
+              <p>Paid plan prices may change before they open.</p>
+              <p>
+                On every plan you can show a story’s headline and summary in
+                your own product, with its source link. You can’t resell the
+                stories as a news feed.
+              </p>
+              <p>
+                Call the API from a server. A key in browser code can be copied.
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="news-api-uses" className={sectionClass}>
-        <div className={frameClass}>
-          <h2 id="news-api-uses" className="gpp-display-h2 text-text">
-            What you can build
-          </h2>
-          <ul className="mt-8 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {USES.map((use) => (
-              <li key={use.title} className="bg-page p-5">
-                <h3 className="text-base font-semibold text-text">
-                  {use.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                  {use.body}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="news-api-plans" className={sectionClass}>
-        <div className={frameClass}>
-          <h2 id="news-api-plans" className="gpp-display-h2 text-text">
-            Plans and prices
-          </h2>
-          <ul className="mt-8 grid gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-3">
-            {PLANS.map((plan) => (
-              <li key={plan.name} className="bg-page p-5">
-                <h3 className="text-base font-semibold text-text">
-                  {plan.name}
-                </h3>
-                <p className="gpp-mono mt-1 text-sm text-text">{plan.price}</p>
-                <p className="mt-1 text-sm text-text-muted">
-                  {plan.availability}
-                </p>
-                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-text-muted">
-                  {plan.rows.map((row) => (
-                    <li key={row}>{row}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-          <div className="gpp-reading-copy mt-6 flex max-w-2xl flex-col gap-3 text-text-muted">
-            <p>Paid plan prices may change before they open.</p>
-            <p>
-              On every plan you can show a story’s headline and summary in your
-              own product, with its source link. You can’t resell the stories as
-              a news feed.
-            </p>
-            <p>
-              Call the API from a server. A key in browser code can be copied.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ReadingSurface>
 
       <section
         id="waiting-list"
         aria-labelledby="news-api-access"
-        className="scroll-mt-24 px-4 py-12 sm:py-16"
+        className="mx-auto w-full max-w-2xl scroll-mt-24 px-4 py-12 sm:py-16"
       >
-        <div className={frameClass}>
-          <h2 id="news-api-access" className="gpp-display-h2 text-text">
-            Hobby and Commercial plans
-          </h2>
-          <p className="gpp-reading-copy mt-4 max-w-xl text-text-muted">
-            We’ll send one email, when they open.
-          </p>
-          <NewsApiWaitlist />
-        </div>
+        <h2 id="news-api-access" className="gpp-display-h2">
+          Hobby and Commercial plans
+        </h2>
+        <p className="gpp-reading-copy mt-3 text-text">
+          We’ll send one email, when they open.
+        </p>
+        <NewsApiWaitlist />
       </section>
     </div>
+  );
+}
+
+/** Who the story is about: a driver's helmet and code, or a topic picture. */
+function StoryPicture({ story }: { story: (typeof STORIES)[number] }) {
+  if (!story.team) {
+    return (
+      <CloudRain size={34} strokeWidth={3} className="text-text" aria-hidden />
+    );
+  }
+  if (!story.code) {
+    return <TeamCar team={story.team} />;
+  }
+  return (
+    <span className="flex flex-col items-center">
+      <DriverHelmet
+        code={story.code}
+        team={story.team}
+        blink={false}
+        className="w-9"
+      />
+      <CodePlate code={story.code} team={story.team} size="sm" />
+    </span>
   );
 }

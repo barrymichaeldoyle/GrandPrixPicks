@@ -23,7 +23,7 @@ export function PredictionCountdownBadge({
   return (
     <span
       suppressHydrationWarning
-      className={`gpp-mono inline-flex max-w-full min-w-0 items-center rounded-sm border border-accent-hairline bg-accent-quiet px-2.5 py-1 text-sm leading-tight whitespace-normal text-accent ${className}`}
+      className={`night-chip max-w-full min-w-0 px-2.5 py-1.5 text-base tabular-nums ${className}`}
     >
       {label} {suffix}
     </span>

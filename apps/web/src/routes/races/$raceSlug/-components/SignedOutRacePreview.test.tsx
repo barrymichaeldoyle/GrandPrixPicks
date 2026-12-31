@@ -7,7 +7,7 @@ import type { Doc } from '@convex-generated/dataModel';
 
 import type { RosterDriver } from '@/lib/roster';
 
-import { SignedOutRacePreview } from './SignedOutRacePreview';
+import { SeasonDriverGrid, SignedOutRacePreview } from './SignedOutRacePreview';
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -111,22 +111,19 @@ describe('SignedOutRacePreview', () => {
     container.remove();
   });
 
-  it('renders the play-free CTA and race-specific heading', () => {
+  it('renders the way in, the next lock and the closed driver grid', () => {
     act(() => {
       root.render(
-        <SignedOutRacePreview
-          race={makeRace()}
-          drivers={makeDrivers()}
-          onStartPicks={() => {}}
-        />,
+        <>
+          <SignedOutRacePreview race={makeRace()} onStartPicks={() => {}} />
+          <SeasonDriverGrid season={2026} drivers={makeDrivers()} />
+        </>,
       );
     });
 
     expect(container.textContent).toContain('Make your picks');
-    expect(container.textContent).toContain(
-      'Predict the Spanish Grand Prix top 5',
-    );
-    expect(container.textContent).toContain('Qualifying locks Sat 24 Oct');
+    expect(container.textContent).toContain('Qualifying locks in');
+    expect(container.textContent).toContain('Already playing? Sign in');
     expect(container.querySelector('details')?.open).toBe(false);
     expect(container.querySelector('#make-picks')).not.toBeNull();
   });
@@ -134,11 +131,10 @@ describe('SignedOutRacePreview', () => {
   it('renders the driver grid grouped by team', () => {
     act(() => {
       root.render(
-        <SignedOutRacePreview
-          race={makeRace()}
-          drivers={makeDrivers()}
-          onStartPicks={() => {}}
-        />,
+        <>
+          <SignedOutRacePreview race={makeRace()} onStartPicks={() => {}} />
+          <SeasonDriverGrid season={2026} drivers={makeDrivers()} />
+        </>,
       );
     });
 
@@ -173,13 +169,7 @@ describe('SignedOutRacePreview', () => {
     ];
 
     act(() => {
-      root.render(
-        <SignedOutRacePreview
-          race={makeRace()}
-          drivers={drivers}
-          onStartPicks={() => {}}
-        />,
-      );
+      root.render(<SeasonDriverGrid season={2026} drivers={drivers} />);
     });
 
     const text = container.textContent ?? '';
@@ -189,28 +179,17 @@ describe('SignedOutRacePreview', () => {
 
   it('omits the driver grid when the roster is empty', () => {
     act(() => {
-      root.render(
-        <SignedOutRacePreview
-          race={makeRace()}
-          drivers={[]}
-          onStartPicks={() => {}}
-        />,
-      );
+      root.render(<SeasonDriverGrid season={2026} drivers={[]} />);
     });
 
-    expect(container.textContent).toContain('Make your picks');
-    expect(container.textContent).not.toContain('driver grid');
+    expect(container.textContent).toBe('');
   });
 
   it('opens the picker (not a sign-in wall) when the primary CTA is clicked', () => {
     const onStartPicks = vi.fn();
     act(() => {
       root.render(
-        <SignedOutRacePreview
-          race={makeRace()}
-          drivers={makeDrivers()}
-          onStartPicks={onStartPicks}
-        />,
+        <SignedOutRacePreview race={makeRace()} onStartPicks={onStartPicks} />,
       );
     });
 

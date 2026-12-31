@@ -4,6 +4,8 @@
   "ignoreBinaries": ["buffer"],
   "ignoreFiles": [
     ".agents/**",
+    // Design mockups, opened by hand in a browser.
+    "artifacts/web-concepts/**",
     // Tooling for the claude.ai/design sync, none of which is imported by the
     // app: `check-spec-drift.mjs` is run by hand (see .design-sync/spec/README.md)
     // and `ds-package/*` are entry points the sync's own build consumes.

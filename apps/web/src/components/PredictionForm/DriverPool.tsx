@@ -108,7 +108,10 @@ function DraggableDriverCard({
                 style={{ backgroundColor: teamColor(driver.team) }}
               />
             ) : null}
-            {driver.code}
+            {/* An element, not bare text: the team dot is inserted before it when
+                a pick is removed, and browser translation replaces text nodes,
+                so React threw on the missing one and the page crashed. */}
+            <span translate="no">{driver.code}</span>
             {driver.team ? (
               <span className="sr-only">{`, ${displayTeamName(driver.team)}`}</span>
             ) : null}

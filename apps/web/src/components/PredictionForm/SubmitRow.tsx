@@ -44,25 +44,26 @@ export function SubmitRow({
         onClick={onSubmit}
         data-testid="submit-prediction"
       >
-        {saved ? (
-          <>
-            <Check size={20} className="shrink-0" />
-            Saved
-          </>
-        ) : showSaving ? (
-          'Saving...'
-        ) : picksLeft > 0 ? (
-          pickMoreLabel(picksLeft)
-        ) : !isAuthenticated ? (
-          // Not "Sign in to save": most visitors here have no account, and
-          // in the 30 days to 2026-12-02 about 40 finished a Top 5 and 7
-          // pressed that. The line below says what pressing it costs.
-          'Save your picks'
-        ) : isEdit ? (
-          'Save Changes'
-        ) : (
-          'Save Predictions'
-        )}
+        {saved ? <Check size={20} className="shrink-0" /> : null}
+        {/* The label keeps its own element: browser translation replaces text
+            nodes, and React throws when it removes or inserts beside one. */}
+        <span>
+          {saved
+            ? 'Saved'
+            : showSaving
+              ? 'Saving...'
+              : picksLeft > 0
+                ? pickMoreLabel(picksLeft)
+                : !isAuthenticated
+                  ? // Not "Sign in to save": most visitors here have no account,
+                    // and in the 30 days to 2026-12-02 about 40 finished a Top 5
+                    // and 7 pressed that. The line below says what pressing it
+                    // costs.
+                    'Save your picks'
+                  : isEdit
+                    ? 'Save Changes'
+                    : 'Save Predictions'}
+        </span>
       </Button>
 
       {!isAuthenticated && picksLeft === 0 && !saved && (

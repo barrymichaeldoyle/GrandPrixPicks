@@ -1636,7 +1636,7 @@
     z-index: 1;
     top: 6px;
     left: 50px;
-    max-width: calc(100% - 130px);
+    max-width: calc(100% - 140px);
     overflow: hidden;
     font-size: var(--text-sm);
     font-weight: var(--fw-strong);
@@ -1648,7 +1648,7 @@
   .night-lane-car {
     position: absolute;
     bottom: 1px;
-    left: calc(46px + (100% - 200px) * var(--lane-x, 0));
+    left: calc(46px + (100% - 216px) * var(--lane-x, 0));
     width: 78px;
   }
 

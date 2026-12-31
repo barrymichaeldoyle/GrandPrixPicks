@@ -101,6 +101,8 @@ export const TrackLane = memo(function TrackLane({
           }}
         />
       </View>
+      {/* Wide enough for four digits, so every lane is the same length and a
+          three-digit score cannot push its car past the leader. */}
       <Text
         className="text-right font-black"
         maxFontSizeMultiplier={1.1}
@@ -108,7 +110,7 @@ export const TrackLane = memo(function TrackLane({
         style={{
           color: ink,
           fontSize: 25,
-          minWidth: 60,
+          minWidth: 84,
           paddingLeft: 6,
           paddingRight: 13,
         }}

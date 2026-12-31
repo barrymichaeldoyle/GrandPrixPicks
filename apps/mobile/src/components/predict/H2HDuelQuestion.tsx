@@ -19,6 +19,7 @@ import { READABLE_MAX_WIDTH } from '../../lib/layout';
 import { getTeamFill } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
+import { FADES_AS_ONE } from '../night/fade';
 import { DriverHelmet } from '../night/Helmet';
 import { Slab } from '../night/Slab';
 import { NationalityFlag } from '../ui/FlagImage';
@@ -226,7 +227,7 @@ function DuelCard({
   });
 
   return (
-    <Animated.View style={[{ height, width }, style]}>
+    <Animated.View {...FADES_AS_ONE} style={[{ height, width }, style]}>
       <RNPressable
         accessibilityLabel={`Pick ${name}${topFivePosition ? `, your P${topFivePosition}` : ''}`}
         accessibilityRole="button"

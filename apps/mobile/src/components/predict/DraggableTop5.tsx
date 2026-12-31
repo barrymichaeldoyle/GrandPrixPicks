@@ -30,6 +30,7 @@ import { READABLE_MAX_WIDTH } from '../../lib/layout';
 import { displayTeamName } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
+import { FADES_AS_ONE } from '../night/fade';
 import { PodiumSlot } from '../night/Podium';
 import { Ionicons } from '../ui/Ionicons';
 import { DriverTile, driverTileSize, TILE_GAP, tileGrid } from './DriverTile';
@@ -569,6 +570,7 @@ export function DraggableTop5({
               const shut = poolFull && !picked;
               return (
                 <RNPressable
+                  {...(picked || shut ? FADES_AS_ONE : null)}
                   // Read as the driver, not the code on the plate.
                   accessibilityLabel={
                     picked

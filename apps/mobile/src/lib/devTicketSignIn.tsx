@@ -3,7 +3,7 @@ import { useClerk } from '@clerk/expo';
 // has no `isLoaded` and no `createdSessionId`. See SignInScreen for the full
 // note.
 import { useSignIn } from '@clerk/expo/legacy';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Linking } from 'react-native';
 
 /**
@@ -39,6 +39,10 @@ import { Linking } from 'react-native';
 function useDevTicketSignIn() {
   const { signIn, isLoaded } = useSignIn();
   const clerk = useClerk();
+  // A ticket works once. Every attempt changes `signIn`, which runs the effect
+  // again, and Android keeps handing back the link that carried the ticket, so
+  // without this it retried until Clerk's rate limit.
+  const triedRef = useRef(new Set<string>());
 
   useEffect(() => {
     if (!__DEV__ || !isLoaded || !signIn) {
@@ -50,6 +54,10 @@ function useDevTicketSignIn() {
       if (!ticket || !url.includes('dev-signin')) {
         return;
       }
+      if (triedRef.current.has(ticket)) {
+        return;
+      }
+      triedRef.current.add(ticket);
       try {
         const attempt = await signIn!.create({
           strategy: 'ticket',

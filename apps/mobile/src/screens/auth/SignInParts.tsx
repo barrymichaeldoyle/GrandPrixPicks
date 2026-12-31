@@ -60,6 +60,8 @@ export function AuthField({
 }) {
   return (
     <TextInput
+      // Android opens a password's keyboard on capitals otherwise.
+      autoCapitalize={props.secureTextEntry ? 'none' : undefined}
       className={nightInput}
       placeholderTextColor={colors.textMuted}
       ref={inputRef}

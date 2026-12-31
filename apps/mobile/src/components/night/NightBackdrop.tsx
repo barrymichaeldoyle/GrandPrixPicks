@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { memo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, {
   Circle,
@@ -68,6 +68,7 @@ function Crowd({ width, height }: { width: number; height: number }) {
  *
  * The lamps hang in the status bar strip at the two edges, the one place no
  * screen puts text, and are left out where that strip is too short for them.
+ * Android has none: its clock and battery sit in those two corners.
  * `full` is for the game: lamps, bright beams and the crowd. `quiet` is for
  * lists and settings: the same light, low enough to read over.
  */
@@ -84,7 +85,7 @@ const NightBackdrop = memo(function NightBackdrop({
   const [size, setSize] = useState<{ width: number; height: number }>();
   const { width, height } = size ?? window;
   const light = LIGHT[variant];
-  const hung = lamps && top >= MIN_LAMP_INSET;
+  const hung = lamps && Platform.OS !== 'android' && top >= MIN_LAMP_INSET;
   const lampScale = Math.min(1, (top - 6) / 40);
   const lampY = hung ? top - 20 * lampScale : 0;
 

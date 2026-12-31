@@ -3,6 +3,7 @@ import { Pressable as RNPressable, View as RNView } from 'react-native';
 import { displayTeamName, getTeamFill } from '../../lib/teamColors';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
+import { FADES_AS_ONE } from '../night/fade';
 import { DriverHelmet } from '../night/Helmet';
 import { Slab } from '../night/Slab';
 import { NationalityFlag } from '../ui/FlagImage';
@@ -111,6 +112,7 @@ function DriverCell({
   const { fill, ink } = getTeamFill(team);
   return (
     <RNPressable
+      {...(lost ? FADES_AS_ONE : null)}
       accessibilityLabel={`${displayTeamName(team)}, ${driver.displayName ?? driver.code}`}
       accessibilityRole={interactive ? 'button' : 'text'}
       accessibilityState={{ selected: won }}

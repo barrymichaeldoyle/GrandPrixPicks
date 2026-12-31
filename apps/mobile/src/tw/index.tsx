@@ -13,6 +13,7 @@ import {
   Image as RNImage,
   KeyboardAvoidingView as RNKeyboardAvoidingView,
   Modal as RNModal,
+  Platform,
   Pressable as RNPressable,
   RefreshControl as RNRefreshControl,
   ScrollView as RNScrollView,
@@ -68,11 +69,28 @@ function RubikText({ style, ...props }: React.ComponentProps<typeof RNText>) {
   return <RNText {...props} style={useRubik(style, nested)} />;
 }
 
+/**
+ * `px-*` becomes `paddingInline`, which Android's text input ignores, so its
+ * text sat against the border. It does read `paddingHorizontal`.
+ */
+function sidePadding(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
+  if (Platform.OS !== 'android') {
+    return style;
+  }
+  const flat = StyleSheet.flatten(style);
+  return flat?.paddingInline === undefined ||
+    flat.paddingHorizontal !== undefined
+    ? style
+    : [style, { paddingHorizontal: flat.paddingInline }];
+}
+
 function RubikTextInput({
   style,
   ...props
 }: React.ComponentProps<typeof RNTextInput>) {
-  return <RNTextInput {...props} style={useRubik(style, false)} />;
+  return (
+    <RNTextInput {...props} style={useRubik(sidePadding(style), false)} />
+  );
 }
 
 const CssText = cssElement(RubikText);

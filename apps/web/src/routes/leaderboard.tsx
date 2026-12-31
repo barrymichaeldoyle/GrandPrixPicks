@@ -454,7 +454,9 @@ function LeaderboardPage() {
             title="Leaderboard"
             // Beside the rails below 1280px, the title and the champion do not
             // fit on one row.
-            className="md:max-xl:[&>div]:flex-col md:max-xl:[&>div]:items-start"
+            // From there the title keeps its width and the champion's name
+            // gives way.
+            className="md:max-xl:[&>div]:flex-col md:max-xl:[&>div]:items-start sm:[&>div>div:first-child]:min-w-max"
             subtitle={
               <p className="flex items-center gap-x-2 font-medium">
                 {heroSubtitle}

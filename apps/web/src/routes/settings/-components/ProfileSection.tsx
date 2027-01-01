@@ -145,22 +145,29 @@ export function ProfileSection({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Avatar
               avatarUrl={user?.avatarUrl}
               username={user?.username}
               size="md"
             />
             <div className="min-w-0">
-              <p className="font-bold text-text">
+              <p className="font-bold wrap-anywhere text-text">
                 {user ? resolveDisplayName(user) : ANONYMOUS_NAME}
               </p>
               {user?.username && (
-                <p className="text-sm text-text-muted">@{user?.username}</p>
+                <p className="truncate text-sm text-text-muted">
+                  @{user?.username}
+                </p>
               )}
             </div>
           </div>
-          <Button size="sm" variant="secondary" onClick={onStartEditing}>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="shrink-0"
+            onClick={onStartEditing}
+          >
             Edit
           </Button>
         </div>

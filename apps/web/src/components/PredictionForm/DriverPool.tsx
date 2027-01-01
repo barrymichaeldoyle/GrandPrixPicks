@@ -82,7 +82,7 @@ function DriverTile({
        */}
       <span
         translate="no"
-        className="relative block rounded-[11px] border border-ink bg-(--plate-fill) pt-1.5 pb-2 text-[1.25rem] leading-none font-black tracking-tight text-(--plate-ink) shadow-[inset_0_-4px_0_#0003] @min-[860px]:text-2xl"
+        className="relative block rounded-[11px] border border-ink bg-(--plate-fill) pt-1.5 pb-2 text-base leading-none font-black tracking-tight text-(--plate-ink) shadow-[inset_0_-4px_0_#0003] @min-[860px]:text-2xl @min-[21rem]:text-[1.25rem]"
       >
         {driver.code}
       </span>

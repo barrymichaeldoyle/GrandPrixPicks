@@ -45,7 +45,7 @@ export function RegionalSection({
           race write-ups follow your browser.
         </p>
 
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
           {loading ? (
             <>
               <div className="space-y-1.5">

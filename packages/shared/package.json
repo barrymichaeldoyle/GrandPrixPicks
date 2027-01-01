@@ -21,6 +21,7 @@
     "./contact": "./src/contact.ts",
     "./counts": "./src/counts.ts",
     "./dates": "./src/dates.ts",
+    "./driverName": "./src/driverName.ts",
     "./gridArt": "./src/gridArt.ts",
     "./newsSubject": "./src/newsSubject.ts",
     "./playerPaint": "./src/playerPaint.ts",

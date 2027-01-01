@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { displayTeamName } from '@/lib/display';
 
+import { DriverNameStack } from './DriverNameStack';
 import { DriverHelmet } from './night/DriverHelmet';
 import { plateStyle } from './night/plateStyle';
 import { PointsBall } from './night/PointsBall';
@@ -51,129 +52,134 @@ export function H2HMatchupGrid({
   const isResults = mode === 'results';
 
   return (
-    <div
-      className={`grid grid-cols-1 gap-3 pb-2 sm:grid-cols-2 lg:grid-cols-3 ${className}`}
-    >
-      {matchups.map((matchup) => {
-        const selected = selections[matchup._id];
-        const winner = winners[matchup._id];
+    <div className="@container">
+      <div
+        className={`grid grid-cols-1 gap-3 pb-2 @min-[46rem]:grid-cols-2 @min-[66rem]:grid-cols-3 ${className}`}
+      >
+        {matchups.map((matchup) => {
+          const selected = selections[matchup._id];
+          const winner = winners[matchup._id];
 
-        return (
-          <div
-            key={matchup._id}
-            role="group"
-            aria-label={displayTeamName(matchup.team)}
-            className="relative flex gap-1.5"
-          >
-            {[matchup.driver1, matchup.driver2].map((driver) => {
-              const isSelected = selected === driver._id;
-              const isWinner = winner === driver._id;
-              const points = pointsByMatchup[matchup._id] ?? 0;
-              // The one that lost out: to the pick, or to the result.
-              const faded = isResults
-                ? winner !== undefined && !isWinner
-                : selected !== undefined && !isSelected;
-              const cellClassName = `relative flex min-h-16 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-ink bg-(--plate-fill) px-2 pt-1.5 pb-2.5 text-left text-(--plate-ink) shadow-[inset_0_-5px_0_#0003] transition-[scale,opacity] duration-200 ${
-                faded ? 'opacity-40' : ''
-              } ${isInteractive ? 'active:scale-95' : ''} ${
-                isInteractive && faded ? 'hover:opacity-75' : ''
-              }`;
+          return (
+            <div
+              key={matchup._id}
+              role="group"
+              aria-label={displayTeamName(matchup.team)}
+              className="relative flex gap-1.5"
+            >
+              {[matchup.driver1, matchup.driver2].map((driver) => {
+                const isSelected = selected === driver._id;
+                const isWinner = winner === driver._id;
+                const points = pointsByMatchup[matchup._id] ?? 0;
+                // The one that lost out: to the pick, or to the result.
+                const faded = isResults
+                  ? winner !== undefined && !isWinner
+                  : selected !== undefined && !isSelected;
+                const cellClassName = `@container relative flex min-h-16 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-ink bg-(--plate-fill) px-2 pt-1.5 pb-2.5 text-left text-(--plate-ink) shadow-[inset_0_-5px_0_#0003] transition-[scale,opacity] duration-200 ${
+                  faded ? 'opacity-40' : ''
+                } ${isInteractive ? 'active:scale-95' : ''} ${
+                  isInteractive && faded ? 'hover:opacity-75' : ''
+                }`;
 
-              const content = (
-                <>
-                  <span className="block w-9 shrink-0">
-                    <DriverHelmet
-                      code={driver.code}
-                      team={driver.team}
-                      blink={false}
-                      mood={
-                        faded
-                          ? 'sad'
-                          : isSelected || (isResults && isWinner)
-                            ? 'happy'
-                            : 'ok'
-                      }
-                    />
-                  </span>
-                  <span className="min-w-0">
-                    <span
-                      translate="no"
-                      className="block text-2xl leading-none font-black tracking-tight"
-                    >
-                      {driver.code}
+                const content = (
+                  <>
+                    <span className="block w-8 shrink-0">
+                      <DriverHelmet
+                        code={driver.code}
+                        team={driver.team}
+                        blink={false}
+                        mood={
+                          faded
+                            ? 'sad'
+                            : isSelected || (isResults && isWinner)
+                              ? 'happy'
+                              : 'ok'
+                        }
+                      />
                     </span>
-                    <span className="mt-1 block truncate text-xs leading-none font-semibold">
-                      {driver.displayName.split(' ').pop()}
-                    </span>
-                  </span>
-                  {isResults ? (
-                    isSelected ? (
-                      <span className="absolute -top-2 -right-1 z-1">
-                        <PointsBall points={points} />
-                        <span className="sr-only">
-                          {points > 0 ? 'Winner, your pick' : 'Your pick'}
-                        </span>
-                      </span>
-                    ) : isWinner ? (
-                      <span className="sr-only">Winner</span>
-                    ) : null
-                  ) : isSelected ? (
-                    <span className="sr-only">Picked</span>
-                  ) : null}
-                </>
-              );
-
-              if (!isInteractive) {
-                if (readonlyClickTooltip && mode === 'readonly') {
-                  return (
-                    <Tooltip
-                      key={driver._id}
-                      content={readonlyClickTooltip}
-                      openOnClick
-                      triggerClassName="flex-1"
-                    >
-                      <button
-                        type="button"
-                        aria-label={`${displayTeamName(matchup.team)}: ${driver.displayName}. Click edit above to change`}
-                        className={`${cellClassName} w-full cursor-pointer`}
-                        style={plateStyle(driver.team)}
+                    <span className="min-w-0">
+                      <span
+                        translate="no"
+                        className="block text-2xl leading-none font-black tracking-tight"
                       >
-                        {content}
-                      </button>
-                    </Tooltip>
+                        {driver.code}
+                      </span>
+                      <DriverNameStack
+                        name={driver.displayName}
+                        nationality={driver.nationality}
+                        className="mt-1 text-xs"
+                        flagClassName="hidden @min-[8.75rem]:block"
+                      />
+                    </span>
+                    {isResults ? (
+                      isSelected ? (
+                        <span className="absolute -top-2 -right-1 z-1">
+                          <PointsBall points={points} />
+                          <span className="sr-only">
+                            {points > 0 ? 'Winner, your pick' : 'Your pick'}
+                          </span>
+                        </span>
+                      ) : isWinner ? (
+                        <span className="sr-only">Winner</span>
+                      ) : null
+                    ) : isSelected ? (
+                      <span className="sr-only">Picked</span>
+                    ) : null}
+                  </>
+                );
+
+                if (!isInteractive) {
+                  if (readonlyClickTooltip && mode === 'readonly') {
+                    return (
+                      <Tooltip
+                        key={driver._id}
+                        content={readonlyClickTooltip}
+                        openOnClick
+                        triggerClassName="flex-1"
+                      >
+                        <button
+                          type="button"
+                          aria-label={`${displayTeamName(matchup.team)}: ${driver.displayName}. Click edit above to change`}
+                          className={`${cellClassName} w-full cursor-pointer`}
+                          style={plateStyle(driver.team)}
+                        >
+                          {content}
+                        </button>
+                      </Tooltip>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={driver._id}
+                      className={cellClassName}
+                      style={plateStyle(driver.team)}
+                      data-picked={isSelected || undefined}
+                    >
+                      {content}
+                    </div>
                   );
                 }
 
                 return (
-                  <div
+                  <button
                     key={driver._id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={`${displayTeamName(matchup.team)}: Pick ${driver.displayName}`}
+                    onClick={() => onSelect?.(matchup._id, driver._id)}
                     className={cellClassName}
                     style={plateStyle(driver.team)}
-                    data-picked={isSelected || undefined}
                   >
                     {content}
-                  </div>
+                  </button>
                 );
-              }
-
-              return (
-                <button
-                  key={driver._id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={`${displayTeamName(matchup.team)}: Pick ${driver.displayName}`}
-                  onClick={() => onSelect?.(matchup._id, driver._id)}
-                  className={cellClassName}
-                  style={plateStyle(driver.team)}
-                >
-                  {content}
-                </button>
-              );
-            })}
-          </div>
-        );
-      })}
-      {actionCard}
+              })}
+            </div>
+          );
+        })}
+        {actionCard}
+      </div>
     </div>
   );
 }

@@ -187,6 +187,7 @@ export function SuggestedFollowsCard() {
                 followeeId={user._id}
                 source="suggested_follows"
                 compact
+                iconOnlyInRail
               />
             </div>
           </li>

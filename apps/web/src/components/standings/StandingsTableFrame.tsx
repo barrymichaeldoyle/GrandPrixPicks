@@ -48,7 +48,7 @@ export function DriverCell({
   children?: ReactNode;
 }) {
   return (
-    <span className="flex items-center gap-2.5 sm:gap-3">
+    <span className="flex items-center gap-1.5 min-[360px]:gap-2.5 sm:gap-3">
       <CodePlate
         code={code}
         team={team}

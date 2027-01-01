@@ -1247,6 +1247,16 @@
     }
   }
 
+  /* Two long options are wider than a small phone's card: wrap, not spill. */
+  @media (max-width: 399px) {
+    .night-tog-option {
+      min-width: 0;
+      padding-inline: 0.5rem;
+      white-space: normal;
+      line-height: 1.15;
+    }
+  }
+
   .night-tog-option:hover {
     color: var(--text);
   }

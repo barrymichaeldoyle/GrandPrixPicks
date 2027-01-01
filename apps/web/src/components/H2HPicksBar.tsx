@@ -94,7 +94,7 @@ export function H2HPicksBar({
           const cellStyle = picked ? plateStyle(matchup.team) : undefined;
           const cellClassName = isPips
             ? 'group grid min-h-11 place-items-center'
-            : `flex min-h-11 min-w-0 items-center justify-center rounded-md border px-0.5 leading-none ${
+            : `flex min-h-11 min-w-0 items-center justify-center rounded-md border leading-none ${
                 picked
                   ? tone === 'fill'
                     ? 'border-ink bg-(--plate-fill) pb-1 text-(--plate-ink) shadow-[inset_0_-4px_0_#0003]'
@@ -118,7 +118,7 @@ export function H2HPicksBar({
             <span
               key={picked ? picked.code : 'open'}
               translate="no"
-              className="gpp-row-in truncate text-base font-black tracking-tight @min-[640px]:text-lg"
+              className="gpp-row-in truncate text-xs font-black tracking-tight @min-[640px]:text-lg @min-[16rem]:text-sm @min-[19rem]:text-base"
             >
               {picked ? picked.code : teamCode(matchup.team)}
             </span>

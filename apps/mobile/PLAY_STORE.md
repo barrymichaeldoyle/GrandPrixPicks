@@ -1,19 +1,21 @@
 # Google Play listing
 
-1.4.0 (versionCode 5) was sent to Google for review on 2027-01-01, for every
-country. Managed publishing is off, so it goes public as soon as Google approves
-it. The App Store equivalent is `STORE.md`; keep the two descriptions saying the same thing.
+The App Store equivalent is `STORE.md`; keep the two descriptions saying the
+same thing. Managed publishing is off, so a release goes public as soon as
+Google approves it.
 
-## 1.4.1: the helmet icon
+## Releases
 
-1.4.0 went public on Play on 2027-01-01, so here 1.4.1 is an ordinary update. On
-the App Store it replaces 1.4.0 if that is still in review.
+- **1.4.1 (versionCode 6)**: sent for review on 2027-01-01, with the new
+  `icon-512.png` and `feature-graphic.png`. Its notes cover only what changed
+  since 1.4.0, because Play players already had 1.4.0. The App Store notes cover
+  both versions.
+- **1.4.0 (versionCode 5)**: public since 2027-01-01, in every country.
 
-1. `eas build --profile production --platform all`.
-2. App Store: submit the build, `eas metadata:push`, then send it for review.
-3. Play: upload the `.aab` in Play Console, with the new `icon-512.png` and
-   `feature-graphic.png` on the store listing.
-4. Retake `raw/*/05-home` for Play: those three show the old mark in the header.
+Play allows 500 characters of release notes, far fewer than Apple.
+
+Still to do: retake `raw/*/05-home` for Play. Those three show the old mark in
+the header.
 
 ## Store listing
 

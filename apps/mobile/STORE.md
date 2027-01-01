@@ -170,8 +170,9 @@ The current, ready-to-paste notes are in `APP_REVIEW_NOTES.txt`. Review
 contact details and these notes were saved to App Store Connect on
 2026-10-15. The dedicated production review account's supplied credentials
 were also saved in App Store Connect. Keep credentials there or in a password
-manager, rather than this repository. Its populated picks and fresh-device
-sign-in still need verification.
+manager, rather than this repository. Checked on 2027-01-01: they sign in on a
+new device with no emailed code, because Clerk's "App review account" is on for
+that user. Without it, Clerk emails a code the reviewer cannot read.
 
 Notes worth adding for the reviewer:
 

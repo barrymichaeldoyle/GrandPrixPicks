@@ -426,9 +426,9 @@ const QUESTIONS = [
       'Yes, to save your picks. It’s free, and you can try the picker before you sign up.',
   },
   {
-    question: 'Do I have to make team-mate picks?',
+    question: 'What if I leave out team-mate picks?',
     answer:
-      'No. When the session locks, we fill in any you left open from your Top 5, then from your default picks.',
+      'They’re worth up to 11 points a session, so it pays to make them all. When the session locks, we fill in any you left open from your Top 5, then from your default picks.',
   },
   {
     question: 'What if I miss a weekend?',

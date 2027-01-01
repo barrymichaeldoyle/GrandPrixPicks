@@ -16,7 +16,23 @@
         "marketingUrl": "https://grandprixpicks.com",
         "supportUrl": "https://grandprixpicks.com/support",
         "privacyPolicyUrl": "https://grandprixpicks.com/privacy",
-        "promoText": "Season picks are open. Pick your 2027 championship top five and a winner for every team-mate pair before testing starts on 24 February."
+        "promoText": "Season picks are open. Pick your 2027 championship top five and a winner for every team-mate pair before testing starts on 24 February.",
+        "screenshots": {
+          "APP_IPHONE_61": [
+            "store-screenshots/iphone-medium/01-top5.jpg",
+            "store-screenshots/iphone-medium/02-duel.jpg",
+            "store-screenshots/iphone-medium/03-scored.jpg",
+            "store-screenshots/iphone-medium/04-leaderboard.jpg",
+            "store-screenshots/iphone-medium/05-your-car.jpg"
+          ],
+          "APP_IPAD_PRO_3GEN_129": [
+            "store-screenshots/ipad-13/01-top5.jpg",
+            "store-screenshots/ipad-13/02-duel.jpg",
+            "store-screenshots/ipad-13/03-scored.jpg",
+            "store-screenshots/ipad-13/04-leaderboard.jpg",
+            "store-screenshots/ipad-13/05-your-car.jpg"
+          ]
+        }
       }
     },
     "advisory": {

@@ -208,7 +208,9 @@ for tracking, so the app needs no ATT prompt.
 
 **Current set, 1.4.0.** `node scripts/compose-store-screenshots.mjs` draws every
 store image from the plain captures in `store-screenshots/raw/`. To change one,
-replace its capture or its caption and run it again. The captures use the dev
+replace its capture or its caption and run it again. `store.config.json` lists the
+iPhone and iPad sets, so `eas metadata:push` uploads them with the text, in that
+order, and deletes any others in those sets. The captures use the dev
 backend, so every player in them is invented. Never use real players' names or
 photos: the sets uploaded before 1.4.0 did. The `manifest.json` files list those
 older uploads, not the images beside them.

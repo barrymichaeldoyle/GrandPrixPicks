@@ -85,38 +85,34 @@ a draft on 2026-12-23.
 - **Push.** Firebase app, `google-services.json` and the service account key in
   EAS. Delivery to a real phone is still to be tested.
 - **Play Console.** The app, the forms above and the listing are saved as
-  drafts. versionCode 4 is on internal testing with no testers. It is older than
-  the new look: do not promote it.
+  drafts. versionCode 5 (1.4.0) went to internal testing on 2027-01-01, with no
+  testers yet.
 - **App links.** Play signs with its own keys, so
   `apps/web/public/.well-known/assetlinks.json` lists the EAS upload key and
   all three keys on Play Console's App signing page: the current classical and
   post-quantum pair, and the one they replaced. The snippet Play offers there
   names only the old one. Add any new key if the signing key changes.
 
+New builds are uploaded by hand in Play Console: EAS has no Play service account
+key, so `eas submit --platform android` fails.
+
 ## What is left before it is public
 
 In order. "Agent" steps still need Barry's go-ahead, because they spend EAS
 builds or reach players.
 
-1. **Agent:** merge `android-readiness` (already at version 1.4.0) into
-   `main` and push. The branch changes native config, so from then on updates
-   over the air from `main` reach neither iOS 1.2.0 nor 1.3.0: cut the iOS store
-   build from the same commit.
-2. **Agent:** `eas build --profile production --platform android`, then
-   `eas submit --profile production --platform android`, which puts a draft on
-   internal testing.
-3. **Barry:** publish that draft and add yourself as a tester.
-4. **Barry:** on a real Android phone, install it from Play and check Google
+1. **Barry (optional):** add testers on the internal testing page.
+2. **Barry (optional):** on a real Android phone, install it from Play and check Google
    sign-in, a push notification arriving and opening the right screen, a
    `grandprixpicks.com` link opening the app, and how scrolling feels.
-5. **Agent or Barry:** replace the icon, feature graphic and screenshots in the
+3. **Agent or Barry:** replace the icon, feature graphic and screenshots in the
    Play listing with the ones here.
-6. **Barry:** tick the policy and export declarations, and the trader status Play
+4. **Barry:** tick the policy and export declarations, and the trader status Play
    asks for by February 2027. Give the review account under App access.
-7. **Barry (optional):** run the closed test through Discord. Play does not
+5. **Barry (optional):** run the closed test through Discord. Play does not
    require it for this account.
-8. **Barry:** create the production release and send it for review.
-9. **Agent:** once the listing is public, change the Android URL in
+6. **Barry:** create the production release and send it for review.
+7. **Agent:** once the listing is public, change the Android URL in
    `src/components/AppUpdateGate.tsx`, `siteConfig.apps.android` in
    `apps/web/src/lib/site.ts`, and the Discord line that mentions the Android
    beta in `src/screens/MoreScreen.tsx` and the web `Footer.tsx`.

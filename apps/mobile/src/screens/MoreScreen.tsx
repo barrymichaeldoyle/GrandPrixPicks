@@ -151,7 +151,7 @@ export function MoreScreen() {
               'https://discord.com/invite/c7YHSNE4Te',
             )
           }
-          subtitle="Bugs, ideas, and the Android beta"
+          subtitle="Bugs and ideas"
         />
         <LinkRow
           external

@@ -55,15 +55,14 @@ describe('Footer', () => {
     expect(link!.textContent).toContain(footerPrimaryLink.label);
   });
 
-  it('links the App Store listing and the Android beta', () => {
+  it('links the App Store and Google Play listings', () => {
     const html = render();
     const ios = html.querySelector('a[href*="apps.apple.com"]');
-    const android = html.querySelector(
-      `a[href="${siteConfig.apps.android.betaUrl}"]:not([aria-label])`,
-    );
+    const android = html.querySelector('a[href*="play.google.com"]');
 
     expect(ios?.getAttribute('href')).toBe(siteConfig.apps.ios.url);
     expect(ios?.textContent).toBe('iPhone and iPad app');
-    expect(android?.textContent).toBe('Android beta on Discord');
+    expect(android?.getAttribute('href')).toBe(siteConfig.apps.android.url);
+    expect(android?.textContent).toBe('Android app');
   });
 });

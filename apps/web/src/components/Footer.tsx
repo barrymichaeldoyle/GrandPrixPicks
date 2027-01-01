@@ -122,8 +122,8 @@ const appLinks = [
   },
   {
     platform: 'android',
-    href: siteConfig.apps.android.betaUrl,
-    label: 'Android beta on Discord',
+    href: siteConfig.apps.android.url,
+    label: 'Android app',
   },
 ] as const;
 

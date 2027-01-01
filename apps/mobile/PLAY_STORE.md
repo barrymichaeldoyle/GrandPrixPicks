@@ -120,7 +120,3 @@ builds or reach players.
    sign-in, a push notification arriving and opening the right screen, a
    `grandprixpicks.com` link opening the app, and how scrolling feels.
 3. **Google:** review the release. Play says most take up to 7 days.
-4. **Agent:** once the listing is public, change the Android URL in
-   `src/components/AppUpdateGate.tsx`, `siteConfig.apps.android` in
-   `apps/web/src/lib/site.ts`, and the Discord line that mentions the Android
-   beta in `src/screens/MoreScreen.tsx` and the web `Footer.tsx`.

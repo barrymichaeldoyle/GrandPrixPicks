@@ -16,12 +16,11 @@ import { NightScreen } from './night/NightBackdrop';
 import { NightTitle } from './ui/Night';
 import { PrimaryButton } from './ui/PrimaryButton';
 
-// Same listings as `site.apps` in apps/web/src/lib/site.ts. Android has no
-// store listing: its builds are a beta handed out on Discord.
+// Same listings as `siteConfig.apps` in apps/web/src/lib/site.ts.
 const UPDATE_URL =
   Platform.OS === 'ios'
     ? 'https://apps.apple.com/app/grand-prix-picks/id6810265048'
-    : 'https://discord.com/invite/c7YHSNE4Te';
+    : 'https://play.google.com/store/apps/details?id=com.barrymichaeldoyle.grandprixpicks';
 
 const RELOADED_FOR_KEY = 'appUpdate.reloadedFor';
 

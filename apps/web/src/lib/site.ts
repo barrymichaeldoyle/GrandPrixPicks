@@ -24,9 +24,8 @@ export const siteConfig = {
       appStoreId: '6810265048',
       url: 'https://apps.apple.com/app/grand-prix-picks/id6810265048',
     },
-    // No store listing yet: the Android build is a beta handed out on Discord.
     android: {
-      betaUrl: 'https://discord.com/invite/c7YHSNE4Te',
+      url: 'https://play.google.com/store/apps/details?id=com.barrymichaeldoyle.grandprixpicks',
     },
   },
   social: {

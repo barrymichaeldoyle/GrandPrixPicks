@@ -23,7 +23,7 @@ Play's 4000 characters and names nothing that is only on iOS.
 The art is in `store-screenshots/play/`, in the look the app has
 had since January 2027. Play Console has had this set since 2027-01-01.
 
-- `icon-512.png`: `node apps/web/scripts/render-logo-png.mjs`, which draws the
+- `icon-512.png`: `pnpm --filter @grandprixpicks/web render-logo --mobile`, which draws the
   app icons too.
 - `feature-graphic.png` (1024 x 500):
   `pnpm --filter @grandprixpicks/web render-play-graphic`, then strip its alpha

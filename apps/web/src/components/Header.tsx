@@ -111,7 +111,7 @@ export function Header({
             // full touch target without moving anything.
             className="group flex shrink-0 items-center gap-1.5 rounded-md pointer-coarse:min-h-11"
           >
-            <BrandMark className="h-5 w-[1.875rem] shrink-0 text-accent" />
+            <BrandMark className="h-6 w-[1.625rem] shrink-0" />
             {/* Below 440px the signed-out header hides both wordmarks, and the
                 brand mark is aria-hidden — which left this link with no
                 accessible name at all on every page but the landing one. This

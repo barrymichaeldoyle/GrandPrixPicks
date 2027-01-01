@@ -28,6 +28,7 @@ describe('faviconBadge', () => {
     // URL here, not a file one.
     const file = readFileSync(resolve('public/favicon.svg'), 'utf8');
 
+    // Stale? Run `pnpm --filter @grandprixpicks/web render-logo`.
     // The badged icon must be the app's icon with a dot on it. If the file is
     // redrawn and this copy is not, the tab shows a different logo the moment
     // something goes unread.

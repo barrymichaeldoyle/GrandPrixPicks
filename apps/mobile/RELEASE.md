@@ -215,7 +215,7 @@ into a throwaway directory and fails if the result is missing the push
 entitlement per configuration, Sign in with Apple, the associated domain, the
 privacy manifest or the icon, or if `ios/` has been committed again. The icons
 themselves are generated from the shared brand mark by
-`apps/web/scripts/render-logo-png.mjs`, so regenerate there rather than editing
+`apps/web/scripts/render-logo-png.mts --mobile`, so regenerate there rather than editing
 PNGs.
 
 A change to `app.json`, `plugins/` or a native dependency needs a new

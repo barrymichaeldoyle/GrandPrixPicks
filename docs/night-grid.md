@@ -79,6 +79,13 @@ first, plus anyone joined by "and". A driver gets their helmet and code, a team
 gets an empty car and its name, anything else gets a topic picture. Tagged
 drivers never choose the picture: they are only mentioned.
 
+## The mark
+
+The yellow helmet (`BrandMark`). Two drawings: the plain helmet for icons and
+profile pictures, and `brandMarkShapes` with a bigger visor for small sizes.
+`render-logo-png.mts` draws every logo file. App icons need its `--mobile` flag,
+which is only for cutting a store build.
+
 ## Share images
 
 Link previews and social cards (`apps/web/src/lib/og/`) use the same drawings:

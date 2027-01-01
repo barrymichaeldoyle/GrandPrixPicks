@@ -9,7 +9,6 @@ import satori from 'satori';
 
 import { loadFonts } from '../src/lib/og/fonts';
 import { col, night, podium, row, title } from '../src/lib/og/kit';
-import { colors as ogColors } from '../src/lib/og/styles';
 
 /**
  * Renders the @GrandPrixPicks and r/GPPicks profile art into `public/social/`.
@@ -43,8 +42,9 @@ import { colors as ogColors } from '../src/lib/og/styles';
  * so small mono type stays crisp after Reddit resamples the upload.
  */
 const X_AVATAR_COLUMN = 340;
+const X_EDGE_SAFE = 96;
 
-const PLAY_HELMET_COLORS = [
+const PLAIN_HELMET_COLORS = [
   colors.accent,
   '#ff5a5f',
   '#ff9d2e',
@@ -139,337 +139,31 @@ function frame(
 }
 
 /**
- * X header, set on the accent like the site's brand card.
+ * X header: the night, the pitch and five helmets, like the share cards.
  *
- * The banner that was live was a generated illustration (car, speed streaks,
- * chequered flag, grunge) that read as AI art. Before that, a dark ground with
- * a retired headline and five empty slots, which read as an unfinished form.
- *
- * This one shows what the account posts instead of describing it: the pitch
- * in ink on the left, and on the right two cards in the feed's own editorial
- * language, a news card and a card for the two games. Both are drawn at banner
- * scale rather than scaled from the 1200x630 OG renders, which would leave
- * 10px type.
- *
- * No wordmark: X prints the account name directly under the avatar. No
- * domain: the bio carries it one line down.
+ * Nothing on it dates: no driver, livery, round or season. No wordmark or
+ * domain either, since X prints the name and the bio link just below.
  */
-const X_INK = colors.textOnAccent;
-const X_EDGE_SAFE = 96;
-
-function miniTag(text: string): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        alignSelf: 'flex-start',
-        backgroundColor: colors.accent,
-        borderRadius: 2,
-        padding: '4px 11px',
-        transform: 'skewX(-12deg)',
-      },
-    },
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          fontSize: 14,
-          fontWeight: 600,
-          color: colors.textOnAccent,
-          transform: 'skewX(12deg)',
-        },
-      },
-      text,
-    ),
-  );
-}
-
-function miniMeta(text: string): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        fontFamily: 'IBM Plex Mono',
-        fontSize: 14,
-        color: colors.textMuted,
-      },
-    },
-    text,
-  );
-}
-
-function miniCard(
-  left: number,
-  top: number,
-  width: number,
-  ...children: ReactNode[]
-): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        position: 'absolute' as const,
-        left,
-        top,
-        width,
-        padding: '20px 22px 22px',
-        backgroundColor: colors.page,
-        border: `1px solid ${colors.borderStrong}`,
-        borderRadius: 4,
-        color: colors.text,
-      },
-    },
-    ...children,
-  );
-}
-
-/**
- * Timeless by request: no dated headline, no round number, no driver codes
- * that go stale when a seat changes. The news card names the kinds of story
- * the account posts; the picks card shows how a Top 5 scores, in the
- * how-to-play page's own words. Both are true every weekend of every season.
- */
-function newsCard(left: number, top: number, width: number): ReactNode {
-  return miniCard(
-    left,
-    top,
-    width,
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        },
-      },
-      miniMeta('Every race weekend'),
-      miniTag('News'),
-    ),
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          marginTop: 16,
-          fontSize: 25,
-          fontWeight: 600,
-          letterSpacing: -0.5,
-          lineHeight: 1.15,
-        },
-      },
-      'Driver moves, penalties and the form guide',
-    ),
-  );
-}
-
-const SCORING_ROWS = [
-  { label: 'Exact position', pts: '+5', tone: 'exact' },
-  { label: 'One place out', pts: '+3', tone: 'near' },
-  { label: 'In the Top 5', pts: '+1', tone: 'top5' },
-] as const;
-
-const TONE = {
-  exact: ogColors.resultExact,
-  near: ogColors.resultNear,
-  top5: ogColors.resultTop5,
-} as const;
-
-function duelChip(label: string): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: 36,
-        borderRadius: 2,
-        backgroundColor: colors.surface,
-        border: `1px solid ${colors.border}`,
-        fontSize: 19,
-        fontWeight: 600,
-        letterSpacing: 1,
-      },
-    },
-    label,
-  );
-}
-
-/**
- * Both games, one card: the Top 5 scoring rules and the team-mate duel. The
- * duel is the "driver A vs driver B" shape Barry asked for, with the letters
- * standing in for names so the banner never dates.
- */
-function gamesCard(left: number, top: number, width: number): ReactNode {
-  const header = (label: string, value: string): ReactNode =>
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        },
-      },
-      miniMeta(label),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            fontFamily: 'IBM Plex Mono',
-            fontSize: 18,
-            fontWeight: 600,
-          },
-        },
-        value,
-      ),
-    );
-  return miniCard(
-    left,
-    top,
-    width,
-    header('Top 5 · every session', 'max 25'),
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          marginTop: 10,
-        },
-      },
-      ...SCORING_ROWS.map((row) =>
-        e(
-          'div',
-          {
-            key: row.label,
-            style: {
-              display: 'flex',
-              alignItems: 'center',
-              height: 34,
-              borderTop: `1px solid ${colors.border}`,
-            },
-          },
-          e('div', {
-            style: {
-              width: 3,
-              height: 20,
-              marginRight: 14,
-              backgroundColor: TONE[row.tone],
-            },
-          }),
-          e(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                flex: 1,
-                fontSize: 18,
-                fontWeight: 500,
-              },
-            },
-            row.label,
-          ),
-          e(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                fontFamily: 'IBM Plex Mono',
-                fontSize: 18,
-                fontWeight: 600,
-                color: TONE[row.tone],
-              },
-            },
-            row.pts,
-          ),
-        ),
-      ),
-    ),
-    e('div', {
-      style: {
-        height: 1,
-        marginTop: 2,
-        marginBottom: 14,
-        backgroundColor: colors.borderStrong,
-      },
-    }),
-    header('Team-mate duel', '+1 each'),
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          marginTop: 10,
-        },
-      },
-      duelChip('Driver A'),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            fontFamily: 'IBM Plex Mono',
-            fontSize: 14,
-            color: colors.textMuted,
-          },
-        },
-        'vs',
-      ),
-      duelChip('Driver B'),
-    ),
-  );
-}
-
 function xBanner(width: number, height: number): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        position: 'relative' as const,
-        width,
-        height,
-        backgroundColor: colors.accent,
-        fontFamily: 'Archivo',
-        color: X_INK,
-        overflow: 'hidden' as const,
-      },
-    },
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          position: 'absolute' as const,
-          left: X_AVATAR_COLUMN,
-          top: 152,
-          fontSize: 60,
-          fontWeight: 600,
-          letterSpacing: -2.4,
-          lineHeight: 1.02,
-        },
-      },
+  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
+  return night(
+    { width, height },
+    `0 ${X_EDGE_SAFE}px 0 ${X_AVATAR_COLUMN}px`,
+    row(
+      { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
       // Not the landing headline: the account is news first (see the bio),
       // and the game is the second thing it does.
-      e('div', {}, 'F1 news, race previews'),
-      e('div', {}, 'and a free Top 5 game.'),
+      col(
+        {},
+        title('F1 news,', 66),
+        title('race previews and', 66),
+        title('a free Top 5 game.', 66),
+      ),
+      row(
+        { alignSelf: 'flex-end' },
+        podium(helmets, { width: 390, height: 350, gap: 8 }),
+      ),
     ),
-    // The two cards overlap like posts in a feed. The news card sits behind
-    // and above; the games card in front, pulled toward the safe right edge.
-    newsCard(1004, 46, 340),
-    gamesCard(width - X_EDGE_SAFE - 318, 182, 318),
   );
 }
 
@@ -656,7 +350,7 @@ function redditCommunityMobileBanner(): ReactNode {
  */
 function playFeatureGraphic(width: number, height: number): ReactNode {
   // Plain colours and no codes: a driver or a livery would date it.
-  const helmets = PLAY_HELMET_COLORS.map((color) => ({ code: '', color }));
+  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
   return night(
     { width, height },
     '0 64px',

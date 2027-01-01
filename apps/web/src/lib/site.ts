@@ -225,7 +225,7 @@ export function organizationSchema() {
     '@id': `${siteConfig.url}/#organization`,
     name: siteConfig.title,
     url: siteConfig.url,
-    // 512x512 and crop-safe, the same raster the storefront listing uses.
+    // 1024x1024 and crop-safe, the same raster the storefront listing uses.
     logo: `${siteConfig.url}/logo-storefront.png`,
     founder: {
       '@type': 'Person',

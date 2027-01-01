@@ -182,7 +182,7 @@ export function Footer() {
               to="/"
               className="group flex items-center gap-1.5 rounded-sm text-base text-text pointer-coarse:min-h-11"
             >
-              <BrandMark className="h-4 w-6 shrink-0 text-accent" />
+              <BrandMark className="h-6 w-[1.625rem] shrink-0" />
               <span className="text-lg font-black tracking-tight transition-colors group-hover:text-accent">
                 Grand Prix Picks
               </span>

@@ -106,7 +106,9 @@ function AboutPage() {
           <p>
             We check each result again over the next three days to catch late
             changes. The&nbsp;
-            <Link to="/results-policy">results&nbsp;and penalties page</Link>{' '}
+            <Link to="/results-policy">
+              results&nbsp;and penalties page
+            </Link>{' '}
             has the full policy.
           </p>
         </section>

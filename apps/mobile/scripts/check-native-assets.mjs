@@ -143,7 +143,7 @@ try {
     problems.push(
       'Prebuild generated no 1024px app icon. Set `icon` in app.json; the ' +
         'file is rendered from the brand mark by ' +
-        'apps/web/scripts/render-logo-png.mjs.',
+        'apps/web/scripts/render-logo-png.mts.',
     );
   }
 } finally {

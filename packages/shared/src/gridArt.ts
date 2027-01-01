@@ -52,6 +52,8 @@ export type HelmetOptions = {
 const INK = colors.ink;
 const CREAM = colors.text;
 const VISOR = '#1d1b14';
+const HELMET_SHELL =
+  'M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13Z';
 
 export const HELMET_VIEW_BOX = '0 0 100 92';
 export const CAR_VIEW_BOX = '0 0 150 72';
@@ -117,7 +119,7 @@ export function helmetShapes({
   const shapes: Shape[] = [
     {
       tag: 'path',
-      d: 'M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13Z',
+      d: HELMET_SHELL,
       fill,
       stroke: INK,
       strokeWidth: 6,
@@ -267,3 +269,75 @@ export function playerStripe(car: string, helmet: string): string {
 }
 
 export const PAINT_BLACK = '#3a3730';
+
+/**
+ * The brand mark: a yellow helmet, looking at you. This one has a bigger visor
+ * and eyes and no small detail, so it still reads in a browser tab and beside
+ * the name. App icons and profile pictures are big enough for the real helmet
+ * (`helmetShapes`). Same box as a helmet: `HELMET_VIEW_BOX`.
+ */
+export function brandMarkShapes(): Shape[] {
+  return [
+    {
+      tag: 'path',
+      d: HELMET_SHELL,
+      fill: colors.accent,
+      stroke: INK,
+      strokeWidth: 7,
+      strokeLinejoin: 'round',
+    },
+    {
+      tag: 'rect',
+      x: 11,
+      y: 31,
+      width: 78,
+      height: 40,
+      rx: 18,
+      fill: INK,
+    },
+    { tag: 'circle', cx: 34, cy: 51, r: 15, fill: '#ffffff' },
+    { tag: 'circle', cx: 66, cy: 51, r: 15, fill: '#ffffff' },
+    { tag: 'circle', cx: 38, cy: 52, r: 7.5, fill: INK },
+    { tag: 'circle', cx: 70, cy: 52, r: 7.5, fill: INK },
+  ];
+}
+
+/** The mark in one colour with the visor cut out, for status bars. */
+export function brandSilhouetteShapes(fill: string): Shape[] {
+  return [
+    {
+      tag: 'path',
+      // The visor winds the other way, so it is a hole.
+      d: `${HELMET_SHELL}M29 31a18 20 0 0 0 0 40h42a18 20 0 0 0 0-40Z`,
+      fill,
+    },
+    { tag: 'circle', cx: 34, cy: 51, r: 12, fill },
+    { tag: 'circle', cx: 66, cy: 51, r: 12, fill },
+  ];
+}
+
+const ATTRIBUTES: Record<string, string> = {
+  fillOpacity: 'fill-opacity',
+  strokeOpacity: 'stroke-opacity',
+  strokeWidth: 'stroke-width',
+  strokeLinecap: 'stroke-linecap',
+  strokeLinejoin: 'stroke-linejoin',
+};
+
+/**
+ * A shape as SVG markup. Text is left out: resvg draws images without the
+ * card's fonts, so a number on a helmet would vanish or fall back.
+ */
+export function shapeMarkup(shape: Shape): string {
+  if (shape.tag === 'text') {
+    return '';
+  }
+  const { tag, children, text: _text, role: _role, ...attributes } = shape;
+  const attrs = Object.entries(attributes)
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => ` ${ATTRIBUTES[name] ?? name}="${value}"`)
+    .join('');
+  return children
+    ? `<${tag}${attrs}>${children.map(shapeMarkup).join('')}</${tag}>`
+    : `<${tag}${attrs}/>`;
+}

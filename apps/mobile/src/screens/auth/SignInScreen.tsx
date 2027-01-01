@@ -779,7 +779,7 @@ export function SignInScreen() {
         >
           <View className="flex-row items-center gap-3 px-4 py-4">
             {big ? null : <NightField />}
-            <BrandMark size={36} />
+            <BrandMark size={40} />
             <View className="min-w-0 flex-1">
               <NightTitle compact>Grand Prix Picks</NightTitle>
             </View>

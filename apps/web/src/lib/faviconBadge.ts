@@ -1,25 +1,15 @@
+import { brandMarkShapes, shapeMarkup } from '@grandprixpicks/shared/gridArt';
 import { colors } from '@grandprixpicks/shared/tokens';
 
 /**
- * The app mark, as SVG shapes, kept in step with `public/favicon.svg`.
- *
- * The badged icon has to be the *same* mark with a dot on it, not a lookalike
- * redrawn from memory, so this is a copy of the file's contents rather than an
- * approximation. `faviconBadge.test.ts` reads the real file and fails if the
- * two ever drift apart, which is the only thing keeping a copy honest.
+ * The tab icon: the brand mark with no plate behind it, so the helmet gets
+ * every pixel. `scripts/render-logo-png.mts` writes this to
+ * `public/favicon.svg`, and `faviconBadge.test.ts` fails if that file is stale.
  *
  * It is inlined rather than fetched because the badge has to be able to appear
- * the instant the unread count arrives, and a fetch + canvas round trip to
- * rasterise a 415-byte file is a lot of machinery for three rectangles.
+ * the instant the unread count arrives.
  */
-export const FAVICON_ARTWORK = `
-  <rect width="32" height="32" rx="6" fill="#0d0c08"/>
-  <g fill="#D4FF3F" transform="translate(16 16) skewX(-12) translate(-16 -16)">
-    <rect x="5" y="13" width="6" height="12"/>
-    <rect x="14" y="7" width="6" height="18"/>
-    <rect x="23" y="16" width="6" height="9"/>
-  </g>
-`;
+export const FAVICON_ARTWORK = `<g transform="translate(0 1.28) scale(0.32)">${brandMarkShapes().map(shapeMarkup).join('')}</g>`;
 
 /**
  * The unread dot: amber, like the header badge, because errors and alerts are
@@ -30,9 +20,9 @@ export const FAVICON_ARTWORK = `
  * inside a third of it is not a digit any more. The count lives in the title
  * and in the OS badge, both of which have room for it.
  *
- * The larger circle behind it is the plate's ink, punched out of the artwork so
- * the amber never sits directly against the chartreuse bars: at tab size those
- * two hues are close enough to merge into one shape.
+ * The larger circle behind it is ink, so the amber never sits directly against
+ * the yellow helmet: at tab size those two hues are close enough to merge into
+ * one shape.
  */
 const BADGE = `
   <circle cx="23" cy="9" r="9" fill="#0d0c08"/>

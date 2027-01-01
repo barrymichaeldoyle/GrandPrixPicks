@@ -60,7 +60,7 @@ export function TabChrome({
           accessible
           className="min-w-0 flex-1 flex-row items-center gap-2"
         >
-          <BrandMark size={24} />
+          <BrandMark size={28} />
           <View className="min-w-0 shrink">
             <NightTitle numberOfLines={1} size={22}>
               Grand Prix Picks

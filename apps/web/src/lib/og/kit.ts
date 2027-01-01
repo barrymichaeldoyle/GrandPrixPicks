@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 import { createElement } from 'react';
 import type { HelmetMood, Shape } from '@grandprixpicks/shared/gridArt';
 import {
+  brandMarkShapes,
   CAR_VIEW_BOX,
   HELMET_VIEW_BOX,
   helmetShapes,
   playerCarShapes,
+  shapeMarkup,
   TEAM_CAR_VIEW_BOX,
   teamCarShapes,
 } from '@grandprixpicks/shared/gridArt';
@@ -37,32 +39,6 @@ export function col(style: Style, ...children: ReactNode[]): ReactNode {
 }
 
 /* ────────── Drawings ────────── */
-
-const ATTRIBUTES: Record<string, string> = {
-  fillOpacity: 'fill-opacity',
-  strokeOpacity: 'stroke-opacity',
-  strokeWidth: 'stroke-width',
-  strokeLinecap: 'stroke-linecap',
-  strokeLinejoin: 'stroke-linejoin',
-};
-
-/**
- * A shape as SVG markup. Text is left out: resvg draws images without the
- * card's fonts, so a number on a helmet would vanish or fall back.
- */
-function shapeMarkup(shape: Shape): string {
-  if (shape.tag === 'text') {
-    return '';
-  }
-  const { tag, children, text: _text, role: _role, ...attributes } = shape;
-  const attrs = Object.entries(attributes)
-    .filter(([, value]) => value !== undefined)
-    .map(([name, value]) => ` ${ATTRIBUTES[name] ?? name}="${value}"`)
-    .join('');
-  return children
-    ? `<${tag}${attrs}>${children.map(shapeMarkup).join('')}</${tag}>`
-    : `<${tag}${attrs}/>`;
-}
 
 function svgDataUri(
   width: number,
@@ -132,35 +108,15 @@ export function houseCar(
   );
 }
 
-/**
- * The brand mark: three bars descending like a timing tower, sheared -12deg to
- * echo the signature stripe. Mirrors `components/Wordmark.tsx` and
- * `public/favicon.svg`.
- */
-export function brandMark(
-  size: number,
-  fill: string = colors.accent,
-): ReactNode {
-  return e(
-    'svg',
-    { width: size, height: size * (40 / 60), viewBox: '0 0 60 40' },
-    e(
-      'g',
-      {
-        fill,
-        transform: 'translate(28 20) skewX(-12) translate(-28 -20)',
-      },
-      e('rect', { x: 7, y: 14, width: 12, height: 24 }),
-      e('rect', { x: 24, y: 2, width: 12, height: 36 }),
-      e('rect', { x: 41, y: 20, width: 12, height: 18 }),
-    ),
-  );
+/** The brand mark: the yellow helmet, `width` across. */
+export function brandMark(width: number): ReactNode {
+  return drawing(brandMarkShapes(), HELMET_VIEW_BOX, width);
 }
 
 export function wordmark(size = 22): ReactNode {
   return row(
-    { alignItems: 'center', gap: size * 0.55 },
-    brandMark(size * 1.5),
+    { alignItems: 'center', gap: size * 0.45 },
+    brandMark(Math.round(size * 1.5)),
     e(
       'div',
       { style: { fontSize: size, fontWeight: 900, letterSpacing: -0.3 } },

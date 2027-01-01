@@ -42,7 +42,7 @@ activity between betas.
 ## Phase 1: create the server (Barry)
 
 - [x] Create server: "Create My Own" > "For a club or community". Name it
-      Grand Prix Picks. Icon: `apps/web/public/logo-storefront.png` (512x512).
+      Grand Prix Picks. Icon: `apps/web/public/logo-storefront.png` (1024x1024).
 - [x] Enable Community (Server Settings > Enable Community). This gives
       announcement channels, onboarding and a rules screen.
   - [x] Verification level: Medium (account registered for 5+ minutes).

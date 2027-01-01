@@ -136,6 +136,13 @@ function RacesPage() {
     }
     return !isCompleted && (nextRace == null || race.round >= nextRace.round);
   });
+  // `getNextRace` is null until picks open, which can be weeks after the
+  // calendar is up. The next round is still the next round.
+  const highlightedRace =
+    nextRace ??
+    orderedRaces.find(
+      (race) => race.status !== 'finished' && race.status !== 'cancelled',
+    );
   const featuredRace =
     nextRace ??
     orderedRaces.find((race) => race.status !== 'cancelled') ??
@@ -157,7 +164,7 @@ function RacesPage() {
                   { value: 'completed', label: 'Completed' },
                   { value: 'all', label: 'All' },
                 ]}
-                className="flex gap-1 self-start sm:self-auto"
+                className="flex w-full gap-1 sm:w-auto"
                 buttonClassName="flex-1"
                 ariaLabel="Filter races"
               />
@@ -168,11 +175,18 @@ function RacesPage() {
           <p className="night-panel px-5 py-10 text-center text-xl font-black">
             No races scheduled yet
           </p>
+        ) : displayedRaces.length === 0 ? (
+          <p className="night-panel px-5 py-10 text-center text-xl font-black">
+            {view === 'completed' ? 'No races finished yet' : 'No races left'}
+          </p>
         ) : (
           <ol className="space-y-2 md:space-y-2.5">
             {displayedRaces.map((race) => (
               <li key={race._id}>
-                <RaceCard race={race} isNext={race._id === nextRace?._id} />
+                <RaceCard
+                  race={race}
+                  isNext={race._id === highlightedRace?._id}
+                />
               </li>
             ))}
           </ol>

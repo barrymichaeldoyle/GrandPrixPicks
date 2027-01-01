@@ -277,7 +277,8 @@ function SeasonRecapPage() {
     mostBacked,
     weekends,
   } = recap;
-  const title = `${name}'s ${recap.season} season${recap.seasonComplete ? '' : ' so far'}`;
+  const owner = `${name}'s`;
+  const seasonLabel = `${recap.season} season${recap.seasonComplete ? '' : ' so far'}`;
   const pageUrl = `${siteConfig.url}${seasonRecapPath(username, recap.season)}`;
   const shareText = buildSeasonRecapShareText({
     season: recap.season,
@@ -313,8 +314,19 @@ function SeasonRecapPage() {
         </Button>
 
         <header className="mb-8 grid items-center gap-6 sm:grid-cols-[1fr_18rem]">
-          <div className="min-w-0">
-            <h1 className="night-title wrap-anywhere">{title}</h1>
+          <div className="@container min-w-0">
+            <h1 className="night-title">
+              {/* A username is one unbreakable word: size it to its line. */}
+              <span
+                className="block wrap-anywhere"
+                style={{
+                  fontSize: `min(1em, ${(100 / (owner.length * 0.64)).toFixed(2)}cqi)`,
+                }}
+              >
+                {owner}
+              </span>{' '}
+              <span className="block">{seasonLabel}</span>
+            </h1>
             {isChampion ? (
               <p className="mt-3 flex items-center gap-2 text-lg font-black">
                 <Trophy className="h-6 w-6 text-accent" aria-hidden="true" />

@@ -1,4 +1,5 @@
-import { act } from 'react';
+import type { Id } from '@convex-generated/dataModel';
+import { act, useState } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -66,6 +67,34 @@ describe('Top5Picker accessibility', () => {
         '[data-testid="driver-selection"] button:enabled',
       ),
     );
+  });
+
+  it('moves focus to the next driver after picks one to four', () => {
+    const drivers = seasonGridFixture().drivers;
+    function Controlled() {
+      const [picks, setPicks] = useState<Id<'drivers'>[]>([]);
+      return (
+        <Top5Picker
+          id="season-top5"
+          drivers={drivers}
+          picks={picks}
+          onChange={setPicks}
+        />
+      );
+    }
+    act(() => root.render(<Controlled />));
+    function tiles() {
+      return Array.from(
+        container.querySelectorAll<HTMLButtonElement>(
+          '[data-testid="driver-pool"] button[data-testid^="driver-"]',
+        ),
+      );
+    }
+    tiles()[0]!.focus();
+    for (let pick = 1; pick <= 4; pick++) {
+      act(() => (document.activeElement as HTMLButtonElement).click());
+      expect(document.activeElement).toBe(tiles()[pick]);
+    }
   });
 
   it('gives dnd-kit the pickers’ own instructions, not its defaults', () => {

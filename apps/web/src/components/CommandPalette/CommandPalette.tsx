@@ -170,7 +170,7 @@ export function CommandPalette({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          className="shrink-0 border-b-4 border-ink bg-surface-sunken px-4 py-3.5 text-lg font-bold text-text placeholder:text-text-muted focus:outline-none"
+          className="shrink-0 border-b-4 border-ink bg-surface-sunken px-4 py-3.5 text-lg font-bold text-text placeholder:text-text-muted focus-visible:-outline-offset-4"
         />
 
         <div id={LISTBOX_ID} role="listbox" className="min-h-0 overflow-y-auto">

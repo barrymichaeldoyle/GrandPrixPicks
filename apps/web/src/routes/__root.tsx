@@ -93,7 +93,7 @@ import { nightBackdropVariant } from '@/lib/nightBackdropVariant';
 import { isNotificationArrival } from '@/lib/notificationArrival';
 import { setDefaultPageCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { routeQuery } from '@/lib/routeQuery';
-import { CURRENT_SEASON, siteConfig } from '@/lib/site';
+import { siteConfig } from '@/lib/site';
 import { STALE_ENTRY_RELOAD_SCRIPT } from '@/lib/staleEntryReload';
 import appCss from '@/styles.css?url';
 
@@ -269,12 +269,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { property: 'og:site_name', content: siteConfig.title },
       {
         property: 'og:image:alt',
-        content: `Grand Prix Picks: make F1 predictions and climb the ${CURRENT_SEASON} leaderboard.`,
+        content: 'Grand Prix Picks, the F1 prediction game.',
       },
       { name: 'twitter:card', content: 'summary_large_image' },
       {
         name: 'twitter:image:alt',
-        content: `Grand Prix Picks: make F1 predictions and climb the ${CURRENT_SEASON} leaderboard.`,
+        content: 'Grand Prix Picks, the F1 prediction game.',
       },
       { name: 'twitter:site', content: siteConfig.social.x.handle },
     ],

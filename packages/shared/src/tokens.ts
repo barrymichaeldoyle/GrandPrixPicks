@@ -183,7 +183,7 @@ export const readingColors = {
     text: '#0d0c08',
     head: '#0d0c08',
     soft: '#5d563f',
-    line: '#8fb01c',
+    line: '#748f16',
     rule: '#ddd2ae',
     kerb: '#fff6dc',
     kerbRed: '#ff4a4a',

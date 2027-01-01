@@ -343,7 +343,11 @@ function CreateLeagueContent() {
               </div>
             )}
 
-            {error && <p className="font-bold text-error">{error}</p>}
+            {error && (
+              <p role="alert" className="font-bold text-error">
+                {error}
+              </p>
+            )}
 
             <div className="flex gap-2">
               <Button

@@ -5,7 +5,11 @@
 // them that way — the same setup that let the OG share cards drift into a
 // palette the product had abandoned.
 import { readableTeamFill } from '@grandprixpicks/shared/teamFill';
-import { fallbackTeamColor, teams } from '@grandprixpicks/shared/tokens';
+import {
+  colors,
+  fallbackTeamColor,
+  teams,
+} from '@grandprixpicks/shared/tokens';
 
 function getTeamColor(team?: string | null): string {
   return (team && teams[team as keyof typeof teams]) || fallbackTeamColor;
@@ -21,6 +25,20 @@ export function getTeamFill(team?: string | null): {
   ink: string;
 } {
   return readableTeamFill(getTeamColor(team));
+}
+
+/** A plate that lost its duel: 30% of the paint over the ink, as on web. */
+export function dimmedFill(fill: string): string {
+  function channel(hex: string, at: number) {
+    return Number.parseInt(hex.slice(at, at + 2), 16);
+  }
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(channel(fill, at) * 0.3 + channel(colors.ink, at) * 0.7)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 const TEAM_DISPLAY_NAMES: Record<string, string> = {

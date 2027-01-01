@@ -70,7 +70,10 @@ Workspace package names:
 
 ## Commands (run from repo root)
 
-- `pnpm dev` — Web dev (Vite on port 3000); also: `pnpm dev:web`, `pnpm dev:mobile` (Expo), `pnpm dev:backend` (Convex)
+- `pnpm dev` — Web dev (Vite on port 3000) **plus `convex dev`**, which pushes
+  the backend code in this checkout to the dev deployment. `pnpm dev:web` is the
+  same command. For Vite alone: `pnpm --filter @grandprixpicks/web dev:vite`.
+  Also: `pnpm dev:mobile` (Expo), `pnpm dev:backend` (Convex)
 - `pnpm ios` / `pnpm android` — Launch Expo on simulator
 - `pnpm build` — Web production build
 - `pnpm test` — Vitest across shared, backend and web. Narrow it with

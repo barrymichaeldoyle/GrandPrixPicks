@@ -18,7 +18,7 @@ const MOTOR_SPORT =
 const WIKIPEDIA = 'https://en.wikipedia.org/wiki/Madring';
 
 export const madring: RaceContentPiece = {
-  body: `Formula 1 last raced in Madrid at Jarama, which held nine Spanish Grands Prix between 1968 and 1981. In January 2024 Formula 1 announced that the Spanish Grand Prix would move to the IFEMA exhibition centre in Madrid from 2026 to 2035. Jarno Zaffelli designed the new track, and in March 2025 the organisers named it the Madring, from "Madrid" and "ring".
+  body: `Before the Madring, Formula 1 raced in Madrid at Jarama, which held nine Spanish Grands Prix between 1968 and 1981. In January 2024 Formula 1 announced that the Spanish Grand Prix would move to the IFEMA exhibition centre in Madrid from 2026 to 2035. Jarno Zaffelli designed the new track, and in March 2025 the organisers named it the Madring, from "Madrid" and "ring".
 
 ## The lap
 

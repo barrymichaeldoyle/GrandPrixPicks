@@ -61,7 +61,7 @@ function LeaguesExplainer() {
     {
       icon: Shield,
       title: 'Private leagues',
-      body: 'Create a league and share the link. Only\u00a0people\u00a0with the link can join.',
+      body: 'Create a league and share the link. You\u00a0can set a password too.',
     },
     {
       icon: Globe,
@@ -148,8 +148,9 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
       return haystack.includes(query);
     });
   })();
-  const hasPublicLeagues =
-    publicLeagues === undefined || publicLeagues.length > 0;
+  // Only once the list is in: guessing yes showed the section, then took it
+  // away again and moved the page.
+  const hasPublicLeagues = (publicLeagues?.length ?? 0) > 0;
   const shouldShowDiscoverTab = isSignedIn && hasPublicLeagues;
   const [activeTab, setActiveTab] = useState<'my' | 'discover'>(
     isSignedIn ? 'my' : 'discover',
@@ -343,15 +344,9 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
               />
             </div>
 
-            {publicLeagues === undefined ? (
+            {filteredPublicLeagues.length === 0 ? (
               <div className="night-panel px-4 py-6 text-center text-text-soft">
-                Loading public leagues...
-              </div>
-            ) : filteredPublicLeagues.length === 0 ? (
-              <div className="night-panel px-4 py-6 text-center text-text-soft">
-                {discoverQuery.trim()
-                  ? 'No public leagues match your search.'
-                  : 'No public leagues yet.'}
+                No public leagues match your search.
               </div>
             ) : (
               <div className="space-y-2">

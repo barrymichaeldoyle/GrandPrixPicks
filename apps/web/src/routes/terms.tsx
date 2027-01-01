@@ -64,9 +64,8 @@ function TermsPage() {
             permission of a parent or guardian. You are responsible for keeping
             your account credentials secure and for all activity under your
             account. One account per person; do not create multiple accounts to
-            gain an unfair advantage. Your username, display name, predictions,
-            and scores are publicly visible on your profile page and the
-            leaderboard.
+            gain an unfair advantage. Your username, display name and scores are
+            public. Your picks become public when their session locks.
           </p>
           <p>
             Anyone too young for an account, or who would rather not have one,

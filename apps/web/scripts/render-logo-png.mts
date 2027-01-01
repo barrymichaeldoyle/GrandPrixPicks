@@ -55,6 +55,22 @@ async function png(path: string, size: number, body: string, box = 100) {
   console.log('Wrote %s (%d x %d)', path, size, size);
 }
 
+/** An .ico holding one 32px PNG, for clients that only ask for that path. */
+async function ico(path: string, pngPath: string) {
+  const image = await readFile(pngPath);
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2); // icon
+  header.writeUInt16LE(1, 4); // one image
+  header.writeUInt8(32, 6);
+  header.writeUInt8(32, 7);
+  header.writeUInt16LE(1, 10); // colour planes
+  header.writeUInt16LE(32, 12); // bits per pixel
+  header.writeUInt32LE(image.length, 14);
+  header.writeUInt32LE(header.length, 18);
+  await writeFile(path, Buffer.concat([header, image]));
+  console.log('Wrote %s', path);
+}
+
 async function main() {
   const require = createRequire(import.meta.url);
   await initWasm(
@@ -73,6 +89,7 @@ async function main() {
   );
   await png(web('favicon-16x16.png'), 16, FAVICON_ARTWORK, 32);
   await png(web('favicon-32x32.png'), 32, FAVICON_ARTWORK, 32);
+  await ico(web('favicon.ico'), web('favicon-32x32.png'));
   await png(web('apple-touch-icon.png'), 180, square);
   await png(web('android-chrome-192x192.png'), 192, rounded);
   await png(web('android-chrome-512x512.png'), 512, rounded);

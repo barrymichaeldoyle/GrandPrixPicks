@@ -11,7 +11,7 @@ export function BigStat({
   accent?: boolean;
 }) {
   return (
-    <div className="flex flex-col-reverse">
+    <div className="flex flex-col-reverse justify-end">
       <dt className="mt-1 text-sm font-bold text-text-soft">{label}</dt>
       <dd
         className={`text-5xl leading-none font-black tabular-nums ${

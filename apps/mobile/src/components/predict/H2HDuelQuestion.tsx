@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAnnounceOnIOS } from '../../lib/announce';
 import { EDITOR_CHROME_HEIGHT } from '../../lib/editorScroll';
-import { getTeamFill } from '../../lib/teamColors';
+import { dimmedFill, getTeamFill } from '../../lib/teamColors';
 import {
   useArtScale,
   useColumnWidth,
@@ -226,7 +226,10 @@ function DuelCard({
 }) {
   const reduceMotion = useReducedMotion();
   const team = driver.team ?? teamFallback;
-  const { fill, ink } = getTeamFill(team);
+  const plate = getTeamFill(team);
+  // The paint fades, never the words, so the name stays readable.
+  const fill = lost ? dimmedFill(plate.fill) : plate.fill;
+  const ink = lost ? colors.text : plate.ink;
   const codeSize = upright
     ? Math.min(72 * scale, width * 0.155, height * 0.44)
     : Math.min(84 * scale, width * 0.32, height * 0.28);
@@ -257,7 +260,7 @@ function DuelCard({
     const up = Math.max(0, outcome.value);
     const down = Math.max(0, -outcome.value);
     return {
-      opacity: Math.min(1, shown.value * 1.4) * (1 - Math.min(1, down) * 0.5),
+      opacity: Math.min(1, shown.value * 1.4),
       transform: [
         {
           scale: (0.86 + shown.value * 0.14) * (1 + up * grow - down * 0.1),
@@ -294,13 +297,15 @@ function DuelCard({
               radius={28}
               style={{ flex: 1 }}
             >
-              <DriverHelmet
-                code={driver.code}
-                mood={won ? 'happy' : lost ? 'sad' : 'ok'}
-                number={driver.number}
-                size={helmetSize}
-                team={team}
-              />
+              <RNView {...FADES_AS_ONE} style={{ opacity: lost ? 0.45 : 1 }}>
+                <DriverHelmet
+                  code={driver.code}
+                  mood={won ? 'happy' : lost ? 'sad' : 'ok'}
+                  number={driver.number}
+                  size={helmetSize}
+                  team={team}
+                />
+              </RNView>
               <RNView
                 style={{
                   alignItems: upright ? 'flex-start' : 'center',

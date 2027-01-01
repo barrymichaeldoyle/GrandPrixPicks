@@ -129,10 +129,12 @@ export const Route = createFileRoute('/leaderboard')({
         initialWeekend,
       };
     }),
-  head: () => {
+  head: ({ loaderData }) => {
+    // The season on the board, which trails the calendar's between seasons.
+    const season = loaderData?.initialSeason.season ?? CURRENT_SEASON;
     const meta = pageMeta({
-      title: `${CURRENT_SEASON} F1 Prediction Leaderboard | Grand Prix Picks`,
-      description: `See the ${CURRENT_SEASON} F1 prediction standings for the full season or a single race weekend. Each score combines Top 5 and team-mate points.`,
+      title: `${season} F1 Prediction Leaderboard | Grand Prix Picks`,
+      description: `See the ${season} F1 prediction standings for the full season or a single race weekend. Each score combines Top 5 and team-mate points.`,
       path: '/leaderboard',
     });
     return {
@@ -147,7 +149,7 @@ export const Route = createFileRoute('/leaderboard')({
                 '@type': 'WebPage',
                 '@id': `${siteConfig.url}/leaderboard#page`,
                 url: `${siteConfig.url}/leaderboard`,
-                name: `${CURRENT_SEASON} F1 prediction leaderboard`,
+                name: `${season} F1 prediction leaderboard`,
                 description:
                   'Season standings for the Grand Prix Picks F1 prediction game, with Top 5 and team-mate points combined into one total.',
                 inLanguage: 'en',

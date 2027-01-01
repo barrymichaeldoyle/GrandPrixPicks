@@ -27,34 +27,34 @@ export function PickSlot({
   helmet?: boolean;
 }) {
   const label = displayName ?? code;
+  const description =
+    points === undefined
+      ? `P${predictedPosition}: ${label}`
+      : `P${predictedPosition}: ${label}, ${points} ${points === 1 ? 'point' : 'points'}`;
 
   return (
-    <span
-      title={
-        points === undefined
-          ? `P${predictedPosition}: ${label}`
-          : `P${predictedPosition}: ${label}, ${points} ${points === 1 ? 'point' : 'points'}`
-      }
-      className="flex w-full flex-col items-center"
-    >
-      {helmet ? (
-        <DriverHelmet
+    <span title={description} className="relative block w-full">
+      <span className="sr-only">{description}</span>
+      <span aria-hidden="true" className="flex w-full flex-col items-center">
+        {helmet ? (
+          <DriverHelmet
+            code={code}
+            team={team}
+            mood={pickMood(points)}
+            blink={false}
+            className="-mb-1.5 w-3/5 max-w-10"
+          />
+        ) : null}
+        <CodePlate
           code={code}
           team={team}
-          mood={pickMood(points)}
-          blink={false}
-          className="-mb-1.5 w-3/5 max-w-10"
+          size="sm"
+          className="relative w-full min-w-0 text-sm"
         />
-      ) : null}
-      <CodePlate
-        code={code}
-        team={team}
-        size="sm"
-        className="relative w-full min-w-0 text-sm"
-      />
-      {points === undefined ? null : (
-        <PointsBall points={points} size="xs" className="relative -mt-1.5" />
-      )}
+        {points === undefined ? null : (
+          <PointsBall points={points} size="xs" className="relative -mt-1.5" />
+        )}
+      </span>
     </span>
   );
 }

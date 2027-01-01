@@ -9,7 +9,8 @@ export const CURRENT_SEASON = 2026;
 
 export const siteConfig = {
   title: 'Grand Prix Picks',
-  description: `Predict the top 5 finishers for each Formula 1 race and compete with friends throughout the ${CURRENT_SEASON} season.`,
+  description:
+    'Predict the top five in Formula 1 qualifying, sprints and Grands Prix. Play free and compete with friends.',
   url: 'https://grandprixpicks.com',
   themeColor: '#1b1911',
   author: {

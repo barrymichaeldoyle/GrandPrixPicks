@@ -10,6 +10,7 @@ import { pickPool } from '@/lib/roster';
 import { DriverPoolSection } from './DriverPool';
 import { PickSlots } from './PickSlots';
 import { PickStatusRow } from './PickStatusRow';
+import { focusedPoolTile, focusNextPoolTile } from './poolFocus';
 import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
 import { usePickHop } from './usePickHop';
 
@@ -37,16 +38,19 @@ export function Top5Picker({
 }) {
   const review = useRef<HTMLDivElement>(null);
   const previousCount = useRef(picks.length);
+  const pressedTile = useRef<string | null>(null);
   const { boardRef, launch } = usePickHop(picks);
   const sensors = useTop5Sensors();
 
   // The tile just pressed turns disabled, and so does a block just emptied:
-  // either would drop focus to <body>. The fifth pick lands on the podium, and
-  // the first removal on a tile that can be picked.
+  // either would drop focus to <body>. Picks one to four land on the next tile,
+  // the fifth on the podium, and the first removal on a tile that can be picked.
   useLayoutEffect(() => {
     const previous = previousCount.current;
     previousCount.current = picks.length;
     const region = review.current;
+    const pressed = pressedTile.current;
+    pressedTile.current = null;
     if (previous < 5 && picks.length === 5) {
       region?.focus({ preventScroll: true });
       region?.scrollIntoView?.({ block: 'nearest' });
@@ -56,6 +60,8 @@ export function Top5Picker({
           '[data-testid="driver-selection"] button:enabled',
         )
         ?.focus({ preventScroll: true });
+    } else if (pressed !== null && picks.length > previous) {
+      focusNextPoolTile(region?.parentElement, pressed);
     }
   }, [picks.length]);
 
@@ -63,6 +69,7 @@ export function Top5Picker({
     if (picks.length >= 5 || picks.includes(driverId)) {
       return;
     }
+    pressedTile.current = focusedPoolTile();
     launch(helmet, picks.length);
     onChange([...picks, driverId]);
   }
@@ -99,7 +106,7 @@ export function Top5Picker({
           role="region"
           aria-label="Review your Top 5"
           data-testid="your-picks"
-          className="scroll-mt-3 outline-none"
+          className="scroll-mt-3 rounded-2xl"
         >
           <PickSlots
             picks={picks}

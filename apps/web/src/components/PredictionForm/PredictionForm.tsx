@@ -50,6 +50,7 @@ import { InlineLoader } from '../InlineLoader';
 import { DriverPoolSection } from './DriverPool';
 import { PickSlots } from './PickSlots';
 import { PickStatusRow } from './PickStatusRow';
+import { focusedPoolTile, focusNextPoolTile } from './poolFocus';
 import { SubmitRow } from './SubmitRow';
 import { applyTop5Drop, top5DndAccessibility, useTop5Sensors } from './top5Dnd';
 import { usePickHop } from './usePickHop';
@@ -484,13 +485,7 @@ export function PredictionForm({
     // keyboard focus to <body>: a screen reader user lost their place on each
     // of the five picks. Only when the card held focus, so a tap elsewhere is
     // not pulled around.
-    const active = document.activeElement;
-    if (
-      active instanceof HTMLElement &&
-      active.closest('[data-testid="driver-pool"]')
-    ) {
-      focusAfterAddRef.current = active.dataset.testid ?? null;
-    }
+    focusAfterAddRef.current = focusedPoolTile();
   }
 
   const focusAfterAddRef = useRef<string | null>(null);
@@ -504,21 +499,7 @@ export function PredictionForm({
       yourPicksRef.current?.focus({ preventScroll: true });
       return;
     }
-    const pool = yourPicksRef.current?.parentElement?.querySelector(
-      '[data-testid="driver-pool"]',
-    );
-    const cards = Array.from(
-      pool?.querySelectorAll<HTMLButtonElement>(
-        'button[data-testid^="driver-"]',
-      ) ?? [],
-    );
-    const pressedIndex = cards.findIndex(
-      (card) => card.dataset.testid === pressedTestId,
-    );
-    const next =
-      cards.slice(pressedIndex + 1).find((card) => !card.disabled) ??
-      cards.find((card) => !card.disabled);
-    next?.focus({ preventScroll: true });
+    focusNextPoolTile(yourPicksRef.current?.parentElement, pressedTestId);
   }, [picks]);
 
   function removeDriver(driverId: Id<'drivers'>) {
@@ -805,7 +786,7 @@ export function PredictionForm({
           role="region"
           aria-label="Review your Top 5"
           data-testid="your-picks"
-          className="scroll-mt-[calc(var(--picks-sticky-top,var(--nav-height))+0.75rem)] outline-none"
+          className="scroll-mt-[calc(var(--picks-sticky-top,var(--nav-height))+0.75rem)] rounded-2xl"
         >
           {hidePicksHeading ? null : (
             <h3 className="gpp-display-h2 mb-4 text-center">Top 5</h3>

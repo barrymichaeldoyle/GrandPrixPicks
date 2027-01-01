@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  CURRENT_SEASON,
-  canonicalMeta,
-  defaultOgImage,
-  noIndexMeta,
-  siteConfig,
-} from './site';
+import { canonicalMeta, defaultOgImage, noIndexMeta, siteConfig } from './site';
 
 describe('site config', () => {
   it('builds canonical metadata from route path', () => {
@@ -34,8 +28,9 @@ describe('site config', () => {
     });
   });
 
-  it('uses the shared current season in site metadata', () => {
-    expect(siteConfig.description).toContain(String(CURRENT_SEASON));
+  // A year here goes stale on every page that falls back to it.
+  it('keeps the season out of the default description', () => {
+    expect(siteConfig.description).not.toMatch(/20\d\d/);
   });
 
   it('exports noindex metadata for gated pages', () => {

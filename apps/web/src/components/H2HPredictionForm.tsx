@@ -611,7 +611,9 @@ export function H2HPredictionForm({
             )}
 
             {submitStatus === 'error' && (
-              <span className="text-sm text-error">{errorMessage}</span>
+              <span role="alert" className="text-sm text-error">
+                {errorMessage}
+              </span>
             )}
           </div>
         </div>

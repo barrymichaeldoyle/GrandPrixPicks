@@ -66,7 +66,7 @@ const ORDINALS = [
 export function countbackLabel(finishPosition: number, count: number): string {
   const word = ORDINALS[finishPosition - 1];
   if (!word) {
-    return `P${finishPosition} finishes`;
+    return `P${finishPosition} ${count === 1 ? 'finish' : 'finishes'}`;
   }
   return count === 1 ? word : `${word}s`;
 }

@@ -227,7 +227,11 @@ function JoinSection({
               </div>
             </div>
           )}
-          {error && <p className="mb-3 text-sm text-error">{error}</p>}
+          {error && (
+            <p role="alert" className="mb-3 text-sm text-error">
+              {error}
+            </p>
+          )}
           <Button
             size="lg"
             className="min-w-48"
@@ -250,6 +254,7 @@ function InviteButtons({
   leagueName: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const leagueUrl = `${window.location.origin}/leagues/${slug}`;
 
@@ -259,7 +264,14 @@ function InviteButtons({
   );
 
   async function copyToClipboard() {
-    await navigator.clipboard.writeText(leagueUrl);
+    try {
+      await navigator.clipboard.writeText(leagueUrl);
+    } catch {
+      // A browser can refuse the clipboard: show the link to copy by hand.
+      setCopyFailed(true);
+      return;
+    }
+    setCopyFailed(false);
     captureAnalyticsEvent('league_invite_copied', {
       league_slug: slug,
     });
@@ -294,6 +306,20 @@ function InviteButtons({
       <span aria-live="polite" className="sr-only">
         {copied ? 'Link copied!' : ''}
       </span>
+      {copyFailed ? (
+        <div role="alert" className="w-full">
+          <p className="mb-1.5 text-sm font-bold">
+            The link wasn’t copied. Copy it from here.
+          </p>
+          <input
+            readOnly
+            value={leagueUrl}
+            aria-label="Invite link"
+            onFocus={(event) => event.currentTarget.select()}
+            className="night-input w-full px-3 py-2 text-base"
+          />
+        </div>
+      ) : null}
     </>
   );
 }

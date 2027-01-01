@@ -1354,9 +1354,14 @@
   .night-link {
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: var(--rd-line);
+    text-decoration-color: var(--accent);
     text-decoration-thickness: 3px;
     text-underline-offset: 4px;
+  }
+
+  /* Only the reading ground follows the device theme. The night never does. */
+  .night-read .night-link {
+    text-decoration-color: var(--rd-line);
   }
 }
 

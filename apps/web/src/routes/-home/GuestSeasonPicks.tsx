@@ -2,7 +2,7 @@ import { api } from '@convex-generated/api';
 import { seasonPicksLockAt } from '@grandprixpicks/shared/seasonPicks';
 import { selectionsByTeam } from '@grandprixpicks/shared/seasonPicksGrid';
 import { SEASON_PICKS_TOP5_TITLE } from '@grandprixpicks/shared/seasonPicksSurfaces';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
 import { InlineLoader } from '@/components/InlineLoader';
@@ -85,7 +85,7 @@ export function GuestSeasonPicks({ season }: { season: number }) {
       >
         <div className="pb-4 text-left sm:pb-0">
           {grid === undefined ? (
-            <InlineLoader label="Loading the grid" />
+            <GridLoading />
           ) : (
             <PicksEditor
               id="guest-season-picks"
@@ -115,6 +115,39 @@ export function GuestSeasonPicks({ season }: { season: number }) {
           )}
         </div>
       </PicksFocusOverlay>
+    </>
+  );
+}
+
+/** Long enough that only a connection in trouble sees the message. */
+const STALLED_AFTER_MS = 10_000;
+
+function GridLoading() {
+  const [stalled, setStalled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setStalled(true), STALLED_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <>
+      <InlineLoader label="Loading the grid" />
+      <div role="status" className="text-center">
+        {stalled ? (
+          <>
+            <p className="mb-4 font-bold">
+              The drivers haven’t loaded. Check your connection.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => window.location.reload()}
+            >
+              Reload
+            </Button>
+          </>
+        ) : null}
+      </div>
     </>
   );
 }

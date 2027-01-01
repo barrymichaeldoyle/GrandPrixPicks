@@ -171,16 +171,18 @@ function DuelDriverButton({
       aria-pressed={selected}
       onClick={onClick}
       style={plateStyle(driver.team)}
-      className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-2 rounded-[1.75rem] border-[5px] border-ink bg-(--plate-fill) px-2 pt-4 pb-6 text-center text-(--plate-ink) shadow-[inset_0_-12px_0_#0003] transition-[scale,rotate,opacity] duration-300 ease-(--ease-spring) motion-reduce:transition-none portrait:flex-row portrait:justify-start portrait:gap-4 portrait:pt-3 portrait:pr-3 portrait:pl-[6%] portrait:sm:gap-8 ${
+      className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-2 rounded-[1.75rem] border-[5px] border-ink px-2 pt-4 pb-6 text-center shadow-[inset_0_-12px_0_#0003] transition-[scale,rotate,background-color] duration-300 ease-(--ease-spring) motion-reduce:transition-none portrait:flex-row portrait:justify-start portrait:gap-4 portrait:pt-3 portrait:pr-3 portrait:pl-[6%] portrait:sm:gap-8 ${
         tall
           ? 'min-h-72 sm:min-h-96 portrait:min-h-[clamp(8.75rem,22svh,19rem)]'
           : 'min-h-64 sm:min-h-84 portrait:min-h-[clamp(8.75rem,18svh,15rem)]'
       } ${
         mood === 'happy'
-          ? 'z-1 scale-104 -rotate-2 portrait:scale-102 portrait:-rotate-1'
+          ? 'z-1 scale-104 -rotate-2 bg-(--plate-fill) text-(--plate-ink) portrait:scale-102 portrait:-rotate-1'
           : mood === 'sad'
-            ? 'scale-90 opacity-45 hover:opacity-70'
-            : 'active:scale-96'
+            ? // The paint fades, never the words: fading the whole card took the
+              // name under 4.5:1.
+              'scale-90 bg-[color-mix(in_srgb,var(--plate-fill)_30%,var(--ink))] text-text'
+            : 'bg-(--plate-fill) text-(--plate-ink) active:scale-96'
       }`}
     >
       {/*
@@ -193,7 +195,11 @@ function DuelDriverButton({
           Your P{topFivePosition}
         </span>
       ) : null}
-      <span className="block w-[70%] max-w-44 shrink-0 portrait:w-[29%] portrait:max-w-40">
+      <span
+        className={`block w-[70%] max-w-44 shrink-0 transition-opacity duration-300 portrait:w-[29%] portrait:max-w-40 ${
+          mood === 'sad' ? 'opacity-45' : ''
+        }`}
+      >
         <DriverHelmet
           code={driver.code}
           team={driver.team}

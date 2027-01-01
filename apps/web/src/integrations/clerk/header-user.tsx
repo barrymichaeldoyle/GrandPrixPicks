@@ -135,7 +135,7 @@ function AnonymousSignInButton() {
         aria-busy={signInPending || undefined}
       >
         <span className="relative inline-flex items-center justify-center">
-          <span className={signInPending ? 'invisible' : undefined}>
+          <span className={signInPending ? 'opacity-0' : undefined}>
             Sign in
           </span>
           {signInPending ? (

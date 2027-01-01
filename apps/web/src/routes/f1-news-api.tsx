@@ -353,10 +353,10 @@ function NewsApiPage() {
               </dl>
             </div>
             <div className="min-w-0 space-y-3">
-              <pre className={CODE}>
+              <pre className={CODE} tabIndex={0} aria-label="Example request">
                 <code>{EXAMPLE_REQUEST}</code>
               </pre>
-              <pre className={CODE}>
+              <pre className={CODE} tabIndex={0} aria-label="Example response">
                 <code>{EXAMPLE_RESPONSE}</code>
               </pre>
             </div>

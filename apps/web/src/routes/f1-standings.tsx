@@ -326,7 +326,7 @@ function DriversSection({ standings }: { standings: Championship }) {
   for (const group of tieGroups(drivers, (driver) => driver.displayName)) {
     const names = `${group.names.slice(0, -1).join(', ')} and ${group.names.at(-1)}`;
     notes.push({
-      text: `${names} are level on ${group.points} points. ${
+      text: `${names} are level on ${group.points} ${group.points === 1 ? 'point' : 'points'}. ${
         group.note ?? 'The countback cannot separate them.'
       }`,
     });
@@ -382,7 +382,7 @@ function ConstructorsSection({ standings }: { standings: Championship }) {
   )) {
     const names = `${group.names.slice(0, -1).join(', ')} and ${group.names.at(-1)}`;
     notes.push({
-      text: `${names} are level on ${group.points} points. ${
+      text: `${names} are level on ${group.points} ${group.points === 1 ? 'point' : 'points'}. ${
         group.note ?? 'The countback cannot separate them.'
       }`,
     });

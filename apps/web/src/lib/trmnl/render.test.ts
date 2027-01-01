@@ -576,8 +576,8 @@ describe('the Theme setting', () => {
     }
   });
 
-  it('draws the dark logo as white bars on its own black square', () => {
-    // TRMNL dithers the icon onto white: white bars alone would vanish.
+  it('draws the dark logo as a white helmet on its own black square', () => {
+    // TRMNL dithers the icon onto white: a white mark alone would vanish.
     function logo(markup: string) {
       const data = markup.match(
         /<div class="title_bar[^"]*">\s*<img [^>]*src="data:image\/svg\+xml;base64,([^"]+)"/,
@@ -590,7 +590,9 @@ describe('the Theme setting', () => {
     const dark = logo(
       renderTrmnlMarkup('full', friday.payload, { ...DARK_OG }),
     );
-    expect(dark).toContain('<rect width="32" height="32" fill="#000"/>');
+    expect(dark).toContain(
+      '<rect x="-10" y="-14" width="120" height="120" fill="#000"/>',
+    );
     expect(dark).toContain('<g fill="#fff"');
   });
 });

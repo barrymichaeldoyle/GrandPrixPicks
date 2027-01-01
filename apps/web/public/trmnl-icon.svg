@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <g fill="#000" transform="translate(16 16) skewX(-12) translate(-16 -16)">
-    <rect x="5" y="13" width="6" height="12"/>
-    <rect x="14" y="7" width="6" height="18"/>
-    <rect x="23" y="16" width="6" height="9"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><g transform="translate(0 4) scale(1)"><path d="M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13ZM29 31a18 20 0 0 0 0 40h42a18 20 0 0 0 0-40Z" fill="#000"/><circle cx="34" cy="51" r="12" fill="#000"/><circle cx="66" cy="51" r="12" fill="#000"/></g></svg>

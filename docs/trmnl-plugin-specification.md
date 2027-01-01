@@ -289,8 +289,8 @@ Notes on news:
 TRMNL, and their publishing linter (Chef) flags inline `padding`, `margin`,
 `color`, `font-size`, `display` and similar. Text is black on white: no gray
 text or fills, which print as speckle on 1-bit and colour panels. The icon is a black
-mark on transparent, because the site favicon's chartreuse bars vanish in
-grayscale. It is inline in the `title_bar` template, base64-encoded with
+helmet on transparent with the visor cut out, because the site's yellow one
+vanishes in grayscale. It is inline in the `title_bar` template, base64-encoded with
 `base64_encode`, as TRMNL's guide asks, so drawing a screen never fetches it.
 `apps/web/public/trmnl-icon.svg` is the same mark as a file. The directory
 listing uses the colour icon instead (see "The icon" below). The flag's frame is a black box with 2px of padding
@@ -750,8 +750,8 @@ Also check:
 - **The icon.** The plugin's settings take a PNG or SVG, 512x512
   recommended. Since 27 September 2026 it is
   `apps/web/public/logo-storefront.png`, the brand mark in
-  colour (chartreuse bars on the dark tile), the same raster as the app store
-  listings. The directory is a colour web page, so the icon carries the brand;
+  colour (the yellow helmet on the night), the same raster as the profile
+  pictures. The directory is a colour web page, so the icon carries the brand;
   only the on-device title-bar logo has to survive e-ink, and that is inline
   in the template, not this upload. The first upload, on 27 September 2026,
   was the black mark on a white tile (`trmnl-icon-512.png`); the bare black

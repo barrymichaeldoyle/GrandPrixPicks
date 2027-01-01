@@ -92,6 +92,19 @@ async function main() {
     plate(19) + centred(brandMarkShapes(), 80),
   );
 
+  // TRMNL's black and white mark. Its templates carry their own copy
+  // (`apps/trmnl/src/shared.liquid`).
+  const ink = brandSilhouetteShapes('#000');
+  await writeFile(
+    web('trmnl-icon.svg'),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${centred(ink, 100)}</svg>\n`,
+  );
+  await png(
+    web('trmnl-icon-512.png'),
+    512,
+    `<rect width="100" height="100" fill="#fff"/>${centred(ink, 76)}`,
+  );
+
   if (!process.argv.includes('--mobile')) {
     return;
   }

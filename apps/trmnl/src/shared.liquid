@@ -655,7 +655,7 @@
       <div>
         {% if race_finished and next_race %}<div>Next race, {{ next_race.dates }}</div><div>{{ next_race.name }}</div>
         {% elsif off_season.season_picks %}<div>{{ off_season.season_picks.title }}</div><div class="gf-more">{{ off_season.season_picks.detail }} {{ off_season.season_picks.closes | replace: " ", "&nbsp;" }}</div>{% endif %}
-        <div class="gf-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 5 25 22"><g fill="currentColor" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>GrandPrixPicks.com</div>
+        <div class="gf-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92"><g fill="currentColor"><path d="M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13ZM29 31a18 20 0 0 0 0 40h42a18 20 0 0 0 0-40Z"/><circle cx="34" cy="51" r="12"/><circle cx="66" cy="51" r="12"/></g></svg>GrandPrixPicks.com</div>
       </div>
     </div>
   </div>
@@ -782,7 +782,7 @@
   cannot see variables from outside it.
 
   Dark draws its own black square behind white bars: TRMNL dithers the icon
-  onto white, so white bars alone would vanish, and the title bar's stroke
+  onto white, so a white mark alone would vanish, and the title bar's stroke
   filter overrides the Framework's `invert`. The layout and the title bar each
   carry `inverse`, which works without JavaScript but leaves the view's gap
   between them light. The script moves it onto the view itself, which only
@@ -792,9 +792,9 @@
 {% endcomment %}
 {% template title_bar %}
 {%- if theme == "dark" -%}
-{%- capture icon -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="24" height="24"><rect width="32" height="32" fill="#000"/><g fill="#fff" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>{%- endcapture -%}
+{%- capture icon -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -14 120 120" width="24" height="24"><rect x="-10" y="-14" width="120" height="120" fill="#000"/><g fill="#fff"><path d="M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13ZM29 31a18 20 0 0 0 0 40h42a18 20 0 0 0 0-40Z"/><circle cx="34" cy="51" r="12"/><circle cx="66" cy="51" r="12"/></g></svg>{%- endcapture -%}
 {%- else -%}
-{%- capture icon -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="24" height="24"><g fill="#000" transform="translate(16 16) skewX(-12) translate(-16 -16)"><rect x="5" y="13" width="6" height="12"/><rect x="14" y="7" width="6" height="18"/><rect x="23" y="16" width="6" height="9"/></g></svg>{%- endcapture -%}
+{%- capture icon -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 100 100" width="24" height="24"><g fill="#000"><path d="M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13ZM29 31a18 20 0 0 0 0 40h42a18 20 0 0 0 0-40Z"/><circle cx="34" cy="51" r="12"/><circle cx="66" cy="51" r="12"/></g></svg>{%- endcapture -%}
 {%- endif -%}
 <div class="title_bar gpp-bar{% if theme == "dark" %} inverse bg--canvas{% endif %}">
   <img class="image image-dither image-stroke" src="data:image/svg+xml;base64,{{ icon | base64_encode }}" alt="">

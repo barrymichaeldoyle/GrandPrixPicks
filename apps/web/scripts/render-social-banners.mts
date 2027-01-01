@@ -4,7 +4,6 @@ import { createRequire } from 'node:module';
 import { colors } from '@grandprixpicks/shared/tokens';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import type { ReactNode } from 'react';
-import { createElement as e } from 'react';
 import satori from 'satori';
 
 import { loadFonts } from '../src/lib/og/fonts';
@@ -39,7 +38,7 @@ import { col, night, podium, row, title } from '../src/lib/og/kit';
  * Reddit uses three different shapes here: a 1000x300 user-profile cover and
  * separate 1072x128 desktop / 1080x128 mobile community strips. Each gets its
  * own composition. The community assets render at 2x those minimum dimensions
- * so small mono type stays crisp after Reddit resamples the upload.
+ * so type stays crisp after Reddit resamples the upload.
  */
 const X_AVATAR_COLUMN = 340;
 const X_EDGE_SAFE = 96;
@@ -51,92 +50,6 @@ const PLAIN_HELMET_COLORS = [
   '#2df069',
   '#e36bff',
 ];
-
-/** The shared two-line lockup; only the final phrase gets the brand accent. */
-function brandHeadline(fontSize: number, align: 'left' | 'center'): ReactNode {
-  const cross = align === 'center' ? 'center' : 'flex-start';
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        alignItems: cross,
-        fontSize,
-        fontWeight: 300,
-        letterSpacing: -fontSize / 48,
-        lineHeight: 1.08,
-        color: colors.text,
-      },
-    },
-    e('div', {}, "Everyone's a strategist"),
-    e(
-      'div',
-      { style: { display: 'flex' } },
-      e('div', {}, 'on Sunday.\u00a0'),
-      e('div', { style: { color: colors.accent } }, 'Prove it.'),
-    ),
-  );
-}
-
-function redditLabel(text: string, fontSize: number): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        fontFamily: 'IBM Plex Mono',
-        fontSize,
-        fontWeight: 500,
-        letterSpacing: fontSize * 0.08,
-        color: colors.textMuted,
-      },
-    },
-    text,
-  );
-}
-
-/** `.com`, not the `.app` the brief quoted. See `siteConfig.url`. */
-function domainLine(fontSize: number): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        fontSize,
-        fontFamily: 'IBM Plex Mono',
-        color: colors.textMuted,
-      },
-    },
-    'GrandPrixPicks.com',
-  );
-}
-
-function frame(
-  width: number,
-  height: number,
-  ...children: ReactNode[]
-): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        position: 'relative' as const,
-        width,
-        height,
-        // Flat. The brief asked for "the same subtle texture as the OG image";
-        // there isn't one. Rule 2 of the system is that backgrounds are flat
-        // colour, and the OG cards render on plain `page`.
-        backgroundColor: colors.page,
-        fontFamily: 'Archivo',
-        color: colors.text,
-        overflow: 'hidden' as const,
-      },
-    },
-    ...children,
-  );
-}
 
 /**
  * X header: the night, the pitch and five helmets, like the share cards.
@@ -167,179 +80,51 @@ function xBanner(width: number, height: number): ReactNode {
   );
 }
 
-/** One-line version for Reddit's very short community banner slot. */
-function compactBrandHeadline(fontSize: number): ReactNode {
-  return e(
-    'div',
-    {
-      style: {
-        display: 'flex',
-        fontSize,
-        fontWeight: 300,
-        letterSpacing: -fontSize / 48,
-        lineHeight: 1.08,
-        color: colors.text,
-      },
-    },
-    e('div', {}, "Everyone's a strategist on Sunday.\u00a0"),
-    e('div', { style: { color: colors.accent } }, 'Prove it.'),
-  );
-}
-
 /**
- * User-profile header. The left third stays expendable for Reddit's avatar;
- * the headline occupies the vertical centre that survives mobile cropping.
+ * Reddit user profile. The left quarter stays empty for the avatar.
  */
-function redditProfileBanner(): ReactNode {
-  const width = 1000;
-  const height = 300;
-  return frame(
-    width,
-    height,
-    e('div', {
-      style: {
-        position: 'absolute' as const,
-        left: 226,
-        top: 52,
-        bottom: 52,
-        width: 2,
-        backgroundColor: colors.accent,
-      },
-    }),
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          position: 'absolute' as const,
-          left: 252,
-          top: 45,
-          width: 700,
-        },
-      },
-      redditLabel('u/GrandPrixPicks', 12),
-      e(
-        'div',
-        { style: { display: 'flex', marginTop: 13 } },
-        brandHeadline(40, 'left'),
+function redditProfileBanner(width: number, height: number): ReactNode {
+  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
+  return night(
+    { width, height },
+    '0 56px 0 240px',
+    row(
+      { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
+      col(
+        {},
+        title('Pick your F1', 48),
+        title('top five for', 48),
+        title('every session.', 48),
       ),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            flexDirection: 'column' as const,
-            marginTop: 13,
-            fontSize: 15,
-            lineHeight: 1.45,
-            color: colors.textMuted,
-          },
-        },
-        e('div', {}, 'Free F1 prediction game.'),
-        e(
-          'div',
-          {},
-          'Climb the global leaderboard. Compete with friends in private leagues.',
-        ),
+      row(
+        { alignSelf: 'flex-end' },
+        podium(helmets, { width: 270, height: 220, gap: 6 }),
       ),
-      e('div', { style: { display: 'flex', marginTop: 15 } }, domainLine(14)),
     ),
   );
 }
 
 /**
- * Community desktop header. It is deliberately typographic: Reddit supplies
- * the icon and community name directly below this strip, so duplicating a logo
- * lockup inside the image would create two competing mastheads.
+ * Community strip, one for desktop and one for mobile. Reddit crops the sides
+ * and puts the icon and name below, so it all sits in the middle and neither
+ * repeats.
  */
-function redditCommunityDesktopBanner(): ReactNode {
-  const width = 2144;
-  const height = 256;
-  return frame(
-    width,
-    height,
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'absolute' as const,
-          left: 0,
-          top: 0,
-          width,
-          height,
-        },
-      },
-      redditLabel('r/GPPicks', 18),
-      e(
-        'div',
-        { style: { display: 'flex', marginTop: 14 } },
-        compactBrandHeadline(48),
+function redditCommunityBanner(width: number, height: number): ReactNode {
+  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
+  return night(
+    { width, height },
+    '0',
+    row(
+      { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 72 },
+      col(
+        {},
+        title('Pick your F1 top five', 62),
+        title('for every session.', 62),
       ),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            marginTop: 14,
-            fontSize: 18,
-            lineHeight: 1.4,
-            color: colors.textMuted,
-          },
-        },
-        'Free F1 prediction game. Climb the global leaderboard. Compete with friends in private leagues.',
+      row(
+        { alignSelf: 'flex-end' },
+        podium(helmets, { width: 290, height: 206, gap: 6 }),
       ),
-      e('div', { style: { display: 'flex', marginTop: 11 } }, domainLine(16)),
-    ),
-  );
-}
-
-/** Mobile gets a quieter lockup with no body copy to become illegible. */
-function redditCommunityMobileBanner(): ReactNode {
-  const width = 2160;
-  const height = 256;
-  return frame(
-    width,
-    height,
-    e(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          flexDirection: 'column' as const,
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'absolute' as const,
-          left: 0,
-          top: 0,
-          width,
-          height,
-        },
-      },
-      redditLabel('r/GPPicks', 18),
-      e(
-        'div',
-        { style: { display: 'flex', marginTop: 18 } },
-        compactBrandHeadline(42),
-      ),
-      e(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            marginTop: 16,
-            fontSize: 17,
-            lineHeight: 1.4,
-            color: colors.textMuted,
-          },
-        },
-        'Free F1 prediction game. Climb the global leaderboard. Compete with friends in private leagues.',
-      ),
-      e('div', { style: { display: 'flex', marginTop: 12 } }, domainLine(16)),
     ),
   );
 }
@@ -419,19 +204,19 @@ async function main() {
 
   if (!xOnly) {
     await renderPng(
-      redditProfileBanner(),
+      redditProfileBanner(1000, 300),
       1000,
       300,
       'public/social/reddit/profile-banner.png',
     );
     await renderPng(
-      redditCommunityDesktopBanner(),
+      redditCommunityBanner(2144, 256),
       2144,
       256,
       'public/social/reddit/banner-desktop.png',
     );
     await renderPng(
-      redditCommunityMobileBanner(),
+      redditCommunityBanner(2160, 256),
       2160,
       256,
       'public/social/reddit/banner-mobile.png',

@@ -189,20 +189,22 @@ restriction is unrelated to these answers: it shows on every combination.
 
 Declare what is actually collected. The app's privacy manifest
 (`ios.privacyManifests` in `app.json`) declares only the required-reason APIs;
-its `NSPrivacyCollectedDataTypes` is empty, so these five types are declared in
+its `NSPrivacyCollectedDataTypes` is empty, so these types are declared in
 App Store Connect alone:
 
-**Declared and published 2026-09-09.** Apple has no "diagnostics" purpose, so
+**Declared and published 2026-09-09; Name added and Analytics added to Email on
+2027-01-01, because PostHog receives both after opt-in.** Apple has no "diagnostics" purpose, so
 crash and performance data are filed under App Functionality. Nothing is used
 for tracking, so the app needs no ATT prompt.
 
-| Data (ASC data type)          | Apple purpose     | Linked | Tracking |
-| ----------------------------- | ----------------- | ------ | -------- |
-| Email Address (Clerk)         | App Functionality | Yes    | No       |
-| Other User Content (picks)    | App Functionality | Yes    | No       |
-| Product Interaction (PostHog) | Analytics         | Yes    | No       |
-| Crash Data (Sentry)           | App Functionality | Yes    | No       |
-| Performance Data (Sentry)     | App Functionality | Yes    | No       |
+| Data (ASC data type)           | Apple purpose                | Linked | Tracking |
+| ------------------------------ | ---------------------------- | ------ | -------- |
+| Name (Clerk, PostHog)          | App Functionality, Analytics | Yes    | No       |
+| Email Address (Clerk, PostHog) | App Functionality, Analytics | Yes    | No       |
+| Other User Content (picks)     | App Functionality            | Yes    | No       |
+| Product Interaction (PostHog)  | Analytics                    | Yes    | No       |
+| Crash Data (Sentry)            | App Functionality            | Yes    | No       |
+| Performance Data (Sentry)      | App Functionality            | Yes    | No       |
 
 ## Screenshots
 
@@ -214,6 +216,13 @@ order, and deletes any others in those sets. The captures use the dev
 backend, so every player in them is invented. Never use real players' names or
 photos: the sets uploaded before 1.4.0 did. The `manifest.json` files list those
 older uploads, not the images beside them.
+
+The **header** (behind the top of the product page) and the **search results
+picture** (shown in search instead of the screenshots) are in
+`store-screenshots/app-store/`, drawn by
+`pnpm --filter @grandprixpicks/web render-app-store-art`. `eas metadata:push` does
+not send these two: upload them on the version page, under "Header and Search
+Results".
 
 iPhone Duo has its own class (1398 x 2034 outer, 2007 x 2853 inner), expected to be
 required from April 2027. Capturing it needs Xcode 27.

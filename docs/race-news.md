@@ -73,7 +73,9 @@ weekend card flag the item on the Race tab and leave Qualifying alone, which is
 team every named driver drives for; drivers from two teams, or none, leave it
 empty. Neither field picks the card's picture. On the write-up, in the feed
 (`RaceNewsItem`) and in the landing hero that is `NewsArt`, which draws who the
-headline names (`newsSubject`). Codes do not draw driver badges.
+headline names (`newsSubject`), whether or not the story is tagged with them:
+the web feed gets them from `enrichNewsEvent` in `feed.ts`. Codes do not draw
+driver badges.
 
 A one-team story that names no driver on the grid needs `team`, or it stays
 grey. Herta is not in `drivers`, so a story about him and Cadillac carries

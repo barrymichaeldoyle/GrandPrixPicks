@@ -85,6 +85,12 @@ export type FeedEvent = {
     number: number | null;
     nationality: string | null;
   }[];
+  /** Who the headline is about, tagged or not. Added when the feed is read. */
+  newsSubjectDrivers?: {
+    code: string;
+    displayName: string;
+    team: string | null;
+  }[];
   newsStartingGrid?: {
     position: number;
     code: string;

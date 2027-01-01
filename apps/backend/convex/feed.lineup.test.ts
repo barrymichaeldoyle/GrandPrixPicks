@@ -99,3 +99,41 @@ describe('getFeedEvent signed out', () => {
     expect(score).toBeNull();
   });
 });
+
+describe('who a news headline is about', () => {
+  it('finds a driver the story is not tagged with', async () => {
+    const t = convexTest(schema, modules);
+    const ids = await t.run(async (ctx) => {
+      await ctx.db.insert('drivers', {
+        code: 'NOR',
+        displayName: 'Lando Norris',
+        team: 'McLaren',
+        createdAt: 0,
+        updatedAt: 0,
+      });
+      function insert(newsHeadline: string) {
+        return ctx.db.insert('feedEvents', {
+          type: 'race_news',
+          newsHeadline,
+          createdAt: 0,
+        });
+      }
+      return {
+        driver: await insert("Norris awarded MBE in New Year's Honours"),
+        team: await insert("FIA rejects McLaren's review of Norris's penalty"),
+      };
+    });
+
+    const driver = await t.query(api.feed.getFeedEvent, {
+      feedEventId: ids.driver,
+    });
+    const team = await t.query(api.feed.getFeedEvent, {
+      feedEventId: ids.team,
+    });
+
+    expect(driver?.event.newsSubjectDrivers).toEqual([
+      { code: 'NOR', displayName: 'Lando Norris', team: 'McLaren' },
+    ]);
+    expect(team?.event.newsSubjectDrivers).toEqual([]);
+  });
+});

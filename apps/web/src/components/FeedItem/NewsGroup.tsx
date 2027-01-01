@@ -1,8 +1,10 @@
 import { newsRunWeekend } from '@grandprixpicks/shared/feedGroups';
 import { ChevronDown } from 'lucide-react';
+import type { MouseEvent } from 'react';
 
 import { RaceFlag } from '@/components/RaceFlag';
 import { ScoringPolicyNote } from '@/components/ScoringPolicyNote';
+import { animateHeight } from '@/lib/animateHeight';
 import { newsListMentionsGridPenalty } from '@/lib/newsGridPenalty';
 import { getCountryCodeForRace } from '@/lib/raceCountries';
 
@@ -20,6 +22,34 @@ import type { FeedEvent } from './types';
  * screens of news before the first score.
  */
 const LEAD_ITEMS = 6;
+
+/**
+ * Slides the earlier stories instead of letting `<details>` snap. It has to
+ * stay open until the slide shut ends, so `data-closing` turns the arrow.
+ */
+function toggleEarlier(event: MouseEvent<HTMLElement>) {
+  const details = event.currentTarget.parentElement;
+  const content = event.currentTarget.nextElementSibling;
+  if (
+    !(details instanceof HTMLDetailsElement) ||
+    !(content instanceof HTMLElement)
+  ) {
+    return;
+  }
+  event.preventDefault();
+  const opening = !details.open || 'closing' in details.dataset;
+  if (opening) {
+    delete details.dataset.closing;
+    details.open = true;
+    animateHeight(content, true);
+    return;
+  }
+  details.dataset.closing = '';
+  animateHeight(content, false, () => {
+    details.open = false;
+    delete details.dataset.closing;
+  });
+}
 
 /**
  * A run of consecutive news and grid-change cards, presented as one block.
@@ -123,15 +153,20 @@ export function NewsGroup({
           the HTML, and in-page search opens it. */}
       {earlier.length > 0 ? (
         <details className="group border-t border-ink">
-          <summary className="gpp-touch-target flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-bold marker:content-none hover:bg-row-hover sm:px-4 [&::-webkit-details-marker]:hidden">
+          <summary
+            onClick={toggleEarlier}
+            className="gpp-touch-target flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-bold marker:content-none hover:bg-row-hover sm:px-4 [&::-webkit-details-marker]:hidden"
+          >
             {earlier.length} earlier{' '}
             {earlier.length === 1 ? 'story' : 'stories'}
             <ChevronDown
-              className="size-4 shrink-0 transition-transform group-open:rotate-180"
+              className="size-4 shrink-0 transition-transform group-[[open]:not([data-closing])]:rotate-180"
               aria-hidden
             />
           </summary>
-          <div className="border-t border-ink">{cards(earlier)}</div>
+          <div>
+            <div className="border-t border-ink">{cards(earlier)}</div>
+          </div>
         </details>
       ) : null}
 

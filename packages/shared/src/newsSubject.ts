@@ -28,6 +28,22 @@ function fold(text: string) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
+/** The name a headline uses: "Carlos Sainz Jr." is Sainz. */
+export function headlineName(driver: {
+  displayName: string;
+  familyName?: string;
+}): string {
+  return (
+    driver.familyName ??
+    driver.displayName
+      .replace(/[\s,]+(?:Jr|Sr)\.?$/i, '')
+      .trim()
+      .split(/\s+/)
+      .at(-1) ??
+    driver.displayName
+  );
+}
+
 export function teamShortName(team: string): string {
   return TEAM_WORDS[team] ?? team;
 }

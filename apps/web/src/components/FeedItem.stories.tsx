@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps, PropsWithChildren } from 'react';
 
 import { FeedItem } from './FeedItem/FeedItem';
+import { NewsGroup } from './FeedItem/NewsGroup';
 import { SessionGroup } from './FeedItem/SessionGroup';
 import { FeedEmptyState, FeedItemSkeleton } from './FeedItem/states';
 import {
@@ -601,4 +602,30 @@ export const GroupedSessionLive: Story = {
       </StorybookMockProviders>
     );
   },
+};
+
+/** News cards: who each headline is about, and the folds on a phone. */
+export const GroupedNews: Story = {
+  render: () => (
+    <NewsGroup
+      events={[
+        "Norris awarded MBE in New Year's Honours",
+        ...Array.from({ length: 7 }, (_, index) => `Pirelli story ${index}`),
+      ].map((newsHeadline, index) => ({
+        _id: fakeId<'feedEvents'>(`news-${index}`),
+        type: 'race_news' as const,
+        newsKey: `news-${index}`,
+        newsHeadline,
+        newsBody:
+          "Lando Norris has been made an MBE in the King's New Year's Honours, for services to motorsport and charity. The honour follows his first Formula 1 world championship, won with McLaren in 2025.",
+        newsSourceName: 'Sky Sports',
+        newsSourceUrl: 'https://example.com',
+        newsSubjectDrivers:
+          index === 0
+            ? [{ code: 'NOR', displayName: 'Lando Norris', team: 'McLaren' }]
+            : [],
+        createdAt: NOW - index * HOUR,
+      }))}
+    />
+  ),
 };

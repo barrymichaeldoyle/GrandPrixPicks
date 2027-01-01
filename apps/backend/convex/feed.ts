@@ -1,4 +1,6 @@
+import { headlineName, newsSubject } from '@grandprixpicks/shared/newsSubject';
 import { seatMovesForRound } from '@grandprixpicks/shared/teams';
+import { teams } from '@grandprixpicks/shared/tokens';
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
@@ -1093,6 +1095,66 @@ async function enrichLineupEvent(
   };
 }
 
+const rosterByReader = new WeakMap<
+  DatabaseReader,
+  Promise<Array<Doc<'drivers'>>>
+>();
+
+/** Every driver, read once per request however many stories are on the page. */
+function loadRosterOnce(ctx: DbCtx) {
+  let roster = rosterByReader.get(ctx.db);
+  if (!roster) {
+    roster = ctx.db.query('drivers').withIndex('by_displayName').take(60);
+    rosterByReader.set(ctx.db, roster);
+  }
+  return roster;
+}
+
+/**
+ * The drivers a news headline is about, for the picture beside it on web.
+ *
+ * Matched against every driver rather than the story's `newsDrivers`: season
+ * news has no tags at all, so "Norris awarded MBE" drew a tyre. Resolved when
+ * the feed is read, so stories already published get their driver too.
+ */
+async function enrichNewsEvent(
+  ctx: DbCtx,
+  event: RawEvent,
+): Promise<{
+  newsSubjectDrivers?: Array<{
+    code: string;
+    displayName: string;
+    team: string | null;
+  }>;
+}> {
+  if (event.type !== 'race_news' || !event.newsHeadline) {
+    return {};
+  }
+  const roster = await loadRosterOnce(ctx);
+  const subject = newsSubject(
+    event.newsHeadline,
+    roster.map((driver) => ({
+      code: driver.code,
+      lastName: headlineName(driver),
+    })),
+    Object.keys(teams),
+  );
+  if (subject.kind !== 'drivers') {
+    return { newsSubjectDrivers: [] };
+  }
+  return {
+    newsSubjectDrivers: subject.codes.flatMap((code) => {
+      // A tagged driver keeps the seat they held when the story was published.
+      const driver =
+        event.newsDrivers?.find((tagged) => tagged.code === code) ??
+        roster.find((row) => row.code === code);
+      return driver
+        ? [{ code, displayName: driver.displayName, team: driver.team ?? null }]
+        : [];
+    }),
+  };
+}
+
 /**
  * The author's helmet and car colours, read live rather than frozen onto the
  * event, so changing them repaints old cards. One read per distinct author on
@@ -1335,16 +1397,22 @@ export async function getPersonalizedFeedPageData(
   const [enrichedEvents, sessions] = await Promise.all([
     Promise.all(
       page.map(async (event) => {
-        const [scoreEnrichment, lineupEnrichment, authorColors] =
-          await Promise.all([
-            enrichScoreEvent(ctx, event),
-            enrichLineupEvent(ctx, event),
-            enrichAuthor(ctx, event),
-          ]);
+        const [
+          scoreEnrichment,
+          lineupEnrichment,
+          newsEnrichment,
+          authorColors,
+        ] = await Promise.all([
+          enrichScoreEvent(ctx, event),
+          enrichLineupEvent(ctx, event),
+          enrichNewsEvent(ctx, event),
+          enrichAuthor(ctx, event),
+        ]);
         return {
           ...event,
           ...scoreEnrichment,
           ...lineupEnrichment,
+          ...newsEnrichment,
           ...authorColors,
         };
       }),
@@ -1411,16 +1479,22 @@ export const getLeagueFeed = query({
     const [enrichedEvents, sessions] = await Promise.all([
       Promise.all(
         page.map(async (event) => {
-          const [scoreEnrichment, lineupEnrichment, authorColors] =
-            await Promise.all([
-              enrichScoreEvent(ctx, event),
-              enrichLineupEvent(ctx, event),
-              enrichAuthor(ctx, event),
-            ]);
+          const [
+            scoreEnrichment,
+            lineupEnrichment,
+            newsEnrichment,
+            authorColors,
+          ] = await Promise.all([
+            enrichScoreEvent(ctx, event),
+            enrichLineupEvent(ctx, event),
+            enrichNewsEvent(ctx, event),
+            enrichAuthor(ctx, event),
+          ]);
           return {
             ...event,
             ...scoreEnrichment,
             ...lineupEnrichment,
+            ...newsEnrichment,
             ...authorColors,
           };
         }),
@@ -1452,6 +1526,15 @@ const feedEventDetailValidator = v.union(
           schema.tables.feedEvents.validator.fields.seatMoves.element.extend({
             outNationality: v.optional(v.string()),
             inNationality: v.optional(v.string()),
+          }),
+        ),
+      ),
+      newsSubjectDrivers: v.optional(
+        v.array(
+          v.object({
+            code: v.string(),
+            displayName: v.string(),
+            team: v.union(v.string(), v.null()),
           }),
         ),
       ),
@@ -1511,13 +1594,19 @@ async function loadFeedEvent(ctx: QueryCtx, feedEventId: Id<'feedEvents'>) {
     return null;
   }
 
-  const [scoreEnrichment, lineupEnrichment, authorColors, sessions] =
-    await Promise.all([
-      enrichScoreEvent(ctx, event),
-      enrichLineupEvent(ctx, event),
-      enrichAuthor(ctx, event),
-      buildSessionHeaders(ctx, [event]),
-    ]);
+  const [
+    scoreEnrichment,
+    lineupEnrichment,
+    newsEnrichment,
+    authorColors,
+    sessions,
+  ] = await Promise.all([
+    enrichScoreEvent(ctx, event),
+    enrichLineupEvent(ctx, event),
+    enrichNewsEvent(ctx, event),
+    enrichAuthor(ctx, event),
+    buildSessionHeaders(ctx, [event]),
+  ]);
 
   const sessionKey =
     event.raceId && event.sessionType
@@ -1529,6 +1618,7 @@ async function loadFeedEvent(ctx: QueryCtx, feedEventId: Id<'feedEvents'>) {
       ...event,
       ...scoreEnrichment,
       ...lineupEnrichment,
+      ...newsEnrichment,
       ...authorColors,
     },
     session: sessionKey ? (sessions[sessionKey] ?? null) : null,

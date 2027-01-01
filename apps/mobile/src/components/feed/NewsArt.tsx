@@ -1,4 +1,8 @@
-import { newsSubject, teamShortName } from '@grandprixpicks/shared/newsSubject';
+import {
+  headlineName,
+  newsSubject,
+  teamShortName,
+} from '@grandprixpicks/shared/newsSubject';
 import { outline, teams } from '@grandprixpicks/shared/tokens';
 import type { ReactNode } from 'react';
 // Manual memo on purpose: mobile has no React Compiler.
@@ -25,19 +29,6 @@ type NewsDriver = {
 const TEAMS = Object.keys(teams);
 const SIZE = 78;
 
-/** The name a headline uses: "Carlos Sainz Jr." is Sainz. */
-function lastName(driver: NewsDriver): string {
-  return (
-    driver.familyName ??
-    driver.displayName
-      .replace(/[\s,]+(?:Jr|Sr)\.?$/i, '')
-      .trim()
-      .split(/\s+/)
-      .at(-1) ??
-    driver.displayName
-  );
-}
-
 /**
  * The picture beside a headline, drawn from who the headline is about: helmets
  * for drivers, an empty car for a team, a tyre or a sun for anything else.
@@ -59,7 +50,7 @@ export const NewsArt = memo(function NewsArt({
     headline,
     roster.map((driver) => ({
       code: driver.code,
-      lastName: lastName(driver),
+      lastName: headlineName(driver),
     })),
     TEAMS,
   );

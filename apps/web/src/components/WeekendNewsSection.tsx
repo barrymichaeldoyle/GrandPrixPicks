@@ -1,7 +1,8 @@
 import { ChevronDown } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
+import { Fold } from '@/components/Fold';
 import { NewsArt, type NewsDriver } from '@/components/race-weekend/NewsArt';
 import { newsAnchor, type NewsItem } from '@/components/race-weekend/newsItem';
 import { NewsDate, NewsSourceLink } from '@/components/race-weekend/NewsSource';
@@ -10,6 +11,7 @@ import { RaceWriteupStoreCard } from '@/components/race-writeups/RaceWriteupStor
 import { READING_HEADING } from '@/components/reading/readingClasses';
 import { ScoringPolicyNote } from '@/components/ScoringPolicyNote';
 import { WriteUpNewsPhoto } from '@/components/WriteUpNewsPhoto';
+import { animateHeight } from '@/lib/animateHeight';
 import { newsListMentionsGridPenalty } from '@/lib/newsGridPenalty';
 
 /** The newest stories shown before the rest go behind one button. */
@@ -41,6 +43,12 @@ export function WeekendNewsSection({
   const ref = useRef<HTMLElement>(null);
   const targetId = useNewsTarget(ref);
   const [showAll, setShowAll] = useState(false);
+  const restRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (showAll && restRef.current) {
+      animateHeight(restRef.current, true);
+    }
+  }, [showAll]);
   const stories = items.filter((item) => !item.startingGrid?.length);
 
   if (stories.length === 0) {
@@ -83,6 +91,7 @@ export function WeekendNewsSection({
       {rest.length > 0 ? (
         <>
           <div
+            ref={restRef}
             hidden={!restOpen}
             className="grid items-start md:grid-cols-2 md:gap-x-14"
           >
@@ -159,17 +168,17 @@ function NewsStory({
           aria-hidden
         />
       </div>
-      <div
-        id={`${anchor}-story`}
-        hidden={!open}
-        className="max-w-[36em] pb-5 text-lg leading-relaxed text-rd-text"
-      >
-        <p>{item.body}</p>
-        {item.writeUpImage ? <WriteUpNewsPhoto {...item.writeUpImage} /> : null}
-        <p className="mt-2.5">
-          <NewsSourceLink item={item} />
-        </p>
-      </div>
+      <Fold id={`${anchor}-story`} open={open}>
+        <div className="max-w-[36em] pb-5 text-lg leading-relaxed text-rd-text">
+          <p>{item.body}</p>
+          {item.writeUpImage ? (
+            <WriteUpNewsPhoto {...item.writeUpImage} />
+          ) : null}
+          <p className="mt-2.5">
+            <NewsSourceLink item={item} />
+          </p>
+        </div>
+      </Fold>
     </article>
   );
 }

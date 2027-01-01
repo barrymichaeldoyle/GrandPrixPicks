@@ -1,4 +1,5 @@
 import {
+  headlineName,
   newsSubject,
   teamShortName,
   type NewsSubject,
@@ -17,26 +18,15 @@ export type NewsDriver = {
 
 const TEAMS = Object.keys(TEAM_COLORS);
 
-/** The name a headline uses: "Carlos Sainz Jr." is Sainz. */
-function lastName(displayName: string): string {
-  return (
-    displayName
-      .replace(/[\s,]+(?:Jr|Sr)\.?$/i, '')
-      .trim()
-      .split(/\s+/)
-      .at(-1) ?? displayName
-  );
-}
-
 function subjectOf(
   headline: string,
   drivers: readonly NewsDriver[],
 ): NewsSubject {
   return newsSubject(
     headline,
-    drivers.map(({ code, displayName }) => ({
-      code,
-      lastName: lastName(displayName),
+    drivers.map((driver) => ({
+      code: driver.code,
+      lastName: headlineName(driver),
     })),
     TEAMS,
   );

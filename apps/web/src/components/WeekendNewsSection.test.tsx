@@ -307,13 +307,13 @@ describe('WeekendNewsSection story rows', () => {
   it('keeps a story behind its headline until it is tapped', () => {
     render([item]);
     expect(toggle(item.key)?.getAttribute('aria-expanded')).toBe('false');
-    expect(body(item.key)?.hidden).toBe(true);
+    expect(body(item.key)?.classList.contains('hidden')).toBe(true);
     // Closed, not dropped: the story is in the HTML for a crawler.
     expect(body(item.key)?.textContent).toContain(item.body);
 
     act(() => toggle(item.key)?.click());
     expect(toggle(item.key)?.getAttribute('aria-expanded')).toBe('true');
-    expect(body(item.key)?.hidden).toBe(false);
+    expect(body(item.key)?.classList.contains('hidden')).toBe(false);
   });
 
   it('never folds a grid, and opens the story a shared link points at', () => {
@@ -322,11 +322,11 @@ describe('WeekendNewsSection story rows', () => {
     render([gridItem, penaltyItem, item]);
     expect(toggle(gridItem.key)).toBeNull();
     expect(container.textContent).toContain(gridItem.body);
-    expect(body(penaltyItem.key)?.hidden).toBe(false);
-    expect(body(item.key)?.hidden).toBe(true);
+    expect(body(penaltyItem.key)?.classList.contains('hidden')).toBe(false);
+    expect(body(item.key)?.classList.contains('hidden')).toBe(true);
     // The reader can still close it.
     act(() => toggle(penaltyItem.key)?.click());
-    expect(body(penaltyItem.key)?.hidden).toBe(true);
+    expect(body(penaltyItem.key)?.classList.contains('hidden')).toBe(true);
     window.history.replaceState(null, '', '/');
   });
 });

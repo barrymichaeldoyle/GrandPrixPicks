@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
+import { Fold } from '@/components/Fold';
 import { NewsArt } from '@/components/race-weekend/NewsArt';
 import {
   StartingGridTable,
@@ -77,7 +78,7 @@ export function RaceNewsItem({
         <span className="float-left mr-3 mb-1 sm:mr-4">
           <NewsArt
             headline={event.newsHeadline ?? ''}
-            drivers={event.newsDrivers ?? []}
+            drivers={event.newsSubjectDrivers ?? event.newsDrivers ?? []}
           />
         </span>
       )}
@@ -89,29 +90,33 @@ export function RaceNewsItem({
           story is closed. Only one is displayed, so only one is read. */}
       <p className="text-lg leading-tight font-black tracking-tight">
         {collapsible ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((current) => !current)}
-            className="flex w-full items-start justify-between gap-3 text-left sm:hidden"
-          >
-            <span>{event.newsHeadline}</span>
-            <ChevronDown
-              className={`mt-0.5 size-5 shrink-0 transition-transform ${
-                open ? 'rotate-180' : ''
-              }`}
-              aria-hidden
-            />
-          </button>
+          // `flow-root` takes the room left beside the picture. A full-width
+          // button on its own does not fit there and drops below it.
+          <span className="flow-root sm:hidden">
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpen((current) => !current)}
+              className="flex w-full items-start justify-between gap-3 text-left"
+            >
+              <span>{event.newsHeadline}</span>
+              <ChevronDown
+                className={`mt-0.5 size-5 shrink-0 transition-transform ${
+                  open ? 'rotate-180' : ''
+                }`}
+                aria-hidden
+              />
+            </button>
+          </span>
         ) : null}
         <span className={collapsible ? 'max-sm:hidden' : undefined}>
           {event.newsHeadline}
         </span>
       </p>
 
-      <div className={collapsible && !open ? 'max-sm:hidden' : undefined}>
+      <Fold open={!collapsible || open} closedClassName="max-sm:hidden">
         {event.newsBody ? (
-          <p className="mt-2 text-text-soft">{event.newsBody}</p>
+          <p className="pt-2 text-text-soft">{event.newsBody}</p>
         ) : null}
 
         {/* Two columns, no names, from the smallest screen: compact enough to
@@ -125,7 +130,7 @@ export function RaceNewsItem({
             onNoteSelect={onNoteSelect}
           />
         ) : null}
-      </div>
+      </Fold>
 
       <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
         <span suppressHydrationWarning>

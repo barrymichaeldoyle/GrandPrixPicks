@@ -1,8 +1,8 @@
 # Google Play listing
 
-Entered in Play Console as drafts on 2026-12-23. Nothing has been sent to Google
-for review. The App Store
-equivalent is `STORE.md`; keep the two descriptions saying the same thing.
+1.4.0 (versionCode 5) was sent to Google for review on 2027-01-01, for every
+country. Managed publishing is off, so it goes public as soon as Google approves
+it. The App Store equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 
 ## Store listing
 
@@ -77,16 +77,17 @@ Checked against the code on 2026-12-23.
 | Device or other IDs          | Sentry install ID, Expo push token                     | App functionality, analytics                              | Yes      |
 
 Photos are not declared: the app cannot upload one. The account deletion link is
-`https://grandprixpicks.com/privacy#delete-account`. Entered in Play Console as
-a draft on 2026-12-23.
+`https://grandprixpicks.com/privacy#delete-account`. Sent to
+Google with the release on 2027-01-01.
 
 ## Already set up
 
 - **Push.** Firebase app, `google-services.json` and the service account key in
   EAS. Delivery to a real phone is still to be tested.
-- **Play Console.** The app, the forms above and the listing are saved as
-  drafts. versionCode 5 (1.4.0) went to internal testing on 2027-01-01, with no
-  testers yet.
+- **Play Console.** The listing, the forms above and the production release went for
+  review together on 2027-01-01. versionCode 5 (1.4.0) is also on internal
+  testing, with no testers. Trader status is "Yes", taken from the developer
+  account. The AI label question on the listing is answered "Don't label".
 - **App links.** Play signs with its own keys, so
   `apps/web/public/.well-known/assetlinks.json` lists the EAS upload key and
   all three keys on Play Console's App signing page: the current classical and
@@ -105,14 +106,8 @@ builds or reach players.
 2. **Barry (optional):** on a real Android phone, install it from Play and check Google
    sign-in, a push notification arriving and opening the right screen, a
    `grandprixpicks.com` link opening the app, and how scrolling feels.
-3. **Barry:** answer the AI asset question on the last step of the store listing.
-   The text and pictures are saved there as a draft.
-4. **Barry:** tick the policy and export declarations, and the trader status Play
-   asks for by February 2027. Give the review account under App access.
-5. **Barry (optional):** run the closed test through Discord. Play does not
-   require it for this account.
-6. **Barry:** create the production release and send it for review.
-7. **Agent:** once the listing is public, change the Android URL in
+3. **Google:** review the release. Play says most take up to 7 days.
+4. **Agent:** once the listing is public, change the Android URL in
    `src/components/AppUpdateGate.tsx`, `siteConfig.apps.android` in
    `apps/web/src/lib/site.ts`, and the Discord line that mentions the Android
    beta in `src/screens/MoreScreen.tsx` and the web `Footer.tsx`.

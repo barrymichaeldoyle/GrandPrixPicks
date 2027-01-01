@@ -192,8 +192,8 @@ Declare what is actually collected. The app's privacy manifest
 its `NSPrivacyCollectedDataTypes` is empty, so these types are declared in
 App Store Connect alone:
 
-**Declared and published 2026-09-09; Name added and Analytics added to Email on
-2027-01-01, because PostHog receives both after opt-in.** Apple has no "diagnostics" purpose, so
+**Declared and published 2026-09-09; Name and User ID added, and Analytics
+added to Email, on 2027-01-01, because PostHog receives all three after opt-in.** Apple has no "diagnostics" purpose, so
 crash and performance data are filed under App Functionality. Nothing is used
 for tracking, so the app needs no ATT prompt.
 
@@ -201,6 +201,7 @@ for tracking, so the app needs no ATT prompt.
 | ------------------------------ | ---------------------------- | ------ | -------- |
 | Name (Clerk, PostHog)          | App Functionality, Analytics | Yes    | No       |
 | Email Address (Clerk, PostHog) | App Functionality, Analytics | Yes    | No       |
+| User ID (Clerk, PostHog)       | App Functionality, Analytics | Yes    | No       |
 | Other User Content (picks)     | App Functionality            | Yes    | No       |
 | Product Interaction (PostHog)  | Analytics                    | Yes    | No       |
 | Crash Data (Sentry)            | App Functionality            | Yes    | No       |

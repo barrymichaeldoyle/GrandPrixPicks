@@ -27,7 +27,7 @@ const TIME_SCOPE_OPTIONS = [
 const GAME_MODE_OPTIONS = [
   { value: 'combined' as const, label: 'Combined', leftIcon: Layers },
   { value: 'top5' as const, label: 'Top 5', leftIcon: Trophy },
-  { value: 'h2h' as const, label: 'H2H', leftIcon: Swords },
+  { value: 'h2h' as const, label: 'Team-mates', leftIcon: Swords },
 ];
 
 export function LeagueMembers({

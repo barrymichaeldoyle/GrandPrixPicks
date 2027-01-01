@@ -159,7 +159,9 @@ function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
   const { showDriver } = useDriverCard();
   return (
     <View className="gap-1.5">
-      <Text className="text-muted text-[14px] font-bold">Duel winners</Text>
+      <Text className="text-muted text-[14px] font-bold">
+        Beat their team-mate
+      </Text>
       <View className="flex-row flex-wrap gap-1.5">
         {h2h.map((duel) => (
           // The plate names the winner, so that is whose card a tap opens.
@@ -358,10 +360,10 @@ function SessionLeaderboardRow({
   // Live has no denominator: duels are settled as the cars cross the line,
   // so "3/11" would read as eight lost duels when eight are still being raced.
   const h2hLabel = live
-    ? `Duels ${live.h2hPoints}`
+    ? `Team-mates ${live.h2hPoints}`
     : event.h2hScore
-      ? `Duels ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
-      : 'Duels';
+      ? `Team-mates ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
+      : 'Team-mates';
 
   function openProfile() {
     if (event.username) {
@@ -413,7 +415,7 @@ function SessionLeaderboardRow({
                 accessibilityLabel={
                   live || !event.h2hScore
                     ? h2hLabel
-                    : `Duels, ${event.h2hScore.correctPicks} of ${event.h2hScore.totalPicks}`
+                    : `Team-mates, ${event.h2hScore.correctPicks} of ${event.h2hScore.totalPicks}`
                 }
                 accessibilityRole="button"
                 className="rounded-full border-[3px] border-ink bg-panel px-2 active:bg-panel-deep"

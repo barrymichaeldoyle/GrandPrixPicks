@@ -17,7 +17,12 @@ const posthogHost =
 let client: PostHog | null = null;
 let analyticsConsent: boolean | null = null;
 const consentListeners = new Set<(consent: boolean | null) => void>();
-const ANALYTICS_CONSENT_KEY = 'privacy.analytics-consent.v1';
+const ANALYTICS_CONSENT_KEY = 'privacy.analytics-consent.v2';
+/**
+ * The first prompt called analytics anonymous, which they are not once a player
+ * signs in. A yes to it is asked again; a no still stands.
+ */
+const FIRST_ANALYTICS_CONSENT_KEY = 'privacy.analytics-consent.v1';
 
 function platformName() {
   return Platform.OS === 'ios' || Platform.OS === 'android'
@@ -31,6 +36,12 @@ function isEnabled() {
 
 export async function loadAnalyticsConsent(): Promise<boolean | null> {
   analyticsConsent = await getStoredJson<boolean>(ANALYTICS_CONSENT_KEY);
+  if (
+    analyticsConsent === null &&
+    (await getStoredJson<boolean>(FIRST_ANALYTICS_CONSENT_KEY)) === false
+  ) {
+    analyticsConsent = false;
+  }
   notifyConsentListeners();
   return analyticsConsent;
 }

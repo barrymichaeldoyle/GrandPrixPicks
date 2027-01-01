@@ -427,7 +427,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
       (shareCard?.variant === 'result' ||
         shareCard?.variant === 'h2h_result' ||
         shareCard?.variant === 'h2h_score')
-        ? `${SESSION_LABELS[shareCard.session]} ${shareCard.variant.startsWith('h2h_') ? 'H2H ' : ''}Results: ${race.name} | Grand Prix Picks`
+        ? `${SESSION_LABELS[shareCard.session]} ${shareCard.variant.startsWith('h2h_') ? 'Team-mate ' : ''}Results: ${race.name} | Grand Prix Picks`
         : race
           ? race.status === 'finished'
             ? racePageTitle(race.name, race.season, 'Results')
@@ -439,7 +439,7 @@ export const Route = createFileRoute('/races/$raceSlug/')({
         : race &&
             (shareCard?.variant === 'h2h_result' ||
               shareCard?.variant === 'h2h_score')
-          ? `${SESSION_LABELS[shareCard.session]} team-mate Head-to-Head results for the ${race.name}.`
+          ? `${SESSION_LABELS[shareCard.session]} team-mate results for the ${race.name}.`
           : race
             ? raceDescription(
                 race,

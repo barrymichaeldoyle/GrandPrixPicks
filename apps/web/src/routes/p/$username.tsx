@@ -311,7 +311,7 @@ function ProfilePage() {
               {stats?.h2hSeasonRank != null ? (
                 <BigStat
                   value={`P${stats.h2hSeasonRank}`}
-                  label={`H2H, of ${stats.h2hTotalPlayers}`}
+                  label={`Team-mates, of ${stats.h2hTotalPlayers}`}
                   accent
                 />
               ) : null}

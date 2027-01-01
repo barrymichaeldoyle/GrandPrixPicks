@@ -20,8 +20,8 @@ search results, so both are written to survive that rather than to fit exactly.
 
 | Field              | Value                                                   | Limit        |
 | ------------------ | ------------------------------------------------------- | ------------ |
-| App Name           | `Grand Prix Picks: Predictions` | 30 (29 used) |
-| Subtitle           | `F1 top 5 every race weekend` | 30 (27 used) |
+| App Name           | `Grand Prix Picks: Predictions`                         | 30 (29 used) |
+| Subtitle           | `F1 top 5 every race weekend`                           | 30 (27 used) |
 | Primary category   | Sports                                                  |              |
 | Secondary category | Entertainment                                           |              |
 | Copyright          | `2027 Barry Michael Doyle Software Solutions (Pty) Ltd` |              |
@@ -65,12 +65,12 @@ Pick the top five for every Formula 1 session, from qualifying to the race. Then
 
 How it works
 
-Put five drivers in order. Then pick a winner in each team-mate duel.
+Put five drivers in order. Then pick who finishes ahead in each team.
 
 Right place: 5 points
 One place out: 3 points
 In the top five, but further out: 1 point
-Each duel you get right: 1 point
+Each team-mate pick you get right: 1 point
 
 Each session locks when it starts, so you can still change your race picks after qualifying.
 

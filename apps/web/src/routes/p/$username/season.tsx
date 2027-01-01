@@ -362,7 +362,9 @@ function SeasonRecapPage() {
           />
           <BigStat
             value={h2h ? h2h.correct : '–'}
-            label={h2h ? `of ${h2h.total} duels right` : 'Duels'}
+            label={
+              h2h ? `of ${h2h.total} team-mate picks right` : 'Team-mate picks'
+            }
           />
         </dl>
 
@@ -408,7 +410,7 @@ function SeasonRecapPage() {
                       {SESSION_LABELS[bestSession.sessionType]},{' '}
                       {formatPts(bestSession.points)}
                       {bestSession.h2hPoints > 0
-                        ? ` (${bestSession.top5Points} Top 5, ${bestSession.h2hPoints} duels)`
+                        ? ` (${bestSession.top5Points} Top 5, ${bestSession.h2hPoints} team-mates)`
                         : ''}
                     </p>
                   ) : null}

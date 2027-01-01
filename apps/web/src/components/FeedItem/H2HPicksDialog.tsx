@@ -143,7 +143,7 @@ export function H2HPicksDialog({
               id="h2h-picks-dialog-title"
               className="text-2xl leading-tight font-black"
             >
-              Head-to-Head
+              Team-mate picks
             </h3>
             <p className="truncate font-bold text-text-soft">{displayName}</p>
           </div>
@@ -179,7 +179,7 @@ export function H2HPicksDialog({
             ))
           ) : !rows || rows.length === 0 ? (
             <p className="px-4 py-3 text-text-muted">
-              No H2H picks for this session.
+              No team-mate picks for this session.
             </p>
           ) : (
             rows.map((pick) => (

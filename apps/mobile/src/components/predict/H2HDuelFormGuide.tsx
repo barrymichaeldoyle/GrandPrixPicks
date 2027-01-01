@@ -3,7 +3,7 @@ import type { SessionType } from '@grandprixpicks/shared/sessions';
 
 import { api, type ConvexId } from '../../integrations/convex/api';
 import { useQuery } from '../../integrations/convex/query';
-import { useArtScale } from '../../lib/useLayoutClass';
+import { useArtScale, useIsUpright } from '../../lib/useLayoutClass';
 import { Text, View } from '../../tw';
 import { nightPanel } from '../night/classes';
 import type { H2HDuelMatchup } from './H2HDuelQuestion';
@@ -15,7 +15,8 @@ import type { H2HDuelMatchup } from './H2HDuelQuestion';
  * result. It reports and stops; nothing on it says who to pick.
  *
  * Each figure sits under its own driver's card with the label between them,
- * the better figure in the text colour and the other muted.
+ * the better figure in the text colour and the other muted. On an upright
+ * screen the cards are stacked, so the driver codes head the columns instead.
  * All three reads are race- or season-wide, so stepping through eleven duels
  * reuses the same subscriptions.
  */
@@ -30,6 +31,7 @@ export function H2HDuelFormGuide({
   raceId: ConvexId<'races'>;
 }) {
   const scale = useArtScale();
+  const upright = useIsUpright();
   const battles = useQuery(api.h2h.getTeammateBattles, {});
   const practice = useQuery(api.practiceResults.getPracticeResultsForRace, {
     raceId,
@@ -60,6 +62,20 @@ export function H2HDuelFormGuide({
       style={{ maxWidth: 400 * scale }}
       testID="h2h-duel-form-guide"
     >
+      {upright ? (
+        <View
+          accessibilityElementsHidden
+          className="min-h-[30px] flex-row items-center justify-between"
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text className={`${figure} text-foreground`}>
+            {matchup.driver1.code}
+          </Text>
+          <Text className={`${figure} text-foreground`}>
+            {matchup.driver2.code}
+          </Text>
+        </View>
+      ) : null}
       {/* The figures sit under their own card, so the label goes between. */}
       {rows.map((row) => (
         <View

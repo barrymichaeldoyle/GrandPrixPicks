@@ -83,7 +83,7 @@ export function H2HPicksBar({
           // picked cell shows the driver's code and an open one the team's, so
           // the name carries whichever is on screen. As a word of its own, not
           // in brackets: axe drops bracketed text before it compares.
-          const label = `Battle ${index + 1} of ${matchups.length}, ${displayTeamName(
+          const label = `Team-mate pick ${index + 1} of ${matchups.length}, ${displayTeamName(
             matchup.team,
           )}${picked ? '' : `, ${teamCode(matchup.team)}`}. ${
             picked

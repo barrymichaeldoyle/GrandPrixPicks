@@ -187,7 +187,7 @@ export function RaceEventPageLayout({
                     id="session-picks"
                     className="night-title text-[2rem] whitespace-nowrap md:text-[2.75rem]"
                   >
-                    {hasAnyPicks || picks ? 'Your picks' : 'Head-to-Head'}
+                    {hasAnyPicks || picks ? 'Your picks' : 'Team-mate picks'}
                   </h2>
                   {showSessionTabs ? (
                     <TabSwitch

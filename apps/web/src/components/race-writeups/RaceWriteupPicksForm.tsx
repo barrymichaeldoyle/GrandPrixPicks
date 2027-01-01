@@ -202,7 +202,7 @@ export function RaceWriteupPicksForm({
             id="race-writeup-h2h-heading"
             className="font-title text-xl font-medium text-text"
           >
-            Team-mate battles
+            Team-mate picks
           </h3>
           <p className="gpp-reading-copy mt-2 max-w-2xl text-text-muted">
             Pick who finishes ahead in each team. You get 1 point for each one
@@ -212,19 +212,16 @@ export function RaceWriteupPicksForm({
           <div className="mt-6">
             {matchups === undefined || h2hPredictions === undefined ? (
               <InlineLoader
-                label="Loading the team-mate battles"
+                label="Loading team-mate picks"
                 className="min-h-24"
               />
             ) : matchups.length === 0 ? (
               <p className="text-base text-text-muted">
-                Team-mate battles open when the line-ups are confirmed.
+                Team-mate picks open when the line-ups are confirmed.
               </p>
             ) : (
               <>
                 <div className={PICKS_LABEL_ROW}>
-                  <p className="text-xs font-medium text-text-muted">
-                    Team-mate picks
-                  </p>
                   <p className="text-xs text-text-muted">
                     {h2hComplete
                       ? 'Select one to change it'

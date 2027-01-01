@@ -42,3 +42,9 @@ export function useColumnWidth(): number {
 export function useArtScale(): number {
   return artScale(useColumnWidth());
 }
+
+/** Taller than it is wide, so two big cards go one above the other. */
+export function useIsUpright(): boolean {
+  const { height, width } = useWindowDimensions();
+  return height > width;
+}

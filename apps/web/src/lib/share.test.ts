@@ -106,7 +106,7 @@ describe('H2H share text', () => {
         accountHandle: '@GrandPrixPicks',
       }),
     ).toBe(
-      'My Qualifying head-to-head picks for the Barcelona Grand Prix ⚔️🏎️💨\n\nNOR · LEC · VER\n\n🏁 Think you can beat me on @GrandPrixPicks?',
+      'My Qualifying team-mate picks for the Barcelona Grand Prix ⚔️🏎️💨\n\nNOR · LEC · VER\n\n🏁 Think you can beat me on @GrandPrixPicks?',
     );
   });
 
@@ -125,7 +125,7 @@ describe('H2H share text', () => {
         accountHandle: '@GrandPrixPicks',
       }),
     ).toBe(
-      'I scored 2/3 on my Barcelona Grand Prix Qualifying head-to-head picks ⚔️\n\n✅NOR ✅LEC ❌—\n\nCan you beat my score on @GrandPrixPicks?',
+      'I scored 2/3 on my Barcelona Grand Prix Qualifying team-mate picks ⚔️\n\n✅NOR ✅LEC ❌—\n\nCan you beat my score on @GrandPrixPicks?',
     );
   });
 
@@ -153,7 +153,7 @@ describe('H2H share text', () => {
         ],
       }),
     ).toBe(
-      'Barcelona Grand Prix Qualifying head-to-head results ⚔️🏁\n\nMcLaren: NOR beat PIA\nFerrari: LEC beat HAM\nRed Bull Racing: VER beat TSU',
+      'Barcelona Grand Prix Qualifying team-mate results ⚔️🏁\n\nMcLaren: NOR beat PIA\nFerrari: LEC beat HAM\nRed Bull Racing: VER beat TSU',
     );
   });
 });

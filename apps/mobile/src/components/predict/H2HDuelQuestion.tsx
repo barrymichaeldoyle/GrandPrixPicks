@@ -16,7 +16,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAnnounceOnIOS } from '../../lib/announce';
 import { EDITOR_CHROME_HEIGHT } from '../../lib/editorScroll';
 import { getTeamFill } from '../../lib/teamColors';
-import { useArtScale, useColumnWidth } from '../../lib/useLayoutClass';
+import {
+  useArtScale,
+  useColumnWidth,
+  useIsUpright,
+} from '../../lib/useLayoutClass';
 import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { FADES_AS_ONE } from '../night/fade';
@@ -53,7 +57,8 @@ const SIDE_PADDING = 16;
 const OTHER_PARTS = 240;
 
 /**
- * One team-mate battle: two big cards in the team's colour. Tap the driver who
+ * One team-mate battle: two big cards in the team's colour, one above the other
+ * on an upright screen and side by side on a wide one. Tap the driver who
  * finishes ahead; they grow and smile, their team-mate shrinks and does not.
  *
  * The title over it ("Who wins?") belongs to the editor, so nothing here
@@ -88,25 +93,37 @@ export function H2HDuelQuestion({
   const width = useColumnWidth() - SIDE_PADDING * 2;
   const scale = useArtScale();
   const versus = Math.round(62 * scale);
-  const cardWidth = (width - CARD_GAP) / 2;
+  const upright = useIsUpright();
+  const cardWidth = upright ? width : (width - CARD_GAP) / 2;
   const room =
     window.height -
     insets.top -
     insets.bottom -
     EDITOR_CHROME_HEIGHT -
     OTHER_PARTS;
-  const cardHeight = Math.min(430 * scale, Math.max(240, room));
+  const cardHeight = upright
+    ? Math.min(210 * scale, Math.max(132, (room - CARD_GAP) / 2))
+    : Math.min(430 * scale, Math.max(240, room));
+  const helmetSize = upright
+    ? Math.min(150 * scale, width * 0.3, cardHeight * 0.64)
+    : Math.min(190 * scale, cardWidth * 0.66, cardHeight * 0.42);
+  const cardsHeight = upright ? cardHeight * 2 + CARD_GAP : cardHeight;
 
   return (
     <View className="gap-6">
       <RNView
-        style={{ flexDirection: 'row', gap: CARD_GAP, height: cardHeight }}
+        style={{
+          flexDirection: upright ? 'column' : 'row',
+          gap: CARD_GAP,
+          height: cardsHeight,
+        }}
       >
         {[matchup.driver1, matchup.driver2].map((driver) => (
           <DuelCard
             disabled={disabled}
             driver={driver}
             height={cardHeight}
+            helmetSize={helmetSize}
             // A new battle is new cards, so they pop in.
             key={driver._id}
             lost={
@@ -116,6 +133,7 @@ export function H2HDuelQuestion({
             teamFallback={matchup.team}
             topFivePosition={topFivePositions?.[driver._id]}
             scale={scale}
+            upright={upright}
             width={cardWidth}
             won={selectedDriverId === driver._id}
           />
@@ -132,9 +150,12 @@ export function H2HDuelQuestion({
             borderWidth: 5,
             height: versus,
             justifyContent: 'center',
-            left: (width - versus) / 2,
+            // Stacked, it goes between the two helmets, clear of the names.
+            left: upright
+              ? width * 0.06 + helmetSize / 2 + 5 - versus / 2
+              : (width - versus) / 2,
             position: 'absolute',
-            top: (cardHeight - versus) / 2,
+            top: (cardsHeight - versus) / 2,
             width: versus,
           }}
         >
@@ -182,8 +203,10 @@ function DuelCard({
   topFivePosition,
   onPress,
   scale,
+  upright,
   width,
   height,
+  helmetSize,
   disabled,
 }: {
   driver: H2HDuelDriver;
@@ -194,15 +217,24 @@ function DuelCard({
   onPress: () => void;
   /** 1 on a phone. */
   scale: number;
+  /** A wide card with the helmet beside the name, not over it. */
+  upright: boolean;
   width: number;
   height: number;
+  helmetSize: number;
   disabled: boolean;
 }) {
   const reduceMotion = useReducedMotion();
   const team = driver.team ?? teamFallback;
   const { fill, ink } = getTeamFill(team);
-  const codeSize = Math.min(84 * scale, width * 0.32, height * 0.3);
+  const codeSize = upright
+    ? Math.min(72 * scale, width * 0.155, height * 0.44)
+    : Math.min(84 * scale, width * 0.32, height * 0.3);
   const name = driver.displayName ?? driver.code;
+
+  // A full-width card has no room to grow or turn as far.
+  const grow = upright ? 0.02 : 0.04;
+  const lean = upright ? -1 : -2;
 
   const shown = useSharedValue(reduceMotion ? 1 : 0);
   /** 1 won, -1 lost, 0 still to be called. */
@@ -225,9 +257,9 @@ function DuelCard({
       opacity: Math.min(1, shown.value * 1.4) * (1 - Math.min(1, down) * 0.5),
       transform: [
         {
-          scale: (0.86 + shown.value * 0.14) * (1 + up * 0.04 - down * 0.1),
+          scale: (0.86 + shown.value * 0.14) * (1 + up * grow - down * 0.1),
         },
-        { rotate: `${up * -2}deg` },
+        { rotate: `${up * lean}deg` },
       ],
     };
   });
@@ -249,9 +281,10 @@ function DuelCard({
             depth={12}
             faceStyle={{
               alignItems: 'center',
-              gap: 10,
-              justifyContent: 'center',
-              paddingHorizontal: 6,
+              flexDirection: upright ? 'row' : 'column',
+              gap: upright ? 18 * scale : 10,
+              justifyContent: upright ? 'flex-start' : 'center',
+              paddingHorizontal: upright ? width * 0.06 : 6,
             }}
             pressed={pressed}
             radius={28}
@@ -261,29 +294,38 @@ function DuelCard({
               code={driver.code}
               mood={won ? 'happy' : lost ? 'sad' : 'ok'}
               number={driver.number}
-              size={Math.min(190 * scale, width * 0.66, height * 0.42)}
+              size={helmetSize}
               team={team}
             />
-            <Text
-              adjustsFontSizeToFit
-              className="text-center font-black"
-              maxFontSizeMultiplier={1.05}
-              numberOfLines={1}
+            <RNView
               style={{
-                color: ink,
-                fontSize: codeSize,
-                letterSpacing: -2,
-                lineHeight: codeSize * 1.08,
+                alignItems: upright ? 'flex-start' : 'center',
+                flexShrink: 1,
+                gap: upright ? 4 : 10,
+                maxWidth: '100%',
               }}
             >
-              {driver.code}
-            </Text>
-            <DriverNameStack
-              color={ink}
-              fontSize={15 * scale}
-              name={name}
-              nationality={driver.nationality}
-            />
+              <Text
+                adjustsFontSizeToFit
+                className="font-black"
+                maxFontSizeMultiplier={1.05}
+                numberOfLines={1}
+                style={{
+                  color: ink,
+                  fontSize: codeSize,
+                  letterSpacing: -2,
+                  lineHeight: codeSize * 1.08,
+                }}
+              >
+                {driver.code}
+              </Text>
+              <DriverNameStack
+                color={ink}
+                fontSize={(upright ? 19 : 15) * scale}
+                name={name}
+                nationality={driver.nationality}
+              />
+            </RNView>
             {/* If you already put this driver in your Top 5, say so here. */}
             {topFivePosition ? (
               <RNView
@@ -295,7 +337,8 @@ function DuelCard({
                   paddingHorizontal: 9,
                   paddingVertical: 2,
                   position: 'absolute',
-                  top: 10,
+                  // In the corner when stacked, clear of the code.
+                  ...(upright ? { right: 10, top: 9 } : { top: 10 }),
                 }}
               >
                 <Text

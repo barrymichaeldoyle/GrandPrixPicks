@@ -130,7 +130,7 @@ export function buildH2HPicksShareText({
 }) {
   // Codes only — team names live on the OG card, keeping the post under
   // X's 280-character limit.
-  return `My ${sessionLabel} head-to-head picks for the ${raceName} ⚔️🏎️💨\n\n${winnerCodes.join(' · ')}\n\n🏁 Think you can beat me on ${accountHandle}?`;
+  return `My ${sessionLabel} team-mate picks for the ${raceName} ⚔️🏎️💨\n\n${winnerCodes.join(' · ')}\n\n🏁 Think you can beat me on ${accountHandle}?`;
 }
 
 export function buildH2HScoreShareText({
@@ -154,7 +154,7 @@ export function buildH2HScoreShareText({
   const breakdown = picks
     .map((pick) => `${pick.correct ? '✅' : '❌'}${pick.code ?? '—'}`)
     .join(' ');
-  return `I scored ${correct}/${total} on my ${raceName} ${sessionLabel} head-to-head picks ⚔️\n\n${breakdown}\n\nCan you beat my score on ${accountHandle}?`;
+  return `I scored ${correct}/${total} on my ${raceName} ${sessionLabel} team-mate picks ⚔️\n\n${breakdown}\n\nCan you beat my score on ${accountHandle}?`;
 }
 
 export function buildOfficialH2HResultReplyText({
@@ -178,7 +178,7 @@ export function buildOfficialH2HResultReplyText({
         `${team}: ${winnerCode} beat ${loserCode}`,
     )
     .join('\n');
-  return `${raceName} ${sessionLabel} head-to-head results ⚔️🏁\n\n${results}`;
+  return `${raceName} ${sessionLabel} team-mate results ⚔️🏁\n\n${results}`;
 }
 
 /** Builds an X post intent with the link separated from the copy. */

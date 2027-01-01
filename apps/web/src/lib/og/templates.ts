@@ -565,7 +565,7 @@ export function shareH2HPicksTemplate(
 ): ReactNode {
   return shareH2HWinnersTemplate(
     data,
-    `${data.by ? `${data.by}'s` : 'My'} H2H picks`,
+    `${data.by ? `${data.by}'s` : 'My'} team-mate picks`,
     data.sessionLabel,
     size,
   );
@@ -577,7 +577,7 @@ export function shareH2HResultsTemplate(
 ): ReactNode {
   return shareH2HWinnersTemplate(
     data,
-    `${data.sessionLabel} H2H results`,
+    `${data.sessionLabel} team-mate results`,
     'Team-mate winners',
     size,
   );
@@ -609,7 +609,7 @@ export function shareH2HScoreTemplate(
     col(
       { gap: hasPicks ? 22 : 30 },
       heavy(
-        `${data.by ? `${data.by}'s` : 'My'} head-to-head \u00b7 ${data.sessionLabel}`,
+        `${data.by ? `${data.by}'s` : 'My'} team-mate picks \u00b7 ${data.sessionLabel}`,
         30,
       ),
       row(

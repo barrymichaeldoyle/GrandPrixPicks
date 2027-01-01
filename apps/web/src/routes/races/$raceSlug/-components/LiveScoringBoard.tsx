@@ -164,7 +164,7 @@ export function LiveScoringBoard({
 
           <div className="min-w-0">
             <div className="mb-2 flex items-baseline justify-between gap-3 text-xl font-black">
-              <h3>Head-to-Head</h3>
+              <h3>Team-mate picks</h3>
               <span className="tabular-nums">
                 {formatPts(standing?.h2h ?? 0)}
               </span>

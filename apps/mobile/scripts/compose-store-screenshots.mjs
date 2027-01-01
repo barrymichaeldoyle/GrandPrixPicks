@@ -25,7 +25,7 @@ const font = uri(
 );
 
 const TOP5 = 'Pick your top five';
-const DUEL = 'Call the duels';
+const DUEL = 'Pick the team-mates';
 const SCORED = 'See what you scored';
 const BOARD = 'Climb the standings';
 const CAR = 'Make it yours';

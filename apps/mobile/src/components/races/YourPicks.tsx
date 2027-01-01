@@ -96,7 +96,7 @@ export function YourPicks({
       </View>
       <View className="flex-row gap-2">
         <Score label="Top 5" points={points} />
-        {duels ? <Score label="Duels" points={duels.points} /> : null}
+        {duels ? <Score label="Team-mates" points={duels.points} /> : null}
       </View>
     </View>
   );

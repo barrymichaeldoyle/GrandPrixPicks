@@ -91,7 +91,7 @@ describe('H2HResultsSection', () => {
     expect(container.textContent).toContain('My podium');
     expect(container.textContent).toContain('Top 513');
     const toggle = container.querySelector('button')!;
-    expect(toggle.textContent).toBe('Head-to-Head7');
+    expect(toggle.textContent).toBe('Team-mate picks7');
     const duels = container.querySelector<HTMLElement>(
       `[id="${toggle.getAttribute('aria-controls')}"]`,
     )!;

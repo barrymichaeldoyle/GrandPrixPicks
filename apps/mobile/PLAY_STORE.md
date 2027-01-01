@@ -6,16 +6,16 @@ equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 
 ## Store listing
 
-| Field             | Value                                                    | Limit |
-| ----------------- | -------------------------------------------------------- | ----- |
-| App name          | `Grand Prix Picks`                                       | 30    |
-| Short description | `Predict the F1 top five for every session and call the team-mate duels.` | 80    |
-| Category          | Sports                                                   |       |
-| App or game       | App                                                      |       |
-| Free or paid      | Free                                                     |       |
-| Contains ads      | No                                                       |       |
-| Website           | `https://grandprixpicks.com`                             |       |
-| Privacy policy    | `https://grandprixpicks.com/privacy`                     |       |
+| Field             | Value                                                                    | Limit |
+| ----------------- | ------------------------------------------------------------------------ | ----- |
+| App name          | `Grand Prix Picks`                                                       | 30    |
+| Short description | `Predict the F1 top five for every session and pick between team-mates.` | 80    |
+| Category          | Sports                                                                   |       |
+| App or game       | App                                                                      |       |
+| Free or paid      | Free                                                                     |       |
+| Contains ads      | No                                                                       |       |
+| Website           | `https://grandprixpicks.com`                                             |       |
+| Privacy policy    | `https://grandprixpicks.com/privacy`                                     |       |
 
 Full description: use the App Store one in `STORE.md` unchanged. It is under
 Play's 4000 characters and names nothing that is only on iOS.

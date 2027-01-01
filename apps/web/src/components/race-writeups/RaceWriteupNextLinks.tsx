@@ -70,7 +70,7 @@ export function RaceWriteupNextLinks({
     <p className="mt-4 text-sm leading-6 text-text-muted">
       {placement === 'closing_panel' ? null : (
         <>
-          Duels and results are on the{' '}
+          Team-mate picks and results are on the{' '}
           <Link
             to="/races/$raceSlug"
             params={{ raceSlug }}

@@ -18,8 +18,9 @@ export const DUEL_CONFIRM_HOLD_MS = 620;
 
 /**
  * One team-mate battle, asked the same way everywhere it is asked: two big
- * team-colour cards side by side with a "vs" ball between them. Tap one and it
- * grows and smiles while the other shrinks and sulks.
+ * team-colour cards with a "vs" ball between them, one above the other on an
+ * upright screen and side by side on a wide one. Tap one and it grows and
+ * smiles while the other shrinks and sulks.
  *
  * `variant` only sets the size: `takeover` owns the screen, `inline` is one
  * step of a sequence inside a page.
@@ -84,7 +85,7 @@ export function H2HDuelQuestion({
         ) : null}
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[47.5rem] items-stretch gap-3 px-1.5">
+      <div className="relative mx-auto flex w-full max-w-[47.5rem] items-stretch gap-3 px-1.5 portrait:flex-col">
         {[matchup.driver1, matchup.driver2].map((driver) => (
           <DuelPanel key={driver._id}>
             <DuelDriverButton
@@ -98,7 +99,7 @@ export function H2HDuelQuestion({
           </DuelPanel>
         ))}
         <span
-          className="pointer-events-none absolute top-1/2 left-1/2 z-2 grid size-14 -translate-1/2 place-items-center rounded-full border-4 border-ink bg-button-accent text-xl font-black text-ink sm:size-18 sm:text-2xl"
+          className="pointer-events-none absolute top-1/2 left-1/2 z-2 grid size-14 -translate-1/2 place-items-center rounded-full border-4 border-ink bg-button-accent text-xl font-black text-ink sm:size-18 sm:text-2xl portrait:left-[21%] portrait:sm:left-[19.3%]"
           aria-hidden="true"
         >
           vs
@@ -170,11 +171,13 @@ function DuelDriverButton({
       aria-pressed={selected}
       onClick={onClick}
       style={plateStyle(driver.team)}
-      className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-2 rounded-[1.75rem] border-[5px] border-ink bg-(--plate-fill) px-2 pt-4 pb-6 text-center text-(--plate-ink) shadow-[inset_0_-12px_0_#0003] transition-[scale,rotate,opacity] duration-300 ease-(--ease-spring) motion-reduce:transition-none ${
-        tall ? 'min-h-72 sm:min-h-96' : 'min-h-64 sm:min-h-84'
+      className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-2 rounded-[1.75rem] border-[5px] border-ink bg-(--plate-fill) px-2 pt-4 pb-6 text-center text-(--plate-ink) shadow-[inset_0_-12px_0_#0003] transition-[scale,rotate,opacity] duration-300 ease-(--ease-spring) motion-reduce:transition-none portrait:flex-row portrait:justify-start portrait:gap-4 portrait:pt-3 portrait:pr-3 portrait:pl-[6%] portrait:sm:gap-8 ${
+        tall
+          ? 'min-h-72 sm:min-h-96 portrait:min-h-[clamp(8.75rem,22svh,19rem)]'
+          : 'min-h-64 sm:min-h-84 portrait:min-h-[clamp(8.75rem,18svh,15rem)]'
       } ${
         mood === 'happy'
-          ? 'z-1 scale-104 -rotate-2'
+          ? 'z-1 scale-104 -rotate-2 portrait:scale-102 portrait:-rotate-1'
           : mood === 'sad'
             ? 'scale-90 opacity-45 hover:opacity-70'
             : 'active:scale-96'
@@ -186,11 +189,11 @@ function DuelDriverButton({
        * If this driver is already in your Top 5, the duel says so.
        */}
       {topFivePosition ? (
-        <span className="night-chip absolute top-2 left-2 z-1 px-1.5 py-1 text-xs">
+        <span className="night-chip absolute top-2 left-2 z-1 px-1.5 py-1 text-xs portrait:right-2 portrait:left-auto">
           Your P{topFivePosition}
         </span>
       ) : null}
-      <span className="block w-[70%] max-w-44">
+      <span className="block w-[70%] max-w-44 shrink-0 portrait:w-[29%] portrait:max-w-40">
         <DriverHelmet
           code={driver.code}
           team={driver.team}
@@ -198,18 +201,20 @@ function DuelDriverButton({
           mood={mood}
         />
       </span>
-      <span
-        translate="no"
-        className="text-[2.5rem] leading-none font-black tracking-tight min-[360px]:text-[3.25rem] sm:text-[5rem]"
-      >
-        {driver.code}
+      <span className="flex max-w-full min-w-0 flex-col items-center gap-2 portrait:items-start">
+        <span
+          translate="no"
+          className="text-[2.5rem] leading-none font-black tracking-tight min-[360px]:text-[3.25rem] sm:text-[5rem] portrait:text-[2.75rem] portrait:min-[360px]:text-[3.5rem] portrait:min-[380px]:text-[4rem] portrait:sm:text-[6rem]"
+        >
+          {driver.code}
+        </span>
+        <span className="sr-only">, </span>
+        <DriverNameStack
+          name={driver.displayName}
+          nationality={driver.nationality}
+          className="text-xs min-[350px]:text-sm min-[420px]:text-base sm:text-xl portrait:text-base portrait:min-[360px]:text-lg portrait:sm:text-3xl"
+        />
       </span>
-      <span className="sr-only">, </span>
-      <DriverNameStack
-        name={driver.displayName}
-        nationality={driver.nationality}
-        className="text-xs min-[350px]:text-sm min-[420px]:text-base sm:text-xl"
-      />
     </button>
   );
 }

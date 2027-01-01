@@ -198,7 +198,7 @@ export function H2HSection({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="text-xl font-black">Head-to-Head</h3>
+          <h3 className="text-xl font-black">Team-mate picks</h3>
           {selectedSessionIsDefault ? <DefaultPicksLabel /> : null}
           {/* Locked shows as the absence of Edit, not as a badge. */}
           {hasH2HPredictions && canEditSelectedSession && (
@@ -207,7 +207,7 @@ export function H2HSection({
               size="inline"
               leftIcon={Pencil}
               onClick={() => setEditingSession(selectedSession)}
-              title={`Edit ${SESSION_LABELS[selectedSession]} H2H picks`}
+              title={`Edit ${SESSION_LABELS[selectedSession]} team-mate picks`}
               data-testid="h2h-edit-button"
             >
               <span className="hidden sm:inline">Edit</span>
@@ -251,7 +251,7 @@ export function H2HSection({
                       race_slug: race.slug,
                       session_type: selectedSession,
                     }}
-                    label="Share my H2H"
+                    label="Share my team-mate picks"
                   />
                 )}
               </div>
@@ -275,8 +275,8 @@ export function H2HSection({
           suspended={showCloseConfirm}
           title={
             editingSession
-              ? `${SESSION_LABELS[editingSession]}: Head-to-Head`
-              : 'Head-to-Head picks'
+              ? `${SESSION_LABELS[editingSession]}: team-mate picks`
+              : 'Team-mate picks'
           }
           subtitle={
             editingSession

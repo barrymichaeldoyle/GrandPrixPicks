@@ -85,7 +85,7 @@ export function H2HPicksDialog({
                 accessibilityRole="header"
                 className="text-foreground text-[24px] leading-[28px] font-black"
               >
-                Duels
+                Team-mate picks
               </Text>
               <Text className="text-muted text-[15px] font-bold">
                 {displayName}
@@ -130,7 +130,7 @@ export function H2HPicksDialog({
               ))
             ) : !picks || picks.length === 0 ? (
               <Text className="text-muted px-4 pb-4 text-[16px]">
-                No duel picks for this session.
+                No team-mate picks for this session.
               </Text>
             ) : (
               picks.map((pick) => {

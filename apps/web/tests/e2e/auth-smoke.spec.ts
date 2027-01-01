@@ -72,7 +72,7 @@ test.describe('[auth] smoke', () => {
     ).toBeVisible();
     await expect(
       h2hSection.getByRole('heading', {
-        name: 'Head-to-Head',
+        name: 'Team-mate picks',
         exact: true,
       }),
     ).toBeVisible();

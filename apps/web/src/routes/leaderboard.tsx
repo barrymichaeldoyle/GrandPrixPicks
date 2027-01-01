@@ -132,7 +132,7 @@ export const Route = createFileRoute('/leaderboard')({
   head: () => {
     const meta = pageMeta({
       title: `${CURRENT_SEASON} F1 Prediction Leaderboard | Grand Prix Picks`,
-      description: `See the ${CURRENT_SEASON} F1 prediction standings for the full season or a single race weekend. Each score combines Top 5 and head-to-head points.`,
+      description: `See the ${CURRENT_SEASON} F1 prediction standings for the full season or a single race weekend. Each score combines Top 5 and team-mate points.`,
       path: '/leaderboard',
     });
     return {
@@ -149,7 +149,7 @@ export const Route = createFileRoute('/leaderboard')({
                 url: `${siteConfig.url}/leaderboard`,
                 name: `${CURRENT_SEASON} F1 prediction leaderboard`,
                 description:
-                  'Season standings for the Grand Prix Picks F1 prediction game, with Top 5 and Head-to-Head points combined into one total.',
+                  'Season standings for the Grand Prix Picks F1 prediction game, with Top 5 and team-mate points combined into one total.',
                 inLanguage: 'en',
                 isPartOf: { '@id': `${siteConfig.url}/#app` },
               },
@@ -635,7 +635,7 @@ function LeaderboardExplainer() {
         Each session counts towards your weekend and season totals. You get 5
         points for an exact pick, 3 for one place off and 1 for any other pick
         in the top five. A fifth-place pick that finishes sixth still earns 3
-        points. Each correct head-to-head adds 1 point.
+        points. Each correct team-mate pick adds 1 point.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-muted">
         Players level on points share a rank. If two players tie for second, the

@@ -189,9 +189,9 @@ export function H2HDuelFocusModal({
         error instanceof Error
           ? toUserFacingMessage(
               error,
-              'Your Head-to-Head pick wasn’t saved. Try again.',
+              'Your team-mate pick wasn’t saved. Try again.',
             )
-          : 'Your Head-to-Head pick wasn’t saved. Try again.',
+          : 'Your team-mate pick wasn’t saved. Try again.',
       );
     } finally {
       if (session === sessionRef.current) {

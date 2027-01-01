@@ -149,7 +149,7 @@ export function H2HResultsSection({
         winners={h2hWinners}
         pointsByMatchup={h2hPointsMap}
         showViewerColumn={showScores}
-        caption={`${race.name} ${SESSION_LABELS[selectedSession]} team-mate duels: which driver finished ahead in each pairing.`}
+        caption={`${race.name} ${SESSION_LABELS[selectedSession]} team-mate results: which driver finished ahead in each pairing.`}
       />
     ) : null;
 
@@ -175,7 +175,7 @@ export function H2HResultsSection({
           onClick={() => setDuelsOpen(!duelsOpen)}
           className="night-row flex items-center gap-2 px-3 text-left leading-tight font-bold tracking-tight md:px-4 md:text-lg"
         >
-          <span className="flex-1">Head-to-Head</span>
+          <span className="flex-1">Team-mate picks</span>
           <span className="text-2xl font-black tabular-nums">
             {pointsBySession[selectedSession]}
           </span>
@@ -200,7 +200,7 @@ export function H2HResultsSection({
               total_picks: myH2HScore?.totalPicks,
               points: myH2HScore?.points,
             }}
-            label="Share my H2H score"
+            label="Share my team-mate score"
           />
         ) : null}
       </div>

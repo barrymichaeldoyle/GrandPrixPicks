@@ -49,7 +49,7 @@ function MyPredictionsPage() {
         behind={[
           'Season points and rank',
           'Pick history for every session',
-          'Head-to-Head record',
+          'Team-mate picks record',
           'Followers, and the players you follow',
         ]}
       />

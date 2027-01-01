@@ -77,7 +77,9 @@ function ResultRow({ top5 }: { top5: SessionHeader['top5'] }) {
 function H2HWinnersRow({ h2h }: { h2h: NonNullable<SessionHeader['h2h']> }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span className="mr-1 text-sm font-bold text-text-soft">H2H won</span>
+      <span className="mr-1 text-sm font-bold text-text-soft">
+        Beat their team-mate
+      </span>
       {h2h.map((duel) => (
         <span
           // Not `duel.team`: lineups are round-scoped, so one team can hold
@@ -186,8 +188,8 @@ function SessionLeaderboardRow({
                   cross the line, so "3/11" would read as eight lost duels when
                   eight of them are still being raced. */}
                 {live
-                  ? `H2H +${live.h2hPoints}`
-                  : `H2H ${event.h2hScore?.correctPicks}/${event.h2hScore?.totalPicks}`}
+                  ? `Team-mates +${live.h2hPoints}`
+                  : `Team-mates ${event.h2hScore?.correctPicks}/${event.h2hScore?.totalPicks}`}
               </button>
             )}
           </div>

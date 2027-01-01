@@ -21,7 +21,8 @@ import type { H2HMatchup } from './H2HMatchupGrid';
  * `duelFormGuideRows`).
  *
  * Each value sits under its own driver's card with the label between them, the
- * better one in the text colour and the other muted.
+ * better one in the text colour and the other muted. On an upright screen the
+ * cards are stacked, so the driver codes head the columns instead.
  *
  * Every read is cached and shared: the season record is the same query the
  * team-mate battles page runs, practice is the same payload the dashboard
@@ -75,10 +76,12 @@ export function H2HDuelFormGuide({
         Form guide, {matchup.driver1.displayName} and{' '}
         {matchup.driver2.displayName}
       </caption>
-      <thead className="sr-only">
+      <thead className="text-base font-black landscape:sr-only">
         <tr>
           <th scope="col">{matchup.driver1.code}</th>
-          <th scope="col">Measure</th>
+          <th scope="col">
+            <span className="sr-only">Measure</span>
+          </th>
           <th scope="col">{matchup.driver2.code}</th>
         </tr>
       </thead>

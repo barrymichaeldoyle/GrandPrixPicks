@@ -26,14 +26,14 @@ const faqs = [
       'The qualifying classification changes, so we rescore the session. The same goes for deleted lap times that change the order.',
   },
   {
-    question: 'What happens to my Head-to-Head pick if a driver retires?',
+    question: 'What happens to my team-mate pick if a driver retires?',
     answer:
       'It still counts. Retired and disqualified drivers remain ordered in the official classification, and we use that order to settle the matchup.',
   },
   {
-    question: 'What if neither driver in a Head-to-Head matchup starts?',
+    question: 'What if neither driver in a team starts?',
     answer:
-      'The matchup is void and is removed from the available H2H points for that session. Your pick is neither right nor wrong.',
+      'The matchup is void and is removed from the available team-mate points for that session. Your pick is neither right nor wrong.',
   },
   {
     question: 'How long after a session can my score change?',
@@ -149,7 +149,7 @@ const RETIREMENTS = [
   {
     term: 'DNF, DSQ or NC',
     detail:
-      'The driver is still ordered in the official classification. We use that order for Top 5 and Head-to-Head scoring. NC means not classified, usually too few laps completed to be ranked.',
+      'The driver is still ordered in the official classification. We use that order for Top 5 and team-mate scoring. NC means not classified, usually too few laps completed to be ranked.',
   },
   {
     term: 'One DNS',
@@ -158,7 +158,7 @@ const RETIREMENTS = [
   {
     term: 'Both DNS',
     detail:
-      'The matchup is void and removed from the available H2H points for that session.',
+      'The matchup is void and removed from the available team-mate points for that session.',
   },
 ] as const;
 

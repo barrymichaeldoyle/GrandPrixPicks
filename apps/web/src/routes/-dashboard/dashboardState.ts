@@ -37,7 +37,7 @@ export type DashboardWeekendAction =
     }
   | {
       kind: 'finish_h2h';
-      label: 'Finish H2H';
+      label: 'Finish team-mate picks';
       sessionType: SessionType;
     }
   | {
@@ -83,7 +83,7 @@ export function getDashboardWeekendAction(
   if (missingH2H) {
     return {
       kind: 'finish_h2h',
-      label: 'Finish H2H',
+      label: 'Finish team-mate picks',
       sessionType: missingH2H.sessionType,
     };
   }

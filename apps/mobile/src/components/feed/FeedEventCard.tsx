@@ -161,7 +161,7 @@ function SessionLockedCard({ event }: { event: FeedEvent }) {
       {canOpenH2h ? (
         <NightButton
           icon={null}
-          label="Duels"
+          label="Team-mates"
           onPress={() => setH2hOpen(true)}
           size="sm"
           tone="dark"

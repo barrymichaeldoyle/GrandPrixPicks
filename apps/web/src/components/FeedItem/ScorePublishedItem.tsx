@@ -45,8 +45,8 @@ export function ScorePublishedItem({
         onClick={() => setH2hOpen(true)}
       >
         {!isLocked && event.h2hScore
-          ? `H2H ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
-          : 'H2H'}
+          ? `Team-mates ${event.h2hScore.correctPicks}/${event.h2hScore.totalPicks}`
+          : 'Team-mates'}
       </Button>
     ) : null;
   const total =

@@ -155,7 +155,7 @@ describe('race write-up picks form', () => {
 
     expect(view.querySelector('[data-testid="top-five-form"]')).not.toBeNull();
     expect(view.querySelector('[data-testid="h2h-form"]')).toBeNull();
-    expect(view.textContent).not.toContain('Team-mate battles');
+    expect(view.textContent).not.toContain('Team-mate picks');
   });
 
   it('withholds the team-mate battles until a signed-in player has saved a Top 5', () => {
@@ -163,7 +163,7 @@ describe('race write-up picks form', () => {
     const view = render();
 
     expect(view.querySelector('[data-testid="top-five-form"]')).not.toBeNull();
-    expect(view.textContent).not.toContain('Team-mate battles');
+    expect(view.textContent).not.toContain('Team-mate picks');
   });
 
   it('offers the duels as chips and a takeover once the Top 5 has saved', async () => {
@@ -171,7 +171,7 @@ describe('race write-up picks form', () => {
     predictions = { quali: fiveDrivers('driver') };
     const view = render();
 
-    expect(view.textContent).toContain('Team-mate battles');
+    expect(view.textContent).toContain('Team-mate picks');
     expect(
       view.querySelector('[data-testid="writeup-h2h-bar"]'),
     ).not.toBeNull();

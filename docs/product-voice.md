@@ -26,6 +26,9 @@ headings, taglines, or explanatory prose just to make a surface feel complete.
 - Use the fewest words that preserve the meaning.
 - Say each idea once.
 - Use one term consistently for the same concept.
+- Call that half of the game "team-mate picks" ("Team-mates" where space is tight),
+  never Head-to-Head, H2H or duels. "Team-mate battles" is the stats page and the
+  contest itself; "head-to-head" stays there as the record's name.
 - Use specific verbs for actions and links.
 - Make link text understandable without the sentence around it.
 - Keep factual distinctions when they affect scoring, deadlines, access, money,

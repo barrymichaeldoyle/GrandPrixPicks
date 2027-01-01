@@ -3,15 +3,12 @@
   "apple": {
     "version": "1.4.0",
     "copyright": "2027 Barry Michael Doyle Software Solutions (Pty) Ltd",
-    "categories": [
-      "SPORTS",
-      "ENTERTAINMENT"
-    ],
+    "categories": ["SPORTS", "ENTERTAINMENT"],
     "info": {
       "en-US": {
         "title": "Grand Prix Picks: Predictions",
         "subtitle": "F1 top 5 every race weekend",
-        "description": "Pick the top five for every Formula 1 session, from qualifying to the race. Then see how close you got.\n\nHow it works\n\nPut five drivers in order. Then pick a winner in each team-mate duel.\n\nRight place: 5 points\nOne place out: 3 points\nIn the top five, but further out: 1 point\nEach duel you get right: 1 point\n\nEach session locks when it starts, so you can still change your race picks after qualifying.\n\nYour season\n\nBefore testing, pick the top five in the championship and a winner for every team-mate pair.\n\nChoose your helmet and car colours, then follow your car up the standings. You can follow other players and see their picks once a session locks.\n\nScores use the official result. If a penalty changes it, your score changes too.\n\nNo betting and no prizes. Private leagues are on our website, grandprixpicks.com.\n\nGrand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.",
+        "description": "Pick the top five for every Formula 1 session, from qualifying to the race. Then see how close you got.\n\nHow it works\n\nPut five drivers in order. Then pick who finishes ahead in each team.\n\nRight place: 5 points\nOne place out: 3 points\nIn the top five, but further out: 1 point\nEach team-mate pick you get right: 1 point\n\nEach session locks when it starts, so you can still change your race picks after qualifying.\n\nYour season\n\nBefore testing, pick the top five in the championship and a winner for every team-mate pair.\n\nChoose your helmet and car colours, then follow your car up the standings. You can follow other players and see their picks once a session locks.\n\nScores use the official result. If a penalty changes it, your score changes too.\n\nNo betting and no prizes. Private leagues are on our website, grandprixpicks.com.\n\nGrand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.",
         "keywords": [
           "formula,motorsport,racing,predictor,fantasy,qualifying,sprint,pickem,tipping,teammate,duel,results"
         ],

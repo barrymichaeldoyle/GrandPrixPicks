@@ -85,4 +85,17 @@ describe('mobile analytics', () => {
 
     expect(posthog.capture).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['asks again after a yes to the first prompt', true, null],
+    ['keeps a no to the first prompt', false, false],
+  ])('%s', async (_, firstAnswer, expected) => {
+    const { getStoredJson } = await import('./storage');
+    vi.mocked(getStoredJson).mockImplementation(async (key) =>
+      key.endsWith('.v1') ? firstAnswer : null,
+    );
+    const { loadAnalyticsConsent } = await import('./analytics');
+
+    expect(await loadAnalyticsConsent()).toBe(expected);
+  });
 });

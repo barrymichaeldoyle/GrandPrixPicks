@@ -44,7 +44,7 @@ export const Route = createFileRoute('/how-to-play')({
                 url: `${siteConfig.url}/how-to-play`,
                 name: 'How to play Grand Prix Picks',
                 description:
-                  'The rules of the Grand Prix Picks F1 prediction game: Top 5 scoring, Head-to-Head matchups, and session deadlines.',
+                  'The rules of the Grand Prix Picks F1 prediction game: Top 5 scoring, team-mate picks, and session deadlines.',
                 inLanguage: 'en',
                 isPartOf: { '@id': `${siteConfig.url}/#app` },
               },
@@ -284,7 +284,7 @@ function HowToPlayPage() {
           <div className="grid gap-8 md:grid-cols-2 md:items-center">
             <div>
               <h2 id="h2h-heading" className="gpp-display-h2">
-                Team-mate Head-to-Head
+                Team-mate picks
               </h2>
               <p className="gpp-reading-copy mt-3 max-w-xl text-text">
                 After you save your Top 5, pick which driver will finish ahead
@@ -326,7 +326,7 @@ function HowToPlayPage() {
           </h2>
           <p className="gpp-reading-copy mt-3 max-w-3xl text-text">
             Every qualifying, sprint and race session has its own Top 5 and
-            Head-to-Head picks. Practice doesn’t count.
+            team-mate picks. Practice doesn’t count.
           </p>
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
@@ -425,9 +425,9 @@ const QUESTIONS = [
       'Yes, to save your picks. It’s free, and you can try the picker before you sign up.',
   },
   {
-    question: 'Is H2H required?',
+    question: 'Do I have to make team-mate picks?',
     answer:
-      'No. You can play with only a Top 5, but each correct H2H pick adds a point to your Combined score.',
+      'No. You can play with only a Top 5, but each correct team-mate pick adds a point to your Combined score.',
   },
   {
     question: 'When are scores available?',

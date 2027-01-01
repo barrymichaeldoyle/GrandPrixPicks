@@ -194,7 +194,7 @@ export function PublicProfileView({
               ) : null}
               {stats.h2hSeasonRank !== null ? (
                 <BigNumber
-                  label={`Duels, of ${stats.h2hTotalPlayers}`}
+                  label={`Team-mates, of ${stats.h2hTotalPlayers}`}
                   value={`P${stats.h2hSeasonRank}`}
                 />
               ) : null}

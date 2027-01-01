@@ -727,8 +727,8 @@ export function SettingsScreen() {
 
       <SettingsSection title="Privacy">
         <NotificationToggleRow
-          help="Sends which screens and features you use, linked to your account, so we can improve the app. Nothing you type is sent."
-          label="Product analytics"
+          help="Helps us improve it. Linked to your account, including your name and email. Nothing you type is sent."
+          label="Share how you use the app"
           onValueChange={(allowed) => {
             setAnalyticsAllowed(allowed);
             void setAnalyticsConsent(allowed);

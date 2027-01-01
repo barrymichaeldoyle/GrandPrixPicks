@@ -63,7 +63,7 @@ describe('getDashboardWeekendAction', () => {
 
     expect(action).toEqual({
       kind: 'finish_h2h',
-      label: 'Finish H2H',
+      label: 'Finish team-mate picks',
       sessionType: 'quali',
     });
   });

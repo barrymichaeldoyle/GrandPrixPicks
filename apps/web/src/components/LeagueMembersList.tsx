@@ -58,13 +58,13 @@ function getPredictionIndicatorLabel(
     return null;
   }
   if (top5Picked && h2hPicked) {
-    return 'Top 5 & H2H picked';
+    return 'Top 5 and team-mates picked';
   }
   if (top5Picked && !h2hPicked) {
-    return 'Top 5 picked, H2H not picked';
+    return 'Top 5 picked, team-mates not picked';
   }
   if (!top5Picked && h2hPicked) {
-    return 'H2H picked, Top 5 not picked';
+    return 'Team-mates picked, Top 5 not picked';
   }
   return 'No picks yet';
 }

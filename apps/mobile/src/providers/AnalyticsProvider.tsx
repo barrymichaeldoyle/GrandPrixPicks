@@ -28,8 +28,8 @@ export function AnalyticsProvider() {
         initAnalytics();
       } else if (consent === null) {
         Alert.alert(
-          'Help improve Grand Prix Picks?',
-          'Allow anonymous product analytics so we can understand which features work and where players get stuck. You can change this later in Settings.',
+          'Share how you use the app?',
+          'It helps us improve it. Once you sign in, this is linked to your account, including your name and email. You can turn it off in Settings.',
           [
             {
               text: 'Not now',
@@ -37,7 +37,7 @@ export function AnalyticsProvider() {
               onPress: () => void setAnalyticsConsent(false),
             },
             {
-              text: 'Allow analytics',
+              text: 'Share',
               onPress: () => void setAnalyticsConsent(true),
             },
           ],

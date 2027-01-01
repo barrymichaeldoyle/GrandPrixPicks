@@ -423,9 +423,9 @@ export function H2HPredictionForm({
         error instanceof Error
           ? toUserFacingMessage(
               error,
-              'Your Head-to-Head picks weren’t saved. Try again.',
+              'Your team-mate picks weren’t saved. Try again.',
             )
-          : 'Your Head-to-Head picks weren’t saved. Try again.',
+          : 'Your team-mate picks weren’t saved. Try again.',
       );
     } finally {
       if (!isSilentBackup) {

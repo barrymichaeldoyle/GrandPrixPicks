@@ -75,7 +75,7 @@ export function H2HMatchupGrid({
                 const faded = isResults
                   ? winner !== undefined && !isWinner
                   : selected !== undefined && !isSelected;
-                const cellClassName = `@container relative flex min-h-16 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-ink bg-(--plate-fill) px-2 pt-1.5 pb-2.5 text-left text-(--plate-ink) shadow-[inset_0_-5px_0_#0003] transition-[scale,opacity] duration-200 ${
+                const cellClassName = `@container relative flex min-h-16 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-ink bg-(--plate-fill) px-1.5 pt-1.5 pb-2.5 text-left text-(--plate-ink) shadow-[inset_0_-5px_0_#0003] transition-[scale,opacity] duration-200 ${
                   faded ? 'opacity-40' : ''
                 } ${isInteractive ? 'active:scale-95' : ''} ${
                   isInteractive && faded ? 'hover:opacity-75' : ''
@@ -83,7 +83,7 @@ export function H2HMatchupGrid({
 
                 const content = (
                   <>
-                    <span className="block w-8 shrink-0">
+                    <span className="block w-7 shrink-0 @min-[10rem]:w-8">
                       <DriverHelmet
                         code={driver.code}
                         team={driver.team}

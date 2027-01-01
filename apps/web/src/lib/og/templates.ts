@@ -349,7 +349,7 @@ function brandCard(bandLeft: ReactNode, bandRight: ReactNode): ReactNode {
 export function defaultBrandTemplate(): ReactNode {
   return brandCard(
     bandStat('Every race weekend', 'Quali · Sprint · Race'),
-    bandStat('Entry', 'Free to play', 'flex-end'),
+    heavy('Free to play', 34, { alignSelf: 'flex-end' }),
   );
 }
 

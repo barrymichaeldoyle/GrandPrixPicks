@@ -68,9 +68,9 @@ function xBanner(width: number, height: number): ReactNode {
       // and the game is the second thing it does.
       col(
         {},
-        title('F1 news,', 66),
-        title('race previews and', 66),
-        title('a free Top 5 game.', 66),
+        title('F1 news, race', 62),
+        title('previews and a free', 62),
+        title('prediction game', 62),
       ),
       row(
         { alignSelf: 'flex-end' },
@@ -90,12 +90,7 @@ function redditProfileBanner(width: number, height: number): ReactNode {
     '0 56px 0 240px',
     row(
       { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
-      col(
-        {},
-        title('Pick your F1', 48),
-        title('top five for', 48),
-        title('every session.', 48),
-      ),
+      col({}, title('Predict', 74), title('the F1', 74), title('Top 5', 74)),
       row(
         { alignSelf: 'flex-end' },
         podium(helmets, { width: 270, height: 220, gap: 6 }),
@@ -116,11 +111,7 @@ function redditCommunityBanner(width: number, height: number): ReactNode {
     '0',
     row(
       { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 72 },
-      col(
-        {},
-        title('Pick your F1 top five', 62),
-        title('for every session.', 62),
-      ),
+      title('Predict the F1 Top 5', 76),
       row(
         { alignSelf: 'flex-end' },
         podium(helmets, { width: 290, height: 206, gap: 6 }),
@@ -141,12 +132,7 @@ function playFeatureGraphic(width: number, height: number): ReactNode {
     '0 64px',
     row(
       { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
-      col(
-        {},
-        title('Pick your F1', 58),
-        title('top five for', 58),
-        title('every session.', 58),
-      ),
+      col({}, title('Predict', 96), title('the F1', 96), title('Top 5', 96)),
       // Standing on the kerb.
       row(
         { alignSelf: 'flex-end' },

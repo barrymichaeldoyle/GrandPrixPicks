@@ -16,9 +16,9 @@ import { chromium } from '@playwright/test';
  * header x 548-1371, y 246-577; search x 418-1502, y 382-897. Apple allows no
  * transparency, prices, web addresses or other brands' names in either.
  *
- *   pnpm --filter @grandprixpicks/web render-app-store-art
+ *   pnpm --filter @grandprixpicks/web render-app-store-art [folder]
  */
-const OUT = '../mobile/store-screenshots/app-store';
+const OUT = process.argv[2] ?? '../mobile/store-screenshots/app-store';
 const INK = '#0f0d0a';
 const LIME = '#d4ff3f';
 const font = readFileSync('public/fonts/rubik-latin-var.woff2').toString(
@@ -72,36 +72,76 @@ function kerb(top: number, height: number): string {
   return `<div style="position:absolute;left:0;right:0;top:${top}px;height:${height}px;box-sizing:border-box;border-block:7px solid ${INK};background:repeating-linear-gradient(90deg,#d94040 0 96px,#fff5dd 0 192px)"></div>`;
 }
 
+type Racer = {
+  left: number;
+  /** Where the tyres touch. */
+  ground: number;
+  width: number;
+  shapes: Shape[];
+};
+
+function racer({ left, ground, width, shapes }: Racer): string {
+  const height = width * 0.48;
+  return `<div style="position:absolute;left:${left + width * 0.04}px;top:${ground - width * 0.02}px;width:${width * 0.91}px;height:${width * 0.038}px;border-radius:50%;background:rgb(0 0 0/.35)"></div>${svg(CAR_VIEW_BOX, shapes, `left:${left}px;top:${ground - height}px;width:${width}px;height:${height}px`)}`;
+}
+
+/** The app icon's plain yellow helmet, winning in a red car. */
+function leader(): Shape[] {
+  const [car, driver] = playerCarShapes('#e84545', LIME, 'happy');
+  return [
+    car,
+    { ...driver, children: helmetShapes({ fill: LIME, mood: 'happy' }) },
+  ];
+}
+
+/** Two rows of chequers across the track, leaning with the view. */
+function finishLine(left: number, top: number, height: number): string {
+  return `<div style="position:absolute;left:${left}px;top:${top}px;width:104px;height:${height}px;transform:skewX(-14deg);background:repeating-conic-gradient(#fff5dd 0 25%,${INK} 0 50%) 0 0/104px 76px"></div>`;
+}
+
 function header(): string {
   const ground = 577;
-  const cars = [
-    { left: -196, car: '#a05aff', helmet: '#4d8dff' },
-    { left: 1426, car: '#ff9d3c', helmet: '#1cc8a5' },
-    { left: 615, car: LIME, helmet: '#e84545' },
-  ];
-  return `${beams()}${crowd(1920, 470)}
-    <div style="position:absolute;left:0;right:0;top:440px;bottom:0;background:#3b372b;border-top:7px solid ${INK}"></div>
+  return `${beams()}${crowd(1920, 400)}
+    <div style="position:absolute;left:0;right:0;top:370px;bottom:0;background:#3b372b;border-top:7px solid ${INK}"></div>
+    ${finishLine(1560, 377, ground + 96 - 377)}
     ${kerb(ground + 96, 46)}
     <div style="position:absolute;left:0;right:0;top:${ground + 142}px;bottom:0;background:#1c1913"></div>
-    ${cars
-      .map(
-        ({ left, car, helmet }) =>
-          `<div style="position:absolute;left:${left + 30}px;top:${ground - 14}px;width:630px;height:26px;border-radius:50%;background:rgb(0 0 0/.35)"></div>${svg(CAR_VIEW_BOX, playerCarShapes(car, helmet, 'happy'), `left:${left}px;top:${ground - 331}px;width:690px;height:331px`)}`,
-      )
-      .join('')}`;
+    ${racer({ left: 225, ground: 462, width: 430, shapes: playerCarShapes('#ff9d3c', '#1cc8a5', 'sad') })}
+    ${racer({ left: -170, ground: 610, width: 690, shapes: playerCarShapes('#a05aff', '#4d8dff', 'sad') })}
+    ${racer({ left: 625, ground, width: 690, shapes: leader() })}`;
+}
+
+/** Looking up and left, at whoever is first. */
+function envious(fill: string): Shape[] {
+  return helmetShapes({ fill }).map((shape) =>
+    shape.role === 'eyes'
+      ? {
+          ...shape,
+          children: shape.children?.map((eye) =>
+            eye.r === 5.5
+              ? { ...eye, cx: (eye.cx ?? 0) - 8, cy: (eye.cy ?? 0) - 4 }
+              : eye,
+          ),
+        }
+      : shape,
+  );
 }
 
 function search(): string {
-  const ground = 1130;
+  const ground = 1040;
   const slots = [LIME, '#ff5a5f', '#ff9d2e', '#2df069', '#e36bff'];
   return `${beams()}${crowd(1920, ground + 10)}
-    <h1 style="position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font:900 124px/1 Rubik;letter-spacing:-.035em;word-spacing:.07em;color:${LIME};text-shadow:0 9px 0 ${INK}">Pick your top five</h1>
+    <h1 style="position:absolute;left:0;right:0;top:376px;margin:0;text-align:center;font:900 104px/1 Rubik;letter-spacing:-.035em;word-spacing:.07em;color:${LIME};text-shadow:0 8px 0 ${INK}">Call the top five.<br>Beat your friends.</h1>
     ${slots
       .map((color, index) => {
-        const left = 418 + index * 221;
-        const top = 690 + index * 34;
-        return `${svg(HELMET_VIEW_BOX, helmetShapes({ fill: color }), `left:${left + 18}px;top:${top - 150}px;width:164px;height:151px`)}
-        <div style="position:absolute;left:${left}px;top:${top}px;width:200px;height:${ground - top + 4}px;box-sizing:border-box;border:9px solid ${INK};border-radius:30px 30px 0 0;background:${color};text-align:center;font:900 92px/150px Rubik;color:${INK}">${index + 1}</div>`;
+        const left = 418 + index * 219;
+        const top = 764 + index * 15;
+        const shapes =
+          index === 0
+            ? helmetShapes({ fill: color, mood: 'happy' })
+            : envious(color);
+        return `<div style="position:absolute;left:${left}px;top:${top}px;width:208px;height:${ground - top + 4}px;box-sizing:border-box;border:9px solid ${INK};border-radius:30px 30px 0 0;background:${color};text-align:center;font:900 92px/124px Rubik;color:${INK}">${index + 1}</div>
+        ${svg(HELMET_VIEW_BOX, shapes, `left:${left + 10}px;top:${top - 160}px;width:188px;height:173px`)}`;
       })
       .join('')}
     ${kerb(ground, 52)}

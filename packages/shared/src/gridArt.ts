@@ -139,7 +139,7 @@ export function helmetShapes({
   shapes.push(
     {
       tag: 'path',
-      d: 'M17 36Q20 17 35 12',
+      d: 'M19 37Q22 20 36 14.5',
       fill: 'none',
       stroke: '#ffffff',
       strokeOpacity: 0.5,

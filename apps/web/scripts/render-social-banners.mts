@@ -84,7 +84,6 @@ function xBanner(width: number, height: number): ReactNode {
  * Reddit user profile. The left quarter stays empty for the avatar.
  */
 function redditProfileBanner(width: number, height: number): ReactNode {
-  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
   return night(
     { width, height },
     '0 56px 0 240px',
@@ -93,7 +92,7 @@ function redditProfileBanner(width: number, height: number): ReactNode {
       col({}, title('Predict', 74), title('the F1', 74), title('Top 5', 74)),
       row(
         { alignSelf: 'flex-end' },
-        podium(helmets, { width: 270, height: 220, gap: 6 }),
+        podium(BRAND_PODIUM, { width: 270, height: 220, gap: 6 }),
       ),
     ),
   );
@@ -105,7 +104,6 @@ function redditProfileBanner(width: number, height: number): ReactNode {
  * repeats.
  */
 function redditCommunityBanner(width: number, height: number): ReactNode {
-  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
   return night(
     { width, height },
     '0',
@@ -114,7 +112,7 @@ function redditCommunityBanner(width: number, height: number): ReactNode {
       title('Predict the F1 Top 5', 76),
       row(
         { alignSelf: 'flex-end' },
-        podium(helmets, { width: 290, height: 206, gap: 6 }),
+        podium(BRAND_PODIUM, { width: 290, height: 206, gap: 6 }),
       ),
     ),
   );

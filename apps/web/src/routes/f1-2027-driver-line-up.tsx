@@ -227,27 +227,29 @@ function TeamCard({ entry }: { entry: TeamLineUp }) {
           {displayTeamName(entry.team)}
         </h3>
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-3 pb-2">
-        {entry.seats.map((seat) => (
-          <li key={seat.code} className="min-w-0">
-            <span className="flex items-center gap-2">
-              <DriverHelmet
-                code={seat.code}
-                team={entry.team}
-                blink={false}
-                className="max-w-12 shrink-0 lg:max-w-10 xl:max-w-11"
-              />
-              <span className="text-4xl leading-none font-black tracking-[-0.04em] lg:text-[1.75rem] xl:text-[2rem]">
-                {seat.code}
+      <div className="@container">
+        <ul className="mt-3 grid grid-cols-2 gap-3 pb-2">
+          {entry.seats.map((seat) => (
+            <li key={seat.code} className="min-w-0">
+              <span className="flex items-center gap-2">
+                <DriverHelmet
+                  code={seat.code}
+                  team={entry.team}
+                  blink={false}
+                  className="max-w-9 shrink-0 @min-[17rem]:max-w-10 @min-[19rem]:max-w-12"
+                />
+                <span className="text-2xl leading-none font-black tracking-[-0.04em] @min-[17rem]:text-[1.75rem] @min-[19rem]:text-4xl">
+                  {seat.code}
+                </span>
               </span>
-            </span>
-            <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm leading-tight font-bold">
-              <Flag code={seat.nationality} size="md" />
-              <span className="min-w-0 wrap-anywhere">{seat.driver}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+              <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm leading-tight font-bold">
+                <Flag code={seat.nationality} size="md" />
+                <span className="min-w-0 wrap-anywhere">{seat.driver}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </li>
   );
 }

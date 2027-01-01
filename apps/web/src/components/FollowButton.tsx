@@ -38,6 +38,11 @@ interface FollowButtonProps {
    */
   labelOnlyOnPhone?: boolean;
   /**
+   * The button is its icon between `md` and `xl`, where the side rail is too
+   * narrow for a player's name and the word. Below and above that, both fit.
+   */
+  iconOnlyInRail?: boolean;
+  /**
    * A dark icon button with its label read to screen readers only. For a long
    * list, where a yellow button on every row would drown the list itself.
    */
@@ -51,6 +56,7 @@ export function FollowButton({
   compact = false,
   iconOnlyOnPhone = false,
   labelOnlyOnPhone = false,
+  iconOnlyInRail = false,
   quiet = false,
 }: FollowButtonProps) {
   const { isAuthenticated } = useConvexAuth();
@@ -147,8 +153,12 @@ export function FollowButton({
       : 'night-btn night-btn-sm min-w-[7.75rem] justify-start gap-1.5 px-3'
   }${iconOnlyOnPhone ? ' max-sm:min-w-0 max-sm:gap-0 max-sm:px-2.5' : ''}${
     labelOnlyOnPhone ? ' max-sm:min-w-0' : ''
+  }${
+    iconOnlyInRail ? ' md:max-xl:min-w-0 md:max-xl:gap-0 md:max-xl:px-2.5' : ''
   }`;
-  const labelClass = iconOnlyOnPhone ? 'flex-1 max-sm:sr-only' : 'flex-1';
+  const labelClass = `flex-1${iconOnlyOnPhone ? ' max-sm:sr-only' : ''}${
+    iconOnlyInRail ? ' md:max-xl:sr-only' : ''
+  }`;
   const iconClass = compact ? 'h-3 w-3' : 'h-3.5 w-3.5';
   const iconWrapClass = `${
     compact

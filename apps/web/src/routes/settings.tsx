@@ -218,7 +218,7 @@ function SettingsPage() {
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         <h1 className="night-title mb-6">Settings</h1>
 
-        <div className="grid items-start gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
           <nav
             aria-label="Settings sections"
             // Flush under the header, not 16px below it. `top-20` was a

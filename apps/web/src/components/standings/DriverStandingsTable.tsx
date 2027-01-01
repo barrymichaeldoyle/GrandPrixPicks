@@ -57,19 +57,19 @@ export function DriverStandingsTable({
             </th>
             <th
               scope="col"
-              className="hidden px-3 py-2.5 sm:table-cell sm:w-36 md:w-40"
+              className="hidden px-3 py-2.5 md:table-cell md:w-36 lg:w-40"
             >
               Team
             </th>
             <th
               scope="col"
-              className="hidden px-3 py-2.5 text-right md:table-cell md:w-20"
+              className="hidden px-3 py-2.5 text-right lg:table-cell lg:w-20"
             >
               Wins
             </th>
             <th
               scope="col"
-              className="hidden px-3 py-2.5 text-right md:table-cell md:w-24"
+              className="hidden px-3 py-2.5 text-right lg:table-cell lg:w-24"
             >
               Podiums
             </th>
@@ -102,7 +102,7 @@ export function DriverStandingsTable({
                 </td>
                 <th
                   scope="row"
-                  className="px-2 py-2.5 text-left font-normal sm:px-3"
+                  className="py-2.5 pl-2 text-left font-normal sm:px-3"
                 >
                   <DriverCell
                     code={driver.code}
@@ -127,19 +127,19 @@ export function DriverStandingsTable({
                     }
                   />
                 </th>
-                <td className="hidden px-3 py-2.5 text-text-muted sm:table-cell">
+                <td className="hidden px-3 py-2.5 text-text-muted md:table-cell">
                   {driver.team ? displayTeamName(driver.team) : '—'}
                 </td>
-                <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted md:table-cell">
+                <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted lg:table-cell">
                   {driver.wins}
                 </td>
-                <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted md:table-cell">
+                <td className="gpp-mono hidden px-3 py-2.5 text-right text-text-muted lg:table-cell">
                   {driver.podiums}
                 </td>
                 <td className="gpp-mono px-2 py-2.5 text-right text-base font-black text-text sm:px-3 sm:text-lg">
                   {driver.points}
                 </td>
-                <td className="gpp-mono px-2 py-2.5 text-right text-text-muted sm:px-3">
+                <td className="gpp-mono py-2.5 pr-2 text-right text-text-muted sm:px-3">
                   {gapLabel(gap)}
                 </td>
               </tr>

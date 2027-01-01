@@ -73,7 +73,8 @@ const BAR_TAB_ACTIVE_CLASS = `${BAR_TAB_BASE} border-ink bg-text text-ink`;
  * thing on the page that ignored a raised browser font size — the labels stayed
  * at 10px while everything around them grew.
  */
-const BAR_TAB_LABEL_CLASS = 'max-w-full truncate text-center text-xs font-bold';
+const BAR_TAB_LABEL_CLASS =
+  'max-w-full truncate text-center text-xs font-bold max-[359px]:text-[0.65rem] max-[359px]:tracking-tight';
 
 export type NavTabVariant = 'header' | 'bar';
 

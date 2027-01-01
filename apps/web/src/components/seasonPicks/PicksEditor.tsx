@@ -161,7 +161,8 @@ export function PicksEditor({
             size="sm"
             onClick={onCancel}
             disabled={saving}
-            className="mr-auto"
+            // The close button in the corner does the same job.
+            className="mr-auto max-[359px]:hidden"
           >
             Cancel
           </Button>

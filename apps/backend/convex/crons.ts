@@ -134,6 +134,14 @@ crons.interval(
   internal.storeProducts.sync,
   {},
 );
+// The store-wide sale on the affiliate card. Only a new sale waits for this:
+// a finished one comes down on its own end date.
+crons.interval(
+  'sync F1 Store sales',
+  { hours: 6 },
+  internal.storeSales.sync,
+  {},
+);
 
 // Session results go out as @GrandPrixPicks on X within minutes of being
 // published. The scan is idempotent (one post per race and session), so the

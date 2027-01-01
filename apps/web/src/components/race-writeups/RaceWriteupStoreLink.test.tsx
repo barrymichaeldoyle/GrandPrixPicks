@@ -137,11 +137,64 @@ describe('race write-up store link', () => {
       );
     });
 
-    it('keeps the generic card, without asking, when there is no race', () => {
-      vi.stubGlobal('fetch', vi.fn());
-      const view = render(<RaceWriteupStoreCard />);
+    async function renderCard(body: unknown, storePage?: string) {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body)));
+      const view = render(<RaceWriteupStoreCard storePage={storePage} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      return view;
+    }
+
+    it('keeps the generic card when there is no race and no sale', async () => {
+      const view = await renderCard({ items: [], sale: null });
       expect(view.textContent).toContain('Team kit at the F1 Store');
-      expect(fetch).not.toHaveBeenCalled();
+      expect(view.textContent).not.toContain('Sale ends');
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/f1-store/items',
+        expect.anything(),
+      );
+    });
+
+    it('leads with a running sale and its end, and marks the click', async () => {
+      const endsAt = Date.now() + 5 * 24 * 60 * 60 * 1000;
+      const view = await renderCard({
+        items: [],
+        sale: { maxPercent: 60, endsAt },
+      });
+      const day = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'long',
+      }).format(endsAt);
+      expect(view.querySelector('h3')?.textContent).toBe(
+        'Up to 60% off at the F1 Store',
+      );
+      expect(view.textContent).toContain(`Sale ends ${day}`);
+
+      const link = view.querySelector('a')!;
+      link.addEventListener('click', (event) => event.preventDefault());
+      act(() => link.click());
+      expect(captureAnalyticsEvent).toHaveBeenCalledWith(
+        'race_writeup_store_link_clicked',
+        { placement: 'news', sale: true },
+      );
+    });
+
+    it('keeps race merch under a sale heading', async () => {
+      const view = await renderCard(
+        { items: [cap], sale: { maxPercent: 60, endsAt: Date.now() + 60_000 } },
+        'singapore-2026',
+      );
+      expect(view.textContent).toContain('Up to 60% off');
+      expect(view.querySelector(`a[href="${cap.url}"]`)).not.toBeNull();
+    });
+
+    it('ignores a sale that ended while the response was cached', async () => {
+      const view = await renderCard({
+        items: [],
+        sale: { maxPercent: 60, endsAt: Date.now() - 1 },
+      });
+      expect(view.textContent).toContain('Team kit at the F1 Store');
     });
 
     it('drops a product whose link is not an Impact tracking link', async () => {

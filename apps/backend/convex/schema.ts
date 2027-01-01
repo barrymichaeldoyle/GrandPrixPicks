@@ -1601,4 +1601,17 @@ export default defineSchema({
     inStock: v.boolean(),
     syncedAt: v.number(),
   }).index('by_page_and_catalogId', ['page', 'catalogId']),
+
+  // Store-wide F1 Store sales the affiliate card may announce
+  // (`storeSales.ts`). Replaced whole on every sync; a handful of rows at most.
+  storeSales: defineTable({
+    dealId: v.string(),
+    /** The "up to" figure, in percent. */
+    maxPercent: v.number(),
+    startsAt: v.number(),
+    endsAt: v.number(),
+    /** Impact catalogs whose own prices back the figure up. */
+    catalogIds: v.array(v.string()),
+    syncedAt: v.number(),
+  }),
 });

@@ -78,7 +78,7 @@ const SEARCH_PAGE_SIZE = 100;
 const SEARCH_MAX_PAGES = 3;
 
 /** The F1 Store's Impact campaign. Other brands' catalogs are ignored. */
-const F1_STORE_CAMPAIGN_ID = '11910';
+export const F1_STORE_CAMPAIGN_ID = '11910';
 
 /** Rows kept per page per catalog, after sizes are collapsed. */
 const MAX_ITEMS_PER_PAGE = 40;
@@ -176,7 +176,11 @@ export function toStoreProduct(
   };
 }
 
-async function searchImpact(keyword: string): Promise<ImpactItem[]> {
+/** One GET against our Impact partner account. Throws on any failure. */
+export async function fetchImpact(
+  path: string,
+  params: Record<string, string> = {},
+): Promise<unknown> {
   const sid = env.IMPACT_ACCOUNT_SID;
   const token = env.IMPACT_AUTH_TOKEN;
   if (!sid || !token) {
@@ -184,24 +188,31 @@ async function searchImpact(keyword: string): Promise<ImpactItem[]> {
       'IMPACT_ACCOUNT_SID and IMPACT_AUTH_TOKEN are not configured',
     );
   }
+  const url = new URL(`https://api.impact.com/Mediapartners/${sid}/${path}`);
+  for (const [name, value] of Object.entries(params)) {
+    url.searchParams.set(name, value);
+  }
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Basic ${btoa(`${sid}:${token}`)}`,
+      Accept: 'application/json',
+    },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Impact ${path} failed: ${response.status}`);
+  }
+  return await response.json();
+}
+
+async function searchImpact(keyword: string): Promise<ImpactItem[]> {
   const items: ImpactItem[] = [];
   for (let page = 1; page <= SEARCH_MAX_PAGES; page += 1) {
-    const url = new URL(
-      `https://api.impact.com/Mediapartners/${sid}/Catalogs/ItemSearch`,
-    );
-    url.searchParams.set('Keyword', keyword);
-    url.searchParams.set('PageSize', String(SEARCH_PAGE_SIZE));
-    url.searchParams.set('Page', String(page));
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Basic ${btoa(`${sid}:${token}`)}`,
-        Accept: 'application/json',
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Impact catalog search failed: ${response.status}`);
-    }
-    const body = (await response.json()) as {
+    const body = (await fetchImpact('Catalogs/ItemSearch', {
+      Keyword: keyword,
+      PageSize: String(SEARCH_PAGE_SIZE),
+      Page: String(page),
+    })) as {
       Items?: ImpactItem[];
       '@numpages'?: string;
     };

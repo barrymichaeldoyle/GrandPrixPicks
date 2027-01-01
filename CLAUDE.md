@@ -261,6 +261,7 @@ newsApiAccount.ts      # Self-serve free news API keys: myKeys, createMyKey, rev
 newsApiTranslations.ts # News API translations: Claude-translated headline + body per language
 newsApiWebhooks.ts     # News API webhooks: signed change-feed delivery per endpoint
 support.ts             # Support request intake
+storeProducts.ts, storeSales.ts  # F1 Store affiliate products + sales (docs/f1-store.md)
 accessories.ts         # Helmet accessories: what scores earn, and wearing one
 users.ts               # User profile management + deletion
 seed.ts                # 2026 season seeding + test data generators

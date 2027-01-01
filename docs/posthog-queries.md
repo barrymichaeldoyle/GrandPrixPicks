@@ -136,6 +136,10 @@ to 2026-12-05: signed-in phone visits to `/` had a median scroll of zero and a
 median stay of 7 seconds (838 visits, 10 players), and 2 of 8 active web
 players had followed anyone.
 
+F1 Store clicks are `race_writeup_store_link_clicked` on every page, with
+`placement`, and `sale: true` when the card was announcing a sale (since
+2027-01-01, `docs/f1-store.md`).
+
 Short visits are under-counted. Analytics loads after `load` plus an idle
 window, then asks `/api/consent-region` which side of the GDPR line the
 visitor is on, so a visitor who leaves within about a second or two of load

@@ -18,16 +18,31 @@ const ITEM_LIMIT = 3;
  */
 const PAGE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+){0,5}$/;
 
+/** The biggest sale running now, or null. Convex returns ended ones too. */
+async function currentSale(catalogId: string) {
+  const sales = await getServerConvexClient().query(api.storeSales.forCatalog, {
+    catalogId,
+  });
+  const now = Date.now();
+  const running = sales
+    .filter((sale) => sale.startsAt <= now && now < sale.endsAt)
+    .sort((a, b) => b.maxPercent - a.maxPercent)[0];
+  return running
+    ? { maxPercent: running.maxPercent, endsAt: running.endsAt }
+    : null;
+}
+
 /**
- * F1 Store products for one store page, from the visitor's own regional
- * catalog: `GET /api/f1-store/items?page=esteban-ocon`.
+ * What the F1 Store card shows this visitor, from their own regional catalog:
+ * the products for one store page, and the store-wide sale if one is running.
+ * `GET /api/f1-store/items?page=esteban-ocon`; without `page`, only the sale.
  *
  * Read in the browser after the page loads rather than rendered into it,
  * because the guide is cached once for everyone and the products differ by
  * country. `private` for the same reason: a shared cache would hand every
  * visitor the first visitor's shop.
  *
- * Every failure answers with an empty list, never an error: the card already
+ * Every failure answers with nothing to show, never an error: the card already
  * has a plain store link, and that is the right page for a visitor whose shop
  * has nothing to show.
  */
@@ -39,21 +54,30 @@ export default async function handler(event: RouteEvent) {
     headers.get('accept-language'),
   );
 
-  let items: unknown[] = [];
-  if (page && PAGE_PATTERN.test(page) && catalogId) {
-    try {
-      items = await getServerConvexClient().query(api.storeProducts.forPage, {
-        page,
-        catalogId,
-        limit: ITEM_LIMIT,
-      });
-    } catch (error) {
-      captureServerException(error, { name: 'f1_store.items' });
-    }
-  }
+  // Separately caught, so a failed sale read does not cost the products.
+  const [items, sale] = await Promise.all([
+    page && PAGE_PATTERN.test(page) && catalogId
+      ? getServerConvexClient()
+          .query(api.storeProducts.forPage, {
+            page,
+            catalogId,
+            limit: ITEM_LIMIT,
+          })
+          .catch((error: unknown) => {
+            captureServerException(error, { name: 'f1_store.items' });
+            return [];
+          })
+      : [],
+    catalogId
+      ? currentSale(catalogId).catch((error: unknown) => {
+          captureServerException(error, { name: 'f1_store.sale' });
+          return null;
+        })
+      : null,
+  ]);
 
   return Response.json(
-    { items },
+    { items, sale },
     {
       headers: {
         'cache-control': 'private, max-age=600',

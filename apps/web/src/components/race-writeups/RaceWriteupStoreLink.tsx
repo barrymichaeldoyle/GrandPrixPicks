@@ -48,7 +48,11 @@ export type StoreProductPage =
  * says which of the two placements earned it. The event has no race property
  * because PostHog already records the page's URL on it.
  */
-function storeLinkProps(placement: StorePlacement, page?: StoreProductPage) {
+function storeLinkProps(
+  placement: StorePlacement,
+  page?: StoreProductPage,
+  onSale = false,
+) {
   return {
     href: page ? `${F1_STORE_LINK}?page=${page}` : F1_STORE_LINK,
     target: '_blank',
@@ -57,6 +61,7 @@ function storeLinkProps(placement: StorePlacement, page?: StoreProductPage) {
       captureAnalyticsEvent('race_writeup_store_link_clicked', {
         placement,
         ...(page ? { page } : {}),
+        ...(onSale ? { sale: true } : {}),
       }),
   } as const;
 }
@@ -72,6 +77,10 @@ const DISCLOSURE = 'We earn a commission on purchases made through this link.';
  * visitor's own shop's pieces replace the team colours after the page loads
  * (`apps/backend/convex/storeProducts.ts`).
  *
+ * While the store runs a store-wide sale, the sale is the heading, with its
+ * end date, whether or not there are products under it
+ * (`apps/backend/convex/storeSales.ts`, `docs/f1-store.md`).
+ *
  * Inherits its text colour, so it works on the night and on the reading
  * surface. Not a shop page and not a section: see `docs/seo-content-policy.md`.
  */
@@ -86,7 +95,7 @@ export function RaceWriteupStoreCard({
   /** Where the card sits, for the click event. */
   placement?: StorePlacement;
 }) {
-  const products = useStoreProducts(storePage);
+  const { products, sale } = useStoreCard(storePage);
   const hasProducts = products.length > 0;
   const beside = wide && !hasProducts;
 
@@ -101,10 +110,15 @@ export function RaceWriteupStoreCard({
           {hasProducts ? 'Affiliate links' : 'Affiliate link'}
         </p>
         <h3 className="mt-1 text-xl leading-tight font-extrabold tracking-tight">
-          {hasProducts
-            ? 'Race merch at the F1 Store'
-            : 'Team kit at the F1 Store'}
+          {sale
+            ? `Up to ${sale.maxPercent}% off at the F1 Store`
+            : hasProducts
+              ? 'Race merch at the F1 Store'
+              : 'Team kit at the F1 Store'}
         </h3>
+        {sale ? (
+          <p className="mt-1 text-sm">Sale ends {formatDay(sale.endsAt)}</p>
+        ) : null}
         <StoreProductList
           products={products}
           className={`mt-3 grid gap-2 ${wide ? 'sm:grid-cols-3' : ''}`}
@@ -114,6 +128,7 @@ export function RaceWriteupStoreCard({
               placement,
               page: storePage,
               product: true,
+              ...(sale ? { sale: true } : {}),
             })
           }
         />
@@ -135,7 +150,7 @@ export function RaceWriteupStoreCard({
         }
       >
         <a
-          {...storeLinkProps(placement)}
+          {...storeLinkProps(placement, undefined, sale !== null)}
           className={`${secondaryButtonStyles('sm')} w-full sm:w-auto`}
         >
           Shop the F1 Store
@@ -191,31 +206,58 @@ function isStoreProduct(value: unknown): value is StoreProduct {
   );
 }
 
+/** A store-wide sale running in the visitor's own shop. */
+type StoreSale = { maxPercent: number; endsAt: number };
+
+/** The end is checked here too: the response may be ten minutes old. */
+function isRunningSale(value: unknown): value is StoreSale {
+  const sale = value as Partial<StoreSale> | null;
+  return (
+    typeof sale?.maxPercent === 'number' &&
+    typeof sale.endsAt === 'number' &&
+    sale.endsAt > Date.now()
+  );
+}
+
+type StoreCard = { products: StoreProduct[]; sale: StoreSale | null };
+
+const EMPTY_STORE_CARD: StoreCard = { products: [], sale: null };
+
 /**
- * The visitor's products for a store page, or an empty list until they load
- * and whenever their shop has none. Fetched after hydration because the page
- * itself is cached for every country at once.
+ * What the visitor's own shop has to show: the products for a store page, and
+ * any sale. Empty until it loads and whenever the shop has neither. Fetched
+ * after hydration because the page itself is cached for every country at once.
  */
-function useStoreProducts(page: string | undefined): StoreProduct[] {
-  const [products, setProducts] = useState<StoreProduct[]>([]);
+function useStoreCard(page: string | undefined): StoreCard {
+  const [card, setCard] = useState(EMPTY_STORE_CARD);
   useEffect(() => {
-    if (!page) {
-      return;
-    }
     const controller = new AbortController();
-    fetch(`/api/f1-store/items?page=${page}`, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : { items: [] }))
-      .then((body: { items?: unknown }) => {
-        setProducts(
-          Array.isArray(body.items) ? body.items.filter(isStoreProduct) : [],
-        );
+    fetch(`/api/f1-store/items${page ? `?page=${page}` : ''}`, {
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((body: { items?: unknown; sale?: unknown }) => {
+        setCard({
+          products: Array.isArray(body.items)
+            ? body.items.filter(isStoreProduct)
+            : [],
+          sale: isRunningSale(body.sale) ? body.sale : null,
+        });
       })
       .catch(() => {
         // Aborted on unmount, or offline: the plain link still works.
       });
     return () => controller.abort();
   }, [page]);
-  return products;
+  return card;
+}
+
+/** "17 January", in the visitor's own time zone. */
+function formatDay(timestamp: number) {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+  }).format(timestamp);
 }
 
 function formatPrice(amount: number, currency: string) {
@@ -345,7 +387,7 @@ export function F1StorePageLink({
   label: string;
   placement?: StorePlacement;
 }) {
-  const products = useStoreProducts(page);
+  const { products } = useStoreCard(page);
 
   return (
     <div className="clear-both mt-5 border-t border-border pt-4">

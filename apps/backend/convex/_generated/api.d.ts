@@ -127,6 +127,7 @@ import type * as seed from "../seed.js";
 import type * as siteTotals from "../siteTotals.js";
 import type * as socialPosts from "../socialPosts.js";
 import type * as storeProducts from "../storeProducts.js";
+import type * as storeSales from "../storeSales.js";
 import type * as support from "../support.js";
 import type * as testing from "../testing.js";
 import type * as testingScenarios from "../testingScenarios.js";
@@ -260,6 +261,7 @@ declare const fullApi: ApiFromModules<{
   siteTotals: typeof siteTotals;
   socialPosts: typeof socialPosts;
   storeProducts: typeof storeProducts;
+  storeSales: typeof storeSales;
   support: typeof support;
   testing: typeof testing;
   testingScenarios: typeof testingScenarios;

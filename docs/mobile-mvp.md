@@ -48,6 +48,7 @@ This document defines product scope and behavior. `docs/mobile-api-contract.md` 
 
 - Leagues, entirely: no entry point, no web handoff, no league names in follow suggestions (`SuggestedFollowsSection` shows only the mutual-follower reason). Decided 2026-10-08, to be added later on purpose rather than as a link out.
 - (Profile editing and the follow lists were excluded until 2026-12-21, and the history on a profile until the 2027 look; see slice 10.)
+- Ads and the Supporter purchase, planned for a later release in `docs/mobile-ads-plan.md`.
 - Billing and season-pass purchase. If a premium-gated surface is reachable in the app, show a neutral unavailable state — never "buy on the web" copy or a purchase link (App Store steering rules).
 - Admin tools, randomize, social sharing, and web/PWA concerns.
 - A full historical race browser. Historical race detail may be added after the core loop is stable.

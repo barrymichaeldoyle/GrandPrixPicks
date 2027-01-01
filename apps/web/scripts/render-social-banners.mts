@@ -8,6 +8,7 @@ import satori from 'satori';
 
 import { loadFonts } from '../src/lib/og/fonts';
 import { col, night, podium, row, title } from '../src/lib/og/kit';
+import { BRAND_PODIUM } from '../src/lib/og/templates';
 
 /**
  * Renders the @GrandPrixPicks and r/GPPicks profile art into `public/social/`.
@@ -53,13 +54,11 @@ const PLAIN_HELMET_COLORS = [
 ];
 
 /**
- * X header: the night, the pitch and five helmets, like the share cards.
- *
- * Nothing on it dates: no driver, livery, round or season. No wordmark or
- * domain either, since X prints the name and the bio link just below.
+ * X header: the night, the kerb and the same five drivers as the default share
+ * card, so redraw and upload it when that list or a team colour changes. No
+ * wordmark or domain, since X prints the name and the bio link just below.
  */
 function xBanner(width: number, height: number): ReactNode {
-  const helmets = PLAIN_HELMET_COLORS.map((color) => ({ code: '', color }));
   return night(
     { width, height },
     `0 ${X_EDGE_SAFE}px 0 ${X_AVATAR_COLUMN}px`,
@@ -75,7 +74,7 @@ function xBanner(width: number, height: number): ReactNode {
       ),
       row(
         { alignSelf: 'flex-end' },
-        podium(helmets, { width: 390, height: 400, gap: 8 }),
+        podium(BRAND_PODIUM, { width: 390, height: 400, gap: 8 }),
       ),
     ),
   );

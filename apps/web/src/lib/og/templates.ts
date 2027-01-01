@@ -282,7 +282,7 @@ export interface NextRaceOgData {
  * with results would be wrong more often than right. Update the list when the
  * grid changes, the same way any other hard-coded roster fact is updated.
  */
-const BRAND_PODIUM = [
+export const BRAND_PODIUM = [
   { code: 'VER', team: 'Red Bull Racing' },
   { code: 'NOR', team: 'McLaren' },
   { code: 'LEC', team: 'Ferrari' },

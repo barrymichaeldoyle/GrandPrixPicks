@@ -148,6 +148,11 @@ scripts/gpp.mjs news list italy-2026 --prod          # one line per item
 scripts/gpp.mjs news show italy-2026 <key> --prod    # one item in full
 ```
 
+Stories about no race are under `global`: `news list global` and
+`news show global <key>`. When `gpp race --prod` prints `off-season`, no
+weekend is open: leave the slug off `news list` and `news scan`, and file as
+global news unless the story is about the last race or the next one itself.
+
 **Find candidates with the scan before searching the web.**
 
 ```bash

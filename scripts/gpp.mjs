@@ -21,6 +21,7 @@ import { teams as TEAM_COLORS } from '../packages/shared/src/tokens.ts';
 import { checkCall } from './convex-args.mjs';
 import { findDuplicates } from './news-duplicates.mjs';
 import { suggestStoryTeam } from './news-team.mjs';
+import { findOffSeason } from './off-season.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const backendDir = path.join(repoRoot, 'apps/backend');
@@ -48,10 +49,11 @@ if (
 
 const HELP = `gpp <command> [args] [--prod] [--json]
 
-  race [slug]                     weekend at a glance (default: current weekend)
-  news list <slug>                one line per item, retracted included
-  news show <slug> <key>          one item in full
-  news scan <slug>                unfiled F1 stories from RSS, clustered and ranked
+  race [slug]                     weekend at a glance (default: current weekend, or the off-season)
+  news list [slug|global]         one line per item, retracted included (default: as race;
+                                  global news in the off-season, last 30 days or --days N)
+  news show <slug|global> <key>   one item in full
+  news scan [slug]                unfiled F1 stories from RSS, clustered and ranked (default: as race)
                                   --days N  window   --all  include noise and covered
   news social <selection.json>|check  preview selected X posts or check queued news
                                   --apply schedules posts and cancels stale queued news
@@ -378,17 +380,61 @@ function pad(value, width) {
 // ---------------------------------------------------------------------------
 // race
 
-function raceCommand(slug, flags) {
-  const state = convexRun(
-    'ops:raceState',
-    slug ? { raceSlug: slug } : {},
-    flags,
+/**
+ * The weekend a command means when it names none: the one players are on, or
+ * the off-season between the last race and a season that has not opened.
+ */
+function currentWeekend(flags) {
+  const state = convexRun('ops:raceState', {}, flags);
+  if (state) {
+    return { state, offSeason: null };
+  }
+  const offSeason = findOffSeason(
+    convexRun('races:listRaces', {}, flags) ?? [],
   );
+  if (!offSeason) {
+    fail('no races on the calendar');
+  }
+  return { state: null, offSeason };
+}
+
+function printOffSeason({ lastRace, nextRace, picksOpenAt }) {
+  function row(label, race) {
+    console.log(
+      race
+        ? `${label}: ${race.slug}  ${race.name} · R${race.round} · ${race.status} · start ${when(race.raceStartAt)}`
+        : `${label}: none on the calendar`,
+    );
+  }
+  console.log('off-season: no race weekend is open');
+  row('last race', lastRace);
+  row('next race', nextRace);
+  if (picksOpenAt) {
+    console.log(`weekend picks open: ${when(picksOpenAt)}`);
+  }
+}
+
+function raceCommand(slug, flags) {
+  let state;
+  if (slug) {
+    state = convexRun('ops:raceState', { raceSlug: slug }, flags);
+  } else {
+    const weekend = currentWeekend(flags);
+    if (weekend.offSeason) {
+      if (flags.json) {
+        console.log(JSON.stringify({ offSeason: weekend.offSeason }, null, 2));
+      } else {
+        printOffSeason(weekend.offSeason);
+      }
+      return;
+    }
+    state = weekend.state;
+  }
   if (flags.json) {
     return console.log(JSON.stringify(state, null, 2));
   }
   if (!state) {
-    fail(slug ? `no race "${slug}"` : 'no current or upcoming race');
+    fail(`no race "${slug}"`);
   }
 
   console.log(
@@ -472,9 +518,43 @@ function newsRow(item) {
   return `${mark} ${item.key}  ${cat}  ${extras.join(' · ')}\n    ${item.headline}`;
 }
 
+// Stories about no race live in their own table, which no slug reaches.
+const GLOBAL = 'global';
+
+function globalNewsList(flags) {
+  const items =
+    convexRun('globalNews:listForOperators', {}, flags)?.items ?? [];
+  if (flags.json) {
+    return console.log(JSON.stringify({ items }, null, 2));
+  }
+  const days = Number(flags.days ?? 30);
+  const recent = items.filter((i) => i.publishedAt >= Date.now() - days * DAY);
+  const active = recent.filter((i) => i.active).length;
+  console.log(
+    `global news · last ${days} days · ${active} active, ${recent.length - active} retracted` +
+      (items.length > recent.length
+        ? ` · ${items.length - recent.length} older (--days N)`
+        : ''),
+  );
+  for (const item of recent) {
+    const extras = [
+      item.topic ?? 'no topic',
+      item.team,
+      `${item.sourceName} ${day(item.sourcePublishedAt)}`,
+    ].filter(Boolean);
+    console.log(
+      `${item.active ? '✓' : '✗'} ${item.key}  ${extras.join(' · ')}\n    ${item.headline}`,
+    );
+  }
+}
+
 function newsList(slug, flags) {
   if (!slug) {
-    fail('news list <slug>');
+    const { state } = currentWeekend(flags);
+    slug = state ? state.slug : GLOBAL;
+  }
+  if (slug === GLOBAL) {
+    return globalNewsList(flags);
   }
   const res = convexRun('ops:newsList', { raceSlug: slug }, flags);
   if (flags.json) {
@@ -494,7 +574,15 @@ function newsList(slug, flags) {
 
 function newsShow(slug, key, flags) {
   if (!slug || !key) {
-    fail('news show <slug> <key>');
+    fail('news show <slug|global> <key>');
+  }
+  if (slug === GLOBAL) {
+    const { items } = convexRun('globalNews:listForOperators', {}, flags);
+    const story = items.find((i) => i.key === key);
+    if (!story) {
+      fail(`no global item "${key}"`);
+    }
+    return console.log(JSON.stringify(story, null, 2));
   }
   const res = convexRun('ops:newsList', { raceSlug: slug, key }, flags);
   if (!res) {
@@ -1000,8 +1088,13 @@ async function importTs(file) {
 }
 
 async function newsScan(slug, flags) {
+  let offSeason = null;
   if (!slug) {
-    fail('news scan <slug>');
+    const weekend = currentWeekend(flags);
+    offSeason = weekend.offSeason;
+    // Off-season, the scan reads around the race ahead and the one behind.
+    // Before the next season is seeded there is only the one behind.
+    slug = (weekend.state ?? offSeason.nextRace ?? offSeason.lastRace).slug;
   }
   const season = Number(slug.match(/-(\d{4})$/)?.[1]);
   const [feeds, existing, global, roster, calendar, circuitModule] =
@@ -1013,7 +1106,9 @@ async function newsScan(slug, flags) {
       Promise.resolve(convexRun('globalNews:listForOperators', {}, flags)),
       Promise.resolve(convexRun('drivers:listDrivers', {}, flags)),
       Promise.resolve(
-        season ? convexRun('races:listRaces', { season }, flags) : [],
+        season && !offSeason
+          ? convexRun('races:listRaces', { season }, flags)
+          : [],
       ),
       importTs(path.join(repoRoot, 'packages/shared/src/circuits.ts')),
     ]);
@@ -1023,9 +1118,11 @@ async function newsScan(slug, flags) {
   }
   // The round before. Early in race week most of the feeds are its
   // aftermath, which belongs under its own slug, not this one.
-  const previous = (calendar ?? [])
-    .filter((r) => r.round < race.round)
-    .sort((a, b) => b.round - a.round)[0];
+  const previous = offSeason
+    ? offSeason.nextRace && offSeason.lastRace
+    : (calendar ?? [])
+        .filter((r) => r.round < race.round)
+        .sort((a, b) => b.round - a.round)[0];
   const previousNews = previous
     ? convexRun('raceNews:listForOperators', { raceSlug: previous.slug }, flags)
     : null;
@@ -1077,7 +1174,9 @@ async function newsScan(slug, flags) {
   );
   const since = flags.days
     ? Date.now() - Number(flags.days) * DAY
-    : Math.max(newest - DAY, Date.now() - 7 * DAY);
+    : offSeason
+      ? Date.now() - 7 * DAY
+      : Math.max(newest - DAY, Date.now() - 7 * DAY);
 
   const counts = { seen: 0, old: 0, filed: 0, noise: 0, covered: 0 };
   const fresh = [];
@@ -1193,7 +1292,7 @@ async function newsScan(slug, flags) {
     return console.log(
       JSON.stringify(
         rows.map((r) => ({
-          section: r.lastRound ? previous.slug : race.slug,
+          section: r.lastRound ? previous.slug : offSeason ? GLOBAL : race.slug,
           score: r.score,
           codes: r.codes,
           covered: r.covered?.key ?? null,
@@ -1214,7 +1313,7 @@ async function newsScan(slug, flags) {
     .filter((f) => f.error)
     .map((f) => `${f.source} ${f.error}`);
   console.log(
-    `${race.slug} · since ${when(since)} · ${counts.seen} items from ${feeds.length - errors.length}/${feeds.length} feeds` +
+    `${offSeason ? 'off-season' : race.slug} · since ${when(since)} · ${counts.seen} items from ${feeds.length - errors.length}/${feeds.length} feeds` +
       ` · dropped ${counts.old} older, ${counts.filed} already sourced, ${counts.noise} listings/media, ${counts.covered} look covered`,
   );
   if (errors.length) {
@@ -1224,6 +1323,14 @@ async function newsScan(slug, flags) {
     `weekend terms: ${places.join(', ')}` +
       (previous ? ` · last round: ${previousPlaces.join(', ')}` : ''),
   );
+  if (offSeason) {
+    console.log(
+      `file as "global": true, unless the story is about ${[race, previous]
+        .filter(Boolean)
+        .map((r) => r.slug)
+        .join(' or ')} itself`,
+    );
+  }
   function printRow(r) {
     const tags = [
       r.place ? 'weekend' : null,

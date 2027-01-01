@@ -14,9 +14,9 @@ spread across half a dozen `races:*`, `results:*` and `convex data` calls.
 
 ```bash
 scripts/gpp.mjs race [slug] [--prod]            # weekend at a glance
-scripts/gpp.mjs news list <slug> [--prod]       # one line per item
-scripts/gpp.mjs news show <slug> <key> [--prod] # one item in full
-scripts/gpp.mjs news scan <slug> [--prod] [--days N] [--all]
+scripts/gpp.mjs news list [slug|global] [--prod] [--days N]  # one line per item
+scripts/gpp.mjs news show <slug|global> <key> [--prod]       # one item in full
+scripts/gpp.mjs news scan [slug] [--prod] [--days N] [--all]
 scripts/gpp.mjs news social <selection.json>|check [--prod] [--apply]
 scripts/gpp.mjs news publish <file> [--prod] [--apply]
 scripts/gpp.mjs news retract <slug> <key> [--prod] [--apply]
@@ -50,12 +50,22 @@ scripts/gpp.mjs usage [--days N] [--skill name] [--session id,...]
   revisions. See `docs/news-social.md` for selection files and corrections.
 - **`social stats`** reads the X channel's sent posts for the window from
   Buffer and prints impressions, likes, reposts, replies and clicks by post
-  kind, plus the three best posts. See `docs/news-social.md`.
+  kind, plus the three best posts. It asks the Buffer CLI for named fields
+  only: a bare `metadata` expands to every network's fields and fails once
+  Buffer removes one. See `docs/news-social.md`.
 - **`race`** with no slug shows the weekend players are on: the locked race
   inside its 72-hour grace window, otherwise the next upcoming one (the same
   rule as `races.getQuickPickRace`). Per session: lock time, Top 5 and H2H
   picker counts, and result status (scoring, amendments, next recheck, last
   recheck error).
+- **Off-season.** No weekend is open from 72 hours after the last race until
+  the next season opens for weekend picks. `race` then prints
+  `off-season`, the last race, the next one and when weekend picks open, and
+  exits 0. `news list` with no slug then lists global news, and `news scan`
+  with no slug reads around the race ahead and the one behind: a seven-day
+  window, both races' filed news and global news checked for repeats, and a
+  reminder to file as `"global": true`. In season, both default to the race
+  `race` shows. The logic is `scripts/off-season.mjs`.
 - **`news publish`** reads a JSON file holding one item or an array. An array
   runs one item at a time in file order, so stories publish before the grid
   that links to them. `sourcePublishedAt` and `feedVisibleAt` take an ISO 8601
@@ -73,7 +83,10 @@ scripts/gpp.mjs usage [--days N] [--skill name] [--session id,...]
   The global result line shows the team a real run would store. Editorial rules live in the
   `publish-race-news` skill.
 - **`news list`** shows each item's topic first among its tags (`no topic`
-  when it has none); `news show` prints the whole row, `topic` included.
+  when it has none); `news show` prints the whole row, `topic` included. The slug
+  `global` reads the stories about no race: `news list global` covers the last
+  30 days unless given `--days`, and `news show global <key>` is the read-back
+  after publishing one.
 - **`news scan`** fetches eight F1 RSS feeds (list in `NEWS_FEEDS`) and prints
   the unfiled stories, two lines each: score, date, outlets, headline, tags,
   then the URL. The window starts a day before the race's newest item, and

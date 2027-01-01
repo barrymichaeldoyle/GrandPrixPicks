@@ -203,7 +203,7 @@ function DuelDriverButton({
       </span>
       <span
         translate="no"
-        className="text-[3.25rem] leading-none font-black tracking-tight sm:text-[5rem]"
+        className="text-[2.5rem] leading-none font-black tracking-tight min-[360px]:text-[3.25rem] sm:text-[5rem]"
       >
         {driver.code}
       </span>

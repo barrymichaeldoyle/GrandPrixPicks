@@ -26,7 +26,7 @@ describe('preSeasonTestingSentences', () => {
     expect(preSeasonTestingSentences(summary)).toEqual([
       'Charles Leclerc set the fastest lap of testing, 1:31.992 on 20 February.',
       'McLaren ran the most laps, 1,810, and Aston Martin the fewest, 332.',
-      "Teams choose their own fuel loads and tyres in testing and don't publish them, so lap times are only a rough guide to pace.",
+      "Teams don't say how much fuel they are carrying in testing, so lap times are only a rough guide to pace.",
     ]);
   });
 

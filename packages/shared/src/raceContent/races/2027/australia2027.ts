@@ -4,7 +4,7 @@ const F1_CALENDAR =
   'https://www.formula1.com/en/latest/article/formula-1-reveals-calendar-for-2027-season-with-10-sprint-events.5J8ePLyjRuMyWEIDNUKgY4';
 
 export const australia2027: RaceContentPiece = {
-  body: `## A first Sprint
+  body: `## New this year
 
 For the first time, the Australian Grand Prix weekend [includes a Sprint](${F1_CALENDAR}).`,
   sources: [

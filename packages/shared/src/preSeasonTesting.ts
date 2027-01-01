@@ -56,7 +56,7 @@ export function preSeasonTestingSentences(
   }
 
   sentences.push(
-    "Teams choose their own fuel loads and tyres in testing and don't publish them, so lap times are only a rough guide to pace.",
+    "Teams don't say how much fuel they are carrying in testing, so lap times are only a rough guide to pace.",
   );
   return sentences;
 }

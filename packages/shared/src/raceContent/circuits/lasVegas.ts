@@ -16,7 +16,7 @@ const WIKIPEDIA_CAESARS =
   'https://en.wikipedia.org/wiki/Caesars_Palace_Grand_Prix';
 
 export const lasVegas: RaceContentPiece = {
-  body: `Formula 1 first raced in Las Vegas in 1981 and 1982, at the Caesars Palace Grand Prix. The track was laid out in the hotel's car park and ran anticlockwise. Both races ended the season. Alan Jones won in 1981 for Williams, and Nelson Piquet took his first title by finishing fifth. Michele Alboreto won in 1982 for Tyrrell, his first Formula 1 victory, and Keke Rosberg's fifth place made him champion. Crowds were tiny and the 1981 race lost the hotel a lot of money, so Formula 1 left.
+  body: `Formula 1 first raced in Las Vegas in 1981 and 1982, at the Caesars Palace Grand Prix. The track was laid out in the hotel's car park and ran anticlockwise. Both were the last race of the season. Alan Jones won in 1981 for Williams, and Nelson Piquet took his first title by finishing fifth. Michele Alboreto won in 1982 for Tyrrell, his first Formula 1 victory, and Keke Rosberg's fifth place made him champion. Crowds were tiny and the 1981 race lost the hotel a lot of money, so Formula 1 left.
 
 ## The Strip
 
@@ -28,7 +28,7 @@ The first weekend started badly. Less than 10 minutes into first practice, Carlo
 
 Average speeds are similar to Monza's. Drivers are flat out for almost 80% of the lap, according to Pirelli. The long straight from Turn 12 ends in a big stop for Turn 14, where a lot of the passing happens. The 2023 race had 181 overtakes, the most of any round that season.
 
-The race runs on a November Saturday night in the Mojave desert. [Pirelli](${PIRELLI_2024}) says no other night race has such a big drop in temperature between day and night, and it was expecting about 10 °C in the air for the 2024 race. Warming the tyres is the main challenge, especially in qualifying, and low temperatures cut grip and can cause graining. These are everyday roads, and oil from normal traffic and the road furniture both take grip away, so Pirelli expects the track to get much faster as the weekend goes on.`,
+The race runs on a November Saturday night in the Mojave desert. [Pirelli](${PIRELLI_2024}) says no other night race has such a big drop in temperature between day and night, and it was expecting about 10 °C in the air for the 2024 race. Warming the tyres is the main challenge, especially in qualifying, and low temperatures cut grip and can cause graining. These are everyday roads, and oil from normal traffic takes grip away, so Pirelli expects the track to get much faster as the weekend goes on.`,
   sources: [
     { label: 'Formula 1 Las Vegas Grand Prix page', href: F1_RACE_PAGE },
     { label: 'Formula 1 circuit guide', href: F1_GUIDE },

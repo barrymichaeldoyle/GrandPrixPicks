@@ -14,9 +14,9 @@ export const bahrain2027: RaceContentPiece = {
 
 The 2026 Bahrain Grand Prix was not held in Bahrain. War broke out with Iran after joint US-Israeli strikes on 28 February 2026, and [Formula 1 cancelled](${CRASH}) its April races in Bahrain and Saudi Arabia.
 
-The race was saved later in the year. Bahrain and Malaysia struck a deal with Formula 1 and the FIA to run it at [Sepang](${F1_SEPANG}) on 2-4 October, as the Bahrain Grand Prix in Malaysia. Max Verstappen won, with Kimi Antonelli second and Lewis Hamilton third. This weekend is the first Grand Prix at Sakhir since 2025.
+The Bahrain race was held at [Sepang](${F1_SEPANG}) in Malaysia on 2-4 October instead. Max Verstappen won, with Kimi Antonelli second and Lewis Hamilton third. This weekend is the first Grand Prix at Sakhir since 2025.
 
-## A first Sprint
+## New this year
 
 Sakhir also [hosts a Sprint for the first time](${F1_CALENDAR}).`,
   sources: [

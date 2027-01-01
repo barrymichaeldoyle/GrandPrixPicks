@@ -14,7 +14,7 @@ export const jeddah: RaceContentPiece = {
 
 [Formula 1's circuit guide](${F1_GUIDE}) puts average speeds at around 250km/h, quicker than Silverstone and second only to Monza, and calls it the fastest street circuit Formula 1 has raced on. The 6.174km lap also has 27 corners, more than any other track on the calendar, many of them quick sweeps along the waterfront. Drivers spend around 80% of it at full throttle.
 
-It is not an easy place to pass, though: [Pirelli](${PIRELLI}) points out there are no heavy braking zones. The surface is not very abrasive, but the tyres take high cornering loads, and the one-stop strategy dominated each of the first four races here. The track is rarely used, so it starts the weekend dirty and graining can show up in early practice before the support races clean it up.
+It is not an easy place to pass, because there are no heavy braking zones, [Pirelli](${PIRELLI}) says. The surface is not very abrasive, but the corners put a lot of load through the tyres. One stop was the usual strategy in each of the first four races. The track is rarely used, so it starts the weekend dirty and graining can show up in early practice before the support races clean it up.
 
 ## Changes since the first race
 

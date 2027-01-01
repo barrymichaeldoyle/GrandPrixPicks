@@ -23,7 +23,7 @@ export const cota: RaceContentPiece = {
 
 The lap runs anticlockwise over 5.513km and 20 corners. From pole it is 250m to the braking point for Turn 1, at the top of a steep climb with a blind apex. The corner is wide enough to give drivers a choice of lines at the start. [Pirelli](${PIRELLI}) says the circuit has a 41 metre change in elevation, most noticeable on that climb.
 
-Several corners echo other circuits. Turns 3 to 6 resemble Silverstone's Maggotts and Becketts, and Turns 12 to 15 take their cue from the stadium section at Hockenheim. [Formula 1](${F1_SPECIAL}) says the two sections ask opposite things of a car: the esses need rhythm, while the stadium section needs heavy braking and a clean exit from slow corners. Pirelli says tyre wear is mainly thermal and depends on the air temperature, which can still be high in Texas in October.
+Turns 3 to 6 resemble Silverstone's Maggotts and Becketts, and Turns 12 to 15 are based on the stadium section at Hockenheim. [Formula 1](${F1_SPECIAL}) says the first part needs rhythm, while the second needs heavy braking and a clean exit from slow corners. Pirelli says heat is what mostly wears the tyres, and it can still be hot in Texas in October.
 
 ## Bumps and track limits
 

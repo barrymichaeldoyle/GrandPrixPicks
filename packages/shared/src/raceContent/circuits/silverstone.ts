@@ -14,7 +14,7 @@ On 13 May 1950 Silverstone hosted the first round of the new Formula 1 World Cha
 
 [Formula 1's circuit guide](${F1_GUIDE}) calls Silverstone one of the fastest tracks on the calendar, and in 2018 Lewis Hamilton compared a flat-out lap to flying a fighter jet. Maggotts and Becketts switch left and right so quickly that the car takes more than 5g of lateral force. The Hangar Straight leads into Stowe, one of the best overtaking spots.
 
-The lap has 18 corners, 10 of them right-handers. [Pirelli](${PIRELLI}) says the left-front tyre wears most because of those right-handers, and it chose its three hardest compounds for 2026 because the track is so severe on tyres. The surface is not abrasive, and racing all year on cars and motorcycles keeps it grippy.
+The lap has 18 corners, 10 of them right-handers. [Pirelli](${PIRELLI}) says the left-front tyre wears most because of those right-handers, and it chose its three hardest compounds for 2026 because the track is so severe on tyres. The surface is not abrasive, and the cars and motorcycles that race there all year keep it grippy.
 
 ## How it changed
 

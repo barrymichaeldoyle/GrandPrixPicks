@@ -21,7 +21,7 @@ Red Bull co-founder Dietrich Mateschitz bought the circuit in 2004, and its gran
 
 ## The lap
 
-[Formula 1's circuit guide](${F1_GUIDE}) says the first half rewards power, with three straights linked by two uphill right-handers. The second half runs downhill through quick corners, including the Rindt right-hander, named after Jochen Rindt, Austria's first world champion. In 2023 [Pirelli](${PIRELLI}) said the Red Bull Ring had the shortest lap time on the calendar, at just over a minute, and that only Spa-Francorchamps had a bigger change in elevation. Pirelli says the asphalt is several years old and rough enough to heat the tyres, so their degradation is mainly thermal.
+[Formula 1's circuit guide](${F1_GUIDE}) says the first half suits a powerful car, with three straights linked by two uphill right-handers. The second half runs downhill through quick corners, including the Rindt right-hander, named after Jochen Rindt, Austria's first world champion. In 2023 [Pirelli](${PIRELLI}) said the Red Bull Ring had the shortest lap time on the calendar, at just over a minute, and that only Spa-Francorchamps had a bigger change in elevation. Pirelli says the asphalt is several years old and rough enough to heat the tyres, and that heat is the main reason they lose grip.
 
 ## Track limits
 

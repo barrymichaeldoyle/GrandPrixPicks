@@ -20,13 +20,11 @@ Sainte Devote, the first corner, takes its name from Monaco's patron saint and t
 
 ## The lap
 
-The lap is 3.337km with 19 corners. The road is essentially the two lanes of normal traffic, with almost no run-off, and Nelson Piquet described driving it as "like riding a bicycle around your living room". [Pirelli](${F1_TYRES}) says the average speed is the lowest of the championship, with the cars slowing to around 50km/h in places.
+The lap is 3.337km with 19 corners. The track is an ordinary two-lane road with almost no run-off, and Nelson Piquet described driving it as "like riding a bicycle around your living room". [Pirelli](${F1_TYRES}) says the average speed is the lowest of the championship, with the cars slowing to around 50km/h in places.
 
-The track opens to normal traffic every evening, so rubber struggles to build up on the racing line and the surface stays slippery. The asphalt is very smooth, so Pirelli always brings its softest tyres, and degradation is low enough that the race is traditionally a one-stop.
+The track opens to normal traffic every evening, so little rubber builds up on the racing line and the surface stays slippery. The asphalt is very smooth, so Pirelli always brings its softest tyres, and even those last long enough that drivers traditionally stop once.
 
-Overtaking is so hard that the 2003 race had no passes at all, and Pirelli says grid position counts for a great deal. Safety car periods and red flags are frequent, because contact with the barriers is likely and cars are hard to recover without interrupting the race.
-
-Over the years some barriers have been pushed back and some corners opened up for safety. The Nouvelle Chicane after the tunnel was once marked out with straw bales.`,
+Overtaking is so hard that the 2003 race had no passes at all, and Pirelli says grid position counts for a great deal. Safety Cars and red flags are common, because it is easy to hit the barriers and hard to clear a crashed car while the race is running.`,
   sources: [
     { label: 'Formula 1 circuit guide', href: F1_GUIDE },
     { label: 'Formula 1: what makes Monaco special', href: F1_SPECIAL },

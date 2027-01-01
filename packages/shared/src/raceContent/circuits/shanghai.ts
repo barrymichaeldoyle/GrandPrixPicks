@@ -20,13 +20,13 @@ export const shanghai: RaceContentPiece = {
 
 The first Chinese Grand Prix, in 2004, was one of two new races that season, alongside Bahrain. Rubens Barrichello won for Ferrari, with Jenson Button second and Kimi Raikkonen third. [David Tremayne](${TREMAYNE}) recalls that the three raced each other for all 56 laps and finished 1.469 seconds apart.
 
-Shanghai held the 2005 season finale. In 2006 Michael Schumacher started sixth there in damp conditions and won, the 91st and final victory of his career. The race stayed near the end of the calendar until 2009, when it moved forward to become one of the opening rounds. It hosted Formula 1's 1000th Grand Prix in 2019. The Covid-19 pandemic then kept the race off the calendar from 2020 to 2023, and it returned in 2024.
+In 2006 Michael Schumacher started sixth in damp conditions and won, the 91st and final victory of his career. Shanghai hosted Formula 1's 1000th Grand Prix in 2019. The Covid-19 pandemic then kept the race off the calendar from 2020 to 2023, and it returned in 2024.
 
 ## The lap
 
-The lap opens with the ever-tightening Turns 1 and 2, an almost 360 degree turn that Jolyon Palmer says feels never-ending from the cockpit. The fast S formed by Turns 7 and 8 pulls high g-forces and is a favourite with drivers. Another long right-hander leads onto the back straight, and Palmer names it as one reason the circuit is so hard on the left-front tyre.
+The lap opens with Turns 1 and 2, which keep tightening through almost 360 degrees. Former Renault driver Jolyon Palmer says it feels never-ending from the cockpit. The fast S formed by Turns 7 and 8 pulls high g-forces and is a favourite with drivers. Another long right-hander leads onto the back straight, and Palmer names it as one reason the circuit is so hard on the left-front tyre.
 
-That back straight runs 1.2km from Turn 13 to Turn 14, one of the longest on the calendar, and ends in a big braking zone for a tight hairpin. It is the best place to overtake. The other is Turn 6, where Daniel Ricciardo passed Valtteri Bottas on his way to winning in 2018.
+That back straight runs 1.2km from Turn 13 to Turn 14, one of the longest on the calendar, and ends in a big braking zone for a tight hairpin. It is the best place to overtake. Another is Turn 6, where Daniel Ricciardo passed Valtteri Bottas on his way to winning in 2018.
 
 ## The surface
 

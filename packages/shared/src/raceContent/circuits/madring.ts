@@ -22,11 +22,11 @@ export const madring: RaceContentPiece = {
 
 ## The lap
 
-[Formula 1's circuit guide](${F1_GUIDE}) compares the Madring's mix of public roads and private land to Miami. The lap has 22 corners and passes through two tunnels under an elevated motorway. A very fast first sector leads into medium and low-speed corners, and Pirelli compares the 90-degree corners near the end of the lap to Baku. The highest point is Turn 7, about 700 metres above sea level, reached by an 8% climb from Turn 6. Turn 2, the lowest point, is 26 metres below it.
+[Formula 1's circuit guide](${F1_GUIDE}) compares the Madring's mix of public roads and private land to Miami. The lap has 22 corners and passes through two tunnels under an elevated motorway. A very fast first sector leads into medium and low-speed corners, and Pirelli compares the 90-degree corners near the end of the lap to Baku. The highest point is Turn 7, at the top of an 8% climb from Turn 6. It is 26 metres above Turn 2, the lowest point.
 
 ## La Monumental
 
-Turn 12, La Monumental, is banked at 24%, roughly 13.5 degrees. [The Race](${THE_RACE_MONUMENTAL}) says that was the steepest the circuit was allowed. Formula 1's circuit guide calls it the longest banked turn on the calendar, and [Pirelli](${PIRELLI}) says the corner generates the highest vertical load of the season. The first design ran cars downhill from Turns 8 and 9 straight into the banking. The entry speeds would have been too high, so the Turn 10 and 11 chicane was added to slow them. The exit is blind: a dip leaves drivers facing a wall of asphalt before they drop to Turn 13, a sharp 90-degree left.
+Turn 12, La Monumental, is banked at 24%, roughly 13.5 degrees. [The Race](${THE_RACE_MONUMENTAL}) says that was the steepest the circuit was allowed. Formula 1's circuit guide calls it the longest banked turn on the calendar, and [Pirelli](${PIRELLI}) says the corner generates the highest vertical load of the season. The first design ran cars downhill from Turns 8 and 9 straight into the banking. The entry speeds would have been too high, so the Turn 10 and 11 chicane was added to slow them. The exit is blind. A dip means drivers see only asphalt ahead before they drop to Turn 13, a sharp 90-degree left.
 
 ## The first race
 

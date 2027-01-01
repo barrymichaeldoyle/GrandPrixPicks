@@ -25,13 +25,13 @@ const THE_RACE =
 const WIKIPEDIA = 'https://en.wikipedia.org/wiki/Istanbul_Park';
 
 export const istanbulPark: RaceContentPiece = {
-  body: `Work on Istanbul Park began in 2003 at Akfirat, about an hour's drive east of Istanbul. The Hermann Tilke design cost $40 million and was ready in August 2005. The first Turkish Grand Prix followed on 21 August 2005, and Kimi Raikkonen won it for McLaren. Felipe Massa won the next three for Ferrari, from 2006 to 2008, and no driver has won more races at Istanbul Park. The circuit held seven Grands Prix between 2005 and 2011, then left the calendar after running into financial difficulties.
+  body: `Work on Istanbul Park began in 2003 at Akfirat, about an hour's drive east of Istanbul. Hermann Tilke designed it, and it cost $40 million. Kimi Raikkonen won the first Turkish Grand Prix for McLaren on 21 August 2005. Felipe Massa won the next three for Ferrari, from 2006 to 2008, and no driver has won more races at Istanbul Park. The circuit held seven Grands Prix between 2005 and 2011, then left the calendar after running into financial difficulties.
 
 ## The lap
 
 [Pirelli](${PIRELLI_2020_PREVIEW}) calls Istanbul Park one of Tilke's finest designs. The approach to Turn 1 drops steeply before the track climbs again, and the back straight has an uphill kink nicknamed Faux Rouge, after Eau Rouge at Spa.
 
-The best-known corner is Turn 8, a fast, bumpy left-hander that runs downhill over three apexes. The lap runs anticlockwise, so Turn 8 loads the drivers' necks on the opposite side to most circuits. It is 640 metres long, about 12 percent of the lap, and cars enter it at over 260km/h. In 2011 cars took about 8.5 seconds to get through it, with g-force peaking at 5G. [Formula 1's feature on Turn 8](${F1_TURN_8}) says that missing an early apex is likely to compromise the rest of the lap.
+The best-known corner is Turn 8, a fast, bumpy left-hander that runs downhill over three apexes. The lap runs anticlockwise, so Turn 8 loads the drivers' necks on the opposite side to most circuits. It is 640 metres long, about 12 percent of the lap, and cars enter it at over 260km/h. In 2011 cars took about 8.5 seconds to get through it, with g-force peaking at 5G. [Formula 1's feature on Turn 8](${F1_TURN_8}) says that missing an early apex is likely to spoil the rest of the lap.
 
 ## The 2020 return
 

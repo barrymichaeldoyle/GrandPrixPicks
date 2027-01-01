@@ -127,7 +127,7 @@ default and no lock applies one (`defaultPicks.test.ts`, "2026 is untouched").
 1. **From season picks** (`source: 'season_picks'`). Saving season picks
    creates the default as a copy. While season picks are still editable the
    default **mirrors** them: each save replaces any default that was made
-   automatically (`season_picks` or `first_weekend`). Once the player edits
+   automatically (`season_picks`, `first_weekend` or `random`). Once the player edits
    the default directly it is `manual` and season picks stop touching it.
    Editing the default never changes season picks.
 2. **From the first weekend** (`source: 'first_weekend'`). With no default, the
@@ -136,9 +136,12 @@ default and no lock applies one (`defaultPicks.test.ts`, "2026 is untouched").
    (`h2h.submitH2HPredictions`) are their first weekend picked in full: the
    default takes those duels and that weekend's Top 5. After that, later
    weekends never change it: a one-off punt must not become the standing pick.
-   `randomizePredictions` does not create a default: a random draw is not a
-   pick the player chose.
-3. **Edited** (`source: 'manual'`) with `updateMyDefaultPicks`, at any time.
+3. **From "Random picks"** (`source: 'random'`). With no default,
+   `randomizePredictions` stores its first session's draw and the random duels
+   sent with it, so a missed weekend still scores. The first Top 5 the player
+   picks themselves replaces it, as in 2. Random duels never complete a default
+   made from the player's own Top 5. The draw is from that round's grid.
+4. **Edited** (`source: 'manual'`) with `updateMyDefaultPicks`, at any time.
    Validated against the season's declared grid in any round. Only sessions
    that lock after the edit use it.
 

@@ -83,7 +83,7 @@ export function RandomizeButton({
           predictedWinnerId:
             Math.random() < 0.5 ? m.driver1._id : m.driver2._id,
         }));
-        await submitH2H({ raceId, picks: randomH2HPicks });
+        await submitH2H({ raceId, picks: randomH2HPicks, random: true });
       }
 
       captureAnalyticsEvent('prediction_randomized', {

@@ -295,6 +295,96 @@ describe('how default picks are made', () => {
       duels: [{ team: 'McLaren', driverId: d.PIA, teammateId: d.NOR }],
     });
   });
+
+  it('uses a random draw until the player picks for themselves', async () => {
+    const { t, as, d } = await setup();
+    const player = as('player');
+    const { raceId, matchups } = await t.run(async (ctx) => {
+      for (const pairing of pairingsForRound(1, SEASON)) {
+        for (const code of [pairing.driver1Code, pairing.driver2Code]) {
+          await ctx.db.insert('driverTeamStints', {
+            season: SEASON,
+            driverId: d[code],
+            team: pairing.team,
+            fromRound: 1,
+            createdAt: 0,
+            updatedAt: 0,
+          });
+        }
+      }
+      return {
+        matchups: await insertMatchups(
+          ctx,
+          SEASON,
+          d,
+          pairingsForRound(1, SEASON),
+        ),
+        raceId: await insertRace(ctx, {
+          season: SEASON,
+          round: 1,
+          slug: 'round-1',
+          status: 'upcoming',
+          qualiLockAt: NOW + DAY,
+          predictionLockAt: NOW + 2 * DAY,
+        }),
+      };
+    });
+    async function defaults() {
+      return (await player.query(api.defaultPicks.getMyDefaultPicks, {}))
+        ?.defaultPicks;
+    }
+
+    await player.mutation(api.predictions.randomizePredictions, { raceId });
+    await player.mutation(api.h2h.submitH2HPredictions, {
+      raceId,
+      picks: [{ matchupId: matchups['McLaren:1'], predictedWinnerId: d.PIA }],
+      random: true,
+    });
+    const random = await defaults();
+    expect(random).toMatchObject({
+      source: 'random',
+      duels: [{ team: 'McLaren', driverId: d.PIA }],
+    });
+    expect(random?.topFive).toHaveLength(5);
+
+    // Every draw is from the round's grid, never a driver without a seat.
+    const offGrid = new Set([d.TSU, d.OCO, d.HIR]);
+    for (let i = 0; i < 15; i++) {
+      await player.mutation(api.predictions.randomizePredictions, { raceId });
+      const weekend = await player.query(api.predictions.myWeekendPredictions, {
+        raceId,
+      });
+      expect(
+        Object.values(weekend?.predictions ?? {})
+          .flatMap((picks) => picks ?? [])
+          .filter((id) => offGrid.has(id)),
+      ).toEqual([]);
+    }
+
+    await player.mutation(api.predictions.submitPrediction, {
+      raceId,
+      picks: topFive(d),
+    });
+    // Random duels do not complete a default the player started themselves.
+    await player.mutation(api.h2h.submitH2HPredictions, {
+      raceId,
+      picks: [{ matchupId: matchups['McLaren:1'], predictedWinnerId: d.PIA }],
+      random: true,
+    });
+    expect(await defaults()).toMatchObject({
+      source: 'first_weekend',
+      topFive: topFive(d),
+      duels: [],
+    });
+    await player.mutation(api.h2h.submitH2HPredictions, {
+      raceId,
+      picks: [{ matchupId: matchups['McLaren:1'], predictedWinnerId: d.NOR }],
+    });
+    expect(await defaults()).toMatchObject({
+      source: 'first_weekend',
+      duels: [{ team: 'McLaren', driverId: d.NOR }],
+    });
+  });
 });
 
 describe('applying default picks at a lock', () => {

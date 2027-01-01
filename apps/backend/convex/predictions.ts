@@ -10,8 +10,9 @@ import {
   isRaceAcceptingPredictions,
   loadNextUpcomingRace,
 } from './lib/calendarRaces';
-import { recordFirstWeekendTopFive } from './defaultPicks';
+import { recordFirstWeekendTopFive, recordRandomTopFive } from './defaultPicks';
 import { getRaceLeaderboardForViewer } from './leaderboards';
+import { loadStintsForSeason, rosterForRound } from './lib/lineups';
 import { isOwnPick } from './lib/ownPicks';
 import { sessionTypeValidator } from './lib/validators';
 
@@ -751,8 +752,12 @@ export const randomizePredictions = mutation({
       );
     }
 
-    const drivers = await ctx.db.query('drivers').withIndex('by_code').take(30);
-    const driverIds = drivers.map((d) => d._id);
+    // Only drivers in a car this round: the table keeps everyone who has raced.
+    const driverIds = rosterForRound(
+      await ctx.db.query('drivers').withIndex('by_code').take(60),
+      await loadStintsForSeason(ctx, race.season),
+      race.round,
+    ).map((driver) => driver._id);
 
     const sessions: Array<SessionType> = race.hasSprint
       ? ['sprint_quali', 'sprint', 'quali', 'race']
@@ -766,6 +771,7 @@ export const randomizePredictions = mutation({
     };
 
     const results: Array<Id<'predictions'>> = [];
+    let firstDraw: Id<'drivers'>[] | null = null;
 
     for (const sessionType of sessions) {
       const lockTime = lockTimes[sessionType];
@@ -774,6 +780,7 @@ export const randomizePredictions = mutation({
       }
 
       const picks = shuffleArray(driverIds).slice(0, 5);
+      firstDraw ??= picks;
 
       const existing = await ctx.db
         .query('predictions')
@@ -803,6 +810,15 @@ export const randomizePredictions = mutation({
 
     if (results.length === 0) {
       throw new ConvexError('All sessions are locked for this race');
+    }
+
+    if (firstDraw) {
+      await recordRandomTopFive(ctx, {
+        userId: player._id,
+        race,
+        picks: firstDraw,
+        now,
+      });
     }
 
     return results;

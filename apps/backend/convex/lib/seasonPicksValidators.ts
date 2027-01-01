@@ -34,6 +34,8 @@ export const pickSourceValidator = v.literal('default');
 export const defaultPicksSourceValidator = v.union(
   v.literal('season_picks'),
   v.literal('first_weekend'),
+  // Stands in until the player picks for themselves.
+  v.literal('random'),
   v.literal('manual'),
 );
 

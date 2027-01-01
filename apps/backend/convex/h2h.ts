@@ -934,6 +934,8 @@ export const submitH2HPredictions = mutation({
       }),
     ),
     sessionType: v.optional(sessionTypeValidator),
+    /** Drawn by the "Random picks" button rather than chosen. */
+    random: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const player = await resolvePlayer(
@@ -1070,6 +1072,7 @@ export const submitH2HPredictions = mutation({
       userId: player._id,
       race,
       sessionTypes: savedSessions,
+      random: args.random ?? false,
       picks: picks.map((pick) => ({
         matchup: matchups[args.picks.indexOf(pick)]!,
         predictedWinnerId: pick.predictedWinnerId,

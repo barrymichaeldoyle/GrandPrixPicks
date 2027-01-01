@@ -77,7 +77,7 @@ export async function loadDefaultPicks(
  * refuses after the lock).
  *
  * The default mirrors the season picks until the player edits the default
- * directly: a default made automatically (`season_picks` or `first_weekend`)
+ * directly: a default made automatically (`season_picks`, `first_weekend` or `random`)
  * is replaced by the season picks; a `manual` one is the player's own call and
  * is never touched. After the lock the season picks are frozen, so the two
  * only ever diverge by the player's own edits to the default.
@@ -119,7 +119,7 @@ export async function syncDefaultFromSeasonPicks(
 
 /**
  * The first Top 5 a player saves in a season becomes their default, when they
- * have none (no season picks). Called by `predictions.submitPrediction` after
+ * have none (no season picks) or only a random draw. Called by `predictions.submitPrediction` after
  * it saves. A later weekend never changes an existing default: a one-off punt
  * on a wet race must not become the standing pick.
  */
@@ -135,7 +135,21 @@ export async function recordFirstWeekendTopFive(
   if (!defaultPicksApplyTo(params.race.season)) {
     return;
   }
-  if (await loadDefaultPicks(ctx, params.userId, params.race.season)) {
+  const existing = await loadDefaultPicks(
+    ctx,
+    params.userId,
+    params.race.season,
+  );
+  if (existing?.source === 'random') {
+    await ctx.db.patch(existing._id, {
+      topFive: params.picks,
+      duels: [],
+      source: 'first_weekend',
+      updatedAt: params.now,
+    });
+    return;
+  }
+  if (existing) {
     return;
   }
   await ctx.db.insert('defaultPicks', {
@@ -150,8 +164,40 @@ export async function recordFirstWeekendTopFive(
 }
 
 /**
+ * A random draw stands in as the default of a player who has none, so missing
+ * a weekend does not leave them on zero. The first Top 5 they pick themselves
+ * replaces it ({@link recordFirstWeekendTopFive}).
+ */
+export async function recordRandomTopFive(
+  ctx: MutationCtx,
+  params: {
+    userId: Id<'users'>;
+    race: Pick<Doc<'races'>, 'season'>;
+    picks: Id<'drivers'>[];
+    now: number;
+  },
+): Promise<void> {
+  if (
+    !defaultPicksApplyTo(params.race.season) ||
+    (await loadDefaultPicks(ctx, params.userId, params.race.season))
+  ) {
+    return;
+  }
+  await ctx.db.insert('defaultPicks', {
+    userId: params.userId,
+    season: params.race.season,
+    topFive: params.picks,
+    duels: [],
+    source: 'random',
+    createdAt: params.now,
+    updatedAt: params.now,
+  });
+}
+
+/**
  * The first duel picks a player saves in a season fill their default's duels,
- * when the default was made from their first weekend Top 5 and has no duels
+ * when the default was made from their first weekend Top 5 (or a random draw)
+ * and has no duels
  * yet. Called by `h2h.submitH2HPredictions` after it saves. Only that first
  * save counts: once a default has duels, later weekends leave it alone.
  *
@@ -166,6 +212,8 @@ export async function recordFirstWeekendDuels(
     race: Pick<Doc<'races'>, '_id' | 'season'>;
     /** The sessions this save wrote, in weekend order. */
     sessionTypes: SessionType[];
+    /** Drawn by "Random team-mate picks": only ever completes a random default. */
+    random: boolean;
     picks: Array<{
       matchup: Pick<Doc<'h2hMatchups'>, 'team' | 'driver1Id' | 'driver2Id'>;
       predictedWinnerId: Id<'drivers'>;
@@ -183,7 +231,10 @@ export async function recordFirstWeekendDuels(
   );
   if (
     !existing ||
-    existing.source !== 'first_weekend' ||
+    !(
+      existing.source === 'random' ||
+      (existing.source === 'first_weekend' && !params.random)
+    ) ||
     existing.duels.length > 0
   ) {
     return;

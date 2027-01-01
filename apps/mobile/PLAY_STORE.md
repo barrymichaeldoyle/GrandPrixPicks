@@ -8,7 +8,7 @@ equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 
 | Field             | Value                                                                    | Limit |
 | ----------------- | ------------------------------------------------------------------------ | ----- |
-| App name          | `Grand Prix Picks`                                                       | 30    |
+| App name          | `Grand Prix Picks: Predictions`                                          | 30    |
 | Short description | `Predict the F1 top five for every session and pick between team-mates.` | 80    |
 | Category          | Sports                                                                   |       |
 | App or game       | App                                                                      |       |
@@ -21,7 +21,7 @@ Full description: use the App Store one in `STORE.md` unchanged. It is under
 Play's 4000 characters and names nothing that is only on iOS.
 
 The art is in `store-screenshots/play/`, in the look the app has
-had since January 2027. Play Console still holds the December set.
+had since January 2027. Play Console has had this set since 2027-01-01.
 
 - `icon-512.png`: `node apps/web/scripts/render-logo-png.mjs`, which draws the
   app icons too.
@@ -105,8 +105,8 @@ builds or reach players.
 2. **Barry (optional):** on a real Android phone, install it from Play and check Google
    sign-in, a push notification arriving and opening the right screen, a
    `grandprixpicks.com` link opening the app, and how scrolling feels.
-3. **Agent or Barry:** replace the icon, feature graphic and screenshots in the
-   Play listing with the ones here.
+3. **Barry:** answer the AI asset question on the last step of the store listing.
+   The text and pictures are saved there as a draft.
 4. **Barry:** tick the policy and export declarations, and the trader status Play
    asks for by February 2027. Give the review account under App access.
 5. **Barry (optional):** run the closed test through Discord. Play does not

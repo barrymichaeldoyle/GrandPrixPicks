@@ -9,7 +9,7 @@ import { colors } from '@grandprixpicks/shared/tokens';
  * It is inlined rather than fetched because the badge has to be able to appear
  * the instant the unread count arrives.
  */
-export const FAVICON_ARTWORK = `<g transform="translate(0 1.28) scale(0.32)">${brandMarkShapes().map(shapeMarkup).join('')}</g>`;
+export const FAVICON_ARTWORK = `<g transform="translate(-1.5 0.08) scale(0.35)">${brandMarkShapes().map(shapeMarkup).join('')}</g>`;
 
 /**
  * The unread dot: amber, like the header badge, because errors and alerts are

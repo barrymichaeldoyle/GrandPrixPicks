@@ -9,19 +9,19 @@
   "categories": ["games", "sports", "entertainment"],
   "icons": [
     {
-      "src": "/android-chrome-192x192.png?v=20270101",
+      "src": "/android-chrome-192x192.png?v=20270102",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/android-chrome-512x512.png?v=20270101",
+      "src": "/android-chrome-512x512.png?v=20270102",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/maskable-icon-512x512.png?v=20270101",
+      "src": "/maskable-icon-512x512.png?v=20270102",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -37,7 +37,7 @@
       "url": "/leaderboard",
       "icons": [
         {
-          "src": "/android-chrome-192x192.png?v=20270101",
+          "src": "/android-chrome-192x192.png?v=20270102",
           "sizes": "192x192"
         }
       ]
@@ -47,7 +47,7 @@
       "url": "/me",
       "icons": [
         {
-          "src": "/android-chrome-192x192.png?v=20270101",
+          "src": "/android-chrome-192x192.png?v=20270102",
           "sizes": "192x192"
         }
       ]

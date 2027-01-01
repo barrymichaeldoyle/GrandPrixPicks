@@ -353,6 +353,7 @@ export function NotificationsScreen({
         <RefreshControl
           colors={[colors.accent]}
           onRefresh={onRefresh}
+          progressBackgroundColor={colors.surface}
           refreshing={refreshing}
           tintColor={colors.accent}
         />

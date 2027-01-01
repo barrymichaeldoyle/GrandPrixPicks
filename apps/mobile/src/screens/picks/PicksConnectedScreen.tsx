@@ -76,7 +76,10 @@ export function PicksConnectedScreen() {
       ) : (
         <>
           <SeasonPicksCard slot="lead" weekendRace={weekendRace} />
+          {/* Keyed: Home opens on the weekend stored on the phone, and when the
+              next one replaces it the selected session must start again. */}
           <PredictForRace
+            key={weekend.race._id}
             capabilities={weekend.sessions as SessionCapability[]}
             race={weekend.race}
           />

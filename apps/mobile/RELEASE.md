@@ -2,7 +2,7 @@
 
 ## Before the first production build
 
-**1. Set the build-time environment variables on EAS.** The app reads nine
+**1. Set the build-time environment variables on EAS.** The app reads seven
 `EXPO_PUBLIC_*` values at build time. A cloud build has no `.env.local`, so
 anything missing here ships as `undefined`: no backend, no auth, no crash
 reporting, and no obvious symptom until someone opens the app.
@@ -59,7 +59,10 @@ successful source-map and dSYM uploads before sending the build to TestFlight.
 eas build --profile preview --platform ios       # internal testing
 eas build --profile production --platform all    # store builds
 eas submit --profile production --platform ios
+eas submit --profile production --platform android   # a draft on internal testing
 ```
+
+What is left before Android is public is listed in `PLAY_STORE.md`.
 
 A submission that ends in `EAS_UPLOAD_TO_ASC_VERSION_DUPLICATE` has usually
 already succeeded. Apple burns a build number the moment it accepts the upload,
@@ -171,6 +174,18 @@ mistake there costs one extra reload, not a loop. The usual fingerprint rule
 still applies: builds the update cannot reach keep running what they have.
 
 A value that does not parse is ignored rather than blocking everyone.
+
+## Checking a release build on the Android emulator
+
+```sh
+npx expo prebuild -p android --clean
+cd android && SENTRY_DISABLE_AUTO_UPLOAD=true ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+It takes `.env.local`, so it talks to the dev backend, and it is signed with the
+debug key, so `grandprixpicks.com` links do not open it on their own. Start the
+emulator with `-gpu host`: without it even Android's own Settings app drops
+every frame, and the app looks far slower than it is.
 
 ## Native projects are generated
 

@@ -88,9 +88,7 @@ function RubikTextInput({
   style,
   ...props
 }: React.ComponentProps<typeof RNTextInput>) {
-  return (
-    <RNTextInput {...props} style={useRubik(sidePadding(style), false)} />
-  );
+  return <RNTextInput {...props} style={useRubik(sidePadding(style), false)} />;
 }
 
 const CssText = cssElement(RubikText);

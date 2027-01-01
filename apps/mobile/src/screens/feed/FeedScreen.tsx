@@ -468,6 +468,7 @@ export function FeedScreen() {
     <RefreshControl
       colors={[colors.accent]}
       onRefresh={onRefresh}
+      progressBackgroundColor={colors.surface}
       refreshing={refreshing}
       tintColor={colors.accent}
     />

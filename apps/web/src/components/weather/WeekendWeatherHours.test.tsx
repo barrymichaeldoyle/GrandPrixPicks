@@ -102,9 +102,9 @@ describe('WeekendWeatherHours', () => {
       />,
     );
 
-    expect(html).toContain('Already run');
-    expect(html).toContain('Practice 1 has run.');
-    expect(html).not.toContain('Check back closer to the weekend');
+    expect(html).toContain('Finished');
+    expect(html).toContain('Practice 1 has finished.');
+    expect(html).not.toContain('too far ahead to forecast');
   });
 
   it('keeps the model-range wording for a session still ahead', () => {
@@ -123,7 +123,7 @@ describe('WeekendWeatherHours', () => {
     );
 
     expect(html).toContain('Not yet forecast');
-    expect(html).toContain('Check back closer to the weekend');
+    expect(html).toContain('too far ahead to forecast');
     expect(html).not.toContain('has run.');
   });
 
@@ -143,7 +143,7 @@ describe('WeekendWeatherHours', () => {
     );
 
     expect(html).toContain('Hour by hour');
-    expect(html).not.toContain('Already run');
+    expect(html).not.toContain('Finished');
   });
 
   it('keeps each forecast in the same row as its session date and start time', () => {

@@ -201,22 +201,21 @@ export function WeekendWeatherHours({
                   <p className="text-sm font-bold">
                     {notYetForecast.length > 0
                       ? 'Not yet forecast'
-                      : 'Already run'}
+                      : 'Finished'}
                   </p>
                   {notYetForecast.length > 0 && (
                     <p className="mt-1 text-sm text-text-muted">
                       {notYetForecast
                         .map((session) => session.label)
                         .join(' · ')}{' '}
-                      {notYetForecast.length === 1 ? 'is' : 'are'} beyond the
-                      model range for now. Check back closer to the weekend.
+                      {notYetForecast.length === 1 ? 'is' : 'are'} too far ahead
+                      to forecast.
                     </p>
                   )}
                   {alreadyRun.length > 0 && (
                     <p className="mt-1 text-sm text-text-muted">
                       {alreadyRun.map((session) => session.label).join(' · ')}{' '}
-                      {alreadyRun.length === 1 ? 'has' : 'have'} run. The
-                      forecast starts from the current hour.
+                      {alreadyRun.length === 1 ? 'has' : 'have'} finished.
                     </p>
                   )}
                 </li>

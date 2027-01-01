@@ -59,7 +59,7 @@ function copyForPhase(
     // Qualifying and Race. You can edit each session until it starts.") says
     // it directly under this heading, and saying it twice read as two rules.
     body: hasSprint
-      ? 'Choose a Top 5 for all open sessions, or make a separate set for each.'
+      ? 'Use one Top 5 for every open session, or a different one for each.'
       : null,
   };
 }
@@ -205,9 +205,7 @@ export function DeferredRaceWriteupPicks({
     return () => observer.disconnect();
   }, [shouldLoad]);
 
-  const fallback = (
-    <InlineLoader label="Loading the prediction picker" className="min-h-96" />
-  );
+  const fallback = <InlineLoader label="Loading picks" className="min-h-96" />;
 
   return (
     <section
@@ -250,7 +248,7 @@ export function DeferredRaceWriteupPicks({
           <ErrorBoundary
             fallback={
               <p className="py-8 text-sm text-text-muted">
-                The picker could not load.{' '}
+                The picker didn’t load.{' '}
                 <a
                   href={`/races/${raceSlug}`}
                   className="font-semibold text-text underline decoration-border-strong underline-offset-4 hover:text-accent"

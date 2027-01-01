@@ -30,7 +30,7 @@ export function LeagueFamilyPlayers({ leagueId }: { leagueId: Id<'leagues'> }) {
       await (inLeague ? remove : add)({ playerId, leagueId });
     } catch (cause) {
       setError(
-        toUserFacingMessage(cause, 'That change was not saved. Try again.'),
+        toUserFacingMessage(cause, 'That change wasn’t saved. Try again.'),
       );
     } finally {
       setPending(null);

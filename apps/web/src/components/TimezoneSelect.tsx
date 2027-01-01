@@ -137,7 +137,7 @@ export function TimezoneSelect({
           id="timezone-select-label"
           className="block text-sm font-medium text-text"
         >
-          Timezone
+          Time zone
         </span>
         <div className="pr-2 leading-none">
           {isUsingDefault ? (

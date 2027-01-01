@@ -322,10 +322,7 @@ export function PicksCallToAction({
             <ErrorBoundary>
               <Suspense
                 fallback={
-                  <InlineLoader
-                    label="Loading the prediction picker"
-                    className="min-h-96"
-                  />
+                  <InlineLoader label="Loading picks" className="min-h-96" />
                 }
               >
                 <RaceWriteupPicksForm

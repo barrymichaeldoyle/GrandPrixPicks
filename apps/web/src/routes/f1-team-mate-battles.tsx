@@ -50,12 +50,12 @@ function faqs(season: number) {
     {
       question: 'What does H2H mean in Formula 1?',
       answer:
-        'Head-to-head, usually shortened to H2H. It compares two drivers directly rather than placing them in the championship. On this page it always means the two drivers in the same team.',
+        'H2H means head-to-head: a direct comparison of two drivers. On this page that is always the two drivers in the same team.',
     },
     {
       question: 'What happens when a team changes its line-up mid-season?',
       answer:
-        'The old pairing keeps the rounds it actually ran and the replacement starts a record of its own, each labelled with the rounds it covers. The two are never merged, because they are different contests.',
+        'The new pairing starts its own record and the old one stays on the page. Each is labelled with the rounds it covers.',
     },
     {
       question: 'Do these records reset each season?',
@@ -65,7 +65,7 @@ function faqs(season: number) {
       question:
         'Can a driver lead the head-to-head and still be behind on points?',
       answer:
-        'Yes. The head-to-head counts sessions won, not points scored. A retirement from the lead costs a driver a full race win in points while changing only one session in this table.',
+        'Yes. The head-to-head only counts who finished ahead. A driver who retires from the lead misses out on 25 points but loses only one session here.',
     },
   ] as const;
 }
@@ -514,11 +514,11 @@ function TeammateBattlesPage() {
           <div className="gpp-reading-copy mt-4 space-y-3">
             <p>
               A driver wins a session by finishing ahead of their team-mate in
-              the official classification. Qualifying H2H counts qualifying
-              sessions and race H2H counts Grands Prix. Retirements and
-              disqualifications still count, because the classification still
-              orders those drivers. A session neither driver started isn’t
-              counted.
+              the official classification. Quali counts qualifying and Race
+              counts Grands Prix. Sprint sessions only count in the total.
+              Retirements and disqualifications still count, because those
+              drivers keep a place in the classification. A session that neither
+              driver started doesn’t.
             </p>
             <p>
               Grid penalties don’t change qualifying results.{' '}

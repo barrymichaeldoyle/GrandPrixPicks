@@ -24,6 +24,9 @@ const saveIntentSpy = vi.fn();
 
 vi.mock('canvas-confetti', () => ({ default: () => {} }));
 vi.mock('@/lib/analytics', () => ({ captureAnalyticsEvent: () => {} }));
+vi.mock('@/lib/useUserDateFormat', () => ({
+  useUserDateFormat: () => ({ formatMonthDay: () => 'Jan 1' }),
+}));
 
 vi.mock('@/integrations/clerk/runtime-control', () => ({
   useClerkRuntimeControl: () => ({

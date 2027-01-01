@@ -109,7 +109,7 @@ const STATIC_COMMANDS: readonly PaletteCommand[] = [
   },
   {
     id: 'teammate-battles',
-    label: 'Team mate battles',
+    label: 'Team-mate battles',
     group: 'Go to',
     href: '/f1-team-mate-battles',
     keywords: ['h2h', 'head to head', 'duels', 'qualifying'],

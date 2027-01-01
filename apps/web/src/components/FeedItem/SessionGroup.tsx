@@ -231,7 +231,7 @@ function SessionLeaderboardRow({
           sessionType={
             event.sessionType as 'quali' | 'sprint_quali' | 'sprint' | 'race'
           }
-          displayName={event.displayName ?? event.username ?? 'User'}
+          displayName={event.displayName ?? event.username ?? 'A player'}
           teamOrder={teamOrder}
           onClose={() => setH2hOpen(false)}
         />
@@ -351,7 +351,7 @@ export function SessionGroup({
               above this line moves, and a position read as a result is the
               one misreading to rule out. */}
           <p className="border-t border-ink px-3 py-3 text-sm text-text-muted sm:px-4">
-            Running order is live and can change, including after the flag.
+            The order can still change
           </p>
         </div>
       );
@@ -487,7 +487,7 @@ function SessionSeparator({
                 Live
               </span>
             ) : pending ? (
-              <span className="block font-bold">Awaiting results</span>
+              <span className="block font-bold">Waiting for results</span>
             ) : null
           }
         >

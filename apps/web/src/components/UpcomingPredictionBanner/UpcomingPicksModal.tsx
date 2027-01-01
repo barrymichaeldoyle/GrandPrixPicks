@@ -60,7 +60,7 @@ export function UpcomingPicksModal({
           <WeekendCardSkeleton />
         ) : (
           <p className="pb-4 text-sm text-text-muted">
-            No prediction window is open
+            No picks are open right now
           </p>
         )}
       </PicksFocusOverlay>

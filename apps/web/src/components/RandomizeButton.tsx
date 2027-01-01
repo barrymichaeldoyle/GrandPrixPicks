@@ -103,10 +103,7 @@ export function RandomizeButton({
         h2h_matchup_count: matchups.length,
       });
       setError(
-        toUserFacingMessage(
-          err,
-          'Your random picks weren’t generated. Try again.',
-        ),
+        toUserFacingMessage(err, 'Your random picks weren’t saved. Try again.'),
       );
     } finally {
       setLoading(false);

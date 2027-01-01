@@ -127,7 +127,7 @@ export function ScoringSection() {
         </div>
         <div className="mt-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-text">
-            Earn 1 extra point for each team-mate battle you call correctly.
+            You get 1 more point for each team-mate battle you get right.
           </p>
           <Link
             to="/how-to-play"

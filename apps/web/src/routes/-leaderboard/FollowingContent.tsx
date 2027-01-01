@@ -30,8 +30,8 @@ export function FollowingGuard({ children }: PropsWithChildren) {
     return (
       <NoticeCard
         icon={Users}
-        title="Sign in to see your friends"
-        description="Follow other players to compete against them on a private leaderboard."
+        title="Sign in to see players you follow"
+
         action={<SignInActionButton size="sm">Sign in</SignInActionButton>}
       />
     );
@@ -59,8 +59,8 @@ export function FollowingSeasonContent({
     return (
       <NoticeCard
         icon={Users}
-        title="No followed players yet"
-        description="Follow a player from their profile to see them on this leaderboard."
+        title="No one here yet"
+        description="Follow players to see them here."
         action={
           <Button asChild size="sm" variant="secondary">
             <Link

@@ -304,20 +304,12 @@ export function LeagueMembers({
     <div className="mb-6">
       {filterControls}
 
-      {isWeekendLocked && (
-        <p className="mb-3 font-bold text-text-soft">
-          Submit your picks to see the race weekend standings.
-        </p>
-      )}
       {!isWeekendLocked && activeEntries.length === 0 && (
-        <p className="mb-3 font-bold text-text-soft">
-          No scores yet. Rankings will appear here once race results are
-          published.
-        </p>
+        <p className="mb-3 font-bold text-text-soft">No scores yet.</p>
       )}
       {showPredictionStatus && (
         <p className="mb-3 text-sm text-text-muted">
-          Predictions stay hidden until this race locks.
+          Picks stay hidden until each session locks.
         </p>
       )}
       <LeagueMembersList

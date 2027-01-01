@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 
+import { formatPts } from '@/lib/points';
 import { Button, primaryButtonStyles } from '@/components/Button/Button';
 import { FollowButton } from '@/components/FollowButton';
 import { NoticeCard } from '@/components/NoticeCard';
@@ -80,13 +81,11 @@ export function FollowListPage({
         <div className="mx-auto max-w-2xl px-4 py-6">
           <NoticeCard
             level="page"
-            title="User not found"
-            description={
-              <>No user with the username &quot;{username}&quot; exists.</>
-            }
+            title="Player not found"
+            description={<>There is no player called {username}.</>}
             action={
               <Link to="/leaderboard" className={primaryButtonStyles('sm')}>
-                View Leaderboard
+                View leaderboard
               </Link>
             }
           />
@@ -257,7 +256,7 @@ function FollowListUserRow({
         <div className="shrink-0 text-right leading-none">
           <p className="text-2xl font-black tabular-nums">P{user.seasonRank}</p>
           <p className="mt-1 text-xs font-bold tabular-nums">
-            {user.seasonPoints} pts
+            {formatPts(user.seasonPoints)}
           </p>
         </div>
       )}

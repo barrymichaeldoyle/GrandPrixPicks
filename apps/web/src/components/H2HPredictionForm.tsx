@@ -532,6 +532,7 @@ export function H2HPredictionForm({
       {restoredDraftAt ? (
         <DraftRestoredNotice
           target={draftNoticeTarget}
+          savedAt={restoredDraftAt}
           onDiscard={handleDiscardDraft}
         />
       ) : null}

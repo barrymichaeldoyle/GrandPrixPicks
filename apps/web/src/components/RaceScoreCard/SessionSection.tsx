@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 
+import { formatPts } from '@/lib/points';
 import type { SessionType } from '@/lib/sessions';
 import { DefaultPicksLabel } from '@/components/seasonPicks/DefaultPicksLabel';
 import { SESSION_LABELS } from '@/lib/sessions';
@@ -69,7 +70,7 @@ export function SessionSection({
           </div>
           {totalSessionPoints != null && (
             <span className="text-sm font-semibold text-accent">
-              {totalSessionPoints} pts
+              {formatPts(totalSessionPoints)}
             </span>
           )}
         </div>
@@ -86,7 +87,7 @@ export function SessionSection({
               </div>
               {sessionData.points != null ? (
                 <span className="text-xs font-semibold text-accent">
-                  {sessionData.points} pts
+                  {formatPts(sessionData.points)}
                 </span>
               ) : null}
             </div>

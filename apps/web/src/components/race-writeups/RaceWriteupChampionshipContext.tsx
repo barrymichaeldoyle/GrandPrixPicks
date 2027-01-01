@@ -1,3 +1,4 @@
+import { formatPoints, formatPts } from '@/lib/points';
 import { api } from '@convex-generated/api';
 import { Link } from '@tanstack/react-router';
 import type { FunctionReturnType } from 'convex/server';
@@ -111,7 +112,7 @@ export function RaceWriteupChampionshipContext({
             {decided ? (
               <>
                 {leader.displayName} has won the {championship.season}{' '}
-                drivers&rsquo; title: {gap} points clear of{' '}
+                drivers&rsquo; title: {formatPoints(gap)} clear of{' '}
                 {formatList(chaserNames)} after {championship.roundsScored}{' '}
                 rounds, with {pointsLeft} left to score.
               </>
@@ -193,7 +194,7 @@ export function RaceWriteupChampionshipContext({
                   {driver.displayName}
                 </span>
                 <span className="font-black whitespace-nowrap tabular-nums">
-                  {driver.points} pts
+                  {formatPts(driver.points)}
                 </span>
               </li>
             ))}

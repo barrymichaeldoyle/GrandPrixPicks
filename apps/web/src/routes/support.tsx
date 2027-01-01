@@ -22,7 +22,7 @@ export const Route = createFileRoute('/support')({
     pageMeta({
       title: 'Support | Grand Prix Picks',
       description:
-        'Get help with Grand Prix Picks. Submit bugs, ask questions, or share feedback with the developer.',
+        'Report a bug, ask a question or send feedback about Grand Prix Picks.',
       path: '/support',
       noIndex: true,
     }),
@@ -83,9 +83,7 @@ function SupportPage() {
       setCategory('');
       setMessage('');
       setNeedsIdentity(false);
-      setSuccess(
-        'Thanks for reaching out! Your message has been sent and will be reviewed soon.',
-      );
+      setSuccess('Message sent. Thanks.');
     } catch (err) {
       setError(
         err instanceof Error
@@ -221,12 +219,11 @@ function SupportPage() {
               required
               rows={6}
               maxLength={5000}
-              placeholder="Describe what you were doing, what you expected to happen, and what actually happened. Include any relevant race, league, or user details."
+              placeholder="What happened, and what did you expect? Add the race, league or player if it matters."
               className="night-input w-full px-3 py-2.5 text-base"
             />
             <p className="mt-1.5 text-sm text-text-muted">
-              Please avoid including sensitive personal information in your
-              message.
+              Please leave out sensitive personal information.
             </p>
           </div>
 
@@ -256,12 +253,12 @@ function SupportPage() {
                   account is exactly what is broken — which is the case a
                   sign-in wall silently made unreportable. */}
               <p className="text-sm font-medium text-text">
-                Almost there. How should we reply?
+                How should we reply?
               </p>
               <p className="mt-1 text-sm text-text-muted">
-                Signing in attaches this to your account so we can answer in
-                context. If signing in is the problem, email it instead. Your
-                message comes with you either way.
+                Sign in and we can see which account it’s about. If you can’t
+                sign in, email us instead. You won’t have to type it again
+                either way.
               </p>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <SignInActionButton size="sm">

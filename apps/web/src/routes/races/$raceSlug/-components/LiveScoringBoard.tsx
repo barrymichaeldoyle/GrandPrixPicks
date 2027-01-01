@@ -2,6 +2,7 @@ import { api } from '@convex-generated/api';
 import type { Doc, Id } from '@convex-generated/dataModel';
 import { scoreTopFive } from '@grandprixpicks/shared/scoring';
 
+import { formatPts } from '@/lib/points';
 import { CodePlate } from '@/components/night/CodePlate';
 import { PointsBall } from '@/components/night/PointsBall';
 import { useQuery } from '@/integrations/convex/query';
@@ -109,7 +110,7 @@ export function LiveScoringBoard({
         {standing ? (
           <p className="flex items-baseline gap-3 font-black tabular-nums">
             <span className="text-4xl text-accent md:text-5xl">
-              {standing.weekend} pts
+              {formatPts(standing.weekend)}
             </span>
             <span className="text-xl">
               P{standing.rank} of {snapshot.totalPlayers}
@@ -129,7 +130,9 @@ export function LiveScoringBoard({
           <div className="min-w-0">
             <div className="mb-2 flex items-baseline justify-between gap-3 text-xl font-black">
               <h3>Top 5</h3>
-              <span className="tabular-nums">{topFive?.total ?? 0} pts</span>
+              <span className="tabular-nums">
+                {formatPts(topFive?.total ?? 0)}
+              </span>
             </div>
             <ol className="space-y-2">
               {(topFive?.breakdown ?? []).map((pick) => {
@@ -162,7 +165,9 @@ export function LiveScoringBoard({
           <div className="min-w-0">
             <div className="mb-2 flex items-baseline justify-between gap-3 text-xl font-black">
               <h3>Head-to-Head</h3>
-              <span className="tabular-nums">{standing?.h2h ?? 0} pts</span>
+              <span className="tabular-nums">
+                {formatPts(standing?.h2h ?? 0)}
+              </span>
             </div>
             <ul className="grid grid-cols-2 gap-2 xl:grid-cols-3">
               {h2hRows.map(

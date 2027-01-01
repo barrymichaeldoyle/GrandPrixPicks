@@ -15,7 +15,7 @@ import { PlayerCar } from '@/components/night/PlayerCar';
  */
 export function NotFoundPage() {
   useEffect(() => {
-    document.title = 'Page Not Found | Grand Prix Picks';
+    document.title = 'Page not found | Grand Prix Picks';
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex';

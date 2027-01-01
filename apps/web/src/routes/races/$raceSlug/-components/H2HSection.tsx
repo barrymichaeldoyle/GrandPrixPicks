@@ -36,7 +36,7 @@ interface H2HSectionProps {
   /**
    * False once this race stops being the next calendar race (or drops out of
    * `upcoming`) — mirrors the Top 5 half's `canManagePredictions`. Without this
-   * gate the "Pick H2H Winners" CTA stayed reachable after that point, so a
+   * gate the "Make your team-mate picks" CTA stayed reachable after that point, so a
    * player who filled it out always hit `submitH2HPredictions`'s "only open
    * for the next upcoming race" guard: a doomed submit rather than a closed
    * door. Also revokes Edit and drops any open overlay defensively.
@@ -207,7 +207,7 @@ export function H2HSection({
               size="inline"
               leftIcon={Pencil}
               onClick={() => setEditingSession(selectedSession)}
-              title={`Edit ${SESSION_LABELS[selectedSession]} H2H Predictions`}
+              title={`Edit ${SESSION_LABELS[selectedSession]} H2H picks`}
               data-testid="h2h-edit-button"
             >
               <span className="hidden sm:inline">Edit</span>
@@ -261,7 +261,7 @@ export function H2HSection({
           <StartPicksCta
             icon={Swords}
             description="One pick per team, for the whole weekend."
-            actionLabel="Pick H2H Winners"
+            actionLabel="Make your team-mate picks"
             onStart={() => setInitialPicksOpen(true)}
             data-testid="h2h-start-button"
           />
@@ -276,12 +276,12 @@ export function H2HSection({
           title={
             editingSession
               ? `${SESSION_LABELS[editingSession]}: Head-to-Head`
-              : 'Head-to-Head Predictions'
+              : 'Head-to-Head picks'
           }
           subtitle={
             editingSession
-              ? 'Applies to this session only'
-              : 'Applies to every session this weekend'
+              ? 'This session only'
+              : 'For every session this weekend'
           }
         >
           <H2HPredictionForm
@@ -315,8 +315,8 @@ export function H2HSection({
         onClose={() => setShowCloseConfirm(false)}
         onConfirm={closeOverlay}
         title="Close without saving?"
-        description="You have unsaved H2H changes. We'll keep them as a draft on this device, but they won't count until you save them."
-        confirmLabel="Close Without Saving"
+        description="We'll keep your changes on this device, but they won't count until you save them."
+        confirmLabel="Close"
       />
     </div>
   );

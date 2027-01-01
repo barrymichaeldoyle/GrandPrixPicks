@@ -206,7 +206,7 @@ describe('DashboardPicksSummary', () => {
 
     expect(writeText).toHaveBeenCalledTimes(1);
     const [message] = writeText.mock.calls[0]!;
-    expect(message).toContain('My Qualifying top 5 for the Dutch Grand Prix');
+    expect(message).toContain('My Qualifying Top 5 for the Dutch Grand Prix');
     expect(message).toContain('P1 D0');
     expect(message).toContain(
       '/races/dutch-grand-prix?share_v=2&share=picks&session=quali&picks=D0%2CD1%2CD2%2CD3%2CD4&utm_source=share',

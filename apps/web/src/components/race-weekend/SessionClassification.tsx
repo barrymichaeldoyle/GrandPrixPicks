@@ -98,7 +98,7 @@ export function SessionClassification({
         >
           <p>
             <b suppressHydrationWarning>
-              Results amended {formatDate(amendment.amendedAt)}.
+              Result changed {formatDate(amendment.amendedAt)}.
             </b>{' '}
             {amendment.note}
           </p>

@@ -90,7 +90,7 @@ export function SeasonLeaderboardLayout({
         data-testid="leaderboard-empty"
         icon={Trophy}
         title="No scores yet"
-        description="Scores appear after the first session results."
+        description="Scores appear after each session."
       />
     );
   }

@@ -23,7 +23,7 @@ const faqs = [
   {
     question: 'What if a driver is disqualified from qualifying?',
     answer:
-      'That does change the qualifying classification, so it changes the result we score. The same applies when deleted lap times alter the published order.',
+      'The qualifying classification changes, so we rescore the session. The same goes for deleted lap times that change the order.',
   },
   {
     question: 'What happens to my Head-to-Head pick if a driver retires?',
@@ -38,12 +38,12 @@ const faqs = [
   {
     question: 'How long after a session can my score change?',
     answer:
-      'We check at roughly three hours, twelve hours and three days after publication. We can still apply a later FIA amendment manually.',
+      'We check at roughly three hours, twelve hours and three days after publication. If the FIA changes the result after that, we can still update it by hand.',
   },
   {
     question: 'Will I be told if my score changes?',
     answer:
-      'Yes. An official amendment that changes your points triggers an in-app notification. The amended session also carries a note explaining the classification change.',
+      'Yes. If an official change moves your points, you get an in-app notification. The session also shows a note saying what changed.',
   },
 ] as const;
 
@@ -127,7 +127,7 @@ const sessionRules = [
     session: 'Qualifying & Sprint Qualifying',
     rule: 'Use the classification, not the grid',
     detail:
-      'A grid penalty changes where a driver starts the race. It does not rewrite the qualifying result, so it does not change your qualifying score.',
+      'Grid penalties don’t change qualifying results, so your qualifying score stays the same.',
     noteLabel: 'What changes it',
     exception:
       'A qualifying disqualification or deleted lap time can change the qualifying classification. We use the revised order.',
@@ -171,7 +171,7 @@ const timeline = [
   {
     title: 'We check it again',
     detail:
-      'Automatic checks run about 3 hours, 12 hours and 3 days after publication. A later FIA amendment can still be applied manually.',
+      'Automatic checks run about 3 hours, 12 hours and 3 days after publication. If the FIA changes the result after that, we can still update it by hand.',
   },
   {
     title: 'We rescore and notify',
@@ -219,10 +219,6 @@ function ResultsPolicyPage() {
               flag. We score the official classification published for that
               session.
             </p>
-            <p className="font-bold text-rd-head">
-              When the official classification changes, our scores change with
-              it.
-            </p>
           </div>
         </section>
 
@@ -230,12 +226,6 @@ function ResultsPolicyPage() {
           <h2 id="sessions-heading" className={READING_HEADING}>
             Which result we use
           </h2>
-          <div className={COPY}>
-            <p>
-              The key distinction is whether a penalty changes the
-              classification for the session being scored.
-            </p>
-          </div>
 
           <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
             {sessionRules.map((row) => (
@@ -342,18 +332,14 @@ function ResultsPolicyPage() {
           </h2>
           <div className={COPY}>
             <p>
-              We rescore the full session for every player. Points may go up, go
-              down or stay the same. Leaderboards and season standings are then
-              recalculated.
+              We rescore the session for every player, then update the
+              leaderboards and season standings.
             </p>
-            <p>
-              Your original picks stay locked. An amendment never reopens a
-              session or lets anyone edit a prediction.
-            </p>
+            <p>Picks stay locked, even when a result changes.</p>
           </div>
           <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
             <div>
-              <h3 className="text-lg font-bold">Official amendment</h3>
+              <h3 className="text-lg font-bold">Official change</h3>
               <p className="gpp-reading-copy mt-1">
                 The real-world classification changed. We add a note to the
                 session and notify you if your points changed.
@@ -363,7 +349,7 @@ function ResultsPolicyPage() {
               <h3 className="text-lg font-bold">Data correction</h3>
               <p className="gpp-reading-copy mt-1">
                 Our entry did not match the classification already published. We
-                fix and rescore it without an amendment notification.
+                fix it and rescore the session without sending a notification.
               </p>
             </div>
           </div>
@@ -379,8 +365,8 @@ function ResultsPolicyPage() {
       <section className="px-4 py-12 text-center">
         <h2 className="gpp-display-h2">Spotted a result that looks wrong?</h2>
         <p className="gpp-reading-copy mx-auto mt-3 max-w-xl text-text">
-          If a session does not match the official classification, tell us and
-          we will check it against the FIA result and amend it if needed.
+          Tell us which race and session, and we’ll check it against the FIA
+          result.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg">

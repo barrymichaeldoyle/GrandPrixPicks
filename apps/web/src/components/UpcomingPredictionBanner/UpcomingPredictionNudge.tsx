@@ -63,7 +63,7 @@ export function UpcomingPredictionNudge({
         {onDismiss && (
           <button
             type="button"
-            aria-label="Dismiss prediction banner"
+            aria-label="Dismiss"
             onClick={handleDismiss}
             disabled={isExiting}
             className="absolute top-1/2 right-1 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-text"

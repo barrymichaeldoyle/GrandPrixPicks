@@ -113,7 +113,7 @@ function NextRaceTimes({ race }: { race: Race }) {
     ? `${SESSION_LABELS[nextLock.session]} locks in ${formatLockCountdown(nextLock.lockAt - now)}`
     : race.raceStartAt > now
       ? `${untilRace} until race`
-      : 'Results pending';
+      : 'Waiting for results';
 
   return (
     <span className="mt-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

@@ -135,7 +135,7 @@ export function SignInPrompt({
             with half the page empty. */}
         <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section>
-            <h2 className="text-xl font-black">Behind sign-in</h2>
+            <h2 className="text-xl font-black">When you sign in</h2>
             <ul className="night-panel mt-3 divide-y divide-ink overflow-hidden">
               {behind.map((row) => (
                 <li
@@ -150,7 +150,7 @@ export function SignInPrompt({
 
           <nav aria-labelledby="signed-out-public-pages">
             <h2 id="signed-out-public-pages" className="text-xl font-black">
-              Open to everyone
+              No account needed
             </h2>
             <ul className="mt-3 space-y-1">
               {[

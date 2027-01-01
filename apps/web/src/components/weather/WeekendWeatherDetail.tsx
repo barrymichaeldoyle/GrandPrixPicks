@@ -45,7 +45,7 @@ export function WeekendWeatherDetail({
       {alert ? <p className="mb-2 font-bold">{alert}</p> : null}
       {isStale ? (
         <p className="mb-2 text-sm text-error">
-          This is the last forecast we could get.
+          This forecast may be out of date.
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

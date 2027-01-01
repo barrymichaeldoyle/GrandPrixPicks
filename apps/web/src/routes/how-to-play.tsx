@@ -93,13 +93,13 @@ const scoringRows = [
     points: 1,
     title: 'In the actual Top 5',
     description:
-      'Your driver finishes in the Top 5 but is at least two places away.',
+      'Your driver finishes in the Top 5, two or more places from your pick.',
   },
   {
     points: 0,
-    title: 'No scoring match',
+    title: 'Anything else',
     description:
-      'Your driver is outside the Top 5 and is not one position away.',
+      'Your driver finishes outside the Top 5, two or more places from your pick.',
   },
 ] as const;
 
@@ -123,15 +123,15 @@ const sessionRows = [
 const quickSteps = [
   {
     title: 'Rank your Top 5',
-    copy: 'Choose five unique drivers in the order you expect them to finish.',
+    copy: 'Pick five drivers in the order you think they’ll finish.',
   },
   {
     title: 'Make your team-mate picks',
     copy: 'Choose which driver will finish ahead in each team.',
   },
   {
-    title: 'Score and climb',
-    copy: 'Earn points after official results are published and compare your rank.',
+    title: 'Score points',
+    copy: 'Your points go in once the official result is published.',
   },
 ] as const;
 
@@ -173,8 +173,8 @@ function HowToPlayPage() {
         <header>
           <h1 className="night-title">How to play Grand Prix Picks</h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text sm:text-lg">
-            Pick the drivers you think will finish ahead, score points in every
-            session, and climb the leaderboard.
+            Predict the top five for every qualifying, sprint and race session.
+            The closer you are, the more points you score.
           </p>
           {inApp ? null : (
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -214,8 +214,8 @@ function HowToPlayPage() {
             Top 5 scoring
           </h2>
           <p className="gpp-reading-copy mt-3 max-w-2xl text-text">
-            Each of your five picks is judged on its own, up to 25 points a
-            session.
+            Each of your five picks scores on its own. The most you can score in
+            a session is 25 points.
           </p>
 
           <div className="mt-8 grid items-start gap-10 md:grid-cols-2">
@@ -287,9 +287,9 @@ function HowToPlayPage() {
                 Team-mate Head-to-Head
               </h2>
               <p className="gpp-reading-copy mt-3 max-w-xl text-text">
-                After saving your Top 5, choose which driver from each team-mate
-                pairing will finish ahead. Every correct matchup earns 1 point.
-                An incorrect or unscorable matchup earns 0.
+                After you save your Top 5, pick which driver will finish ahead
+                in each team. Each correct pick is worth 1 point. If neither
+                driver starts, nobody scores.
               </p>
             </div>
             <figure className="night-row flex items-center justify-between gap-3 px-4 py-5 sm:px-8">
@@ -322,11 +322,11 @@ function HowToPlayPage() {
 
         <section aria-labelledby="sessions-heading" className={SECTION}>
           <h2 id="sessions-heading" className="gpp-display-h2">
-            Every session is its own game
+            Each session scores separately
           </h2>
           <p className="gpp-reading-copy mt-3 max-w-3xl text-text">
-            Make a separate Top 5 and Head-to-Head prediction for each
-            qualifying, sprint and race session. Practice sessions do not count.
+            Every qualifying, sprint and race session has its own Top 5 and
+            Head-to-Head picks. Practice doesn’t count.
           </p>
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
@@ -374,8 +374,8 @@ function HowToPlayPage() {
               Deadlines
             </h2>
             <p className="gpp-reading-copy mt-2">
-              Each session locks at its scheduled start time. You can revise
-              saved picks until then.
+              Each session locks at its scheduled start time. You can change
+              your picks until then.
             </p>
           </section>
           <section aria-labelledby="privacy-heading">
@@ -383,8 +383,8 @@ function HowToPlayPage() {
               Pick privacy
             </h2>
             <p className="gpp-reading-copy mt-2">
-              Your saved picks remain visible to you. Other players&apos; picks
-              stay hidden until the session locks.
+              Nobody else can see your picks until the session locks, and you
+              can’t see theirs.
             </p>
           </section>
           <section aria-labelledby="leaderboards-heading">
@@ -392,10 +392,10 @@ function HowToPlayPage() {
               Leaderboards
             </h2>
             <p className="gpp-reading-copy mt-2">
-              Compare total scores for a race weekend or the full season, then
-              view everyone or only players you follow.{' '}
+              See scores for one race weekend or the whole season, for everyone
+              or only the players you follow.{' '}
               <Link to="/leaderboard" className={READING_LINK}>
-                Explore the leaderboard
+                View the leaderboard
               </Link>
             </p>
           </section>
@@ -417,34 +417,31 @@ function HowToPlayPage() {
 const QUESTIONS = [
   {
     question: 'Is it free?',
-    answer:
-      'Yes. Making predictions, earning points, and competing on the season leaderboard or in private leagues is free.',
+    answer: 'Yes, all of it, including the leaderboards and private leagues.',
   },
   {
     question: 'Do I need an account?',
     answer:
-      'Yes. A free account is required to save your picks, earn points, and appear on the leaderboard. You can try the picker before signing up.',
+      'Yes, to save your picks. It’s free, and you can try the picker before you sign up.',
   },
   {
     question: 'Is H2H required?',
     answer:
-      'No. Your Top 5 is still valid if you skip H2H, but correct H2H picks add to your Combined score.',
+      'No. You can play with only a Top 5, but each correct H2H pick adds a point to your Combined score.',
   },
   {
     question: 'When are scores available?',
     answer:
-      'Scores appear after official results for the session are published. Corrections are recalculated if results are later amended.',
+      'Once the official result for the session is published. If it changes later, we rescore it.',
   },
   {
     question: 'What about penalties?',
     answer: (
       <>
-        We score the official FIA classification, which is not the same as the
-        starting grid. A driver who qualifies P4 and takes a ten-place grid
-        penalty is still <strong>classified P4 for qualifying</strong>, and
-        starts P14 on Sunday: your qualifying pick scores against the P4.
-        Post-race penalties are the other way round, because they do change the
-        race classification, so those sessions are rescored.{' '}
+        Grid penalties don’t change qualifying results. A driver who qualifies
+        P4 and takes a ten-place grid penalty still counts as P4 for your
+        qualifying picks. A penalty after the race can change the race result,
+        and then we rescore it.{' '}
         <Link to="/results-policy" className={READING_LINK}>
           Read the results policy
         </Link>

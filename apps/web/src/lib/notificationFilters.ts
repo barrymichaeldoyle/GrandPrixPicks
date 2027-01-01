@@ -28,7 +28,7 @@ export const NOTIFICATION_FILTERS: {
   {
     value: 'announcements',
     label: 'Announcements',
-    shortLabel: 'News',
+    shortLabel: 'Updates',
     icon: Megaphone,
   },
   {

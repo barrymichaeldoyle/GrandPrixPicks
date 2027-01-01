@@ -56,13 +56,13 @@ const GUIDE_META: readonly GuideMeta[] = [
   {
     slug: 'f1-points-system-explained',
     publishedAt: '2026-08-03',
-    updatedAt: '2026-08-24',
+    updatedAt: '2027-01-01',
     title: 'The F1 points system explained',
     metaTitle: 'F1 Points System Explained | Grand Prix Picks',
     metaDescription:
       'How Formula 1 championship points work: the scoring positions for a Grand Prix, sprint points, the constructors championship, and how tie-breaks are settled.',
     summary:
-      'How Formula 1 itself awards championship points, and how that differs from the way a prediction game scores you.',
+      'How Formula 1 awards championship points, and how Grand Prix Picks scoring is different.',
     faqs: [
       {
         question: 'How many points is an F1 win worth?',

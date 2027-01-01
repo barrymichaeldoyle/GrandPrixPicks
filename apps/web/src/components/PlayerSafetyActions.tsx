@@ -51,7 +51,7 @@ export function PlayerSafetyActions({
       onDone?.();
       setPending(null);
     } catch (err) {
-      setError(toUserFacingMessage(err, 'That did not go through. Try again.'));
+      setError(toUserFacingMessage(err, 'That didn’t work. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ export function PlayerSafetyActions({
         onClose={() => setPending(null)}
         onConfirm={() => void run(() => block({ userId }))}
         title={`Block ${name}?`}
-        description="You'll unfollow each other and won't see each other's activity. Neither of you can follow the other. They stay on leaderboards."
+        description="You won't be able to follow each other or see each other's activity. You'll still see them on leaderboards."
         confirmLabel="Block"
         loading={loading}
         error={error}

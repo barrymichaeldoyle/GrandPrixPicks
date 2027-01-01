@@ -143,7 +143,7 @@ export function H2HPicksDialog({
               id="h2h-picks-dialog-title"
               className="text-2xl leading-tight font-black"
             >
-              Head to Head
+              Head-to-Head
             </h3>
             <p className="truncate font-bold text-text-soft">{displayName}</p>
           </div>

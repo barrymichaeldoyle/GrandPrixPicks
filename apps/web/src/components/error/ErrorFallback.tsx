@@ -148,9 +148,7 @@ export function ErrorFallback({
               strings read as diagnostics to a player mid-picks. The technical
               detail lives in Sentry and in the dev-only block below. */}
           <p className="gpp-reading-copy mt-4 text-text">
-            Something on our side stopped working.
-            <br />
-            It isn't anything you did.
+            Something went wrong on our side.
           </p>
         </div>
 
@@ -181,7 +179,7 @@ export function ErrorFallback({
           {/* Sentence case, not `gpp-label`: uppercase is reserved for micro
               labels, and a full sentence set in it reads as shouting. */}
           <figcaption className="border-t bg-panel-deep px-4 py-2.5 text-xs text-text-muted">
-            Lando Norris, saying it better than we can.
+            Lando Norris
           </figcaption>
         </figure>
       </div>
@@ -198,12 +196,7 @@ export function ErrorFallback({
           aria-hidden
         />
         <p className="gpp-reading-meta text-text-muted">
-          <span className="font-medium text-text">
-            This has been logged automatically.
-          </span>
-          <br />
-          You don't need to report it. We can already see what went wrong and
-          we're working on a fix.
+          We've been sent the error, so you don't need to report it.
         </p>
       </div>
 
@@ -222,7 +215,7 @@ export function ErrorFallback({
             this is the escape hatch for when retrying keeps failing, not an
             invitation to file a ticket for a one-off. */}
         <Button asChild leftIcon={LifeBuoy} variant="text">
-          <Link to="/support">Still stuck?</Link>
+          <Link to="/support">Contact support</Link>
         </Button>
       </div>
 

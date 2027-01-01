@@ -341,7 +341,7 @@ function NewsApiPage() {
           >
             <div className="min-w-0">
               <h2 id="news-api-story" className={READING_HEADING}>
-                What a story holds
+                What’s in a story
               </h2>
               <dl className="mt-6 space-y-3">
                 {FIELDS.map(([name, meaning]) => (
@@ -461,7 +461,7 @@ function NewsApiPage() {
           Hobby and Commercial plans
         </h2>
         <p className="gpp-reading-copy mt-3 text-text">
-          We’ll send one email, when they open.
+          We’ll email you once, when they open.
         </p>
         <NewsApiWaitlist />
       </section>

@@ -38,11 +38,10 @@ function FollowingPage() {
       <SignInPrompt
         eyebrow="Following"
         title={`Who ${username} follows`}
-        description="Following turns the global table into a race against people you actually know. Sign in to see who this player is watching."
+        description="Sign in to see this list."
         actionLabel="Sign in to see who they follow"
         behind={[
-          'Everyone this player follows',
-          'Follow the same players in one tap',
+          'Follow other players',
           'A leaderboard filtered to people you follow',
           'Their results in your activity feed',
         ]}

@@ -118,7 +118,7 @@ export function ProfileSection({
             </div>
           </div>
 
-          {showUsernameConfirm && <UsernameWarning confirm />}
+          {showUsernameConfirm && <UsernameWarning />}
           {!isUsernameLocked && !showUsernameConfirm && usernameChanged && (
             <UsernameWarning />
           )}
@@ -176,14 +176,13 @@ export function ProfileSection({
   );
 }
 
-function UsernameWarning({ confirm = false }: { confirm?: boolean }) {
+function UsernameWarning() {
   return (
     <div className="flex items-start gap-2 rounded-md bg-warning/10 px-3 py-2.5">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
       <p className="text-sm font-normal text-warning">
-        {confirm
-          ? "Changing your username will break any existing links to your profile. You won't be able to change it again for 90 days."
-          : 'You can only change your username once every 90 days. Your old profile link will stop working.'}
+        Old links to your profile will stop working. You can’t change your
+        username again for 90 days.
       </p>
     </div>
   );

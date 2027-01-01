@@ -378,9 +378,9 @@ export function PredictionForm({
     sessionLockAt !== undefined &&
     now >= sessionLockAt;
   const submissionBlockedMessage = isSessionCurrentlyLocked
-    ? 'This session is already locked. You can still view your picks, but you can’t save changes now.'
+    ? 'This session is locked. You can’t change your picks.'
     : nextPredictionRace !== undefined && !isRaceCurrentlyOpen
-      ? 'Predictions are closed for this race right now. Open the current prediction race instead.'
+      ? 'Picks aren’t open for this race. Go to the next race to make picks.'
       : null;
   const isSubmissionBlocked = submissionBlockedMessage !== null;
 
@@ -795,6 +795,7 @@ export function PredictionForm({
         {restoredDraftAt ? (
           <DraftRestoredNotice
             target={draftNoticeTarget}
+            savedAt={restoredDraftAt}
             onDiscard={handleDiscardDraft}
           />
         ) : null}
@@ -875,8 +876,8 @@ export function PredictionForm({
           title="Leave without saving?"
           description={
             picks.length === 5
-              ? 'Your picks didn’t save. We’ll keep them as a draft on this device, but they won’t count until they save.'
-              : 'A Top 5 saves once it has five drivers. We’ll keep this one as a draft on this device.'
+              ? 'Your picks weren’t saved. We’ll keep them on this device, but they won’t count until you save them.'
+              : 'You need five drivers to save. We’ll keep these on this device.'
           }
           confirmLabel="Leave page"
           initialFocus="cancel"

@@ -652,7 +652,7 @@ export function LandingPicks({
         open={top5OverlayOpen}
         onClose={closeTop5Overlay}
         title="Your Top 5"
-        subtitle="Applies to every session this weekend"
+        subtitle="For every session this weekend"
       >
         {/* The overlay body has no mobile bottom padding (see
             PicksFocusOverlay); this form has no sticky bar of its own. */}
@@ -720,9 +720,7 @@ function PredictionCardIntro({
           Saying the ask twice, once as prose and once as the action, made the
           moment feel like two requests instead of one. */}
       <p className="gpp-display-h2 text-center">
-        {includesTopFive
-          ? 'Your prediction is ready.'
-          : 'All team-mate picks made.'}
+        {includesTopFive ? 'Your picks are ready' : 'All team-mate picks made'}
       </p>
 
       {includesTopFive ? (

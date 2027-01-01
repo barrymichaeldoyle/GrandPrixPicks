@@ -6,6 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { formatPts } from '@/lib/points';
 import { PlayerHelmet } from '@/components/night/PlayerHelmet';
 import { Button } from '@/components/Button/Button';
 import { RaceFlag } from '@/components/RaceFlag';
@@ -94,7 +95,7 @@ export function DashboardSeasonCard({
                   <span className="text-text-muted">
                     {bestWeekend.rank !== null
                       ? `P${bestWeekend.rank} of ${bestWeekend.players}`
-                      : `${bestWeekend.points} pts`}
+                      : formatPts(bestWeekend.points)}
                   </span>
                 </Link>
               </Fact>

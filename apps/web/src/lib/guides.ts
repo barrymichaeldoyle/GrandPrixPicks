@@ -135,7 +135,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'Grand Prix points',
         paragraphs: [
-          'The top ten finishers score in a Formula 1 Grand Prix. The scale rewards winning far more than a solid points finish: first place alone is worth seven more points than second, which is a bigger step than any other on the scale.',
+          'The top ten finishers score in a Formula 1 Grand Prix. A win is worth seven points more than second place, the biggest step on the scale.',
         ],
         table: {
           columns: ['Position', 'Points'],
@@ -156,9 +156,8 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'Sprint points',
         paragraphs: [
-          'Sprints award a smaller set of points to the leading finishers, on a much shallower scale than a Grand Prix. The intent is to make the sprint worth contesting without letting it distort the championship, so winning a sprint is worth meaningfully less than winning a Grand Prix.',
-          'Only the top eight score, rather than the top ten, and the gap between winning and finishing second is a single point rather than seven.',
-          'Sprint points count towards both championships in exactly the same way as Grand Prix points. They are simply added to the total.',
+          'Only the top eight score in a sprint. The winner gets 8 points, and each place after that is worth one point less.',
+          'Sprint points count towards both championships, added to the Grand Prix points.',
         ],
         table: {
           columns: ['Position', 'Points'],
@@ -177,22 +176,21 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         heading: 'Two championships, one set of results',
         paragraphs: [
-          'Every point a driver scores counts twice: once towards the drivers’ championship, and once towards their team’s constructors’ total. A team’s constructors’ score is the sum of what both of its drivers score, which is why a team with two consistently strong drivers can out-score a team with one exceptional driver and one struggling one.',
-          'This is also why teams sometimes make decisions that look strange from a single driver’s perspective. Protecting a constructors’ position is worth real money in prize distribution, and it can outweigh an individual driver’s interest late in a season.',
+          'Every point a driver scores counts twice: once in the drivers’ championship and once in the constructors’ championship, where a team’s total is what its two cars score. A team with two strong drivers can beat a team with one great driver and one who is struggling.',
+          'Prize money depends on the constructors’ championship, so late in a season a team may put its own position ahead of one driver’s.',
         ],
       },
       {
         heading: 'Ties and classification',
         paragraphs: [
           'When two drivers finish a season on the same number of points, the tie is broken by countback: whoever has more wins takes the higher position. If they are still level, it goes to the count of second places, then third, and so on until the tie resolves.',
-          'A driver must also be classified to score. In practice that means completing enough of the race distance, so a car that retires very late can still be classified and can still score, while an early retirement cannot.',
+          'A driver must also be classified to score, which means completing enough of the race distance. A car that retires in the last few laps can still be classified and score.',
         ],
       },
       {
         heading: 'How this differs from predicting',
         paragraphs: [
-          'It is worth being clear that Formula 1 championship points and Grand Prix Picks points are entirely separate systems. F1 rewards where a driver finishes. A prediction game rewards how accurately you called it.',
-          'That distinction matters when you are choosing picks. Backing the championship leader in every slot is not a strategy, because you are not scored on how good your drivers are. You are scored on how close your predicted order is to the real one, which means the interesting decisions are almost always in positions three to five rather than at the front.',
+          'Grand Prix Picks points are separate from championship points. You score for how close your predicted order is to the official result: 5 points for the exact position, 3 for one place out and 1 for a driver elsewhere in the top five.',
         ],
       },
     ],
@@ -206,7 +204,7 @@ const GUIDE_BODIES: Record<string, GuideBody> = {
       {
         to: '/leaderboard',
         label: 'Prediction leaderboard',
-        detail: 'How players are scoring, which is a different table entirely.',
+        detail: 'How Grand Prix Picks players are scoring this season.',
       },
     ],
   },

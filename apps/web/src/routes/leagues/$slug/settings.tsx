@@ -45,8 +45,8 @@ export const Route = createFileRoute('/leagues/$slug/settings')({
   head: ({ loaderData, params }) => {
     const league = loaderData?.league;
     const title = league
-      ? `${league.name} Settings | Grand Prix Picks`
-      : 'League Settings | Grand Prix Picks';
+      ? `${league.name} settings | Grand Prix Picks`
+      : 'League settings | Grand Prix Picks';
     const description = league
       ? `Manage settings for ${league.name}.`
       : 'Manage league settings.';
@@ -239,9 +239,7 @@ function AdminGeneralSettings({ league }: { league: League }) {
             )}
             {isPublic ? 'Public' : 'Private'}
           </p>
-          <p className="mt-1 text-sm text-text-muted">
-            Set when the league is created. It cannot be changed.
-          </p>
+          <p className="mt-1 text-sm text-text-muted">You can’t change this.</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -543,8 +541,7 @@ function DangerZone({
           <div>
             <p className="font-black">You&apos;re the only admin</p>
             <p className="mt-1 text-text-soft">
-              To leave without deleting the league, make another member an admin
-              in Members above.
+              To leave, first make another member an admin.
             </p>
           </div>
         ) : (
@@ -572,7 +569,7 @@ function DangerZone({
                   placeholder={league.slug}
                   className="night-input min-h-11 w-full px-3 py-2"
                   disabled={isDeleting}
-                  aria-label="Type league slug to confirm deletion"
+                  aria-label="Type the league link name to confirm"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -694,7 +691,7 @@ function EditLeagueForm({
       </div>
       <div>
         <label htmlFor="edit-league-slug" className="mb-1.5 block font-black">
-          Slug
+          Link
         </label>
         <div className="flex items-center gap-2">
           <input
@@ -783,10 +780,7 @@ function LeaveButton({ leagueId }: { leagueId: Id<'leagues'> }) {
   if (showConfirm) {
     return (
       <div>
-        <p className="mb-3">
-          Are you sure you want to leave this league? You can rejoin later if
-          invited.
-        </p>
+        <p className="mb-3">Leave this league?</p>
         {error && <p className="mb-2 font-bold text-error">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -812,9 +806,7 @@ function LeaveButton({ leagueId }: { leagueId: Id<'leagues'> }) {
 
   return (
     <div>
-      <p className="mb-3 text-text-soft">
-        You can rejoin with the link if the league is still open.
-      </p>
+      <p className="mb-3 text-text-soft">You can rejoin with the link.</p>
       <Button
         size="sm"
         variant="danger"
@@ -832,7 +824,7 @@ function LeagueSettingsSignInPrompt() {
     <SignInPrompt
       eyebrow="League settings"
       title="Only admins can change a league"
-      description="Sign in as an admin of this league to edit its details, manage who is in it, and control how people join."
+      description="Sign in if you’re an admin of this league."
       actionLabel="Sign in to manage this league"
       behind={[
         'League name and description',

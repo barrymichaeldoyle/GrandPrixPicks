@@ -1,4 +1,5 @@
 import { api } from '@convex-generated/api';
+import { errorMessageText } from '@grandprixpicks/shared/userFacingError';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
 import { useQuery } from '@/integrations/convex/query';
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/leagues/create')({
   component: CreateLeaguePage,
   head: () =>
     pageMeta({
-      title: 'Create a League | Grand Prix Picks',
+      title: 'Create a league | Grand Prix Picks',
       description: `Create a private or public league for the ${CURRENT_SEASON} Grand Prix Picks season.`,
       path: '/leagues/create',
       // A signed-in form, nothing for a crawler to land on.
@@ -38,13 +39,13 @@ function CreateLeaguePage() {
     return (
       <SignInPrompt
         eyebrow="Leagues"
-        title="Run the championship with your own people"
-        description="A private league scores the same picks against a table of only the people you invite."
+        title="Create a league"
+        description="Play against your friends with the picks you already make."
         actionLabel="Sign in to create a league"
         behind={[
-          'Create a league with a shareable join link',
-          'A members-only table for every session',
-          'Your league\u2019s own activity feed',
+          'A link to share',
+          'League standings',
+          'League feed',
           'Admin controls for members and access',
         ]}
       />
@@ -143,15 +144,14 @@ function CreateLeagueContent() {
         has_password: visibility === 'private' && Boolean(password),
       });
       if (
-        err instanceof Error &&
-        err.message.includes(
+        errorMessageText(err).includes(
           'maximum number of private leagues you can create',
         ) &&
         typeof privateCreateLimit === 'number' &&
         Number.isFinite(privateCreateLimit)
       ) {
         setError(
-          `You are at the ${privateCreateLimit}-league creation limit for ${season}.`,
+          `You can only create ${privateCreateLimit} private leagues a season.`,
         );
         return;
       }
@@ -171,10 +171,7 @@ function CreateLeagueContent() {
         <div className="mx-auto max-w-3xl px-4 py-6">
           <div className="night-panel p-8 text-center">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-accent" />
-            <h2 className="mb-1 text-2xl font-black">League created</h2>
-            <p className="text-sm text-text-muted">
-              Redirecting you to your new league...
-            </p>
+            <h2 className="text-2xl font-black">League created</h2>
           </div>
         </div>
       </div>
@@ -184,17 +181,14 @@ function CreateLeagueContent() {
   return (
     <div className="min-h-full">
       <div className="mx-auto max-w-3xl px-4 py-6">
-        <PageHeader
-          title="Create a league"
-          subtitle={`Set up a league for the ${season} season and invite friends.`}
-        />
+        <PageHeader title="Create a league" subtitle={`${season} season`} />
 
         <div className="reveal-up reveal-delay-1 night-panel mb-6 p-4 sm:p-6">
           {privateCreateLimitReached && visibility === 'private' ? (
             <div className="mb-4">
               <p className="font-bold text-warning">
-                You&apos;ve reached the private league creation limit for{' '}
-                {season}.
+                You can only create {privateCreateLimit} private leagues a
+                season.
               </p>
             </div>
           ) : null}
@@ -258,7 +252,7 @@ function CreateLeagueContent() {
                   id="league-slug-status"
                   className="mt-0.5 text-sm text-error"
                 >
-                  Slug must be at least 3 characters.
+                  Use at least 3 characters.
                 </p>
               ) : (
                 <p
@@ -281,7 +275,7 @@ function CreateLeagueContent() {
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="A league for F1 fans"
+
                 maxLength={200}
                 autoCapitalize="sentences"
                 className="night-input min-h-12 w-full px-3 py-2"
@@ -319,13 +313,12 @@ function CreateLeagueContent() {
                 </Button>
               </div>
               <p className="mt-1.5 text-sm text-text-muted">
-                Private leagues are invite-only. Public leagues can appear in
-                the league directory and on member profiles; they cannot have a
-                password.
+                Only people with the link can join a private league. Anyone can
+                find and join a public one. You can’t change this later.
               </p>
               {publicCreateLimitReached ? (
                 <p className="mt-1.5 text-sm text-text-muted">
-                  You already run a public league. You can run one a season.
+                  You can only create one public league a season.
                 </p>
               ) : null}
             </div>
@@ -342,13 +335,10 @@ function CreateLeagueContent() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Leave empty for open league"
+
                   maxLength={50}
                   className="night-input min-h-12 w-full px-3 py-2"
                 />
-                <p className="mt-1.5 text-sm text-text-muted">
-                  If set, users will need this password to join your league.
-                </p>
               </div>
             )}
 

@@ -183,7 +183,7 @@ From a player's perspective, each supported session moves through:
 2. **Open:** picks can be created or changed.
 3. **Locked:** the scheduled session start has been reached; picks cannot be
    created or changed.
-4. **Awaiting results:** picks are locked but results have not been published.
+4. **Waiting for results:** picks are locked but results have not been published.
 5. **Scored:** official results have been published and prediction scores are
    available.
 6. **Amended:** previously published results or scores have been corrected.

@@ -9,7 +9,7 @@ equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 | Field             | Value                                                    | Limit |
 | ----------------- | -------------------------------------------------------- | ----- |
 | App name          | `Grand Prix Picks`                                       | 30    |
-| Short description | `Pick your F1 top five for every session. Free to play.` | 80    |
+| Short description | `Predict the F1 top five for every session and call the team-mate duels.` | 80    |
 | Category          | Sports                                                   |       |
 | App or game       | App                                                      |       |
 | Free or paid      | Free                                                     |       |
@@ -20,7 +20,7 @@ equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 Full description: use the App Store one in `STORE.md` unchanged. It is under
 Play's 4000 characters and names nothing that is only on iOS.
 
-The art is in `store-screenshots/play/`: opaque PNGs, in the look the app has
+The art is in `store-screenshots/play/`, in the look the app has
 had since January 2027. Play Console still holds the December set.
 
 - `icon-512.png`: `node apps/web/scripts/render-logo-png.mjs`, which draws the
@@ -28,8 +28,9 @@ had since January 2027. Play Console still holds the December set.
 - `feature-graphic.png` (1024 x 500):
   `pnpm --filter @grandprixpicks/web render-play-graphic`, then strip its alpha
   channel with `scripts/prepare-store-screenshots.swift`. Play refuses one.
-- `phone/` (1080 x 1920), `tablet-7/` (1200 x 1920) and `tablet-10/`
-  (1600 x 2560): six screenshots each.
+- `phone/` and `tablet-7/` (1080 x 1920) and `tablet-10/` (1440 x 2560): five
+  screenshots each, all 9:16, drawn from the captures in
+  `store-screenshots/raw/` by `node scripts/compose-store-screenshots.mjs`.
 
 **The screenshots are staged.** They were taken on 2027-01-01 from a release
 build on the dev backend. Every player on the leaderboard is made up, and the
@@ -97,10 +98,10 @@ a draft on 2026-12-23.
 In order. "Agent" steps still need Barry's go-ahead, because they spend EAS
 builds or reach players.
 
-1. **Agent:** set `version` in `app.json` to `1.4.0`, merge
-   `android-readiness` into `main` and push. The branch changes native config, so
-   from then on updates over the air stop reaching the iOS 1.3.0 build: cut the
-   iOS store build from the same commit.
+1. **Agent:** merge `android-readiness` (already at version 1.4.0) into
+   `main` and push. The branch changes native config, so from then on updates
+   over the air from `main` reach neither iOS 1.2.0 nor 1.3.0: cut the iOS store
+   build from the same commit.
 2. **Agent:** `eas build --profile production --platform android`, then
    `eas submit --profile production --platform android`, which puts a draft on
    internal testing.

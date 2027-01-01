@@ -6,17 +6,17 @@ import { getStoredJson, setStoredJson } from '../lib/storage';
 const REVIEW_KEY = 'review.requestedAfterScoredWeekend';
 
 /**
- * Asks for an App Store rating the first time the user sees a fully scored
- * weekend — the emotional high point of the loop. Fires at most once per
+ * Asks for a store rating the first time a player sees a weekend they picked
+ * for fully scored: the emotional high point of the loop. Fires at most once per
  * install (iOS additionally rate-limits the actual dialog).
  */
 export function useRequestReviewAfterScoredWeekend(
-  weekendFullyScored: boolean,
+  playedWeekendFullyScored: boolean,
 ) {
   const attemptedRef = useRef(false);
 
   useEffect(() => {
-    if (!weekendFullyScored || attemptedRef.current) {
+    if (!playedWeekendFullyScored || attemptedRef.current) {
       return;
     }
     attemptedRef.current = true;
@@ -29,5 +29,5 @@ export function useRequestReviewAfterScoredWeekend(
         await StoreReview.requestReview();
       }
     })();
-  }, [weekendFullyScored]);
+  }, [playedWeekendFullyScored]);
 }

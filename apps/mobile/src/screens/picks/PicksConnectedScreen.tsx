@@ -182,7 +182,11 @@ function PredictForRace({
 
   const weekendFullyScored =
     capabilities.length > 0 && capabilities.every((c) => c.hasResult);
-  useRequestReviewAfterScoredWeekend(weekendFullyScored);
+  // Only someone who played the weekend: the prompt is spent once per install.
+  const playedWeekend = Object.values(
+    weekendPredictions?.predictions ?? {},
+  ).some((picks) => (picks?.length ?? 0) > 0);
+  useRequestReviewAfterScoredWeekend(weekendFullyScored && playedWeekend);
   // Server capabilities are the authority on writability; the device clock
   // only advances the locked state between query refreshes (a Convex query
   // re-runs on data changes, not on the passage of time).

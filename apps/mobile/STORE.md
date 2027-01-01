@@ -20,11 +20,11 @@ search results, so both are written to survive that rather than to fit exactly.
 
 | Field              | Value                                                   | Limit        |
 | ------------------ | ------------------------------------------------------- | ------------ |
-| App Name           | `Grand Prix Picks`                                      | 30 (16 used) |
-| Subtitle           | `Predict every F1 weekend`                              | 30 (24 used) |
+| App Name           | `Grand Prix Picks: Predictions` | 30 (29 used) |
+| Subtitle           | `F1 top 5 every race weekend` | 30 (27 used) |
 | Primary category   | Sports                                                  |              |
 | Secondary category | Entertainment                                           |              |
-| Copyright          | `2026 Barry Michael Doyle Software Solutions (Pty) Ltd` |              |
+| Copyright          | `2027 Barry Michael Doyle Software Solutions (Pty) Ltd` |              |
 | Support URL        | `https://grandprixpicks.com/support`                    | verified 200 |
 | Marketing URL      | `https://grandprixpicks.com`                            |              |
 | Privacy Policy URL | `https://grandprixpicks.com/privacy`                    | verified 200 |
@@ -40,57 +40,69 @@ the launch listing or its current advertising/privacy declarations.
 ### Keywords (100 characters)
 
 ```
-f1,formula 1,racing,motorsport,prediction,predictor,fantasy,qualifying,sprint,pickem,tipping,game
+formula,motorsport,racing,predictor,fantasy,qualifying,sprint,pickem,tipping,teammate,duel,results
 ```
 
-97 characters. Deliberately excludes "grand", "prix" and "picks": the app name
-is already indexed, and repeating it wastes the field. "league" is omitted
-because private leagues are managed on the website, not in the app. Comma
-separated with no spaces, because spaces count.
+98 characters. Apple combines the name, subtitle and keywords, so no word appears
+in two of them. "Predictions" is in the name because we ranked nowhere for "f1
+predictions" in the US, GB, AU or ZA on 2026-12-31, while rivals with the phrase in
+their name and almost no ratings did. F1 stays out of the name: it is a trademark,
+and Apple's rule 2.3.7 bars packing metadata with them. "league" is omitted because
+private leagues are managed on the website. No spaces, because they count.
 
 ### Promotional text (170 characters)
 
 Editable without review, so use it for the current round.
 
 ```
-Get your Top 5 in before qualifying locks, pick the winner of each team-mate duel, and see where you rank after every session.
+Season picks are open. Pick your 2027 championship top five and a winner for every team-mate pair before testing starts on 24 February.
 ```
 
 ## Description
 
 ```
-Grand Prix Picks is a free prediction game for every Formula 1 weekend. Pick the top five for qualifying, the sprint and the race, and see how you rank against everyone else.
+Pick the top five for every Formula 1 session, from qualifying to the race. Then see how close you got.
 
 How it works
 
-Rank the top five for each session. Then call every team-mate duel: which of the two drivers in each team finishes ahead.
+Put five drivers in order. Then pick a winner in each team-mate duel.
 
-Five points for a driver in exactly the right position. Three for one place out. One for a driver who finished in the top five but further from your pick. A perfect session is 25 points.
+Right place: 5 points
+One place out: 3 points
+In the top five, but further out: 1 point
+Each duel you get right: 1 point
 
-Each session locks at its own start time. A sprint weekend gives you four sessions to score in, and a bad Saturday doesn't cost you Sunday.
+Each session locks when it starts, so you can still change your race picks after qualifying.
 
-Play with others
+Your season
 
-Climb the season and weekend leaderboards. Follow other players and see their picks once a session locks. Private leagues are on grandprixpicks.com.
+Before testing, pick the top five in the championship and a winner for every team-mate pair.
 
-Scored on the official result
+Choose your helmet and car colours, then follow your car up the standings. You can follow other players and see their picks once a session locks.
 
-Scores use the official FIA classification. If the stewards apply a penalty after the flag, your score changes with it.
+Scores use the official result. If a penalty changes it, your score changes too.
 
-Free to play
+No betting and no prizes. Private leagues are on our website, grandprixpicks.com.
 
-No wagering, no entry fees, no prizes.
-
-Grand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1 and related marks are trade marks of Formula One Licensing B.V.
+Grand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.
 ```
 
-## What's New (next version, not yet numbered)
-
-Lines waiting for the release after 1.1.1. Move them into that version's
-section and `store.config.json` when it is numbered.
+## What's New (version 1.4.0)
 
 ```
-Your feed now shows the picks of players near you on the season leaderboard, with a Follow button on each.
+The app has a new look, with helmets, cars and a floodlit track.
+
+Choose your helmet and car colours in Settings. Your car moves along the standings as you score.
+
+Also new:
+- Make your season picks before you create an account. They save when you sign in.
+- See the points for each pick.
+- Rank a race weekend by one session.
+- Change your username in Settings.
+- Open follower and following lists from a profile.
+- Filter notifications by type.
+- Sign in with a code sent to your email.
+- Bigger layouts on iPad and iPhone Duo.
 ```
 
 ## What's New (version 1.1.1)
@@ -193,6 +205,18 @@ for tracking, so the app needs no ATT prompt.
 | Performance Data (Sentry)     | App Functionality | Yes    | No       |
 
 ## Screenshots
+
+**Current set, 1.4.0.** `node scripts/compose-store-screenshots.mjs` draws every
+store image from the plain captures in `store-screenshots/raw/`. To change one,
+replace its capture or its caption and run it again. The captures use the dev
+backend, so every player in them is invented. Never use real players' names or
+photos: the sets uploaded before 1.4.0 did. The `manifest.json` files list those
+older uploads, not the images beside them.
+
+iPhone Duo has its own class (1398 x 2034 outer, 2007 x 2853 inner), expected to be
+required from April 2027. Capturing it needs Xcode 27.
+
+The notes below are how the older sets were made.
 
 As checked on 2026-10-15, Apple's required iPhone set is **Dynamic Island
 medium display** (1206 × 2622 or 1179 × 2556). Capture on an iPhone 17 Pro
@@ -314,7 +338,7 @@ Suggested order, because the first two are what people actually see in search:
    colours. This is the product; lead with it.
 2. **The weekend.** Session tabs with a countdown to the next lock.
 3. **Team-mate picks.** The H2H grid, part answered.
-4. **Leaderboard.** Season standings with a few real names.
+4. **Leaderboard.** Season standings with invented names.
 5. **The feed.** Activity from the players you follow.
 
 Leagues are deliberately absent from this list. There is no league screen

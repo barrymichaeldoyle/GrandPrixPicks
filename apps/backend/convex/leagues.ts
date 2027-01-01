@@ -64,14 +64,14 @@ function requireLeagueCounts(league: Doc<'leagues'>): {
 function validateSlug(slug: string): string {
   const trimmed = slug.trim().toLowerCase();
   if (trimmed.length < 3 || trimmed.length > 30) {
-    throw new Error('Slug must be between 3 and 30 characters');
+    throw new ConvexError('League links need 3 to 30 characters.');
   }
   if (RESERVED_LEAGUE_SLUGS.has(trimmed)) {
-    throw new Error('This slug is reserved');
+    throw new ConvexError('That link is reserved. Try another.');
   }
   if (!SLUG_REGEX.test(trimmed)) {
-    throw new Error(
-      'Slug can only contain lowercase letters, numbers, and hyphens (no leading/trailing hyphens)',
+    throw new ConvexError(
+      'Use lowercase letters, numbers and hyphens, with no hyphen at either end.',
     );
   }
   return trimmed;
@@ -547,7 +547,7 @@ export const createLeague = mutation({
 
     const name = args.name.trim();
     if (name.length < 1 || name.length > 50) {
-      throw new Error('League name must be between 1 and 50 characters');
+      throw new ConvexError('League names need 1 to 50 characters.');
     }
 
     const slug = validateSlug(args.slug);
@@ -558,12 +558,12 @@ export const createLeague = mutation({
       .withIndex('by_slug', (q) => q.eq('slug', slug))
       .unique();
     if (existing) {
-      throw new Error('This slug is already taken');
+      throw new ConvexError('That link is taken. Try another.');
     }
 
     const description = args.description?.trim();
     if (description && description.length > 200) {
-      throw new Error('Description must be 200 characters or less');
+      throw new ConvexError('Keep the description to 200 characters.');
     }
 
     const plainPassword =
@@ -600,16 +600,16 @@ export const createLeague = mutation({
     });
 
     if (visibility === 'private' && createLimitReached) {
-      throw new Error(
-        'You have reached the maximum number of private leagues you can create.',
+      throw new ConvexError(
+        `${limits.maxPrivateLeaguesCreated} is the maximum number of private leagues you can create this season.`,
       );
     }
 
     if (visibility === 'public' && createLimitReached) {
-      throw new Error(
+      throw new ConvexError(
         limits.maxPublicLeaguesCreated === 1
           ? 'You already have a public league this season.'
-          : 'You have reached the maximum number of public leagues you can create.',
+          : `You’ve created ${limits.maxPublicLeaguesCreated} public leagues, the most you can have this season.`,
       );
     }
 
@@ -648,7 +648,7 @@ export const joinLeague = mutation({
 
     const league = await ctx.db.get(args.leagueId);
     if (!league) {
-      throw new Error('League not found');
+      throw new ConvexError('This league no longer exists.');
     }
 
     const season = league.season;
@@ -728,7 +728,7 @@ export const joinLeague = mutation({
       .withIndex('by_league', (q) => q.eq('leagueId', league._id))
       .take(MAX_LEAGUE_MEMBERS + 1);
     if (currentMembers.length >= MAX_LEAGUE_MEMBERS) {
-      throw new Error('This league has reached the maximum number of members');
+      throw new ConvexError('This league is full.');
     }
 
     // Count existing memberships by visibility for this season.
@@ -766,8 +766,8 @@ export const joinLeague = mutation({
       league.visibility === 'private' &&
       privateJoined >= limits.maxPrivateLeaguesJoined
     ) {
-      throw new Error(
-        'You have reached the maximum number of private leagues you can join.',
+      throw new ConvexError(
+        `You’ve used all ${limits.maxPrivateLeaguesJoined} private league spots. Leave one to join another.`,
       );
     }
 
@@ -775,8 +775,8 @@ export const joinLeague = mutation({
       league.visibility === 'public' &&
       publicJoined >= limits.maxPublicLeaguesJoined
     ) {
-      throw new Error(
-        'You have reached the maximum number of public leagues you can join.',
+      throw new ConvexError(
+        `You’ve used all ${limits.maxPublicLeaguesJoined} public league spots. Leave one to join another.`,
       );
     }
 
@@ -813,7 +813,7 @@ export const leaveLeague = mutation({
       )
       .unique();
     if (!membership) {
-      throw new Error('Not a member of this league');
+      throw new ConvexError('You’re not in this league.');
     }
 
     // The viewer's family players leave with them: they are only in the
@@ -881,7 +881,7 @@ export const updateLeague = mutation({
 
     const league = await ctx.db.get(args.leagueId);
     if (!league) {
-      throw new Error('League not found');
+      throw new ConvexError('This league no longer exists.');
     }
 
     const patch: Record<string, unknown> = { updatedAt: Date.now() };
@@ -889,7 +889,7 @@ export const updateLeague = mutation({
     if (args.name !== undefined) {
       const name = args.name.trim();
       if (name.length < 1 || name.length > 50) {
-        throw new Error('League name must be between 1 and 50 characters');
+        throw new ConvexError('League names need 1 to 50 characters.');
       }
       patch.name = name;
     }
@@ -902,7 +902,7 @@ export const updateLeague = mutation({
           .withIndex('by_slug', (q) => q.eq('slug', slug))
           .unique();
         if (existing) {
-          throw new Error('This slug is already taken');
+          throw new ConvexError('That link is taken. Try another.');
         }
         patch.slug = slug;
       }
@@ -911,7 +911,7 @@ export const updateLeague = mutation({
     if (args.description !== undefined) {
       const description = args.description.trim();
       if (description.length > 200) {
-        throw new Error('Description must be 200 characters or less');
+        throw new ConvexError('Keep the description to 200 characters.');
       }
       patch.description = description || undefined;
     }
@@ -935,7 +935,7 @@ export const setPassword = mutation({
 
     const league = await ctx.db.get(args.leagueId);
     if (!league) {
-      throw new Error('League not found');
+      throw new ConvexError('This league no longer exists.');
     }
     if (league.visibility === 'public') {
       throw new Error('Public leagues cannot have a password');
@@ -943,7 +943,7 @@ export const setPassword = mutation({
 
     const trimmed = args.password.trim();
     if (trimmed.length < 1 || trimmed.length > 50) {
-      throw new Error('Password must be between 1 and 50 characters');
+      throw new ConvexError('Passwords need 1 to 50 characters.');
     }
 
     await ctx.db.patch(args.leagueId, {
@@ -1052,7 +1052,9 @@ export const removeMember = mutation({
     await requireLeagueAdmin(ctx, args.leagueId, viewer._id);
 
     if (args.userId === viewer._id) {
-      throw new ConvexError('Cannot remove yourself. Use leave instead.');
+      throw new ConvexError(
+        'You can’t remove yourself. Leave the league instead.',
+      );
     }
     await requireNotCreator(ctx, args.leagueId, args.userId, viewer._id);
 
@@ -1089,7 +1091,7 @@ export const deleteLeague = mutation({
     await requireLeagueAdmin(ctx, args.leagueId, viewer._id);
     const league = await ctx.db.get(args.leagueId);
     if (!league) {
-      throw new ConvexError('League not found');
+      throw new ConvexError('This league no longer exists.');
     }
     if (!(await canDeleteLeague(ctx, league, viewer._id))) {
       throw new ConvexError('Only the league creator can delete it.');

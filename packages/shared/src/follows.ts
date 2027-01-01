@@ -31,7 +31,8 @@ export function reasonText(user: FollowSuggestionReason): string {
       return `Followed by ${mutualFollowerCount} ${mutualFollowerCount === 1 ? 'player' : 'players'} you follow`;
     }
     if (unnamed > 0) {
-      return `Followed by ${named[0]} and ${mutualFollowerCount - 1} others you follow`;
+      const others = mutualFollowerCount - 1;
+      return `Followed by ${named[0]} and ${others} ${others === 1 ? 'other' : 'others'} you follow`;
     }
     if (named.length === 1) {
       return `Followed by ${named[0]}`;

@@ -62,7 +62,7 @@ judgement, so the app posts it itself: `apps/backend/convex/socialPosts.ts`
 scans published results every five minutes and schedules one post per race
 and session through Buffer, ten minutes out. The classification card
 (`/og/results`) is the image, the podium is the text ("United States GP
-qualifying: Verstappen on pole, Leclerc second, Norris third."), the race
+qualifying: Verstappen was fastest, with Leclerc second and Norris third."), the race
 page is a reply. The `socialPosts` row is the double-post guard. A result
 amended while the post is still queued cancels it and posts the corrected
 classification; a result amended after the post went out is left alone.

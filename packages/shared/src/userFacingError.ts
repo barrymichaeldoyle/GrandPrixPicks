@@ -53,7 +53,7 @@ export function userFacingErrorFromMessage(
   if (message.includes('All sessions are locked for this race')) {
     return {
       message:
-        "All sessions for this race are already locked. You can't change predictions now.",
+        "Every session this weekend is locked. You can't change picks now.",
       isGenericFallback: false,
     };
   }
@@ -61,7 +61,7 @@ export function userFacingErrorFromMessage(
     message.includes('Predictions are only open for the next upcoming race')
   ) {
     return {
-      message: 'Predictions are only open for the next upcoming race.',
+      message: 'Picks are only open for the next race.',
       isGenericFallback: false,
     };
   }

@@ -24,10 +24,10 @@ const entries = [
 describe('results post copy', () => {
   it('reads the podium in plain words per session', () => {
     expect(resultsPostText('Singapore Grand Prix', 'quali', entries)).toBe(
-      'Singapore GP qualifying: Verstappen on pole, Leclerc second, Norris third.',
+      'Singapore GP qualifying: Verstappen was fastest, with Leclerc second and Norris third.',
     );
     expect(resultsPostText('Singapore Grand Prix', 'race', entries)).toBe(
-      'Singapore GP race: Verstappen wins from Leclerc and Norris.',
+      'Singapore GP race: Verstappen won, with Leclerc second and Norris third.',
     );
   });
 
@@ -38,7 +38,7 @@ describe('results post copy', () => {
         : { ...entry, status: null },
     );
     expect(resultsPostText('Monaco Grand Prix', 'sprint', dnfSecond)).toBe(
-      'Monaco GP sprint: Verstappen wins from Norris and Hamilton.',
+      'Monaco GP sprint: Verstappen won, with Norris second and Hamilton third.',
     );
     expect(() =>
       resultsPostText('Monaco Grand Prix', 'race', entries.slice(0, 2)),
@@ -68,7 +68,7 @@ describe('standings and consensus copy', () => {
       { position: 3, code: 'VER', name: 'Max Verstappen', points: 240 },
     ];
     expect(standingsPostText('United States Grand Prix', table, 5)).toBe(
-      "Drivers' championship after the United States GP: Antonelli leads Russell by 102. 5 rounds left.",
+      "Drivers' championship after the United States GP: Antonelli leads Russell by 102 points. 5 rounds left.",
     );
     expect(
       standingsPostText(
@@ -77,7 +77,7 @@ describe('standings and consensus copy', () => {
         0,
       ),
     ).toBe(
-      "Drivers' championship after the Abu Dhabi GP: Antonelli and Russell are level on 356. That is the season.",
+      "Drivers' championship after the Abu Dhabi GP: Antonelli and Russell are level on 356. That was the final round.",
     );
     expect(() => standingsPostText('X Grand Prix', [table[0]], 1)).toThrow(
       /two drivers/,
@@ -93,11 +93,11 @@ describe('standings and consensus copy', () => {
     expect(
       consensusPostText('United States Grand Prix', 'quali', 41, picks),
     ).toBe(
-      'United States GP qualifying: 41 players locked in. Verstappen is the pick for pole (62%), then Leclerc and Norris.',
+      'United States GP qualifying: 41 players made picks. Put together, they have Verstappen first, Leclerc second and Norris third. 62% have Verstappen in their Top 5.',
     );
     expect(
       consensusPostText('United States Grand Prix', 'race', 41, picks),
-    ).toMatch(/the pick for the win/);
+    ).toMatch(/^United States GP race: 41 players made picks\./);
   });
 });
 

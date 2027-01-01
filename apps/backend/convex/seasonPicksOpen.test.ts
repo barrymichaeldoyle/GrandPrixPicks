@@ -320,7 +320,7 @@ describe('season picks copy', () => {
         'Europe/London',
       ),
     ).toBe(
-      "2027 season picks open in December: the championship Top 5 and every team-mate battle, until testing starts on 24 February. We'll email you when they open.",
+      "2027 season picks open in December. Pick the championship Top 5 and the winner of every team-mate battle before testing starts on 24 February. We'll email you when they open.",
     );
   });
 });

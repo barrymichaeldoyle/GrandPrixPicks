@@ -46,7 +46,7 @@ export function seasonRecapCampaignKey(season: number): string {
 export function seasonRecapCopy(season: number) {
   return {
     title: `Your ${season} season recap is ready`,
-    body: 'Your points, rank, best weekend and most-backed driver, in one place.',
+    body: 'See your points, rank and best weekend.',
   };
 }
 

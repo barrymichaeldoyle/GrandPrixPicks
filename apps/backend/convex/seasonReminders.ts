@@ -53,7 +53,7 @@ export const join = mutation({
       ? await limiter.limit(ctx, 'seasonReminder')
       : perEmail;
     if (!overall.ok) {
-      throw new ConvexError('Too many requests. Wait, then try again.');
+      throw new ConvexError('Too many requests. Try again in an hour.');
     }
 
     // Between seasons the current season is the one that just finished, so

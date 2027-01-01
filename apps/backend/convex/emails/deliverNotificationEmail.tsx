@@ -276,18 +276,17 @@ export function summaryEmailCopy(raceName: string): ResultsMailCopy {
   const headline = `Your ${raceName} results are ready`;
   return {
     subject: headline,
-    previewText: "Scores are in. Open the site when you've watched the race.",
+    previewText: 'No spoilers in this email.',
     headline,
-    intro:
-      "This email doesn't include any results, so it's safe to open before you've watched.",
+    intro: "No spoilers here. Open your results when you've watched the race.",
     primaryCtaLabel: 'View my results',
   };
 }
 
 /** Subject, preview and body for a player who sat this weekend out. */
 export function recapEmailCopy(raceName: string): ResultsMailCopy {
-  const headline = `The ${raceName} is done and scored`;
-  const intro = 'See who topped the weekend board on the site.';
+  const headline = `${raceName} results are in`;
+  const intro = 'See who scored the most points this weekend.';
   return {
     subject: headline,
     previewText: intro,
@@ -312,12 +311,12 @@ export function seasonRecapEmailCopy(recap: {
     recap.weekends === 1 ? '1 weekend' : `${recap.weekends} weekends`;
   const standing =
     recap.rank !== null && recap.players > 1
-      ? `You finished ${ordinal(recap.rank)} of ${recap.players} with ${recap.points} points from ${weekends}.`
-      : `You scored ${recap.points} points from ${weekends}.`;
+      ? `You finished ${ordinal(recap.rank)} of ${recap.players} with ${pointsText(recap.points)} from ${weekends}.`
+      : `You scored ${pointsText(recap.points)} from ${weekends}.`;
   return {
     subject: `Your ${recap.season} season recap`,
     headline: `That's the ${recap.season} season`,
-    intro: `${standing} Your recap has your best weekend, your most-backed driver and every round you played.`,
+    intro: `${standing} See your best weekend, the driver you picked most and every round you played.`,
   };
 }
 
@@ -345,7 +344,7 @@ export function seasonRecapNextSeasonLine(
     timeZone: 'UTC',
     month: 'long',
   }).format(next.openAt);
-  return `${next.season} season picks open in ${month}: the championship Top 5 and every team-mate battle, until testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
+  return `${next.season} season picks open in ${month}. Pick the championship Top 5 and the winner of every team-mate battle before testing starts on ${dayAndMonth(next.lockAt, timezone)}. We'll email you when they open.`;
 }
 
 /** The recap's lines above the button to next season's picks. */
@@ -452,6 +451,25 @@ export function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
+/**
+ * The session a reminder's deadline belongs to. Matched by time, not taken
+ * from the top of the list: on a sprint weekend an earlier session can still
+ * be open when a later one's reminder goes out.
+ */
+export function lockingSessionLabel(reminder: {
+  lockAt: number;
+  sessions: ReadonlyArray<{ label: string; startAt: number }>;
+}): string | undefined {
+  return reminder.sessions.find(
+    (session) => session.startAt === reminder.lockAt,
+  )?.label;
+}
+
+/** "1 point", "31 points". */
+function pointsText(points: number): string {
+  return `${points} ${points === 1 ? 'point' : 'points'}`;
+}
+
 /** "Last time out: Italian Grand Prix, 31 points, 5th of 14." */
 export function lastPlayedLine(last: {
   raceName: string;
@@ -463,7 +481,7 @@ export function lastPlayedLine(last: {
     last.position !== null && last.totalPlayers !== null
       ? `, ${ordinal(last.position)} of ${last.totalPlayers}`
       : '';
-  return `Last time out: ${last.raceName}, ${last.points} points${rank}.`;
+  return `Last time out: ${last.raceName}, ${pointsText(last.points)}${rank}.`;
 }
 
 export type DeliverPayload = Infer<typeof payload>;
@@ -498,6 +516,7 @@ export const deliver = internalAction({
           args.payload.sessions,
           args.timezone,
         );
+        const lockSession = lockingSessionLabel(args.payload);
         const lapsed = args.payload.lapsed;
         const lastPlayed = lapsed?.lastPlayed
           ? lastPlayedLine(lapsed.lastPlayed)
@@ -507,11 +526,11 @@ export const deliver = internalAction({
         subject =
           lapsed?.headline && lapsed.headline.length <= 80
             ? `${args.payload.raceName}: ${lapsed.headline}`
-            : `${args.payload.raceName}: your picks lock in ${timeUntilLock}`;
+            : `${args.payload.raceName}: ${lockSession ? `${lockSession} picks` : 'your picks'} lock in ${timeUntilLock}`;
         lines = [
           ...(lapsed?.headline ? [lapsed.headline, ''] : []),
           ...(lastPlayed ? [lastPlayed, ''] : []),
-          `Predictions for the ${args.payload.raceName} lock in ${timeUntilLock}.`,
+          `${lockSession ? `${lockSession} picks` : 'Picks'} for the ${args.payload.raceName} lock in ${timeUntilLock}.`,
           ...(args.payload.hasDefaultPicks
             ? [REMINDER_DEFAULT_PICKS_LINE]
             : []),
@@ -525,6 +544,7 @@ export const deliver = internalAction({
             raceName={args.payload.raceName}
             raceUrl={args.payload.raceUrl}
             timeUntilLock={timeUntilLock}
+            lockSession={lockSession}
             sessions={sessions}
             round={args.payload.round}
             countryCode={args.payload.countryCode}
@@ -652,8 +672,8 @@ export const deliver = internalAction({
           : 'Make your first picks';
         lines = [
           args.payload.raceName
-            ? `Pick your top 5 for the ${args.payload.raceName} and start scoring this weekend.`
-            : 'Pick your top 5 for the next race and start scoring.',
+            ? `Pick your Top 5 for the ${args.payload.raceName}.`
+            : 'Pick your Top 5 for the next race.',
         ];
         body = (
           <SignupNudgeEmail

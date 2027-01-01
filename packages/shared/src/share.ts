@@ -40,9 +40,10 @@ export function buildScoreShareText({
   isFinal: boolean;
   accountHandle: string;
 }) {
+  const scored = `${points} ${points === 1 ? 'point' : 'points'}`;
   return isFinal
-    ? `I scored ${points} points at the ${raceName} 🏆\n\nThink you can beat me next round on ${accountHandle}?`
-    : `${points} points so far at the ${raceName} 📈\n\nFollow the results on ${accountHandle}.`;
+    ? `I scored ${scored} at the ${raceName} 🏆\n\nThink you can beat me next round on ${accountHandle}?`
+    : `${scored} so far at the ${raceName} 📈\n\nFollow the results on ${accountHandle}.`;
 }
 
 /** `P1 🇬🇧 NOR\nP2 ...`: one driver per line with its flag, in pick order. */
@@ -72,7 +73,7 @@ export function buildPicksMessageText({
   sessionLabel: string;
   picks: readonly { code: string; nationality?: string | null }[];
 }) {
-  return `My ${sessionLabel} top 5 for the ${raceName} 🎯\n\n${formatPositionList(
+  return `My ${sessionLabel} Top 5 for the ${raceName} 🎯\n\n${formatPositionList(
     picks,
   )}\n\nThink you can beat me? Make yours here:`;
 }

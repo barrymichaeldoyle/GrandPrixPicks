@@ -1298,7 +1298,7 @@ export const updateProfile = mutation({
           .withIndex('by_username', (q) => q.eq('username', trimmed))
           .unique();
         if (existing && existing._id !== viewer._id) {
-          throw new ConvexError('Username already taken');
+          throw new ConvexError('That username is taken. Try another.');
         }
 
         patch.username = trimmed;

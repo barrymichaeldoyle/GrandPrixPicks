@@ -314,7 +314,8 @@ function CreateLeagueContent() {
               </div>
               <p className="mt-1.5 text-sm text-text-muted">
                 Only people with the link can join a private league. Anyone can
-                find and join a public one. You can’t change this later.
+                find and join a public one. You&nbsp;can’t&nbsp;change this
+                later.
               </p>
               {publicCreateLimitReached ? (
                 <p className="mt-1.5 text-sm text-text-muted">

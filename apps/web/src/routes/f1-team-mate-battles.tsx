@@ -514,11 +514,11 @@ function TeammateBattlesPage() {
           <div className="gpp-reading-copy mt-4 space-y-3">
             <p>
               A driver wins a session by finishing ahead of their team-mate in
-              the official classification. Quali counts qualifying and Race
+              the official classification. Quali&nbsp;counts qualifying and Race
               counts Grands Prix. Sprint sessions only count in the total.
-              Retirements and disqualifications still count, because those
-              drivers keep a place in the classification. A session that neither
-              driver started doesn’t.
+              Retirements&nbsp;and disqualifications still count, because those
+              drivers keep a place in the classification.
+              A&nbsp;session&nbsp;that neither driver started doesn’t.
             </p>
             <p>
               Grid penalties don’t change qualifying results.{' '}

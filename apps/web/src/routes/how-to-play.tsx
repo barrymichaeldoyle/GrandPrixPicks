@@ -174,7 +174,7 @@ function HowToPlayPage() {
           <h1 className="night-title">How to play Grand Prix Picks</h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text sm:text-lg">
             Predict the top five for every qualifying, sprint and race session.
-            The closer you are, the more points you score.
+            The&nbsp;closer you are, the more points you score.
           </p>
           {inApp ? null : (
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -325,8 +325,9 @@ function HowToPlayPage() {
             Each session scores separately
           </h2>
           <p className="gpp-reading-copy mt-3 max-w-3xl text-text">
-            Every qualifying, sprint and race session has its own Top 5 and
-            team-mate picks. Practice doesn’t count.
+            Every qualifying, sprint and race session has its own Top 5 and{' '}
+            <span className="whitespace-nowrap">team-mate picks.</span>{' '}
+            Practice&nbsp;doesn’t&nbsp;count.
           </p>
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
@@ -395,7 +396,7 @@ function HowToPlayPage() {
               See scores for one race weekend or the whole season, for everyone
               or only the players you follow.{' '}
               <Link to="/leaderboard" className={READING_LINK}>
-                View the leaderboard
+                View&nbsp;the&nbsp;leaderboard
               </Link>
             </p>
           </section>

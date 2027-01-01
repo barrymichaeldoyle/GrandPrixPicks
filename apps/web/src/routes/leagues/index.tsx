@@ -61,7 +61,7 @@ function LeaguesExplainer() {
     {
       icon: Shield,
       title: 'Private leagues',
-      body: 'Create a league and share the link. Only people with the link can join.',
+      body: 'Create a league and share the link. Only\u00a0people\u00a0with the link can join.',
     },
     {
       icon: Globe,
@@ -418,8 +418,8 @@ function LeaguesLongform() {
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         Leagues rank members on their season totals, so points you scored before
-        joining count. You can be in private and public leagues at the same
-        time.
+        joining&nbsp;count. You&nbsp;can&nbsp;be in private and public leagues
+        at the same time.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
         Playing is free. If you’re new,{' '}

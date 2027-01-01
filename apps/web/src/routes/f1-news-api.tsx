@@ -138,7 +138,7 @@ const EXAMPLE_RESPONSE = `{
 }`;
 
 const FIELDS = [
-  ['id', 'Stays the same when a story is corrected. Store this one.'],
+  ['id', 'Stays the same when a story is corrected. Store\u00a0this\u00a0one.'],
   ['headline, body', 'One line, then a short summary of what happened.'],
   [
     'source',
@@ -146,7 +146,7 @@ const FIELDS = [
   ],
   [
     'race',
-    'The race weekend the story belongs to. Null for a story about no particular race.',
+    'The race weekend the story belongs to. Null\u00a0for\u00a0a\u00a0story about no particular race.',
   ],
   [
     'sessions',
@@ -180,7 +180,7 @@ const USES = [
   },
   {
     title: 'Fantasy and prediction games',
-    body: 'Show players that a driver starts from the back before picks close. Grand Prix Picks runs on these stories.',
+    body: 'Show players that a driver starts from the back before picks close. Grand\u00a0Prix\u00a0Picks runs on these stories.',
   },
   {
     title: 'Displays and overlays',
@@ -382,8 +382,8 @@ function NewsApiPage() {
                 <strong className="text-rd-head">
                   A correction keeps its id.
                 </strong>{' '}
-                When “at least ten places” becomes “back of the grid”, the story
-                is updated in place.
+                When&nbsp;“at&nbsp;least ten places” becomes “back of the grid”,
+                the story is updated in place.
               </p>
               <p>
                 <strong className="text-rd-head">

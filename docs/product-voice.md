@@ -176,6 +176,10 @@ What the writing still has to do:
   lines without reading the phrase. Use one `block` span per clause and keep
   the whitespace between the spans, or the accessible name loses the space (see
   `LandingHero`).
+- In ledes and other short copy, don't leave the first word or two of a sentence
+  at the end of a line ("session. The / closer you are"). Tie them to the next
+  word with a non-breaking space (`The&nbsp;closer`, `\u00a0` in a string). Leave
+  long paragraphs alone.
 - Say it in fewer words instead of adding a break. Every ragged line reported so
   far shortened cleanly.
 

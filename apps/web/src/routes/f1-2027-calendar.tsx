@@ -58,7 +58,7 @@ function faqs(raceStartsAnswer: string) {
     {
       question: 'When does the 2027 F1 season start?',
       answer:
-        'The Bahrain Grand Prix at Sakhir on 12 to 14 March 2027, which is also a sprint weekend. Saudi Arabia follows a week later.',
+        'The Bahrain Grand Prix at Sakhir on 12 to 14 March 2027, which is also a sprint weekend. Saudi\u00a0Arabia follows a week later.',
     },
     {
       question: 'When does the 2027 F1 season finish?',

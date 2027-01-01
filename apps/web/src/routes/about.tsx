@@ -90,10 +90,10 @@ function AboutPage() {
           <p>
             It is operated by Barry Michael Doyle Software Solutions (Pty) Ltd.
             Grand Prix Picks is an independent fan site, not endorsed by Formula
-            1, the FIA or any Formula 1 team. Team and driver names are used for
-            identification only. Some pages link to the official F1 Store as an
-            affiliate, and we earn a commission on purchases made through those
-            links.
+            1, the FIA or any Formula 1 team. Team&nbsp;and driver names are
+            used for identification only. Some pages link to the official F1
+            Store as an affiliate, and we earn a commission on purchases made
+            through those links.
           </p>
         </section>
 
@@ -105,9 +105,9 @@ function AboutPage() {
           </p>
           <p>
             We check each result again over the next three days to catch late
-            changes. The{' '}
-            <Link to="/results-policy">results and penalties page</Link> has the
-            full policy.
+            changes. The&nbsp;
+            <Link to="/results-policy">results&nbsp;and penalties page</Link>{' '}
+            has the full policy.
           </p>
         </section>
 

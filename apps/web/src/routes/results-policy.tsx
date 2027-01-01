@@ -33,7 +33,7 @@ const faqs = [
   {
     question: 'What if neither driver in a team starts?',
     answer:
-      'The matchup is void and is removed from the available team-mate points for that session. Your pick is neither right nor wrong.',
+      'The matchup is void and is removed from the available team-mate points for that session. Your\u00a0pick\u00a0is neither right nor wrong.',
   },
   {
     question: 'How long after a session can my score change?',
@@ -198,7 +198,8 @@ function ResultsPolicyPage() {
       >
         <p>
           Your picks are scored against the official classification for each
-          session. If that classification changes, we update the scores.
+          session. If&nbsp;that&nbsp;classification changes, we update the
+          scores.
         </p>
         <p className="mt-3 text-sm text-text-soft">
           Last updated{' '}
@@ -341,8 +342,9 @@ function ResultsPolicyPage() {
             <div>
               <h3 className="text-lg font-bold">Official change</h3>
               <p className="gpp-reading-copy mt-1">
-                The real-world classification changed. We add a note to the
-                session and notify you if your points changed.
+                The real-world classification changed.
+                We&nbsp;add&nbsp;a&nbsp;note to the session and notify you if
+                your points changed.
               </p>
             </div>
             <div>

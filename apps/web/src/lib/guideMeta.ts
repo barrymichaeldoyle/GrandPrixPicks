@@ -77,7 +77,7 @@ const GUIDE_META: readonly GuideMeta[] = [
       {
         question: 'Do sprint points count towards the championship?',
         answer:
-          'Yes. Sprint points are added to the same drivers and constructors totals as Grand Prix points. There is no separate sprint championship.',
+          'Yes. Sprint points are added to the same drivers and constructors totals as Grand Prix points. There\u00a0is no separate sprint championship.',
       },
       {
         question:

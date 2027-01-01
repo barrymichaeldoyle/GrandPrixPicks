@@ -96,3 +96,18 @@ describe('joinLeague password throttle', () => {
     expect(result).toMatchObject({ joined: true, alreadyMember: false });
   });
 });
+
+describe('league errors a player can read', () => {
+  // Production hides the text of a plain Error, so these must be ConvexErrors.
+  it('says a league link is taken', async () => {
+    const { bob } = await seed();
+
+    await expect(
+      bob.mutation(api.leagues.createLeague, {
+        name: 'Paddock Club',
+        slug: 'paddock-club',
+        visibility: 'private',
+      }),
+    ).rejects.toMatchObject({ data: 'That link is taken. Try another.' });
+  });
+});

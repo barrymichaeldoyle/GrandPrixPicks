@@ -1415,7 +1415,7 @@ export const joinWaitlist = mutation({
       ? await limiter.limit(ctx, 'newsApiWaitlist')
       : perEmail;
     if (!overall.ok) {
-      throw new ConvexError('Too many requests. Wait, then try again.');
+      throw new ConvexError('Too many requests. Try again in an hour.');
     }
     const existing = await ctx.db
       .query('newsApiWaitlist')

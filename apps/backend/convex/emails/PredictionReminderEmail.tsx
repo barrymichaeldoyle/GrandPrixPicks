@@ -27,6 +27,8 @@ export type SessionScheduleItem = {
 export type PredictionReminderProps = {
   raceName: string;
   timeUntilLock: string;
+  /** The session that locks then, e.g. "Qualifying". */
+  lockSession?: string;
   raceUrl: string;
   settingsUrl: string;
   unsubscribeUrl?: string;
@@ -55,6 +57,7 @@ export type PredictionReminderProps = {
 export function PredictionReminderEmail({
   raceName = 'Australian Grand Prix',
   timeUntilLock = '24 hours',
+  lockSession,
   raceUrl = 'https://grandprixpicks.com/races/australia-2026',
   settingsUrl = 'https://grandprixpicks.com/settings',
   unsubscribeUrl,
@@ -81,6 +84,7 @@ export function PredictionReminderEmail({
   lastPlayed,
   defaultPicksLine,
 }: PredictionReminderProps) {
+  const picksLabel = lockSession ? `${lockSession} picks` : 'Picks';
   return (
     <Html>
       <Head>
@@ -93,7 +97,7 @@ export function PredictionReminderEmail({
       <Preview>
         {lead
           ? lead.headline
-          : `${raceName} predictions lock in ${timeUntilLock}.`}
+          : `${picksLabel} for the ${raceName} lock in ${timeUntilLock}.`}
       </Preview>
       <Body style={body}>
         <Container style={container}>
@@ -139,7 +143,7 @@ export function PredictionReminderEmail({
             ) : null}
             {lastPlayed ? <Text style={text}>{lastPlayed}</Text> : null}
             <Text style={text}>
-              Predictions for the{' '}
+              {picksLabel} for the{' '}
               <strong style={{ color: email.text, whiteSpace: 'nowrap' }}>
                 {raceName}
               </strong>{' '}
@@ -197,7 +201,7 @@ export function PredictionReminderEmail({
             </Section>
 
             <Button className="cta-button" style={button} href={raceUrl}>
-              Submit Your Picks
+              Make my picks
             </Button>
           </Section>
           <Hr style={hr} />
@@ -426,6 +430,7 @@ export default function PredictionReminderPreview() {
     <PredictionReminderEmail
       raceName="Azerbaijan Grand Prix"
       timeUntilLock="24 hours"
+      lockSession="Qualifying"
       raceUrl="https://grandprixpicks.com/races/azerbaijan-2026"
       settingsUrl="https://grandprixpicks.com/settings"
       unsubscribeUrl="https://grandprixpicks.com/settings"

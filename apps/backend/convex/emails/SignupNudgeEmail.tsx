@@ -41,8 +41,8 @@ export function SignupNudgeEmail({
       </Head>
       <Preview>
         {raceName
-          ? `Pick your top 5 for the ${raceName}.`
-          : 'Pick your top 5 for the next race.'}
+          ? `Pick your Top 5 for the ${raceName}.`
+          : 'Pick your Top 5 for the next race.'}
       </Preview>
       <Body style={body}>
         <Container style={container}>
@@ -73,21 +73,20 @@ export function SignupNudgeEmail({
           <Hr style={hr} />
 
           <Section style={section}>
-            <Text style={headline}>Make your first prediction</Text>
+            <Text style={headline}>Make your first picks</Text>
             <Text style={text}>
               Welcome to Grand Prix Picks.{' '}
               {raceName ? (
                 <>
-                  Pick your top 5 for the{' '}
-                  <strong style={{ color: email.text }}>{raceName}</strong> and
-                  start scoring this weekend.
+                  Pick your Top 5 for the{' '}
+                  <strong style={{ color: email.text }}>{raceName}</strong>.
                 </>
               ) : (
-                'Pick your top 5 for the next race and start scoring.'
+                'Pick your Top 5 for the next race.'
               )}
             </Text>
             <Button className="cta-button" style={button} href={raceUrl}>
-              Make My Prediction
+              Make my picks
             </Button>
           </Section>
           <Hr style={hr} />

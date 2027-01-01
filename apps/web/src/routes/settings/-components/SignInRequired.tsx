@@ -4,11 +4,11 @@ export function SignInRequired() {
   return (
     <SignInPrompt
       eyebrow="Settings"
-      title="How the game reaches you"
-      description="Your name on the leaderboard, the timezone session times are shown in, and which reminders actually reach your phone."
+      title="Your settings"
+      description="Change your name, time zone and notifications."
       behind={[
         'Display name and avatar',
-        'Timezone and locale for session times',
+        'Time zone and locale for session times',
         'Email and push notification preferences',
       ]}
     />

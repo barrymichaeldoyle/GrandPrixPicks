@@ -124,7 +124,7 @@ export function DashboardWeekendPicks({
       <NoticeCard
         level="section"
         icon={Flag}
-        title="No prediction window is open"
+        title="No picks are open right now"
         action={
           <Button asChild size="sm" variant="secondary">
             <Link to="/races">View race calendar</Link>

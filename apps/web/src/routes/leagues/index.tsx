@@ -61,12 +61,12 @@ function LeaguesExplainer() {
     {
       icon: Shield,
       title: 'Private leagues',
-      body: 'Create a league, share the link, and only people with it can join. Ideal for a group of friends, a workplace, or a Discord server.',
+      body: 'Create a league and share the link. Only people with the link can join.',
     },
     {
       icon: Globe,
       title: 'Public leagues',
-      body: 'Browse open leagues and join any of them to play against people outside your circle for the rest of the season.',
+      body: 'Anyone can join a public league, so you can play against people you don’t know.',
     },
     {
       icon: Users,
@@ -76,7 +76,7 @@ function LeaguesExplainer() {
     {
       icon: Crown,
       title: 'Season-long',
-      body: 'Leagues run across the whole season, so a bad weekend costs you places rather than the title. Join at any point in the year.',
+      body: 'Leagues run all season. You can join at any time.',
     },
   ] as const;
 
@@ -86,9 +86,8 @@ function LeaguesExplainer() {
         How F1 prediction leagues work
       </h2>
       <p className="mt-3 max-w-3xl text-text-soft">
-        A league is a separate scoreboard for the picks you already make each
-        race weekend. Your Top 5 and Head-to-Head picks are scored once and
-        count in every league you belong to.
+        A league is a leaderboard for a smaller group. You make one set of picks
+        and they count in every league you join.
       </p>
       <dl className="mt-6 grid max-w-3xl gap-5 sm:grid-cols-2">
         {points.map((point) => (
@@ -217,7 +216,7 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
                       size="sm"
                       leftIcon={Plus}
                       disabled
-                      tooltip={`League creation limit reached (${privateCreatedCount}/${privateCreateLimit}).`}
+                      tooltip={`You can only create ${privateCreateLimit} private leagues a season.`}
                     >
                       Create
                     </Button>
@@ -402,61 +401,32 @@ function LeaguesContent({ isSignedIn }: { isSignedIn: boolean }) {
 }
 
 /**
- * Editorial footer for the leagues index. `LeaguesExplainer` above it says what
- * the features are in four cards; this says why you would want them and how
- * they behave over a season, which the cards have no room for. Everything else
- * on the page is either a sign-in wall or a list that is empty until public
- * leagues exist.
+ * The longer text under the leagues index: what a league changes, how standings
+ * treat points from before you joined, and where scoring is explained.
  */
 function LeaguesLongform() {
   return (
     <ProseFold
       id="leagues-longform"
-      title="Why play in a league rather than the global standings"
+      title="More about leagues"
       className="mt-10 sm:mt-14"
     >
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
-        The global leaderboard ranks everybody who plays, which makes it a fair
-        measure and a poor rivalry. Most people care far more about beating four
-        colleagues than about their place on a global table, and a league is
-        what turns the same picks into that smaller contest. You do not pick
-        twice or play differently: your Top 5 and Head-to-Head predictions are
-        scored once per session, then counted towards every league you belong to
-        at the same time.
+        The global leaderboard ranks everyone who plays. A league ranks only its
+        members, so you can see how you’re doing against your friends or
+        colleagues.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
-        Which kind you want depends on who you are trying to beat. An
-        invite-only league is the better format for people you already know,
-        because a scoreboard of six friends stays legible and every position on
-        it means something. A public league is the better format if you have
-        nobody to invite, since a private league with two members in it is not a
-        contest. Nothing stops you being in both.
-      </p>
-      <h2 className="gpp-display-h2 mt-10">
-        How a league behaves across a season
-      </h2>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
-        Leagues run for the whole season rather than resetting each weekend, and
-        that changes how they feel to play. A bad Sunday costs you places
-        instead of the title, so the game rewards turning up for twenty-odd
-        weekends more than it rewards one inspired guess. It also means the
-        standings tend to settle: the gap at the top usually reflects
-        consistency rather than a single result.
+        Leagues rank members on their season totals, so points you scored before
+        joining count. You can be in private and public leagues at the same
+        time.
       </p>
       <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
-        You can join at any point in the year. A league ranks its members on
-        their season totals, so the points you scored before joining come with
-        you. Each league also carries its own activity feed, so you can see how
-        the people in it did on a given weekend without reading past everyone
-        else's results.
-      </p>
-      <p className="gpp-reading-copy mt-4 max-w-3xl text-text-soft">
-        Playing the game in full is free. If you have not made a set of picks
-        yet,{' '}
+        Playing is free. If you’re new,{' '}
         <Link to="/how-to-play" className="night-link">
           how to play
         </Link>{' '}
-        covers scoring and session deadlines first.
+        covers scoring and when picks lock.
       </p>
     </ProseFold>
   );

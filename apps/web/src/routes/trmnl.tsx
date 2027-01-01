@@ -225,9 +225,9 @@ function TrmnlPage() {
               to a session first.
             </p>
             <p>
-              Beside them is one short list. Before the sessions run, it is
-              their times and forecasts, then each one’s top three. After
-              qualifying it is the result, then the starting grid once it is
+              Next to them is a short list. It starts with each session’s time
+              and forecast, then shows the top three as sessions finish. After
+              qualifying it shows the result, then the starting grid once it is
               published. A race result stays on screen for 36 hours.
             </p>
             <p>
@@ -275,8 +275,8 @@ function TrmnlPage() {
             Every screen
           </h2>
           <p className="gpp-reading-copy mt-3 max-w-2xl text-text">
-            Drawn from the plugin’s own templates with real weekend data. Later
-            moments replay the last weekend that reached them.
+            These are the plugin’s real screens. If this weekend hasn’t reached
+            a moment yet, you see the last weekend that did.
           </p>
 
           <div className="mt-4 flex flex-col gap-3">

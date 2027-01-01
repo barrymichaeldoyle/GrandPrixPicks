@@ -1,5 +1,6 @@
 import { formatPositionList } from '@grandprixpicks/shared/share';
 
+import { formatPoints, formatPts } from './points';
 import type { ShareCard } from '@/lib/og/shareCard';
 import { encodeShareCardSearch } from '@/lib/og/shareCard';
 import { siteConfig } from '@/lib/site';
@@ -70,8 +71,8 @@ export function buildSeasonRecapShareText({
       : `My ${season} season so far on ${accountHandle} 📈`,
     '',
     rank === null
-      ? `${points} points`
-      : `${points} points · P${rank} of ${players}`,
+      ? formatPoints(points)
+      : `${formatPoints(points)} · P${rank} of ${players}`,
   ];
   if (bestWeekend) {
     lines.push(
@@ -79,7 +80,7 @@ export function buildSeasonRecapShareText({
         ? `Won the ${bestWeekend.raceName} weekend`
         : bestWeekend.rank !== null
           ? `Best weekend: ${bestWeekend.raceName}, P${bestWeekend.rank} of ${bestWeekend.players}`
-          : `Best weekend: ${bestWeekend.raceName}, ${bestWeekend.points} pts`,
+          : `Best weekend: ${bestWeekend.raceName}, ${formatPts(bestWeekend.points)}`,
     );
   }
   lines.push('', '#F1');
@@ -90,16 +91,14 @@ export function buildRaceResultShareText({
   raceName,
   sessionLabel,
   drivers,
-  accountHandle,
 }: {
   raceName: string;
   sessionLabel: string;
   drivers: readonly { code: string; nationality?: string | null }[];
-  accountHandle: string;
 }) {
   return `${raceName} ${sessionLabel} results 🏎️🏁\n\n${formatPositionList(
     drivers,
-  )}\n\nFull results and player scores on ${accountHandle}.`;
+  )}\n\nFull results and player scores:`;
 }
 
 export function buildPicksShareText({
@@ -113,7 +112,7 @@ export function buildPicksShareText({
   picks: readonly { code: string; nationality?: string | null }[];
   accountHandle: string;
 }) {
-  return `My ${sessionLabel} top 5 for the ${raceName} 🎯🏎️\n\n${formatPositionList(
+  return `My ${sessionLabel} Top 5 for the ${raceName} 🎯🏎️\n\n${formatPositionList(
     picks,
   )}\n\nThink you can beat me on ${accountHandle}?`;
 }
@@ -131,7 +130,7 @@ export function buildH2HPicksShareText({
 }) {
   // Codes only — team names live on the OG card, keeping the post under
   // X's 280-character limit.
-  return `My ${sessionLabel} Head-to-Head picks for the ${raceName} ⚔️🏎️💨\n\n${winnerCodes.join(' · ')}\n\n🏁 Think you can beat me on ${accountHandle}?`;
+  return `My ${sessionLabel} head-to-head picks for the ${raceName} ⚔️🏎️💨\n\n${winnerCodes.join(' · ')}\n\n🏁 Think you can beat me on ${accountHandle}?`;
 }
 
 export function buildH2HScoreShareText({
@@ -155,7 +154,7 @@ export function buildH2HScoreShareText({
   const breakdown = picks
     .map((pick) => `${pick.correct ? '✅' : '❌'}${pick.code ?? '—'}`)
     .join(' ');
-  return `I scored ${correct}/${total} on my ${raceName} ${sessionLabel} Head-to-Head picks ⚔️\n\n${breakdown}\n\nCan you beat my score on ${accountHandle}?`;
+  return `I scored ${correct}/${total} on my ${raceName} ${sessionLabel} head-to-head picks ⚔️\n\n${breakdown}\n\nCan you beat my score on ${accountHandle}?`;
 }
 
 export function buildOfficialH2HResultReplyText({
@@ -179,7 +178,7 @@ export function buildOfficialH2HResultReplyText({
         `${team}: ${winnerCode} beat ${loserCode}`,
     )
     .join('\n');
-  return `${raceName} ${sessionLabel} Head-to-Head results ⚔️🏁\n\n${results}`;
+  return `${raceName} ${sessionLabel} head-to-head results ⚔️🏁\n\n${results}`;
 }
 
 /** Builds an X post intent with the link separated from the copy. */

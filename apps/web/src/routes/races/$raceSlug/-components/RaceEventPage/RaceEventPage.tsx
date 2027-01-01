@@ -567,7 +567,7 @@ export function RaceEventPage({
                             onClick={() =>
                               onTop5EditingSessionChange(selectedSession)
                             }
-                            title={`Edit ${SESSION_LABELS[selectedSession]} Top 5 Predictions`}
+                            title={`Edit ${SESSION_LABELS[selectedSession]} Top 5`}
                             data-testid="top5-edit-button"
                           >
                             <span className="hidden sm:inline">Edit</span>
@@ -682,9 +682,7 @@ export function RaceEventPage({
             ? `${SESSION_LABELS[top5OverlaySession]}: Top 5`
             : 'Your Top 5'
         }
-        subtitle={
-          top5OverlaySession ? 'Applies to this session only' : undefined
-        }
+        subtitle={top5OverlaySession ? 'This session only' : undefined}
       >
         {/* The overlay body has no mobile bottom padding (see PicksFocusOverlay);
             this form has no sticky bar of its own, so pad the bottom here. */}
@@ -728,8 +726,8 @@ export function RaceEventPage({
         onClose={() => setShowTop5CloseConfirm(false)}
         onConfirm={closeTop5Overlay}
         title="Close without saving?"
-        description="You have unsaved Top 5 changes. We'll keep them as a draft on this device, but they won't count until you save them."
-        confirmLabel="Close Without Saving"
+        description="We'll keep your changes on this device, but they won't count until you save them."
+        confirmLabel="Close"
       />
     </>
   );

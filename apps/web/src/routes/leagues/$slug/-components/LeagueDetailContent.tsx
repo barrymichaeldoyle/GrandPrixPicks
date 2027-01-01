@@ -166,7 +166,7 @@ function JoinSection({
           league_id: leagueId,
           had_password: hasPassword,
         });
-        setError('That password is incorrect.');
+        setError('Wrong password. Try again.');
         setIsJoining(false);
         return;
       }
@@ -197,10 +197,10 @@ function JoinSection({
       {joinLimitReached ? (
         <>
           <h2 className="mb-3 text-2xl leading-tight font-black">
-            You&apos;ve used all {joinLimit} league spots
+            You&apos;re in {joinLimit} {visibility} leagues, the most allowed
           </h2>
           <p className="mx-auto max-w-md text-text-soft">
-            Leave a league to join this one.
+            Leave a {visibility} league to join this one.
           </p>
         </>
       ) : (

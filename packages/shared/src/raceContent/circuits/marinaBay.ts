@@ -14,19 +14,19 @@ const PIRELLI =
   'https://press.pirelli.com/managing-the-heat-under-the-lights-in-singapore/';
 
 export const marinaBay: RaceContentPiece = {
-  body: `Singapore joined the calendar in 2008 and held the first night race in Formula 1 history. Hermann Tilke drew the first plan for the street circuit around Marina Bay, and KBR Inc refined it. The FIA tested and approved the floodlights, and [Formula 1](${F1_NIGHT_RACE}) puts them at an average of around 3,000 lux, about four times brighter than most stadiums. Pirelli says the hard part is light reflecting off the track onto visors, which makes braking points difficult to pinpoint.
+  body: `Singapore joined the calendar in 2008 and held the first night race in Formula 1 history. Hermann Tilke drew the first plan for the street circuit around Marina Bay. [Formula 1](${F1_NIGHT_RACE}) says the floodlights are about four times brighter than most stadiums. Pirelli says the hard part is light reflecting off the track onto visors, which makes braking points difficult to pinpoint.
 
 ## The 2008 race
 
-Fernando Alonso won the first race for Renault after starting 15th, with Nico Rosberg second and Lewis Hamilton third. Alonso made his first stop early, on lap 12 of 61. A lap later his team-mate Nelson Piquet Jr crashed at Turn 17 and brought out the safety car, and Alonso was up to fifth by the restart. It took nearly a year for the truth to come out: Piquet told the FIA the crash had been deliberate. [Autosport](${AUTOSPORT_CRASHGATE}) reports that Renault boss Flavio Briatore and engineering chief Pat Symonds asked Piquet to crash, and that Turn 17 was chosen because there were no cranes there to lift a car away. Briatore was banned from Formula 1 indefinitely and Symonds for five years. The result stood.
+Fernando Alonso won the first race for Renault after starting 15th, with Nico Rosberg second and Lewis Hamilton third. Alonso made his first stop early, on lap 12 of 61. A lap later his team-mate Nelson Piquet Jr crashed at Turn 17 and brought out the safety car, and Alonso was up to fifth by the restart. Nearly a year later, Piquet told the FIA the crash had been deliberate. [Autosport](${AUTOSPORT_CRASHGATE}) reports that Renault boss Flavio Briatore and engineering chief Pat Symonds asked Piquet to crash, and that Turn 17 was chosen because there were no cranes there to lift a car away. Briatore was banned from Formula 1 indefinitely and Symonds for five years, but the result stood.
 
 ## The lap
 
-The lap has 19 corners on public roads, and only Monaco has a slower average speed, according to [Formula 1](${F1_SPECIAL}). The surface is bumpy and many kerbs are high, so cars run a higher ride height than normal, which hurts the aerodynamics. Humidity is usually above 70%, and Pirelli notes the temperature barely drops after dark this close to the equator.
+The lap has 19 corners on public roads, and only Monaco has a slower average speed, according to [Formula 1](${F1_SPECIAL}). The surface is bumpy and many kerbs are high, so teams run the cars higher than normal, which hurts the aerodynamics. Humidity is usually above 70%, and Pirelli notes the temperature barely drops after dark this close to the equator.
 
 The lap had 23 corners until 2023. That year a straight of almost 400m replaced four of them to make room for redevelopment beside the bay.
 
-In 2017 rain made Singapore the first night race run in the wet, and Sebastian Vettel, Kimi Räikkönen and Max Verstappen collided at the start and all three were out on the opening lap. Vettel is the most successful driver here, with five wins. Every Grand Prix here had at least one safety car until the 2024 race.`,
+In 2017 Singapore became the first night race run in the wet. Sebastian Vettel, Kimi Raikkonen and Max Verstappen collided at the start, and all three were out on the opening lap. Vettel is the most successful driver here, with five wins. Every Grand Prix here had at least one safety car until the 2024 race.`,
   sources: [
     { label: 'Formula 1 circuit guide', href: F1_GUIDE },
     { label: 'Formula 1 on the first night race', href: F1_NIGHT_RACE },

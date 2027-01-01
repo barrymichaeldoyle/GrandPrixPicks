@@ -22,13 +22,13 @@ export const lusail: RaceContentPiece = {
 
 ## The lap
 
-The lap is 5.419km with 16 corners, and the main straight is more than a kilometre long. The circuit was designed for motorcycles, so medium and high speed corners dominate. The best chance to pass is under braking into Turn 1. [Formula 1](${F1_SPECIAL}) singles out Turns 12 to 14, three right-hand apexes taken almost flat out, and compares them to Turn 8 at Istanbul Park run in reverse. Sand blows onto the track from the desert, and Pirelli says patches of artificial grass around the circuit are there to stop it.
+The lap is 5.419km with 16 corners, and the main straight is more than a kilometre long. The circuit was designed for motorcycles, so most of the corners are medium or high speed. The best chance to pass is under braking into Turn 1. [Formula 1](${F1_SPECIAL}) singles out Turns 12 to 14, three right-hand apexes taken almost flat out, and compares them to Turn 8 at Istanbul Park run in reverse. Sand blows onto the track from the desert, and Pirelli says patches of artificial grass around the circuit are there to stop it.
 
 ## Tyres and heat
 
-[Pirelli](${PIRELLI_LIMIT}) calls Lusail very demanding on tyres for energy, thermal stress and wear. In 2023, running over some of the kerbs again and again cut small tears in the tyre sidewalls, and Autosport says stints were limited to 18 laps. The pyramid kerbs were then modified and strips of gravel added around them, and the problem did not return in 2024. That year several tyres, especially the left front, reached their maximum wear, so for 2025 each set was limited to 25 laps.
+[Pirelli](${PIRELLI_LIMIT}) says Lusail is very hard on tyres. In 2023, running over some of the kerbs again and again cut small tears in the tyre sidewalls, and Autosport says stints were limited to 18 laps. The pyramid kerbs were then modified and strips of gravel added around them, and the problem did not return in 2024. That year several tyres, especially the left front, reached their maximum wear, so for 2025 each set was limited to 25 laps.
 
-The 2023 race was also run in extreme heat and humidity. [Autosport](${AUTOSPORT_HEAT}) reported that Logan Sargeant retired with heatstroke and Esteban Ocon was sick in his helmet. Lance Stroll said he passed out several times. From 2024 the race moved to late November, when it is cooler, but Pirelli says the humidity and the heat left over from the day still make the cockpit very demanding at night.`,
+The 2023 race was also run in extreme heat and humidity. [Autosport](${AUTOSPORT_HEAT}) reported that Logan Sargeant retired with heatstroke and Esteban Ocon was sick in his helmet. Lance Stroll said he passed out several times. From 2024 the race moved to late November, when it is cooler, but Pirelli says the humidity and the heat left over from the day still make it very hard work in the cockpit at night.`,
   sources: [
     { label: 'Formula 1 2025 Qatar Grand Prix page', href: F1_RACE_PAGE_2025 },
     { label: 'Formula 1 2026 Qatar Grand Prix page', href: F1_RACE_PAGE },

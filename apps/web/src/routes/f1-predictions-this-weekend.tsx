@@ -546,8 +546,9 @@ function PredictionsThisWeekendPage() {
           </h2>
           <ScoringBands className="mt-6 md:grid-cols-3" />
           <p className="gpp-reading-copy mt-6 max-w-3xl text-text">
-            Every session scores out of 25, and each one locks at its own start
-            time, so qualifying can be settled while the race is still open.
+            You can score up to 25 points a session. Each session locks when it
+            starts, so you can still change your race picks after qualifying has
+            locked.
           </p>
           <Link
             to="/how-to-play"

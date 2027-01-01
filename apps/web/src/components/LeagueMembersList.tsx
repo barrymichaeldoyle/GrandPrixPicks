@@ -66,7 +66,7 @@ function getPredictionIndicatorLabel(
   if (!top5Picked && h2hPicked) {
     return 'H2H picked, Top 5 not picked';
   }
-  return 'Predictions not made';
+  return 'No picks yet';
 }
 
 export function LeagueMembersListSkeleton({ rows = 5 }: { rows?: number }) {

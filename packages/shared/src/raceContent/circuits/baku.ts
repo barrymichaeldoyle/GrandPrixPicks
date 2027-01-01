@@ -20,11 +20,11 @@ export const baku: RaceContentPiece = {
 
 Hermann Tilke designed the 6.003km anti-clockwise street circuit, which has 20 corners. It starts beside Azadliq Square, loops around Government House and heads west to the Maiden Tower, where it climbs past the walls of the Old City. At Turns 8 and 9 it is 7.6 metres wide, its narrowest point. Former Renault driver Jolyon Palmer calls this the notorious castle section and says accidents can easily happen there.
 
-The lap then opens onto a 2.2km run along Neftchilar Avenue back to the start line. The circuit guide says it is the longest straight on the calendar, and cars can go three wide along it. In 2016 qualifying, Williams said its data showed Valtteri Bottas reaching 378km/h, an unofficial Formula 1 record.
+The lap then opens onto a 2.2km run along Neftchilar Avenue back to the start line. The circuit guide says it is the longest straight on the calendar, and cars can go three wide along it. Williams said its data showed Valtteri Bottas reaching 378km/h in 2016 qualifying, an unofficial Formula 1 record.
 
 [Pirelli](${PIRELLI_2026}) says the asphalt is relatively smooth and not very abrasive. The long full-throttle run cools the tyres, which raises the risk of front lock-ups under heavy braking.
 
-## Bolts, drain covers and late drama
+## Past races
 
 At the first race, Pirelli found that 90% of the rear tyres used in practice had been cut by kerb bolts that had not been drilled in deeply enough. In 2019 first practice was cancelled when George Russell hit a loose drain cover.
 

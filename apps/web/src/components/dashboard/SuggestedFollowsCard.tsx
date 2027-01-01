@@ -1,5 +1,6 @@
 import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 import { api } from '@convex-generated/api';
+import { formatPts } from '@/lib/points';
 import { useQuery } from '@/integrations/convex/query';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -93,7 +94,7 @@ export function SuggestedFollowsCard() {
             displayName: user.displayName,
             helmetColor: user.helmetColor,
             carColor: user.carColor,
-            reason: `P${user.rank} · ${user.points} pts`,
+            reason: `P${user.rank} · ${formatPts(user.points)}`,
             mutuals: null,
           }));
 

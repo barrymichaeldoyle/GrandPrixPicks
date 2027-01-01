@@ -186,7 +186,7 @@ export function LiveClassificationCard() {
         />
       ))}
       <p className="border-t border-ink px-4 py-3 text-sm text-text-muted">
-        Live timing can change, including after the flag.
+        The order can still change
       </p>
     </section>
   );

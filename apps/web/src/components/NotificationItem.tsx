@@ -255,8 +255,8 @@ export function NotificationItem({
     const amended = notification.type === 'results_amended';
     const title = amended
       ? sessionLabel
-        ? `${sessionLabel} results were amended`
-        : 'Results were amended'
+        ? `${sessionLabel} result changed`
+        : 'Result changed'
       : sessionLabel
         ? `${sessionLabel} results are in`
         : 'Results are in';

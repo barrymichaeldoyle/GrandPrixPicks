@@ -58,13 +58,12 @@ function FeedEventPage() {
     return (
       <SignInPrompt
         eyebrow="Activity"
-        title="This one is someone's actual pick"
-        description="Predictions are only visible to signed-in players."
+        title="Sign in to see this pick"
+        description="Only signed-in players can see other players’ picks."
         actionLabel="Sign in to view it"
         behind={[
-          'The prediction this link points at',
+          'The pick you were sent',
           'Activity from the players you follow',
-          'Your own feed activity',
         ]}
       />
     );
@@ -89,7 +88,7 @@ function FeedEventPage() {
           <FeedEventSkeleton />
         ) : !feedEvent ? (
           <div className="night-panel px-5 py-10 text-center">
-            <h1 className="night-title">Prediction not found</h1>
+            <h1 className="night-title">Pick not found</h1>
             <p className="mt-4 text-text-soft">
               This feed item doesn&apos;t exist or is no longer available.
             </p>

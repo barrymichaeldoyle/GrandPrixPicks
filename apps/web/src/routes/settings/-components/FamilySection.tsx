@@ -15,7 +15,7 @@ import { toUserFacingMessage } from '@/lib/userFacingError';
 const MAX_FAMILY_PLAYERS = 6;
 const NICKNAME_MAX_LENGTH = 20;
 
-const SAVE_ERROR = 'That change was not saved. Try again.';
+const SAVE_ERROR = 'That change wasn’t saved. Try again.';
 
 const INPUT_CLASS = 'night-input w-full px-3 py-2';
 
@@ -60,8 +60,8 @@ export function FamilySection() {
     <SettingsSection id="family" title="Family">
       <div className="space-y-4">
         <p className="text-sm text-text-muted">
-          Pick for someone without an account, such as a child. They only appear
-          in private leagues you add them to.
+          Make picks for someone without an account, like a child. They only
+          appear in private leagues you add them to.
         </p>
 
         {players && players.length > 0 ? (
@@ -74,7 +74,7 @@ export function FamilySection() {
 
         {atLimit ? (
           <p className="text-sm text-text-muted">
-            You have {MAX_FAMILY_PLAYERS} family players, the most allowed.
+            You can add up to {MAX_FAMILY_PLAYERS} family players.
           </p>
         ) : (
           <form onSubmit={onAdd} className="flex items-end gap-2">

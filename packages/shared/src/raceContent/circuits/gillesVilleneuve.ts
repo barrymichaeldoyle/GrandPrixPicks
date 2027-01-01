@@ -17,9 +17,9 @@ The track runs through parkland under overhanging trees, and groundhogs from the
 
 ## The lap
 
-[Formula 1's circuit guide](${F1_GUIDE}) describes a low-downforce lap of flat-out straights, tight chicanes and a heavy stop for the hairpin. The lap is 4.361km with 14 corners, and [Pirelli](${PIRELLI}) calls it a stop and go track that needs stability under braking and good traction. Pirelli says the best chance to pass has always been the braking zone at the end of the straight back to the start. The wall on the outside of the final chicane is known as the Wall of Champions, because three world champions, Damon Hill, Michael Schumacher and Jacques Villeneuve, all crashed into it during the 1999 race.
+The 4.361km lap has 14 corners. [Formula 1's circuit guide](${F1_GUIDE}) describes flat-out straights, tight chicanes and a heavy stop for the hairpin, and [Pirelli](${PIRELLI}) says a car needs to be stable under braking and have good traction. Pirelli says the best chance to pass has always been under braking at the end of the straight that leads back to the start. The wall on the outside of the final chicane is known as the Wall of Champions, because three world champions, Damon Hill, Michael Schumacher and Jacques Villeneuve, all crashed into it during the 1999 race.
 
-The track is used for racing only on the Grand Prix weekend. It was completely resurfaced in 2024, and Pirelli says the new surface kept the low abrasiveness and low grip the track has always had. Lap times come down quickly, from one day to the next and within each session.
+The track is used for racing only on the Grand Prix weekend. It was completely resurfaced in 2024, and Pirelli says the new surface is still low on grip and not very abrasive, as the track has always been. Lap times come down quickly within each session and from one day to the next.
 
 ## Rain
 

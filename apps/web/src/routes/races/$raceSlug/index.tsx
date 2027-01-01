@@ -1,3 +1,4 @@
+import { formatPoints } from '@/lib/points';
 import { useViewerSession } from '@/integrations/clerk/useViewerSession';
 import { api } from '@convex-generated/api';
 import {
@@ -778,7 +779,7 @@ function RaceDetailPage() {
             <span className="sm:hidden">{shortLabel}</span>
           </span>
           <span className="sr-only">
-            {fullLabel}, {score === null ? state : `${score} points`}
+            {fullLabel}, {score === null ? state : formatPoints(score)}
           </span>
           {score === null ? null : (
             <span aria-hidden="true" className="tabular-nums opacity-70">

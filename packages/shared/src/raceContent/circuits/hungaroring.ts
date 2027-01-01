@@ -28,11 +28,11 @@ Nelson Piquet won that first race in a Williams. He took the lead by passing Ayr
 
 Pirelli says grip is among the lowest of the season and the older sections of asphalt are rough. It says track temperatures there are typically the highest of the year. The track is rarely used outside the Grand Prix and sits on sandy soil, so it is usually dusty, and it does not always get faster over the weekend the way most tracks do.
 
-Passing is hard, and some of the passes that did happen are famous. In 1989 Nigel Mansell started his Ferrari 12th. Senna, leading in a McLaren, hesitated while lapping Stefan Johansson's Onyx at Turn 3, and Mansell passed both cars in one move to take the lead and win. Several drivers won their first Grand Prix here: Damon Hill in 1993, Fernando Alonso in 2003, Jenson Button in 2006, Esteban Ocon in 2021 and Oscar Piastri in 2024.
+In 1989 Nigel Mansell started his Ferrari 12th. Senna, leading in a McLaren, hesitated while lapping Stefan Johansson's Onyx at Turn 3, and Mansell passed both cars in one move to take the lead and win. Several drivers won their first Grand Prix here: Damon Hill in 1993, Fernando Alonso in 2003, Jenson Button in 2006, Esteban Ocon in 2021 and Oscar Piastri in 2024.
 
 ## The rebuild
 
-The paddock building, media centre and main grandstand have been rebuilt. [Autosport](${AUTOSPORT_RENOVATION}) reported that the new paddock has 40 garages, 36 for teams and four for technical services. Two tunnels link the paddock to a covered grandstand for 10,000 spectators. The building's exterior was finished for the 40th Hungarian Grand Prix in 2025. For 2026, Pirelli says Turns 1 and 12 were resurfaced, after work on the pit lane and starting grid the year before.`,
+The paddock building, media centre and main grandstand have been rebuilt. [Autosport](${AUTOSPORT_RENOVATION}) reported that two tunnels link the new paddock to a covered grandstand for 10,000 spectators. The outside of the building was finished for the 40th Hungarian Grand Prix in 2025. For 2026, Pirelli says Turns 1 and 12 were resurfaced, after work on the pit lane and starting grid the year before.`,
   sources: [
     { label: 'Formula 1 Hungarian Grand Prix page', href: F1_RACE_PAGE },
     { label: 'Formula 1 on what makes Hungary special', href: F1_SPECIAL },

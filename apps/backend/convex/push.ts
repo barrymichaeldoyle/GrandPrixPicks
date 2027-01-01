@@ -375,8 +375,8 @@ export const sendPushRemindersForRace = internalMutation({
     queued += await dispatchPushTargets(ctx, targets, {
       title: race.name,
       body: args.filterUnpredicted
-        ? `You have missing picks for ${SESSION_LABELS_FULL[lock.sessionType]}. Submit them before the session starts.`
-        : 'You have missing picks for this weekend. Submit them before each session starts.',
+        ? `You still have ${SESSION_LABELS_FULL[lock.sessionType]} picks to make. They lock when the session starts.`
+        : 'You still have picks to make this weekend. Each session locks when it starts.',
       url: `/races/${race.slug}?utm_source=push&utm_campaign=${args.filterUnpredicted ? 'last_chance' : 'prediction_reminder'}`,
       eventKey: `reminder:${race._id}:${lock.sessionType}:${lock.lockAt}:${args.filterUnpredicted ? '2h' : '24h'}`,
       category: args.filterUnpredicted ? 'lock_reminder' : 'reminder',
@@ -512,7 +512,7 @@ export const sendPushResultsForSession = internalMutation({
 
     const sessionLabel = SESSION_LABELS_FULL[args.sessionType];
     const title = isAmendment
-      ? `🏁 ${race.name}: ${sessionLabel} results corrected`
+      ? `🏁 ${race.name}: ${sessionLabel} result changed`
       : `🏁 ${race.name}: ${sessionLabel} results`;
     // Never the amendment note: it names drivers and positions, which would
     // spoil the session on a lock screen. The leaderboard the tap opens has it.

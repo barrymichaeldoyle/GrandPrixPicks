@@ -52,8 +52,8 @@ const SETTINGS_NAV = [
 const DEFAULT_PICKS_NAV = { href: '#default-picks', label: 'Default picks' };
 
 const PUSH_SUBSCRIBE_ERROR =
-  'Push notifications could not be turned on for this device. Try again.';
-const SETTING_SAVE_ERROR = 'That setting was not saved. Try again.';
+  'Push wasn’t turned on for this device. Try again.';
+const SETTING_SAVE_ERROR = 'That setting wasn’t saved. Try again.';
 
 function SettingsPage() {
   const { isSignedIn, isLoaded } = useViewerSession();

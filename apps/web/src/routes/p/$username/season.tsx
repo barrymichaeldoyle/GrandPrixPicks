@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ArrowLeft, Trophy, User } from 'lucide-react';
 
+import { formatPoints, formatPts } from '@/lib/points';
 import { BigStat } from '@/components/BigStat';
 import { Button, primaryButtonStyles } from '@/components/Button/Button';
 import { CodePlate } from '@/components/night/CodePlate';
@@ -70,7 +71,7 @@ export const Route = createFileRoute('/p/$username/season')({
     return pageMeta({
       title,
       description: recap
-        ? `${recap.combined.points} points from ${formatWeekendCount(
+        ? `${formatPoints(recap.combined.points)} from ${formatWeekendCount(
             recap.combined.weekendsScored,
           )} of F1 predictions on Grand Prix Picks.`
         : `${name}'s F1 prediction season on Grand Prix Picks.`,
@@ -205,8 +206,8 @@ function NextSeasonPicks({
     <section className="night-panel mb-10 p-5">
       <SectionHeading>{`${season} season picks`}</SectionHeading>
       <p>
-        Open in {monthOf(openAt)}: the championship Top 5 and every team-mate
-        battle, until testing starts on {dayAndMonth(lockAt)}.
+        Pick the championship Top 5 and who wins each team-mate battle. Opens in{' '}
+        {monthOf(openAt)}, locks on {dayAndMonth(lockAt)}.
       </p>
       {isOwner ? (
         me.emailSeasonUpdates ? (
@@ -253,13 +254,11 @@ function SeasonRecapPage() {
           <NoticeCard
             level="page"
             icon={User}
-            title="User not found"
-            description={
-              <>No user with the username &quot;{username}&quot; exists.</>
-            }
+            title="Player not found"
+            description={<>There is no player called {username}.</>}
             action={
               <Link to="/leaderboard" className={primaryButtonStyles('sm')}>
-                View Leaderboard
+                View leaderboard
               </Link>
             }
           />
@@ -323,7 +322,7 @@ function SeasonRecapPage() {
               </p>
             ) : recap.seasonComplete ? null : (
               <p className="mt-3 font-bold text-text-soft">
-                {recap.roundsFinished} of {recap.roundsInSeason} rounds run
+                {recap.roundsFinished} of {recap.roundsInSeason} rounds done
               </p>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -399,7 +398,7 @@ function SeasonRecapPage() {
                         </span>
                       ) : null}
                       <span className="mt-1 block text-sm font-bold">
-                        {bestWeekend.points} pts
+                        {formatPts(bestWeekend.points)}
                       </span>
                     </span>
                   </Link>
@@ -407,7 +406,7 @@ function SeasonRecapPage() {
                     <p className="mt-3 text-sm text-text-soft">
                       Best session: {bestSession.raceName}{' '}
                       {SESSION_LABELS[bestSession.sessionType]},{' '}
-                      {bestSession.points} pts
+                      {formatPts(bestSession.points)}
                       {bestSession.h2hPoints > 0
                         ? ` (${bestSession.top5Points} Top 5, ${bestSession.h2hPoints} duels)`
                         : ''}
@@ -418,7 +417,7 @@ function SeasonRecapPage() {
 
               {mostBacked ? (
                 <section>
-                  <SectionHeading>Most backed</SectionHeading>
+                  <SectionHeading>Most picked</SectionHeading>
                   <div className="night-row flex min-h-20 items-center gap-3 px-4 py-2">
                     <DriverHelmet
                       code={mostBacked.code}
@@ -437,8 +436,8 @@ function SeasonRecapPage() {
                     </span>
                   </div>
                   <p className="mt-3 text-sm text-text-soft">
-                    Finished in the top 5 on {mostBacked.timesInTopFive} of
-                    those.
+                    In the top 5 {mostBacked.timesInTopFive}{' '}
+                    {mostBacked.timesInTopFive === 1 ? 'time' : 'times'}.
                   </p>
                 </section>
               ) : null}
@@ -454,7 +453,7 @@ function SeasonRecapPage() {
                   total={topFive.totalPicks}
                 />
                 <p className="mt-4 text-sm text-text-soft">
-                  Called the winner in {topFive.winnerCalls} of{' '}
+                  Picked the winner in {topFive.winnerCalls} of{' '}
                   {topFive.sessionsScored}{' '}
                   {topFive.sessionsScored === 1 ? 'session' : 'sessions'}.
                 </p>
@@ -499,7 +498,7 @@ function SeasonRecapPage() {
                             </span>
                           ) : null}
                           <span className="mt-1 block text-xs font-bold">
-                            {weekend.points} pts
+                            {formatPts(weekend.points)}
                           </span>
                         </span>
                       </Link>

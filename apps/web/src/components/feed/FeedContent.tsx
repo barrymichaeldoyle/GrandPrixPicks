@@ -2,6 +2,7 @@ import { api } from '@convex-generated/api';
 import type { Id } from '@convex-generated/dataModel';
 import type { FunctionReturnType } from 'convex/server';
 import { Link } from '@tanstack/react-router';
+import { formatPts } from '@/lib/points';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { useStickyValue } from '@/hooks/useStickyValue';
 import { useQuery } from '@/integrations/convex/query';
@@ -141,7 +142,7 @@ function toFollowRows(
         name: p.displayName,
         helmetColor: p.helmetColor,
         carColor: p.carColor,
-        meta: `P${p.rank} · ${p.points} pts`,
+        meta: `P${p.rank} · ${formatPts(p.points)}`,
       })),
     };
   }
@@ -157,7 +158,7 @@ function toFollowRows(
         name: p.username,
         helmetColor: p.helmetColor,
         carColor: p.carColor,
-        meta: `P${p.rank} · ${p.points} pts`,
+        meta: `P${p.rank} · ${formatPts(p.points)}`,
       })),
   };
 }
@@ -452,12 +453,7 @@ export function FeedContent({
       myLeagues === undefined ||
       suggestedLeagueMembers === undefined
     ) {
-      return withInterleaved(
-        <FeedEmptyState
-          title="Setting up your feed"
-          message="Finding players and leagues to show here."
-        />,
-      );
+      return withInterleaved(<FeedEmptyState message="Loading your feed" />);
     }
 
     const hasLeagues = (myLeagues?.length ?? 0) > 0;
@@ -470,8 +466,8 @@ export function FeedContent({
     if (hasSuggestions && suggestedLeagueMembers) {
       return withInterleaved(
         <FollowSuggestions
-          title="Start with people in your leagues"
-          message="Follow a few league-mates to see their scores and activity here."
+          title="Follow people in your leagues"
+          message="You’ll see their picks and results here."
           offer={{
             surface: 'feed_empty_state',
             kind: 'league',
@@ -499,10 +495,10 @@ export function FeedContent({
 
     if (followsNobody) {
       const title = hasLeagues
-        ? 'You are not following anyone yet'
+        ? 'You’re not following anyone yet'
         : 'Find players to follow';
       const message = hasLeagues
-        ? 'Follow players to see their scores and activity here.'
+        ? 'Follow players to see their picks and results here.'
         : 'Follow players to see their picks and results here.';
       const leaderboardLink = (
         <Button asChild variant="secondary" size="md" leftIcon={Trophy}>
@@ -539,8 +535,8 @@ export function FeedContent({
 
     return withInterleaved(
       <FeedEmptyState
-        title="No recent activity yet"
-        message="The players and leagues in your feed have not posted any new scores yet."
+        title="Nothing here yet"
+        message="Nobody you follow has a score yet."
       />,
     );
   }

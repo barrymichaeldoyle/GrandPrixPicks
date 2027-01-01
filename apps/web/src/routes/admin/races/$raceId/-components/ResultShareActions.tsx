@@ -62,7 +62,6 @@ export function ResultShareActions({
           raceName: race.name,
           sessionLabel: SESSION_LABELS[selectedSession],
           drivers: savedTopFive,
-          accountHandle: siteConfig.social.x.handle,
         })
       : '';
   const resultShareUrl =

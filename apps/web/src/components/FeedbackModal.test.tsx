@@ -100,7 +100,7 @@ describe('feedback modal', () => {
       message: 'Sprint quali picks should default to my race picks',
       category: 'feedback',
     });
-    expect(panel().textContent).toContain('Every message gets read');
+    expect(panel().textContent).toContain('We read every message');
   });
 
   it('carries the chosen category', async () => {

@@ -141,7 +141,7 @@ export function DashboardSeasonPicksCard({
             initialTopFive={picks?.topFive ?? []}
             initialSelections={selectionsByTeam(picks?.teammatePicks ?? [])}
             top5Title={SEASON_PICKS_TOP5_TITLE}
-            saveLabel="Save picks"
+            saveLabel="Save season picks"
             errorMessage="Your season picks weren’t saved. Try again."
             onCancel={() => setEditing(false)}
             onSave={async (topFive, teammatePicks) => {

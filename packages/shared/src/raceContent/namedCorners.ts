@@ -22,7 +22,6 @@ const NAMED_CORNERS: Readonly<
   monaco: [
     ['1', 'Sainte Devote'],
     ['3', 'Massenet'],
-    ['10', 'Nouvelle Chicane'],
   ],
   silverstone: [
     ['7', 'Luffield'],

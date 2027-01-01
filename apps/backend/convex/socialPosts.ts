@@ -105,9 +105,9 @@ export function resultsPostText(
   const [first, second, third] = top.map((entry) => surname(entry.name));
   const name = shortRace(raceName);
   if (session === 'quali' || session === 'sprint_quali') {
-    return `${name} ${SESSION_WORD[session]}: ${first} on pole, ${second} second, ${third} third.`;
+    return `${name} ${SESSION_WORD[session]}: ${first} was fastest, with ${second} second and ${third} third.`;
   }
-  return `${name} ${SESSION_WORD[session]}: ${first} wins from ${second} and ${third}.`;
+  return `${name} ${SESSION_WORD[session]}: ${first} won, with ${second} second and ${third} third.`;
 }
 
 export function classificationRevision(entries: ResultEntry[]): string {
@@ -125,7 +125,7 @@ export type StandingsEntry = {
   points: number;
 };
 
-/** "Antonelli leads Russell by 102 with five rounds left." */
+/** "Antonelli leads Russell by 102 points. 5 rounds left." */
 export function standingsPostText(
   raceName: string,
   entries: StandingsEntry[],
@@ -139,17 +139,22 @@ export function standingsPostText(
   const lead =
     gap === 0
       ? `${surname(leader.name)} and ${surname(second.name)} are level on ${leader.points}`
-      : `${surname(leader.name)} leads ${surname(second.name)} by ${gap}`;
+      : `${surname(leader.name)} leads ${surname(second.name)} by ${gap} ${gap === 1 ? 'point' : 'points'}`;
   const left =
     roundsLeft === 0
-      ? 'That is the season.'
+      ? 'That was the final round.'
       : `${roundsLeft} ${roundsLeft === 1 ? 'round' : 'rounds'} left.`;
   return `Drivers' championship after the ${shortRace(raceName)}: ${lead}. ${left}`;
 }
 
 export type ConsensusEntry = { code: string; name: string; pickRate: number };
 
-/** "Austin qualifying: 41 players locked in. Verstappen is the pick for pole (62%), then Leclerc and Norris." */
+/**
+ * "United States GP qualifying: 41 players made picks. Put together, they have
+ * Verstappen first, Leclerc second and Norris third. 62% have Verstappen in
+ * their Top 5." The rate is the share with the driver anywhere in their five,
+ * so it never stands beside a position.
+ */
 export function consensusPostText(
   raceName: string,
   session: SessionType,
@@ -160,9 +165,7 @@ export function consensusPostText(
   if (!first || !second || !third) {
     throw new Error('A consensus post needs three drivers.');
   }
-  const slot =
-    session === 'quali' || session === 'sprint_quali' ? 'pole' : 'the win';
-  return `${shortRace(raceName)} ${SESSION_WORD[session]}: ${entrants} players locked in. ${surname(first.name)} is the pick for ${slot} (${Math.round(first.pickRate)}%), then ${surname(second.name)} and ${surname(third.name)}.`;
+  return `${shortRace(raceName)} ${SESSION_WORD[session]}: ${entrants} players made picks. Put together, they have ${surname(first.name)} first, ${surname(second.name)} second and ${surname(third.name)} third. ${Math.round(first.pickRate)}% have ${surname(first.name)} in their Top 5.`;
 }
 
 export function resultsCardUrl(

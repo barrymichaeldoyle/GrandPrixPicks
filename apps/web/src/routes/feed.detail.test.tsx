@@ -62,7 +62,7 @@ describe('feed detail links', () => {
     expect(useQuery).toHaveBeenCalledWith('feed:getFeedEventByRef', {
       ref: state.ref,
     });
-    expect(container.textContent).toContain('Prediction not found');
+    expect(container.textContent).toContain('Pick not found');
   });
 
   it('waits for the viewer session before starting the detail lookup', () => {
@@ -70,7 +70,7 @@ describe('feed detail links', () => {
     act(() => root.render(<FeedEventPage />));
 
     expect(useQuery).toHaveBeenCalledWith('feed:getFeedEventByRef', 'skip');
-    expect(container.textContent).not.toContain('Prediction not found');
+    expect(container.textContent).not.toContain('Pick not found');
   });
 
   it('preserves the sign-in prompt when a signed-out lookup returns null', () => {

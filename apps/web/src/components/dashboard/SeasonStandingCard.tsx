@@ -3,6 +3,7 @@ import type { FunctionReturnType } from 'convex/server';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 
+import { formatPts } from '@/lib/points';
 import { InlineLoader } from '@/components/InlineLoader';
 
 type SeasonLeaderboard = FunctionReturnType<
@@ -66,7 +67,9 @@ export function SeasonStandingCard({
                 of {leaderboard.totalCount} players
               </p>
             </div>
-            <p className="text-lg font-black text-text">{entry.points} pts</p>
+            <p className="text-lg font-black text-text">
+              {formatPts(entry.points)}
+            </p>
           </div>
         </>
       ) : (

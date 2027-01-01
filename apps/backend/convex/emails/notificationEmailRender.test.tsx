@@ -8,10 +8,12 @@ import {
   formatSessionSchedule,
   formatTimeUntil,
   lastPlayedLine,
+  lockingSessionLabel,
   nextRaceLine,
   ordinal,
   recapEmailCopy,
   REMINDER_DEFAULT_PICKS_LINE,
+  seasonRecapEmailCopy,
   summaryEmailCopy,
 } from './deliverNotificationEmail';
 import { PredictionReminderEmail } from './PredictionReminderEmail';
@@ -70,9 +72,9 @@ describe('notification email templates', () => {
     const html = await render(
       <ResultsEmailShell
         {...shared}
-        previewText="Scores are in. Open the site when you've watched the race."
+        previewText="No spoilers in this email."
         headline="Your Azerbaijan Grand Prix results are ready"
-        intro="This email doesn't include any results, so it's safe to open before you've watched."
+        intro="No spoilers here. Open your results when you've watched the race."
         raceName="Azerbaijan Grand Prix"
         raceUrl="https://grandprixpicks.com/leaderboard?time=weekend&raceId=x"
         round={17}
@@ -89,12 +91,10 @@ describe('notification email templates', () => {
     );
     expect(text).toContain('Your Azerbaijan Grand Prix results are ready');
     expect(text).toContain(
-      "This email doesn't include any results, so it's safe to open before you've watched.",
+      "No spoilers here. Open your results when you've watched the race.",
     );
     expect(text).toContain('View my results');
-    expect(text).toContain(
-      "Scores are in. Open the site when you've watched the race.",
-    );
+    expect(text).toContain('No spoilers in this email.');
     expect(text).not.toMatch(/\b\d+\s+points?\b/i);
     expect(text).not.toMatch(/\bP\d+\b/);
     expect(text).not.toContain('Best pick');
@@ -133,9 +133,9 @@ describe('notification email templates', () => {
     const html = await render(
       <ResultsEmailShell
         {...shared}
-        previewText="Scores are in. Open the site when you've watched the race."
+        previewText="No spoilers in this email."
         headline="Your Azerbaijan Grand Prix results are ready"
-        intro="This email doesn't include any results, so it's safe to open before you've watched."
+        intro="No spoilers here. Open your results when you've watched the race."
         raceName="Azerbaijan Grand Prix"
         raceUrl="https://grandprixpicks.com/leaderboard?time=weekend&raceId=x"
         round={17}
@@ -158,9 +158,9 @@ describe('notification email templates', () => {
     const html = await render(
       <ResultsEmailShell
         {...shared}
-        previewText="See who topped the weekend board on the site."
-        headline="The Madrid Grand Prix is done and scored"
-        intro="See who topped the weekend board on the site."
+        previewText="See who scored the most points this weekend."
+        headline="Madrid Grand Prix results are in"
+        intro="See who scored the most points this weekend."
         raceName="Madrid Grand Prix"
         raceUrl="https://grandprixpicks.com/leaderboard?time=weekend&raceId=x"
         round={14}
@@ -169,8 +169,8 @@ describe('notification email templates', () => {
         footerText="You're receiving this because you have result notifications enabled."
       />,
     );
-    expect(html).toContain('The Madrid Grand Prix is done and scored');
-    expect(html).toContain('See who topped the weekend board on the site.');
+    expect(html).toContain('Madrid Grand Prix results are in');
+    expect(html).toContain('See who scored the most points this weekend.');
     expect(html).toContain('See weekend standings');
     expect(html).not.toContain('wins');
     expect(html).not.toContain('Verstappen');
@@ -183,9 +183,9 @@ describe('notification email templates', () => {
     const html = await render(
       <ResultsEmailShell
         {...shared}
-        previewText="Scores are in. Open the site when you've watched the race."
+        previewText="No spoilers in this email."
         headline="Your Azerbaijan Grand Prix results are ready"
-        intro="This email doesn't include any results, so it's safe to open before you've watched."
+        intro="No spoilers here. Open your results when you've watched the race."
         raceName="Azerbaijan Grand Prix"
         raceUrl="https://grandprixpicks.com/leaderboard?time=weekend&raceId=x"
         round={17}
@@ -224,13 +224,15 @@ describe('notification email templates', () => {
         countryCode="az"
         sessions={[]}
         defaultPicksLine={REMINDER_DEFAULT_PICKS_LINE}
+        lockSession="Qualifying"
       />,
     );
     const text = readableHtml(html);
     expect(text).toContain(
       "Your default picks will be used for any session you don't pick.",
     );
-    expect(text).toContain('Submit Your Picks');
+    expect(text).toContain('Make my picks');
+    expect(text).toContain('Qualifying picks for the');
   });
 
   it('renders the signup nudge with an unsubscribe link', async () => {
@@ -320,26 +322,55 @@ describe('ordinal and last-played line', () => {
       }),
     ).toBe('Last time out: Italian Grand Prix, 0 points.');
   });
+
+  it('counts one point as one point', () => {
+    expect(
+      lastPlayedLine({
+        raceName: 'Italian Grand Prix',
+        points: 1,
+        position: 9,
+        totalPlayers: 9,
+      }),
+    ).toBe('Last time out: Italian Grand Prix, 1 point, 9th of 9.');
+    expect(
+      seasonRecapEmailCopy({
+        season: 2026,
+        points: 1,
+        rank: null,
+        players: 1,
+        weekends: 1,
+      }).intro,
+    ).toMatch(/^You scored 1 point from 1 weekend\./);
+  });
+
+  it('names the session that locks, even when an earlier one is still open', () => {
+    const sessions = [
+      { label: 'Sprint', startAt: 100 },
+      { label: 'Qualifying', startAt: 200 },
+    ];
+    expect(lockingSessionLabel({ lockAt: 200, sessions })).toBe('Qualifying');
+    expect(lockingSessionLabel({ lockAt: 300, sessions })).toBeUndefined();
+  });
 });
 
 describe('spoiler-free results copy', () => {
   it('keeps scores, rank and finishing positions out of the summary', () => {
     expect(summaryEmailCopy('Italian Grand Prix')).toEqual({
       subject: 'Your Italian Grand Prix results are ready',
-      previewText: "Scores are in. Open the site when you've watched the race.",
+      previewText: 'No spoilers in this email.',
       headline: 'Your Italian Grand Prix results are ready',
       intro:
-        "This email doesn't include any results, so it's safe to open before you've watched.",
+        "No spoilers here. Open your results when you've watched the race.",
       primaryCtaLabel: 'View my results',
     });
   });
 
   it('keeps the winner, podium and weekend leader out of the recap', () => {
     expect(recapEmailCopy('Madrid Grand Prix')).toEqual({
-      subject: 'The Madrid Grand Prix is done and scored',
-      previewText: 'See who topped the weekend board on the site.',
-      headline: 'The Madrid Grand Prix is done and scored',
-      intro: 'See who topped the weekend board on the site.',
+      subject: 'Madrid Grand Prix results are in',
+      previewText: 'See who scored the most points this weekend.',
+      headline: 'Madrid Grand Prix results are in',
+      intro: 'See who scored the most points this weekend.',
       primaryCtaLabel: 'See weekend standings',
     });
   });

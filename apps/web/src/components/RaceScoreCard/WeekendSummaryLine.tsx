@@ -27,7 +27,7 @@ export function WeekendSummaryLine({
   }
 
   if (cardState === 'fully_locked') {
-    return <span className="text-xs text-text-muted">Awaiting results</span>;
+    return <span className="text-xs text-text-muted">Waiting for results</span>;
   }
 
   const { exact, close, inTop5, miss, hasScoredSessions } = getWeekendSummary(
@@ -36,7 +36,7 @@ export function WeekendSummaryLine({
   );
 
   if (!hasScoredSessions) {
-    return <span className="text-xs text-text-muted">Awaiting results</span>;
+    return <span className="text-xs text-text-muted">Waiting for results</span>;
   }
 
   const scoredCount = sessions.filter(

@@ -21,9 +21,7 @@ describe('toUserFacingMessage', () => {
         new Error('All sessions are locked for this race'),
         FALLBACK_MESSAGE,
       ),
-    ).toBe(
-      "All sessions for this race are already locked. You can't change predictions now.",
-    );
+    ).toBe("Every session this weekend is locked. You can't change picks now.");
   });
 
   it('keeps H2H failures specific even inside Convex server-error wrapping', () => {
@@ -75,7 +73,7 @@ describe('toUserFacingMessage', () => {
         convexError('Predictions are only open for the next upcoming race'),
         FALLBACK_MESSAGE,
       ),
-    ).toBe('Predictions are only open for the next upcoming race.');
+    ).toBe('Picks are only open for the next race.');
   });
 
   it('maps network failures and uses the caller fallback for server noise', () => {

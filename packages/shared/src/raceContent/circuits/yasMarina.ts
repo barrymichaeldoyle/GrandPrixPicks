@@ -9,14 +9,16 @@ const F1_FINALE =
 const PIRELLI = 'https://press.pirelli.com/to-abu-dhabi-for-the-grand-finale/';
 const THE_RACE_CHANGES =
   'https://www.the-race.com/formula-1/full-set-of-abu-dhabi-f1-track-changes-revealed/';
+const WIKIPEDIA_2025 =
+  'https://en.wikipedia.org/wiki/2025_Abu_Dhabi_Grand_Prix';
 const WIKIPEDIA = 'https://en.wikipedia.org/wiki/Yas_Marina_Circuit';
 
 export const yasMarina: RaceContentPiece = {
-  body: `Building began on Yas Island, just east of Abu Dhabi, in May 2007, and the Hermann Tilke design was finished by October 2009. The track passes under the W Abu Dhabi hotel, which straddles it.
+  body: `Building began on Yas Island, just east of Abu Dhabi, in May 2007, and the Hermann Tilke design was finished by October 2009. The track passes under the W Abu Dhabi hotel.
 
 The pit exit runs through a tunnel under the circuit before it rejoins the track. After practice for the first race, Giancarlo Fisichella said it was both very difficult and dangerous.
 
-The track surface is graywacke stone shipped from the Bayston Hill quarry in Shropshire, England, the same aggregate Bahrain uses.
+The track uses the same stone as Bahrain's, shipped from a quarry in Shropshire, England.
 
 ## Day into night
 
@@ -24,7 +26,7 @@ The first Abu Dhabi Grand Prix, in 2009, was Formula 1's first twilight race, st
 
 ## Title deciders
 
-Abu Dhabi closed the 2009 and 2010 seasons and every season since 2014. By Pirelli's count in 2024, four races here had decided a title: the drivers' championship in 2010, 2014 and 2016, and both championships in 2021.
+Abu Dhabi closed the 2009 and 2010 seasons and every season since 2014. The drivers' championship was decided here in 2010, 2014, 2016, 2021 and 2025, and the constructors' championship in 2021 and 2024.
 
 In 2010 four drivers arrived with a chance of the title. Vettel won after starting on pole and took his first title by four points. Fernando Alonso of Ferrari spent the race stuck behind Vitaly Petrov's Renault and finished seventh.
 
@@ -39,6 +41,7 @@ The circuit was reshaped for 2021 to help overtaking, after criticism that went 
     { label: 'Formula 1 on the season finale', href: F1_FINALE },
     { label: 'Pirelli 2024 preview', href: PIRELLI },
     { label: 'The Race on the 2021 changes', href: THE_RACE_CHANGES },
+    { label: 'Wikipedia on the 2025 race', href: WIKIPEDIA_2025 },
     { label: 'Wikipedia', href: WIKIPEDIA },
   ],
   reviewedAt: '2026-12-07',

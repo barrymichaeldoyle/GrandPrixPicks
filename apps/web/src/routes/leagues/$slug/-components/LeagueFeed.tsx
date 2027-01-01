@@ -94,9 +94,7 @@ export function LeagueFeed({ leagueId }: { leagueId: Id<'leagues'> }) {
   const allSessions = Object.assign({}, ...loadedPages.map((p) => p.sessions));
 
   if (allEvents.length === 0) {
-    return (
-      <FeedEmptyState message="No activity yet. Scores will appear here once race results are published." />
-    );
+    return <FeedEmptyState message="No activity yet." />;
   }
 
   type FeedEvent = (typeof allEvents)[number];

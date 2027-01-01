@@ -62,14 +62,13 @@ function AboutPage() {
             Grand Prix Picks is a free prediction game for Formula 1 race
             weekends. You rank the five drivers you expect to finish at the
             front of each session, choose who will finish ahead in each team,
-            and score points based on how close you were. Your results carry
-            across the season on a global leaderboard and in any private leagues
-            you join.
+            and score points based on how close you were. Your points add up
+            over the season on the global leaderboard and in any leagues you
+            join.
           </p>
           <p>
-            There is no gambling here and no real-money betting of any kind. You
-            cannot stake money on an outcome, and there is nothing to cash out.
-            The game is free to play in full.
+            There is no gambling. You can’t stake money and there is nothing to
+            cash out.
           </p>
         </section>
 
@@ -101,18 +100,14 @@ function AboutPage() {
         <section>
           <h2>Where the results come from</h2>
           <p>
-            Every session is scored against the official FIA classification
-            rather than the order cars crossed the line. That distinction
-            matters: post-race penalties change the classification, and when
-            they do, affected sessions are rescored so that the game reflects
-            the result that actually counts for the championship.
+            Every session is scored on the official FIA classification. If a
+            penalty after the race changes it, we rescore the session.
           </p>
           <p>
-            Published results are automatically reconciled against timing data
-            after each session to catch late amendments. The full policy,
-            including how grid penalties are handled differently from post-race
-            penalties, is written up on the{' '}
-            <Link to="/results-policy">results and penalties page</Link>.
+            We check each result again over the next three days to catch late
+            changes. The{' '}
+            <Link to="/results-policy">results and penalties page</Link> has the
+            full policy.
           </p>
         </section>
 

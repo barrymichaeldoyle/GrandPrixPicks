@@ -258,7 +258,7 @@ describe('LandingPicks linear journey', () => {
       button(container, 'Continue to team-mate picks')?.click();
     });
 
-    expect(container.textContent).toContain('Your prediction is ready.');
+    expect(container.textContent).toContain('Your picks are ready');
     expect(container.textContent).toContain('Save your picks');
     // The ask is worded once, on the button, not also as a line of prose.
     expect(

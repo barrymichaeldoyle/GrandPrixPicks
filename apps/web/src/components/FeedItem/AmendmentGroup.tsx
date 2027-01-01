@@ -48,7 +48,7 @@ export function AmendmentGroup({
       <RaceBlockHeader
         raceName={first.raceName}
         raceSlug={first.raceSlug}
-        label={`${label} result amended`}
+        label={`${label} result changed`}
         createdAt={first.createdAt}
       />
       {note ? <p className="px-3 pb-3 sm:px-4">{note}</p> : null}

@@ -53,9 +53,7 @@ export function SettingsPageSkeleton() {
             <SettingsSection id="notifications" title="Notifications">
               <div className="space-y-6">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-text-muted">
-                    In-App
-                  </p>
+                  <p className="text-xs font-semibold text-text-muted">Picks</p>
                   <div className="divide-y divide-border">
                     {/* Keyed by row, not width: two rows share `w-32`. */}
                     {IN_APP_SKELETON_WIDTHS.map((width, row) => (

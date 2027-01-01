@@ -29,13 +29,7 @@ export function WeekendContent({
   activeData: RaceLeaderboardResult | null;
 }) {
   if (!defaultRace) {
-    return (
-      <NoticeCard
-        icon={CalendarDays}
-        title="No races yet"
-        description="Weekend leaderboards will appear once the season begins."
-      />
-    );
+    return <NoticeCard icon={CalendarDays} title="No races yet" />;
   }
 
   if (scope === 'following') {
@@ -59,7 +53,7 @@ export function WeekendContent({
       <NoticeCard
         icon={Trophy}
         title="No scores yet"
-        description="Scores will appear once race results are published."
+        description="Scores appear after each session."
       />
     );
   }
@@ -80,8 +74,8 @@ export function WeekendContent({
         title="No scores yet"
         description={
           defaultRace.status === 'finished'
-            ? `No predictions were submitted for ${emptyLabel}.`
-            : 'Scores will appear once race results are published.'
+            ? `Nobody made picks for ${emptyLabel}.`
+            : 'Scores appear after each session.'
         }
       />
     );
@@ -122,13 +116,13 @@ function WeekendFollowingContent({
         icon={Users}
         title={
           defaultRace.status === 'finished'
-            ? 'No followed players submitted picks this weekend'
-            : 'No followed players yet'
+            ? 'Nobody you follow made picks this weekend'
+            : 'No one here yet'
         }
         description={
           defaultRace.status === 'finished'
             ? undefined
-            : 'Follow a player from their profile to see them here.'
+            : 'Follow players to see them here.'
         }
         action={
           <Button asChild size="sm" variant="secondary">

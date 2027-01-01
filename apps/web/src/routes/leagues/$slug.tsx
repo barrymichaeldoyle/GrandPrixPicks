@@ -72,8 +72,8 @@ export const Route = createFileRoute('/leagues/$slug')({
     const description = league
       ? league.description
         ? `${league.name}: ${league.description}`
-        : `Compete with other members in ${league.name}. View standings and make your F1 predictions on Grand Prix Picks.`
-      : 'View league standings, track member rankings, and compete with friends in this private F1 prediction league.';
+        : `Join ${league.name}, an F1 prediction league on Grand Prix Picks.`
+      : 'An F1 prediction league on Grand Prix Picks.';
     return pageMeta({
       title,
       description,
@@ -150,15 +150,14 @@ function LeagueDetailPage() {
           league.memberCount === 1 ? 'member' : 'members'
         } · ${league.season} season${league.hasPassword ? ' · Password required' : ''}`}
         description={
-          league.description ??
-          'Same picks, scored against a table of just this league.'
+          league.description ?? 'Your usual picks count in this league too.'
         }
         actionLabel="Sign in to join"
         behind={[
-          `The ${league.name} table, updated every session`,
-          'Your Top 5 and head-to-head picks scored against its members',
-          "The league's own activity feed",
-          'Your position in it across the whole season',
+          'League standings',
+
+          'League feed',
+          'Your rank in the league',
         ]}
       />
     );

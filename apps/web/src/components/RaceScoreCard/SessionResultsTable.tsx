@@ -100,13 +100,11 @@ export function SessionResultsTable({
               <Tooltip content="Position">Pos</Tooltip>
             </th>
             <th className="px-2 py-2 text-left text-text-muted sm:px-4">
-              Actual
+              Result
             </th>
             {hasMyPicks && (
               <th className="px-2 py-2 text-left text-text-muted sm:px-4">
-                <Tooltip content="Your predicted finisher and points for this pick">
-                  Top 5
-                </Tooltip>
+                Your pick
               </th>
             )}
             <th className="px-2 py-2 text-right text-text-muted sm:px-4">

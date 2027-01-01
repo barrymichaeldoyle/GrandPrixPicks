@@ -97,7 +97,7 @@ export const Route = createFileRoute('/p/$username')({
       'Profile';
     return pageMeta({
       title: `${name}'s F1 Predictions & Season Stats | Grand Prix Picks`,
-      description: `Check out ${name}'s prediction history, scores, and season ranking on Grand Prix Picks. See how they stack up against other players.`,
+      description: `${name}'s F1 picks, points and season rank on Grand Prix Picks.`,
       path: `/p/${params.username}`,
       // One thin, near-identical stat page per player is exactly the crawl
       // surface that reads as scaled low-value content. Followers/following
@@ -171,13 +171,11 @@ function ProfilePage() {
           <NoticeCard
             level="page"
             icon={User}
-            title="User not found"
-            description={
-              <>No user with the username &quot;{username}&quot; exists.</>
-            }
+            title="Player not found"
+            description={<>There is no player called {username}.</>}
             action={
               <Link to="/leaderboard" className={primaryButtonStyles('sm')}>
-                View Leaderboard
+                View leaderboard
               </Link>
             }
           />

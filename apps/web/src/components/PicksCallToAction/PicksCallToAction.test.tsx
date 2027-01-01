@@ -199,13 +199,13 @@ describe('picks call to action', () => {
 
   it('says an account is needed to save, and only to a signed-out reader', () => {
     render({ placement: 'about' });
-    expect(container!.textContent).toContain('needs a free account');
+    expect(container!.textContent).toContain('need a free account');
 
     act(() => root!.unmount());
     container!.remove();
     viewerSession.isSignedIn = true;
     render({ placement: 'about' });
-    expect(container!.textContent).not.toContain('needs a free account');
+    expect(container!.textContent).not.toContain('need a free account');
   });
 
   it('does not link the scoring page to itself', () => {

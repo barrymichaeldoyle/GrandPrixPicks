@@ -32,6 +32,9 @@ const requestSignInSpy = vi.fn();
 
 vi.mock('canvas-confetti', () => ({ default: () => {} }));
 vi.mock('@/lib/analytics', () => ({ captureAnalyticsEvent: () => {} }));
+vi.mock('@/lib/useUserDateFormat', () => ({
+  useUserDateFormat: () => ({ formatMonthDay: () => 'Jan 1' }),
+}));
 
 // `m`, not `motion`: the app renders through LazyMotion so the animation
 // features load in their own chunk instead of on the critical path.
@@ -488,9 +491,9 @@ describe('PredictionForm try-before-signup', () => {
       );
     });
 
-    expect(draftNoticeTarget.textContent).toContain('We kept your last picks');
+    expect(draftNoticeTarget.textContent).toContain('Unsaved picks from Jan 1');
     expect(draftNoticeTarget.textContent).toContain('Start over');
-    expect(container.textContent).not.toContain('We kept your last picks');
+    expect(container.textContent).not.toContain('Unsaved picks from Jan 1');
 
     act(() => {
       draftNoticeTarget.querySelector<HTMLButtonElement>('button')?.click();

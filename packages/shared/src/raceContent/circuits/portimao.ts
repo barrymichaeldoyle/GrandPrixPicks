@@ -21,9 +21,9 @@ Lewis Hamilton won the 2020 race, with Valtteri Bottas second and Max Verstappen
 
 ## The lap
 
-The 4.653km lap has 15 corners and a long straight. [Formula 1's circuit guide](${F1_GUIDE}) compares its elevation changes with Austin, and the lap ends with a plunge down to Galp, the long final right-hander onto the pit straight. Pirelli says most of the corners are blind. Portimão corner is a double-apex right-hander that Pirelli likens to Acque Minerali at Imola. The track is up to 14 metres wide, which allows different lines and helps overtaking, and the circuit guide calls Turn 1 an overtaking hotspot.
+The 4.653km lap has 15 corners and a long straight. [Formula 1's circuit guide](${F1_GUIDE}) compares its elevation changes with Austin, and the lap ends with a plunge down to Galp, the long final right-hander onto the pit straight. Pirelli says most of the corners are blind. The track is up to 14 metres wide, which allows different lines and helps overtaking, and the circuit guide calls Turn 1 an overtaking hotspot.
 
-The whole track was resurfaced a few weeks before the 2020 race, and the new asphalt gave surprisingly little grip. The race ran in cool, windy conditions with occasional light rain, and [Pirelli](${PIRELLI_2021}) says getting the harder compounds into their working windows was an important theme. On the slippery opening laps Carlos Sainz passed both Mercedes to lead for McLaren.`,
+The whole track was resurfaced a few weeks before the 2020 race, and the new asphalt gave surprisingly little grip. The race was cool and windy with occasional light rain, and [Pirelli](${PIRELLI_2021}) says getting the harder tyres up to temperature was an important part of it. On the slippery opening laps Carlos Sainz passed both Mercedes to lead for McLaren.`,
   sources: [
     { label: 'Formula 1 circuit guide', href: F1_GUIDE },
     { label: 'Formula 1 2027 return announcement', href: F1_RETURN },

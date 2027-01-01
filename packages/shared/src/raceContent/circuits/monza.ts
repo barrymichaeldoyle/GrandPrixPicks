@@ -22,7 +22,7 @@ Formula 1 has raced at Monza every year since 1950 except 1980, when the Italian
 
 The [circuit's own history](${MONZA_HISTORY}) says the original layout joined a 5.5km road course to a 4.5km high-speed oval with two banked curves. In 1955 a new oval was built on reinforced concrete, with banking that reached a gradient of 80 per cent at the top, and joined to the road course for a 10km lap. The same works built the Parabolica, now called the Curva Alboreto after Michele Alboreto.
 
-The Italian Grand Prix used the full layout in 1955, 1956, 1960 and 1961. The 1961 race, in which the Ferrari driver Wolfgang von Trips and eleven spectators were killed, ended the banking's use for Grand Prix cars. The banking still stands. On the way to the Variante Ascari the cars pass under it, where it crosses the track on a bridge.
+The Italian Grand Prix used the full layout in 1955, 1956, 1960 and 1961. The Ferrari driver Wolfgang von Trips and more than ten spectators were killed in the 1961 race, and Grand Prix cars did not use the banking again. It still stands, and the cars pass under it on the way to the Variante Ascari.
 
 ## The lap
 

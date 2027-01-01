@@ -399,7 +399,7 @@ function summaryDetail({
   usedDefaults: boolean;
 }): string | null {
   if (!hasCard) {
-    return editable ? null : 'No picks for this one';
+    return editable ? null : 'No picks for this session';
   }
   if (session.hasResult) {
     return null;

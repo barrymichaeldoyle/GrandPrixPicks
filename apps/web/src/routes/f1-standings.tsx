@@ -65,12 +65,12 @@ const FAQS = [
   {
     question: 'How are F1 points awarded?',
     answer:
-      'The top ten finishers in a Grand Prix score 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 point. The top eight in a sprint score 8, 7, 6, 5, 4, 3, 2 and 1. Nobody outside those positions scores.',
+      'The top ten finishers in a Grand Prix score 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 point. The top eight in a sprint score 8, 7, 6, 5, 4, 3, 2 and 1.',
   },
   {
     question: 'How are ties broken?',
     answer:
-      'By countback. The driver or team with more wins ranks higher; if they are still level, more second places decides it, then more thirds, and so on down the field.',
+      'By countback. Whoever has more wins ranks higher. If they are still level it goes to second places, then thirds, and so on.',
   },
   {
     question: 'Do sprint points count towards the championship?',
@@ -367,7 +367,7 @@ function DriversSection({ standings }: { standings: Championship }) {
         unit="driver"
         series={driverSeries(drivers, CHART_DRIVER_LIMIT)}
         rounds={rounds}
-        summary={`Championship points after every round for the top ${CHART_DRIVER_LIMIT} drivers, ${leader ? `${complete ? 'won by' : 'led by'} ${leader.displayName}` : 'this season'}.`}
+        summary={`Championship points after every round for the top ${CHART_DRIVER_LIMIT} drivers.${leader ? ` ${leader.displayName} ${complete ? 'won the title' : 'leads'}.` : ''}`}
       />
     </section>
   );

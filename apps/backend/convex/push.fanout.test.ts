@@ -197,7 +197,7 @@ describe('notification delivery', () => {
     expect(corrections).toHaveLength(1);
     expect(corrections[0].userId).toBe(userId);
     expect(corrections[0].eventKey).toBe(`results_amended:${raceId}:quali:123`);
-    expect(corrections[0].title).toContain('results corrected');
+    expect(corrections[0].title).toContain('result changed');
     // The note names drivers and positions, so it stays off the lock screen.
     expect(corrections[0].body).toBe('Your session score has been updated.');
   });

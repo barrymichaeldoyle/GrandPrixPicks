@@ -8,7 +8,7 @@ const THE_RACE =
 export const turkiye2027: RaceContentPiece = {
   body: `## Back after six years
 
-Formula 1 last raced at Istanbul Park in 2021. It [returns on a five-year deal](${F1_RETURN}) with Türkiye's Ministry of Youth and Sports that runs to 2031. The space on the calendar came from [two European changes](${THE_RACE}): Zandvoort held its last race in 2026, and Barcelona now rotates with Spa.`,
+Formula 1 last raced at Istanbul Park in 2021. It [returns on a five-year deal](${F1_RETURN}) with Türkiye's Ministry of Youth and Sports that runs to 2031. [Two European changes](${THE_RACE}) made room for it: Zandvoort held its last race in 2026, and Barcelona now rotates with Spa.`,
   sources: [
     { label: 'Formula 1 return announcement', href: F1_RETURN },
     { label: 'The Race on the return', href: THE_RACE },

@@ -53,7 +53,7 @@ function faqs(raceStartsAnswer: string) {
     {
       question: 'Has the 2027 F1 calendar been confirmed?',
       answer:
-        'Yes. The FIA World Motor Sport Council approved it on 16 September 2026 and Formula 1 published it the same day. Rounds can still be amended, as they are most seasons.',
+        'Yes. The FIA World Motor Sport Council approved it on 16 September 2026 and Formula 1 published it the same day. Rounds can still change, as they do most seasons.',
     },
     {
       question: 'When does the 2027 F1 season start?',
@@ -173,11 +173,10 @@ function F1Calendar2027Page() {
         <header>
           <h1 className="night-title">The 2027 F1 calendar</h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-text sm:text-lg">
-            The FIA World Motor Sport Council approved the 2027 calendar on{' '}
-            {CALENDAR_2027_ANNOUNCED_LABEL} and Formula 1 published it the same
-            day. That is {CALENDAR_2027.length} rounds, from Bahrain on{' '}
-            {opener.dates} to Abu Dhabi on {finale.dates}, with {sprints.length}{' '}
-            sprint weekends.
+            The 2027 F1 season has {CALENDAR_2027.length} rounds, from Bahrain
+            on {opener.dates} to Abu Dhabi on {finale.dates}, with{' '}
+            {sprints.length} sprint weekends. The FIA approved the calendar on{' '}
+            {CALENDAR_2027_ANNOUNCED_LABEL}.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <a href="#start-times" className={PAGE_LINK}>
@@ -345,9 +344,8 @@ function F1Calendar2027Page() {
           </StandingsTableFrame>
           <p className="gpp-reading-meta mt-4 max-w-3xl text-text-muted">
             Las Vegas runs a day early, so its race is on Saturday night.
-            Daylight saving ends in Australia overnight before the race. Dates
-            and times can still be amended before the season starts, as they are
-            most years.
+            Daylight saving ends in Australia the night before the race there.
+            Dates and times can still change.
           </p>
         </section>
 
@@ -458,29 +456,24 @@ function F1Calendar2027Page() {
             What changed from 2026
           </h2>
           <p className="gpp-reading-copy mt-4">
-            Portugal comes back at Portimão in mid-June and Türkiye comes back
-            at Istanbul Park at the start of October, both for the first time
-            since 2021. Formula 1 has signed Istanbul on a deal that runs to the
-            end of 2031. The Dutch Grand Prix at Zandvoort has ended.
-            Barcelona-Catalunya now alternates with Spa, so it sits out 2027 and
-            returns in 2028. Madrid keeps the Spanish Grand Prix name.
+            Portugal and Türkiye return for the first time since 2021, and
+            Istanbul’s deal runs to the end of 2031. The Dutch Grand Prix has
+            ended. Barcelona-Catalunya now alternates with Spa, so it is back in
+            2028.
           </p>
           <p className="gpp-reading-copy mt-4">
-            The larger change is the sprint. There were six in 2026 and there
-            are {sprints.length} in 2027. Bahrain, Australia, Japan, Monaco and
-            Abu Dhabi run one for the first time, Italy, Brazil and Qatar bring
-            theirs back, and Canada and Great Britain keep theirs. China, Miami
-            and Singapore lose theirs. Monaco is the surprise of the ten, and
-            the first and last rounds of a season have never both been sprints
-            before. Pre-season testing shrinks to a single four-day run at
-            Sakhir from 24 to 27 February.
+            There are {sprints.length} sprints, up from six in 2026. China,
+            Miami and Singapore lose theirs. It is the first season with a
+            sprint at both the first and last rounds. Pre-season testing is one
+            four-day run at Sakhir, from 24 to 27 February.
           </p>
           <p className="gpp-reading-copy mt-4">
-            A sprint weekend is four sessions to predict rather than two.{' '}
+            Sprint weekends have four sessions to predict. Other weekends have
+            two.{' '}
             <Link to="/how-to-play" className="night-link text-rd-head">
-              What happens across a race weekend
-            </Link>{' '}
-            covers the order they run in.
+              See the order they run in
+            </Link>
+            .
           </p>
         </section>
 

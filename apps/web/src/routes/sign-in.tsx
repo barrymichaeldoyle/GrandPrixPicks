@@ -11,7 +11,7 @@ export const Route = createFileRoute('/sign-in')({
   component: SignInPage,
   head: () =>
     pageMeta({
-      title: 'Sign In | Grand Prix Picks',
+      title: 'Sign in | Grand Prix Picks',
       description: 'Sign in to Grand Prix Picks.',
       path: '/sign-in',
       noIndex: true,

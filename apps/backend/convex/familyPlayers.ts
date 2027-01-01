@@ -168,9 +168,7 @@ export const addFamilyPlayerToLeague = mutation({
     }
     const memberCount = league.memberCount ?? 0;
     if (memberCount >= MAX_LEAGUE_MEMBERS) {
-      throw new ConvexError(
-        'This league has reached the maximum number of members',
-      );
+      throw new ConvexError('This league is full.');
     }
     await ctx.db.insert('leagueMembers', {
       leagueId: league._id,

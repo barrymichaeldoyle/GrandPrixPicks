@@ -981,7 +981,9 @@ export const submitH2HPredictions = mutation({
     }
     const picks = picksOnThisWeekend(args.picks, matchups, race);
     if (args.picks.length > 0 && picks.length === 0) {
-      throw new ConvexError('These duels are not on this weekend');
+      throw new ConvexError(
+        'The team-mate pairings have changed for this race. Refresh and pick again.',
+      );
     }
 
     const existingForRace = await ctx.db

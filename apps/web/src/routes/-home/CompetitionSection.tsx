@@ -154,10 +154,6 @@ export function CompetitionSection({
             <h2 className="gpp-display-h2">
               Everyone starts each Grand Prix on zero.
             </h2>
-            <p className="mt-3 text-text-muted">
-              Your points also count towards the season and any leagues you
-              join.
-            </p>
             <Button
               asChild
               variant="light"

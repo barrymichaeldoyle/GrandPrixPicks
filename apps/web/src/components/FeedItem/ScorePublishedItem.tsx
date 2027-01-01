@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { formatPts } from '@/lib/points';
 import { useConstructorOrder } from '@/hooks/useConstructorOrder';
 import { Button } from '../Button/Button';
 import type { FeedEvent } from './types';
@@ -123,10 +124,10 @@ export function ScorePublishedItem({
         {isAmended && (
           <p className="text-sm text-text-muted">
             <span className="font-bold text-warning">
-              Results amended
+              Result changed
               {event.previousPoints !== undefined &&
                 event.points !== undefined &&
-                ` · Top 5 ${event.previousPoints} → ${event.points} pts`}
+                ` · Top 5 ${event.previousPoints} → ${formatPts(event.points)}`}
             </span>
             {event.amendmentNote && <> {event.amendmentNote}</>}
           </p>
@@ -134,7 +135,7 @@ export function ScorePublishedItem({
 
         {!grouped && !hideIdentity && (
           <p className="text-sm text-text-muted">
-            {isLocked ? 'Awaiting results · ' : null}
+            {isLocked ? 'Waiting for results · ' : null}
             <span suppressHydrationWarning>
               {formatRelativeTime(event.createdAt)}
             </span>
@@ -149,7 +150,7 @@ export function ScorePublishedItem({
           sessionType={
             event.sessionType as 'quali' | 'sprint_quali' | 'sprint' | 'race'
           }
-          displayName={event.displayName ?? event.username ?? 'User'}
+          displayName={event.displayName ?? event.username ?? 'A player'}
           teamOrder={teamOrder}
           onClose={() => setH2hOpen(false)}
         />

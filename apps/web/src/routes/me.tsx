@@ -43,13 +43,13 @@ function MyPredictionsPage() {
     return (
       <SignInPrompt
         eyebrow="Profile"
-        title="Your season, on the record"
-        description="Every pick you have made this year, what it scored, and where it puts you against everyone else."
+        title="Your profile"
+        description="See your picks, points and rank."
         actionLabel="Sign in to see your profile"
         behind={[
-          'Season points and championship position',
+          'Season points and rank',
           'Pick history for every session',
-          'Head-to-head record against team-mates',
+          'Head-to-Head record',
           'Followers, and the players you follow',
         ]}
       />
@@ -68,7 +68,7 @@ function MyPredictionsPage() {
           <NoticeCard
             level="page"
             title="Set a username"
-            description="You need a username to view your predictions."
+            description="You need a username to see your profile."
             action={
               <Button asChild size="sm">
                 <Link to="/settings">Go to settings</Link>

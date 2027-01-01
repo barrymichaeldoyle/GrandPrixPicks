@@ -225,13 +225,13 @@ function NotificationsPage() {
     return (
       <SignInPrompt
         eyebrow="Notifications"
-        title="Everything that happened while you were away"
-        description="One inbox for session locks, results, and announcements."
+        title="Your notifications"
+        description="Session locks, results and announcements."
         actionLabel="Sign in to see your notifications"
         behind={[
-          'Session lock reminders before you miss a pick',
-          'Your score, the moment results publish',
-          'League invites and member activity',
+          'When each session locks',
+          'When results are in',
+          'New followers',
         ]}
       />
     );
@@ -359,7 +359,6 @@ function NotificationsPage() {
         // report on what happened to be in memory, and there is nothing left
         // for the reader to go digging through.
         <EmptyState
-          categoryLabel={activeFilter?.shortLabel.toLowerCase() ?? 'new'}
           isDefaultView={filter === 'all' && !unreadOnly}
           unreadOnly={unreadOnly}
           // "You've read them all" and "there are none" are different facts,
@@ -395,11 +394,6 @@ function NotificationsPage() {
           ))}
           {isLoadingMore ? <NotificationListSkeleton rows={2} /> : null}
           {!isLoadingMore && loadMoreButton}
-          {status === 'Exhausted' && notifications.length > 0 ? (
-            <p className="text-center text-sm text-text-muted">
-              That&apos;s your whole notification history.
-            </p>
-          ) : null}
         </div>
       )}
     </AppPageLayout>
@@ -459,13 +453,11 @@ function NotificationListSkeleton({ rows = 4 }: { rows?: number }) {
  * With the filter in the query there is nothing left to qualify.
  */
 function EmptyState({
-  categoryLabel,
   isDefaultView,
   unreadOnly,
   categoryHasAny,
   onShowAll,
 }: {
-  categoryLabel: string;
   isDefaultView: boolean;
   unreadOnly: boolean;
   /** Whether this category holds anything at all, read or not. */
@@ -480,18 +472,16 @@ function EmptyState({
     ? "You're all caught up"
     : readThemAll
       ? 'Nothing unread here'
-      : `No ${categoryLabel} yet`;
+      : 'Nothing here yet';
 
   return (
     <div className="night-panel px-5 py-10 text-center">
       <p className="text-2xl leading-tight font-black">{title}</p>
-      <p className="mx-auto mt-2 max-w-sm text-text-soft">
-        {isDefaultView
-          ? "We'll ping you when sessions lock and when results publish."
-          : readThemAll
-            ? "You've read every one of these."
-            : 'Try another filter, or check back after the next session.'}
-      </p>
+      {isDefaultView ? (
+        <p className="mx-auto mt-2 max-w-sm text-text-soft">
+          You'll see session locks and results here.
+        </p>
+      ) : null}
       <div className="mt-5 flex justify-center">
         {isDefaultView ? (
           <Button asChild variant="secondary" size="md">

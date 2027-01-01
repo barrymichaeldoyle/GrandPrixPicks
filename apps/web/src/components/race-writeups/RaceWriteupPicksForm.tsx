@@ -110,12 +110,7 @@ export function RaceWriteupPicksForm({
   }, [topFiveSaved, h2hTotal, h2hCalled]);
 
   if (drivers === undefined || weekendPredictions === undefined) {
-    return (
-      <InlineLoader
-        label="Loading the prediction picker"
-        className="min-h-96"
-      />
-    );
+    return <InlineLoader label="Loading picks" className="min-h-96" />;
   }
 
   // The saved Top 5, not the one being dragged above: it saves itself on the
@@ -210,8 +205,8 @@ export function RaceWriteupPicksForm({
             Team-mate battles
           </h3>
           <p className="gpp-reading-copy mt-2 max-w-2xl text-text-muted">
-            Pick who finishes ahead in each team. One point for every one you
-            get right.
+            Pick who finishes ahead in each team. You get 1 point for each one
+            you get right.
           </p>
 
           <div className="mt-6">
@@ -222,8 +217,7 @@ export function RaceWriteupPicksForm({
               />
             ) : matchups.length === 0 ? (
               <p className="text-base text-text-muted">
-                Team-mate battles open once the grid for this round is
-                confirmed.
+                Team-mate battles open when the line-ups are confirmed.
               </p>
             ) : (
               <>

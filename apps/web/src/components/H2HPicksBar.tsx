@@ -88,7 +88,7 @@ export function H2HPicksBar({
           )}${picked ? '' : `, ${teamCode(matchup.team)}`}. ${
             picked
               ? `${picked.code}, ${picked.displayName} picked${inferred ? ' from your Top 5' : ''}`
-              : 'Not called yet'
+              : 'Not picked yet'
           }.`;
 
           const cellStyle = picked ? plateStyle(matchup.team) : undefined;

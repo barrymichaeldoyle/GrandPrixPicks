@@ -63,7 +63,7 @@ export function OfflineBanner() {
             className="flex items-center justify-center gap-2 border-b-4 border-ink bg-warning px-4 py-2 text-sm font-bold text-ink"
           >
             <WifiOff size={18} strokeWidth={3} aria-hidden="true" />
-            <span>No internet connection. Data may be outdated.</span>
+            <span>You’re offline. Scores may be out of date.</span>
           </div>
         </m.div>
       )}

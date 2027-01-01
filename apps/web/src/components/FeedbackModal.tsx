@@ -140,9 +140,7 @@ export function FeedbackModal({
               strokeWidth={4}
               aria-hidden
             />
-            <p className="text-text">
-              Every message gets read, and the good ones get built.
-            </p>
+            <p className="text-text">We read every message.</p>
             <div className="mt-5 flex justify-center gap-2">
               <Button
                 variant="secondary"

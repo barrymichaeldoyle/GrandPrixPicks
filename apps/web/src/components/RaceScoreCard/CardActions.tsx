@@ -41,9 +41,10 @@ export function CardActions({ data, cardState, variant }: CardActionsProps) {
             gets. The date is loader-seeded on the race page so it is present
             in the server HTML too. */}
         <div className="text-sm text-text-muted">
-          <p>Picks open after the previous race.</p>
-          {data.predictionOpenAt != null && (
-            <p className="mt-2">
+          {data.predictionOpenAt == null ? (
+            <p>Picks open after the previous race.</p>
+          ) : (
+            <p>
               Picks open{' '}
               <strong className="text-text" suppressHydrationWarning>
                 {formatDate(data.predictionOpenAt)} at{' '}

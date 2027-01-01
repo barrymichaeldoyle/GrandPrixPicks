@@ -39,7 +39,7 @@ export function picksCtaCopy(
         heading: venueName
           ? `Make your ${venueName} picks`
           : "This weekend's picks",
-        body: 'Rank five drivers for each session. Saving them needs a free account.',
+        body: 'Pick the top five for each session. You need a free account to save.',
         action: 'Make your picks',
       };
     case 'no-picks':
@@ -47,7 +47,7 @@ export function picksCtaCopy(
         heading: venueName
           ? `Make your ${venueName} picks`
           : "This weekend's picks",
-        body: 'Rank five drivers for each session. You can change them until each session locks.',
+        body: 'Pick the top five for each session. You can change them until it locks.',
         action: 'Make your picks',
       };
     case 'has-picks':
@@ -113,7 +113,7 @@ export function offSeasonPicksCtaCopy(
   }
   return {
     heading: `${season} picks open soon`,
-    body: 'Rank five drivers for each session of every Grand Prix weekend.',
+    body: 'Pick the top five for each session of every race weekend.',
     action: reminder,
   };
 }

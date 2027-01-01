@@ -156,7 +156,8 @@ so the post lands when Europe is awake. On Monday's 08:00 run, also run
 `pnpm gpp social stats` and include the table in the report.
 
 Retain payloads, selections and a dated sweep report on a new claude/ artifact
-branch for this run. The CLI itself persists the authoritative shared ledger;
+branch for this run (deleted after two weeks by
+`.github/workflows/prune-report-branches.yml`). The CLI itself persists the authoritative shared ledger;
 do not overwrite it from an artifact branch. Report stories created, updated or retracted,
 affected sessions, verification, X times in SAST and any failures. Say when no
 useful news is new. Do not manufacture stories to meet a quota.

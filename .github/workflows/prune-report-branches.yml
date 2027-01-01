@@ -1,0 +1,35 @@
+# Deletes the news automation's report branches once they are two weeks old.
+# The rules, and the branches it must never touch, are in the script.
+name: Prune report branches
+
+on:
+  schedule:
+    # Mondays, between the 08:00 and 18:00 SAST news runs.
+    - cron: '0 10 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Every branch, with history, to compare each one against main.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Delete old report branches
+        run: node scripts/prune-report-branches.mjs --apply
+        env:
+          GH_TOKEN: ${{ github.token }}

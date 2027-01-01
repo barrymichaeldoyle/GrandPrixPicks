@@ -185,11 +185,14 @@ const payload = v.union(
     // Present when any of this weekend's scored picks were written from the
     // reader's default picks (`defaultPicks.ts`); absent otherwise, and the
     // mail is unchanged. `sessions` are the full labels of the sessions that
-    // used them, in weekend order; `wholeWeekend` is every session of it.
+    // used them for the Top 5, in weekend order; `wholeWeekend` is every
+    // session of it. `teammateSessions` had the reader's own Top 5 and only
+    // their duels filled.
     defaultPicks: v.optional(
       v.object({
         sessions: v.array(v.string()),
         wholeWeekend: v.boolean(),
+        teammateSessions: v.optional(v.array(v.string())),
         settingsUrl: v.string(),
       }),
     ),
@@ -415,10 +418,22 @@ function listLabels(labels: ReadonlyArray<string>): string {
 export function defaultPicksUsedLine(used: {
   sessions: ReadonlyArray<string>;
   wholeWeekend: boolean;
+  teammateSessions?: ReadonlyArray<string>;
 }): string {
-  return used.wholeWeekend || used.sessions.length === 0
-    ? 'Your default picks were used this weekend.'
-    : `Your default picks were used for ${listLabels(used.sessions)}.`;
+  const lines: string[] = [];
+  if (used.wholeWeekend) {
+    lines.push('Your default picks were used this weekend.');
+  } else if (used.sessions.length > 0) {
+    lines.push(
+      `Your default picks were used for ${listLabels(used.sessions)}.`,
+    );
+  }
+  if (used.teammateSessions?.length) {
+    lines.push(
+      `We filled in your team-mate picks for ${listLabels(used.teammateSessions)}.`,
+    );
+  }
+  return lines.join(' ');
 }
 
 export const DEFAULT_PICKS_LINK_LABEL = 'Change your default picks';

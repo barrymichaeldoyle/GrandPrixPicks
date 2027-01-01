@@ -371,7 +371,7 @@ describe('DashboardPicksSummary', () => {
         el.querySelectorAll('[data-testid="default-picks-label"]'),
       ).toHaveLength(1);
       expect(el.textContent).toContain('Your Top 5');
-      expect(el.textContent).toContain('Your default picks were used.');
+      expect(el.textContent).toContain('We filled in your team-mate picks.');
     });
   });
 });

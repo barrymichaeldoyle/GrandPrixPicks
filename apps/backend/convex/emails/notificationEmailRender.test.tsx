@@ -268,6 +268,25 @@ describe('default picks line', () => {
       }),
     ).toBe('Your default picks were used this weekend.');
   });
+
+  it('says only the team-mates were filled when the Top 5 was the reader’s own', () => {
+    expect(
+      defaultPicksUsedLine({
+        sessions: [],
+        wholeWeekend: false,
+        teammateSessions: ['Qualifying', 'Race'],
+      }),
+    ).toBe('We filled in your team-mate picks for Qualifying and Race.');
+    expect(
+      defaultPicksUsedLine({
+        sessions: ['Qualifying'],
+        wholeWeekend: false,
+        teammateSessions: ['Race'],
+      }),
+    ).toBe(
+      'Your default picks were used for Qualifying. We filled in your team-mate picks for Race.',
+    );
+  });
 });
 
 describe('formatTimeUntil', () => {

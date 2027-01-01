@@ -61,6 +61,20 @@ export function defaultAppliedForSession(
   };
 }
 
-/** Under a locked, unscored session whose picks came from default picks. */
+/** Under a locked, unscored session whose Top 5 came from default picks. */
 export const DEFAULT_PICKS_USED_LINE =
   'Your default picks were used. Points land once the results are published.';
+
+/** The same place, when the Top 5 is the player's own and only duels were filled. */
+export const TEAMMATES_FILLED_LINE =
+  'We filled in your team-mate picks. Points land once the results are published.';
+
+/** What a lock did to a session, or null when the player made every pick. */
+export function defaultAppliedLine(
+  applied: DefaultApplied | null | undefined,
+): string | null {
+  if (applied?.top5) {
+    return DEFAULT_PICKS_USED_LINE;
+  }
+  return applied?.h2h ? TEAMMATES_FILLED_LINE : null;
+}

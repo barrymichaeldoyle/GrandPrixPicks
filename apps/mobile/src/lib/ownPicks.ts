@@ -1,5 +1,5 @@
 import {
-  DEFAULT_PICKS_USED_LINE,
+  defaultAppliedLine,
   type DefaultApplied,
 } from '@grandprixpicks/shared/ownPicks';
 
@@ -22,7 +22,5 @@ export function defaultPicksSessionLine({
   if (editable || hasResult || !hasCard) {
     return null;
   }
-  return defaultApplied?.top5 || defaultApplied?.h2h
-    ? DEFAULT_PICKS_USED_LINE
-    : null;
+  return defaultAppliedLine(defaultApplied);
 }

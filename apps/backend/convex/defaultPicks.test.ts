@@ -460,6 +460,12 @@ describe('applying default picks at a lock', () => {
       // Their Top 5 says nothing: the default duel.
       [matchups['Williams:1']]: [d.SAI, 'default'],
     });
+    // A set the player started is still theirs, not "default picks".
+    expect(
+      await as('player').query(api.defaultPicks.getMyDefaultAppliedForRace, {
+        raceId,
+      }),
+    ).toEqual({ top5: [], h2h: [] });
     // Nobody called Haas, so it stays open.
     expect(byMatchup[matchups['Haas:1']]).toBeUndefined();
   });

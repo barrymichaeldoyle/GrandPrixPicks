@@ -1,4 +1,7 @@
-import { DEFAULT_PICKS_USED_LINE } from '@grandprixpicks/shared/ownPicks';
+import {
+  DEFAULT_PICKS_USED_LINE,
+  TEAMMATES_FILLED_LINE,
+} from '@grandprixpicks/shared/ownPicks';
 import { describe, expect, it } from 'vitest';
 
 import { defaultPicksSessionLine } from './ownPicks';
@@ -10,9 +13,18 @@ describe('defaultPicksSessionLine', () => {
     expect(
       defaultPicksSessionLine({
         ...locked,
-        defaultApplied: { top5: false, h2h: true },
+        defaultApplied: { top5: true, h2h: true },
       }),
     ).toBe(DEFAULT_PICKS_USED_LINE);
+  });
+
+  it('never says the Top 5 was replaced when only team-mates were filled', () => {
+    expect(
+      defaultPicksSessionLine({
+        ...locked,
+        defaultApplied: { top5: false, h2h: true },
+      }),
+    ).toBe(TEAMMATES_FILLED_LINE);
   });
 
   it('says nothing for picks the player made', () => {

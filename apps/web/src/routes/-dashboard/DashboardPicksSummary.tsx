@@ -1,6 +1,6 @@
 import type { Doc, Id } from '@convex-generated/dataModel';
 import {
-  DEFAULT_PICKS_USED_LINE,
+  defaultAppliedLine,
   type DefaultApplied,
 } from '@grandprixpicks/shared/ownPicks';
 import { ArrowRight, Pencil } from 'lucide-react';
@@ -96,7 +96,7 @@ export function DashboardPicksSummary({
     session,
     editable,
     hasCard,
-    usedDefaults: Boolean(defaultApplied?.top5 || defaultApplied?.h2h),
+    defaultApplied,
   });
 
   // The share stays until the result is in: a locked Top 5 is still a
@@ -391,12 +391,12 @@ function summaryDetail({
   session,
   editable,
   hasCard,
-  usedDefaults,
+  defaultApplied,
 }: {
   session: DashboardSessionState;
   editable: boolean;
   hasCard: boolean;
-  usedDefaults: boolean;
+  defaultApplied: DefaultApplied | undefined;
 }): string | null {
   if (!hasCard) {
     return editable ? null : 'No picks for this session';
@@ -405,7 +405,7 @@ function summaryDetail({
     return null;
   }
   if (!editable) {
-    return usedDefaults ? DEFAULT_PICKS_USED_LINE : 'Locked in';
+    return defaultAppliedLine(defaultApplied) ?? 'Locked in';
   }
   return null;
 }

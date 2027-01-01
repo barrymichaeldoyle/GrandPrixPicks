@@ -202,7 +202,8 @@ results push and the results email all treat them as picks.
 
 **Exposed for the UI**:
 
-- `defaultPicks.getMyDefaultAppliedForRace` → `{ top5, h2h }` session lists.
+- `defaultPicks.getMyDefaultAppliedForRace` → `{ top5, h2h }` session lists. A
+  session is in `h2h` only when the player saved none of its duels.
 - `predictions.myWeekendPredictions` → `defaultSessions` (also in the
   dashboard SSR payload, which reuses it).
 - `predictions.myPredictionHistory` and `getUserPredictionHistory` →
@@ -218,14 +219,17 @@ nothing changes (`notificationEmails.defaultPicks.test.ts`,
   weekend used them, else "Your default picks were used for Qualifying." (the
   sessions named), then the link "Change your default picks" to
   `/settings#default-picks` (`DefaultPicksSection`). A session counts when
-  either its Top 5 or its duels came from the default.
+  its Top 5 came from the default. Where the Top 5 was the reader's own and only
+  the duels were filled (`teammateSessions`): "We filled in your team-mate picks
+  for Qualifying."
 - The pick reminder (`PredictionReminderEmail` `defaultPicksLine`): payload
   `hasDefaultPicks: true` when the season takes defaults and the reader has a
   full default Top 5. Under the deadline: "Your default picks will be used for
   any session you don't pick." The mail's button is still the way to pick.
 - The dashboard's locked-session line (`DashboardPicksSummary`): "Your default
   picks were used. Points land once the results are published." instead of
-  "Locked in. …" when either half of the session came from the default.
+  "Locked in" when the Top 5 came from the default, or "We filled in your
+  team-mate picks. …" when only the duels did (`defaultAppliedLine`).
 - The results push ("Your session score is ready.") and the results bell
   ("Qualifying results are in") make no claim about who picked, so they are
   the same for everyone.

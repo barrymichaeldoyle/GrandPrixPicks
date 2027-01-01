@@ -362,6 +362,10 @@ export const getMyDefaultAppliedForRace = query({
   },
 });
 
+/**
+ * A session's duels count only when the player saved none of them: a set of
+ * their own with one gap filled is still their picks.
+ */
 export async function loadDefaultAppliedSessions(
   ctx: Pick<QueryCtx, 'db'>,
   userId: Id<'users'>,
@@ -381,13 +385,14 @@ export async function loadDefaultAppliedSessions(
       )
       .take(MAX_H2H_PREDICTIONS_PER_RACE),
   ]);
+  const ownDuelSessions = new Set(
+    h2h.filter(isOwnPick).map((row) => row.sessionType),
+  );
   return {
     top5: top5.filter((row) => !isOwnPick(row)).map((row) => row.sessionType),
-    h2h: [
-      ...new Set(
-        h2h.filter((row) => !isOwnPick(row)).map((row) => row.sessionType),
-      ),
-    ],
+    h2h: [...new Set(h2h.map((row) => row.sessionType))].filter(
+      (sessionType) => !ownDuelSessions.has(sessionType),
+    ),
   };
 }
 

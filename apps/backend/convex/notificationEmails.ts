@@ -415,9 +415,12 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           user._id,
           race._id,
         );
-        // Either half counts: a session whose Top 5 or duels the lock wrote
-        // from the reader's default picks is one the mail has to own up to.
-        const usedSessions = new Set([...usedDefault.top5, ...usedDefault.h2h]);
+        // Said apart: a reader who made their own Top 5 and left the duels
+        // must not be told their picks were replaced.
+        const usedSessions = new Set(usedDefault.top5);
+        const filledSessions = new Set(
+          usedDefault.h2h.filter((session) => !usedSessions.has(session)),
+        );
         const weekendSessions = getSessionsForWeekend(race.hasSprint === true);
         payload = {
           kind: 'summary',
@@ -426,7 +429,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           round: race.round,
           countryCode,
           nextRace,
-          ...(usedSessions.size > 0
+          ...(usedSessions.size + filledSessions.size > 0
             ? {
                 defaultPicks: {
                   sessions: weekendSessions
@@ -435,6 +438,13 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
                   wholeWeekend: weekendSessions.every((session) =>
                     usedSessions.has(session),
                   ),
+                  ...(filledSessions.size > 0
+                    ? {
+                        teammateSessions: weekendSessions
+                          .filter((session) => filledSessions.has(session))
+                          .map((session) => SESSION_LABELS_FULL[session]),
+                      }
+                    : {}),
                   settingsUrl: buildDefaultPicksEmailUrl({
                     appUrl,
                     campaign: 'weekend_summary',

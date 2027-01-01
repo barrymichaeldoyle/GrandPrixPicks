@@ -231,8 +231,8 @@ for tracking, so the app needs no ATT prompt.
 
 ## Screenshots
 
-**Current set, drawn 2027-01-01 for the version after 1.4.1** (Apple locks the
-pictures while a version is in review). `node scripts/compose-store-screenshots.mjs` draws every
+**Current set, drawn 2027-01-01 and uploaded with 1.4.1.** Apple locks the
+pictures while a version is in review. `node scripts/compose-store-screenshots.mjs` draws every
 store image from the plain captures in `store-screenshots/raw/`. To change one,
 replace its capture or its caption and run it again. `store.config.json` lists the
 iPhone and iPad sets, so `eas metadata:push` uploads them with the text, in that

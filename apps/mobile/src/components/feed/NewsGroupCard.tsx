@@ -1,7 +1,7 @@
 import { newsTeam } from '@grandprixpicks/shared/newsTeam';
 import { useState } from 'react';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
+import { Fold } from '../ui/Fold';
 import { Ionicons } from '../ui/Ionicons';
 import { newsRunWeekend } from '@grandprixpicks/shared/feedGroups';
 
@@ -17,9 +17,6 @@ import { LineupChangeCard } from './lineup-change-card';
 import { siteUrl } from '../../lib/siteUrl';
 
 const GRID_COLLAPSED_ROWS = 10;
-
-/** How long revealed content takes to fade in. */
-const REVEAL_MS = 180;
 
 /**
  * How many stories of a run show before the rest fold away: the same six web's
@@ -112,43 +109,6 @@ function ScoringPolicyNote() {
   );
 }
 
-/**
- * Content a tap has just revealed: it fades in rather than appearing at full
- * strength in one frame. Mount it only for that tap. Entering animations also
- * run on first mount, and the feed mounts rows as they scroll into view, so a
- * story that renders open must not use it.
- */
-function Reveal({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <Animated.View entering={FadeIn.duration(REVEAL_MS)}>
-      <View className={className}>{children}</View>
-    </Animated.View>
-  );
-}
-
-/** A story part that shows once opened: revealed if the reader opened it. */
-function Opened({
-  children,
-  className,
-  foldable,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  foldable: boolean;
-}) {
-  return foldable ? (
-    <Reveal className={className}>{children}</Reveal>
-  ) : (
-    <View className={className}>{children}</View>
-  );
-}
-
 function gridRow(entry: NonNullable<FeedEvent['newsStartingGrid']>[number]) {
   const pitLane = isPitLaneStart(entry.note);
   return (
@@ -189,9 +149,9 @@ function StartingGrid({
   const rest = collapsible ? entries.slice(GRID_COLLAPSED_ROWS) : [];
 
   return (
-    <View className="mt-1">
+    <View className="pt-3.5">
       {top.map(gridRow)}
-      {expanded ? <Reveal>{rest.map(gridRow)}</Reveal> : null}
+      {collapsible ? <Fold open={expanded}>{rest.map(gridRow)}</Fold> : null}
       {collapsible ? (
         <Pressable
           accessibilityRole="button"
@@ -250,7 +210,7 @@ export function RaceNewsCard({
     /* No `flex-1`: it is `flexBasis: 0` in a column sized by its content,
        and Yoga could lay the story out at zero height. It showed as every
        headline in a run vanishing for a frame when one of them opened. */
-    <View className={`gap-2.5 ${bare ? 'py-3.5' : 'px-3 py-3'}`}>
+    <View className={bare ? 'py-3.5' : 'px-3 py-3'}>
       {foldable ? (
         <Pressable
           accessibilityRole="button"
@@ -269,31 +229,39 @@ export function RaceNewsCard({
       ) : (
         <View className="flex-row items-start gap-3">{lead}</View>
       )}
-      {open && (story.body || story.sourceUrl) ? (
-        <Opened className="gap-1" foldable={foldable}>
-          {story.body ? (
-            <Text className="text-foreground text-[16px] leading-[23px]">
-              {story.body}
-            </Text>
-          ) : null}
-          {story.sourceUrl && story.sourceName ? (
-            <Pressable
-              accessibilityRole="link"
-              className="min-h-[44px] flex-row items-center gap-1.5 self-start"
-              onPress={() => {
-                void WebBrowser.openBrowserAsync(story.sourceUrl!);
-              }}
-            >
-              <Text className="text-[15px] font-black text-accent">
-                Read on {story.sourceName}
+      {story.body || story.sourceUrl ? (
+        <Fold open={open}>
+          <View className="gap-1 pt-2.5">
+            {story.body ? (
+              <Text className="text-foreground text-[16px] leading-[23px]">
+                {story.body}
               </Text>
-              <Ionicons color={colors.accent} name="open-outline" size={15} />
-            </Pressable>
-          ) : null}
-        </Opened>
+            ) : null}
+            {story.sourceUrl && story.sourceName ? (
+              <Pressable
+                accessibilityRole="link"
+                className="min-h-[44px] flex-row items-center gap-1.5 self-start"
+                onPress={() => {
+                  void WebBrowser.openBrowserAsync(story.sourceUrl!);
+                }}
+              >
+                <Text className="text-[15px] font-black text-accent">
+                  Read on {story.sourceName}
+                </Text>
+                <Ionicons color={colors.accent} name="open-outline" size={15} />
+              </Pressable>
+            ) : null}
+          </View>
+        </Fold>
       ) : null}
       {hasGrid ? <StartingGrid entries={story.startingGrid!} /> : null}
-      {open && penalty ? <ScoringPolicyNote /> : null}
+      {penalty ? (
+        <Fold open={open}>
+          <View className="pt-2.5">
+            <ScoringPolicyNote />
+          </View>
+        </Fold>
+      ) : null}
     </View>
   );
 }
@@ -404,7 +372,7 @@ export function NewsRun({
       {cards(lead)}
       {earlier.length > 0 ? (
         <>
-          {showEarlier ? <Reveal>{cards(earlier)}</Reveal> : null}
+          <Fold open={showEarlier}>{cards(earlier)}</Fold>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: showEarlier }}

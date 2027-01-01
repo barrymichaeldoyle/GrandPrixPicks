@@ -11,6 +11,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useAutoSaveOnFirstComplete } from '@/hooks/useAutoSaveOnFirstComplete';
+import { useQuery } from '@/integrations/convex/query';
 import { useClerkRuntimeControl } from '@/integrations/clerk/runtime-control';
 import { captureAnalyticsEvent } from '@/lib/analytics';
 import {
@@ -23,6 +24,8 @@ import {
   clearPredictionDraft,
   setPendingSubmit,
 } from '@/lib/predictionDrafts';
+import { isSessionLocked } from '@/lib/raceSessions';
+import { useNow } from '@/lib/testing/now';
 import { toUserFacingMessage } from '@/lib/userFacingError';
 import { useH2HDraft } from '@/hooks/useH2HDraft';
 import { useSubmitLifecycle } from '@/hooks/useSubmitLifecycle';
@@ -32,6 +35,7 @@ import { Button } from './Button/Button';
 import { DraftRestoredNotice } from './DraftRestoredNotice';
 import { H2HDuelPicker } from './H2HDuelPicker';
 import { H2HMatchupGrid, type H2HMatchup } from './H2HMatchupGrid';
+import { SessionLockedNotice } from './SessionLockedNotice';
 
 interface H2HPredictionFormProps {
   raceId: Id<'races'>;
@@ -127,6 +131,8 @@ export function H2HPredictionForm({
   playerId,
 }: H2HPredictionFormProps) {
   const submitH2H = useMutation(api.h2h.submitH2HPredictions);
+  const race = useQuery(api.races.getRace, { raceId });
+  const sessionLockedWhileOpen = isSessionLocked(race, sessionType, useNow());
   const draftKey = forFamilyPlayerDraft(
     getWebH2HDraftStorageKey(raceId, sessionType),
     playerId,
@@ -182,7 +188,7 @@ export function H2HPredictionForm({
     draftKey,
     isAuthenticated,
     hasHydratedDraft,
-    canSubmit: allSelected,
+    canSubmit: allSelected && !sessionLockedWhileOpen,
     submitAfterSignIn: () => void handleSubmit({ afterSignIn: true }),
     // A Top 5 still waiting on the same sign-in has to reach the server
     // first, and this form is in no position to send it. The ordering bug
@@ -222,6 +228,7 @@ export function H2HPredictionForm({
         // Signed-out players explicitly choose when to save and create an
         // account; completing the grid must never open auth by surprise.
         submission.autoSaveAllowed &&
+        !sessionLockedWhileOpen &&
         totalMatchups > 0,
       complete: allSelected,
       picksSignature: selectionsSignature,
@@ -460,11 +467,14 @@ export function H2HPredictionForm({
     void handleSubmit();
   }
 
+  // Nothing left to save once the session has locked, so the parent closes
+  // without asking.
+  const hasSavableChanges = hasPlayerChanges && !sessionLockedWhileOpen;
   // Effect Events read current callbacks without notifying again just because
   // a parent supplied a new inline function.
   useEffect(() => {
-    reportDirtyChange(hasPlayerChanges);
-  }, [hasPlayerChanges]);
+    reportDirtyChange(hasSavableChanges);
+  }, [hasSavableChanges]);
 
   useEffect(() => {
     reportSelectionProgress(selectedCount, totalMatchups);
@@ -525,6 +535,13 @@ export function H2HPredictionForm({
     // The parent may own a wider reset (and may remount this form to do it),
     // so this runs after the local clear rather than instead of it.
     onStartOver?.();
+  }
+
+  if (sessionLockedWhileOpen) {
+    // A save already on its way may still have beaten the lock.
+    return (
+      <SessionLockedNotice lostChanges={hasPlayerChanges && !isSubmitting} />
+    );
   }
 
   return (

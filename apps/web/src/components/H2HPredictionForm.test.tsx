@@ -18,6 +18,8 @@ const RACE_ID = 'race_1' as Id<'races'>;
 const MATCHUP_ID = 'matchup_1' as Id<'h2hMatchups'>;
 const DRIVER_ID = 'driver_1' as Id<'drivers'>;
 const convexAuth = { isLoading: false, isAuthenticated: false };
+/** When every session of the mocked race locks. */
+const lock = { at: Infinity };
 const submitSpy = vi.fn().mockResolvedValue(null);
 const requestSignInSpy = vi.fn();
 const saveIntentSpy = vi.fn();
@@ -39,12 +41,14 @@ vi.mock('@/integrations/clerk/runtime-control', () => ({
 }));
 
 vi.mock('convex/react', () => ({
+  useQuery: () => ({ predictionLockAt: lock.at }),
   useConvexAuth: () => convexAuth,
   useMutation: () => submitSpy,
 }));
 
 vi.mock('@convex-generated/api', () => ({
   api: {
+    races: { getRace: 'races:getRace' },
     h2h: { submitH2HPredictions: 'h2h:submitH2HPredictions' },
   },
 }));
@@ -324,5 +328,49 @@ describe('H2HPredictionForm first-entry auto-save', () => {
       container.querySelector('[data-testid="h2h-submit-button"]'),
     ).not.toBe(null);
     expect(container.textContent).toMatch(/not saved|try again|nope/i);
+  });
+});
+
+describe('H2HPredictionForm when the session locks while it is open', () => {
+  it('drops the editor, says the change is lost and stops asking to save', () => {
+    convexAuth.isAuthenticated = true;
+    window.localStorage.clear();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const dirtySpy = vi.fn();
+    function render() {
+      act(() =>
+        root.render(
+          <H2HPredictionForm
+            raceId={RACE_ID}
+            matchups={matchups}
+            sessionType="sprint"
+            existingPicks={{ [MATCHUP_ID]: 'driver_2' as Id<'drivers'> }}
+            onDirtyChange={dirtySpy}
+          />,
+        ),
+      );
+    }
+
+    render();
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="select-h2h-driver"]')
+        ?.click();
+    });
+    expect(dirtySpy).toHaveBeenLastCalledWith(true);
+
+    lock.at = 0;
+    render();
+    expect(container.querySelector('[data-testid="h2h-picker-grid"]')).toBe(
+      null,
+    );
+    expect(container.textContent).toContain('so your changes won’t count');
+    expect(dirtySpy).toHaveBeenLastCalledWith(false);
+
+    lock.at = Infinity;
+    act(() => root.unmount());
+    container.remove();
   });
 });

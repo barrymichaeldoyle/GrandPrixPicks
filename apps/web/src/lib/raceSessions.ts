@@ -26,6 +26,18 @@ export function getRaceSessionLockAt(
   }
 }
 
+/**
+ * Whether one session's picks have locked. False while the race is loading, and
+ * for a whole-weekend card (no session), which saves to whatever is still open.
+ */
+export function isSessionLocked(
+  race: Doc<'races'> | null | undefined,
+  session: SessionType | undefined,
+  now: number,
+): boolean {
+  return Boolean(race && session && now >= getRaceSessionLockAt(race, session));
+}
+
 export function getRaceSessionStartAt(
   race: Doc<'races'>,
   session: SessionType,

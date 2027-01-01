@@ -30,11 +30,15 @@ vi.mock('@/integrations/clerk/runtime-control', () => ({
   }),
 }));
 vi.mock('convex/react', () => ({
+  useQuery: () => ({ predictionLockAt: Date.now() + 86_400_000 }),
   useConvexAuth: () => ({ isLoading: false, isAuthenticated: false }),
   useMutation: () => vi.fn().mockResolvedValue(null),
 }));
 vi.mock('@convex-generated/api', () => ({
-  api: { h2h: { submitH2HPredictions: 'h2h:submitH2HPredictions' } },
+  api: {
+    races: { getRace: 'races:getRace' },
+    h2h: { submitH2HPredictions: 'h2h:submitH2HPredictions' },
+  },
 }));
 
 function driver(code: string, displayName: string, team: string) {

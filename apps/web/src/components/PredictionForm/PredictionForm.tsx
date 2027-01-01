@@ -36,7 +36,7 @@ import {
 } from '@/lib/predictionDrafts';
 import { toUserFacingMessage } from '@/lib/userFacingError';
 
-import { getRaceSessionLockAt } from '@/lib/raceSessions';
+import { getRaceSessionLockAt, isSessionLocked } from '@/lib/raceSessions';
 import {
   getSessionsForWeekend,
   SESSION_LABELS,
@@ -47,6 +47,7 @@ import { pickPool } from '@/lib/roster';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { DraftRestoredNotice } from '../DraftRestoredNotice';
 import { InlineLoader } from '../InlineLoader';
+import { SessionLockedNotice } from '../SessionLockedNotice';
 import { DriverPoolSection } from './DriverPool';
 import { PickSlots } from './PickSlots';
 import { PickStatusRow } from './PickStatusRow';
@@ -219,6 +220,10 @@ export function PredictionForm({
     suppressDraftRestoredNotice,
   });
   const now = useNow();
+  const sessionLockedWhileOpen = isSessionLocked(race, sessionType, now);
+  // Nothing left to save once the session has locked, so no "close without
+  // saving?" from the parent and no navigation blocker.
+  const hasSavableChanges = hasChanges && !sessionLockedWhileOpen;
   // Effect Events read current callbacks without retriggering notifications.
   const reportCompletionState = useEffectEvent((complete: boolean) =>
     onCompletionStateChange?.(complete),
@@ -333,8 +338,8 @@ export function PredictionForm({
     onDirtyChange?.(dirty);
   });
   useEffect(() => {
-    reportDirty(hasChanges);
-  }, [hasChanges]);
+    reportDirty(hasSavableChanges);
+  }, [hasSavableChanges]);
 
   // Only a signed-in player can lose picks by leaving. A signed-out visitor's
   // picks are a local draft that is written on every change and restored on
@@ -342,7 +347,7 @@ export function PredictionForm({
   // prompt on every write-up a visitor arrived at carrying a draft from the
   // landing page, before they had touched anything.
   const blockNavigation =
-    enableNavigationBlocker && isAuthenticated && hasChanges;
+    enableNavigationBlocker && isAuthenticated && hasSavableChanges;
   const blocker = useBlocker({
     // A complete set is saved on the way out instead of asking. The edit
     // auto-save waits `EDIT_SAVE_DEBOUNCE_MS`, so a tab tapped right after a
@@ -363,27 +368,13 @@ export function PredictionForm({
     disabled: !blockNavigation,
   });
 
-  // Cascade mode (no sessionType) saves until the last session locks. The
-  // helper returns 0 for sessions with no lock time — treat that as unknown
-  // (not locked) rather than locked-since-epoch.
-  const sessionLockAt = race
-    ? getRaceSessionLockAt(race, sessionType ?? 'race') || undefined
-    : undefined;
   // A scenario fixture is never the next calendar race but takes picks when
   // opened on purpose, as the backend allows (`isRaceAcceptingPredictions`).
   const isRaceCurrentlyOpen =
     nextPredictionRace?._id === raceId ||
     (race !== undefined && race !== null && isSyntheticRaceSlug(race.slug));
-  const isSessionCurrentlyLocked =
-    sessionType !== undefined &&
-    sessionLockAt !== undefined &&
-    now >= sessionLockAt;
-  const submissionBlockedMessage = isSessionCurrentlyLocked
-    ? 'This session is locked. You can’t change your picks.'
-    : nextPredictionRace !== undefined && !isRaceCurrentlyOpen
-      ? 'Picks aren’t open for this race. Go to the next race to make picks.'
-      : null;
-  const isSubmissionBlocked = submissionBlockedMessage !== null;
+  const isRaceClosed = nextPredictionRace !== undefined && !isRaceCurrentlyOpen;
+  const isSubmissionBlocked = sessionLockedWhileOpen || isRaceClosed;
 
   // Completing the set *is* the save: the 5th driver lands, the celebration
   // fires and the write goes out together, so there is no window in which the
@@ -753,6 +744,11 @@ export function PredictionForm({
     onStartOver?.();
   }
 
+  if (sessionLockedWhileOpen) {
+    // A save already on its way may still have beaten the lock.
+    return <SessionLockedNotice lostChanges={hasChanges && !isSubmitting} />;
+  }
+
   return (
     <DndContext
       id={`top-five-${raceId}`}
@@ -843,9 +839,9 @@ export function PredictionForm({
             onSubmit={() => requestSubmit()}
           />
         )}
-        {submissionBlockedMessage ? (
+        {isRaceClosed ? (
           <p className="mt-2 text-center text-sm text-warning">
-            {submissionBlockedMessage}
+            Picks aren’t open for this race. Go to the next race to make picks.
           </p>
         ) : null}
       </div>

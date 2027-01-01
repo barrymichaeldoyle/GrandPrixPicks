@@ -27,6 +27,8 @@ const DRIVER_IDS = ['d0', 'd1', 'd2', 'd3', 'd4'] as Doc<'drivers'>['_id'][];
 const convexAuth = { isLoading: false, isAuthenticated: false };
 /** Driver codes a test wants treated as out of a car for the round. */
 const notRacingCodes = new Set<string>();
+/** Overrides when every session of the mocked race locks. */
+const lock: { at: number | undefined } = { at: undefined };
 const submitSpy = vi.fn().mockResolvedValue(null);
 const requestSignInSpy = vi.fn();
 
@@ -124,7 +126,7 @@ vi.mock('convex/react', () => ({
         status: 'upcoming',
         hasSprint: false,
         raceStartAt: Date.now() + 5 * 86_400_000,
-        predictionLockAt: Date.now() + 5 * 86_400_000,
+        predictionLockAt: lock.at ?? Date.now() + 5 * 86_400_000,
       };
     }
     if (ref === 'drivers:listDrivers') {
@@ -658,5 +660,46 @@ describe('a pick whose driver is no longer racing', () => {
 
     expect(container.querySelector('[data-testid="driver-D1"]')).toBeNull();
     expect(container.querySelector('[data-testid="driver-D0"]')).not.toBeNull();
+  });
+});
+
+describe('PredictionForm when the session locks while it is open', () => {
+  it('drops the editor, says the change is lost and stops asking to save', () => {
+    convexAuth.isAuthenticated = true;
+    window.localStorage.clear();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const dirtySpy = vi.fn();
+    function render() {
+      act(() =>
+        root.render(
+          <PredictionForm
+            raceId={RACE_ID}
+            sessionType="sprint"
+            existingPicks={DRIVER_IDS}
+            onDirtyChange={dirtySpy}
+          />,
+        ),
+      );
+    }
+
+    render();
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="remove-pick-1"]')
+        ?.click();
+    });
+    expect(dirtySpy).toHaveBeenLastCalledWith(true);
+
+    lock.at = 0;
+    render();
+    expect(container.querySelector('[data-testid="your-picks"]')).toBe(null);
+    expect(container.textContent).toContain('so your changes won’t count');
+    expect(dirtySpy).toHaveBeenLastCalledWith(false);
+
+    lock.at = undefined;
+    act(() => root.unmount());
+    container.remove();
   });
 });

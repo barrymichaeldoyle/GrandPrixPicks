@@ -171,7 +171,7 @@ export const settleSeason = internalMutation({
 /**
  * Settle every player and every weekend from scratch, without a bell. For the
  * first run, and for a rule or an accessory added later:
- * `scripts/gpp.mjs run accessories:backfill '{}' --prod`.
+ * `scripts/gpp.mjs run accessories:backfill '{}' --prod --apply`.
  */
 export const backfill = internalMutation({
   args: { cursor: v.optional(v.union(v.string(), v.null())) },

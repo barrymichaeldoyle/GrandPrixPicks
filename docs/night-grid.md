@@ -69,7 +69,7 @@ list is `packages/shared/src/accessories.ts`, the drawings are `accessoryArt.ts`
 - **No points, tiers or shop.**
 
 To add one: an id, a drawing, a rule, then run
-`scripts/gpp.mjs run accessories:backfill '{}' --prod`, which rings no bells.
+`scripts/gpp.mjs run accessories:backfill '{}' --prod --apply`, which rings no bells.
 `accessories:inspect` shows who holds what.
 
 ## Reading pages

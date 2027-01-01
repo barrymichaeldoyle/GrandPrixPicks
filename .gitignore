@@ -27,6 +27,14 @@ debug-storybook.log
 /apps/web/playwright-report/
 .env.test
 
+# Screenshots dropped at the repo root. Images that belong to the project live
+# under `apps/` or `artifacts/social/`.
+/*.png
+
+# Design explorations: mock-ups and screenshots kept on one machine (hundreds
+# of MB). What was decided is written up in `docs/night-grid.md`.
+/artifacts/web-concepts/
+
 # Saved auth state. tests/e2e/auth.setup.ts regenerates this before every run
 # (it creates a throwaway Clerk identity and calls storageState), so it is a
 # build artifact, never an input — nothing breaks by not having it.

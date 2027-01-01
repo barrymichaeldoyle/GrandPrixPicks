@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { displayTeamName } from '@/lib/display';
 
-import { Flag } from './Flag';
+import { DriverNameStack } from './DriverNameStack';
 import type { H2HDriver, H2HMatchup } from './H2HMatchupGrid';
 import { DriverHelmet } from './night/DriverHelmet';
 import { plateStyle } from './night/plateStyle';
@@ -164,9 +164,6 @@ function DuelDriverButton({
   onClick: () => void;
   tall: boolean;
 }) {
-  const names = driver.displayName.split(' ');
-  const surname = names.pop();
-
   return (
     <button
       type="button"
@@ -207,15 +204,12 @@ function DuelDriverButton({
       >
         {driver.code}
       </span>
-      <span className="flex max-w-full items-center justify-center gap-1.5 text-base leading-tight font-bold sm:text-xl">
-        {driver.nationality ? (
-          <Flag code={driver.nationality} size="sm" />
-        ) : null}
-        <span className="min-w-0 truncate">
-          <span className="sr-only">{`, ${names.join(' ')} `}</span>
-          {surname}
-        </span>
-      </span>
+      <span className="sr-only">, </span>
+      <DriverNameStack
+        name={driver.displayName}
+        nationality={driver.nationality}
+        className="text-xs min-[350px]:text-sm min-[420px]:text-base sm:text-xl"
+      />
     </button>
   );
 }

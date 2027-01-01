@@ -12,6 +12,7 @@ import {
 } from '@/lib/reviewedDates';
 import { setStaticContentCacheHeaders } from '@/lib/publicPageCacheHeaders';
 import { breadcrumbSchema, pageMeta, siteConfig } from '@/lib/site';
+import { DriverNameStack } from '@/components/DriverNameStack';
 import { Flag } from '@/components/Flag';
 import { CodePlate } from '@/components/night/CodePlate';
 import { DriverHelmet } from '@/components/night/DriverHelmet';
@@ -242,10 +243,11 @@ function TeamCard({ entry }: { entry: TeamLineUp }) {
                   {seat.code}
                 </span>
               </span>
-              <span className="mt-2.5 flex min-w-0 items-center gap-2 text-sm leading-tight font-bold">
-                <Flag code={seat.nationality} size="md" />
-                <span className="min-w-0 wrap-anywhere">{seat.driver}</span>
-              </span>
+              <DriverNameStack
+                name={seat.driver}
+                nationality={seat.nationality}
+                className="mt-2.5 text-xs @min-[17rem]:text-sm"
+              />
             </li>
           ))}
         </ul>

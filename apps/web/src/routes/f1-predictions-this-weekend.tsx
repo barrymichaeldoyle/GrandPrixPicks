@@ -1,3 +1,4 @@
+import { splitDriverName } from '@grandprixpicks/shared/driverName';
 import { api } from '@convex-generated/api';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -520,7 +521,10 @@ function PredictionsThisWeekendPage() {
                       >
                         <CodePlate code={driver.code} team={team} size="sm" />
                         <span className="min-w-0 leading-tight wrap-anywhere text-text">
-                          {driver.displayName}
+                          <span className="block">
+                            {splitDriverName(driver.displayName).first}{' '}
+                          </span>
+                          {splitDriverName(driver.displayName).last}
                           {driver.number ? (
                             <span className="ml-1.5 text-sm text-text-muted tabular-nums">
                               {driver.number}

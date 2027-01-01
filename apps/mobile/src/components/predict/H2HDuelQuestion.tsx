@@ -21,7 +21,7 @@ import { colors } from '../../theme/tokens';
 import { Text, View } from '../../tw';
 import { DriverHelmet } from '../night/Helmet';
 import { Slab } from '../night/Slab';
-import { NationalityFlag } from '../ui/FlagImage';
+import { DriverNameStack } from '../ui/DriverNameStack';
 
 export type H2HDuelDriver = {
   _id: string;
@@ -202,7 +202,6 @@ function DuelCard({
   const { fill, ink } = getTeamFill(team);
   const codeSize = Math.min(84 * scale, width * 0.32, height * 0.3);
   const name = driver.displayName ?? driver.code;
-  const surname = name.split(' ').slice(1).join(' ') || name;
 
   const shown = useSharedValue(reduceMotion ? 1 : 0);
   /** 1 won, -1 lost, 0 still to be called. */
@@ -278,32 +277,12 @@ function DuelCard({
             >
               {driver.code}
             </Text>
-            <RNView
-              style={{
-                alignItems: 'center',
-                flexDirection: 'row',
-                gap: 7,
-                maxWidth: '100%',
-              }}
-            >
-              {driver.nationality ? (
-                <NationalityFlag
-                  code={driver.nationality}
-                  width={Math.round(30 * scale)}
-                />
-              ) : null}
-              <Text
-                className="shrink font-bold"
-                numberOfLines={1}
-                style={{
-                  color: ink,
-                  fontSize: 17 * scale,
-                  lineHeight: 21 * scale,
-                }}
-              >
-                {surname}
-              </Text>
-            </RNView>
+            <DriverNameStack
+              color={ink}
+              fontSize={15 * scale}
+              name={name}
+              nationality={driver.nationality}
+            />
             {/* If you already put this driver in your Top 5, say so here. */}
             {topFivePosition ? (
               <RNView

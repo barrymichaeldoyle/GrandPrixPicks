@@ -4,6 +4,17 @@
 country. Managed publishing is off, so it goes public as soon as Google approves
 it. The App Store equivalent is `STORE.md`; keep the two descriptions saying the same thing.
 
+## 1.4.1: the helmet icon
+
+Do not merge `release-1.4.1` until 1.4.0 is public in both stores. Merging stops
+over-the-air updates from `main` reaching 1.4.0.
+
+1. Merge the branch, then `eas build --profile production --platform all`.
+2. App Store: submit the build, `eas metadata:push`, then send it for review.
+3. Play: upload the `.aab` in Play Console, with the new `icon-512.png` and
+   `feature-graphic.png` on the store listing.
+4. Retake `raw/*/05-home` for Play: those three show the old mark in the header.
+
 ## Store listing
 
 | Field             | Value                                                                    | Limit |

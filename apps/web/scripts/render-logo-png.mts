@@ -112,7 +112,10 @@ async function main() {
   await png(asset('icon.png'), 1024, square);
   await png(join(MOBILE, 'store-screenshots/play/icon-512.png'), 512, square);
   // Android keeps the middle two thirds of an adaptive icon.
-  await png(asset('adaptive-icon.png'), 1024, centred(HELMET, 52));
+  await png(asset('adaptive-icon.png'), 1024, centred(HELMET, 49));
+  await png(asset('adaptive-background.png'), 1024, plate());
+  // Themed icons keep only the outline, so the visor has to be a hole.
+  await png(asset('monochrome-icon.png'), 1024, centred(silhouette, 46));
   await png(asset('splash-icon.png'), 512, centred(HELMET, 80));
   await png(asset('notification-icon.png'), 96, centred(silhouette, 96));
 }

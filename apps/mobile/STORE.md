@@ -87,6 +87,16 @@ No betting and no prizes. Private leagues are on our website, grandprixpicks.com
 Grand Prix Picks is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.
 ```
 
+## What's New (version 1.4.1)
+
+```
+The app has a new icon: the yellow helmet.
+
+Also new:
+- Season picks ask for one team at a time, starting from your Top 5.
+- Team-mate picks you leave open are filled in from your Top 5 or your default picks when the session locks.
+```
+
 ## What's New (version 1.4.0)
 
 ```

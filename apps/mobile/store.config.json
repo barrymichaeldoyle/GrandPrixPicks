@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.4.0",
+    "version": "1.4.1",
     "copyright": "2027 Barry Michael Doyle Software Solutions (Pty) Ltd",
     "categories": ["SPORTS", "ENTERTAINMENT"],
     "info": {
@@ -12,7 +12,7 @@
         "keywords": [
           "formula,motorsport,racing,predictor,fantasy,qualifying,sprint,pickem,tipping,teammate,duel,results"
         ],
-        "releaseNotes": "The app has a new look, with helmets, cars and a floodlit track.\n\nChoose your helmet and car colours in Settings. Your car moves along the standings as you score.\n\nAlso new:\n- Make your season picks before you create an account. They save when you sign in.\n- See the points for each pick.\n- Rank a race weekend by one session.\n- Change your username in Settings.\n- Open follower and following lists from a profile.\n- Filter notifications by type.\n- Sign in with a code sent to your email.\n- Bigger layouts on iPad and iPhone Duo.",
+        "releaseNotes": "The app has a new icon: the yellow helmet.\n\nAlso new:\n- Season picks ask for one team at a time, starting from your Top 5.\n- Team-mate picks you leave open are filled in from your Top 5 or your default picks when the session locks.",
         "marketingUrl": "https://grandprixpicks.com",
         "supportUrl": "https://grandprixpicks.com/support",
         "privacyPolicyUrl": "https://grandprixpicks.com/privacy",

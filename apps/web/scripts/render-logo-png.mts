@@ -62,9 +62,9 @@ async function main() {
   );
 
   const web = (name: string) => join(ROOT, 'public', name);
-  const rounded = plate(19) + centred(HELMET, 80);
+  const rounded = plate(19) + centred(HELMET, 86);
   // Platforms round the corners themselves.
-  const square = plate() + centred(HELMET, 80);
+  const square = plate() + centred(HELMET, 86);
   const silhouette = brandSilhouetteShapes('#ffffff');
 
   await writeFile(
@@ -84,7 +84,7 @@ async function main() {
   );
   await png(web('notification-badge.png'), 96, centred(silhouette, 96));
   // Profile pictures, which are cropped to a circle.
-  await png(web('logo-storefront.png'), 1024, plate() + centred(HELMET, 72));
+  await png(web('logo-storefront.png'), 1024, square);
   // Emails show it small, and most clients cannot draw SVG.
   await png(
     web('logo-email.png'),
@@ -112,10 +112,10 @@ async function main() {
   await png(asset('icon.png'), 1024, square);
   await png(join(MOBILE, 'store-screenshots/play/icon-512.png'), 512, square);
   // Android keeps the middle two thirds of an adaptive icon.
-  await png(asset('adaptive-icon.png'), 1024, centred(HELMET, 49));
+  await png(asset('adaptive-icon.png'), 1024, centred(HELMET, 57));
   await png(asset('adaptive-background.png'), 1024, plate());
   // Themed icons keep only the outline, so the visor has to be a hole.
-  await png(asset('monochrome-icon.png'), 1024, centred(silhouette, 46));
+  await png(asset('monochrome-icon.png'), 1024, centred(silhouette, 54));
   await png(asset('splash-icon.png'), 512, centred(HELMET, 80));
   await png(asset('notification-icon.png'), 96, centred(silhouette, 96));
 }

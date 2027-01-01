@@ -86,6 +86,10 @@ profile pictures, and `brandMarkShapes` with a bigger visor for small sizes.
 `render-logo-png.mts` draws every logo file. App icons need its `--mobile` flag,
 which is only for cutting a store build.
 
+The header logo blinks once, just after the page loads, and again when its link
+is hovered or focused (`.brand-blink`). In the app it blinks once after opening
+(`useBlinkOnOpen`). Everywhere else the mark stays still.
+
 ## Share images
 
 Link previews and social cards (`apps/web/src/lib/og/`) use the same drawings:

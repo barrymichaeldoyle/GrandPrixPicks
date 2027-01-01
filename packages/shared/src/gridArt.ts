@@ -295,10 +295,16 @@ export function brandMarkShapes(): Shape[] {
       rx: 18,
       fill: INK,
     },
-    { tag: 'circle', cx: 34, cy: 51, r: 15, fill: '#ffffff' },
-    { tag: 'circle', cx: 66, cy: 51, r: 15, fill: '#ffffff' },
-    { tag: 'circle', cx: 38, cy: 52, r: 7.5, fill: INK },
-    { tag: 'circle', cx: 70, cy: 52, r: 7.5, fill: INK },
+    {
+      tag: 'g',
+      role: 'eyes',
+      children: [
+        { tag: 'circle', cx: 34, cy: 51, r: 15, fill: '#ffffff' },
+        { tag: 'circle', cx: 66, cy: 51, r: 15, fill: '#ffffff' },
+        { tag: 'circle', cx: 38, cy: 52, r: 7.5, fill: INK },
+        { tag: 'circle', cx: 70, cy: 52, r: 7.5, fill: INK },
+      ],
+    },
   ];
 }
 

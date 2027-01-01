@@ -25,7 +25,7 @@ import { col, night, podium, row, title } from '../src/lib/og/kit';
  */
 
 /*
- * X's three layout traps, all of which the previous banner ignored.
+ * X's three layout traps.
  *
  * 1. The avatar overlaps the lower left. It renders about 200x200 at desktop
  *    sizes and hangs below the banner's bottom edge, so the bottom-left corner
@@ -33,7 +33,8 @@ import { col, night, podium, row, title } from '../src/lib/og/kit';
  * 2. The top and bottom bands crop by different amounts depending on viewport
  *    and whether the profile is seen in-app or on web. Anything within ~50px of
  *    a horizontal edge is not guaranteed to survive.
- * 3. The left and right edges crop on narrow mobile viewports.
+ * 3. X crops to 5:2, not the 3:1 its old advice gives. A 1500x500 picture loses
+ *    125px from each side (seen in the profile editor, 2027-01-01).
  *
  * Reddit uses three different shapes here: a 1000x300 user-profile cover and
  * separate 1072x128 desktop / 1080x128 mobile community strips. Each gets its
@@ -68,13 +69,13 @@ function xBanner(width: number, height: number): ReactNode {
       // and the game is the second thing it does.
       col(
         {},
-        title('F1 news, race', 62),
-        title('previews and a free', 62),
-        title('prediction game', 62),
+        title('F1 news, race', 66),
+        title('previews and a free', 66),
+        title('prediction game', 66),
       ),
       row(
         { alignSelf: 'flex-end' },
-        podium(helmets, { width: 390, height: 350, gap: 8 }),
+        podium(helmets, { width: 390, height: 400, gap: 8 }),
       ),
     ),
   );
@@ -181,9 +182,9 @@ async function main() {
 
   if (!redditOnly) {
     await renderPng(
-      xBanner(1500, 500),
+      xBanner(1500, 600),
       1500,
-      500,
+      600,
       'public/social/x-banner.png',
     );
   }

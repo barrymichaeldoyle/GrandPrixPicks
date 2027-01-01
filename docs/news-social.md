@@ -7,13 +7,22 @@ the selected post's `dailyCapException`. Possible future penalties and repeated
 coverage do not qualify. Keep one post per sweep and normal spacing.
 A strong story posts on the sweep that finds it: a grid penalty, a
 driver swap, an engine change, a stewards' ruling, a result that moves the
-title. Short of that, the account still says something once a day. The
-evening sweep checks the `queue` line the CLI prints (posts on the channel
+title. Short of that, in season, the account still says something once a day.
+The evening sweep checks the `queue` line the CLI prints (posts on the channel
 today, including the app's own results posts) and, if it is zero, selects
 the day's most interesting story: a preview angle, an upgrade a team has
 confirmed, a form-guide fact, a sourced paddock story. Only a livery, a fan
 zone or a show car is never worth the day's post. The morning sweep posts
 only a strong story.
+
+**Off-season there is no daily post.** While `gpp race --prod` prints
+`off-season` (from 72 hours after the last race until weekend picks open at the
+start of testing), a sweep posts only a strong story whose source is under three
+days old: a race driver or team principal changes, or a named outlet reports who
+is in talks to replace one; the FIA or Formula 1 changes the calendar, the rules or a result;
+an injury or withdrawal puts a race seat in doubt; or a team changes owner,
+enters or leaves. Everything else is a feed story. The daily rule ran through
+December 2026 and the median plain-text post that month got 10 impressions.
 
 Why so few: in the fortnight to 23 October 2026 the account sent 33 news
 posts with a link each, and they averaged 38 impressions. X shows a link feed

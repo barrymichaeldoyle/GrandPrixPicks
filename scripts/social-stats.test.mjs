@@ -88,7 +88,7 @@ test('aggregates sent posts per class and lists the top three', async () => {
   // Asked for whole, `metadata` pulls in every network's fields, and Buffer
   // refuses the query over one it has removed.
   assert.match(calls[0].options.fields, /\bmetadata\.retweet\.id\b/);
-  assert.doesNotMatch(calls[0].options.fields, /\bmetadata[,}]/);
+  assert.doesNotMatch(calls[0].options.fields, /\bmetadata\s*[,}]/);
   assert.equal(stats.posts, 3);
   assert.deepEqual(
     stats.rows.map((row) => [

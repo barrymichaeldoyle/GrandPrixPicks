@@ -125,14 +125,18 @@ describe('Default picks in settings', () => {
     render(<DefaultPicksSection defaults={withDefault} grid={grid} />);
     click('default-picks-edit');
     click('default-picks-next');
-    // Back Piastri at McLaren instead of Norris.
+    // Open McLaren from the progress dots and back Piastri instead of Norris.
     act(() =>
       document
-        .querySelector<HTMLElement>(
-          `button[aria-label="McLaren: Pick ${mockDrivers.PIA.displayName}"]`,
-        )!
+        .querySelector<HTMLElement>('button[aria-label*="McLaren"]')!
         .click(),
     );
+    const piastri = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="h2h-duel-panel"] button',
+      ),
+    ].find((button) => button.textContent?.includes(mockDrivers.PIA.code));
+    act(() => piastri!.click());
     await act(async () => {
       document
         .querySelector<HTMLElement>('[data-testid="default-picks-save"]')!
@@ -144,6 +148,8 @@ describe('Default picks in settings', () => {
       duels: [
         { team: 'McLaren', driverId: mockDrivers.PIA._id },
         { team: 'Ferrari', driverId: mockDrivers.LEC._id },
+        // Left out of the saved set; the Top 5 has Verstappen.
+        { team: 'Red Bull Racing', driverId: mockDrivers.VER._id },
         { team: 'Mercedes', driverId: mockDrivers.RUS._id },
         { team: 'Williams', driverId: mockDrivers.SAI._id },
       ],

@@ -1,12 +1,12 @@
 import type { Id } from '@convex-generated/dataModel';
 import {
+  deriveTeamSelections,
   teamChoices,
-  toggleTeamSelection,
 } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/Button/Button';
-import { H2HMatchupGrid } from '@/components/H2HMatchupGrid';
+import { H2HDuelPicker } from '@/components/H2HDuelPicker';
 import { Top5Picker } from '@/components/PredictionForm/Top5Picker';
 import { StepBadge } from '@/components/StepBadge';
 
@@ -15,8 +15,9 @@ import { gridAsMatchups } from './grid';
 
 /**
  * The two-step editor behind season picks and default picks: a Top 5, then
- * one driver per team. Built from the weekend pickers (`Top5Picker`, the
- * duel grid) so the three read the same.
+ * one driver per team. Built from the weekend pickers (`Top5Picker`,
+ * `H2HDuelPicker`) so the three read the same: one team at a time, starting
+ * with the teams the Top 5 does not already answer.
  *
  * Nothing is saved until the second step's button, because both mutations
  * take the whole set: a Top 5 alone is not a season pick.
@@ -64,12 +65,24 @@ export function PicksEditor({
     steps.current?.scrollIntoView?.({ block: 'start' });
   }, [step]);
   const [topFive, setTopFive] = useState(initialTopFive);
-  const [selections, setSelections] =
-    useState<TeamSelections>(initialSelections);
+  const [tapped, setTapped] = useState<TeamSelections>({});
+  // What the editor opened with. The props follow a live query, and a save
+  // from another tab must not rewrite the picks on screen.
+  const [opened] = useState({
+    topFive: initialTopFive,
+    selections: initialSelections,
+  });
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const matchups = gridAsMatchups(grid);
+  const { selections, inferredTeams } = deriveTeamSelections<Id<'drivers'>>({
+    matchups,
+    topFive,
+    tapped,
+    saved: opened.selections,
+    savedTopFive: opened.topFive,
+  });
 
   async function save() {
     setSaving(true);
@@ -127,21 +140,17 @@ export function PicksEditor({
           onChange={setTopFive}
         />
       ) : (
-        <>
-          <h3 className="gpp-display-h2 mb-5 text-center text-text">
-            Who finishes ahead?
-          </h3>
-          <H2HMatchupGrid
-            matchups={matchups}
-            selections={selections}
-            onSelect={(team, driverId) =>
-              // A second tap on the same driver leaves the team out.
-              setSelections((previous) =>
-                toggleTeamSelection(previous, team, driverId),
-              )
-            }
-          />
-        </>
+        <H2HDuelPicker
+          matchups={matchups}
+          selections={selections}
+          inferredMatchupIds={inferredTeams}
+          topFivePositions={Object.fromEntries(
+            topFive.map((driverId, index) => [driverId, index + 1]),
+          )}
+          onSelect={(team, driverId) =>
+            setTapped((previous) => ({ ...previous, [team]: driverId }))
+          }
+        />
       )}
 
       <div className="sticky bottom-0 z-20 -mx-3 mt-3 border-t border-ink bg-page px-3 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-bottom-5 sm:-mx-6 sm:px-6 sm:py-3">

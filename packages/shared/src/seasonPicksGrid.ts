@@ -4,6 +4,8 @@
  * already have. Generic over the id type so web keeps its Convex `Id` brands.
  */
 
+import { followedH2HPick, impliedH2HWinner } from './h2hInference';
+
 type GridDriver = {
   _id: string;
   code: string;
@@ -47,17 +49,60 @@ export function selectionsByTeam<Id extends string>(
   return Object.fromEntries(picks.map((pick) => [pick.team, pick.driverId]));
 }
 
-/** A tap on a duel: the driver, or the team left out on a second tap. */
-export function toggleTeamSelection<
-  S extends Readonly<Record<string, string | undefined>>,
->(selections: S, team: string, driverId: NonNullable<S[string]>): S {
-  const next: Record<string, string | undefined> = { ...selections };
-  if (next[team] === driverId) {
-    delete next[team];
-  } else {
-    next[team] = driverId;
+/**
+ * The team-mate picks an editor shows: taps first, then what was saved, then
+ * what the Top 5 answers (`impliedH2HWinner`).
+ *
+ * Derived from the current Top 5 rather than copied into state, so going back
+ * and changing it moves the picks it answers. A saved pick moves only if it
+ * agreed with the Top 5 it was saved with (`followedH2HPick`); a hedge stays.
+ * `inferredTeams` are the ones the Top 5 is answering now.
+ */
+export function deriveTeamSelections<Id extends string>({
+  matchups,
+  topFive,
+  tapped,
+  saved,
+  savedTopFive,
+}: {
+  matchups: ReadonlyArray<{
+    team: string;
+    driver1: { _id: Id };
+    driver2: { _id: Id };
+  }>;
+  topFive: ReadonlyArray<Id>;
+  /** Picks made by hand since the editor opened. */
+  tapped: Readonly<Record<string, Id | undefined>>;
+  /** Picks the editor opened with, and the Top 5 they came with. */
+  saved: Readonly<Record<string, Id | undefined>>;
+  savedTopFive: ReadonlyArray<Id>;
+}): { selections: Record<string, Id>; inferredTeams: Set<string> } {
+  const selections: Record<string, Id> = {};
+  const inferredTeams = new Set<string>();
+  for (const { team, driver1, driver2 } of matchups) {
+    const savedPick = saved[team];
+    const own = tapped[team];
+    if (own) {
+      selections[team] = own;
+      continue;
+    }
+    const fromTopFive = savedPick
+      ? followedH2HPick({
+          driver1Id: driver1._id,
+          driver2Id: driver2._id,
+          savedWinnerId: savedPick,
+          previousTopFive: savedTopFive,
+          nextTopFive: topFive,
+        })
+      : impliedH2HWinner(driver1._id, driver2._id, topFive);
+    if (fromTopFive) {
+      selections[team] = fromTopFive;
+      inferredTeams.add(team);
+    } else if (savedPick) {
+      selections[team] = savedPick;
+    }
   }
-  return next as S;
+  return { selections, inferredTeams };
 }
 
 /** Selections back to what the save mutations take, in grid order. */

@@ -1,7 +1,7 @@
 import {
+  deriveTeamSelections,
   gridAsMatchups,
   teamChoices,
-  toggleTeamSelection,
 } from '@grandprixpicks/shared/seasonPicksGrid';
 import { useConvexConnectionState } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
@@ -14,7 +14,7 @@ import type { SeasonPicksEdit } from '../../lib/seasonPicks';
 import { Text, View } from '../../tw';
 import { useEditorScrollToTop } from '../../lib/editorScroll';
 import { DraggableTop5 } from '../predict/DraggableTop5';
-import { H2HMatchupGrid } from '../predict/H2HMatchupGrid';
+import { H2HDuelPicker } from '../predict/H2HDuelPicker';
 import { NightButton } from '../night/NightButton';
 
 /** `seasonPicks.getSeasonPicksGrid`, the declared grid a season is picked from. */
@@ -29,8 +29,9 @@ export type TeamChoice = { team: string; driverId: ConvexId<'drivers'> };
 /**
  * The two-step editor behind season picks and default picks: a Top 5, then
  * one driver per team. Mobile's weekend pickers as they are (`DraggableTop5`,
- * `H2HMatchupGrid`), so the three read the same, as web's `PicksEditor` does
- * with its own.
+ * `H2HDuelPicker`), so the three read the same, as web's `PicksEditor` does
+ * with its own: one team at a time, starting with the teams the Top 5 does not
+ * already answer.
  *
  * Nothing is saved until the second step's button, because both mutations
  * take the whole set: a Top 5 alone is not a season pick.
@@ -70,26 +71,45 @@ export function SeasonPicksEditor({
 }) {
   const scrollToTop = useEditorScrollToTop();
   const [topFive, setTopFive] = useState<string[]>([...initialTopFive]);
-  const [selections, setSelections] =
-    useState<Record<string, string>>(initialSelections);
+  const [tapped, setTapped] = useState<Record<string, string>>({});
+  // What the editor opened with: a guest's draft changes with every edit.
+  const [opened] = useState({
+    topFive: initialTopFive,
+    selections: initialSelections,
+  });
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   // Saves refuse to start offline rather than queue (docs/mobile-mvp.md).
   const { isWebSocketConnected } = useConvexConnectionState();
 
   const matchups = gridAsMatchups(grid);
+
+  function derive(nextTopFive: string[], nextTapped: Record<string, string>) {
+    return deriveTeamSelections({
+      matchups,
+      topFive: nextTopFive,
+      tapped: nextTapped,
+      saved: opened.selections,
+      savedTopFive: opened.topFive,
+    });
+  }
+
+  const { selections, inferredTeams } = derive(topFive, tapped);
   const teamsPicked = teamChoices(grid, selections).length;
   const teamsLeft = matchups.length - teamsPicked;
 
   function changeTopFive(next: string[]) {
     setTopFive(next);
-    onEdit?.({ topFive: next, selections });
+    onEdit?.({
+      topFive: next,
+      selections: derive(next, tapped).selections,
+    });
   }
 
   function selectTeammate(team: string, driverId: string) {
-    const next = toggleTeamSelection(selections, team, driverId);
-    setSelections(next);
-    onEdit?.({ topFive, selections: next });
+    const next = { ...tapped, [team]: driverId };
+    setTapped(next);
+    onEdit?.({ topFive, selections: derive(topFive, next).selections });
   }
 
   /** Leaving teams out is allowed, but it should be a choice, not a miss. */
@@ -155,14 +175,15 @@ export function SeasonPicksEditor({
 
   return (
     <View className="grow gap-3 pt-3">
-      <H2HMatchupGrid
+      <H2HDuelPicker
+        disabled={saving}
+        inferredMatchupIds={inferredTeams}
         matchups={matchups}
-        mode="interactive"
-        onSelect={(team, driverId) => {
-          void Haptics.selectionAsync();
-          selectTeammate(team, driverId);
-        }}
+        onSelect={selectTeammate}
         selections={selections}
+        topFivePositions={Object.fromEntries(
+          topFive.map((driverId, index) => [driverId, index + 1]),
+        )}
       />
       {failed ? (
         <Text

@@ -247,6 +247,11 @@ true once `SEASON_PICKS_ANNOUNCED_AT` is set and has passed), read in
 components through `useSeasonPicksAnnounced`
 (`apps/web/src/lib/seasonPicksFlag.tsx`):
 
+- `PicksEditor` (`components/seasonPicks/`): the two-step editor the surfaces
+  below share. The team-mate step is the weekend's `H2HDuelPicker`, one team at
+  a time. Teams the Top 5 answers start out picked (`deriveTeamSelections` in
+  `packages/shared/src/seasonPicksGrid.ts`, used by mobile too), and follow the
+  Top 5 until the player taps them; any of them can be changed from the dots.
 - `DashboardSeasonPicksCard`: make, edit and review season picks on the
   dashboard. It leads while picks are open.
 - `GuestSeasonPicks` (`apps/web/src/routes/-home/GuestSeasonPicks.tsx`), in
@@ -313,7 +318,7 @@ Behind the announcement:
   while picks are open and unmade, under it once they are made; after the lock, read-only under it
   for a player who made picks, until the new season's first weekend has
   passed. Make, edit and review in `SeasonPicksEditor`
-  (`components/seasonPicks/`): `DraggableTop5`, then `H2HMatchupGrid` keyed by
+  (`components/seasonPicks/`): `DraggableTop5`, then `H2HDuelPicker` keyed by
   team, in the picks modal (`SeasonPicksEditorModal`, shared with default
   picks). The back button goes back a step, then closes, asking before it drops
   unsaved changes, and saving with teams left out asks first. Read-only as `SeasonPicksSummary`, the weekend

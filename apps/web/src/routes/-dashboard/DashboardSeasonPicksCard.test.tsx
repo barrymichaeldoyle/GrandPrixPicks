@@ -128,18 +128,23 @@ describe('DashboardSeasonPicksCard', () => {
     ).not.toBeNull();
   });
 
-  it('saves the Top 5 and the team-mate picks in two steps', async () => {
+  it('asks one team at a time, with the Top 5’s own answers filled in', async () => {
     render(open, BEFORE_LOCK);
     click('season-picks-start');
     click('fill-top5');
     click('season-picks-next');
     expect(document.activeElement?.getAttribute('aria-current')).toBe('step');
     expect(document.activeElement?.textContent).toContain('Team-mates');
-    // Second step: the team-mate grid. Pick Norris at McLaren.
-    const norris = document.querySelector<HTMLElement>(
-      `button[aria-label="McLaren: Pick ${mockDrivers.NOR.displayName}"]`,
-    );
-    act(() => norris!.click());
+    // The Top 5 answers McLaren, Red Bull, Ferrari and Mercedes, so the first
+    // question is Aston Martin, on its own.
+    const options = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-testid="h2h-duel-panel"] button',
+      ),
+    ];
+    expect(options).toHaveLength(2);
+    expect(options[0].textContent).toContain(mockDrivers.ALO.code);
+    act(() => options[0].click());
     await act(async () => {
       document
         .querySelector<HTMLElement>('[data-testid="season-picks-save"]')!
@@ -148,7 +153,13 @@ describe('DashboardSeasonPicksCard', () => {
     expect(save).toHaveBeenCalledWith({
       season: 2027,
       topFive: SEASON_PICKS_TOP_FIVE,
-      teammatePicks: [{ team: 'McLaren', driverId: mockDrivers.NOR._id }],
+      teammatePicks: [
+        { team: 'McLaren', driverId: mockDrivers.NOR._id },
+        { team: 'Ferrari', driverId: mockDrivers.LEC._id },
+        { team: 'Red Bull Racing', driverId: mockDrivers.VER._id },
+        { team: 'Mercedes', driverId: mockDrivers.RUS._id },
+        { team: 'Aston Martin', driverId: mockDrivers.ALO._id },
+      ],
     });
   });
 

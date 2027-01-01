@@ -162,7 +162,7 @@ function SessionLeaderboardRow({
         <div className="flex items-center gap-2">
           <PlayerMark event={event} />
           <div className="min-w-0 flex-1">
-            <p className="flex min-w-0 items-baseline gap-x-1.5 text-base leading-snug">
+            <p className="flex min-w-0 items-baseline gap-x-1.5 text-base leading-6">
               {/* One line, cut with an ellipsis. The padding keeps the link's
                 24px hit area inside the clip. The handle shrinks away first,
                 so the name keeps what room there is. */}
@@ -181,7 +181,7 @@ function SessionLeaderboardRow({
             {(live ?? event.h2hScore) && event.raceId && event.sessionType && (
               <button
                 type="button"
-                className="gpp-touch-target text-sm leading-tight font-bold text-text-soft underline decoration-2 underline-offset-2 hover:text-text"
+                className="mt-0.5 inline-flex min-h-6 items-center text-sm leading-tight font-bold text-text-soft underline decoration-2 underline-offset-2 hover:text-text"
                 onClick={() => setH2hOpen(true)}
               >
                 {/* Live has no denominator: duels are only settled as the cars

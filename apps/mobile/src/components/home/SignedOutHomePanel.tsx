@@ -3,8 +3,8 @@ import { SignInPanel } from '../SignedOutState';
 export function SignedOutHomePanel() {
   return (
     <SignInPanel
-      title="Save your picks"
-      description="Sign in and submit your picks before the session locks to score points."
+      title="Sign in to score points"
+      description="You can pick first. Sign in before the session locks."
     />
   );
 }

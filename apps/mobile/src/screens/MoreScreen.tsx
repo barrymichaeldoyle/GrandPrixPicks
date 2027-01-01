@@ -49,7 +49,7 @@ export function MoreScreen() {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sign out', 'Are you sure you want to sign out?', [
+    Alert.alert('Sign out?', undefined, [
       { style: 'cancel', text: 'Cancel' },
       {
         onPress: () => {

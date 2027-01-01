@@ -255,7 +255,7 @@ function SessionSeparator({
     : hasResult
       ? label
       : pending
-        ? `${label}, waiting for the result`
+        ? `${label}, waiting for results`
         : label;
   // The title row is the link; the results under it are not part of it. As
   // one labelled Pressable the whole header read as "<race>, <session>" and
@@ -354,7 +354,7 @@ function SessionLeaderboardRow({
   );
   const sessionType = asSessionType(event.sessionType);
   const canOpenH2h = Boolean(event.userId && event.raceId && sessionType);
-  const name = event.displayName ?? event.username ?? 'Unknown';
+  const name = event.displayName ?? event.username ?? 'A player';
   // Live has no denominator: duels are settled as the cars cross the line,
   // so "3/11" would read as eight lost duels when eight are still being raced.
   const h2hLabel = live
@@ -584,7 +584,7 @@ export function SessionGroupCard({
           {/* Every number above this line moves, and a position read as a
               result is the one misreading to rule out. */}
           <Text className="text-muted border-t-[3px] border-ink px-3 py-2.5 text-[14px]">
-            This can still change, even after the flag.
+            The order can still change
           </Text>
         </View>
       );

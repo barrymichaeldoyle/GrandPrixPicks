@@ -37,10 +37,10 @@ export function battleLabel({
   const picked = [matchup.driver1, matchup.driver2].find(
     (driver) => driver._id === selectedId,
   );
-  return `Battle ${index + 1} of ${count}, ${displayTeamName(matchup.team)}. ${
+  return `Team-mate pick ${index + 1} of ${count}, ${displayTeamName(matchup.team)}. ${
     picked
       ? `${picked.displayName ?? picked.code} picked${inferred ? ' from your Top 5' : ''}`
-      : 'Not called yet'
+      : 'Not picked yet'
   }.`;
 }
 

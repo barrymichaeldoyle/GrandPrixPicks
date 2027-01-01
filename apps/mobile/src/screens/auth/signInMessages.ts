@@ -1,6 +1,6 @@
 /** Shown when Clerk has not produced a client, so no button here can work. */
 export const NOT_READY_MESSAGE =
-  'Sign-in is not ready yet. Check your connection and try again.';
+  'Sign-in didn’t load. Check your connection and try again.';
 
 /**
  * What to tell a player whose sign-in or sign-up came back unfinished.
@@ -20,13 +20,13 @@ export function unfinishedAuthMessage(
     case 'needs_client_trust':
       // Reached only when Clerk offers no email code: the screen asks for one
       // itself whenever it can (see `emailCodeSecondFactor`).
-      return 'This account needs an extra verification step the app cannot do yet. Sign in once at grandprixpicks.com, then try again here.';
+      return 'Your account needs an extra security check the app can’t do. Sign in at grandprixpicks.com, then try again here.';
     case 'needs_new_password':
       return 'This account needs a new password. Use "Forgot password?" to set one.';
     case 'missing_requirements':
       return 'Your account needs a few more details. Finish signing up at grandprixpicks.com, then sign in here.';
     default:
-      return 'Sign-in did not complete. Try again.';
+      return 'Sign-in didn’t finish. Try again.';
   }
 }
 

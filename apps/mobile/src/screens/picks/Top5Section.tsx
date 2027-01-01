@@ -195,7 +195,7 @@ export function Top5Editor({
 
   const notes = [
     lostUnsavedChanges
-      ? 'The session locked before your changes were saved. These are your saved picks.'
+      ? 'The session locked before you saved, so your changes won’t count.'
       : null,
     lockSoon ? 'Locks soon. Save before the session starts.' : null,
   ].filter((note): note is string => note !== null);
@@ -206,7 +206,7 @@ export function Top5Editor({
     <View className="grow">
       {restoredDraftAt ? (
         <DraftNote
-          label={`Draft from ${formatDateTime(restoredDraftAt)}`}
+          label={`Unsaved picks from ${formatDateTime(restoredDraftAt)}`}
           onDiscard={() => {
             void handleDiscardDraft();
           }}

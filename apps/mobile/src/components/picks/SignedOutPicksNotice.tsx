@@ -23,19 +23,15 @@ export function SignedOutPicksNotice({
     <View className={`gap-3 p-3 ${nightPanel}`}>
       <View className="gap-1">
         <Text className="text-foreground text-[18px] leading-[22px] font-black">
-          Your picks are saved on this phone
+          Your picks are saved on this device
         </Text>
         <Text className="text-foreground text-[15px] leading-[20px]">
           {lockLabel
-            ? `They only count once you sign in, before this session locks on ${lockLabel}.`
-            : 'They only count once you sign in, before the session locks.'}
+            ? `Sign in before ${lockLabel} or they won’t count.`
+            : 'Sign in before the session locks or they won’t count.'}
         </Text>
       </View>
-      <NightButton
-        accessibilityLabel="Sign in so your picks count"
-        label="Sign in so they count"
-        onPress={onSignIn}
-      />
+      <NightButton label="Sign in" onPress={onSignIn} />
     </View>
   );
 }

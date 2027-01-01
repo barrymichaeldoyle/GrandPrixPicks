@@ -331,7 +331,7 @@ export function H2HEditor({
     <View className={`grow gap-4 ${phone ? '' : 'justify-center'}`}>
       {restoredDraftAt ? (
         <DraftNote
-          label={`Draft from ${formatDateTime(restoredDraftAt)}`}
+          label={`Unsaved picks from ${formatDateTime(restoredDraftAt)}`}
           onDiscard={() => {
             void handleDiscardDraft();
           }}

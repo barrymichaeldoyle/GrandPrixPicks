@@ -176,7 +176,7 @@ function PredictForRace({
    * the moment they have one.
    */
   function requireAccountToSave() {
-    showToast('Sign in and these picks go straight in', 'success');
+    showToast('Sign in to save these picks', 'success');
     openSignIn();
   }
 
@@ -494,9 +494,9 @@ function PredictForRace({
             (entry) => entry.session === session.sessionType,
           );
           // Same rule as `sessionLockState`: no account is not a closed
-          // session. Without this a guest's open weekend read "This
-          // session locked before you picked for it", which is why the
-          // card used to be hidden from them altogether.
+          // session. Without this a guest's open weekend read "No
+          // picks for this session", which is why the card used to be
+          // hidden from them altogether.
           const openToGuest = session.denialReason === 'sign_in';
           return {
             sessionType: session.sessionType,

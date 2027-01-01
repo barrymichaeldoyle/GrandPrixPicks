@@ -161,7 +161,7 @@ export function WeekendPicksCard({
             <NightButton label="Pick your 5" onPress={onMakePicks} size="lg" />
           ) : (
             <Text className="text-foreground text-center text-[17px]">
-              This session locked before you picked for it.
+              No picks for this session.
             </Text>
           )}
         </>
@@ -268,7 +268,9 @@ function PicksSummary({
           {matchups.length > 0 && !h2hComplete ? (
             <NightButton
               label={
-                h2hStarted ? 'Finish team-mate picks' : 'Pick your team-mates'
+                h2hStarted
+                  ? 'Finish team-mate picks'
+                  : 'Make your team-mate picks'
               }
               onPress={onFinishH2H}
               size="lg"

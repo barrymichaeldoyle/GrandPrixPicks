@@ -169,7 +169,7 @@ export function LiveClassificationCard() {
         />
       ))}
       <Text className="text-muted border-t-[3px] border-ink px-3 py-2.5 text-[14px]">
-        This can still change, even after the flag.
+        The order can still change
       </Text>
     </View>
   );

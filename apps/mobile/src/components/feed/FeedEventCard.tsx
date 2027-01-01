@@ -35,7 +35,7 @@ function EventHeader({
   note?: string;
   points?: number;
 }) {
-  const name = event.displayName ?? event.username ?? 'Unknown';
+  const name = event.displayName ?? event.username ?? 'A player';
   return (
     <View className="flex-row items-center gap-2.5">
       <PlayerHelmet
@@ -169,7 +169,7 @@ function SessionLockedCard({ event }: { event: FeedEvent }) {
       ) : null}
       {h2hOpen && event.userId && event.raceId && sessionType ? (
         <H2HPicksDialog
-          displayName={event.displayName ?? event.username ?? 'User'}
+          displayName={event.displayName ?? event.username ?? 'A player'}
           onClose={() => setH2hOpen(false)}
           raceId={event.raceId as ConvexId<'races'>}
           sessionType={sessionType}

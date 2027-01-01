@@ -33,8 +33,8 @@ export function useOfferPushAfterFirstSave() {
     }
 
     Alert.alert(
-      'Turn on pick reminders?',
-      'Get reminders for missing picks and updates when your scores are ready.',
+      'Turn on notifications?',
+      'We’ll remind you if you haven’t picked, and tell you when your scores are in.',
       [
         {
           style: 'cancel',
@@ -60,8 +60,8 @@ export function useOfferPushAfterFirstSave() {
             })().catch((err: unknown) => {
               console.warn('[notifications] registration failed', err);
               Alert.alert(
-                'Notifications weren’t enabled',
-                'Try again in Settings.',
+                'Notifications aren’t on',
+                'You can turn them on in Settings.',
               );
             });
           },

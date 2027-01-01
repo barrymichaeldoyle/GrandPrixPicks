@@ -65,7 +65,9 @@ export function UsernameField({
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast('Username saved', 'success');
     } catch (err) {
-      setError(userFacingMessage(err, 'Your username wasn’t updated.'));
+      setError(
+        userFacingMessage(err, 'Your username wasn’t saved. Try again.'),
+      );
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setIsSaving(false);
@@ -94,7 +96,7 @@ export function UsernameField({
     }
     Alert.alert(
       `Change to @${next}?`,
-      "Changing your username will break any existing links to your profile. You won't be able to change it again for 90 days.",
+      "Old links to your profile will stop working. You can't change your username again for 90 days.",
       [
         { style: 'cancel', text: 'Cancel' },
         { onPress: () => void save(next), text: 'Change' },

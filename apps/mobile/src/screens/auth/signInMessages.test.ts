@@ -43,7 +43,7 @@ describe('unfinishedAuthMessage', () => {
   it('never shows a raw Clerk status', () => {
     for (const status of ['needs_identifier', 'abandoned', null, undefined]) {
       expect(unfinishedAuthMessage(status)).toBe(
-        'Sign-in did not complete. Try again.',
+        'Sign-in didn’t finish. Try again.',
       );
     }
   });

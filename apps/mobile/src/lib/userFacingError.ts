@@ -16,7 +16,7 @@ export class OfflineSaveError extends Error {
   constructor() {
     super(
       // Short enough for the two lines a toast shows.
-      'Your picks weren’t saved: no connection. They’re kept here until you’re back online.',
+      'Your picks weren’t saved: no connection. Save them again when you’re back online.',
     );
     this.name = 'OfflineSaveError';
   }

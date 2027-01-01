@@ -239,28 +239,17 @@ export function PendingPickSubmitter() {
 
       if (saved > 0) {
         celebratePicks();
-        showToast(
-          saved === 1
-            ? '🏁 Your picks are in'
-            : `🏁 ${saved} sets of picks saved`,
-          'success',
-        );
+        showToast('🏁 Your picks are in', 'success');
       }
       if (locked > 0) {
         showToast(
-          'Some picks could not be saved: that session had already locked.',
+          'Some picks weren’t saved because the session had locked.',
           'error',
         );
       } else if (failed > 0) {
-        showToast(
-          'Some picks could not be saved. Open your picks to try again.',
-          'error',
-        );
+        showToast('Some picks weren’t saved. Open them to try again.', 'error');
       } else if (unfinished > 0) {
-        showToast(
-          'Your Top 5 is not finished. Pick 5 drivers to save it.',
-          'info',
-        );
+        showToast('Pick 5 drivers to save your Top 5.', 'info');
       }
     }
 

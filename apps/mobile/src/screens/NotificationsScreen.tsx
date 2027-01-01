@@ -71,7 +71,7 @@ const FILTERS: { value: NotificationFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'results', label: 'Results' },
   { value: 'locked', label: 'Locks' },
-  { value: 'announcements', label: 'News' },
+  { value: 'announcements', label: 'Announcements' },
   { value: 'followers', label: 'Followers' },
 ];
 
@@ -143,7 +143,13 @@ export function NotificationsScreen({
       await markAllRead({});
       showToast('All notifications marked read', 'success');
     } catch (err) {
-      showToast(userFacingMessage(err, 'Could not mark all read'), 'error');
+      showToast(
+        userFacingMessage(
+          err,
+          'Your notifications weren’t marked read. Try again.',
+        ),
+        'error',
+      );
     }
   }
 
@@ -180,8 +186,8 @@ export function NotificationsScreen({
   if (unread === null) {
     const signedOut = (
       <SignedOutState
-        title="Race alerts"
-        description="Sign in for session results, pick reminders and updates about new followers."
+        title="Your notifications"
+        description="Session locks, results and announcements."
       />
     );
     if (!tabChrome) {
@@ -215,8 +221,6 @@ export function NotificationsScreen({
   const isResolving =
     status === 'LoadingFirstPage' ||
     (notifications.length === 0 && status !== 'Exhausted');
-  const categoryLabel =
-    FILTERS.find((f) => f.value === filter)?.label.toLowerCase() ?? 'new';
   // "You've read them all" and "there are none" are different facts.
   const readThemAll = unreadOnly && (counts?.counts[filter]?.total ?? 0) > 0;
 
@@ -322,9 +326,7 @@ export function NotificationsScreen({
               </Pressable>
             }
             icon="notifications-outline"
-            title={
-              readThemAll ? 'Nothing unread here' : `No ${categoryLabel} yet`
-            }
+            title={readThemAll ? 'Nothing unread here' : 'Nothing here yet'}
           />
         )
       }

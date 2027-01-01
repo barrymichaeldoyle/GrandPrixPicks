@@ -700,20 +700,13 @@ function BoardEmptyState({
 }) {
   if (timeScope === 'weekend') {
     if (!defaultRace) {
-      return (
-        <EmptyState
-          body="Check back after the first qualifying session."
-          icon="calendar-outline"
-          title="No races yet"
-        />
-      );
+      return <EmptyState icon="calendar-outline" title="No races yet" />;
     }
     if (weekend?.status === 'locked') {
       return (
         <EmptyState
-          body="Submit your picks on Home."
           icon="lock-closed-outline"
-          title="Make picks to see this board"
+          title="Sign in to see this board"
         />
       );
     }
@@ -722,11 +715,15 @@ function BoardEmptyState({
         <EmptyState
           body={
             selectedRace?.status === 'finished'
-              ? 'Nobody you follow made picks this weekend.'
-              : 'Follow other players from their profile to see them here.'
+              ? undefined
+              : 'Follow players to see them here.'
           }
           icon="people-outline"
-          title="No one here yet"
+          title={
+            selectedRace?.status === 'finished'
+              ? 'Nobody you follow made picks this weekend'
+              : 'No one here yet'
+          }
         />
       );
     }
@@ -734,11 +731,15 @@ function BoardEmptyState({
       <EmptyState
         body={
           selectedRace?.status === 'finished'
-            ? 'Nobody made picks this weekend.'
-            : 'Check back after the session results.'
+            ? undefined
+            : 'Scores appear after each session.'
         }
         icon="trophy-outline"
-        title="No scores yet"
+        title={
+          selectedRace?.status === 'finished'
+            ? 'Nobody made picks this weekend'
+            : 'No scores yet'
+        }
       />
     );
   }
@@ -746,7 +747,7 @@ function BoardEmptyState({
   if (scope === 'following') {
     return (
       <EmptyState
-        body="Follow players from their profiles to see their scores here."
+        body="Follow players to see them here."
         icon="people-outline"
         title="No one here yet"
       />
@@ -754,7 +755,7 @@ function BoardEmptyState({
   }
   return (
     <EmptyState
-      body="Check back after the first session results."
+      body="Scores appear after each session."
       icon="trophy-outline"
       title="No scores yet"
     />

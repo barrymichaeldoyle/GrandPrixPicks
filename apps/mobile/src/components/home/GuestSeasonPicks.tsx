@@ -92,7 +92,7 @@ export function GuestSeasonPicks({
               surface: 'home',
             });
             setEditing(false);
-            showToast('Sign in and these picks go straight in', 'success');
+            showToast('Sign in to save these picks', 'success');
             openSignIn();
           }}
           saveLabel="Save season picks"

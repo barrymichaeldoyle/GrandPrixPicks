@@ -37,10 +37,10 @@ export class AppErrorBoundary extends Component<Props, State> {
 
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-page px-8">
-        <NightTitle compact>Something went wrong</NightTitle>
+        <NightTitle compact>The app stopped working</NightTitle>
         <Text className="text-foreground text-center text-[17px] leading-6">
-          The app hit an unexpected error. It has been reported. Trying again
-          usually clears it.
+          We’ve been sent the error, so you don’t need to report it. Try again,
+          or close and reopen the app.
         </Text>
         <View className="w-full pt-2">
           <PrimaryButton

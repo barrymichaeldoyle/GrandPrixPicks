@@ -2,8 +2,8 @@ import { expect, it } from 'vitest';
 import { notificationCopy } from './notificationCopy';
 
 it.each([
-  ['results_published', 'Qualifying results'],
-  ['results_amended', 'Qualifying results updated'],
+  ['results_published', 'Qualifying results are in'],
+  ['results_amended', 'Qualifying result changed'],
 ] as const)('keeps %s spoiler-free', (type, title) => {
   expect(
     notificationCopy({
@@ -20,7 +20,9 @@ it('names sprint qualifying and handles missing sessions', () => {
     notificationCopy({ type: 'session_locked', sessionType: 'sprint_quali' })
       .title,
   ).toBe('Sprint Qualifying locked');
-  expect(notificationCopy({ type: 'results_published' }).title).toBe('Results');
+  expect(notificationCopy({ type: 'results_published' }).title).toBe(
+    'Results are in',
+  );
 });
 it('retains announcement text and follower names', () => {
   expect(

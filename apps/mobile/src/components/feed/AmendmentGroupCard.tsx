@@ -93,7 +93,7 @@ export function AmendmentGroupCard({
       {rows.map((event) => {
         const change = pointsChange(event);
         const isViewer = !!viewerId && event.userId === viewerId;
-        const name = event.displayName ?? event.username ?? 'Unknown';
+        const name = event.displayName ?? event.username ?? 'A player';
         const username = event.username;
         return (
           <Pressable

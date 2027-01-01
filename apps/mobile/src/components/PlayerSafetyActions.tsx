@@ -56,7 +56,7 @@ export function PlayerSafetyActions({
     } catch (err) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       showToast(
-        userFacingMessage(err, 'That did not go through. Try again.'),
+        userFacingMessage(err, 'That didn’t work. Try again.'),
         'error',
       );
     }
@@ -85,7 +85,7 @@ export function PlayerSafetyActions({
   function confirmBlock() {
     Alert.alert(
       `Block ${name}?`,
-      "You'll unfollow each other and won't see each other's activity. Neither of you can follow the other. They stay on leaderboards.",
+      "You won't be able to follow each other or see each other's activity. You'll still see them on leaderboards.",
       [
         { style: 'cancel', text: 'Cancel' },
         {

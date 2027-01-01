@@ -35,7 +35,7 @@ export function FeedEmptyState() {
 
   /*
    * Which branch this mount settled on, held once chosen. Following the first
-   * player in the list would otherwise swap the list for "No recent activity"
+   * player in the list would otherwise swap the list for "Nothing here yet"
    * under the reader's thumb, before they reach the second Follow button.
    * The list goes when the feed fills and this component unmounts.
    */
@@ -64,7 +64,7 @@ export function FeedEmptyState() {
     return (
       <View className={`p-4 ${feedPanel}`}>
         <Text className="text-foreground text-center text-[17px] font-black">
-          Nothing new yet
+          Nothing here yet
         </Text>
       </View>
     );
@@ -92,10 +92,10 @@ export function FeedEmptyState() {
           accessibilityRole="header"
           className="text-foreground text-[21px] leading-[25px] font-black"
         >
-          Follow some players
+          You’re not following anyone yet
         </Text>
         <Text className="text-foreground text-[16px] leading-[22px]">
-          Their picks and points show up here.
+          Follow players to see their picks and results here.
         </Text>
       </View>
       {top.map((player) => (

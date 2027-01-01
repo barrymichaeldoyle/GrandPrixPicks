@@ -115,7 +115,7 @@ export function TimezonePickerModal({
             <Ionicons color={colors.text} name="phone-portrait" size={20} />
             <View className="flex-1 gap-0.5">
               <Text className="text-foreground text-[17px] leading-[21px] font-bold">
-                Same as this phone
+                Same as this device
               </Text>
               <Text className="text-muted text-[14px] leading-[18px] font-bold">
                 {getDeviceTimeZone() ?? 'UTC'}

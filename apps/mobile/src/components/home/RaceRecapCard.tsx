@@ -109,7 +109,7 @@ export function RaceRecapCard({
       ) : null}
 
       {promoted.status === 'pending' ? (
-        <Text className="text-foreground text-[16px]">Results pending.</Text>
+        <Text className="text-foreground text-[16px]">Waiting for results</Text>
       ) : viewer ? (
         <>
           <View className="flex-row items-end justify-between gap-3">
@@ -160,7 +160,7 @@ export function RaceRecapCard({
           card and the race page's live board use. */}
       {live ? (
         <Text className="text-muted text-[14px] leading-[18px]">
-          The running order is live and can change, including after the flag.
+          The order can still change
         </Text>
       ) : null}
 

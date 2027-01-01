@@ -20,7 +20,7 @@ type H2HMatchupGridProps = {
   onSelect?: (matchupId: string, driverId: string) => void;
 };
 
-const CELL_HEIGHT = 70;
+const CELL_HEIGHT = 76;
 /** Low enough for the whole card on an upright iPhone Duo. */
 const MIN_CELL_HEIGHT = 56;
 const MAX_CELL_HEIGHT = 104;
@@ -154,8 +154,8 @@ function DriverCell({
             alignItems: 'center',
             flexDirection: 'row',
             gap: 6,
-            justifyContent: 'center',
-            paddingHorizontal: 8,
+            justifyContent: 'flex-start',
+            paddingHorizontal: 10,
           }}
           pressed={pressed}
           radius={16}

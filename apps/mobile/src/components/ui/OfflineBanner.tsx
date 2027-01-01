@@ -11,7 +11,7 @@ import { Text, View } from '../../tw';
  * never noticed. Matches the web's delay.
  */
 const OFFLINE_MESSAGE =
-  'No connection. Picks will not save until you are back online.';
+  'You’re offline. Picks won’t save until you’re back online.';
 const OFFLINE_DELAY_MS = 3000;
 
 /**

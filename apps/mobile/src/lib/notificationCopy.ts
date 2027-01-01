@@ -40,12 +40,13 @@ export function notificationCopy(n: NotificationContent) {
     Object.prototype.hasOwnProperty.call(SESSION_LABELS_FULL, n.sessionType)
       ? SESSION_LABELS_FULL[n.sessionType as keyof typeof SESSION_LABELS_FULL]
       : undefined;
-  const results = session ? `${session} results` : 'Results';
   const title =
     n.type === 'session_locked'
       ? `${session ?? 'Session'} locked`
       : n.type === 'results_amended'
-        ? `${results} updated`
-        : results;
+        ? `${session ?? 'Session'} result changed`
+        : session
+          ? `${session} results are in`
+          : 'Results are in';
   return { title, subtitle: n.raceName };
 }

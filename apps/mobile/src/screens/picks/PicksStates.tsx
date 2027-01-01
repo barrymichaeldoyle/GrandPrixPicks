@@ -44,10 +44,7 @@ import { Text, View } from '../../tw';
 export function NoUpcomingRaceCard() {
   return (
     <View className="items-center px-4 py-8">
-      <NightTitle compact>No race to predict</NightTitle>
-      <Text className="text-foreground mt-1 text-center text-[16px] leading-[22px]">
-        Picks open when the next race is on the calendar.
-      </Text>
+      <NightTitle compact>No picks are open right now</NightTitle>
     </View>
   );
 }

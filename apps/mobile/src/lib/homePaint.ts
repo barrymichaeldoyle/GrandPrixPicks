@@ -62,7 +62,7 @@ export function homePaintIsPending(input: {
     return true;
   }
   // Same race for the weekend: its first answer is the guest's, every session
-  // denied with `sign_in`, which painted "locked before you picked" over a
+  // denied with `sign_in`, which painted "No picks for this session" over a
   // player's saved picks. A real viewer's payload always has some other
   // reason (or none) on at least one session.
   if (input.signedIn && !weekendReflectsViewer(input.weekend)) {

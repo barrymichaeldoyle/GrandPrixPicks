@@ -168,7 +168,7 @@ const CHOICES = {
   newsPushPreference: [
     ['off', 'Off'],
     ['pick_related', 'Pick-related news only'],
-    ['all', 'All selected news'],
+    ['all', 'All news'],
   ],
 } as const;
 
@@ -318,7 +318,9 @@ export function SettingsScreen() {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast('Display name saved', 'success');
     } catch (err) {
-      setNameError(userFacingMessage(err, 'Failed to save.'));
+      setNameError(
+        userFacingMessage(err, 'Your name wasn’t saved. Try again.'),
+      );
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setIsSavingName(false);
@@ -333,7 +335,10 @@ export function SettingsScreen() {
     });
     updateNotifications({ [key]: value }).catch((err) => {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showToast(userFacingMessage(err, 'Could not update setting'), 'error');
+      showToast(
+        userFacingMessage(err, 'That setting wasn’t saved. Try again.'),
+        'error',
+      );
     });
   }
 
@@ -346,7 +351,7 @@ export function SettingsScreen() {
       .catch((err) => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         showToast(
-          userFacingMessage(err, 'Could not update time zone'),
+          userFacingMessage(err, 'Your time zone wasn’t saved. Try again.'),
           'error',
         );
       });
@@ -367,7 +372,7 @@ export function SettingsScreen() {
       .catch((err) => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         showToast(
-          userFacingMessage(err, 'Could not update time format'),
+          userFacingMessage(err, 'Your time format wasn’t saved. Try again.'),
           'error',
         );
       });
@@ -382,19 +387,22 @@ export function SettingsScreen() {
       .then(() => {
         showToast(
           units === null
-            ? 'Units set to device default'
+            ? 'Units now match this device'
             : `Units set to ${unitSystemLabel(units)}`,
           'success',
         );
       })
       .catch((err) => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        showToast(userFacingMessage(err, 'Could not update units'), 'error');
+        showToast(
+          userFacingMessage(err, 'Your units weren’t saved. Try again.'),
+          'error',
+        );
       });
   }
 
   function handleSignOut() {
-    Alert.alert('Sign out', 'Sign out of Grand Prix Picks?', [
+    Alert.alert('Sign out?', undefined, [
       { style: 'cancel', text: 'Cancel' },
       {
         style: 'destructive',
@@ -423,7 +431,7 @@ export function SettingsScreen() {
                 showToast(
                   userFacingMessage(
                     err,
-                    'Could not delete your account. Please try again.',
+                    'Your account wasn’t deleted. Try again.',
                   ),
                   'error',
                 );
@@ -450,8 +458,8 @@ export function SettingsScreen() {
   if (me === null) {
     return (
       <SignedOutState
-        title="Account settings"
-        description="Sign in to edit your profile, time zone and notification preferences."
+        title="Your settings"
+        description="Change your name, time zone and notifications."
       />
     );
   }
@@ -554,7 +562,7 @@ export function SettingsScreen() {
               {(me?.timezone ?? deviceTz).replace(/_/g, ' ')}
             </Text>
             {!me?.timezone ? (
-              <Text className={rowSmall}>Using device default</Text>
+              <Text className={rowSmall}>Same as this device</Text>
             ) : null}
           </View>
           <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
@@ -590,11 +598,11 @@ export function SettingsScreen() {
               onPress={() => handleUnitsSelect(null)}
             >
               <Text className="text-[15px] font-black text-accent">
-                Use device default
+                Match this device
               </Text>
             </Pressable>
           ) : (
-            <Text className={rowSmall}>Using device default</Text>
+            <Text className={rowSmall}>Same as this device</Text>
           )}
         </View>
       </SettingsSection>
@@ -636,7 +644,7 @@ export function SettingsScreen() {
               }
             } catch (error) {
               console.warn('[settings] push registration failed', error);
-              Alert.alert('Notifications weren’t enabled', 'Try again.');
+              Alert.alert('Notifications aren’t on', 'Try again.');
             }
           }}
           status={pushPermission.status}
@@ -686,7 +694,10 @@ export function SettingsScreen() {
                       });
                       updateNotifications({ [row.key]: value }).catch((err) =>
                         showToast(
-                          userFacingMessage(err, 'Could not update setting'),
+                          userFacingMessage(
+                            err,
+                            'That setting wasn’t saved. Try again.',
+                          ),
                           'error',
                         ),
                       );
@@ -880,7 +891,7 @@ function PushPermissionRow({
   if (status === 'loading' || status === 'granted') {
     return (
       <View className="min-h-[44px] flex-row items-center gap-3">
-        <Text className={`flex-1 ${rowLabel}`}>System permission</Text>
+        <Text className={`flex-1 ${rowLabel}`}>On this device</Text>
         <Text className={rowValue}>
           {status === 'loading' ? 'Checking…' : 'On'}
         </Text>
@@ -892,14 +903,12 @@ function PushPermissionRow({
   return (
     <View className="flex-row flex-wrap items-center gap-3">
       <View className="min-w-[160px] flex-1 gap-0.5">
-        <Text className={rowLabel}>System permission</Text>
-        <Text className={rowSmall}>
-          {isDenied
-            ? `Push notifications are disabled in ${
-                Platform.OS === 'ios' ? 'iOS' : 'Android'
-              } settings.`
-            : 'Allow Grand Prix Picks to send push notifications.'}
-        </Text>
+        <Text className={rowLabel}>On this device</Text>
+        {isDenied ? (
+          <Text className={rowSmall}>
+            {`Off in ${Platform.OS === 'ios' ? 'iOS' : 'Android'} settings`}
+          </Text>
+        ) : null}
       </View>
       <NightButton
         label={isDenied || !canAskAgain ? 'Open settings' : 'Allow'}

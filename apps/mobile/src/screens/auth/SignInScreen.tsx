@@ -214,7 +214,9 @@ export function SignInScreen() {
       await clerk.signOut();
       setError(null);
     } catch (err) {
-      setError(clerkMessage(err, 'Could not clear session'));
+      setError(
+        clerkMessage(err, 'Sign-in didn’t work. Close the app and try again.'),
+      );
     }
   }
 
@@ -257,7 +259,7 @@ export function SignInScreen() {
     } catch (err) {
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing in again.');
+        setError('Sign-in didn’t work. Try again.');
         return;
       }
       // Clerk rejected Apple's token, which is what happens until the iOS
@@ -283,8 +285,8 @@ export function SignInScreen() {
         err && typeof err === 'object' && 'code' in err ? err.code : null;
       setError(
         typeof code === 'string' && code.startsWith('ERR_REQUEST')
-          ? 'Apple sign-in did not complete. Try again.'
-          : clerkMessage(err, 'Apple sign-in failed'),
+          ? 'Apple sign-in didn’t finish. Try again.'
+          : clerkMessage(err, 'Apple sign-in didn’t work. Try again.'),
       );
     } finally {
       setLoading(false);
@@ -315,7 +317,7 @@ export function SignInScreen() {
         setError(unfinishedAuthMessage(result.status));
       }
     } catch (err) {
-      setError(clerkMessage(err, 'That username could not be saved'));
+      setError(clerkMessage(err, 'Your username wasn’t saved. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -373,14 +375,14 @@ export function SignInScreen() {
           method,
           reason: `no_session_${authSessionResult?.type ?? 'none'}`,
         });
-        setError('Sign-in did not complete. Try again.');
+        setError('Sign-in didn’t finish. Try again.');
       }
     } catch (err) {
       if (isAlreadySignedInError(err)) {
         // Clerk has a session on the device that never got activated. Clear
         // it so the next tap starts fresh.
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing in again.');
+        setError('Sign-in didn’t work. Try again.');
         return;
       }
       // Log the full error so we can see what's actually going wrong.
@@ -393,8 +395,8 @@ export function SignInScreen() {
         clerkMessage(
           err,
           strategy === 'oauth_google'
-            ? 'Google sign-in failed'
-            : 'Apple sign-in failed',
+            ? 'Google sign-in didn’t work. Try again.'
+            : 'Apple sign-in didn’t work. Try again.',
         ),
       );
     } finally {
@@ -455,12 +457,12 @@ export function SignInScreen() {
       });
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing in again.');
+        setError('Sign-in didn’t work. Try again.');
       } else if (accountHasNoPassword(err)) {
         // Made on the web with an emailed code: send one rather than refuse.
         await handleEmailCode();
       } else {
-        setError(clerkMessage(err, 'Sign-in failed'));
+        setError(clerkMessage(err, 'Sign-in didn’t work. Try again.'));
       }
     } finally {
       setLoading(false);
@@ -507,9 +509,9 @@ export function SignInScreen() {
       });
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing in again.');
+        setError('Sign-in didn’t work. Try again.');
       } else {
-        setError(clerkMessage(err, 'Could not send a code'));
+        setError(clerkMessage(err, 'We couldn’t send a code. Try again.'));
       }
     } finally {
       setLoading(false);
@@ -544,7 +546,9 @@ export function SignInScreen() {
         method,
         reason: `code_${authFailureReason(err)}`,
       });
-      setError(clerkMessage(err, 'Invalid code'));
+      setError(
+        clerkMessage(err, 'That code didn’t work. Check it and try again.'),
+      );
     } finally {
       setLoading(false);
     }
@@ -561,7 +565,7 @@ export function SignInScreen() {
     );
     if (!factor) {
       setScreen('auth');
-      setError('Sign-in did not complete. Try again.');
+      setError('Sign-in didn’t finish. Try again.');
       return;
     }
     setError(null);
@@ -573,7 +577,7 @@ export function SignInScreen() {
       });
       setCode('');
     } catch (err) {
-      setError(clerkMessage(err, 'Could not send a new code'));
+      setError(clerkMessage(err, 'We couldn’t send a new code. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -604,9 +608,9 @@ export function SignInScreen() {
       });
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing up again.');
+        setError('Sign-up didn’t work. Try again.');
       } else {
-        setError(clerkMessage(err, 'Sign-up failed'));
+        setError(clerkMessage(err, 'Sign-up didn’t work. Try again.'));
       }
     } finally {
       setLoading(false);
@@ -641,7 +645,7 @@ export function SignInScreen() {
         method: 'password_reset',
         reason: authFailureReason(err),
       });
-      setError(clerkMessage(err, 'Could not send reset code'));
+      setError(clerkMessage(err, 'We couldn’t send a code. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -662,10 +666,12 @@ export function SignInScreen() {
       if (result.status === 'needs_new_password') {
         setScreen('newPassword');
       } else {
-        setError('Password reset could not continue. Request a new code.');
+        setError('That code didn’t work. Ask for a new one.');
       }
     } catch (err) {
-      setError(clerkMessage(err, 'Invalid code'));
+      setError(
+        clerkMessage(err, 'That code didn’t work. Check it and try again.'),
+      );
     } finally {
       setLoading(false);
     }
@@ -696,7 +702,7 @@ export function SignInScreen() {
         method: 'password_reset',
         reason: authFailureReason(err),
       });
-      setError(clerkMessage(err, 'Could not reset password'));
+      setError(clerkMessage(err, 'Your password wasn’t changed. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -724,9 +730,11 @@ export function SignInScreen() {
     } catch (err) {
       if (isAlreadySignedInError(err)) {
         await clearStuckSession();
-        setError('Cleared a stale session. Please try signing up again.');
+        setError('Sign-up didn’t work. Try again.');
       } else {
-        setError(clerkMessage(err, 'Invalid code'));
+        setError(
+          clerkMessage(err, 'That code didn’t work. Check it and try again.'),
+        );
       }
     } finally {
       setLoading(false);

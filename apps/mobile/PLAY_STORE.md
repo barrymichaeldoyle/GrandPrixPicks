@@ -6,16 +6,13 @@ Google approves it.
 
 ## Releases
 
-- **1.4.1 (versionCode 6)**: sent for review on 2027-01-01, with the new
-  `icon-512.png` and `feature-graphic.png`. Its notes cover only what changed
-  since 1.4.0, because Play players already had 1.4.0. The App Store notes cover
-  both versions.
+- **1.4.1 (versionCode 7)**: replaces versionCode 6, which went to review
+  earlier on 2027-01-01 with a smaller helmet in the icon. Its notes cover only
+  what changed since 1.4.0, because Play players already had 1.4.0. The App
+  Store notes cover both versions.
 - **1.4.0 (versionCode 5)**: public since 2027-01-01, in every country.
 
 Play allows 500 characters of release notes, far fewer than Apple.
-
-Still to do: retake `raw/*/05-home` for Play. Those three show the old mark in
-the header.
 
 ## Store listing
 
@@ -45,7 +42,9 @@ had since January 2027. Play Console has had this set since 2027-01-01.
   screenshots each, all 9:16, drawn from the captures in
   `store-screenshots/raw/` by `node scripts/compose-store-screenshots.mjs`.
 
-**The screenshots are staged.** They were taken on 2027-01-01 from a release
+**The screenshots are staged**, except `05-home`, which is the signed-out Home
+screen of the production app at 1.4.1. Keep real players out of that one: the
+standings start just below the fold. The others were taken on 2027-01-01 from a release
 build on the dev backend. Every player on the leaderboard is made up, and the
 Bahrain weekend was opened early by a temporary patch that is not in the code,
 because no weekend was open. The driver names, circuit and screens are the real

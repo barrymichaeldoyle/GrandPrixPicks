@@ -39,3 +39,32 @@ export function useBlink(enabled: boolean): boolean {
 
   return running && shut;
 }
+
+const FIRST_BLINK_MS = 1200;
+
+/** Set once the logo has blinked, so it does so once each time the app opens. */
+let hasBlinked = false;
+
+/** True for one moment, soon after the app opens. For the logo. */
+export function useBlinkOnOpen(enabled: boolean): boolean {
+  const reduceMotion = useReducedMotion();
+  const [shut, setShut] = useState(false);
+  const running = enabled && !reduceMotion;
+
+  useEffect(() => {
+    if (!running || hasBlinked) {
+      return;
+    }
+    let timer = setTimeout(() => {
+      hasBlinked = true;
+      setShut(true);
+      timer = setTimeout(() => setShut(false), SHUT_MS);
+    }, FIRST_BLINK_MS);
+    return () => {
+      clearTimeout(timer);
+      setShut(false);
+    };
+  }, [running]);
+
+  return running && shut;
+}

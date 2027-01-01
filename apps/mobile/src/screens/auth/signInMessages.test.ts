@@ -4,6 +4,7 @@ import {
   authFailureReason,
   clerkMessage,
   accountHasNoPassword,
+  appleFailedInstantly,
   emailCodeFirstFactor,
   emailCodeSecondFactor,
   isAlreadySignedInError,
@@ -168,5 +169,25 @@ describe('closedAuthBrowser', () => {
     expect(closedAuthBrowser({ type: 'success' })).toBe(false);
     expect(closedAuthBrowser({ type: 'locked' })).toBe(false);
     expect(closedAuthBrowser(null)).toBe(false);
+  });
+});
+
+describe('appleFailedInstantly', () => {
+  const unknown = { code: 'ERR_REQUEST_UNKNOWN' };
+
+  it('is true for an unknown failure too quick to have shown a prompt', () => {
+    expect(appleFailedInstantly(unknown, 97)).toBe(true);
+  });
+
+  it('is false once the player has had time to close a prompt', () => {
+    expect(appleFailedInstantly(unknown, 1000)).toBe(false);
+  });
+
+  it('is false for a cancelled sheet and other errors', () => {
+    expect(appleFailedInstantly({ code: 'ERR_REQUEST_CANCELED' }, 97)).toBe(
+      false,
+    );
+    expect(appleFailedInstantly(new Error('boom'), 97)).toBe(false);
+    expect(appleFailedInstantly(undefined, 97)).toBe(false);
   });
 });

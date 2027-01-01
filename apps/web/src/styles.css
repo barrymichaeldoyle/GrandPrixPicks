@@ -1722,6 +1722,19 @@
       animation: night-blink 4.4s infinite;
     }
 
+    /* The header logo. The first blink stays listed under hover, or it would
+       run again each time the pointer leaves. */
+    .brand-blink g {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: brand-blink 220ms 1.2s;
+    }
+    a:is(:hover, :focus-visible) > .brand-blink g {
+      animation:
+        brand-blink 220ms 1.2s,
+        brand-blink-again 220ms;
+    }
+
     .night-slot[data-motion='land'] .night-slot-top {
       animation: night-land 500ms var(--ease-spring);
     }
@@ -1740,6 +1753,17 @@
     }
   }
 
+  /* Two names for one blink, so each can run without restarting the other. */
+  @keyframes brand-blink {
+    50% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes brand-blink-again {
+    50% {
+      transform: scaleY(0.1);
+    }
+  }
   @keyframes night-blink {
     0%,
     95%,

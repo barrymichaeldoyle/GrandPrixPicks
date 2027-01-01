@@ -6,10 +6,10 @@ it. The App Store equivalent is `STORE.md`; keep the two descriptions saying the
 
 ## 1.4.1: the helmet icon
 
-Do not merge `release-1.4.1` until 1.4.0 is public in both stores. Merging stops
-over-the-air updates from `main` reaching 1.4.0.
+1.4.0 went public on Play on 2027-01-01, so here 1.4.1 is an ordinary update. On
+the App Store it replaces 1.4.0 if that is still in review.
 
-1. Merge the branch, then `eas build --profile production --platform all`.
+1. `eas build --profile production --platform all`.
 2. App Store: submit the build, `eas metadata:push`, then send it for review.
 3. Play: upload the `.aab` in Play Console, with the new `icon-512.png` and
    `feature-graphic.png` on the store listing.

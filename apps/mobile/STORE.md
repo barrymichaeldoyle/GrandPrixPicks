@@ -89,12 +89,23 @@ Grand Prix Picks is unofficial and is not associated in any way with the Formula
 
 ## What's New (version 1.4.1)
 
+1.4.0 was replaced before it was public, so these notes cover both.
+
 ```
-The app has a new icon: the yellow helmet.
+The app has a new look and a new icon, with helmets, cars and a floodlit track.
+
+Choose your helmet and car colours in Settings. Your car moves along the standings as you score.
 
 Also new:
-- Season picks ask for one team at a time, starting from your Top 5.
+- Make your season picks one team at a time, starting from your Top 5. You can do it before you create an account.
 - Team-mate picks you leave open are filled in from your Top 5 or your default picks when the session locks.
+- See the points for each pick.
+- Rank a race weekend by one session.
+- Change your username in Settings.
+- Open follower and following lists from a profile.
+- Filter notifications by type.
+- Sign in with a code sent to your email.
+- Bigger layouts on iPad and iPhone Duo.
 ```
 
 ## What's New (version 1.4.0)

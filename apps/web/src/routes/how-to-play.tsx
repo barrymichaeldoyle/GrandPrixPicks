@@ -428,7 +428,20 @@ const QUESTIONS = [
   {
     question: 'Do I have to make team-mate picks?',
     answer:
-      'No. You can play with only a Top 5, but each correct team-mate pick adds a point to your Combined score.',
+      'No. When the session locks, we fill in any you left open from your Top 5, then from your default picks.',
+  },
+  {
+    question: 'What if I miss a weekend?',
+    answer: (
+      <>
+        We use your default picks, so you don’t fall too far behind. They start
+        as your season picks, or the first weekend you pick in full. You can{' '}
+        <Link to="/settings" hash="default-picks" className={READING_LINK}>
+          change your default picks
+        </Link>{' '}
+        at any time.
+      </>
+    ),
   },
   {
     question: 'When are scores available?',

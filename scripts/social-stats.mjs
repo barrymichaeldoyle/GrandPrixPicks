@@ -50,6 +50,15 @@ function median(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/**
+ * Only what the table uses. `metadata` must name its one field: asked for
+ * whole, the Buffer CLI expands it to every network's fields, including ones
+ * Buffer's API has since removed, and the query is refused
+ * (`linkAttachment` on `ThreadedPost`, December 2026, CLI 2.0.1).
+ */
+const POST_FIELDS =
+  'items.{id,text,status,sentAt,metrics,assets,metadata.retweet.id},pageInfo';
+
 /** Sent posts on the channel in the window, summed and medianed by class. */
 export async function socialStats({
   organizationId,
@@ -72,11 +81,7 @@ export async function socialStats({
         },
         sort: [{ field: 'dueAt', direction: 'desc' }],
       },
-      {
-        fields:
-          'items.{id,text,status,sentAt,metrics,assets,metadata},pageInfo',
-        after,
-      },
+      { fields: POST_FIELDS, after },
     );
     posts.push(...(result.items ?? []));
     if (!result.pageInfo?.hasNextPage || !result.pageInfo.endCursor) {

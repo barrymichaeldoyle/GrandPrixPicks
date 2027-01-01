@@ -148,6 +148,11 @@ scripts/gpp.mjs news list italy-2026 --prod          # one line per item
 scripts/gpp.mjs news show italy-2026 <key> --prod    # one item in full
 ```
 
+Stories about no race are under `global`: `news list global` and
+`news show global <key>`. When `gpp race --prod` prints `off-season`, no
+weekend is open: leave the slug off `news list` and `news scan`, and file as
+global news unless the story is about the last race or the next one itself.
+
 **Find candidates with the scan before searching the web.**
 
 ```bash
@@ -167,10 +172,12 @@ the weekend ahead. `--days N` widens the window. `--all` also shows what it
 filtered out, and it is the thing to check when a story you expected is
 missing.
 
-Use WebSearch only for what feeds miss: FIA documents and stewards' decisions,
-team and Pirelli statements, the weather forecast, smaller outlets (none of
-Bahrain's forecast, tyre or Mercedes-upgrade items came from a feed), or a
-specific story the user mentions. Every
+No feed covers the FIA, the teams or Pirelli, so a scheduled sweep searches
+`fia.com` and the team sites every time
+(`artifacts/automations/news-check/instructions.md` has the list). Beyond that,
+use WebSearch only for what feeds miss: stewards' decisions, the weather
+forecast, smaller outlets (none of Bahrain's forecast, tyre or Mercedes-upgrade
+items came from a feed), or a specific story the user mentions. Every
 search result stays in context for the rest of the session, so one targeted
 search is worth more than a sweep. Read a candidate with `gpp page <url>`
 before writing it up. Its `published:` line is the `sourcePublishedAt`.
@@ -223,7 +230,9 @@ the news is published. Read [X posts after a news sweep](../../../docs/news-soci
 for the bar, the post shape, the selection format and the correction
 behavior. At most one post per sweep. A strong story posts on the sweep that
 finds it (a penalty, a swap, an engine change, a ruling, a title
-permutation). If the channel has posted nothing today by the evening sweep
+permutation). Off-season (`gpp race --prod` prints `off-season`) that is the
+only kind that posts, under the shorter list in that doc. In season, if the
+channel has posted nothing today by the evening sweep
 (the CLI's `queue` line says so), post the day's most interesting story
 instead of nothing; only liveries, fan zones and show cars never qualify.
 

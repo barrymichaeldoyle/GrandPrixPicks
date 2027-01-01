@@ -85,6 +85,10 @@ test('aggregates sent posts per class and lists the top three', async () => {
   });
   assert.equal(calls.length, 2);
   assert.equal(calls[0].payload.filter.dueAt.start, '2026-09-23T12:00:00.000Z');
+  // Asked for whole, `metadata` pulls in every network's fields, and Buffer
+  // refuses the query over one it has removed.
+  assert.match(calls[0].options.fields, /\bmetadata\.retweet\.id\b/);
+  assert.doesNotMatch(calls[0].options.fields, /\bmetadata\s*[,}]/);
   assert.equal(stats.posts, 3);
   assert.deepEqual(
     stats.rows.map((row) => [

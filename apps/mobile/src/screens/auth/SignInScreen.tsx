@@ -54,6 +54,7 @@ import { siteUrl } from '../../lib/siteUrl';
 import {
   NOT_READY_MESSAGE,
   accountHasNoPassword,
+  appleFailedInstantly,
   authFailureReason,
   clerkMessage,
   closedAuthBrowser,
@@ -241,6 +242,7 @@ export function SignInScreen() {
     setError(null);
     captureAnalyticsEvent('auth_started', { method: 'apple' });
     setLoading(true);
+    const startedAt = Date.now();
     try {
       const {
         createdSessionId,
@@ -272,11 +274,17 @@ export function SignInScreen() {
         await handleSSO('oauth_apple');
         return;
       }
+      const failedInstantly = appleFailedInstantly(err, Date.now() - startedAt);
       console.warn('[auth] native Apple flow failed', err);
       captureAnalyticsEvent('auth_failed', {
         method: 'apple',
         reason: authFailureReason(err),
       });
+      if (failedInstantly) {
+        setLoading(false);
+        await handleSSO('oauth_apple');
+        return;
+      }
       // expo-apple-authentication's errors carry a code and a Swift file
       // path in the message; neither belongs on screen. "Unknown" is also what
       // iOS returns when the device has no Apple Account and the player

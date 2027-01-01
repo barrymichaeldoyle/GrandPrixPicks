@@ -142,6 +142,22 @@ export function accountHasNoPassword(err: unknown): boolean {
   return e?.errors?.[0]?.code === 'strategy_for_user_invalid';
 }
 
+/** Quicker than anyone can read and close a system prompt. */
+const INSTANT_FAILURE_MS = 1000;
+
+/**
+ * Whether iOS refused Sign in with Apple before showing the player anything.
+ *
+ * With no Apple Account on the device, iOS shows its own prompt and returns
+ * `ERR_REQUEST_UNKNOWN` once it is closed: that player has been told why. An
+ * iPad on 27.3.1 got the same code 97ms after the tap, too fast for any
+ * prompt, and a retry would only repeat it. The browser flow still works there.
+ */
+export function appleFailedInstantly(err: unknown, elapsedMs: number): boolean {
+  const code = (err as { code?: unknown } | null | undefined)?.code;
+  return code === 'ERR_REQUEST_UNKNOWN' && elapsedMs < INSTANT_FAILURE_MS;
+}
+
 /**
  * A short, non-personal reason for an `auth_failed` event.
  *

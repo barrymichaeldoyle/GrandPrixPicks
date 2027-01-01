@@ -64,9 +64,9 @@ export function DefaultPicksSection({
     >
       <div className="space-y-4">
         <p className="text-sm text-text-muted">
-          Used for any session you don’t pick yourself. They start as your
-          season picks, or your first weekend’s picks. Changing them doesn’t
-          change your season picks.
+          Used for any picks you don’t make yourself. They start as your season
+          picks, or your first weekend’s picks. Changing them doesn’t change
+          your season picks.
         </p>
 
         {picks ? (

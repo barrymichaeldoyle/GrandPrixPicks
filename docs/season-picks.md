@@ -132,8 +132,9 @@ default and no lock applies one (`defaultPicks.test.ts`, "2026 is untouched").
    Editing the default never changes season picks.
 2. **From the first weekend** (`source: 'first_weekend'`). With no default, the
    first Top 5 the player saves in the season (`predictions.submitPrediction`)
-   becomes it. Its duels come from the first duel picks they save
-   (`h2h.submitH2HPredictions`), taken from that one save. After that, later
+   stands in for it. The first duel picks they save
+   (`h2h.submitH2HPredictions`) are their first weekend picked in full: the
+   default takes those duels and that weekend's Top 5. After that, later
    weekends never change it: a one-off punt must not become the standing pick.
    `randomizePredictions` does not create a default: a random draw is not a
    pick the player chose.
@@ -156,13 +157,18 @@ the race's season, batched 50 players per transaction:
   Otherwise the default is inserted into `predictions` with
   `source: 'default'`, exactly as saved, including a driver who is not on that
   round's grid (never drop a saved pick; that slot scores 0).
-- **Duels.** A player with any duel row for the session is skipped (a partial
-  set of their own is left as it is). Otherwise each of the round's
-  `h2hMatchups` gets the default for its team (`lib/seasonPicks.ts`
-  `resolveDuelDefault`): the picked driver if they are in the duel; if they
-  have gone and their team-mate is still there, whoever took their seat
-  (`lib/lineups.ts` `successorPick`, as `seed:migrateOrphanedH2HPicks` does);
-  if both seats changed, the duel is left unpicked.
+- **Duels.** Each of the round's `h2hMatchups` the player has not picked is
+  filled (`fillDuel`); duels they saved are never touched. In order:
+  1. What their own Top 5 for the session answers (`impliedH2HWinner`).
+  2. Their default for the team (`lib/seasonPicks.ts` `resolveDuelDefault`):
+     the picked driver if they are in the duel; if they have gone and their
+     team-mate is still there, whoever took their seat (`lib/lineups.ts`
+     `successorPick`, as `seed:migrateOrphanedH2HPicks` does).
+  3. What the default Top 5 answers.
+
+  With no answer from any of them, the duel is left unpicked. Every filled
+  duel is marked `source: 'default'`, including one their own Top 5 answered:
+  the marker means the player did not save it.
 
 Rows are never written before a lock, so an open session never reads as
 picked. Re-running finds the rows it wrote and does nothing. It sends no

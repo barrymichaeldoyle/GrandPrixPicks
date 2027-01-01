@@ -71,8 +71,8 @@ function DefaultPicksSection({
       </View>
 
       <Text className="text-foreground text-[16px] leading-[22px]">
-        Used for any session you don’t pick yourself. Changing them doesn’t
-        change your season picks.
+        Used for any picks you don’t make yourself. Changing them doesn’t change
+        your season picks.
       </Text>
 
       {picks ? (

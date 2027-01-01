@@ -108,7 +108,7 @@ describe('Default picks in settings', () => {
     );
     expect(el.querySelector('h2, h3')?.textContent).toContain('Default picks');
     expect(el.textContent).toContain(
-      'Used for any session you don’t pick yourself.',
+      'Used for any picks you don’t make yourself.',
     );
     expect(el.textContent).toContain(
       'They start as your season picks, or your first weekend’s picks.',

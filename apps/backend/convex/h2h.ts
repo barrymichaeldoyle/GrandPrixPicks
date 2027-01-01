@@ -1013,6 +1013,7 @@ export const submitH2HPredictions = mutation({
     };
 
     let updatedCount = 0;
+    const savedSessions: SessionType[] = [];
 
     for (const sessionType of sessionsToUpdate) {
       const lockTime = lockTimes[sessionType];
@@ -1025,6 +1026,7 @@ export const submitH2HPredictions = mutation({
         }
         continue;
       }
+      savedSessions.push(sessionType);
 
       for (const pick of picks) {
         const existing = await ctx.db
@@ -1062,11 +1064,12 @@ export const submitH2HPredictions = mutation({
       throw new ConvexError('All sessions are locked');
     }
 
-    // The first duel picks saved in a season fill a default made from the
+    // The first duel picks saved in a season complete a default made from the
     // first weekend Top 5. A no-op before DEFAULT_PICKS_FIRST_SEASON.
     await recordFirstWeekendDuels(ctx, {
       userId: player._id,
       race,
+      sessionTypes: savedSessions,
       picks: picks.map((pick) => ({
         matchup: matchups[args.picks.indexOf(pick)]!,
         predictedWinnerId: pick.predictedWinnerId,

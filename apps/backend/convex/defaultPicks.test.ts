@@ -234,6 +234,67 @@ describe('how default picks are made', () => {
       (await rows(t, users.player, round2)).top5.every((r) => !r.source),
     ).toBe(true);
   });
+
+  it('takes both halves from the first weekend picked in full', async () => {
+    const { t, as, d } = await setup();
+    const player = as('player');
+    const matchups = await t.run(async (ctx) =>
+      insertMatchups(ctx, SEASON, d, pairingsForRound(1, SEASON)),
+    );
+    const round1 = await t.run(async (ctx) =>
+      insertRace(ctx, {
+        season: SEASON,
+        round: 1,
+        slug: 'round-1',
+        status: 'upcoming',
+        qualiLockAt: NOW + DAY,
+        predictionLockAt: NOW + 2 * DAY,
+      }),
+    );
+    await player.mutation(api.predictions.submitPrediction, {
+      raceId: round1,
+      picks: topFive(d),
+    });
+    // A Top 5 alone stands in until there is a full card.
+    expect(
+      (await player.query(api.defaultPicks.getMyDefaultPicks, {}))
+        ?.defaultPicks,
+    ).toMatchObject({ topFive: topFive(d), duels: [] });
+
+    const round2 = await t.run(async (ctx) => {
+      await ctx.db.patch(round1, {
+        status: 'finished',
+        qualiLockAt: NOW - 2 * DAY,
+        predictionLockAt: NOW - DAY,
+        raceStartAt: NOW - DAY,
+      });
+      return insertRace(ctx, {
+        season: SEASON,
+        round: 2,
+        slug: 'round-2',
+        status: 'upcoming',
+        qualiLockAt: NOW + DAY,
+        predictionLockAt: NOW + 2 * DAY,
+      });
+    });
+    const second = [d.PIA, d.NOR, d.HAM, d.RUS, d.VER];
+    await player.mutation(api.predictions.submitPrediction, {
+      raceId: round2,
+      picks: second,
+    });
+    await player.mutation(api.h2h.submitH2HPredictions, {
+      raceId: round2,
+      picks: [{ matchupId: matchups['McLaren:1'], predictedWinnerId: d.PIA }],
+    });
+    expect(
+      (await player.query(api.defaultPicks.getMyDefaultPicks, {}))
+        ?.defaultPicks,
+    ).toMatchObject({
+      source: 'first_weekend',
+      topFive: second,
+      duels: [{ team: 'McLaren', driverId: d.PIA, teammateId: d.NOR }],
+    });
+  });
 });
 
 describe('applying default picks at a lock', () => {
@@ -277,7 +338,10 @@ describe('applying default picks at a lock', () => {
     expect(first).toMatchObject({
       status: 'applied',
       top5Written: 1,
-      h2hWritten: 1,
+      // McLaren from the default duel, three more teams its Top 5 answers;
+      // for the picker, the three teams their own Top 5 answers and the three
+      // it leaves to the default.
+      h2hWritten: 10,
     });
 
     const player = await rows(t, users.player, raceId);
@@ -287,20 +351,28 @@ describe('applying default picks at a lock', () => {
       picks: topFive(d),
       source: 'default',
     });
-    expect(player.h2h).toEqual([
-      expect.objectContaining({
-        matchupId: matchups['McLaren:1'],
+    // The default duel goes against the default Top 5 at McLaren, and wins.
+    expect(
+      Object.fromEntries(player.h2h.map((r) => [r.matchupId, r])),
+    ).toMatchObject({
+      [matchups['McLaren:1']]: {
         predictedWinnerId: d.PIA,
         source: 'default',
-      }),
-    ]);
+      },
+      [matchups['Ferrari:1']]: {
+        predictedWinnerId: d.LEC,
+        source: 'default',
+      },
+    });
     const picker = await rows(t, users.picker, raceId);
     expect(picker.top5.map((r) => [r.picks[0], r.source])).toEqual([
       [d.ALO, undefined],
     ]);
-    expect(picker.h2h.map((r) => [r.predictedWinnerId, r.source])).toEqual([
-      [d.NOR, undefined],
-    ]);
+    expect(
+      picker.h2h
+        .filter((r) => r.matchupId === matchups['McLaren:1'])
+        .map((r) => [r.predictedWinnerId, r.source]),
+    ).toEqual([[d.NOR, undefined]]);
 
     const again = await t.mutation(
       internal.defaultPicks.applyDefaultPicksForSession,
@@ -328,6 +400,68 @@ describe('applying default picks at a lock', () => {
       { raceId },
     );
     expect(weekend?.defaultSessions).toEqual(['quali']);
+  });
+
+  it('fills the duels left open from the player’s own Top 5, then their defaults', async () => {
+    const { t, as, d, users } = await setup();
+    await as('player').mutation(api.defaultPicks.updateMyDefaultPicks, {
+      topFive: topFive(d),
+      duels: [
+        { team: 'McLaren', driverId: d.NOR },
+        { team: 'Ferrari', driverId: d.LEC },
+        { team: 'Williams', driverId: d.SAI },
+      ],
+    });
+    const raceId = await lockedQualiRace(t, 2);
+    const matchups = await t.run(async (ctx) => {
+      const ids = await insertMatchups(
+        ctx,
+        SEASON,
+        d,
+        pairingsForRound(1, SEASON),
+      );
+      await ctx.db.insert('predictions', {
+        userId: users.player,
+        raceId,
+        sessionType: 'quali',
+        picks: [d.PIA, d.NOR, d.HAM, d.ALO, d.GAS],
+        submittedAt: 0,
+        updatedAt: 0,
+      });
+      // One duel of their own, against their own Top 5.
+      await ctx.db.insert('h2hPredictions', {
+        userId: users.player,
+        raceId,
+        sessionType: 'quali',
+        matchupId: ids['Ferrari:1'],
+        predictedWinnerId: d.LEC,
+        submittedAt: 0,
+        updatedAt: 0,
+      });
+      return ids;
+    });
+
+    await t.mutation(internal.defaultPicks.applyDefaultPicksForSession, {
+      raceId,
+      sessionType: 'quali',
+    });
+
+    const written = await rows(t, users.player, raceId);
+    expect(written.top5).toHaveLength(1);
+    expect(written.top5[0].source).toBeUndefined();
+    const byMatchup = Object.fromEntries(
+      written.h2h.map((r) => [r.matchupId, [r.predictedWinnerId, r.source]]),
+    );
+    expect(byMatchup).toMatchObject({
+      // Saved by the player: untouched.
+      [matchups['Ferrari:1']]: [d.LEC, undefined],
+      // Their Top 5 has Piastri ahead, over the default's Norris.
+      [matchups['McLaren:1']]: [d.PIA, 'default'],
+      // Their Top 5 says nothing: the default duel.
+      [matchups['Williams:1']]: [d.SAI, 'default'],
+    });
+    // Nobody called Haas, so it stays open.
+    expect(byMatchup[matchups['Haas:1']]).toBeUndefined();
   });
 
   it('follows a seat that changed hands, leaves a fully changed duel unpicked, and keeps a Top 5 driver who is off the grid', async () => {

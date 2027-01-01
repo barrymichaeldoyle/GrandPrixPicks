@@ -2,6 +2,7 @@ import {
   DEFAULT_PICKS_FIRST_SEASON,
   defaultPicksApplyTo,
 } from '@grandprixpicks/shared/seasonPicks';
+import { impliedH2HWinner } from '@grandprixpicks/shared/h2hInference';
 import type { SessionType } from '@grandprixpicks/shared/sessions';
 import { ConvexError, v } from 'convex/values';
 
@@ -34,8 +35,8 @@ import {
 
 /**
  * Default picks: one standing Top 5 and set of duel picks per player per
- * season, written into every session the player has not picked by the time it
- * locks. `docs/season-picks.md` is the behaviour; this module owns it.
+ * season, filling whatever the player has not picked in a session by the time
+ * it locks. `docs/season-picks.md` is the behaviour; this module owns it.
  *
  * Nothing here runs for a season before `DEFAULT_PICKS_FIRST_SEASON`
  * (`@grandprixpicks/shared/seasonPicks`): no default is created from a 2026
@@ -153,12 +154,18 @@ export async function recordFirstWeekendTopFive(
  * when the default was made from their first weekend Top 5 and has no duels
  * yet. Called by `h2h.submitH2HPredictions` after it saves. Only that first
  * save counts: once a default has duels, later weekends leave it alone.
+ *
+ * It is the first time they picked in full, so the default takes that
+ * weekend's Top 5 as well: an earlier weekend with only a Top 5 stood in until
+ * now, and the two halves must come from the same card.
  */
 export async function recordFirstWeekendDuels(
   ctx: MutationCtx,
   params: {
     userId: Id<'users'>;
-    race: Pick<Doc<'races'>, 'season'>;
+    race: Pick<Doc<'races'>, '_id' | 'season'>;
+    /** The sessions this save wrote, in weekend order. */
+    sessionTypes: SessionType[];
     picks: Array<{
       matchup: Pick<Doc<'h2hMatchups'>, 'team' | 'driver1Id' | 'driver2Id'>;
       predictedWinnerId: Id<'drivers'>;
@@ -197,7 +204,22 @@ export async function recordFirstWeekendDuels(
           : matchup.driver1Id,
     });
   }
-  await ctx.db.patch(existing._id, { duels, updatedAt: params.now });
+  const top5Rows = (
+    await ctx.db
+      .query('predictions')
+      .withIndex('by_user_race_session', (q) =>
+        q.eq('userId', params.userId).eq('raceId', params.race._id),
+      )
+      .take(MAX_TOP5_PREDICTIONS_PER_RACE)
+  ).filter(isOwnPick);
+  const sameCard = params.sessionTypes
+    .map((sessionType) => top5Rows.find((r) => r.sessionType === sessionType))
+    .find((row) => row !== undefined);
+  await ctx.db.patch(existing._id, {
+    topFive: sameCard?.picks ?? existing.topFive,
+    duels,
+    updatedAt: params.now,
+  });
 }
 
 /**
@@ -382,8 +404,29 @@ function sessionIsOnWeekend(
 }
 
 /**
- * Write every player's default picks into a session that has just locked,
- * for each player with no pick of their own there.
+ * Who a lock backs in a duel the player left open. Their own Top 5 for the
+ * session speaks first, then their default duel, then the default Top 5, and
+ * null when none of them has an answer.
+ */
+function fillDuel(
+  matchup: Pick<Doc<'h2hMatchups'>, 'team' | 'driver1Id' | 'driver2Id'>,
+  ownTopFive: Id<'drivers'>[] | null,
+  defaults: Pick<Doc<'defaultPicks'>, 'topFive' | 'duels'>,
+): Id<'drivers'> | null {
+  function impliedBy(topFive: Id<'drivers'>[]) {
+    return impliedH2HWinner(matchup.driver1Id, matchup.driver2Id, topFive);
+  }
+  const duel = defaults.duels.find((d) => d.team === matchup.team);
+  return (
+    (ownTopFive ? impliedBy(ownTopFive) : null) ??
+    (duel ? resolveDuelDefault(duel, matchup) : null) ??
+    impliedBy(defaults.topFive)
+  );
+}
+
+/**
+ * Fill what each player left unpicked in a session that has just locked, from
+ * their own Top 5 there and their default picks.
  *
  * Scheduled by `inAppNotifications.notifyUsersSessionLocked`, the per-session
  * lock job. Runs only once the session's lock has passed, never before it:
@@ -393,10 +436,11 @@ function sessionIsOnWeekend(
  * - Top 5: a player with any Top 5 row for the session is skipped. Otherwise
  *   the default Top 5 is written as saved, including a driver who is not on
  *   this round's grid (never drop a saved pick; that slot scores 0).
- * - Duels: a player with any duel row for the session is skipped. Otherwise
- *   each of this round's matchups gets the default for its team, following
- *   the seat when one driver has changed (`resolveDuelDefault`); a team with
- *   no default, or whose both seats changed, is left unpicked.
+ * - Duels: each of this round's matchups the player has no row for is filled
+ *   ({@link fillDuel}): from their own Top 5 for the session, then the default
+ *   for its team, following the seat when one driver has changed
+ *   (`resolveDuelDefault`), then the default Top 5. With no answer from any of
+ *   them it is left unpicked. Duels the player saved are never touched.
  *
  * Idempotent: a second run finds the rows it wrote and skips those players.
  * Writes no notification, bell or feed event. Batched by player with a
@@ -457,7 +501,7 @@ export const applyDefaultPicksForSession = internalMutation({
         continue;
       }
 
-      const ownTop5 = await ctx.db
+      const savedTop5 = await ctx.db
         .query('predictions')
         .withIndex('by_user_race_session', (q) =>
           q
@@ -466,7 +510,10 @@ export const applyDefaultPicksForSession = internalMutation({
             .eq('sessionType', args.sessionType),
         )
         .first();
-      if (!ownTop5 && defaultAppliesTopFive(defaults)) {
+      // Null when a default wrote it, so a second run fills the same way.
+      const ownTopFive =
+        savedTop5 && isOwnPick(savedTop5) ? savedTop5.picks : null;
+      if (!savedTop5 && defaultAppliesTopFive(defaults)) {
         await ctx.db.insert('predictions', {
           userId: defaults.userId,
           raceId: race._id,
@@ -479,7 +526,7 @@ export const applyDefaultPicksForSession = internalMutation({
         top5Written++;
       }
 
-      const ownH2H = await ctx.db
+      const savedDuels = await ctx.db
         .query('h2hPredictions')
         .withIndex('by_user_race_session', (q) =>
           q
@@ -487,13 +534,13 @@ export const applyDefaultPicksForSession = internalMutation({
             .eq('raceId', race._id)
             .eq('sessionType', args.sessionType),
         )
-        .first();
-      if (ownH2H) {
-        continue;
-      }
+        .take(MAX_H2H_PREDICTIONS_PER_RACE);
+      const savedMatchups = new Set(savedDuels.map((row) => row.matchupId));
       for (const matchup of matchups) {
-        const duel = defaults.duels.find((d) => d.team === matchup.team);
-        const winner = duel ? resolveDuelDefault(duel, matchup) : null;
+        if (savedMatchups.has(matchup._id)) {
+          continue;
+        }
+        const winner = fillDuel(matchup, ownTopFive, defaults);
         if (!winner) {
           continue;
         }

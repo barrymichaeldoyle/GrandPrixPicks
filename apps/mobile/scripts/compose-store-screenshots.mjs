@@ -51,7 +51,7 @@ const SETS = [
     width: 1206,
     height: 2622,
     shots: APPLE,
-    top: { default: 175, '02-duel': 545 },
+    top: { default: 175 },
   },
   {
     raw: 'ipad',
@@ -60,7 +60,7 @@ const SETS = [
     height: 2752,
     shots: APPLE,
     radius: 0.03,
-    top: { default: 50, '02-duel': 715 },
+    top: { default: 50, '02-duel': 560 },
     zoom: { '02-duel': 1.38 },
   },
   {

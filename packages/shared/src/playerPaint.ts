@@ -54,6 +54,8 @@ export function defaultPaint(seed: string): { helmet: PaintId; car: PaintId } {
 export type PlayerPaintSource = {
   helmetColor?: string | null;
   carColor?: string | null;
+  /** What they wear on their helmet (`accessories.ts`). */
+  accessory?: string | null;
 };
 
 /** A player's paint ids: their own choice, else the ones they started with. */

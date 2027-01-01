@@ -17,6 +17,7 @@ export type LeagueMembersListItem = {
   displayName: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   role: 'admin' | 'member';
   top5Picked?: boolean;
   h2hPicked?: boolean;

@@ -122,6 +122,7 @@ const Stacks = memo(function Stacks({
   const paint = viewer ? playerPaint(viewer.userId, viewer) : null;
   const myHelmet = paint
     ? helmetShapes({
+        accessory: viewer?.accessory,
         fill: paint.helmet,
         mood: 'happy',
         stripe: playerStripe(paint.car, paint.helmet),

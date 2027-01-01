@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CarEditor } from './CarEditor';
 
 const save = vi.fn();
-vi.mock('convex/react', () => ({ useMutation: () => save }));
+vi.mock('@/integrations/convex/query', () => ({
+  useMutation: () => save,
+  useQuery: () => ['laurel'],
+}));
 
 const player = { userId: 'user-1', helmetColor: 'cream', carColor: 'yellow' };
 
@@ -58,6 +61,31 @@ describe('CarEditor', () => {
       helmetColor: 'cream',
       carColor: 'teal',
     });
+  });
+
+  async function openExtras() {
+    const tab = [...host.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Extras',
+    );
+    await click(tab!);
+  }
+
+  it('wears an earned extra', async () => {
+    await openExtras();
+    expect(swatch('None').getAttribute('aria-pressed')).toBe('true');
+    await click(swatch('Laurel wreath'));
+    expect(save).toHaveBeenCalledWith({ accessory: 'laurel' });
+  });
+
+  it('says how to earn a locked extra without saving anything', async () => {
+    await openExtras();
+    await click(host.querySelector('[aria-label^="Halo, not earned yet"]')!);
+    expect(save).not.toHaveBeenCalled();
+    expect(host.querySelector('[aria-live]')?.textContent).toBe(
+      'HaloGet all five picks exactly right.',
+    );
+    // A season crown nobody can earn any more is not dangled.
+    expect(host.querySelector('[aria-label*="crown"]')).toBeNull();
   });
 
   it('puts the saved colour back and says so when the save fails', async () => {

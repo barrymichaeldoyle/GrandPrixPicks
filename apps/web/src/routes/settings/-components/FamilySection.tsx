@@ -24,6 +24,7 @@ type FamilyPlayer = {
   nickname: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
 };
 
 /**

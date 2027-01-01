@@ -50,6 +50,28 @@ The helmet stripe takes the car's colour. Standings are a track: each player is
 a car, placed by points. Web also shows a player's photo on their profile;
 mobile shows only the car.
 
+### Accessories
+
+One thing a player can wear on their helmet, chosen under Extras in the car
+editor (`AccessoryPicker`, web and mobile) and stored as `users.accessory`. The
+list is `packages/shared/src/accessories.ts`, the drawings are `accessoryArt.ts`.
+
+- **Earned from scores, never granted by hand.** `convex/accessories.ts` works
+  every rule out again after a session is scored, so a corrected result gives
+  and takes back. Earned ones are rows in `userAccessories`.
+- **The helmet makes the room.** It shrinks inside its own box until the hat
+  fits, so nothing around it moves. Art must still read at 40px.
+- **Season crowns never come back.** Each season gets its own design. 2026 is
+  gold, silver and bronze for the final top three, and its plate is for anyone
+  who played. A crown puts itself on unless the player has chosen before, and
+  the profile names the finish under the car.
+- **Silhouettes are only for what can still be earned.** Tapping one says how.
+- **No points, tiers or shop.**
+
+To add one: an id, a drawing, a rule, then run
+`scripts/gpp.mjs run accessories:backfill '{}' --prod`, which rings no bells.
+`accessories:inspect` shows who holds what.
+
 ## Reading pages
 
 Race guides, guides, rules and policies are long text, so they use the reading

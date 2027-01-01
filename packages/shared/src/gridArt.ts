@@ -5,6 +5,8 @@
  * each app), so a helmet is drawn once and cannot drift between them. Property
  * names are the ones React and react-native-svg share.
  */
+import { type AccessoryId, findAccessory } from './accessories';
+import { ACCESSORY_ART } from './accessoryArt';
 import { colors } from './tokens';
 
 export type Shape = {
@@ -47,6 +49,8 @@ export type HelmetOptions = {
   /** A cream chin. The second seat of a team, so team-mates differ. */
   chin?: boolean;
   mood?: HelmetMood;
+  /** What a player wears on it, by id (`accessories.ts`). */
+  accessory?: string | null;
 };
 
 const INK = colors.ink;
@@ -55,7 +59,9 @@ const VISOR = '#1d1b14';
 const HELMET_SHELL =
   'M8 54C6 22 26 4 50 4s44 18 42 50l-3 20q-2 13-16 13H27q-14 0-16-13Z';
 
-export const HELMET_VIEW_BOX = '0 0 100 92';
+const HELMET_HEIGHT = 92;
+
+export const HELMET_VIEW_BOX = `0 0 100 ${HELMET_HEIGHT}`;
 export const CAR_VIEW_BOX = '0 0 150 72';
 export const TEAM_CAR_VIEW_BOX = '0 0 150 60';
 
@@ -115,6 +121,7 @@ export function helmetShapes({
   stripe,
   chin = false,
   mood = 'ok',
+  accessory,
 }: HelmetOptions): Shape[] {
   const shapes: Shape[] = [
     {
@@ -171,7 +178,45 @@ export function helmetShapes({
   if (number !== undefined && number !== null && number !== '') {
     shapes.push({ tag: 'text', x: 50, y: 30, fill: ink, text: String(number) });
   }
-  return shapes;
+  const worn = findAccessory(accessory);
+  return worn ? dressed(shapes, worn.id) : shapes;
+}
+
+/**
+ * A helmet with something on it, in the same box: it shrinks towards its chin
+ * until the hat fits, so no list or card has to make room.
+ */
+function dressed(helmet: Shape[], accessory: AccessoryId): Shape[] {
+  const { headroom, shapes } = ACCESSORY_ART[accessory];
+  if (headroom === 0) {
+    return [...helmet, ...shapes];
+  }
+  const scale = HELMET_HEIGHT / (HELMET_HEIGHT + headroom);
+  const left = round(50 * (1 - scale));
+  const top = round(HELMET_HEIGHT * (1 - scale));
+  return [
+    {
+      tag: 'g',
+      transform: `translate(${left} ${top}) scale(${round(scale)})`,
+      children: [...helmet, ...shapes],
+    },
+  ];
+}
+
+function round(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+/** A drawing in one flat colour, for an accessory not earned yet. */
+export function silhouetteShapes(shapes: Shape[], fill: string): Shape[] {
+  return shapes.map((shape) => ({
+    ...shape,
+    ...(shape.fill && shape.fill !== 'none' ? { fill } : {}),
+    ...(shape.stroke ? { stroke: fill, strokeOpacity: 1 } : {}),
+    ...(shape.children
+      ? { children: silhouetteShapes(shape.children, fill) }
+      : {}),
+  }));
 }
 
 function wheels(y: number): Shape[] {
@@ -218,6 +263,7 @@ export function playerCarShapes(
   car: string,
   helmet: string,
   mood: HelmetMood = 'ok',
+  accessory?: string | null,
 ): Shape[] {
   return [
     {
@@ -232,6 +278,7 @@ export function playerCarShapes(
         fill: helmet,
         stripe: playerStripe(car, helmet),
         mood,
+        accessory,
       }),
     },
   ];

@@ -16,6 +16,7 @@ export type CarOwner = {
   userId: string;
   helmetColor?: string | null;
   carColor?: string | null;
+  accessory?: string | null;
 };
 
 /**

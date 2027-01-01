@@ -29,7 +29,7 @@ import {
   teammatePickValidator,
 } from './lib/seasonPicksValidators';
 import { toPlayerColors, type PlayerColors } from './lib/userIdentity';
-import { paintIdValidator } from './lib/validators';
+import { paintIdValidator, wornAccessoryValidator } from './lib/validators';
 import { getHiddenUserIds } from './moderation';
 import schema from './schema';
 
@@ -396,6 +396,7 @@ export const getSeasonPicksBoard = query({
           avatarUrl: v.union(v.string(), v.null()),
           helmetColor: v.optional(paintIdValidator),
           carColor: v.optional(paintIdValidator),
+          accessory: wornAccessoryValidator,
           rank: v.union(v.number(), v.null()),
           topFive: v.array(v.id('drivers')),
           teammatePicks: v.array(teammatePickValidator),

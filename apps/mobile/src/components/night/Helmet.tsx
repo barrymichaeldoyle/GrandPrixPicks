@@ -74,7 +74,7 @@ export const DriverHelmet = memo(function DriverHelmet({
   );
 });
 
-/** Whose helmet or car it is, and the colours they chose, if any. */
+/** Whose helmet or car it is, and what they chose for it, if anything. */
 export type NightPlayer = PlayerPaintSource & { userId: string };
 
 export const PlayerHelmet = memo(function PlayerHelmet({
@@ -86,6 +86,7 @@ export const PlayerHelmet = memo(function PlayerHelmet({
   const paint = playerPaint(player.userId, player);
   return (
     <Helmet
+      accessory={player.accessory}
       fill={paint.helmet}
       mood={mood}
       size={size}

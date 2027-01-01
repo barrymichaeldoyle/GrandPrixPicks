@@ -36,6 +36,7 @@ type FollowRow = {
   displayName?: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   seasonRank?: number;
   seasonPoints?: number;
   followsViewer?: boolean;

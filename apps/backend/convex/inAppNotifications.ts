@@ -56,7 +56,7 @@ const notificationFilterValidator = v.union(
  * Every bell write goes through here. A family player has no login, so
  * nobody would ever read one: none is written.
  */
-async function insertInAppNotification(
+export async function insertInAppNotification(
   ctx: MutationCtx,
   notification: WithoutSystemFields<Doc<'inAppNotifications'>>,
 ) {
@@ -129,6 +129,7 @@ export const getMyNotifications = query({
           ...row,
           actorHelmetColor: actor?.helmetColor,
           actorCarColor: actor?.carColor,
+          actorAccessory: actor?.accessory,
         };
       }),
     };

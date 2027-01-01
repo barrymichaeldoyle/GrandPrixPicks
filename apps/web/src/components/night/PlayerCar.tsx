@@ -28,7 +28,7 @@ export function PlayerCar({
       focusable="false"
     >
       <SvgShapes
-        shapes={playerCarShapes(car, helmet, mood)}
+        shapes={playerCarShapes(car, helmet, mood, player.accessory)}
         blinkOffset={blink && blinkOffset(player.userId)}
       />
     </svg>

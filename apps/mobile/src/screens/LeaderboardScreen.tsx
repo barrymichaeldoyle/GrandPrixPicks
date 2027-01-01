@@ -61,6 +61,7 @@ type Entry = {
   displayName?: string;
   helmetColor?: string | null;
   carColor?: string | null;
+  accessory?: string | null;
   points: number;
   raceCount?: number;
   isViewer?: boolean;

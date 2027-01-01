@@ -630,6 +630,7 @@ export function RaceEventPage({
                       userId: me._id,
                       helmetColor: me.helmetColor,
                       carColor: me.carColor,
+                      accessory: me.accessory,
                     },
                     picksBySession: Object.fromEntries(
                       schedule.weekendSessions.map((session) => [

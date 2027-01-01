@@ -840,6 +840,9 @@ export const emergencyReviseAmendmentNote = internalMutation({
 /** Rows reworded per transaction by `emergencyReviseAmendmentNote`. */
 const AMENDMENT_NOTE_PAGE_SIZE = 200;
 
+/** Longer than every scoring and standings batch of a session takes. */
+const ACCESSORY_SETTLE_DELAY_MS = 2 * 60 * 1000;
+
 type AmendmentNotePage = {
   raceId: Id<'races'>;
   sessionType: SessionType;
@@ -1406,6 +1409,14 @@ export const checkScoringComplete = internalMutation({
         amendmentNote: pendingAmendmentNote,
         suppressNotifications: args.suppressNotifications,
       });
+
+      // What players wear. Delayed so team-mate scores and standings, which are
+      // written by their own mutations, are in before the weekend is judged.
+      await ctx.scheduler.runAfter(
+        ACCESSORY_SETTLE_DELAY_MS,
+        internal.accessories.settleRace,
+        { raceId: args.raceId, silent: args.suppressNotifications ?? false },
+      );
 
       // The "picks are locked" notice is superseded by the result. Clearing is
       // delete-only, so it runs even on a silent rescore.

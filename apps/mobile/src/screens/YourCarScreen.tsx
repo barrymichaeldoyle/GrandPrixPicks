@@ -24,7 +24,9 @@ import { Slab } from '../components/night/Slab';
 import { SignedOutState } from '../components/SignedOutState';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { NightTitle } from '../components/ui/Night';
+import { AccessoryPicker } from '../components/yourCar/AccessoryPicker';
 import { CarStand } from '../components/yourCar/CarStand';
+import { useAccessory } from '../components/yourCar/useAccessory';
 import type { CarPart } from '../components/yourCar/useCarColors';
 import { useCarColors } from '../components/yourCar/useCarColors';
 import { api } from '../integrations/convex/api';
@@ -39,11 +41,12 @@ import { Pressable, ScrollView, View } from '../tw';
 const PARTS = [
   { value: 'helmet', label: 'Helmet' },
   { value: 'car', label: 'Car' },
+  { value: 'extras', label: 'Extras' },
 ] as const;
 
 const ROWS = [PAINTS.slice(0, 6), PAINTS.slice(6)];
 
-/** Where a player paints their helmet and car. Every pick saves itself. */
+/** Where a player paints their helmet and car, and picks what they wear. Every pick saves itself. */
 export function YourCarScreen() {
   const { convexEnabled } = useMobileConfig();
   const isSignedIn = useIsSignedIn();
@@ -94,6 +97,7 @@ export function YourCarScreen() {
             userId: me._id,
             helmetColor: me.helmetColor,
             carColor: me.carColor,
+            accessory: me.accessory,
           }}
         />
       ) : (
@@ -115,8 +119,15 @@ function CarEditor({
   player: NightPlayer;
   onDone: () => void;
 }) {
-  const [part, setPart] = useState<CarPart>('helmet');
+  const [part, setPart] = useState<CarPart | 'extras'>('helmet');
   const { paints, paint } = useCarColors(player);
+  const { owned, worn, wear } = useAccessory(player);
+  const shown = {
+    userId: player.userId,
+    helmetColor: paints.helmet,
+    carColor: paints.car,
+    accessory: worn,
+  };
   const { bottom } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const nudge = useSharedValue(0);
@@ -125,7 +136,7 @@ function CarEditor({
     transform: [{ translateX: nudge.value }],
   }));
 
-  function choose(color: (typeof PAINTS)[number]['id']) {
+  function choose(part: CarPart, color: (typeof PAINTS)[number]['id']) {
     if (paints[part] !== color && !reduceMotion) {
       nudge.set(
         withSequence(
@@ -155,14 +166,7 @@ function CarEditor({
       <View
         className={`min-h-[230px] justify-center py-6 ${beside ? 'flex-1' : 'w-full grow'}`}
       >
-        <CarStand
-          carStyle={rolling}
-          player={{
-            userId: player.userId,
-            helmetColor: paints.helmet,
-            carColor: paints.car,
-          }}
-        >
+        <CarStand carStyle={rolling} player={shown}>
           {/* Shortcuts for a finger. The switch below does the same job, so
               VoiceOver is not given two of each. */}
           <Pressable
@@ -191,34 +195,43 @@ function CarEditor({
         }}
       >
         <PillSwitch
-          accessibilityLabel="What to paint"
+          accessibilityLabel="What to change"
           onChange={setPart}
           options={PARTS}
           size="lg"
           value={part}
         />
 
-        <View
-          accessibilityLabel={
-            part === 'helmet' ? 'Helmet colour' : 'Car colour'
-          }
-          accessibilityRole="radiogroup"
-          className="mt-4 mb-5 gap-[5px]"
-        >
-          {ROWS.map((row, index) => (
-            <View className="flex-row gap-[5px]" key={index}>
-              {row.map((option) => (
-                <Swatch
-                  chosen={paints[part] === option.id}
-                  hex={option.hex}
-                  key={option.id}
-                  label={option.label}
-                  onPress={() => choose(option.id)}
-                />
-              ))}
-            </View>
-          ))}
-        </View>
+        {part === 'extras' ? (
+          <AccessoryPicker
+            onWear={(accessory) => void wear(accessory)}
+            owned={owned}
+            player={shown}
+            worn={worn}
+          />
+        ) : (
+          <View
+            accessibilityLabel={
+              part === 'helmet' ? 'Helmet colour' : 'Car colour'
+            }
+            accessibilityRole="radiogroup"
+            className="mt-4 mb-5 gap-[5px]"
+          >
+            {ROWS.map((row, index) => (
+              <View className="flex-row gap-[5px]" key={index}>
+                {row.map((option) => (
+                  <Swatch
+                    chosen={paints[part] === option.id}
+                    hex={option.hex}
+                    key={option.id}
+                    label={option.label}
+                    onPress={() => choose(part, option.id)}
+                  />
+                ))}
+              </View>
+            ))}
+          </View>
+        )}
 
         <NightButton label="Done" onPress={onDone} size="lg" />
       </View>

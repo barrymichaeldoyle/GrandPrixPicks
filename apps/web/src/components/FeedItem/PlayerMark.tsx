@@ -12,7 +12,12 @@ export function PlayerMark({
 }: {
   event: Pick<
     FeedEvent,
-    'userId' | 'username' | 'displayName' | 'helmetColor' | 'carColor'
+    | 'userId'
+    | 'username'
+    | 'displayName'
+    | 'helmetColor'
+    | 'carColor'
+    | 'accessory'
   >;
 }) {
   const helmet = (
@@ -21,6 +26,7 @@ export function PlayerMark({
         userId: event.userId ?? event.username ?? '',
         helmetColor: event.helmetColor,
         carColor: event.carColor,
+        accessory: event.accessory,
       }}
       blink={false}
       className="w-9"

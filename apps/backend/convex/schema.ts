@@ -13,7 +13,12 @@ import {
 import { raceNewsWriteUpImageValidator } from './lib/raceNewsWriteUpImage';
 import { weatherDayValidator, weatherHourValidator } from './lib/weather';
 import { raceVideoKind } from './lib/raceVideos';
-import { paintIdValidator, unitSystemValidator } from './lib/validators';
+import {
+  accessoryIdValidator,
+  paintIdValidator,
+  unitSystemValidator,
+  wornAccessoryValidator,
+} from './lib/validators';
 import {
   defaultPicksSourceValidator,
   pickSourceValidator,
@@ -125,6 +130,7 @@ export default defineSchema({
     // client then derives a pair from the user id (`playerPaint`).
     helmetColor: v.optional(paintIdValidator),
     carColor: v.optional(paintIdValidator),
+    accessory: wornAccessoryValidator,
     usernameChangedAt: v.optional(v.number()),
     // Notification preferences (all optional — undefined treated as default)
     // Email: opt-out, default true
@@ -612,6 +618,7 @@ export default defineSchema({
     avatarUrl: v.optional(v.string()),
     helmetColor: v.optional(paintIdValidator),
     carColor: v.optional(paintIdValidator),
+    accessory: wornAccessoryValidator,
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -745,6 +752,7 @@ export default defineSchema({
     avatarUrl: v.optional(v.string()),
     helmetColor: v.optional(paintIdValidator),
     carColor: v.optional(paintIdValidator),
+    accessory: wornAccessoryValidator,
     updatedAt: v.number(),
   })
     .index('by_season_points', ['season', 'totalPoints'])
@@ -765,10 +773,24 @@ export default defineSchema({
     avatarUrl: v.optional(v.string()),
     helmetColor: v.optional(paintIdValidator),
     carColor: v.optional(paintIdValidator),
+    accessory: wornAccessoryValidator,
     updatedAt: v.number(),
   })
     .index('by_season_points', ['season', 'totalPoints'])
     .index('by_user_season', ['userId', 'season']),
+
+  // What each player has earned to wear (`accessories.ts`). One row each,
+  // except the laurel wreath: one per weekend won, so a correction to one
+  // weekend cannot take away a wreath earned at another.
+  userAccessories: defineTable({
+    userId: v.id('users'),
+    accessory: accessoryIdValidator,
+    raceId: v.optional(v.id('races')),
+    earnedAt: v.number(),
+  })
+    .index('by_user_and_accessory', ['userId', 'accessory'])
+    .index('by_accessory', ['accessory'])
+    .index('by_race', ['raceId']),
 
   // ============ FOLLOWS ============
 

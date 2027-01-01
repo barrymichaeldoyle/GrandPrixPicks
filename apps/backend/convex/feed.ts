@@ -33,7 +33,11 @@ import {
 import { getCurrentSeason } from './lib/season';
 import schema from './schema';
 import { isOwnPick } from './lib/ownPicks';
-import { paintIdValidator, sessionTypeValidator } from './lib/validators';
+import {
+  paintIdValidator,
+  sessionTypeValidator,
+  wornAccessoryValidator,
+} from './lib/validators';
 
 const FEED_BACKFILL_RACES_PER_BATCH = 1;
 
@@ -1442,6 +1446,7 @@ const feedEventDetailValidator = v.union(
     event: schema.doc('feedEvents').extend({
       helmetColor: v.optional(paintIdValidator),
       carColor: v.optional(paintIdValidator),
+      accessory: wornAccessoryValidator,
       seatMoves: v.optional(
         v.array(
           schema.tables.feedEvents.validator.fields.seatMoves.element.extend({

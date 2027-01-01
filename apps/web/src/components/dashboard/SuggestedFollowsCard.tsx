@@ -62,6 +62,7 @@ type CardRow = {
   displayName: string;
   helmetColor?: PaintId;
   carColor?: PaintId;
+  accessory?: string | null;
   reason: string;
   /** League suggestions carry these; the season-board fallback has none. */
   mutuals: Suggestion | null;
@@ -85,6 +86,7 @@ export function SuggestedFollowsCard() {
             displayName: user.displayName,
             helmetColor: user.helmetColor,
             carColor: user.carColor,
+            accessory: user.accessory,
             reason: reasonText(user),
             mutuals: user,
           }))
@@ -94,6 +96,7 @@ export function SuggestedFollowsCard() {
             displayName: user.displayName,
             helmetColor: user.helmetColor,
             carColor: user.carColor,
+            accessory: user.accessory,
             reason: `P${user.rank} · ${formatPts(user.points)}`,
             mutuals: null,
           }));

@@ -59,6 +59,7 @@ type Notification = NotificationContent & {
   actorUserId?: string;
   actorHelmetColor?: string;
   actorCarColor?: string;
+  actorAccessory?: string | null;
 };
 
 /**
@@ -501,6 +502,7 @@ function NotificationIcon({ notification }: { notification: Notification }) {
           userId: notification.actorUserId,
           helmetColor: notification.actorHelmetColor,
           carColor: notification.actorCarColor,
+          accessory: notification.actorAccessory,
         }}
         size={42}
       />

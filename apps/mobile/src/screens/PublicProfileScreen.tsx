@@ -1,3 +1,4 @@
+import { findAccessory } from '@grandprixpicks/shared/accessories';
 import type { NavigationProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -166,6 +167,7 @@ export function PublicProfileView({
             userId: profile._id,
             helmetColor: profile.helmetColor,
             carColor: profile.carColor,
+            accessory: profile.accessory,
           }}
         />
         {isOwner ? (
@@ -286,9 +288,15 @@ export function PublicProfileView({
 /** Its own component, so it reads the width of the column it lands in. */
 function ProfileCar({ player }: { player: NightPlayer }) {
   const scale = useArtScale();
+  const honour = findAccessory(player.accessory)?.honour;
   return (
     <View style={{ maxWidth: 380 * scale, width: '92%' }}>
       <CarStand player={player} />
+      {honour ? (
+        <Text className="text-foreground mt-3 text-center text-[18px] font-black">
+          {honour}
+        </Text>
+      ) : null}
     </View>
   );
 }

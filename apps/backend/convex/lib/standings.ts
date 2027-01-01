@@ -33,6 +33,9 @@ export function normalizeStandingsSyncFields(
   if (fields.carColor !== undefined) {
     normalized.carColor = fields.carColor;
   }
+  if (fields.accessory !== undefined) {
+    normalized.accessory = fields.accessory;
+  }
   return normalized;
 }
 

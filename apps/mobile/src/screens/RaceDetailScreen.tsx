@@ -303,6 +303,7 @@ export function RaceDetailScreen({ route }: Props) {
               userId: me._id,
               helmetColor: me.helmetColor,
               carColor: me.carColor,
+              accessory: me.accessory,
             }
           : null
       }

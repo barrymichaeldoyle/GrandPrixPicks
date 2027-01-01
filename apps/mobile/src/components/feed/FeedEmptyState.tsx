@@ -77,6 +77,7 @@ export function FeedEmptyState() {
     points: player.points,
     helmetColor: player.helmetColor,
     carColor: player.carColor,
+    accessory: player.accessory,
   }));
   const top =
     nearby.length > 0

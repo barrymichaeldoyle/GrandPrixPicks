@@ -131,7 +131,7 @@ describe('account deletion: season picks and default picks', () => {
         summary: afterSeasonPicks.summary,
       },
     );
-    expect(afterDefaults.scheduledStep).toBe('cleanup_leagues');
+    expect(afterDefaults.scheduledStep).toBe('user_accessories');
     expect(afterDefaults.summary.defaultPicks).toBe(2);
     expect(await rowsFor(t, playerId)).toEqual({
       seasonPicks: 0,

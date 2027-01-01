@@ -115,6 +115,7 @@ export function AmendmentGroupCard({
                 userId: String(event.userId ?? name),
                 helmetColor: event.helmetColor,
                 carColor: event.carColor,
+                accessory: event.accessory,
               }}
               size={34}
             />

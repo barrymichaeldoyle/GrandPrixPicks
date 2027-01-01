@@ -24,6 +24,7 @@ export function PlayerHelmet({
       fill={helmet}
       stripe={playerStripe(car, helmet)}
       mood={mood}
+      accessory={player.accessory}
       seed={player.userId}
       blink={blink}
       className={className}

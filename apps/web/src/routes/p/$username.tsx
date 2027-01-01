@@ -27,6 +27,7 @@ import { BigStat } from '@/components/BigStat';
 import { CarEditor } from '@/components/YourCar/CarEditor';
 import { CarStand } from '@/components/YourCar/CarStand';
 import { NoticeCard } from '@/components/NoticeCard';
+import { findAccessory } from '@grandprixpicks/shared/accessories';
 import { resolveDisplayName } from '@grandprixpicks/shared/displayName';
 import { sanitizeInternalPath } from '@grandprixpicks/shared/internalPath';
 
@@ -428,14 +429,23 @@ function ProfileCar({
   player,
   isOwner,
 }: {
-  player: { _id: string; helmetColor?: string; carColor?: string };
+  player: {
+    _id: string;
+    helmetColor?: string;
+    carColor?: string;
+    accessory?: string | null;
+  };
   isOwner: boolean;
 }) {
   const [painting, setPainting] = useState(false);
   const owner = { ...player, userId: player._id };
+  const honour = findAccessory(player.accessory)?.honour;
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
       {painting ? <CarEditor player={owner} /> : <CarStand player={owner} />}
+      {honour && !painting ? (
+        <p className="text-lg font-black text-text">{honour}</p>
+      ) : null}
       {isOwner ? (
         <Button
           size={painting ? 'md' : 'sm'}

@@ -104,6 +104,7 @@ type SuggestionRowProps = {
   name: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   meta: string;
   /** Analytics: which surface the follow came from. */
   source?: string;
@@ -142,6 +143,7 @@ function toFollowRows(
         name: p.displayName,
         helmetColor: p.helmetColor,
         carColor: p.carColor,
+        accessory: p.accessory,
         meta: `P${p.rank} · ${formatPts(p.points)}`,
       })),
     };
@@ -158,6 +160,7 @@ function toFollowRows(
         name: p.username,
         helmetColor: p.helmetColor,
         carColor: p.carColor,
+        accessory: p.accessory,
         meta: `P${p.rank} · ${formatPts(p.points)}`,
       })),
   };
@@ -170,6 +173,7 @@ function SuggestionRow({
   name,
   helmetColor,
   carColor,
+  accessory,
   meta,
   source = 'feed_empty_state',
 }: SuggestionRowProps) {
@@ -183,7 +187,7 @@ function SuggestionRow({
       {/* The name beside it is the same link; this one is for pointers. */}
       <Link {...profile} className="shrink-0" tabIndex={-1} aria-hidden="true">
         <PlayerHelmet
-          player={{ userId, helmetColor, carColor }}
+          player={{ userId, helmetColor, carColor, accessory }}
           className="w-11"
         />
       </Link>
@@ -482,6 +486,7 @@ export function FeedContent({
               name={user.displayName}
               helmetColor={user.helmetColor}
               carColor={user.carColor}
+              accessory={user.accessory}
               meta={
                 user.sharedLeagueNames.length > 0
                   ? `In ${user.sharedLeagueNames.join(' and ')}`

@@ -33,6 +33,7 @@ type Row = {
   displayName: string;
   helmetColor?: PaintId;
   carColor?: PaintId;
+  accessory?: string | null;
   /** The "why" line; empty when there is nothing worth saying. */
   reason: string;
 };
@@ -61,6 +62,7 @@ export function SuggestedFollowsSection() {
             displayName: user.displayName,
             helmetColor: user.helmetColor,
             carColor: user.carColor,
+            accessory: user.accessory,
             // Leagues are web-only for now, so a shared-league reason would
             // name something the app cannot show.
             reason: user.mutualFollowerCount > 0 ? reasonText(user) : '',
@@ -71,6 +73,7 @@ export function SuggestedFollowsSection() {
             displayName: user.displayName,
             helmetColor: user.helmetColor,
             carColor: user.carColor,
+            accessory: user.accessory,
             reason: `P${user.rank} · ${user.points} pts`,
           }));
 

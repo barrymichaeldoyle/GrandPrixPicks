@@ -36,6 +36,7 @@ export type FeedEvent = {
   avatarUrl?: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   // score_published
   raceId?: Id<'races'>;
   sessionType?: string;

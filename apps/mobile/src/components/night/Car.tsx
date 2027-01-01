@@ -29,7 +29,7 @@ export const PlayerCar = memo(function PlayerCar({
   const paint = playerPaint(player.userId, player);
   return (
     <SvgShapes
-      shapes={playerCarShapes(paint.car, paint.helmet, mood)}
+      shapes={playerCarShapes(paint.car, paint.helmet, mood, player.accessory)}
       style={style}
       viewBox={CAR_VIEW_BOX}
       width={size}

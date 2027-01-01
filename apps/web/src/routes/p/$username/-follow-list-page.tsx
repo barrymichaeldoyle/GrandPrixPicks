@@ -19,6 +19,7 @@ type FollowListUser = {
   _id: Id<'users'>;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   username?: string | null;
   displayName?: string | null;
   seasonRank?: number;
@@ -30,6 +31,7 @@ type FollowListProfile = {
   _id: Id<'users'>;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   username?: string | null;
   displayName?: string | null;
   isOwner: boolean;

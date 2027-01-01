@@ -1,3 +1,4 @@
+import type { AccessoryId } from '@grandprixpicks/shared/accessories';
 import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 
 /**
@@ -17,6 +18,8 @@ import type { PaintId } from '@grandprixpicks/shared/playerPaint';
 export type PlayerColors = {
   helmetColor?: PaintId;
   carColor?: PaintId;
+  /** What they have on their helmet; null once taken off. */
+  accessory?: AccessoryId | null;
 };
 
 export type UserIdentity = PlayerColors & {
@@ -26,13 +29,17 @@ export type UserIdentity = PlayerColors & {
 };
 
 /**
- * The colours a player chose. Absent until they choose, and the client then
+ * The colours a player chose, and what they wear. Colours are absent until they choose, and the client then
  * derives a pair from the user id (`playerPaint`), so nothing here fills in.
  */
 export function toPlayerColors(
   source: PlayerColors | null | undefined,
 ): PlayerColors {
-  return { helmetColor: source?.helmetColor, carColor: source?.carColor };
+  return {
+    helmetColor: source?.helmetColor,
+    carColor: source?.carColor,
+    accessory: source?.accessory,
+  };
 }
 
 /**

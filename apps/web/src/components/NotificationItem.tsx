@@ -36,6 +36,7 @@ export type Notification = {
   actorDisplayName?: string;
   actorHelmetColor?: string;
   actorCarColor?: string;
+  actorAccessory?: string | null;
 };
 
 /**
@@ -321,7 +322,10 @@ export function NotificationItem({
             <NotificationMeta createdAt={notification.createdAt} />
             {linkPath && (
               <p className="mt-1 text-sm font-bold underline decoration-accent decoration-3 underline-offset-4">
-                View announcement
+                {/* An accessory earned links to the player's own car. */}
+                {linkPath.startsWith('/p/')
+                  ? 'See your car'
+                  : 'View announcement'}
               </p>
             )}
           </>
@@ -397,6 +401,7 @@ export function NotificationItem({
                 userId: notification.actorUserId,
                 helmetColor: notification.actorHelmetColor,
                 carColor: notification.actorCarColor,
+                accessory: notification.actorAccessory,
               }}
               className="w-12"
             />

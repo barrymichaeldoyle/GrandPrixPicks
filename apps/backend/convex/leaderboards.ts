@@ -979,6 +979,7 @@ export const getLeagueRaceLeaderboard = query({
         existing.avatarUrl ??= score.avatarUrl;
         existing.helmetColor ??= score.helmetColor;
         existing.carColor ??= score.carColor;
+        existing.accessory ??= score.accessory;
       } else {
         userMap.set(score.userId, {
           userId: score.userId,
@@ -1228,6 +1229,7 @@ export async function getRaceLeaderboardForViewer(
       existing.avatarUrl ??= score.avatarUrl;
       existing.helmetColor ??= score.helmetColor;
       existing.carColor ??= score.carColor;
+      existing.accessory ??= score.accessory;
       existing.breakdown ??= score.breakdown;
       continue;
     }

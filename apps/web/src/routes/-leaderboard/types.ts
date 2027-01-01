@@ -6,6 +6,7 @@ export type LeaderboardEntry = {
   avatarUrl?: string;
   helmetColor?: string;
   carColor?: string;
+  accessory?: string | null;
   points: number;
   raceCount?: number;
   isViewer?: boolean;

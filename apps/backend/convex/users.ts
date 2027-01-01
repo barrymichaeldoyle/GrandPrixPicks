@@ -47,7 +47,11 @@ import {
   NAME_REJECTED_MESSAGE,
 } from '@grandprixpicks/shared/nameFilter';
 import { toPlayerColors, toUserIdentity } from './lib/userIdentity';
-import { paintIdValidator, unitSystemValidator } from './lib/validators';
+import {
+  paintIdValidator,
+  unitSystemValidator,
+  wornAccessoryValidator,
+} from './lib/validators';
 import {
   emailReminderModePatch,
   resolvedNotificationSettings,
@@ -85,6 +89,7 @@ const standingsSyncFieldsValidator = v.object({
   avatarUrl: v.optional(v.string()),
   helmetColor: v.optional(paintIdValidator),
   carColor: v.optional(paintIdValidator),
+  accessory: wornAccessoryValidator,
 });
 const standingsSyncStepValidator = v.union(
   ...STANDINGS_SYNC_STEPS.map((step) => v.literal(step)),
@@ -106,6 +111,7 @@ const DELETION_STEPS = [
   'h2h_season_standings',
   'season_picks',
   'default_picks',
+  'user_accessories',
   'cleanup_leagues',
   'delete_user',
 ] as const;
@@ -462,6 +468,18 @@ async function processDeletionStep(
         .take(DELETION_BATCH_SIZE);
       summary.defaultPicks =
         (summary.defaultPicks ?? 0) + (await deleteRows(ctx, rows));
+      return {
+        summary,
+        repeatCurrentStep: rows.length === DELETION_BATCH_SIZE,
+        nextStep: 'user_accessories',
+      };
+    }
+    case 'user_accessories': {
+      const rows = await ctx.db
+        .query('userAccessories')
+        .withIndex('by_user_and_accessory', (q) => q.eq('userId', args.userId))
+        .take(DELETION_BATCH_SIZE);
+      await deleteRows(ctx, rows);
       return {
         summary,
         repeatCurrentStep: rows.length === DELETION_BATCH_SIZE,
@@ -1375,7 +1393,11 @@ export const syncUserToStandingsBatch = internalMutation({
 
     // Trying a few colours in a row queues several syncs, which may not run in
     // order. Writing the current colours means the last to run is still right.
-    if (fields.helmetColor !== undefined || fields.carColor !== undefined) {
+    if (
+      fields.helmetColor !== undefined ||
+      fields.carColor !== undefined ||
+      fields.accessory !== undefined
+    ) {
       const user = await ctx.db.get(args.userId);
       Object.assign(fields, normalizeStandingsSyncFields(toPlayerColors(user)));
     }

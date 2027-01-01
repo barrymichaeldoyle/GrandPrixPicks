@@ -31,9 +31,13 @@ import type { CarPart } from '../components/yourCar/useCarColors';
 import { useCarColors } from '../components/yourCar/useCarColors';
 import { api } from '../integrations/convex/api';
 import { useQuery } from '../integrations/convex/query';
-import { PAIRED_COLUMNS, READABLE_MAX_WIDTH } from '../lib/layout';
+import {
+  editorColumnWidth,
+  PAIRED_COLUMNS,
+  READABLE_MAX_WIDTH,
+} from '../lib/layout';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
-import { useLayoutClass } from '../lib/useLayoutClass';
+import { useContentWidth, useLayoutClass } from '../lib/useLayoutClass';
 import { useMobileConfig } from '../providers/mobile-config';
 import { colors } from '../theme/tokens';
 import { Pressable, ScrollView, View } from '../tw';
@@ -129,6 +133,10 @@ function CarEditor({
     accessory: worn,
   };
   const { bottom } = useSafeAreaInsets();
+  // In a big upright window the car and its paints stay together, in the
+  // middle, instead of at opposite ends of the screen.
+  const tall = useLayoutClass() !== 'compact' && !beside;
+  const column = editorColumnWidth(useContentWidth());
   const reduceMotion = useReducedMotion();
   const nudge = useSharedValue(0);
   // New paint makes the car roll forward and settle back on its stand.
@@ -156,15 +164,16 @@ function CarEditor({
         alignSelf: 'center',
         flexDirection: beside ? 'row' : 'column',
         flexGrow: 1,
-        gap: beside ? 40 : 0,
-        maxWidth: beside ? PAIRED_COLUMNS.maxWidth : READABLE_MAX_WIDTH,
+        gap: beside ? 40 : tall ? 24 : 0,
+        justifyContent: tall ? 'center' : undefined,
+        maxWidth: beside ? PAIRED_COLUMNS.maxWidth : column,
         paddingBottom: Math.max(16, bottom ? 12 : 16),
         paddingHorizontal: 16,
         width: '100%',
       }}
     >
       <View
-        className={`min-h-[230px] justify-center py-6 ${beside ? 'flex-1' : 'w-full grow'}`}
+        className={`min-h-[230px] justify-center py-6 ${beside ? 'flex-1' : tall ? 'w-full' : 'w-full grow'}`}
       >
         <CarStand carStyle={rolling} player={shown}>
           {/* Shortcuts for a finger. The switch below does the same job, so

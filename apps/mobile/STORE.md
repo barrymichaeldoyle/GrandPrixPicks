@@ -231,7 +231,8 @@ for tracking, so the app needs no ATT prompt.
 
 ## Screenshots
 
-**Current set, 1.4.0.** `node scripts/compose-store-screenshots.mjs` draws every
+**Current set, drawn 2027-01-01 for the version after 1.4.1** (Apple locks the
+pictures while a version is in review). `node scripts/compose-store-screenshots.mjs` draws every
 store image from the plain captures in `store-screenshots/raw/`. To change one,
 replace its capture or its caption and run it again. `store.config.json` lists the
 iPhone and iPad sets, so `eas metadata:push` uploads them with the text, in that
@@ -247,8 +248,12 @@ picture** (shown in search instead of the screenshots) are in
 not send these two: upload them on the version page, under "Header and Search
 Results".
 
-iPhone Duo has its own class (1398 x 2034 outer, 2007 x 2853 inner), expected to be
-required from April 2027. Capturing it needs Xcode 27.
+iPhone Duo has its own class (1398 x 2034 outer, 2007 x 2853 inner), either way
+up, expected to be required from April 2027. Our set is `store-screenshots/duo/`:
+the inner screen on its side, 2853 x 2007. EAS has no name for this class, so
+`eas metadata:push` cannot send it: upload it by hand on the version page, under
+the "iPhone Duo" tab. Capture on the iPhone Duo simulator with
+`xcrun simctl io <id> screenshot --display=3` (`--display=1` is the outer screen).
 
 The notes below are how the older sets were made.
 

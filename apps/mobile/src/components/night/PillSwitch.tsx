@@ -15,10 +15,15 @@ export function PillSwitch<T extends string>({
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
-  size?: 'sm' | 'lg';
+  /** `xs` is for two switches on one row of a narrow screen. */
+  size?: 'xs' | 'sm' | 'lg';
 }) {
   const text =
-    size === 'lg' ? 'text-[19px] leading-[23px]' : 'text-[15px] leading-[19px]';
+    size === 'lg'
+      ? 'text-[19px] leading-[23px]'
+      : size === 'sm'
+        ? 'text-[15px] leading-[19px]'
+        : 'text-[14px] leading-[18px]';
   return (
     <View
       accessibilityLabel={accessibilityLabel}
@@ -33,7 +38,11 @@ export function PillSwitch<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             className={`shrink items-center justify-center rounded-[11px] ${
-              size === 'lg' ? 'min-h-[44px] px-5' : 'min-h-[36px] px-2.5'
+              size === 'lg'
+                ? 'min-h-[44px] px-5'
+                : size === 'sm'
+                  ? 'min-h-[36px] px-2.5'
+                  : 'min-h-[36px] px-2'
             } ${
               // Both states carry an `active:` class: see `nightRow`.
               active ? 'bg-foreground active:bg-foreground' : 'active:bg-panel'

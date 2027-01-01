@@ -30,7 +30,7 @@ import type { ConvexId } from '../integrations/convex/api';
 import { api } from '../integrations/convex/api';
 import { captureAnalyticsEvent } from '../lib/analytics';
 import { READABLE_COLUMN } from '../lib/layout';
-import { useLayoutClass } from '../lib/useLayoutClass';
+import { useContentWidth, useLayoutClass } from '../lib/useLayoutClass';
 import { useIsSignedIn } from '../lib/useIsSignedIn';
 import { useRefreshSpinner } from '../lib/useRefreshSpinner';
 import { useNow } from '../lib/useNow';
@@ -146,6 +146,8 @@ export function LeaderboardScreen() {
   // Two columns put the player a row opens beside the board instead of
   // pushing them over it, so a reader can run down the standings comparing.
   const twoColumns = useLayoutClass() === 'expanded';
+  // Lets both switches share a row on a folded iPhone Duo and small phones.
+  const switchSize = useContentWidth() < 400 ? 'xs' : 'sm';
   const [pickedUsername, setPickedUsername] = useState<string | null>(null);
   useEffect(() => {
     if (!route.params) {
@@ -451,6 +453,7 @@ export function LeaderboardScreen() {
           options={
             showSeasonPicks ? TIME_OPTIONS_WITH_SEASON_PICKS : TIME_OPTIONS
           }
+          size={switchSize}
           value={timeScope}
         />
         {isSignedIn && timeScope !== 'season_picks' ? (
@@ -461,6 +464,7 @@ export function LeaderboardScreen() {
               setScope(v);
             }}
             options={SCOPE_OPTIONS}
+            size={switchSize}
             value={scope}
           />
         ) : null}

@@ -26,6 +26,8 @@ const MIN_CELL_HEIGHT = 56;
 const MAX_CELL_HEIGHT = 104;
 /** What a helmet, a flag and a full name take at phone size, with their margins. */
 const CELL_WIDTH_NEEDED = 190;
+/** The narrowest phone column where that fits at full size. */
+const PHONE_WIDTH_NEEDED = 400;
 const GAP = 8;
 /** The bars, the title and the save button around the battles. */
 const OTHER_PARTS = 230;
@@ -43,7 +45,13 @@ function useBattleGrid(count: number): {
   const { height } = useWindowDimensions();
   const width = useColumnWidth();
   if (useLayoutClass() === 'compact') {
-    return { columns: 1, cellHeight: CELL_HEIGHT, scale: 1 };
+    // A folded iPhone Duo and the smaller phones have less: everything in the
+    // cell shrinks a little, so the longest surname is not cut off.
+    return {
+      columns: 1,
+      cellHeight: CELL_HEIGHT,
+      scale: Math.min(1, width / PHONE_WIDTH_NEEDED),
+    };
   }
   const room = height - OTHER_PARTS;
   const one = room / count - GAP;
@@ -155,7 +163,7 @@ function DriverCell({
             flexDirection: 'row',
             gap: 6,
             justifyContent: 'flex-start',
-            paddingHorizontal: 10,
+            paddingHorizontal: 8,
           }}
           pressed={pressed}
           radius={16}

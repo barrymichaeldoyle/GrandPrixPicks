@@ -106,7 +106,7 @@ export function H2HDuelQuestion({
     : Math.min(430 * scale, Math.max(240, room));
   const helmetSize = upright
     ? Math.min(150 * scale, width * 0.3, cardHeight * 0.64)
-    : Math.min(190 * scale, cardWidth * 0.66, cardHeight * 0.42);
+    : Math.min(190 * scale, cardWidth * 0.66, cardHeight * 0.38);
   const cardsHeight = upright ? cardHeight * 2 + CARD_GAP : cardHeight;
 
   return (
@@ -229,7 +229,10 @@ function DuelCard({
   const { fill, ink } = getTeamFill(team);
   const codeSize = upright
     ? Math.min(72 * scale, width * 0.155, height * 0.44)
-    : Math.min(84 * scale, width * 0.32, height * 0.3);
+    : Math.min(84 * scale, width * 0.32, height * 0.28);
+  // Side by side on a short screen, such as an open iPhone Duo, the height is
+  // what runs out, and the flag sat on the card's bottom edge.
+  const nameSize = upright ? 19 * scale : Math.min(15 * scale, height * 0.05);
   const name = driver.displayName ?? driver.code;
 
   // A full-width card has no room to grow or turn as far.
@@ -275,60 +278,63 @@ function DuelCard({
         style={{ flex: 1 }}
       >
         {({ pressed }) => (
-          <Slab
-            borderWidth={5}
-            color={fill}
-            depth={12}
-            faceStyle={{
-              alignItems: 'center',
-              flexDirection: upright ? 'row' : 'column',
-              gap: upright ? 18 * scale : 10,
-              justifyContent: upright ? 'flex-start' : 'center',
-              paddingHorizontal: upright ? width * 0.06 : 6,
-            }}
-            pressed={pressed}
-            radius={28}
-            style={{ flex: 1 }}
-          >
-            <DriverHelmet
-              code={driver.code}
-              mood={won ? 'happy' : lost ? 'sad' : 'ok'}
-              number={driver.number}
-              size={helmetSize}
-              team={team}
-            />
-            <RNView
-              style={{
-                alignItems: upright ? 'flex-start' : 'center',
-                flexShrink: 1,
-                gap: upright ? 4 : 10,
-                maxWidth: '100%',
+          <>
+            <Slab
+              borderWidth={5}
+              color={fill}
+              depth={12}
+              faceStyle={{
+                alignItems: 'center',
+                flexDirection: upright ? 'row' : 'column',
+                gap: upright ? 18 * scale : 10,
+                justifyContent: upright ? 'flex-start' : 'center',
+                paddingHorizontal: upright ? width * 0.06 : 6,
               }}
+              pressed={pressed}
+              radius={28}
+              style={{ flex: 1 }}
             >
-              <Text
-                adjustsFontSizeToFit
-                className="font-black"
-                maxFontSizeMultiplier={1.05}
-                numberOfLines={1}
+              <DriverHelmet
+                code={driver.code}
+                mood={won ? 'happy' : lost ? 'sad' : 'ok'}
+                number={driver.number}
+                size={helmetSize}
+                team={team}
+              />
+              <RNView
                 style={{
-                  color: ink,
-                  fontSize: codeSize,
-                  letterSpacing: -2,
-                  lineHeight: codeSize * 1.08,
+                  alignItems: upright ? 'flex-start' : 'center',
+                  flexShrink: 1,
+                  gap: upright ? 4 : 10,
+                  maxWidth: '100%',
                 }}
               >
-                {driver.code}
-              </Text>
-              <DriverNameStack
-                color={ink}
-                fontSize={(upright ? 19 : 15) * scale}
-                name={name}
-                nationality={driver.nationality}
-              />
-            </RNView>
+                <Text
+                  adjustsFontSizeToFit
+                  className="font-black"
+                  maxFontSizeMultiplier={1.05}
+                  numberOfLines={1}
+                  style={{
+                    color: ink,
+                    fontSize: codeSize,
+                    letterSpacing: -2,
+                    lineHeight: codeSize * 1.08,
+                  }}
+                >
+                  {driver.code}
+                </Text>
+                <DriverNameStack
+                  color={ink}
+                  fontSize={nameSize}
+                  name={name}
+                  nationality={driver.nationality}
+                />
+              </RNView>
+            </Slab>
             {/* If you already put this driver in your Top 5, say so here. */}
             {topFivePosition ? (
               <RNView
+                pointerEvents="none"
                 style={{
                   backgroundColor: colors.text,
                   borderColor: colors.ink,
@@ -337,8 +343,11 @@ function DuelCard({
                   paddingHorizontal: 9,
                   paddingVertical: 2,
                   position: 'absolute',
-                  // In the corner when stacked, clear of the code.
-                  ...(upright ? { right: 10, top: 9 } : { top: 10 }),
+                  // Over the edge when stacked: inside the card it touched
+                  // the code on a narrow screen. The card clips its own face.
+                  ...(upright
+                    ? { right: 20, top: -11 }
+                    : { alignSelf: 'center', top: 15 }),
                 }}
               >
                 <Text
@@ -350,7 +359,7 @@ function DuelCard({
                 </Text>
               </RNView>
             ) : null}
-          </Slab>
+          </>
         )}
       </RNPressable>
     </Animated.View>

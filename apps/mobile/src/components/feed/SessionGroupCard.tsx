@@ -424,8 +424,11 @@ function SessionLeaderboardRow({
                 onPress={() => setH2hOpen(true)}
               >
                 <Text
+                  adjustsFontSizeToFit
                   className="text-foreground text-[14px] font-black"
                   maxFontSizeMultiplier={1.2}
+                  minimumFontScale={0.8}
+                  numberOfLines={1}
                 >
                   {h2hLabel}
                 </Text>

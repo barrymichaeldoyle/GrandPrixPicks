@@ -256,7 +256,7 @@ export default function SeasonRecapPreview() {
       season={2026}
       recapUrl="https://grandprixpicks.com/p/overcut/season"
       headline="That's the 2026 season"
-      intro="You finished 7th of 43 with 412 points from 18 weekends. See your best weekend, the driver you picked most and every round you played."
+      intro="You played 18 weekends and finished 7th of 43 players. See your best weekend, the driver you picked most and every round you played."
       seasonPicks={{
         season: 2027,
         headline: '2027 season picks are open',

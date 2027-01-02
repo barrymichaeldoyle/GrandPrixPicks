@@ -27,7 +27,7 @@ or amendment note. Emails never quote news headlines, because a story filed for
 the next race can be about the last one. An extra earned by score (halo, laurel
 wreath) is announced without its name. Selected news pushes are the one place
 that relies on the editor's `spoilerFree` check. The season recap email does
-state the player's own final rank and points.
+state the player's own final rank.
 
 ## Settings
 

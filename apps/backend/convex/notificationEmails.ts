@@ -316,7 +316,6 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           username: user.username,
           campaign: 'season_recap',
         }),
-        points: combined.points,
         rank: combined.rank,
         players: combined.players,
         weekends: combined.weekendsScored,

@@ -270,7 +270,6 @@ describe('seasonWrapUp.announceIfDue', () => {
     expect(payload).toMatchObject({
       kind: 'season_recap',
       season: SEASON,
-      points: 47,
       rank: 2,
       players: 2,
       weekends: 1,

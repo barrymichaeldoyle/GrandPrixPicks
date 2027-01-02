@@ -66,7 +66,6 @@ const payload = v.union(
     kind: v.literal('season_recap'),
     season: v.number(),
     raceUrl: v.string(),
-    points: v.number(),
     rank: v.union(v.number(), v.null()),
     players: v.number(),
     weekends: v.number(),
@@ -296,11 +295,10 @@ export function recapEmailCopy(raceName: string): ResultsMailCopy {
 
 /**
  * Subject and body for the season-end mail. The rank is the hook, so it leads
- * when there is one; a player on the board alone just gets their points.
+ * when there is one; a player on the board alone just gets their weekends.
  */
 export function seasonRecapEmailCopy(recap: {
   season: number;
-  points: number;
   rank: number | null;
   players: number;
   weekends: number;
@@ -309,8 +307,8 @@ export function seasonRecapEmailCopy(recap: {
     recap.weekends === 1 ? '1 weekend' : `${recap.weekends} weekends`;
   const standing =
     recap.rank !== null && recap.players > 1
-      ? `You finished ${ordinal(recap.rank)} of ${recap.players} with ${pointsText(recap.points)} from ${weekends}.`
-      : `You scored ${pointsText(recap.points)} from ${weekends}.`;
+      ? `You played ${weekends} and finished ${ordinal(recap.rank)} of ${recap.players} players.`
+      : `You played ${weekends}.`;
   return {
     subject: `Your ${recap.season} season recap`,
     headline: `That's the ${recap.season} season`,

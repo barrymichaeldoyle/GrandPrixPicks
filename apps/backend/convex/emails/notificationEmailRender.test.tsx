@@ -346,12 +346,11 @@ describe('ordinal and last-played line', () => {
     expect(
       seasonRecapEmailCopy({
         season: 2026,
-        points: 1,
         rank: null,
         players: 1,
         weekends: 1,
       }).intro,
-    ).toMatch(/^You scored 1 point from 1 weekend\./);
+    ).toMatch(/^You played 1 weekend\./);
   });
 
   it('names the session that locks, even when an earlier one is still open', () => {

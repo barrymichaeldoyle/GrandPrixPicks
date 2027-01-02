@@ -66,6 +66,7 @@ list is `packages/shared/src/accessories.ts`, the drawings are `accessoryArt.ts`
   who played. A crown puts itself on unless the player has chosen before, and
   the profile names the finish under the car.
 - **Silhouettes are only for what can still be earned.** Tapping one says how.
+  The one being worn says how it was earned.
 - **No points, tiers or shop.**
 
 To add one: an id, a drawing, a rule, then run

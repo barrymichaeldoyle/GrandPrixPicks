@@ -25,7 +25,8 @@ const TILE_PADDING = 4;
 
 /**
  * Everything a player can wear, on their own helmet. What they have not earned
- * is a silhouette, and tapping it says how to earn it.
+ * is a silhouette, and tapping it says how to earn it. What they have on says
+ * how they earned it.
  */
 export function AccessoryPicker({
   player,
@@ -44,6 +45,10 @@ export function AccessoryPicker({
     return <View className="min-h-[230px]" />;
   }
   const question = findAccessory(asked);
+  const wearing = findAccessory(worn);
+  const caption = question
+    ? { label: question.label, detail: question.how }
+    : wearing && { label: wearing.label, detail: wearing.reason };
 
   function choose(accessory: AccessoryId | null) {
     setAsked(null);
@@ -112,11 +117,11 @@ export function AccessoryPicker({
         className="mt-1 min-h-[44px] items-center justify-center"
       >
         <Text className="text-foreground text-center text-[16px] font-black">
-          {question?.label ?? findAccessory(worn)?.label ?? ''}
+          {caption?.label ?? ''}
         </Text>
-        {question ? (
+        {caption ? (
           <Text className="text-muted text-center text-[15px] font-bold">
-            {question.how}
+            {caption.detail}
           </Text>
         ) : null}
       </View>

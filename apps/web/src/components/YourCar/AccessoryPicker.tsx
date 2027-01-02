@@ -18,7 +18,8 @@ import type { CarOwner } from './useCarColors';
 
 /**
  * Everything a player can wear, on their own helmet. What they have not earned
- * is a silhouette, and tapping it says how to earn it.
+ * is a silhouette, and tapping it says how to earn it. What they have on says
+ * how they earned it.
  */
 export function AccessoryPicker({
   player,
@@ -37,6 +38,10 @@ export function AccessoryPicker({
     return <div className="mt-4 min-h-56" aria-busy="true" />;
   }
   const question = findAccessory(asked);
+  const wearing = findAccessory(worn);
+  const caption = question
+    ? { label: question.label, detail: question.how }
+    : wearing && { label: wearing.label, detail: wearing.reason };
 
   function choose(accessory: AccessoryId | null) {
     setAsked(null);
@@ -95,14 +100,12 @@ export function AccessoryPicker({
         className="mt-3 min-h-10 text-center text-sm font-bold text-text-soft"
         aria-live="polite"
       >
-        {question ? (
+        {caption ? (
           <>
-            <span className="block text-text">{question.label}</span>
-            {question.how}
+            <span className="block text-text">{caption.label}</span>
+            {caption.detail}
           </>
-        ) : (
-          findAccessory(worn)?.label
-        )}
+        ) : null}
       </p>
     </>
   );

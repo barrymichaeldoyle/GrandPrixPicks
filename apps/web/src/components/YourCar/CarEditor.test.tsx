@@ -77,6 +77,16 @@ describe('CarEditor', () => {
     expect(save).toHaveBeenCalledWith({ accessory: 'laurel' });
   });
 
+  it('says how the extra being worn was earned', async () => {
+    // Left saving, so the choice stays on.
+    save.mockReturnValue(new Promise(() => {}));
+    await openExtras();
+    await click(swatch('Laurel wreath'));
+    expect(host.querySelector('[aria-live]')?.textContent).toBe(
+      'Laurel wreathWon a race weekend.',
+    );
+  });
+
   it('says how to earn a locked extra without saving anything', async () => {
     await openExtras();
     await click(host.querySelector('[aria-label^="Halo, not earned yet"]')!);

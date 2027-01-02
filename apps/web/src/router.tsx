@@ -6,6 +6,7 @@ import { ErrorFallback } from './components/error/ErrorFallback';
 import * as TanstackQuery from './integrations/tanstack-query/root-provider';
 import { isCefSharpBridgeRejection } from './lib/cefSharpRejection';
 import { deferUntilAfterLoad } from './lib/deferUntilAfterLoad';
+import { isLocalHost } from './lib/localHost';
 import { classifyNetworkFailureEvent } from './lib/networkFailureEvent';
 import {
   isReloadingForStaleChunk,
@@ -62,7 +63,8 @@ export function getRouter() {
   if (
     !router.isServer &&
     import.meta.env.PROD &&
-    import.meta.env.VITE_SENTRY_DSN
+    import.meta.env.VITE_SENTRY_DSN &&
+    !isLocalHost(window.location.hostname)
   ) {
     Sentry.init({
       dsn: import.meta.env.VITE_SENTRY_DSN,

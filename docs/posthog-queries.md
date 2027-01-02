@@ -96,6 +96,13 @@ against 4 of 30 on the write-ups and hub, which had none), none signed up.
 Checked on production on 2026-12-01: `email_save_opened`, `email_save_failed`
 and `email_save_code_sent` all arrive, so a zero for one of them is a real
 zero. To that date no visitor had submitted an email in the dialog.
+The dialog's email step opened with "Save your picks" and "No password. We
+email you a 6-digit code." until January 2027, when the heading became "Save
+your picks free" and the line under it "Your score goes on the leaderboard. You
+can change your picks until they lock." (the code line moved under the field).
+Baseline from 22 December, when season picks opened, to 1 January, without
+South African traffic: 5 visitors opened it, 2 completed it, 3 closed it on the
+email step within 8 seconds.
 
 A server-rendered signed-in dashboard reports `dashboard_ssr_timed` once,
 from the client (since 2026-11-24, `useReportSsrTimings`). Stage milliseconds

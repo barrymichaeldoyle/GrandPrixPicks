@@ -27,6 +27,9 @@ type Step = 'email' | 'code' | 'done';
  * submission before this opens, so a completed sign-in saves it exactly as the
  * modal's did (`PendingPickSubmitter`). Google, Apple and anything this form
  * cannot finish still go to the modal.
+ *
+ * It saves weekend picks and season picks alike, so what the email step says a
+ * visitor gets has to be true of both.
  */
 export function EmailSaveDialog({
   open,
@@ -51,6 +54,7 @@ export function EmailSaveDialog({
   const codeRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const errorId = useId();
+  const hintId = useId();
 
   function close() {
     if (busy || step === 'done') {
@@ -174,13 +178,14 @@ export function EmailSaveDialog({
           <X className="h-4 w-4" aria-hidden />
         </button>
         <h2 id={titleId} className="pr-10 text-2xl font-black text-text">
-          Save your picks
+          {step === 'email' ? 'Save your picks free' : 'Save your picks'}
         </h2>
 
         {step === 'email' ? (
           <form onSubmit={(event) => void sendCode(event)} noValidate>
             <p className="mt-1 text-sm text-text-muted">
-              No password. We email you a 6-digit code.
+              Your score goes on the leaderboard. You can change your picks
+              until they lock.
             </p>
             <label className="mt-4 block text-sm text-text-muted">
               Email
@@ -198,10 +203,13 @@ export function EmailSaveDialog({
                 }}
                 disabled={busy}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? errorId : undefined}
+                aria-describedby={error ? `${hintId} ${errorId}` : hintId}
                 className={inputClass}
               />
             </label>
+            <p id={hintId} className="mt-1.5 text-sm text-text-muted">
+              No password. We email you a 6-digit code.
+            </p>
             {/* Clerk's bot check mounts here for a new sign-up. */}
             <div id="clerk-captcha" className="mt-3 empty:hidden" />
             <ErrorLine id={errorId} error={error} onUseModal={useModal} />

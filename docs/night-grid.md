@@ -65,7 +65,8 @@ list is `packages/shared/src/accessories.ts`, the drawings are `accessoryArt.ts`
   gold, silver and bronze for the final top three, and its plate is for anyone
   who played. A crown puts itself on unless the player has chosen before, and
   the profile names the finish under the car.
-- **Silhouettes are only for what can still be earned.** Tapping one says how.
+- **Silhouettes are only for what can still be earned.** Tapping one
+  rings it softly and says how; tapping it again goes back to what is worn.
   The one being worn says how it was earned.
 - **No points, tiers or shop.**
 

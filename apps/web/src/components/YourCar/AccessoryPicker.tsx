@@ -18,8 +18,8 @@ import type { CarOwner } from './useCarColors';
 
 /**
  * Everything a player can wear, on their own helmet. What they have not earned
- * is a silhouette, and tapping it says how to earn it. What they have on says
- * how they earned it.
+ * is a silhouette, and tapping it rings it softly and says how to earn it. The
+ * bright ring stays on what they have on, which says how they earned it.
  */
 export function AccessoryPicker({
   player,
@@ -42,6 +42,11 @@ export function AccessoryPicker({
   const caption = question
     ? { label: question.label, detail: question.how }
     : wearing && { label: wearing.label, detail: wearing.reason };
+
+  /** A second tap goes back to what is being worn. */
+  function ask(accessory: AccessoryId) {
+    setAsked(asked === accessory ? null : accessory);
+  }
 
   function choose(accessory: AccessoryId | null) {
     setAsked(null);
@@ -75,7 +80,8 @@ export function AccessoryPicker({
             <Tile
               key={id}
               label={`${label}, not earned yet. ${how}`}
-              onClick={() => setAsked(id)}
+              asked={asked === id}
+              onClick={() => ask(id)}
             >
               <svg
                 viewBox={HELMET_VIEW_BOX}
@@ -114,12 +120,15 @@ export function AccessoryPicker({
 function Tile({
   label,
   pressed,
+  asked,
   onClick,
   children,
 }: {
   label: string;
   /** Left out for one that cannot be worn yet. */
   pressed?: boolean;
+  /** Left out for one that can be worn. True while it says how to earn it. */
+  asked?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
@@ -128,9 +137,14 @@ function Tile({
       type="button"
       aria-label={label}
       aria-pressed={pressed}
+      aria-expanded={asked}
       onClick={onClick}
       className={`night-btn night-btn-dark aspect-square w-full px-[12%] ${
-        pressed ? 'outline-4 outline-text' : ''
+        pressed
+          ? 'outline-4 outline-text'
+          : asked
+            ? 'outline-4 outline-text-soft/60'
+            : ''
       }`}
     >
       {children}

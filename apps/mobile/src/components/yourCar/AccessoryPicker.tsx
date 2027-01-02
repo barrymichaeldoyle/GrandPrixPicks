@@ -25,8 +25,8 @@ const TILE_PADDING = 4;
 
 /**
  * Everything a player can wear, on their own helmet. What they have not earned
- * is a silhouette, and tapping it says how to earn it. What they have on says
- * how they earned it.
+ * is a silhouette, and tapping it rings it softly and says how to earn it. The
+ * bright ring stays on what they have on, which says how they earned it.
  */
 export function AccessoryPicker({
   player,
@@ -49,6 +49,11 @@ export function AccessoryPicker({
   const caption = question
     ? { label: question.label, detail: question.how }
     : wearing && { label: wearing.label, detail: wearing.reason };
+
+  /** A second tap goes back to what is being worn. */
+  function ask(accessory: AccessoryId) {
+    setAsked(asked === accessory ? null : accessory);
+  }
 
   function choose(accessory: AccessoryId | null) {
     setAsked(null);
@@ -78,7 +83,8 @@ export function AccessoryPicker({
         <Tile
           key={id}
           label={`${label}, not earned yet. ${how}`}
-          onPress={() => setAsked(id)}
+          asked={asked === id}
+          onPress={() => ask(id)}
         >
           <SvgShapes
             shapes={silhouetteShapes(
@@ -132,12 +138,15 @@ export function AccessoryPicker({
 function Tile({
   label,
   chosen,
+  asked,
   onPress,
   children,
 }: {
   label: string;
   /** Left out for one that cannot be worn yet. */
   chosen?: boolean;
+  /** Left out for one that can be worn. True while it says how to earn it. */
+  asked?: boolean;
   onPress: () => void;
   children: ReactNode;
 }) {
@@ -146,13 +155,17 @@ function Tile({
       accessibilityLabel={label}
       accessibilityRole={chosen === undefined ? 'button' : 'radio'}
       accessibilityState={
-        chosen === undefined ? undefined : { checked: chosen }
+        chosen === undefined ? { expanded: asked } : { checked: chosen }
       }
       onPress={onPress}
       // The cream ring is drawn in this padding, so choosing moves nothing.
       style={{
         aspectRatio: 1,
-        backgroundColor: chosen ? colors.text : 'transparent',
+        backgroundColor: chosen
+          ? colors.text
+          : asked
+            ? `${colors.textMuted}99`
+            : 'transparent',
         borderRadius: 19,
         flex: 1,
         padding: TILE_PADDING,

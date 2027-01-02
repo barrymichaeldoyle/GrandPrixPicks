@@ -89,11 +89,16 @@ describe('CarEditor', () => {
 
   it('says how to earn a locked extra without saving anything', async () => {
     await openExtras();
-    await click(host.querySelector('[aria-label^="Halo, not earned yet"]')!);
+    const halo = host.querySelector('[aria-label^="Halo, not earned yet"]')!;
+    await click(halo);
+    expect(halo.getAttribute('aria-expanded')).toBe('true');
     expect(save).not.toHaveBeenCalled();
     expect(host.querySelector('[aria-live]')?.textContent).toBe(
       'HaloGet all five picks exactly right.',
     );
+    await click(halo);
+    expect(halo.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('[aria-live]')?.textContent).toBe('');
     // A season crown nobody can earn any more is not dangled.
     expect(host.querySelector('[aria-label*="crown"]')).toBeNull();
   });

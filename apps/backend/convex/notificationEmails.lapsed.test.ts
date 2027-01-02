@@ -73,7 +73,6 @@ async function seasonWithALapsedReader() {
       'finished',
       now - 16 * 24 * HOUR,
     );
-    // The real registry has a Baku write-up, which is what the lead links to.
     const bakuId = await race(
       15,
       'azerbaijan-2026',
@@ -165,7 +164,7 @@ async function sendReminder(
 }
 
 describe('the opening reminder for a reader who skipped the last round', () => {
-  it('leads with the weekend news, the write-up and their last result', async () => {
+  it('adds their last result and never quotes the weekend news', async () => {
     const { t, lapsedId, bakuId } = await seasonWithALapsedReader();
     await sendReminder(t, lapsedId, bakuId);
     const [delivery] = await scheduledDeliveries(t);
@@ -173,10 +172,6 @@ describe('the opening reminder for a reader who skipped the last round', () => {
       payload: {
         kind: 'reminder',
         lapsed: {
-          headline: 'Baku forecast: 40 km/h gusts for qualifying',
-          sourceName: 'FIA',
-          // A 2026 race has no weekend page to link the story on.
-          writeupUrl: null,
           lastPlayed: {
             raceName: 'Italian Grand Prix',
             points: 12,
@@ -186,6 +181,8 @@ describe('the opening reminder for a reader who skipped the last round', () => {
         },
       },
     });
+    // A headline can give away the last race, so none reaches the email.
+    expect(JSON.stringify(delivery.args[0])).not.toContain('Baku forecast');
   });
 
   it('stays deadline-first for a reader who played the previous round', async () => {

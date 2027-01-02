@@ -199,7 +199,9 @@ describe('notification delivery', () => {
     expect(corrections[0].eventKey).toBe(`results_amended:${raceId}:quali:123`);
     expect(corrections[0].title).toContain('result changed');
     // The note names drivers and positions, so it stays off the lock screen.
-    expect(corrections[0].body).toBe('Your session score has been updated.');
+    expect(corrections[0].body).toBe(
+      'Test Grand Prix. Your score has been updated.',
+    );
   });
   it('transfers a token to the authenticated account and cancels queued work for its previous owner', async () => {
     const t = setup();
@@ -420,4 +422,49 @@ it('cancels expanded result deliveries when the emergency stop runs', async () =
       deliveryId: row._id,
     }),
   ).toBeNull();
+});
+
+it('says which session locks and how long is left', async () => {
+  const t = setup();
+  const { raceId } = await seed(t);
+  await t.mutation(internal.push.sendPushRemindersForRace, {
+    raceId,
+    filterUnpredicted: false,
+  });
+  const [row] = await t.run((ctx) =>
+    ctx.db.query('notificationDeliveries').collect(),
+  );
+  expect(row).toMatchObject({
+    title: 'Qualifying locks in 24 hours',
+    body: 'You still have picks to make for the Test Grand Prix.',
+  });
+});
+
+it('sends the locked push for the same session of two different rounds', async () => {
+  const t = setup();
+  const { raceId, userIds } = await seed(t);
+  const nextRaceId = await t.run(async (ctx) => {
+    await ctx.db.patch(userIds[0], { pushSessionLocked: true });
+    const { _id, _creationTime, ...race } = (await ctx.db.get(raceId))!;
+    return await ctx.db.insert('races', {
+      ...race,
+      round: 2,
+      name: 'Next Grand Prix',
+      slug: 'next-2026',
+    });
+  });
+  for (const id of [raceId, nextRaceId, nextRaceId]) {
+    await t.mutation(internal.push.sendPushForSessionLocked, {
+      raceId: id,
+      sessionType: 'quali',
+      userIds,
+    });
+  }
+  const rows = await t.run((ctx) =>
+    ctx.db.query('notificationDeliveries').collect(),
+  );
+  expect(rows.map(({ title, body }) => [title, body])).toEqual([
+    ['Qualifying locked', "Test Grand Prix. See everyone's picks."],
+    ['Qualifying locked', "Next Grand Prix. See everyone's picks."],
+  ]);
 });

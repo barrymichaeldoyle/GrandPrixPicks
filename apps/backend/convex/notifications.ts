@@ -124,8 +124,8 @@ export const sendSignupPredictionNudgeForUser = internalMutation({
           tokens: await getExpoTokensForUser(ctx, user._id),
         },
         {
-          title: race.name,
-          body: 'Make your first Top 5 and team-mate picks.',
+          title: 'Make your first picks',
+          body: `Pick your Top 5 for the ${race.name}.`,
           url: `/races/${race.slug}?utm_campaign=signup_nudge`,
           category: 'reminder',
           eventKey: `signup:${user._id}`,

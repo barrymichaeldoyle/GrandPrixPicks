@@ -35,17 +35,12 @@ const sessionRow = v.object({
 });
 
 /**
- * What a reminder leads with for someone who sat out the last round.
- *
- * Four weeks of "your picks lock in 3 days" reached every lapsed newcomer on
- * prod and brought none of them back, so for them the deadline goes second and
- * the weekend's news goes first. `lastPlayed` is the hook that this is a game
- * they are already in, not a sign-up pitch.
+ * What a reminder adds for someone who sat out the last round: the hook that
+ * this is a game they are already in, not a sign-up pitch. It used to lead
+ * with the weekend's top news headline, which can be about the last race's
+ * result ("Hadjar has the Monaco podium back"), so no email quotes news now.
  */
 const lapsedLead = v.object({
-  headline: v.union(v.string(), v.null()),
-  sourceName: v.union(v.string(), v.null()),
-  writeupUrl: v.union(v.string(), v.null()),
   lastPlayed: v.union(
     v.object({
       raceName: v.string(),
@@ -536,14 +531,8 @@ export const deliver = internalAction({
         const lastPlayed = lapsed?.lastPlayed
           ? lastPlayedLine(lapsed.lastPlayed)
           : null;
-        // A lapsed reader has already ignored the deadline subject for weeks,
-        // so theirs carries the story instead when there is one.
-        subject =
-          lapsed?.headline && lapsed.headline.length <= 80
-            ? `${args.payload.raceName}: ${lapsed.headline}`
-            : `${args.payload.raceName}: ${lockSession ? `${lockSession} picks` : 'your picks'} lock in ${timeUntilLock}`;
+        subject = `${args.payload.raceName}: ${lockSession ? `${lockSession} picks` : 'your picks'} lock in ${timeUntilLock}`;
         lines = [
-          ...(lapsed?.headline ? [lapsed.headline, ''] : []),
           ...(lastPlayed ? [lastPlayed, ''] : []),
           `${lockSession ? `${lockSession} picks` : 'Picks'} for the ${args.payload.raceName} lock in ${timeUntilLock}.`,
           ...(args.payload.hasDefaultPicks
@@ -551,7 +540,6 @@ export const deliver = internalAction({
             : []),
           '',
           ...sessions.map((s) => `${s.label}: ${s.date}, ${s.time}`),
-          ...(lapsed?.writeupUrl ? ['', lapsed.writeupUrl] : []),
         ];
         body = (
           <PredictionReminderEmail
@@ -563,15 +551,6 @@ export const deliver = internalAction({
             sessions={sessions}
             round={args.payload.round}
             countryCode={args.payload.countryCode}
-            lead={
-              lapsed?.headline
-                ? {
-                    headline: lapsed.headline,
-                    sourceName: lapsed.sourceName,
-                    writeupUrl: lapsed.writeupUrl,
-                  }
-                : undefined
-            }
             lastPlayed={lastPlayed ?? undefined}
             defaultPicksLine={
               args.payload.hasDefaultPicks

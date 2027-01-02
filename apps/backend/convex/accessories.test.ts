@@ -186,8 +186,8 @@ describe('earning accessories', () => {
     await settle(t, first!);
     await settle(t, first!);
     expect((await bells(t, lando.userId)).sort()).toEqual([
+      'You earned a new helmet extra',
       'You earned the 2026 plate',
-      'You earned the laurel wreath',
       'You earned the party hat',
     ]);
 

@@ -233,7 +233,7 @@ nothing changes (`notificationEmails.defaultPicks.test.ts`,
   picks were used. Points land once the results are published." instead of
   "Locked in" when the Top 5 came from the default, or "We filled in your
   team-mate picks. …" when only the duels did (`defaultAppliedLine`).
-- The results push ("Your session score is ready.") and the results bell
+- The results push ("See how you scored.") and the results bell
   ("Qualifying results are in") make no claim about who picked, so they are
   the same for everyone.
 

@@ -2,7 +2,6 @@ import { isFamilyPlayerId } from './lib/familyPlayers';
 import { v } from 'convex/values';
 import { vOnEmailEventArgs } from '@convex-dev/resend';
 import { getCountryCodeForRaceSlug } from '@grandprixpicks/shared/raceCountries';
-import { hasWeekendPage } from '@grandprixpicks/shared/weekendPage';
 import {
   defaultPicksApplyTo,
   seasonPicksAnnounced,
@@ -37,7 +36,6 @@ import {
   buildRaceEmailUrl,
   buildSeasonRecapEmailUrl,
   buildWeekendLeaderboardEmailUrl,
-  buildWriteupEmailUrl,
 } from './emails/urls';
 import { getViewer, requireAdmin } from './lib/auth';
 import { loadNextUpcomingRace } from './lib/calendarRaces';
@@ -61,7 +59,6 @@ import { seasonPicksLockCampaignKey } from './seasonPicksLock';
 import { rankWithinRace } from './lib/weekendRank';
 import { loadCombinedStanding } from './seasonRecap';
 import { seasonRecapCampaignKey } from './seasonWrapUp';
-import { loadNewsHeadlines } from './raceNews';
 const kind = v.union(
   v.literal('reminder'),
   v.literal('summary'),
@@ -527,7 +524,7 @@ async function prepare(ctx: MutationCtx, job: Doc<'notificationEmails'>) {
           // to people who already started this weekend, who are not lapsed.
           lapsed:
             job.sessionType === undefined
-              ? await lapsedLeadFor(ctx, user._id, race, appUrl)
+              ? await lapsedLeadFor(ctx, user._id, race)
               : undefined,
           ...((await willApplyDefaultPicks(ctx, user._id, race))
             ? { hasDefaultPicks: true as const }
@@ -600,7 +597,6 @@ async function lapsedLeadFor(
   ctx: QueryCtx,
   userId: Id<'users'>,
   race: Doc<'races'>,
-  appUrl: string,
 ): Promise<LapsedLead | undefined> {
   const previous = await ctx.db
     .query('races')
@@ -653,22 +649,7 @@ async function lapsedLeadFor(
       totalPlayers: rank?.totalPlayers ?? null,
     };
   }
-  const [headline] = (await loadNewsHeadlines(ctx, race, 1)).items;
-  return {
-    headline: headline?.headline ?? null,
-    sourceName: headline?.sourceName ?? null,
-    // The story's card on the race page. `writeupUrl` keeps its old name
-    // because queued jobs already carry it.
-    writeupUrl:
-      headline && hasWeekendPage(race)
-        ? buildWriteupEmailUrl({
-            appUrl,
-            path: `/races/${race.slug}#news-${headline.key}`,
-            campaign: 'prediction_reminder',
-          })
-        : null,
-    lastPlayed,
-  };
+  return { lastPlayed };
 }
 
 /**

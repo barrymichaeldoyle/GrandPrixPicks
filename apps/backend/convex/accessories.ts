@@ -482,6 +482,15 @@ async function owns(
   return row !== null;
 }
 
+/**
+ * Earned by how well a weekend's picks did, so naming one in the inbox tells
+ * someone yet to watch how it went: a halo means their Top 5 was the result.
+ */
+const GIVES_AWAY_A_RESULT: ReadonlySet<AccessoryId> = new Set([
+  'halo',
+  'laurel',
+]);
+
 async function grant(
   ctx: MutationCtx,
   userId: Id<'users'>,
@@ -518,7 +527,9 @@ async function grant(
     await insertInAppNotification(ctx, {
       userId,
       type: 'announcement',
-      title: `You earned the ${findAccessory(accessory)!.label.toLowerCase()}`,
+      title: GIVES_AWAY_A_RESULT.has(accessory)
+        ? 'You earned a new helmet extra'
+        : `You earned the ${findAccessory(accessory)!.label.toLowerCase()}`,
       linkPath: `/p/${user.username}`,
       createdAt: Date.now(),
     });

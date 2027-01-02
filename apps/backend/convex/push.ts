@@ -373,10 +373,8 @@ export const sendPushRemindersForRace = internalMutation({
       await addUserPushTargets(ctx, targets, user._id);
     }
     queued += await dispatchPushTargets(ctx, targets, {
-      title: race.name,
-      body: args.filterUnpredicted
-        ? `You still have ${SESSION_LABELS_FULL[lock.sessionType]} picks to make. They lock when the session starts.`
-        : 'You still have picks to make this weekend. Each session locks when it starts.',
+      title: lockTitle(SESSION_LABELS_FULL[lock.sessionType], lock.lockAt, now),
+      body: `You still have picks to make for the ${race.name}.`,
       url: `/races/${race.slug}?utm_source=push&utm_campaign=${args.filterUnpredicted ? 'last_chance' : 'prediction_reminder'}`,
       eventKey: `reminder:${race._id}:${lock.sessionType}:${lock.lockAt}:${args.filterUnpredicted ? '2h' : '24h'}`,
       category: args.filterUnpredicted ? 'lock_reminder' : 'reminder',
@@ -395,6 +393,14 @@ export const sendPushRemindersForRace = internalMutation({
     return { queued, done: page.isDone };
   },
 });
+
+/** "Qualifying locks in 24 hours". Counted at send, so a late one is right. */
+function lockTitle(session: string, lockAt: number, now: number): string {
+  const minutes = Math.max(1, Math.round((lockAt - now) / 60000));
+  const hours = Math.round(minutes / 60);
+  const [count, unit] = minutes >= 60 ? [hours, 'hour'] : [minutes, 'minute'];
+  return `${session} locks in ${count} ${unit}${count === 1 ? '' : 's'}`;
+}
 
 async function scheduleSendPushBatches(
   ctx: MutationCtx,
@@ -512,13 +518,13 @@ export const sendPushResultsForSession = internalMutation({
 
     const sessionLabel = SESSION_LABELS_FULL[args.sessionType];
     const title = isAmendment
-      ? `${race.name}: ${sessionLabel} result changed`
-      : `${race.name}: ${sessionLabel} results`;
+      ? `${sessionLabel} result changed`
+      : `${sessionLabel} results are in`;
     // Never the amendment note: it names drivers and positions, which would
     // spoil the session on a lock screen. The leaderboard the tap opens has it.
     const body = isAmendment
-      ? 'Your session score has been updated.'
-      : `Your session score is ready.`;
+      ? `${race.name}. Your score has been updated.`
+      : `${race.name}. See how you scored.`;
     // Matches the results email: "See how you scored" is a standings question,
     // so it opens the weekend leaderboard for this round rather than the race
     // page. `time`/`raceId` scope it on web; mobile's push router maps the
@@ -601,8 +607,14 @@ export const sendPushForSessionLocked = internalMutation({
     }
 
     const message = {
-      title: `${race.name}: ${sessionLabel} locked`,
-      body: "See everyone's picks.",
+      title: `${sessionLabel} locked`,
+      body: `${race.name}. See everyone's picks.`,
+      category: 'session_locked' as const,
+      // Explicit, because the fallback key is the URL and title, and neither
+      // names the race: the second round's push would look already sent.
+      eventKey: `session_locked:${race._id}:${args.sessionType}`,
+      raceId: race._id,
+      sessionType: args.sessionType,
       // The dashboard, not `/feed`: that page has been removed and its activity
       // stream is the lower half of the dashboard now. Pushes already delivered
       // with the old URL still work: `/feed` redirects here, though the

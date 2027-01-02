@@ -102,7 +102,7 @@ describe('notification email templates', () => {
     expect(html).toContain(shared.unsubscribeUrl);
   });
 
-  it('puts the lapsed lead above the deadline, with the story link', async () => {
+  it('puts the last weekend played above the deadline', async () => {
     const html = await render(
       <PredictionReminderEmail
         {...shared}
@@ -112,21 +112,13 @@ describe('notification email templates', () => {
         round={17}
         countryCode="az"
         sessions={[]}
-        lead={{
-          headline: 'Baku forecast: 40 km/h gusts for qualifying',
-          sourceName: 'FIA',
-          writeupUrl:
-            'https://grandprixpicks.com/races/azerbaijan-2027?utm_medium=email#news-baku-wind',
-        }}
         lastPlayed="Last time out: Italian Grand Prix, 12 points, 2nd of 2."
       />,
     );
-    const headlineAt = html.indexOf('Baku forecast');
-    const deadlineAt = html.indexOf('lock in');
-    expect(headlineAt).toBeGreaterThan(-1);
-    expect(headlineAt).toBeLessThan(deadlineAt);
-    expect(html).toContain('Read the story');
-    expect(html).toContain('Last time out: Italian Grand Prix');
+    const body = html.slice(html.indexOf('<body'));
+    const lastPlayedAt = body.indexOf('Last time out: Italian Grand Prix');
+    expect(lastPlayedAt).toBeGreaterThan(-1);
+    expect(lastPlayedAt).toBeLessThan(body.indexOf('Round '));
   });
 
   it('renders the summary next-race button without a weekend rank or best pick', async () => {

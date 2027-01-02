@@ -512,8 +512,8 @@ export const sendPushResultsForSession = internalMutation({
 
     const sessionLabel = SESSION_LABELS_FULL[args.sessionType];
     const title = isAmendment
-      ? `🏁 ${race.name}: ${sessionLabel} result changed`
-      : `🏁 ${race.name}: ${sessionLabel} results`;
+      ? `${race.name}: ${sessionLabel} result changed`
+      : `${race.name}: ${sessionLabel} results`;
     // Never the amendment note: it names drivers and positions, which would
     // spoil the session on a lock screen. The leaderboard the tap opens has it.
     const body = isAmendment
@@ -601,7 +601,7 @@ export const sendPushForSessionLocked = internalMutation({
     }
 
     const message = {
-      title: `🔒 ${race.name}: ${sessionLabel}`,
+      title: `${race.name}: ${sessionLabel} locked`,
       body: "See everyone's picks.",
       // The dashboard, not `/feed`: that page has been removed and its activity
       // stream is the lower half of the dashboard now. Pushes already delivered

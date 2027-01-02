@@ -113,7 +113,7 @@ export function PendingPickSubmitter() {
             after_sign_in: true,
           });
           celebratePicks();
-          showToast('🏁 Your season picks are in', 'success');
+          showToast('Your season picks are in', 'success');
         } else if (outcome === 'locked') {
           await clearSeasonPicksDraft(season);
           showToast(
@@ -239,7 +239,7 @@ export function PendingPickSubmitter() {
 
       if (saved > 0) {
         celebratePicks();
-        showToast('🏁 Your picks are in', 'success');
+        showToast('Your picks are in', 'success');
       }
       if (locked > 0) {
         showToast(
